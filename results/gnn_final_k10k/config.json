@@ -1,0 +1,45 @@
+{
+  "protocols": [
+    "random",
+    "lso"
+  ],
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "folds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "models": [
+    "enet"
+  ],
+  "final": true,
+  "k": 10000,
+  "max_missing": 0.1,
+  "threshold": 0.45,
+  "max_degree": 10,
+  "hidden": 32,
+  "layers": 2,
+  "heads": 4,
+  "dropout": 0.2,
+  "epochs": 150,
+  "patience": 20,
+  "batch": 128,
+  "lr": 0.001,
+  "weight_decay": 0.0001,
+  "res_lr": 0.0001,
+  "res_weight_decay": 0.01,
+  "res_patience": 40,
+  "lgbm_rounds": 3000,
+  "lgbm_jobs": 6,
+  "device": "cuda",
+  "out_tag": "_k10k",
+  "plot_only": false,
+  "summarize_only": false,
+  "runtime_min": 3.8
+}

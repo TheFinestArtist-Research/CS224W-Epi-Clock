@@ -63,6 +63,7 @@ import argparse
 import copy
 import json
 import time
+import warnings
 import zlib
 
 import numpy as np
@@ -301,10 +302,11 @@ def fit_models(X, cpg_names, tr, va, targets, protocol, cohorts, donors, age, se
     y_tr, y_va = horvath_transform(age[tr], ADULT_AGE), horvath_transform(age[va], ADULT_AGE)
 
     # Features and graphs from inner-train rows only.
-    miss, mean, corr = nested_feature_stats(X, tr, y_tr, np.arange(len(tr)) % 2)
+    dev = getattr(args, "device", None)                 # X stays on the CPU; blocks go to dev
+    miss, mean, corr = nested_feature_stats(X, tr, y_tr, np.arange(len(tr)) % 2, device=dev)
     cols = top_k(miss[-1], corr[-1], args.k, args.max_missing)
-    A_tr, c, s = prepare_design(X, tr, cols, mean[cols])
-    A_va = prepare_design(X, va, cols, mean[cols], c, s)[0]
+    A_tr, c, s = prepare_design(X, tr, cols, mean[cols], device=dev)
+    A_va = prepare_design(X, va, cols, mean[cols], c, s, device=dev)[0]
     A_tr, A_va = A_tr.float(), A_va.float()
     A_t = {name: make(cols, mean[cols], c, s) for name, make in targets.items()}
     n = len(cols)
@@ -382,7 +384,7 @@ def run_fold(X, cpg_names, samples, cohorts, donors, folds, protocol, seed, fold
     tr_all, te = np.flatnonzero(f != fold), np.flatnonzero(f == fold)
     hold = make_folds(protocol, cohorts[tr_all], donors[tr_all], 6, seed=2000 + 1000 * seed + fold)
     tr, va = tr_all[hold != 0], tr_all[hold == 0]
-    targets = {"te": lambda cols, fill, c, s: prepare_design(X, te, cols, fill, c, s)[0].float()}
+    targets = {"te": lambda cols, fill, c, s: prepare_design(X, te, cols, fill, c, s, device=args.device)[0].float()}
     preds, infos = fit_models(X, cpg_names, tr, va, targets, protocol, cohorts, donors, age, seed, fold, args,
                               {"protocol": protocol, "seed": seed, "fold": fold})
     rows = []
@@ -411,7 +413,7 @@ def run_final(X, cpg_names, samples, cohorts, donors, Xb, bench, seed, args, out
     def bench_design(cols, fill, c, s):
         B = gather_columns(Xb, cols)                       # reads the memory-mapped matrix once
         A = prepare_design(B, np.arange(len(B)), np.arange(len(cols)), fill, c, s)[0]
-        return torch.as_tensor(A, dtype=torch.float32, device=X.device)
+        return torch.as_tensor(A, dtype=torch.float32, device=args.device)
 
     store = {}
     preds, infos = fit_models(X, cpg_names, tr, va, {"bench": bench_design}, "lso", cohorts, donors, age,
@@ -561,10 +563,15 @@ def main() -> None:
         return
 
     t0 = time.time()
-    X, cpg_names, samples = load_common_matrix()
-    X = torch.from_numpy(X).to(args.device)
+    # X stays on the CPU (memory-mapped, shared through the OS file cache). Only column
+    # blocks and the selected CpGs go to the GPU: the full matrix (5.4 GB) on a 16 GB
+    # card left too little room, and Windows then spills GPU memory into system RAM.
+    X, cpg_names, samples = load_common_matrix(mmap=True)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", UserWarning)        # read-only memmap: we never write to X
+        X = torch.from_numpy(X)
     cohorts, donors = study_groups(samples), donor_ids(samples)
-    print(f"loaded X {tuple(X.shape)} on {args.device} in {time.time() - t0:.0f}s", flush=True)
+    print(f"mapped X {tuple(X.shape)} (CPU; compute on {args.device}) in {time.time() - t0:.0f}s", flush=True)
 
     all_pred, all_info = [], []
     if args.final:
@@ -592,6 +599,8 @@ def main() -> None:
                 all_pred.append(p)
                 all_info += info
                 pd.DataFrame(all_info).to_csv(out / "folds.csv", index=False)          # checkpoint
+                if torch.cuda.is_available():
+                    torch.cuda.empty_cache()
                 pd.concat(all_pred).to_csv(out / "predictions_partial.csv.gz", index=False)
 
     pred = pd.concat(all_pred, ignore_index=True)

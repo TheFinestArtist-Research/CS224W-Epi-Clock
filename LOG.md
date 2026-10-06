@@ -250,3 +250,129 @@ Notes:
 - Get STRING v12 links and the Illumina manifests (CpG -> gene) into `../Data/external`.
 - Build the first graph (co-methylation edges fit on training folds only) and a GCN on the same
   folds (`results/splits/outer_folds.csv`), then add the MLP and LightGBM baselines.
+
+## Session 2 - 2026-10-06: GNN pilot, benchmark (AA1/AA2), more models
+
+### What changed
+
+- **GNN pilot finished** (`src/train_gnn.py`, 3 seeds x 2 protocols x 5 folds, 124 min). Every model
+  sees the same 2,000 CpGs screened on inner-training rows, the same validation rows, and the same
+  co-methylation graph (|r| >= 0.45, at most 10 partners per CpG, about 17.5k edges).
+- **Benchmark data**: `src/build_bench_matrix.py` stores the 10,404 benchmark samples on the
+  180,335 training CpGs (`../Data/processed/bench_common_betas.npy`, 7.5 GB, 3 min). Train and
+  benchmark share no study and no sample. Three 27K-array studies (GSE49909, GSE56606, GSE62867)
+  miss 92% of the CpGs; they are imputed with training means. GSE42861 names its probe column
+  `ID_REF` instead of `index` (loader fixed). Data folder total: about 48 GB.
+- **AA1/AA2 evaluation**: `src/benchmark_eval.py` re-implements the ComputAgeBench protocol
+  (BSB task table: 41 AA2 + 24 AA1 tasks; Welch / one-sample t-tests; BH per clock; MedAE and
+  median error on healthy controls; total score). `src/reference_clocks.py` scores four published
+  clocks with coefficients from the computage 0.1.7 wheel (CC BY-SA 4.0; added to
+  `download_external.py`; the package is not installed). statsmodels is not installed, so BH uses
+  `scipy.stats.false_discovery_control` (same adjustment).
+- **New models** (all tested): graph-penalized ElasticNet (`src/graph_linear.py`, signed normalized
+  Laplacian penalty with its own strength tuned on validation; tested against scikit-learn and an
+  augmented lasso), LightGBM, and `GNNClock` with GCN / GraphSAGE / GIN / GraphConv / GAT / PNA /
+  RGCN (batched output equals one sample at a time for all seven). New graphs: gene/STRING prior,
+  typed edges (co-methylation, same gene, STRING), and rewired versions.
+- **Model names** `[enet+]<arch>[_<graph>][@settings]`. Models with the same architecture share the
+  seed (initial weights and batch order), so a model and its graph control differ only in edges.
+  The pilot itself used index-based seeds (commit 310e7f4).
+- `--final` trains on all training samples (validation = 1/6 of cohorts), predicts the benchmark,
+  and saves the fitted models (`results/gnn_final/models_s*.pt`, 5.6 MB each, not in git).
+- Analysis scripts: `analyze_controls.py` (paired real-vs-control differences per fold),
+  `select_configs.py` (nested tuning: the setting with the lowest inner-validation MAE per fold),
+  `explain.py` (|coef| or integrated gradients -> genes -> GenAge/CellAge hypergeometric test).
+- Proposal: `reports/proposal/pilot_numbers.tex` filled from the pilot.
+
+### Results
+
+**Pilot, same 2,000 CpGs** (MAE in years, mean +- SD over 3 seeds; gap = LSO - random):
+
+| Model | Random | LSO | Gap | LSO bias |
+|---|---|---|---|---|
+| ElasticNet | 2.76 +- 0.02 | 3.42 +- 0.17 | +0.66 | +0.57 |
+| MLP | 3.26 +- 0.03 | 4.23 +- 0.15 | +0.97 | +1.20 |
+| GCN, co-methylation graph | 3.44 +- 0.04 | 4.89 +- 0.45 | +1.45 | -0.06 |
+| GCN, rewired | 3.50 +- 0.06 | 4.64 +- 0.54 | +1.14 | +0.92 |
+| GCN, Erdos-Renyi | 3.53 +- 0.07 | 4.31 +- 0.23 | +0.78 | +0.48 |
+| GCN, no edges | 3.46 +- 0.07 | 4.61 +- 0.12 | +1.15 | +0.63 |
+| ElasticNet + MLP correction | 2.74 +- 0.03 | 3.50 +- 0.18 | +0.76 | +0.46 |
+| ElasticNet + GCN correction | 2.76 +- 0.02 | 3.84 +- 0.86 | +1.08 | +0.57 |
+
+- No neural model beats ElasticNet on the same CpGs. The GCN loses the most under study shift.
+- Paired per-fold differences, control minus real graph (15 folds per protocol): random split
+  +0.03 (no edges), +0.07 (rewired), +0.09 (ER), all 95% CIs include 0; LSO -0.31, -0.26, -0.57
+  (the real graph is worse; CIs include 0; the real graph wins 5-7 of 15 folds).
+- The ElasticNet + GCN correction picked "no correction" (epoch -1) in 28 of 30 folds. In the
+  other two (LSO, seed 2, folds 0 and 1) the correction chosen on validation cohorts hurt the test
+  studies: 3.18 -> 5.21 and 3.66 -> 8.61.
+- Breakdowns (`results/gnn_pilot/metrics_by_*.csv`): under LSO the GCN is worst on EPIC (5.34 vs
+  ElasticNet 3.29) and on sorted cell types (e.g. CD19+ B cells 11.7 vs 3.8).
+
+**ComputAgeBench benchmark** (trained on all 7,418 training samples; ours mean +- SD over 3 seeds;
+score = #AA2 + #AA1 x (1 - max(0, bias) / MedAE); MedAE and bias on healthy controls):
+
+| Clock | Score | AA2 (of 41) | AA1 (of 24) | MedAE | Bias |
+|---|---|---|---|---|---|
+| PhenoAge 2018 (published) | 16.00 | 9 | 7 | 8.01 | -4.19 |
+| LightGBM, 2k CpGs | 15.91 +- 1.76 | 7.7 | 12.3 | 3.28 | +1.12 |
+| Horvath 2013 (published) | 15.00 | 3 | 12 | 5.33 | -0.04 |
+| Horvath skin & blood (published) | 13.66 | 5 | 12 | 4.16 | +1.16 |
+| ElasticNet, 10k CpGs | 13.41 +- 1.10 | 6.3 | 11.7 | 3.27 | +1.29 |
+| Graph-EN, co-methylation | 13.22 +- 1.84 | 5.7 | 13.0 | 3.70 | +1.57 |
+| ElasticNet, 2k CpGs | 12.64 +- 2.92 | 5.3 | 12.3 | 3.46 | +1.42 |
+| Graph-EN, rewired | 12.37 +- 2.60 | 5.3 | 12.0 | 3.58 | +1.49 |
+| GCN, rewired | 11.22 +- 4.22 | 6.7 | 12.7 | 4.92 | +2.07 |
+| MLP | 10.97 +- 3.69 | 4.7 | 14.0 | 4.16 | +2.34 |
+| GCN, no edges | 6.88 +- 2.33 | 4.3 | 13.3 | 5.09 | +3.98 |
+| GCN, co-methylation | 6.64 +- 2.18 | 3.3 | 15.0 | 4.84 | +3.80 |
+| Hannum 2013 (published) | 3.23 | 1 | 16 | 7.51 | +6.46 |
+
+- Our linear models and LightGBM are the most accurate on healthy controls of new studies
+  (MedAE 3.3-3.7 vs 4.2-8.0 for published clocks), but they over-predict healthy controls by
+  1.1-1.6 years, which costs AA1 credit. The GCN over-predicts by 3.8 years.
+- Graph-EN picks a graph strength > 0 in every seed (0.01-1), but the rewired graph picks the same
+  strength and gives nearly the same fit: the extra smoothing helps regardless of which edges.
+- The ElasticNet + GCN correction picked "no correction" in all 3 seeds (same as ElasticNet).
+- Published-clock scores come from our re-implementation; not yet checked against the paper's
+  tables (bioRxiv returned HTTP 429 when I tried).
+
+**Explanations** (`results/explain/`): no model's top 100 genes are enriched in GenAge or CellAge
+(universe = genes of the screened CpGs; all p > 0.09; the real-graph GCN has 0 GenAge hits, its
+controls 2-3). The screened CpGs as a whole are mildly enriched in CellAge vs all genes
+(99 vs 81.6 expected, p = 0.025).
+
+### Interrupted: background queue stopped for low memory
+
+At 12:39 Claude Code stopped all background shells because the system was low on memory. Done
+before that: pilot, `--final` (3 seeds), `--final --k 10000`. Not run yet (run from `Agent/`):
+
+    python src/train_gnn.py --models enet genet genet_rewired genet_er genet_empty genet_prior genet_prior_rewired lgbm --out-tag _linear
+    python src/train_gnn.py --models enet mlp@lr=<3e-4|1e-3|3e-3>,weight_decay=<1e-4|1e-2|1e-1>,dropout=<0.2|0.5> (18 settings) --out-tag _tune_mlp
+    python src/train_gnn.py --seeds 0 --models enet gcn gcn_prior gcn_prior_rewired rgcn rgcn_typed_rewired --out-tag _prior
+    python src/train_gnn.py --seeds 0 --models enet gat gat_rewired gin gin_rewired sage sage_rewired --out-tag _archs
+    python src/train_gnn.py --seeds 0 --models enet gcn@lr=<1e-3|3e-3>,weight_decay=<1e-4|1e-2>,layers=<1|2> (8 settings) --out-tag _tune_gcn
+    python src/train_gnn.py --seeds 0 --threshold 0.3 --models enet gcn gcn_rewired genet genet_rewired --out-tag _thr03
+
+Likely cause: each training process put the whole 5.4 GB matrix on the 16 GB GPU, and PyTorch's
+cache filled the card (15.7 GB used). On Windows the overflow spills into system RAM (the process
+showed a 13 GB working set and 29 GB committed). Fix (tested; results identical to the old path):
+`train_gnn.py` now keeps X memory-mapped on the CPU, copies only column blocks and the selected
+CpGs to the GPU, and empties the CUDA cache after each fold. The old `results/gnn_pilot_linear/`
+holds 4 folds from the first graph-EN version (graph term tied to the ridge weight, which made
+every graph give the same fit) and will be overwritten.
+
+### Open questions
+
+1. Restart the remaining queue (about 6-7 GPU hours) with the memory fix? Waiting for Leonardo.
+2. GitHub remote, the proposal's author email, and TeX vs Overleaf are still open (session 1).
+3. All our clocks over-predict healthy controls of new studies by 1-2 years. AA tasks do not
+   allow per-study recalibration, but it is worth reporting as a study-shift effect.
+4. GNN tuning has not run, so the GCN numbers are still from default settings.
+
+### Next steps
+
+- Run the remaining queue; then `select_configs.py` on the tuning runs and `analyze_controls.py`
+  on all runs.
+- Add Graph-EN and LightGBM rows to the proposal table; compile on Overleaf; check the length.
+- Check the published-clock scores against the ComputAgeBench paper.

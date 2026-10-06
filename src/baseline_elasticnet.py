@@ -64,10 +64,12 @@ PROTOCOLS = ("random", "lso")
 
 
 def nested_feature_stats(X, rows: np.ndarray, y: np.ndarray, inner: np.ndarray,
-                         chunk: int = 8192) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+                         chunk: int = 8192, device=None) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Per-CpG statistics for the outer-training rows and every inner-training subset.
 
-    One pass over X in column chunks (on the GPU when X is a CUDA tensor). For
+    One pass over X in column chunks, computed on ``device`` (default: where X
+    is; with X on the CPU and ``device="cuda"``, each chunk is copied to the GPU,
+    so the full matrix never has to sit in GPU memory). For
     each inner fold f we sum, over the observed (non-NaN) entries of the rows in
     f: count, sum x, sum x^2, sum x*y, and sum y. The statistics of any union of
     folds are then sums of these. Subset s = all outer-training rows (index K) or
@@ -90,10 +92,10 @@ def nested_feature_stats(X, rows: np.ndarray, y: np.ndarray, inner: np.ndarray,
         corr (K+1, p): Pearson r per subset (0 for constant or empty columns).
     """
     Xt = X if isinstance(X, torch.Tensor) else torch.from_numpy(np.ascontiguousarray(X))
-    dev, f64 = Xt.device, torch.float64
+    dev, f64 = (Xt.device if device is None else torch.device(device)), torch.float64
     K = int(inner.max()) + 1
     n, p = len(rows), Xt.shape[1]
-    rows_t = torch.as_tensor(rows, device=dev)
+    rows_x = torch.as_tensor(rows, device=Xt.device)
     onehot = torch.zeros(n, K, dtype=f64, device=dev)
     onehot[torch.arange(n, device=dev), torch.as_tensor(inner, device=dev)] = 1.0
     yv = torch.as_tensor(y, dtype=f64, device=dev)
@@ -102,7 +104,7 @@ def nested_feature_stats(X, rows: np.ndarray, y: np.ndarray, inner: np.ndarray,
     zero = torch.zeros((), dtype=f64, device=dev)
     for j0 in range(0, p, chunk):
         j1 = min(j0 + chunk, p)
-        block = Xt[rows_t, j0:j1].to(f64)           # (n, chunk)
+        block = Xt[rows_x, j0:j1].to(dev, f64)      # (n, chunk)
         obs = ~torch.isnan(block)
         block = torch.where(obs, block, zero)
         obsf = obs.to(f64)
@@ -150,20 +152,22 @@ def top_k(miss: np.ndarray, corr: np.ndarray, k: int, max_missing: float) -> np.
 
 
 def prepare_design(X, rows: np.ndarray, cols: np.ndarray, fill: np.ndarray,
-                   center=None, scale=None):
+                   center=None, scale=None, device=None):
     """Gather X[rows][:, cols] as float64, mean-impute, and standardize.
 
     ``fill`` is the training mean of each column. If ``center``/``scale`` are
     None they are computed from these rows (training call); pass the training
     values to transform test rows. Works on numpy arrays or torch tensors (CPU or
-    GPU) and returns the same kind as ``X``.
+    GPU) and returns the same kind as ``X``, unless ``device`` is given: then the
+    gathered block is moved there and torch tensors are returned.
     """
-    as_numpy = not isinstance(X, torch.Tensor)
-    Xt = torch.from_numpy(np.ascontiguousarray(X)) if as_numpy else X
-    dev = Xt.device
+    as_numpy = not isinstance(X, torch.Tensor) and device is None
+    Xt = X if isinstance(X, torch.Tensor) else torch.from_numpy(np.ascontiguousarray(X))
+    src = Xt.device
+    dev = src if device is None else torch.device(device)
     # Columns first: gathering whole rows first would copy all 180k CpGs (GBs).
-    A = Xt.index_select(1, torch.as_tensor(cols, device=dev)).index_select(
-        0, torch.as_tensor(rows, device=dev)).to(torch.float64)
+    A = Xt.index_select(1, torch.as_tensor(cols, device=src)).index_select(
+        0, torch.as_tensor(rows, device=src)).to(dev, torch.float64)
     fill_t = torch.as_tensor(fill, dtype=torch.float64, device=dev)
     A = torch.where(torch.isnan(A), fill_t.expand_as(A), A)
     if center is None:

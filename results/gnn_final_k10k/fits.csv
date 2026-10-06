@@ -1,0 +1,4 @@
+seed,model,n_train,n_val,k,time_s,prep_s,best_alpha_index,n_nonzero
+0,enet,6003,1415,10000,0.0,82.9,33,742
+1,enet,6152,1266,10000,0.0,73.8,31,486
+2,enet,6122,1296,10000,0.0,64.7,37,1298

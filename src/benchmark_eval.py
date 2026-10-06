@@ -105,7 +105,11 @@ def scores(pred: pd.DataFrame, meta: pd.DataFrame, pvals: pd.DataFrame) -> pd.Da
     return pd.DataFrame(rows)
 
 
-def make_figure(summary: pd.DataFrame, path) -> None:
+CLOCK_LABELS = {"HorvathV1": "Horvath 2013", "Hannum": "Hannum 2013", "PhenoAgeV1": "PhenoAge 2018",
+                "HorvathV2": "Horvath skin & blood 2018"}
+
+
+def make_figure(summary: pd.DataFrame, path, n_seeds: int) -> None:
     """Total score, AA2 hits, and healthy-control MedAE and bias per model."""
     import matplotlib.pyplot as plt
 
@@ -116,7 +120,10 @@ def make_figure(summary: pd.DataFrame, path) -> None:
     s = summary.sort_values("score_mean", ascending=True).reset_index(drop=True)
 
     def label(m):
-        return m if m in CLOCKS else model_label(m, " ")
+        if m in CLOCKS:
+            return CLOCK_LABELS[m]
+        name, _, tag = m.partition(" [")
+        return model_label(name, " ") + (f" [{tag}" if tag else "")
 
     colors = [ps.INK_2 if m in CLOCKS else ps.ORANGE for m in s.model]
     fig, axes = plt.subplots(1, 4, figsize=(15, 0.36 * len(s) + 1.6), sharey=True,
@@ -132,8 +139,8 @@ def make_figure(summary: pd.DataFrame, path) -> None:
         if col == "hc_mede":
             ax.axvline(0, color=ps.INK, lw=0.8)
     axes[0].set_yticks(y, [label(m) for m in s.model], fontsize=8)
-    fig.suptitle("ComputAgeBench benchmark: our clocks (orange; mean $\\pm$ SD over 3 seeds) vs published clocks (gray)",
-                 fontsize=10)
+    fig.suptitle(f"ComputAgeBench benchmark: our clocks (orange; mean $\\pm$ SD over {n_seeds} seed"
+                 f"{'s' if n_seeds != 1 else ''}) vs published clocks (gray)", fontsize=10)
     fig.savefig(path, bbox_inches="tight")
     plt.close(fig)
     print("wrote", path)
@@ -186,7 +193,7 @@ def main() -> None:
     show = summary[["model", "score_mean", "score_std", "AA2_mean", "AA2_tasks_mean", "AA1_mean", "AA1_tasks_mean",
                     "hc_medae_mean", "hc_mede_mean", "hc_mae_mean"]]
     print(show.round(2).to_string(index=False))
-    make_figure(summary, FIGURES_DIR / "fig_benchmark.png")
+    make_figure(summary, FIGURES_DIR / "fig_benchmark.png", int(sc.seed.nunique()))
 
 
 if __name__ == "__main__":
