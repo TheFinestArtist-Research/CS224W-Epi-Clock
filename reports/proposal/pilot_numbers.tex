@@ -1,8 +1,26 @@
-% Placeholder; overwritten by src/proposal_numbers.py from results/gnn_pilot/.
-\newcommand{\enRand}{--}\newcommand{\enLso}{--}\newcommand{\enGap}{--}\newcommand{\enBias}{--}
-\newcommand{\mlpRand}{--}\newcommand{\mlpLso}{--}\newcommand{\mlpGap}{--}\newcommand{\mlpBias}{--}
-\newcommand{\gcnRand}{--}\newcommand{\gcnLso}{--}\newcommand{\gcnGap}{--}\newcommand{\gcnBias}{--}
-\newcommand{\gcnRewRand}{--}\newcommand{\gcnRewLso}{--}\newcommand{\gcnRewGap}{--}\newcommand{\gcnRewBias}{--}
-\newcommand{\gcnEmpRand}{--}\newcommand{\gcnEmpLso}{--}\newcommand{\gcnEmpGap}{--}\newcommand{\gcnEmpBias}{--}
-\newcommand{\engcnRand}{--}\newcommand{\engcnLso}{--}\newcommand{\engcnGap}{--}\newcommand{\engcnBias}{--}
-\newcommand{\pilotSummary}{the GNN pilot is still running.}
+% Written by src/proposal_numbers.py from results/gnn_pilot/metrics_pooled.csv
+\newcommand{\enRand}{$2.76 \pm 0.02$}
+\newcommand{\enLso}{$3.42 \pm 0.17$}
+\newcommand{\enGap}{$+0.66$}
+\newcommand{\enBias}{$+0.57$}
+\newcommand{\mlpRand}{$3.26 \pm 0.03$}
+\newcommand{\mlpLso}{$4.23 \pm 0.15$}
+\newcommand{\mlpGap}{$+0.97$}
+\newcommand{\mlpBias}{$+1.20$}
+\newcommand{\gcnRand}{$3.44 \pm 0.04$}
+\newcommand{\gcnLso}{$4.89 \pm 0.45$}
+\newcommand{\gcnGap}{$+1.45$}
+\newcommand{\gcnBias}{$-0.06$}
+\newcommand{\gcnRewRand}{$3.50 \pm 0.06$}
+\newcommand{\gcnRewLso}{$4.64 \pm 0.54$}
+\newcommand{\gcnRewGap}{$+1.14$}
+\newcommand{\gcnRewBias}{$+0.92$}
+\newcommand{\gcnEmpRand}{$3.46 \pm 0.07$}
+\newcommand{\gcnEmpLso}{$4.61 \pm 0.12$}
+\newcommand{\gcnEmpGap}{$+1.15$}
+\newcommand{\gcnEmpBias}{$+0.63$}
+\newcommand{\engcnRand}{$2.76 \pm 0.02$}
+\newcommand{\engcnLso}{$3.84 \pm 0.86$}
+\newcommand{\engcnGap}{$+1.08$}
+\newcommand{\engcnBias}{$+0.57$}
+\newcommand{\pilotSummary}{on the same \pilotK{} CpGs, neither the MLP nor the GCN beats ElasticNet, and the GCN loses the most when whole studies are held out (LSO gap \gcnGap{} vs.\ \enGap{} years). The real co-methylation graph is not reliably better than a rewired, random, or empty graph: paired per-fold differences are within 0.1 years under random splits, and under LSO the real graph is 0.3--0.6 years worse (95\% CIs include 0). An ElasticNet + GCN correction never moves the random-split predictions, and in 2 of 15 LSO folds the correction chosen on validation studies hurts the test studies (e.g., MAE $3.66 \to 8.61$).}

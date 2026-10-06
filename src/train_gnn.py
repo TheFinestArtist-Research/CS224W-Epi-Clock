@@ -464,22 +464,21 @@ def make_figure(out, path, models) -> None:
         ax.bar(xx, means, width=w, color=ps.PROTOCOL_COLORS[protocol], label=ps.PROTOCOL_LABELS[protocol])
         if n_seeds > 1:
             ax.errorbar(xx, means, yerr=np.nan_to_num(sds), fmt="none", ecolor=ps.INK, elinewidth=1, capsize=2.5)
-        for xi, v in zip(xx, means):
-            ax.text(xi, v + 0.06, f"{v:.2f}", ha="center", va="bottom", fontsize=7, color=ps.INK_2)
+        for xi, v, sd in zip(xx, means, np.nan_to_num(sds)):
+            ax.text(xi, v + sd + 0.05, f"{v:.2f}", ha="center", va="bottom", fontsize=7, color=ps.INK_2)
     if ref.exists():
         r = pd.read_csv(ref, index_col=0)
         for protocol in protocols:
             v = r.loc[protocol, "mae_mean"]
-            ax.axhline(v, color=ps.PROTOCOL_COLORS[protocol], lw=1, zorder=0)
-            ax.text(len(models) - 0.45, v + 0.04, f"ElasticNet, 10k CpGs + refit: {v:.2f}", ha="right",
-                    fontsize=7, color=ps.INK_2)
+            ax.axhline(v, color=ps.PROTOCOL_COLORS[protocol], lw=1, ls="--", zorder=0,
+                       label=f"ElasticNet, 10k CpGs, nested CV ({protocol}): {v:.2f}")
     ax.set_xticks(x, [model_label(m) for m in models], fontsize=8)
     ax.grid(axis="x", visible=False)
     ax.set_ylabel("MAE (years)")
-    ax.set_ylim(0, np.nanmax(pooled.mae) * 1.25)
+    ax.set_ylim(0, np.nanmax(pooled.mae) * 1.35)
     ax.set_title(f"Test MAE, same {int(pd.read_csv(out / 'folds.csv').k.iloc[0]):,} CpGs for every model "
                  f"({n_seeds} seed{'s' if n_seeds != 1 else ''})")
-    ax.legend(loc="upper left", fontsize=7.5)
+    ax.legend(loc="upper left", fontsize=7.5, ncol=2)
     ps.panel_label(ax, "a")
 
     ax = axes[1]
@@ -498,12 +497,12 @@ def make_figure(out, path, models) -> None:
     if n_seeds > 1:
         ax.errorbar(vals, np.arange(len(models)), xerr=np.nan_to_num(errs), fmt="none", ecolor=ps.INK,
                     elinewidth=1, capsize=2.5)
-    for yi, v in enumerate(vals):
-        ax.text(v + 0.02, yi, f"+{v:.2f}", va="center", fontsize=7.5, color=ps.INK_2)
+    for yi, (v, e) in enumerate(zip(vals, np.nan_to_num(errs))):
+        ax.text(max(v + e, v) + 0.03, yi, f"{v:+.2f}", va="center", fontsize=7.5, color=ps.INK_2)
     ax.set_yticks(np.arange(len(models)), [model_label(m, " ") for m in models], fontsize=8)
     ax.invert_yaxis()
     ax.grid(axis="y", visible=False)
-    ax.set_xlim(0, np.nanmax(vals) * 1.35)
+    ax.set_xlim(min(0, np.nanmin(vals - errs) * 1.1), np.nanmax(vals + errs) * 1.2)
     ax.set_xlabel("MAE increase under leave-study-out (years)")
     ax.set_title("Study-shift gap (LSO - random)")
     ps.panel_label(ax, "b")
