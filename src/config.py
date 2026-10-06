@@ -61,7 +61,8 @@ CELLTYPE_REPLACE = [("T-cells", "T cells"), ("B-cells", "B cells")]
 # is identified by (study, age, sex), and the random protocol keeps a donor's
 # samples in one fold (otherwise the same person, same age, is in train and test).
 # Found by: >1 cell type in a study and (age, sex) repeated across cell types.
-# Limitation: twin/family cohorts (e.g. GSE56105) cannot be grouped from this meta.
+# Other repeated people (replicates, repeat visits, the same cohort in two GEO
+# series, some twins) are found from the data by src/find_duplicates.py.
 MULTI_CELLTYPE_DONOR_STUDIES = ("GSE110554", "GSE184269", "GSE59065")
 
 # Horvath (2013) log-linear age transform: log scale below ADULT_AGE, linear above.

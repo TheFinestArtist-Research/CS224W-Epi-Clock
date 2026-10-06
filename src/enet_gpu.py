@@ -9,7 +9,10 @@ Same objective, alpha grid, and stopping rule as ``sklearn.linear_model.ElasticN
   (O'Donoghue and Candes, 2015). The smooth part is the squared loss plus the
   ridge term; the proximal step is soft-thresholding.
 * Stopping rule: scikit-learn's duality gap for coordinate descent,
-  ``gap < tol * ||y||^2`` (on centered data), so "converged" means the same here.
+  ``gap < tol * ||y||^2`` (on centered data). In float32 a few fits stall just
+  above tol (a precision floor, not a bug): once within 5x of tol, they stop
+  when the gap has not improved for ``patience`` checks, and are counted as not
+  converged; ``folds.csv`` records their largest gap.
 * Path: alphas from alpha_max = max|X^T y| / (n * l1_ratio) down to
   eps * alpha_max on a log grid (scikit-learn's ``_alpha_grid``), warm-started.
 * Intercept: X and y are centered with the training rows of each fit, as in
@@ -17,8 +20,10 @@ Same objective, alpha grid, and stopping rule as ``sklearn.linear_model.ElasticN
 
 Why: scikit-learn's coordinate descent takes minutes per fit on 6,000 x 10,000
 dense data. The objective is strongly convex (l1_ratio < 1), so any solver that
-reaches the same duality gap finds the same solution. We check this against
-scikit-learn on real folds (see LOG.md). The same solver can later take a graph
+reaches a small duality gap is close to the same solution. Checked against
+scikit-learn in tests/test_core.py and src/validate_enet_gpu.py; on real folds
+the final-model predictions are within 0.1 years of a tightly converged
+float64 fit (code review, see LOG.md). The same solver can later take a graph
 Laplacian penalty for the GLMgraph-style baseline.
 """
 
@@ -123,7 +128,8 @@ def enet_path(X: torch.Tensor, y: torch.Tensor, alphas, l1_ratio: float, tol: fl
 
 def enet_path_multi(A: torch.Tensor, y: torch.Tensor, masks: torch.Tensor, alphas, l1_ratio: float,
                     tol: float = 1e-4, max_iter: int = 20000, check_every: int = 10,
-                    W0: torch.Tensor | None = None, feature_masks: torch.Tensor | None = None):
+                    W0: torch.Tensor | None = None, feature_masks: torch.Tensor | None = None,
+                    patience: int = 30, stall_factor: float = 5.0):
     """Solve K ElasticNet paths at once, one per row subset of the same matrix.
 
     Fold k uses rows where ``masks[:, k] == 1``, centered with that fold's own
@@ -140,6 +146,11 @@ def enet_path_multi(A: torch.Tensor, y: torch.Tensor, masks: torch.Tensor, alpha
         feature_masks: optional (p, K) 0/1 tensor; fold k may only use features
             with mask 1 (others stay exactly 0). This lets each CV fold use the
             features screened on its own training rows (nested screening).
+        patience, stall_factor: a fold whose gap is already below
+            ``stall_factor * tol`` stops when the gap has not reached a new
+            minimum for ``patience`` checks (the float32 floor, about 1-1.5 x tol);
+            it counts as not converged. Farther from tol, FISTA's gap can plateau
+            for a long time and still drop, so no early stop there.
 
     Returns:
         coefs (K, n_alphas, p), intercepts (K, n_alphas), iters (n_alphas, K),
@@ -188,6 +199,8 @@ def enet_path_multi(A: torch.Tensor, y: torch.Tensor, masks: torch.Tensor, alpha
         t = torch.ones(K, device=dev, dtype=dt)
         active = torch.ones(K, dtype=torch.bool, device=dev)
         gap = torch.full((K,), math.inf, device=dev, dtype=dt)
+        best_gap = torch.full((K,), math.inf, device=dev, dtype=dt)
+        since_best = torch.zeros(K, dtype=torch.int64, device=dev)
         iters = torch.zeros(K, dtype=torch.int64, device=dev)
         for it in range(1, max_iter + 1):
             R = Yc - Xmul(Z)
@@ -217,7 +230,11 @@ def enet_path_multi(A: torch.Tensor, y: torch.Tensor, masks: torch.Tensor, alpha
                 gap_k = gap_k + a_l1 * W_new.abs().sum(0) - const * (Rw * Yc).sum(0) \
                     + 0.5 * (l2 * nk) * (1 + const ** 2) * (W_new ** 2).sum(0)
                 gap = torch.where(active, gap_k, gap)
-                active = active & (gap >= tol_abs)
+                improved = gap < best_gap * (1 - 1e-3)
+                best_gap = torch.where(improved, gap, best_gap)
+                since_best = torch.where(improved, torch.zeros_like(since_best), since_best + 1)
+                stalled = (since_best >= patience) & (gap < stall_factor * tol_abs)
+                active = active & (gap >= tol_abs) & ~stalled
                 if not bool(active.any()):
                     break
         W = W_prev
@@ -284,7 +301,11 @@ class ElasticNetCVGPU:
             masks[:, n_cv] = 1.0
             coefs, icepts, iters, gaps, conv = enet_path_multi(Xt, yt, masks, self.alphas_, self.l1_ratio,
                                                                self.tol, self.max_iter, feature_masks=Fm)
-            self.n_not_converged_ = int((~conv).sum())
+            # Count the CV fits plus the final model at the chosen alpha; the final
+            # column's fits at other alphas are only warm starts and are not used.
+            cv_bad = ~conv[:, :n_cv]
+            gaps_cv = gaps[:, :n_cv]
+            self.max_rel_gap_not_converged_ = float(gaps_cv[cv_bad].max()) if cv_bad.any() else 0.0
             for k, (_, te) in enumerate(self.cv):
                 te_t = torch.as_tensor(te, device=self.device)
                 pred = Xt[te_t] @ coefs[k].T + icepts[k]  # (n_test, n_alphas)
@@ -296,6 +317,7 @@ class ElasticNetCVGPU:
             self.intercept_ = float(icepts[n_cv, best])
             self.final_gap_ = float(gaps[best, n_cv])
             self.final_iter_ = int(iters[best, n_cv])
+            self.n_not_converged_ = int(cv_bad.sum()) + int(not conv[best, n_cv])
             self.path_iters_ = iters
             del masks, coefs, Xt
             if self.device == "cuda":

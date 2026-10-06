@@ -161,7 +161,9 @@ def prepare_design(X, rows: np.ndarray, cols: np.ndarray, fill: np.ndarray,
     as_numpy = not isinstance(X, torch.Tensor)
     Xt = torch.from_numpy(np.ascontiguousarray(X)) if as_numpy else X
     dev = Xt.device
-    A = Xt[torch.as_tensor(rows, device=dev)][:, torch.as_tensor(cols, device=dev)].to(torch.float64)
+    # Columns first: gathering whole rows first would copy all 180k CpGs (GBs).
+    A = Xt.index_select(1, torch.as_tensor(cols, device=dev)).index_select(
+        0, torch.as_tensor(rows, device=dev)).to(torch.float64)
     fill_t = torch.as_tensor(fill, dtype=torch.float64, device=dev)
     A = torch.where(torch.isnan(A), fill_t.expand_as(A), A)
     if center is None:
@@ -178,10 +180,16 @@ def prepare_design(X, rows: np.ndarray, cols: np.ndarray, fill: np.ndarray,
 
 
 def run_fold(X, y_age, studies, cohorts, donors, tr, te, protocol, seed, fold, args):
-    """Fit one outer fold. Returns (test predictions in years, info dict).
+    """Fit one outer fold.
 
     ``studies`` (DatasetID) is used for reporting; ``cohorts`` (studies that
     share people merged) and ``donors`` define the inner folds.
+
+    Returns:
+        pred_te: test predictions in years.
+        test_imputed: per test sample, the fraction of the model's CpGs that were
+            missing and therefore imputed with the training mean.
+        info: per-fold diagnostics (written to folds.csv).
     """
     t0 = time.time()
     y_tr = horvath_transform(y_age[tr], ADULT_AGE)
@@ -194,6 +202,9 @@ def run_fold(X, y_age, studies, cohorts, donors, tr, te, protocol, seed, fold, a
     masks = np.stack([np.isin(cols, sel) for sel in selected], axis=1)   # (len(cols), K + 1)
     t_screen = time.time() - t0
 
+    if X.is_cuda:
+        torch.cuda.empty_cache()
+        torch.cuda.reset_peak_memory_stats()
     A_tr, center, scale = prepare_design(X, tr, cols, mean[cols])
     A_te, _, _ = prepare_design(X, te, cols, mean[cols], center, scale)
     inner_splits = [(np.flatnonzero(inner != f), np.flatnonzero(inner == f)) for f in range(K)]
@@ -203,6 +214,15 @@ def run_fold(X, y_age, studies, cohorts, donors, tr, te, protocol, seed, fold, a
 
     pred_te = horvath_inverse(model.predict(A_te), ADULT_AGE)
     pred_tr = horvath_inverse(model.predict(A_tr), ADULT_AGE)
+    # How many of the model's CpGs were missing (imputed with the training mean,
+    # i.e. contribute nothing) in each test sample.
+    used = cols[model.coef_ != 0]
+    if len(used):
+        sub = X.index_select(1, torch.as_tensor(used, device=X.device)).index_select(
+            0, torch.as_tensor(te, device=X.device))
+        test_imputed = torch.isnan(sub).to(torch.float64).mean(dim=1).cpu().numpy()
+    else:
+        test_imputed = np.zeros(len(te))
     outer_sel = selected[K]
     inner_overlap = np.mean([len(np.intersect1d(s, outer_sel)) / len(outer_sel) for s in selected[:K]])
     best = int(np.argmin(np.abs(model.alphas_ - model.alpha_)))
@@ -219,10 +239,13 @@ def run_fold(X, y_age, studies, cohorts, donors, tr, te, protocol, seed, fold, a
         "train_mae": float(np.mean(np.abs(pred_tr - y_age[tr]))),
         "test_mae": float(np.mean(np.abs(pred_te - y_age[te]))),
         "fits_not_converged": int(model.n_not_converged_),
+        "max_rel_gap_not_converged": float(model.max_rel_gap_not_converged_),
         "final_rel_gap": float(model.final_gap_),
+        "test_imputed_frac_mean": float(test_imputed.mean()),
+        "gpu_peak_gb": round(torch.cuda.max_memory_allocated() / 1e9, 2) if X.is_cuda else 0.0,
         "time_screen_s": round(t_screen, 1), "time_total_s": round(time.time() - t0, 1),
     }
-    return pred_te, info
+    return pred_te, test_imputed, info
 
 
 def age_group(age: pd.Series) -> pd.Series:
@@ -291,7 +314,7 @@ def make_figure(out_dir, path) -> None:
     n_seeds = pooled.seed.nunique()
     ps.apply_style()
     fig = plt.figure(figsize=(12.5, 9.2))
-    gs = fig.add_gridspec(2, 3, height_ratios=[1, 0.95], hspace=0.5, wspace=0.34)
+    gs = fig.add_gridspec(2, 3, height_ratios=[1, 0.95], hspace=0.42, wspace=0.34)
     lim = (-2, 105)
 
     def pm(m: pd.Series, fmt: str) -> str:
@@ -314,7 +337,7 @@ def make_figure(out_dir, path) -> None:
         ax.set_aspect("equal")
         ax.set_xlabel("Chronological age (years)")
         ax.set_ylabel("Predicted age (years)")
-        ax.set_title(f"{ps.PROTOCOL_LABELS[protocol]} (seed {seed0})")
+        ax.set_title(f"{ps.PROTOCOL_LABELS[protocol]}, seed {seed0}")
         ps.panel_label(ax, "ab"[k])
 
     # (c) metric comparison, mean ± SD over seeds.
@@ -436,14 +459,14 @@ def main() -> None:
             f_ids = folds[f"{protocol}_s{seed}"].to_numpy()
             for fold in (range(1) if args.quick else range(args.n_folds)):
                 tr, te = np.flatnonzero(f_ids != fold), np.flatnonzero(f_ids == fold)
-                pred, info = run_fold(X, age, studies, cohorts, donors, tr, te, protocol, seed, fold, args)
+                pred, imputed, info = run_fold(X, age, studies, cohorts, donors, tr, te, protocol, seed, fold, args)
                 infos.append(info)
                 print(f"{protocol:6s} seed {seed} fold {fold}: test MAE {info['test_mae']:.2f} "
                       f"(train {info['train_mae']:.2f}), alpha {info['alpha']:.4g} [{info['alpha_index']}], "
                       f"{info['n_nonzero']} CpGs, union {info['n_cpgs_union']}, "
                       f"not converged {info['fits_not_converged']}, {info['time_total_s']:.0f}s", flush=True)
                 pred_rows.append(pd.DataFrame({"SampleID": samples.index[te], "protocol": protocol, "seed": seed,
-                                               "fold": fold, "pred": pred}))
+                                               "fold": fold, "pred": pred, "model_cpgs_imputed": imputed}))
                 pd.DataFrame(infos).to_csv(OUT / "folds.csv", index=False)  # checkpoint
 
     pred = pd.concat(pred_rows, ignore_index=True)

@@ -1,0 +1,30 @@
+{
+  "protocols": [
+    "random",
+    "lso"
+  ],
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "n_folds": 5,
+  "inner_folds": 5,
+  "top_k": 10000,
+  "max_missing": 0.1,
+  "l1_ratio": 0.5,
+  "n_alphas": 40,
+  "eps": 0.001,
+  "tol": 0.0001,
+  "max_iter": 2000,
+  "device": "cuda",
+  "quick": false,
+  "out_tag": "",
+  "plot_only": false,
+  "n_samples": 7418,
+  "n_cpgs_common": 180335,
+  "adult_age": 20.0,
+  "solver": "enet_gpu.ElasticNetCVGPU (batched FISTA, float32)",
+  "nested_screening": true,
+  "runtime_min": 57.0
+}
