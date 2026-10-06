@@ -73,7 +73,7 @@ def rewire_degree_preserving(edge_index: torch.Tensor, num_nodes: int, seed: int
     m = G.number_of_edges()
     if m >= 2:
         nx.double_edge_swap(G, nswap=swaps_per_edge * m, max_tries=100 * swaps_per_edge * m, seed=seed)
-    e = torch.tensor(list(G.edges()), dtype=torch.long).T
+    e = torch.tensor(list(G.edges()), dtype=torch.long).reshape(-1, 2).T
     return to_undirected(e, num_nodes=num_nodes).to(edge_index.device)
 
 

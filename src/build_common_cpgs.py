@@ -41,11 +41,11 @@ from collections import Counter
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import pyarrow.parquet as pq
 
 import plot_style as ps
 from config import EXCLUDED_SAMPLES, FIGURES_DIR, PLATFORM_ORDER, PROCESSED_DIR, RESULTS_DIR
-from data import SUFFIX, cpg_row_map, load_meta, read_probe_ids, read_study_matrix, row_observed_counts, study_files
+from data import (SUFFIX, cpg_row_map, load_meta, read_probe_ids, read_study_matrix, row_observed_counts,
+                  sample_columns, study_files)
 from meta_summary import to_markdown
 
 OUT = RESULTS_DIR / "cpg"
@@ -175,7 +175,7 @@ def compute() -> None:
     sample_rows, study_rows = [], []
     r0 = 0
     for k, (ds, path) in enumerate(files.items(), 1):
-        cols = [c for c in pq.ParquetFile(path).schema_arrow.names if c != "index"]
+        cols = sample_columns(path)
         keep = [c for c in cols if c in meta.index]  # drops excluded samples
         qc: dict = {}
         Xs, _ = read_study_matrix(path, common, keep, qc=qc)

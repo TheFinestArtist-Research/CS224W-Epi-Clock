@@ -220,3 +220,76 @@ def test_zero_output_models_start_at_zero():
     ei = torch.tensor([[0, 1], [1, 0]])
     assert torch.all(GCNClock(30, hidden=8).zero_output()(x, ei) == 0)
     assert torch.all(MLPClock(30).zero_output()(x) == 0)
+
+
+def test_graph_enet_without_graph_matches_sklearn():
+    torch = pytest.importorskip("torch")
+    from sklearn.linear_model import ElasticNet
+
+    from graph_linear import graph_enet_path
+
+    rng = np.random.default_rng(2)
+    n, p = 200, 40
+    X = rng.normal(size=(n, p)) + 0.5
+    y = X[:, :5] @ rng.normal(size=5) + 0.3 * rng.normal(size=n) + 2.0
+    alphas = [0.5, 0.1, 0.02]
+    coefs, icepts, _, conv = graph_enet_path(torch.tensor(X), torch.tensor(y), alphas, 0.5, S=None, tol=1e-8,
+                                             max_iter=50000)
+    assert all(conv)
+    for a, w, b in zip(alphas, coefs.numpy(), icepts.numpy()):
+        sk = ElasticNet(alpha=a, l1_ratio=0.5, tol=1e-10, max_iter=100000).fit(X, y)
+        assert np.allclose(sk.coef_, w, atol=1e-5) and sk.intercept_ == pytest.approx(float(b), abs=1e-5)
+
+
+def test_graph_enet_matches_augmented_lasso():
+    """With Q = G^T G, the graph penalty equals a lasso on rows sqrt(n*l2)*G appended to X."""
+    torch = pytest.importorskip("torch")
+    from sklearn.linear_model import Lasso
+
+    from graph_linear import graph_enet_path, signed_norm_adjacency
+
+    rng = np.random.default_rng(3)
+    n, p = 150, 12
+    base = rng.normal(size=(n, 3))
+    X = np.repeat(base, 4, axis=1) * np.tile([1, 1, -1, 1], 3) + 0.5 * rng.normal(size=(n, p))
+    y = base @ np.array([1.0, -1.0, 0.5]) + 0.2 * rng.normal(size=n)
+    edges = torch.tensor([[0, 1], [1, 0], [1, 2], [2, 1], [4, 5], [5, 4], [8, 11], [11, 8]]).T
+    S = signed_norm_adjacency(edges, p, torch.tensor(X))
+    assert torch.allclose(S, S.T) and float(torch.linalg.eigvalsh(S).abs().max()) <= 1 + 1e-9
+    assert S[1, 2] < 0 and S[0, 1] > 0          # feature 2 is sign-flipped
+    alpha, rho, gamma = 0.05, 0.5, 1.0
+    coefs, _, _, conv = graph_enet_path(torch.tensor(X), torch.tensor(y), [alpha], rho, S=S, gamma=gamma,
+                                        tol=1e-9, max_iter=200000)
+    assert all(conv)
+    Q = np.eye(p) - gamma * S.numpy()
+    evals, evecs = np.linalg.eigh(Q)
+    G = (evecs * np.sqrt(np.clip(evals, 0, None))) @ evecs.T     # Q = G^T G
+    Xc, yc = X - X.mean(0), y - y.mean()
+    l1, l2 = alpha * rho, alpha * (1 - rho)
+    Xa = np.vstack([Xc, np.sqrt(n * l2) * G])
+    ya = np.concatenate([yc, np.zeros(p)])
+    las = Lasso(alpha=n * l1 / len(ya), fit_intercept=False, tol=1e-12, max_iter=1000000).fit(Xa, ya)
+    assert np.allclose(las.coef_, coefs[0].numpy(), atol=1e-5)
+
+
+@pytest.mark.parametrize("conv", ["gcn", "sage", "gin", "graphconv", "gat", "pna", "rgcn"])
+def test_gnn_clock_batch_equals_one_sample_at_a_time(conv):
+    """Static-graph and disjoint-copy batching give the same output as single samples."""
+    torch = pytest.importorskip("torch")
+    from torch_geometric.utils import degree, to_undirected
+
+    from gnn_models import GNNClock
+
+    torch.manual_seed(0)
+    n = 25
+    ei = to_undirected(torch.randint(0, n, (2, 60)), num_nodes=n)
+    ei = ei[:, ei[0] != ei[1]]
+    et = torch.randint(0, 3, (ei.shape[1],)) if conv == "rgcn" else None
+    deg = torch.bincount(degree(ei[1], n, dtype=torch.long))
+    model = GNNClock(n, conv, hidden=8, deg=deg, heads=2).eval()
+    torch.nn.init.normal_(model.readout)           # nonzero output
+    x = torch.randn(5, n)
+    with torch.no_grad():
+        batch = model(x, ei, et)
+        single = torch.cat([model(x[i:i + 1], ei, et) for i in range(5)])
+    assert torch.allclose(batch, single, atol=1e-5)

@@ -6,6 +6,9 @@ Resources (each in its own folder; a ``manifest.json`` records URL, size, SHA-25
             from the Zhou lab InfiniumAnnotation (https://zwdzwd.github.io/InfiniumAnnotation)
   genage/   GenAge human aging genes (https://genomics.senescence.info)
   cellage/  CellAge cellular senescence genes (https://genomics.senescence.info)
+  computage/ the computage 0.1.7 wheel (PyPI, CC BY-SA 4.0). Only its published-clock
+            coefficient tables are used (``reference_clocks.py`` reads them from the
+            zip); the package code is not installed or run.
 
 Only standard library; run from ``Agent/``::
 
@@ -33,6 +36,8 @@ FILES = {
     ],
     "genage": ["https://genomics.senescence.info/genes/human_genes.zip"],
     "cellage": ["https://genomics.senescence.info/cells/cellAge.zip"],
+    "computage": ["https://files.pythonhosted.org/packages/e0/54/5a4786e10128625b56d7706b9fcef59093192563f8b0350ea83a1b25afc6/"
+                  "computage-0.1.7-py3-none-any.whl"],
 }
 
 

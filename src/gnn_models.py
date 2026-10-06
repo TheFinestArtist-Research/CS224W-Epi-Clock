@@ -1,59 +1,130 @@
-"""Neural epigenetic clocks: a GCN on a shared CpG graph and an MLP baseline.
+"""Neural epigenetic clocks: GNNs on a shared CpG graph and an MLP baseline.
 
-Both models take one sample as a vector of standardized beta values over the
+All models take one sample as a vector of standardized beta values over the
 same selected CpGs (shape ``[batch, num_cpgs]``) and predict transformed age.
-Both contain a linear skip term (a plain linear clock), so the hidden layers
+All contain a linear skip term (a plain linear clock), so the hidden layers
 only have to learn what a linear clock misses. That keeps the comparison fair:
-any difference between the GCN on the real graph and on a random graph comes
+any difference between a GNN on the real graph and on a random graph comes
 from the graph structure, not from capacity.
+
+Batching. Every sample has the same graph, so node states have shape
+``[B, N, H]``. Convolutions that accept this shape with one shared
+``edge_index`` (PyG "static graph" support: GCN, GraphSAGE, GIN, GraphConv) run
+on it directly. The others (GAT, PNA, RGCN) see one big disjoint graph of B
+copies, ``[B * N, H]``, with the edge index repeated B times (cached per batch
+size).
 """
 
 from __future__ import annotations
 
 import torch
 from torch import nn
-from torch_geometric.nn import GCNConv
+from torch_geometric.nn import GATConv, GCNConv, GINConv, GraphConv, PNAConv, RGCNConv, SAGEConv
+
+CONVS = ("gcn", "sage", "gin", "graphconv", "gat", "pna", "rgcn")
+STATIC_CONVS = {"gcn", "sage", "gin", "graphconv"}   # accept x of shape [B, N, H] with a shared edge_index
 
 
-class GCNClock(nn.Module):
-    """GCN clock on one graph shared by all samples (PyG static-graph batching).
+def make_conv(kind: str, hidden: int, heads: int = 4, num_relations: int = 3,
+              deg: torch.Tensor | None = None) -> nn.Module:
+    """One message-passing layer that maps ``hidden`` -> ``hidden`` channels.
+
+    Args:
+        kind: one of :data:`CONVS`.
+        heads: attention heads for GAT (``hidden`` must be divisible by it).
+        num_relations: edge types for RGCN.
+        deg: in-degree histogram for PNA (``torch_geometric.utils.degree`` then bincount).
+    """
+    if kind == "gcn":
+        return GCNConv(hidden, hidden, cached=True)
+    if kind == "sage":
+        return SAGEConv(hidden, hidden)
+    if kind == "gin":
+        return GINConv(nn.Sequential(nn.Linear(hidden, hidden), nn.ReLU(), nn.Linear(hidden, hidden)),
+                       train_eps=True)
+    if kind == "graphconv":
+        return GraphConv(hidden, hidden)
+    if kind == "gat":
+        return GATConv(hidden, hidden // heads, heads=heads)
+    if kind == "pna":
+        return PNAConv(hidden, hidden, aggregators=["mean", "min", "max", "std"],
+                       scalers=["identity", "amplification", "attenuation"], deg=deg)
+    if kind == "rgcn":
+        return RGCNConv(hidden, hidden, num_relations)
+    raise ValueError(f"unknown conv {kind!r}; choose from {CONVS}")
+
+
+class GNNClock(nn.Module):
+    """GNN clock on one graph shared by all samples.
 
     Node input: the CpG's value times a learned vector, plus a learned embedding
     of the CpG's identity (without it, nodes with the same value would look the
-    same). Then ``num_layers`` residual GCN layers. Readout: a node-specific
-    linear map of the final node states (the node order is fixed, so this keeps
-    which CpG said what), plus the linear skip on the raw values.
+    same). Then ``num_layers`` residual message-passing layers. Readout: a
+    node-specific linear map of the final node states (the node order is fixed,
+    so this keeps which CpG said what), plus the linear skip on the raw values.
 
     Args:
         num_nodes: number of CpGs (graph nodes).
+        conv: layer type, one of :data:`CONVS`.
         hidden: node-state size.
-        num_layers: GCN layers (each sees one more hop).
+        num_layers: message-passing layers (each sees one more hop).
         dropout: dropout on node states.
+        heads, num_relations, deg: passed to :func:`make_conv`.
     """
 
-    def __init__(self, num_nodes: int, hidden: int = 32, num_layers: int = 2, dropout: float = 0.2):
+    def __init__(self, num_nodes: int, conv: str = "gcn", hidden: int = 32, num_layers: int = 2,
+                 dropout: float = 0.2, heads: int = 4, num_relations: int = 3, deg: torch.Tensor | None = None):
         super().__init__()
+        self.kind = conv
         self.value_proj = nn.Parameter(torch.randn(hidden) * 0.1)
         self.node_emb = nn.Parameter(torch.randn(num_nodes, hidden) * 0.1)
-        self.convs = nn.ModuleList(GCNConv(hidden, hidden, cached=True) for _ in range(num_layers))
+        self.convs = nn.ModuleList(make_conv(conv, hidden, heads, num_relations, deg) for _ in range(num_layers))
         self.norms = nn.ModuleList(nn.LayerNorm(hidden) for _ in range(num_layers))
         self.readout = nn.Parameter(torch.zeros(num_nodes, hidden))
         self.skip = nn.Linear(num_nodes, 1)
         self.dropout = nn.Dropout(dropout)
+        self._batched: dict = {}
 
-    def zero_output(self) -> "GCNClock":
+    def zero_output(self) -> "GNNClock":
         """Start with output 0 (used when the model learns a correction to another clock)."""
         nn.init.zeros_(self.readout)
         nn.init.zeros_(self.skip.weight)
         nn.init.zeros_(self.skip.bias)
         return self
 
-    def forward(self, x: torch.Tensor, edge_index: torch.Tensor) -> torch.Tensor:
+    def _disjoint(self, edge_index, edge_type, B: int, N: int):
+        """Edge index (and types) of B disjoint copies of the graph, cached per batch size."""
+        key = (B, edge_index.data_ptr(), edge_index.shape[1])
+        if key not in self._batched:
+            E = edge_index.shape[1]
+            offset = (torch.arange(B, device=edge_index.device) * N).repeat_interleave(E)
+            ei = edge_index.repeat(1, B) + offset
+            et = None if edge_type is None else edge_type.repeat(B)
+            self._batched = {key: (ei, et)}          # keep only the latest batch size
+        return self._batched[key]
+
+    def _message_pass(self, conv, h, edge_index, edge_type):
+        if self.kind in STATIC_CONVS:
+            return conv(h, edge_index)
+        B, N, H = h.shape
+        ei, et = self._disjoint(edge_index, edge_type, B, N)
+        out = conv(h.reshape(B * N, H), ei) if et is None else conv(h.reshape(B * N, H), ei, et)
+        return out.reshape(B, N, -1)
+
+    def forward(self, x: torch.Tensor, edge_index: torch.Tensor,
+                edge_type: torch.Tensor | None = None) -> torch.Tensor:
         """x: [B, N] standardized values; edge_index: [2, E] shared graph. Returns [B]."""
         h = x.unsqueeze(-1) * self.value_proj + self.node_emb           # [B, N, H]
         for conv, norm in zip(self.convs, self.norms):
-            h = h + self.dropout(torch.relu(norm(conv(h, edge_index))))  # residual message passing
+            h = h + self.dropout(torch.relu(norm(self._message_pass(conv, h, edge_index, edge_type))))
         return (h * self.readout).sum(dim=(1, 2)) + self.skip(x).squeeze(-1)
+
+
+class GCNClock(GNNClock):
+    """:class:`GNNClock` with GCN layers (the model of the GNN pilot)."""
+
+    def __init__(self, num_nodes: int, hidden: int = 32, num_layers: int = 2, dropout: float = 0.2):
+        super().__init__(num_nodes, "gcn", hidden, num_layers, dropout)
 
 
 class MLPClock(nn.Module):
@@ -74,5 +145,6 @@ class MLPClock(nn.Module):
             nn.init.zeros_(layer.bias)
         return self
 
-    def forward(self, x: torch.Tensor, edge_index: torch.Tensor | None = None) -> torch.Tensor:
+    def forward(self, x: torch.Tensor, edge_index: torch.Tensor | None = None,
+                edge_type: torch.Tensor | None = None) -> torch.Tensor:
         return self.net(x).squeeze(-1) + self.skip(x).squeeze(-1)

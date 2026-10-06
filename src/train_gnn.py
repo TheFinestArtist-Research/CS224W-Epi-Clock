@@ -1,4 +1,4 @@
-"""GNN pilot: a GCN clock on a co-methylation graph vs. matched baselines and graph controls.
+"""Graph and non-graph epigenetic clocks on the same CpGs, folds, and validation rows.
 
 Same outer folds as the ElasticNet baseline (``results/splits/outer_folds.csv``).
 For every outer fold, using training rows only:
@@ -7,40 +7,53 @@ For every outer fold, using training rows only:
    with the same protocol as the outer split (by donor for ``random``, by
    study cohort for ``lso``).
 2. On inner-train rows: keep the top-K CpGs by |Pearson r| with transformed age
-   (<= 10% missing), impute and standardize, and build the co-methylation graph
-   (``graphs.CorrelationGraph``).
-3. Fit each model on inner-train rows. Pick the epoch (neural nets) or the
-   penalty (ElasticNet) with the lowest validation error. No refit.
+   (<= 10% missing), impute and standardize, and build the graphs.
+3. Fit each model on inner-train rows. Pick the epoch, boosting round, or
+   penalty with the lowest validation error. No refit.
 4. Predict the outer test fold and map back to years.
 
-Models (all see exactly the same K CpGs and rows):
-  enet               ElasticNet on the K CpGs (l1_ratio 0.5, 40-value alpha path)
-  mlp                standalone MLP (+ linear skip)
-  gcn                standalone GCN on the real co-methylation graph
-  gcn_rewired        same, graph rewired with degrees kept (control)
-  gcn_er             same, Erdos-Renyi graph with the same number of edges (control)
-  gcn_empty          same, no edges: no message passing (control)
-  gcn_prior          GCN on a prior-knowledge graph: CpGs linked if they map to the same
-                     gene or to genes that interact in STRING v12 (score >= 700); no data used
-  gcn_prior_rewired  same, prior graph rewired with degrees kept (control)
-  enet+mlp           ElasticNet prediction + an MLP correction
-  enet+gcn           ElasticNet prediction + a GCN correction (real graph)
-  enet+gcn_*         corrections on the control graphs (optional)
+Model names are ``[enet+]<arch>[_<graph>]``:
 
-"enet+" models start exactly at the ElasticNet prediction (their output layers
-start at zero) and learn a correction (stacking). They train on out-of-fold
-ElasticNet residuals of the inner-train rows (5 protocol-matched parts), so the
-target looks like real test error. Validation picks the best epoch, and "no
-correction" is allowed, so they can only beat ElasticNet if the correction helps
-on held-out rows. The three controls answer: does any GCN gain come from the
-real graph?
+  arch   enet       ElasticNet (l1_ratio 0.5, 40-value alpha path)
+         lgbm       LightGBM (gradient-boosted trees)
+         mlp        MLP (+ linear skip)
+         genet      graph-penalized ElasticNet (``graph_linear``): the graph only
+                    changes the penalty; with no edges it is exactly ``enet``
+         gcn, sage, gin, graphconv, gat, pna, rgcn
+                    GNN clocks (``gnn_models.GNNClock``)
+  graph  (none)     co-methylation graph (|r| >= threshold on inner-train rows)
+         rewired    same graph, rewired with every degree kept (control)
+         er         Erdos-Renyi graph with the same number of edges (control)
+         empty      no edges (control)
+         prior      CpGs linked if on the same gene or on genes linked in
+                    STRING v12 (score >= 700); uses no methylation data
+         prior_rewired  prior graph, rewired (control)
+         typed      co-methylation, same-gene, and STRING edges as 3 relation
+                    types (default for rgcn; other GNNs merge the types)
+         typed_rewired  every relation rewired separately (control)
+  enet+  a correction to ElasticNet (stacking): the model's output layers start
+         at zero and it trains on out-of-fold ElasticNet residuals of the
+         inner-train rows (5 protocol-matched parts). Validation picks the best
+         epoch and "no correction" is allowed.
+  @...   optional training settings for this model only, e.g.
+         ``mlp@lr=3e-3,weight_decay=1e-2,dropout=0.5``; several settings of one
+         model in one run share the fold preparation (used for tuning).
+
+Paired controls: models with the same arch share the random seed (initial
+weights and batch order), so ``gcn`` and ``gcn_rewired`` differ only in the graph.
+
+``--final`` trains on ALL training samples (validation: 1/6 of the cohorts)
+and predicts the ComputAgeBench benchmark samples, for ``benchmark_eval.py``.
 
 Outputs: results/gnn_pilot<tag>/ (predictions.csv.gz, folds.csv, metrics_*.csv,
-config.json) and figures/fig_gnn_pilot<tag>.png.
+config.json) and figures/fig_gnn_pilot<tag>.png; with --final,
+results/gnn_final<tag>/ (bench_predictions.csv.gz, fits.csv, config.json).
 
 Run from ``Agent/``::
 
     C:\\venvs\\cs224w\\Scripts\\python.exe src/train_gnn.py --seeds 0
+    C:\\venvs\\cs224w\\Scripts\\python.exe src/train_gnn.py --models enet genet genet_rewired lgbm --out-tag _linear
+    C:\\venvs\\cs224w\\Scripts\\python.exe src/train_gnn.py --final --models enet gcn gcn_rewired
 """
 
 from __future__ import annotations
@@ -49,27 +62,93 @@ import argparse
 import copy
 import json
 import time
+import zlib
 
 import numpy as np
 import pandas as pd
 import torch
+from torch_geometric.utils import degree
 
 from baseline_elasticnet import AGE_BINS, AGE_LABELS, nested_feature_stats, prepare_design, top_k
 from build_common_cpgs import load_common_matrix
 from config import ADULT_AGE, FIGURES_DIR, RESULTS_DIR
 from data import donor_ids, horvath_inverse, horvath_transform, study_groups
 from enet_gpu import enet_path_multi
-from gnn_models import GCNClock, MLPClock
 from gene_graph import knowledge_graph
+from gnn_models import CONVS, GNNClock, MLPClock
+from graph_linear import fit_graph_enet, signed_norm_adjacency
 from graphs import CorrelationGraph, graph_stats, random_graph_like, rewire_degree_preserving
 from metrics import grouped_metrics
 from splits import make_folds
 
-MODELS = ("enet", "mlp", "gcn", "gcn_rewired", "gcn_er", "gcn_empty", "gcn_prior", "gcn_prior_rewired",
-          "enet+mlp", "enet+gcn", "enet+gcn_prior",
-          "enet+gcn_rewired", "enet+gcn_er", "enet+gcn_empty")
+NO_GRAPH_ARCHS = ("enet", "lgbm", "mlp")
+GRAPH_ARCHS = ("genet",) + CONVS
+GRAPHS = ("comethyl", "rewired", "er", "empty", "prior", "prior_rewired", "typed", "typed_rewired")
 DEFAULT_MODELS = ("enet", "mlp", "gcn", "gcn_rewired", "gcn_er", "gcn_empty", "enet+mlp", "enet+gcn")
 PROTOCOLS = ("random", "lso")
+ARCH_LABELS = {"enet": "ElasticNet", "lgbm": "LightGBM", "mlp": "MLP", "genet": "Graph-EN", "gcn": "GCN",
+               "sage": "GraphSAGE", "gin": "GIN", "graphconv": "GraphConv", "gat": "GAT", "pna": "PNA",
+               "rgcn": "RGCN"}
+GRAPH_LABELS = {"comethyl": "real graph", "rewired": "rewired", "er": "random ER", "empty": "no edges",
+                "prior": "gene/STRING", "prior_rewired": "gene/STRING rewired", "typed": "typed edges",
+                "typed_rewired": "typed, rewired"}
+
+
+TUNABLE = ("lr", "weight_decay", "dropout", "hidden", "layers", "heads", "epochs", "patience", "batch",
+           "res_lr", "res_weight_decay", "res_patience", "lgbm_rounds")
+
+
+def model_args(name: str, args: argparse.Namespace) -> argparse.Namespace:
+    """Copy of ``args`` with the ``@key=value,...`` settings of a model name applied."""
+    _, _, spec = name.partition("@")
+    out = copy.copy(args)
+    for item in filter(None, spec.split(",")):
+        key, _, value = item.partition("=")
+        if key not in TUNABLE:
+            raise ValueError(f"{name}: {key!r} cannot be set per model; choose from {TUNABLE}")
+        setattr(out, key, type(getattr(args, key))(float(value)) if isinstance(getattr(args, key), int)
+                else float(value))
+    return out
+
+
+def parse_model(name: str) -> tuple[bool, str, str | None]:
+    """'enet+gcn_rewired@lr=3e-3' -> (residual=True, arch='gcn', graph='rewired')."""
+    residual = name.startswith("enet+")
+    arch, _, graph = name.partition("@")[0].removeprefix("enet+").partition("_")
+    if arch in NO_GRAPH_ARCHS:
+        if graph:
+            raise ValueError(f"{name}: {arch} takes no graph")
+        graph = None
+    elif arch in GRAPH_ARCHS:
+        graph = graph or ("typed" if arch == "rgcn" else "comethyl")
+        if graph not in GRAPHS:
+            raise ValueError(f"{name}: unknown graph {graph!r}; choose from {GRAPHS}")
+    else:
+        raise ValueError(f"{name}: unknown model {arch!r}; choose from {NO_GRAPH_ARCHS + GRAPH_ARCHS}")
+    if residual and arch not in ("mlp",) + CONVS:
+        raise ValueError(f"{name}: only neural nets can be ElasticNet corrections")
+    return residual, arch, graph
+
+
+def model_label(name: str, sep: str = "\n") -> str:
+    """Short plot label, e.g. 'enet+gcn_rewired' -> 'EN + GCN\\n(rewired)'."""
+    residual, arch, graph = parse_model(name)
+    text = ("EN + " if residual else "") + ARCH_LABELS[arch]
+    spec = name.partition("@")[2]
+    return text + (f"{sep}({GRAPH_LABELS[graph]})" if graph else "") + (f"{sep}[{spec}]" if spec else "")
+
+
+def model_seed(name: str, seed: int, fold: int) -> int:
+    """Seed shared by all models with the same arch and residual flag (paired graph controls)."""
+    residual, arch, _ = parse_model(name)
+    return 100_000 * seed + 100 * fold + zlib.crc32(f"{residual}{arch}".encode()) % 97
+
+
+def alpha_path(A_tr: torch.Tensor, y_tr: np.ndarray, l1_ratio: float = 0.5, n: int = 40) -> np.ndarray:
+    """scikit-learn's alpha grid on standardized inner-train rows (largest first)."""
+    y = torch.as_tensor(y_tr - y_tr.mean(), dtype=A_tr.dtype, device=A_tr.device)
+    alpha_max = float((A_tr.T @ y).abs().max()) / (len(y_tr) * l1_ratio)
+    return np.geomspace(alpha_max, alpha_max * 1e-3, n)
 
 
 def fit_enet(A_tr, y_tr, A_va, y_va, crossfit, args):
@@ -91,9 +170,7 @@ def fit_enet(A_tr, y_tr, A_va, y_va, crossfit, args):
     for k in range(C):
         masks[:n_tr, k] = (cf != k).float()
     masks[:n_tr, C] = 1.0                                              # last column: all inner-train rows
-    ytr = yt[:n_tr]
-    alpha_max = float((A_tr.float().T @ (ytr - ytr.mean())).abs().max()) / (n_tr * 0.5)
-    alphas = np.geomspace(alpha_max, alpha_max * 1e-3, 40)
+    alphas = alpha_path(A_tr.float(), y_tr)
     coefs, icepts, _, _, _ = enet_path_multi(At, yt, masks, alphas, 0.5, 1e-4, 2000)
     pred_va = A_va.float() @ coefs[C].T + icepts[C]                    # [n_va, n_alphas]
     mse = ((pred_va - yt[n_tr:, None]) ** 2).mean(dim=0)
@@ -107,18 +184,31 @@ def fit_enet(A_tr, y_tr, A_va, y_va, crossfit, args):
             {"best_alpha_index": best, "n_nonzero": int((w != 0).sum())})
 
 
-def predict_nn(model, A, edge_index, batch=512):
+def fit_lgbm(A_tr, y_tr, A_va, y_va, seed, args):
+    """LightGBM on the same CpGs; the boosting round with the lowest validation MSE."""
+    import lightgbm as lgb
+
+    model = lgb.LGBMRegressor(n_estimators=args.lgbm_rounds, learning_rate=0.03, num_leaves=15,
+                              min_child_samples=20, subsample=0.8, subsample_freq=1, colsample_bytree=0.3,
+                              reg_lambda=1.0, random_state=seed, n_jobs=args.lgbm_jobs, verbose=-1)
+    model.fit(A_tr.cpu().numpy(), y_tr, eval_X=(A_va.cpu().numpy(),), eval_y=(y_va,),
+              callbacks=[lgb.early_stopping(100, verbose=False)])
+    return (lambda A: model.predict(A.cpu().numpy())), {"best_epoch": int(model.best_iteration_)}
+
+
+def predict_nn(model, A, graph, batch=512):
     model.eval()
     with torch.no_grad():
-        return torch.cat([model(A[i:i + batch], edge_index) for i in range(0, len(A), batch)])
+        return torch.cat([model(A[i:i + batch], *graph) for i in range(0, len(A), batch)])
 
 
-def fit_nn(model, edge_index, A_tr, y_tr, A_va, age_va, off_tr, off_va, y_sd, args, seed, residual=False):
+def fit_nn(model, graph, A_tr, y_tr, A_va, age_va, off_tr, off_va, y_sd, args, seed, residual=False):
     """Adam on (target - offset) / y_sd; keep the epoch with the lowest validation MAE (years).
 
-    ``off_*`` is the starting prediction in transformed-age units: the training
-    mean for a standalone model, or the ElasticNet prediction for a correction
-    model. The state before any training ("epoch -1") is also a candidate.
+    ``graph`` is (edge_index, edge_type), both None for the MLP. ``off_*`` is the
+    starting prediction in transformed-age units: the training mean for a
+    standalone model, or the ElasticNet prediction for a correction model. The
+    state before any training ("epoch -1") is also a candidate.
     Returns a function A, offset -> prediction (transformed age) and info.
     """
     torch.manual_seed(seed)
@@ -129,7 +219,7 @@ def fit_nn(model, edge_index, A_tr, y_tr, A_va, age_va, off_tr, off_va, y_sd, ar
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=wd)
 
     def val_mae():
-        pred = horvath_inverse(off_va + predict_nn(model, A_va, edge_index).cpu().numpy() * y_sd, ADULT_AGE)
+        pred = horvath_inverse(off_va + predict_nn(model, A_va, graph).cpu().numpy() * y_sd, ADULT_AGE)
         return float(np.mean(np.abs(pred - age_va)))
 
     best, best_epoch, wait = val_mae(), -1, 0
@@ -140,7 +230,7 @@ def fit_nn(model, edge_index, A_tr, y_tr, A_va, age_va, off_tr, off_va, y_sd, ar
         perm = torch.randperm(n, device=dev)
         for i in range(0, n, args.batch):
             idx = perm[i:i + args.batch]
-            loss = torch.nn.functional.mse_loss(model(A_tr[idx], edge_index), yt[idx])
+            loss = torch.nn.functional.mse_loss(model(A_tr[idx], *graph), yt[idx])
             opt.zero_grad(set_to_none=True)
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
@@ -154,83 +244,162 @@ def fit_nn(model, edge_index, A_tr, y_tr, A_va, age_va, off_tr, off_va, y_sd, ar
             if wait >= patience:
                 break
     model.load_state_dict(best_state)
-    predict = lambda A, off: off + predict_nn(model, A, edge_index).cpu().numpy() * y_sd  # noqa: E731
+    predict = lambda A, off: off + predict_nn(model, A, graph).cpu().numpy() * y_sd  # noqa: E731
     return predict, {"best_epoch": best_epoch, "epochs_run": epoch + 1, "val_mae": best}
 
 
-def run_fold(X, cpg_names, samples, cohorts, donors, folds, protocol, seed, fold, args):
-    """All models on one outer fold. Returns a predictions frame and per-model info rows."""
+def build_graphs(kinds: set[str], A_tr, cpg_names: list[str], gseed: int, args) -> dict:
+    """Graphs over the selected CpGs, built from inner-train rows and prior knowledge only.
+
+    Returns {kind: (edge_index, edge_type or None)} on the device of ``A_tr``.
+    """
+    n, dev = A_tr.shape[1], A_tr.device
+    comethyl = CorrelationGraph(args.threshold, args.max_degree).fit(A_tr).edge_index_
+    out = {"comethyl": (comethyl, None)}
+    if "rewired" in kinds:
+        out["rewired"] = (rewire_degree_preserving(comethyl, n, seed=gseed), None)
+    if "er" in kinds:
+        out["er"] = (random_graph_like(comethyl, n, seed=gseed), None)
+    if "empty" in kinds:
+        out["empty"] = (torch.empty(2, 0, dtype=torch.long, device=dev), None)
+    if kinds & {"prior", "prior_rewired"}:
+        prior = knowledge_graph(cpg_names)[0].to(dev)
+        out["prior"] = (prior, None)
+        out["prior_rewired"] = (rewire_degree_preserving(prior, n, seed=gseed), None)
+    if kinds & {"typed", "typed_rewired"}:
+        parts = [comethyl] + [knowledge_graph(cpg_names, kinds=(k,))[0].to(dev) for k in ("same_gene", "string")]
+
+        def typed(edge_sets):
+            ei = torch.cat(edge_sets, dim=1)
+            et = torch.cat([torch.full((e.shape[1],), r, dtype=torch.long, device=dev)
+                            for r, e in enumerate(edge_sets)])
+            return ei, et
+
+        out["typed"] = typed(parts)
+        out["typed_rewired"] = typed([rewire_degree_preserving(e, n, seed=gseed + r) for r, e in enumerate(parts)])
+    return out
+
+
+def fit_models(X, cpg_names, tr, va, targets, protocol, cohorts, donors, age, seed, fold, args, tag):
+    """Select CpGs, build graphs, fit every model on ``tr`` (validation ``va``), predict ``targets``.
+
+    Args:
+        targets: {name: callable(cols, mean, center, scale) -> design matrix (torch, on device)}
+            for the rows to predict (outer test fold, or benchmark samples).
+        tag: dict of identifiers copied into every info row (protocol, seed, fold).
+
+    Returns:
+        preds {model: {target: predicted age in years}}, info rows (list of dicts).
+    """
     t0 = time.time()
-    age = samples["Age"].to_numpy(dtype=np.float64)
-    f = folds[f"{protocol}_s{seed}"].to_numpy()
-    tr_all, te = np.flatnonzero(f != fold), np.flatnonzero(f == fold)
-    hold = make_folds(protocol, cohorts[tr_all], donors[tr_all], 6, seed=2000 + 1000 * seed + fold)
-    tr, va = tr_all[hold != 0], tr_all[hold == 0]
     y_tr, y_va = horvath_transform(age[tr], ADULT_AGE), horvath_transform(age[va], ADULT_AGE)
 
-    # Features and graph from inner-train rows only.
+    # Features and graphs from inner-train rows only.
     miss, mean, corr = nested_feature_stats(X, tr, y_tr, np.arange(len(tr)) % 2)
     cols = top_k(miss[-1], corr[-1], args.k, args.max_missing)
     A_tr, c, s = prepare_design(X, tr, cols, mean[cols])
     A_va = prepare_design(X, va, cols, mean[cols], c, s)[0]
-    A_te = prepare_design(X, te, cols, mean[cols], c, s)[0]
-    A_tr, A_va, A_te = A_tr.float(), A_va.float(), A_te.float()
-    graph = CorrelationGraph(args.threshold, args.max_degree).fit(A_tr)
+    A_tr, A_va = A_tr.float(), A_va.float()
+    A_t = {name: make(cols, mean[cols], c, s) for name, make in targets.items()}
     n = len(cols)
-    gseed = 10_000 * seed + fold
-    archs = {m.split("+")[-1] for m in args.models}
-    edges = {"gcn": graph.edge_index_}
-    if "gcn_rewired" in archs:
-        edges["gcn_rewired"] = rewire_degree_preserving(graph.edge_index_, n, seed=gseed)
-    if "gcn_er" in archs:
-        edges["gcn_er"] = random_graph_like(graph.edge_index_, n, seed=gseed)
-    edges["gcn_empty"] = torch.empty(2, 0, dtype=torch.long, device=A_tr.device)
-    if archs & {"gcn_prior", "gcn_prior_rewired"}:
-        prior, _ = knowledge_graph([cpg_names[c] for c in cols])
-        edges["gcn_prior"] = prior.to(A_tr.device)
-        edges["gcn_prior_rewired"] = rewire_degree_preserving(edges["gcn_prior"], n, seed=gseed)
+    kinds = {parse_model(m)[2] for m in args.models} - {None}
+    graphs = build_graphs(kinds, A_tr, [cpg_names[j] for j in cols], 10_000 * seed + fold, args)
     y_mean, y_sd = float(y_tr.mean()), float(y_tr.std())
 
     # ElasticNet on the same CpGs: a model of its own and the starting point of "enet+" models.
     # Correction models train on out-of-fold ElasticNet predictions (protocol-matched parts).
     crossfit = make_folds(protocol, cohorts[tr], donors[tr], 5, seed=3000 + 1000 * seed + fold)
     enet_predict, enet_oof, enet_info = fit_enet(A_tr, y_tr, A_va, y_va, crossfit, args)
-    base = {"tr": enet_oof, "va": enet_predict(A_va), "te": enet_predict(A_te)}
+    base = {"tr": enet_oof, "va": enet_predict(A_va), **{t: enet_predict(A) for t, A in A_t.items()}}
     t_prep = time.time() - t0
 
-    pred_rows, infos = [], []
-    for m_idx, name in enumerate(args.models):
+    preds, infos = {}, []
+    run_args = args
+    for name in run_args.models:
         t1 = time.time()
-        arch = name.split("+")[-1]
-        residual = name.startswith("enet+")
-        if name == "enet":
-            pred_t, extra, ei = base["te"], dict(enet_info), None
+        args = model_args(name, run_args)
+        residual, arch, gkind = parse_model(name)
+        graph = graphs[gkind] if gkind else (None, None)
+        ei = graph[0]
+        mseed = model_seed(name, seed, fold)
+        if arch == "enet":
+            out, extra = {t: base[t] for t in A_t}, dict(enet_info)
+        elif arch == "lgbm":
+            predict, extra = fit_lgbm(A_tr, y_tr, A_va, y_va, mseed, args)
+            out = {t: predict(A) for t, A in A_t.items()}
+        elif arch == "genet":
+            S = signed_norm_adjacency(ei, n, A_tr)
+            predict, extra = fit_graph_enet(A_tr, y_tr, A_va, y_va, S, alpha_path(A_tr, y_tr))
+            out = {t: predict(A) for t, A in A_t.items()}
         else:
-            ei = None if arch == "mlp" else edges[arch]
-            model = (MLPClock(n, dropout=args.dropout) if arch == "mlp" else
-                     GCNClock(n, hidden=args.hidden, num_layers=args.layers, dropout=args.dropout)).to(A_tr.device)
+            torch.manual_seed(mseed)                    # initial weights depend on the seed only
+            if arch == "mlp":
+                model = MLPClock(n, dropout=args.dropout)
+            else:
+                deg = torch.bincount(degree(ei[1], n, dtype=torch.long)) if arch == "pna" else None
+                model = GNNClock(n, arch, hidden=args.hidden, num_layers=args.layers, dropout=args.dropout,
+                                 heads=args.heads, deg=deg)
+            model = model.to(A_tr.device)
             if residual:
                 model.zero_output()
                 off = base
             else:
                 off = {k: np.full(len(v), y_mean) for k, v in base.items()}
-            predict, extra = fit_nn(model, ei, A_tr, y_tr, A_va, age[va], off["tr"], off["va"], y_sd, args,
-                                    seed=100_000 * seed + 100 * fold + m_idx, residual=residual)
-            pred_t = predict(A_te, off["te"])
-        pred = horvath_inverse(pred_t, ADULT_AGE)
-        info = {"protocol": protocol, "seed": seed, "fold": fold, "model": name,
-                "n_train": len(tr), "n_val": len(va), "n_test": len(te), "k": n,
-                "test_mae": float(np.mean(np.abs(pred - age[te]))),
+            predict, extra = fit_nn(model, graph, A_tr, y_tr, A_va, age[va], off["tr"], off["va"], y_sd, args,
+                                    seed=mseed, residual=residual)
+            out = {t: predict(A, off[t]) for t, A in A_t.items()}
+        preds[name] = {t: horvath_inverse(v, ADULT_AGE) for t, v in out.items()}
+        info = {**tag, "model": name, "n_train": len(tr), "n_val": len(va), "k": n,
                 "time_s": round(time.time() - t1, 1), "prep_s": round(t_prep, 1), **extra}
         if ei is not None:
             info.update(graph_stats(ei, n))
         infos.append(info)
-        pred_rows.append(pd.DataFrame({"SampleID": samples.index[te], "protocol": protocol, "seed": seed,
-                                       "fold": fold, "model": name, "pred": pred}))
-        print(f"  {protocol:6s} s{seed} f{fold} {name:12s} test MAE {info['test_mae']:.2f} "
-              f"({info['time_s']:.0f}s{', ' + str(info.get('n_edges')) + ' edges' if ei is not None else ''})",
-              flush=True)
-    return pd.concat(pred_rows), infos
+    return preds, infos
+
+
+def run_fold(X, cpg_names, samples, cohorts, donors, folds, protocol, seed, fold, args):
+    """All models on one outer fold. Returns a predictions frame and per-model info rows."""
+    age = samples["Age"].to_numpy(dtype=np.float64)
+    f = folds[f"{protocol}_s{seed}"].to_numpy()
+    tr_all, te = np.flatnonzero(f != fold), np.flatnonzero(f == fold)
+    hold = make_folds(protocol, cohorts[tr_all], donors[tr_all], 6, seed=2000 + 1000 * seed + fold)
+    tr, va = tr_all[hold != 0], tr_all[hold == 0]
+    targets = {"te": lambda cols, fill, c, s: prepare_design(X, te, cols, fill, c, s)[0].float()}
+    preds, infos = fit_models(X, cpg_names, tr, va, targets, protocol, cohorts, donors, age, seed, fold, args,
+                              {"protocol": protocol, "seed": seed, "fold": fold})
+    rows = []
+    for info in infos:
+        pred = preds[info["model"]]["te"]
+        info.update(n_test=len(te), test_mae=float(np.mean(np.abs(pred - age[te]))))
+        rows.append(pd.DataFrame({"SampleID": samples.index[te], "protocol": protocol, "seed": seed,
+                                  "fold": fold, "model": info["model"], "pred": pred}))
+        edges = f", {info['n_edges']} edges" if "n_edges" in info else ""
+        print(f"  {protocol:6s} s{seed} f{fold} {info['model']:18s} test MAE {info['test_mae']:.2f} "
+              f"({info['time_s']:.0f}s{edges})", flush=True)
+    return pd.concat(rows), infos
+
+
+def run_final(X, cpg_names, samples, cohorts, donors, Xb, bench, seed, args):
+    """Fit on all training samples (validation: 1/6 of the cohorts) and predict the benchmark samples."""
+    from build_bench_matrix import gather_columns
+
+    age = samples["Age"].to_numpy(dtype=np.float64)
+    hold = make_folds("lso", cohorts, donors, 6, seed=5000 + seed)
+    tr, va = np.flatnonzero(hold != 0), np.flatnonzero(hold == 0)
+
+    def bench_design(cols, fill, c, s):
+        B = gather_columns(Xb, cols)                       # reads the memory-mapped matrix once
+        A = prepare_design(B, np.arange(len(B)), np.arange(len(cols)), fill, c, s)[0]
+        return torch.as_tensor(A, dtype=torch.float32, device=X.device)
+
+    preds, infos = fit_models(X, cpg_names, tr, va, {"bench": bench_design}, "lso", cohorts, donors, age,
+                              seed, 0, args, {"seed": seed})
+    rows = [pd.DataFrame({"SampleID": bench.index, "seed": seed, "model": m, "pred": p["bench"]})
+            for m, p in preds.items()]
+    for info in infos:
+        print(f"  final s{seed} {info['model']:18s} val {info.get('val_mae', float('nan')):.2f} "
+              f"({info['time_s']:.0f}s)", flush=True)
+    return pd.concat(rows), infos
 
 
 def summarize(pred: pd.DataFrame, out) -> pd.DataFrame:
@@ -250,7 +419,7 @@ def summarize(pred: pd.DataFrame, out) -> pd.DataFrame:
 
 
 def make_figure(out, path, models) -> None:
-    """MAE per model and protocol, and the random-graph controls side by side."""
+    """MAE per model and protocol, and the study-shift gap."""
     import matplotlib.pyplot as plt
 
     import plot_style as ps
@@ -258,14 +427,9 @@ def make_figure(out, path, models) -> None:
     pooled = pd.read_csv(out / "metrics_pooled.csv")
     ref = RESULTS_DIR / "elasticnet" / "metrics_summary.csv"
     ps.apply_style()
-    fig, axes = plt.subplots(1, 2, figsize=(12.5, 4.6), gridspec_kw={"width_ratios": [1.6, 1], "wspace": 0.28})
-    labels = {"enet": "ElasticNet", "mlp": "MLP", "gcn": "GCN\n(real graph)", "gcn_rewired": "GCN\n(rewired)",
-              "gcn_er": "GCN\n(random ER)", "gcn_empty": "GCN\n(no edges)", "enet+mlp": "EN +\nMLP",
-              "enet+gcn": "EN + GCN\n(real graph)", "enet+gcn_rewired": "EN + GCN\n(rewired)",
-              "enet+gcn_er": "EN + GCN\n(random ER)", "enet+gcn_empty": "EN + GCN\n(no edges)",
-              "gcn_prior": "GCN\n(gene/STRING)", "gcn_prior_rewired": "GCN (gene/\nSTRING rewired)",
-              "enet+gcn_prior": "EN + GCN\n(gene/STRING)"}
     models = [m for m in models if m in set(pooled.model)]
+    width = max(12.5, 1.0 * len(models) + 4.5)
+    fig, axes = plt.subplots(1, 2, figsize=(width, 4.6), gridspec_kw={"width_ratios": [1.6, 1], "wspace": 0.28})
     protocols = [p for p in PROTOCOLS if p in set(pooled.protocol)]
     n_seeds = pooled.seed.nunique()
     ax = axes[0]
@@ -288,7 +452,7 @@ def make_figure(out, path, models) -> None:
             ax.axhline(v, color=ps.PROTOCOL_COLORS[protocol], lw=1, zorder=0)
             ax.text(len(models) - 0.45, v + 0.04, f"ElasticNet, 10k CpGs + refit: {v:.2f}", ha="right",
                     fontsize=7, color=ps.INK_2)
-    ax.set_xticks(x, [labels.get(m, m) for m in models], fontsize=8)
+    ax.set_xticks(x, [model_label(m) for m in models], fontsize=8)
     ax.grid(axis="x", visible=False)
     ax.set_ylabel("MAE (years)")
     ax.set_ylim(0, np.nanmax(pooled.mae) * 1.25)
@@ -315,7 +479,7 @@ def make_figure(out, path, models) -> None:
                     elinewidth=1, capsize=2.5)
     for yi, v in enumerate(vals):
         ax.text(v + 0.02, yi, f"+{v:.2f}", va="center", fontsize=7.5, color=ps.INK_2)
-    ax.set_yticks(np.arange(len(models)), [labels.get(m, m).replace("\n", " ") for m in models], fontsize=8)
+    ax.set_yticks(np.arange(len(models)), [model_label(m, " ") for m in models], fontsize=8)
     ax.invert_yaxis()
     ax.grid(axis="y", visible=False)
     ax.set_xlim(0, np.nanmax(vals) * 1.35)
@@ -332,13 +496,15 @@ def main() -> None:
     ap.add_argument("--protocols", nargs="+", default=list(PROTOCOLS), choices=list(PROTOCOLS))
     ap.add_argument("--seeds", nargs="+", type=int, default=[0, 1, 2])
     ap.add_argument("--folds", nargs="+", type=int, default=[0, 1, 2, 3, 4])
-    ap.add_argument("--models", nargs="+", default=list(DEFAULT_MODELS), choices=list(MODELS))
+    ap.add_argument("--models", nargs="+", default=list(DEFAULT_MODELS), help="see the model names above")
+    ap.add_argument("--final", action="store_true", help="train on all samples, predict the benchmark")
     ap.add_argument("--k", type=int, default=2000, help="CpGs (graph nodes) per fold")
     ap.add_argument("--max-missing", type=float, default=0.10)
     ap.add_argument("--threshold", type=float, default=0.45, help="|r| needed for a co-methylation edge")
     ap.add_argument("--max-degree", type=int, default=10, help="strongest partners kept per CpG")
     ap.add_argument("--hidden", type=int, default=32)
     ap.add_argument("--layers", type=int, default=2)
+    ap.add_argument("--heads", type=int, default=4, help="GAT attention heads")
     ap.add_argument("--dropout", type=float, default=0.2)
     ap.add_argument("--epochs", type=int, default=150)
     ap.add_argument("--patience", type=int, default=20)
@@ -348,27 +514,48 @@ def main() -> None:
     ap.add_argument("--res-lr", type=float, default=1e-4, help="learning rate of correction models")
     ap.add_argument("--res-weight-decay", type=float, default=1e-2)
     ap.add_argument("--res-patience", type=int, default=40)
+    ap.add_argument("--lgbm-rounds", type=int, default=3000)
+    ap.add_argument("--lgbm-jobs", type=int, default=6)
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--out-tag", default="")
     ap.add_argument("--plot-only", action="store_true")
     args = ap.parse_args()
+    for m in args.models:
+        parse_model(m), model_args(m, args)             # fail early on a typo
 
-    out = RESULTS_DIR / f"gnn_pilot{args.out_tag}"
+    out = RESULTS_DIR / f"gnn_{'final' if args.final else 'pilot'}{args.out_tag}"
     out.mkdir(parents=True, exist_ok=True)
     fig_path = FIGURES_DIR / f"fig_gnn_pilot{args.out_tag}.png"
     if args.plot_only:
-        make_figure(out, fig_path, list(MODELS))
+        config = out / "config.json"
+        make_figure(out, fig_path, json.loads(config.read_text())["models"] if config.exists() else args.models)
         return
 
     t0 = time.time()
     X, cpg_names, samples = load_common_matrix()
     X = torch.from_numpy(X).to(args.device)
-    folds = pd.read_csv(RESULTS_DIR / "splits" / "outer_folds.csv", index_col=0)
-    assert list(folds.index) == list(samples.index), "outer folds and matrix rows differ"
     cohorts, donors = study_groups(samples), donor_ids(samples)
     print(f"loaded X {tuple(X.shape)} on {args.device} in {time.time() - t0:.0f}s", flush=True)
 
     all_pred, all_info = [], []
+    if args.final:
+        from build_bench_matrix import load_bench_matrix
+
+        Xb, bench_cpgs, bench = load_bench_matrix()
+        assert bench_cpgs == cpg_names, "benchmark and training CpG columns differ"
+        for seed in args.seeds:
+            p, info = run_final(X, cpg_names, samples, cohorts, donors, Xb, bench, seed, args)
+            all_pred.append(p)
+            all_info += info
+            pd.DataFrame(all_info).to_csv(out / "fits.csv", index=False)
+            pd.concat(all_pred).to_csv(out / "bench_predictions.csv.gz", index=False)
+        (out / "config.json").write_text(json.dumps({**vars(args), "runtime_min": round((time.time() - t0) / 60, 1)},
+                                                    indent=2))
+        print(f"done in {(time.time() - t0) / 60:.1f} min")
+        return
+
+    folds = pd.read_csv(RESULTS_DIR / "splits" / "outer_folds.csv", index_col=0)
+    assert list(folds.index) == list(samples.index), "outer folds and matrix rows differ"
     for seed in args.seeds:
         for protocol in args.protocols:
             for fold in args.folds:

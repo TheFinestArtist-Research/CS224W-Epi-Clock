@@ -1,7 +1,7 @@
 """Loading helpers for ComputAgeBench meta tables and methylation parquet files.
 
-Raw parquet layout: rows are probes (index column ``"index"``), columns are GEO
-sample IDs, values are float32 beta values in [0, 1], NaN = missing.
+Raw parquet layout: rows are probes (index column ``"index"``; ``"ID_REF"`` in the
+benchmark study GSE42861), columns are GEO sample IDs, values are float32 beta values in [0, 1], NaN = missing.
 
 Probe naming:
   * ``cg...`` = CpG sites (what we use), ``ch...`` = non-CpG sites,
@@ -121,9 +121,27 @@ def study_files(split: str = "train") -> dict[str, Path]:
     return {p.stem.removeprefix(prefix): p for p in sorted(folder.glob(f"{prefix}*.parquet"))}
 
 
+PROBE_COLUMNS = ("index", "ID_REF")
+
+
+def probe_column(path: Path) -> str:
+    """Name of the probe-ID column of a study parquet."""
+    names = pq.ParquetFile(path).schema_arrow.names
+    found = [c for c in PROBE_COLUMNS if c in names]
+    if len(found) != 1:
+        raise ValueError(f"{path.name}: expected one probe-ID column out of {PROBE_COLUMNS}")
+    return found[0]
+
+
+def sample_columns(path: Path) -> list[str]:
+    """Sample IDs (all columns except the probe-ID column) of a study parquet."""
+    probe = probe_column(path)
+    return [c for c in pq.ParquetFile(path).schema_arrow.names if c != probe]
+
+
 def read_probe_ids(path: Path) -> list[str]:
     """Read only the probe-ID column of a study parquet (fast, no beta values)."""
-    return pq.read_table(path, columns=["index"]).column(0).to_pylist()
+    return pq.read_table(path, columns=[probe_column(path)]).column(0).to_pylist()
 
 
 def row_observed_counts(path: Path, sample_groups: dict[str, list[str]],
@@ -172,13 +190,16 @@ def cpg_row_map(probe_ids: list[str]) -> dict[str, list[int]]:
 
 
 def read_study_matrix(path: Path, cpgs: list[str], samples: list[str] | None = None,
-                      batch_size: int = 256, qc: dict | None = None) -> tuple[np.ndarray, list[str]]:
+                      batch_size: int = 256, qc: dict | None = None,
+                      allow_missing: bool = False) -> tuple[np.ndarray, list[str]]:
     """Read beta values of selected CpGs for one study as a samples x CpGs array.
 
     Args:
         path: study parquet file.
         cpgs: CpG names to return, in this column order. Every CpG must be
-            present in the study (plain or as EPICv2 replicates).
+            present in the study (plain or as EPICv2 replicates), unless
+            ``allow_missing`` is True: then absent CpGs come back as NaN columns
+            (used for benchmark studies on other arrays, e.g. 27K).
         samples: sample IDs (parquet columns) to read; default = all.
         batch_size: number of samples read per parquet call (limits peak memory).
         qc: optional dict. If given, it is filled with quality-control counts
@@ -190,14 +211,14 @@ def read_study_matrix(path: Path, cpgs: list[str], samples: list[str] | None = N
     Returns:
         (X, sample_ids) with X of shape (n_samples, len(cpgs)), dtype float32.
     """
-    pf = pq.ParquetFile(path)
-    all_samples = [c for c in pf.schema_arrow.names if c != "index"]
-    samples = all_samples if samples is None else list(samples)
+    samples = sample_columns(path) if samples is None else list(samples)
     probe_ids = read_probe_ids(path)
     row_map = cpg_row_map(probe_ids)
     missing = [c for c in cpgs if c not in row_map]
-    if missing:
+    if missing and not allow_missing:
         raise KeyError(f"{path.name}: {len(missing)} requested CpGs absent, e.g. {missing[:3]}")
+    absent = np.array([c not in row_map for c in cpgs])
+    row_map = {**{c: [0] for c in missing}, **row_map}   # placeholder rows, set to NaN below
 
     single = np.array([row_map[c][0] if len(row_map[c]) == 1 else -1 for c in cpgs])
     multi = {j: row_map[c] for j, c in enumerate(cpgs) if len(row_map[c]) > 1}
@@ -228,6 +249,8 @@ def read_study_matrix(path: Path, cpgs: list[str], samples: list[str] | None = N
                 warnings.simplefilter("ignore", category=RuntimeWarning)
                 for j, idx in multi.items():  # average EPICv2 replicates (NaN-aware)
                     out[j] = np.nanmean(block[idx], axis=0)
+        if absent.any():
+            out[absent] = np.nan
         X[start:start + len(batch)] = out.T
     return X, samples
 
