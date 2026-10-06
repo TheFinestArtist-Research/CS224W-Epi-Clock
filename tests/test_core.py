@@ -242,7 +242,7 @@ def test_graph_enet_without_graph_matches_sklearn():
 
 
 def test_graph_enet_matches_augmented_lasso():
-    """With Q = G^T G, the graph penalty equals a lasso on rows sqrt(n*l2)*G appended to X."""
+    """With l2*I + lam_graph*L = G^T G, the penalty equals a lasso on rows sqrt(n)*G appended to X."""
     torch = pytest.importorskip("torch")
     from sklearn.linear_model import Lasso
 
@@ -257,19 +257,23 @@ def test_graph_enet_matches_augmented_lasso():
     S = signed_norm_adjacency(edges, p, torch.tensor(X))
     assert torch.allclose(S, S.T) and float(torch.linalg.eigvalsh(S).abs().max()) <= 1 + 1e-9
     assert S[1, 2] < 0 and S[0, 1] > 0          # feature 2 is sign-flipped
-    alpha, rho, gamma = 0.05, 0.5, 1.0
-    coefs, _, _, conv = graph_enet_path(torch.tensor(X), torch.tensor(y), [alpha], rho, S=S, gamma=gamma,
+    alpha, rho, lg = 0.05, 0.5, 0.3
+    coefs, _, _, conv = graph_enet_path(torch.tensor(X), torch.tensor(y), [alpha], rho, S=S, lam_graph=lg,
                                         tol=1e-9, max_iter=200000)
     assert all(conv)
-    Q = np.eye(p) - gamma * S.numpy()
+    l1, l2 = alpha * rho, alpha * (1 - rho)
+    Q = l2 * np.eye(p) + lg * (np.eye(p) - S.numpy())
     evals, evecs = np.linalg.eigh(Q)
     G = (evecs * np.sqrt(np.clip(evals, 0, None))) @ evecs.T     # Q = G^T G
     Xc, yc = X - X.mean(0), y - y.mean()
-    l1, l2 = alpha * rho, alpha * (1 - rho)
-    Xa = np.vstack([Xc, np.sqrt(n * l2) * G])
+    Xa = np.vstack([Xc, np.sqrt(n) * G])
     ya = np.concatenate([yc, np.zeros(p)])
     las = Lasso(alpha=n * l1 / len(ya), fit_intercept=False, tol=1e-12, max_iter=1000000).fit(Xa, ya)
     assert np.allclose(las.coef_, coefs[0].numpy(), atol=1e-5)
+    # the graph term changes the solution; lam_graph = 0 is plain ElasticNet
+    plain = graph_enet_path(torch.tensor(X), torch.tensor(y), [alpha], rho, S=S, lam_graph=0.0, tol=1e-9,
+                            max_iter=200000)[0]
+    assert not np.allclose(plain[0].numpy(), coefs[0].numpy(), atol=1e-3)
 
 
 @pytest.mark.parametrize("conv", ["gcn", "sage", "gin", "graphconv", "gat", "pna", "rgcn"])

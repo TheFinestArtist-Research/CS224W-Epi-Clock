@@ -18,7 +18,8 @@ Model names are ``[enet+]<arch>[_<graph>]``:
          lgbm       LightGBM (gradient-boosted trees)
          mlp        MLP (+ linear skip)
          genet      graph-penalized ElasticNet (``graph_linear``): the graph only
-                    changes the penalty; with no edges it is exactly ``enet``
+                    changes the penalty; its strength (0 = ElasticNet) and alpha
+                    (7 values around the ElasticNet choice) are tuned on validation
          gcn, sage, gin, graphconv, gat, pna, rgcn
                     GNN clocks (``gnn_models.GNNClock``)
   graph  (none)     co-methylation graph (|r| >= threshold on inner-train rows)
@@ -339,7 +340,9 @@ def fit_models(X, cpg_names, tr, va, targets, protocol, cohorts, donors, age, se
             out = {t: predict(A) for t, A in A_t.items()}
         elif arch == "genet":
             S = signed_norm_adjacency(ei, n, A_tr)
-            predict, extra = fit_graph_enet(A_tr, y_tr, A_va, y_va, S, alpha_path(A_tr, y_tr))
+            b = enet_info["best_alpha_index"]               # search alpha near the ElasticNet choice
+            alphas = alpha_path(A_tr, y_tr)[max(0, b - 3):b + 4]
+            predict, extra = fit_graph_enet(A_tr, y_tr, A_va, y_va, S, alphas)
             out = {t: predict(A) for t, A in A_t.items()}
             if store is not None:
                 store["models"][name] = {"coef": predict.coef_, "intercept": predict.intercept_}
