@@ -1,0 +1,70 @@
+"""Download external resources for gene graphs and explanation checks into ../Data/external.
+
+Resources (each in its own folder; a ``manifest.json`` records URL, size, SHA-256, date):
+  string/   STRING v12 human protein links and protein info (gene names), CC BY 4.0
+  infinium/ CpG -> gene annotation (hg38, GENCODE v36) for 450K and EPIC arrays,
+            from the Zhou lab InfiniumAnnotation (https://zwdzwd.github.io/InfiniumAnnotation)
+  genage/   GenAge human aging genes (https://genomics.senescence.info)
+  cellage/  CellAge cellular senescence genes (https://genomics.senescence.info)
+
+Only standard library; run from ``Agent/``::
+
+    python src/download_external.py
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import hashlib
+import json
+import sys
+import urllib.request
+from pathlib import Path
+
+OUT = Path(__file__).resolve().parents[2] / "Data" / "external"
+FILES = {
+    "string": [
+        "https://stringdb-downloads.org/download/protein.links.v12.0/9606.protein.links.v12.0.txt.gz",
+        "https://stringdb-downloads.org/download/protein.info.v12.0/9606.protein.info.v12.0.txt.gz",
+    ],
+    "infinium": [
+        "https://github.com/zhou-lab/InfiniumAnnotationV1/raw/main/Anno/HM450/HM450.hg38.manifest.gencode.v36.tsv.gz",
+        "https://github.com/zhou-lab/InfiniumAnnotationV1/raw/main/Anno/EPIC/EPIC.hg38.manifest.gencode.v36.tsv.gz",
+    ],
+    "genage": ["https://genomics.senescence.info/genes/human_genes.zip"],
+    "cellage": ["https://genomics.senescence.info/cells/cellAge.zip"],
+}
+
+
+def fetch(url: str, dest: Path) -> dict:
+    """Download url to dest (via a .part file) and return size and SHA-256."""
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    part = dest.with_name(dest.name + ".part")
+    h = hashlib.sha256()
+    with urllib.request.urlopen(url, timeout=120) as resp, open(part, "wb") as f:
+        while chunk := resp.read(1 << 20):
+            f.write(chunk)
+            h.update(chunk)
+    part.replace(dest)
+    return {"url": url, "size": dest.stat().st_size, "sha256": h.hexdigest(),
+            "downloaded": dt.date.today().isoformat()}
+
+
+def main() -> int:
+    for source, urls in FILES.items():
+        folder = OUT / source
+        manifest_path = folder / "manifest.json"
+        manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
+        for url in urls:
+            name = url.rsplit("/", 1)[-1]
+            if name in manifest and (folder / name).exists():
+                print(f"skip {source}/{name} (already downloaded)")
+                continue
+            manifest[name] = fetch(url, folder / name)
+            print(f"ok   {source}/{name}: {manifest[name]['size'] / 1e6:.1f} MB")
+        manifest_path.write_text(json.dumps(manifest, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

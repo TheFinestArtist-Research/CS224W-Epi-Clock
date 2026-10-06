@@ -178,3 +178,45 @@ def test_gpu_feature_masks_match_sklearn_on_column_subset():
     assert sk.alpha_ == pytest.approx(gp.alpha_)
     assert np.all(gp.coef_[np.setdiff1d(np.arange(p), S)] == 0)
     assert np.allclose(sk.coef_, gp.coef_[S], atol=1e-3)
+
+
+def test_correlation_graph_links_correlated_features_only():
+    torch = pytest.importorskip("torch")
+    from graphs import CorrelationGraph
+
+    g = torch.Generator().manual_seed(0)
+    base = torch.randn(500, 3, generator=g)
+    noise = 0.3 * torch.randn(500, 6, generator=g)
+    X = torch.cat([base[:, [0, 0, 1, 1, 2, 2]] + noise, torch.randn(500, 4, generator=g)], dim=1)  # 10 features
+    graph = CorrelationGraph(threshold=0.5, max_degree=3).fit(X)
+    pairs = {tuple(e) for e in graph.edge_index_.T.tolist()}
+    assert pairs == {(0, 1), (1, 0), (2, 3), (3, 2), (4, 5), (5, 4)}
+    assert torch.all(graph.edge_weight_ > 0.5)
+
+
+def test_random_graph_controls():
+    torch = pytest.importorskip("torch")
+    from torch_geometric.utils import to_undirected
+
+    from graphs import graph_stats, random_graph_like, rewire_degree_preserving
+
+    g = torch.Generator().manual_seed(1)
+    ei = to_undirected(torch.randint(0, 200, (2, 600), generator=g), num_nodes=200)
+    ei = ei[:, ei[0] != ei[1]]
+    rew = rewire_degree_preserving(ei, 200, seed=0)
+    deg = lambda e: torch.bincount(e[0], minlength=200)  # noqa: E731
+    assert torch.equal(deg(ei), deg(rew))                      # same degree of every node
+    assert {tuple(x) for x in rew.T.tolist()} != {tuple(x) for x in ei.T.tolist()}
+    er = random_graph_like(ei, 200, seed=0)
+    m, m_er = graph_stats(ei, 200)["n_edges"], graph_stats(er, 200)["n_edges"]
+    assert abs(m_er - m) < 0.2 * m                             # same expected edge count
+
+
+def test_zero_output_models_start_at_zero():
+    torch = pytest.importorskip("torch")
+    from gnn_models import GCNClock, MLPClock
+
+    x = torch.randn(4, 30)
+    ei = torch.tensor([[0, 1], [1, 0]])
+    assert torch.all(GCNClock(30, hidden=8).zero_output()(x, ei) == 0)
+    assert torch.all(MLPClock(30).zero_output()(x) == 0)

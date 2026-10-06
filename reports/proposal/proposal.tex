@@ -1,0 +1,155 @@
+\documentclass{article}
+\usepackage[final]{neurips_2022}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\usepackage{hyperref}
+
+% ---- Numbers from the GNN pilot (filled from results/gnn_pilot/metrics_summary.csv) ----
+\newcommand{\pilotK}{2{,}000}
+\input{pilot_numbers.tex}
+
+\title{Do Graphs Help Epigenetic Clocks?\\ Graph Neural Networks under Leave-Study-Out Evaluation}
+
+\author{Leonardo (Taehwan) Kim \\ Stanford University \\ \texttt{SUNETID@stanford.edu} % TODO: real address
+  % \And Teammate 2 \\ Stanford University
+}
+
+\begin{document}
+\maketitle
+\vspace{-1.5em}
+
+\section{Application and research question}
+\vspace{-0.5em}
+Epigenetic clocks predict a person's age from DNA methylation (DNAm) at CpG sites and serve as
+biomarkers of biological aging~\cite{horvath2013,hannum2013}. Recent graph neural network (GNN)
+clocks treat CpGs as nodes linked by co-methylation, shared genes, or gene interactions, and report
+lower errors than linear clocks~\cite{ahmed2025graphage,qing2026relage,li2026bridging}. These
+evaluations hold out samples from the same studies used for training. A deployed clock, however,
+meets new cohorts measured by other labs, arrays, and pipelines. In other omics tasks, GNNs often
+fail to beat simpler models and randomized graphs often match real
+ones~\cite{brouard2024,caranzano2025sparsity,cornelis2026ogbench}. We ask: \emph{under
+leave-study-out evaluation, do GNN clocks beat strong non-graph baselines, and does any gain
+survive when the graph is randomized?}
+
+\vspace{-0.6em}
+\section{Data}
+\vspace{-0.5em}
+We use ComputAgeBench~\cite{kriukov2024computagebench}, a \textbf{public} dataset on Hugging Face
+(CC BY-SA 4.0). Its training part has 7,419 healthy blood samples from 46 GEO studies on three
+Illumina arrays (450K, EPIC, EPICv2); its benchmark part has 10,404 samples from 65 studies with
+aging-accelerating conditions (AAC) and healthy controls. \textbf{Why this dataset:} it is the
+largest harmonized public multi-study DNAm collection with study labels, so we can hold out whole
+studies, and it ships benchmark tasks for age acceleration. Our preprocessing so far: 180,335 CpGs
+measured in all 46 studies (0.09\% missing), one implausible age removed, and a methylation
+``fingerprint'' check that found the same people deposited in two pairs of GEO series and
+technical replicates; these are kept in the same fold. Prior knowledge comes from
+STRING v12~\cite{szklarczyk2023string}, CpG-to-gene annotation~\cite{zhou2017infinium}, and the
+GenAge/CellAge aging gene sets~\cite{tacutu2018hagr,avelar2020cellage}.
+
+\vspace{-0.6em}
+\section{Task, protocols, and metrics}
+\vspace{-0.5em}
+\textbf{Task.} Graph-level regression: every sample is the same CpG graph with its own node
+values; we predict chronological age through Horvath's log-linear age transform
+$F(\text{age})$~\cite{horvath2013}. \textbf{Protocols.} Identical models are trained under
+(i) a random 5-fold split by donor and (ii) leave-study-out (LSO), 5 folds of whole studies
+balanced by size; we report the LSO$-$random gap. All feature selection, imputation, scaling, graph
+edges, and hyperparameter choices use training rows only. \textbf{Metrics.} MAE, median absolute
+error, bias (median signed error), and Pearson $r$, as mean $\pm$ SD over 3 seeds, plus breakdowns
+by age group, array, cell type, and study. On the benchmark part we will run ComputAgeBench's
+age-acceleration tasks (AA1/AA2), which test whether a clock assigns higher age to AAC samples
+than to matched controls~\cite{kriukov2024computagebench}.
+
+\vspace{-0.6em}
+\section{Graphs and models}
+\vspace{-0.5em}
+\begin{figure}[t]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[font=\small, box/.style={draw, rounded corners=2pt, align=center, inner sep=4pt},
+  arr/.style={-{Latex[length=2mm]}, thick}]
+\node[box, fill=blue!6] (x) {Sample $s$:\\ beta values $x^{(s)}\in[0,1]^{K}$\\ of $K$ screened CpGs};
+\node[box, fill=orange!8, right=0.6cm of x] (g) {Shared graph $G=(V,E)$\\ $|V|=K$ CpGs; edges from\\ co-methylation (train only),\\ same gene, STRING};
+\node[box, fill=green!6, right=0.6cm of g] (h) {$h_i^{(0)} = x_i v + e_i$\\ value $\times$ vector\\ + CpG embedding};
+\node[box, fill=green!6, right=0.6cm of h] (gcn) {$L$ residual GCN layers\\ $H^{(\ell+1)} = H^{(\ell)} +$\\ $\sigma\!\big(\hat{A} H^{(\ell)} W^{(\ell)}\big)$};
+\node[box, fill=green!6, right=0.6cm of gcn] (y) {Readout\\ $\hat{y} = \sum_i u_i^{\top} h_i^{(L)}$\\ $+\, w^{\top} x + b$};
+\draw[arr] (x) -- (g); \draw[arr] (g) -- (h); \draw[arr] (h) -- (gcn); \draw[arr] (gcn) -- (y);
+\node[box, dashed, below=0.35cm of g, text width=6.2cm] (ctl) {Controls: same model on a degree-preserving rewiring~\cite{maslov2002},
+  an Erd\H{o}s--R\'enyi graph with equal edges, or no edges};
+\draw[arr, dashed] (ctl) -- (g);
+\end{tikzpicture}}
+\vspace{-1.2em}
+\caption{GCN clock. All samples share one CpG graph (PyG static-graph batching, input
+$[B, K, d]$); only node values change. $\hat{A}=\tilde{D}^{-1/2}(A+I)\tilde{D}^{-1/2}$. The node-specific
+readout keeps track of which CpG carries which signal; the linear skip makes the model contain a
+linear clock, so graph controls isolate the effect of the edges.}
+\label{fig:model}
+\vspace{-1.2em}
+\end{figure}
+\textbf{Graphs.} Nodes are the $K$ CpGs most correlated with age in the training rows ($K$ = 1,000
+to 5,000). Edge sets: (i) co-methylation, $|r_{ij}|\ge\tau$ on training rows with at most 10
+partners per CpG ($\tau \in \{0.3, 0.45\}$); (ii) CpGs on the same gene; (iii) CpGs on genes that
+interact in STRING (score $\ge 700$). Edge sets are used together, separately (ablations), or as
+relation types. \textbf{GNNs.} GCN~\cite{kipf2017gcn} (Fig.~\ref{fig:model}),
+GAT~\cite{velickovic2018gat}, GIN~\cite{xu2019gin}, PNA~\cite{corso2020pna}, and
+RGCN~\cite{schlichtkrull2018rgcn} for typed edges, built with PyG~\cite{fey2019pyg}. We also fit
+GNNs as a correction to ElasticNet ($\hat{y} = \hat{y}_{\mathrm{EN}} + g_{\mathrm{GNN}}(x)$),
+trained on cross-fitted residuals. \textbf{Baselines} on the same CpGs and folds:
+ElasticNet~\cite{zou2005elasticnet,horvath2013}, a graph-Laplacian-penalized linear
+model~\cite{li2008network}, an AltumAge-style MLP~\cite{camillo2022altumage}, and
+LightGBM~\cite{ke2017lightgbm}. \textbf{Why these models fit the data.} Nearby and co-regulated
+CpGs have correlated methylation, so message passing can pool neighbors and denoise single probes;
+study effects act on individual probes, so pooling is the mechanism by which a graph could help
+under study shift. Gene and STRING edges add knowledge that does not depend on any training study.
+The rewired, random, and empty graphs test whether gains come from the specific structure.
+
+\vspace{-0.6em}
+\section{Preliminary results}
+\vspace{-0.5em}
+\begin{table}[h]
+\centering\small
+\vspace{-0.8em}
+\caption{Test error (years, mean $\pm$ SD over 3 seeds; 7,418 samples, 46 studies).}
+\label{tab:results}
+\begin{tabular}{lcccc}
+\toprule
+Model & MAE random & MAE LSO & LSO gap & Bias LSO \\
+\midrule
+ElasticNet, 10{,}000 screened CpGs, nested CV & $2.55 \pm 0.01$ & $3.16 \pm 0.06$ & $+0.61$ & $+0.66$ \\
+ElasticNet, same \pilotK{} CpGs as the GNNs & \enRand & \enLso & \enGap & \enBias \\
+MLP & \mlpRand & \mlpLso & \mlpGap & \mlpBias \\
+GCN, co-methylation graph & \gcnRand & \gcnLso & \gcnGap & \gcnBias \\
+GCN, rewired graph (control) & \gcnRewRand & \gcnRewLso & \gcnRewGap & \gcnRewBias \\
+GCN, no edges (control) & \gcnEmpRand & \gcnEmpLso & \gcnEmpGap & \gcnEmpBias \\
+ElasticNet + GCN correction & \engcnRand & \engcnLso & \engcnGap & \engcnBias \\
+\bottomrule
+\end{tabular}
+\vspace{-0.8em}
+\end{table}
+Table~\ref{tab:results} shows two findings. First, holding out whole studies raises the
+ElasticNet error by 24\% and doubles the typical per-study offset (median $|$study bias$|$
+$0.62 \to 1.35$ years); which CpGs look age-related also changes (72\% overlap of screened CpGs
+across training subsets under LSO vs.\ 96\% under random splits). Second, \pilotSummary{}
+These numbers come from untuned default settings; the next step is a fair tuning budget for all
+models (chosen on validation rows only) and the remaining graphs and architectures.
+
+\vspace{-0.6em}
+\section{Plan}
+\vspace{-0.5em}
+\textbf{By Nov 10:} all baselines and GNNs on both protocols, edge-type ablations, threshold sweep,
+and graph controls; AA1/AA2 on the benchmark. \textbf{By Dec 10:} subset analyses,
+explainability (GNNExplainer or integrated gradients; overlap of top genes with GenAge/CellAge,
+hypergeometric test, compared with random-graph models), blog post, and Colab. We will also
+contribute a fit/transform feature-correlation graph builder and a degree-preserving rewiring
+transform to PyG.
+
+\bibliographystyle{unsrt}
+{\small \bibliography{references}}
+
+\end{document}
