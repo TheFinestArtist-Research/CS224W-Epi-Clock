@@ -1,0 +1,57 @@
+# Data lives in ../Data (outside this repo). Never commit raw or processed data.
+Data/
+data/
+*.parquet
+*.parquet.part
+*.npy
+*.npz
+*.h5
+*.hdf5
+*.feather
+
+# Model checkpoints
+*.pt
+*.pth
+*.ckpt
+*.pkl
+*.joblib
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+
+# Environments (the venv lives in C:\venvs\cs224w)
+.venv/
+venv/
+env/
+
+# Caches
+.cache/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Google Drive and OS files
+desktop.ini
+*.gdoc
+*.gsheet
+*.gslides
+Thumbs.db
+.DS_Store
+
+# Secrets
+.env
+*.key
+*.pem
+
+# LaTeX build files
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+*.out
+*.toc

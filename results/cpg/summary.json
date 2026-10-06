@@ -1,0 +1,56 @@
+{
+  "n_samples": 7418,
+  "n_studies": 46,
+  "excluded_samples": {
+    "GSM2126406": "implausible age (891 years)"
+  },
+  "n_cpg_union": 899647,
+  "n_cpg_common_all_studies": 193571,
+  "n_cpg_present_in_at_least": {
+    "46": 193571,
+    "45": 320228,
+    "44": 366152,
+    "43": 385295,
+    "42": 392875,
+    "40": 397396,
+    "35": 430587,
+    "30": 473812,
+    "23": 481121
+  },
+  "platform_studies_single_platform": {
+    "450K": 30,
+    "EPIC": 14,
+    "EPICv2": 1
+  },
+  "platform_union_cpgs": {
+    "450K": 482421,
+    "EPIC": 863904,
+    "EPICv2": 867554
+  },
+  "platform_intersection_cpgs": {
+    "450K": 269062,
+    "EPIC": 686025,
+    "EPICv2": 867554
+  },
+  "array_level_common_cpgs": 450161,
+  "n_common_from_epicv2_replicates": {
+    "GSE167202": 0
+  },
+  "matrix_shape": [
+    7418,
+    193571
+  ],
+  "matrix_gb_float32": 5.74,
+  "nan_frac_overall": 0.001935019341794561,
+  "n_common_cpgs_no_nan": 86052,
+  "n_common_cpgs_nan_gt_1pct": 17645,
+  "n_common_cpgs_nan_gt_5pct": 75,
+  "n_common_cpgs_nan_gt_10pct": 10,
+  "n_common_cpgs_all_nan_in_some_study": 0,
+  "n_samples_nan_gt_1pct": 409,
+  "n_samples_nan_gt_5pct": 13,
+  "max_sample_nan_frac": 0.07242303857499316,
+  "n_out_of_range_values": 0,
+  "n_inf_values": 0,
+  "runtime_s": 264.9
+}

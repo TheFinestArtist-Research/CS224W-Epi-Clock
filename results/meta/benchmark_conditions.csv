@@ -1,0 +1,22 @@
+Class,class_name,Condition,n_samples,n_studies,age_median
+CVD,Cardiovascular diseases,AS,930,3,62.0
+CVD,Cardiovascular diseases,CVA,306,2,77.0
+CVD,Cardiovascular diseases,IHD,6,1,53.5
+HC,Healthy controls,HC,2836,41,54.7
+ISD,Immune system diseases,HIV,3102,14,47.485
+ISD,Immune system diseases,IBD,402,4,31.65
+ISD,Immune system diseases,HIV_TB,8,1,22.5
+MBD,Metabolic diseases,T2D,58,1,74.0
+MBD,Metabolic diseases,XOB,50,4,42.0
+MBD,Metabolic diseases,T1D,27,1,37.0
+MSD,Musculoskeletal diseases,RA,947,10,55.7
+MSD,Musculoskeletal diseases,OP,32,1,72.0
+NDD,Neurodegenerative diseases,PD,853,6,72.0
+NDD,Neurodegenerative diseases,MS,498,8,39.0
+NDD,Neurodegenerative diseases,AD,141,2,79.0
+NDD,Neurodegenerative diseases,CJD,114,1,67.5
+PGS,Progeroid syndromes,WS,21,1,37.0
+PGS,Progeroid syndromes,HGPS,15,1,4.6
+PGS,Progeroid syndromes,CGL,7,1,4.0
+RSD,Respiratory diseases,TB,42,3,42.5
+RSD,Respiratory diseases,COPD,15,1,71.0
