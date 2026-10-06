@@ -126,4 +126,6 @@ def fit_graph_enet(A_tr, y_tr, A_va, y_va, S, alphas, l1_ratio=0.5, gamma=1.0):
     w, b = coefs[best], icepts[best]
     info = {"best_alpha_index": best, "n_nonzero": int((w != 0).sum()),
             "not_converged": int(np.sum(~np.array(conv))), "max_iters": int(max(iters))}
-    return (lambda A: (A @ w + b).cpu().numpy()), info
+    predict = lambda A: (A @ w + b).cpu().numpy()  # noqa: E731
+    predict.coef_, predict.intercept_ = w.cpu(), float(b)    # kept for explanations
+    return predict, info

@@ -180,8 +180,9 @@ def fit_enet(A_tr, y_tr, A_va, y_va, crossfit, args):
     for k in range(C):
         rows = torch.nonzero(cf == k).squeeze(1)
         oof[rows] = A_tr[rows].float() @ coefs[k, best] + icepts[k, best]
-    return ((lambda A: (A.float() @ w + b).cpu().numpy()), oof.cpu().numpy(),
-            {"best_alpha_index": best, "n_nonzero": int((w != 0).sum())})
+    predict = lambda A: (A.float() @ w + b).cpu().numpy()  # noqa: E731
+    predict.coef_, predict.intercept_ = w.cpu(), float(b)    # kept for explanations
+    return predict, oof.cpu().numpy(), {"best_alpha_index": best, "n_nonzero": int((w != 0).sum())}
 
 
 def fit_lgbm(A_tr, y_tr, A_va, y_va, seed, args):
@@ -280,13 +281,17 @@ def build_graphs(kinds: set[str], A_tr, cpg_names: list[str], gseed: int, args) 
     return out
 
 
-def fit_models(X, cpg_names, tr, va, targets, protocol, cohorts, donors, age, seed, fold, args, tag):
+def fit_models(X, cpg_names, tr, va, targets, protocol, cohorts, donors, age, seed, fold, args, tag,
+               store: dict | None = None):
     """Select CpGs, build graphs, fit every model on ``tr`` (validation ``va``), predict ``targets``.
 
     Args:
         targets: {name: callable(cols, mean, center, scale) -> design matrix (torch, on device)}
             for the rows to predict (outer test fold, or benchmark samples).
         tag: dict of identifiers copied into every info row (protocol, seed, fold).
+        store: if a dict, it is filled with what is needed to explain the fitted
+            models later: CpG names, imputation and scaling values, graphs,
+            linear coefficients, and neural-net weights (all on the CPU).
 
     Returns:
         preds {model: {target: predicted age in years}}, info rows (list of dicts).
@@ -312,6 +317,11 @@ def fit_models(X, cpg_names, tr, va, targets, protocol, cohorts, donors, age, se
     enet_predict, enet_oof, enet_info = fit_enet(A_tr, y_tr, A_va, y_va, crossfit, args)
     base = {"tr": enet_oof, "va": enet_predict(A_va), **{t: enet_predict(A) for t, A in A_t.items()}}
     t_prep = time.time() - t0
+    if store is not None:
+        store.update(cpgs=[cpg_names[j] for j in cols], fill=mean[cols], center=c.cpu(), scale=s.cpu(),
+                     graphs={k: (e.cpu(), None if t is None else t.cpu()) for k, (e, t) in graphs.items()},
+                     models={"enet": {"coef": enet_predict.coef_, "intercept": enet_predict.intercept_}},
+                     y_mean=y_mean, y_sd=y_sd, args=vars(args))
 
     preds, infos = {}, []
     run_args = args
@@ -331,6 +341,8 @@ def fit_models(X, cpg_names, tr, va, targets, protocol, cohorts, donors, age, se
             S = signed_norm_adjacency(ei, n, A_tr)
             predict, extra = fit_graph_enet(A_tr, y_tr, A_va, y_va, S, alpha_path(A_tr, y_tr))
             out = {t: predict(A) for t, A in A_t.items()}
+            if store is not None:
+                store["models"][name] = {"coef": predict.coef_, "intercept": predict.intercept_}
         else:
             torch.manual_seed(mseed)                    # initial weights depend on the seed only
             if arch == "mlp":
@@ -348,6 +360,9 @@ def fit_models(X, cpg_names, tr, va, targets, protocol, cohorts, donors, age, se
             predict, extra = fit_nn(model, graph, A_tr, y_tr, A_va, age[va], off["tr"], off["va"], y_sd, args,
                                     seed=mseed, residual=residual)
             out = {t: predict(A, off[t]) for t, A in A_t.items()}
+            if store is not None:
+                store["models"][name] = {"state_dict": {k: v.cpu() for k, v in model.state_dict().items()},
+                                         "settings": {k: getattr(args, k) for k in TUNABLE}}
         preds[name] = {t: horvath_inverse(v, ADULT_AGE) for t, v in out.items()}
         info = {**tag, "model": name, "n_train": len(tr), "n_val": len(va), "k": n,
                 "time_s": round(time.time() - t1, 1), "prep_s": round(t_prep, 1), **extra}
@@ -379,8 +394,11 @@ def run_fold(X, cpg_names, samples, cohorts, donors, folds, protocol, seed, fold
     return pd.concat(rows), infos
 
 
-def run_final(X, cpg_names, samples, cohorts, donors, Xb, bench, seed, args):
-    """Fit on all training samples (validation: 1/6 of the cohorts) and predict the benchmark samples."""
+def run_final(X, cpg_names, samples, cohorts, donors, Xb, bench, seed, args, out):
+    """Fit on all training samples (validation: 1/6 of the cohorts) and predict the benchmark samples.
+
+    Also saves the fitted models to ``out/models_s<seed>.pt`` (small; not in git).
+    """
     from build_bench_matrix import gather_columns
 
     age = samples["Age"].to_numpy(dtype=np.float64)
@@ -392,8 +410,10 @@ def run_final(X, cpg_names, samples, cohorts, donors, Xb, bench, seed, args):
         A = prepare_design(B, np.arange(len(B)), np.arange(len(cols)), fill, c, s)[0]
         return torch.as_tensor(A, dtype=torch.float32, device=X.device)
 
+    store = {}
     preds, infos = fit_models(X, cpg_names, tr, va, {"bench": bench_design}, "lso", cohorts, donors, age,
-                              seed, 0, args, {"seed": seed})
+                              seed, 0, args, {"seed": seed}, store=store)
+    torch.save({**store, "train_rows": tr, "val_rows": va}, out / f"models_s{seed}.pt")
     rows = [pd.DataFrame({"SampleID": bench.index, "seed": seed, "model": m, "pred": p["bench"]})
             for m, p in preds.items()]
     for info in infos:
@@ -411,7 +431,8 @@ def summarize(pred: pd.DataFrame, out) -> pd.DataFrame:
     summ.columns = [f"{c}_{s}" for c, s in summ.columns]
     summ = summ.reset_index()
     summ.to_csv(out / "metrics_summary.csv", index=False)
-    for by, name in [("DatasetID", "study"), ("age_group", "age_group")]:
+    for by, name in [("DatasetID", "study"), ("age_group", "age_group"), ("Platform", "platform"),
+                     ("CellType", "celltype")]:
         g = grouped_metrics(pred, ["model", "protocol", "seed", by])
         g.groupby(["model", "protocol", by], observed=True)[cols].mean().reset_index().to_csv(
             out / f"metrics_by_{name}.csv", index=False)
@@ -519,6 +540,7 @@ def main() -> None:
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--out-tag", default="")
     ap.add_argument("--plot-only", action="store_true")
+    ap.add_argument("--summarize-only", action="store_true", help="recompute metrics from predictions.csv.gz")
     args = ap.parse_args()
     for m in args.models:
         parse_model(m), model_args(m, args)             # fail early on a typo
@@ -526,6 +548,11 @@ def main() -> None:
     out = RESULTS_DIR / f"gnn_{'final' if args.final else 'pilot'}{args.out_tag}"
     out.mkdir(parents=True, exist_ok=True)
     fig_path = FIGURES_DIR / f"fig_gnn_pilot{args.out_tag}.png"
+    if args.summarize_only:
+        pred = pd.read_csv(out / "predictions.csv.gz")
+        pred["age_group"] = pd.Categorical(pred["age_group"], categories=AGE_LABELS, ordered=True)
+        print(summarize(pred, out).round(3).to_string(index=False))
+        return
     if args.plot_only:
         config = out / "config.json"
         make_figure(out, fig_path, json.loads(config.read_text())["models"] if config.exists() else args.models)
@@ -544,7 +571,7 @@ def main() -> None:
         Xb, bench_cpgs, bench = load_bench_matrix()
         assert bench_cpgs == cpg_names, "benchmark and training CpG columns differ"
         for seed in args.seeds:
-            p, info = run_final(X, cpg_names, samples, cohorts, donors, Xb, bench, seed, args)
+            p, info = run_final(X, cpg_names, samples, cohorts, donors, Xb, bench, seed, args, out)
             all_pred.append(p)
             all_info += info
             pd.DataFrame(all_info).to_csv(out / "fits.csv", index=False)
