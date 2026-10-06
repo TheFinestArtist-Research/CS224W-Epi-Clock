@@ -2,7 +2,10 @@
 
 * ``random``: samples are shuffled and split into K folds, ignoring study. Test
   samples come from studies that also appear in training (what most published
-  GNN clocks report).
+  GNN clocks report). Samples of the same donor stay in one fold: three
+  training studies profile several cell types per donor (see
+  ``data.donor_ids``), and splitting them would put the same person, with the
+  same age label, in both train and test.
 * ``lso`` (leave-study-out): whole studies are assigned to folds, so every test
   sample comes from a study the model never saw (GroupKFold by DatasetID).
 
@@ -67,10 +70,17 @@ def group_folds(groups: np.ndarray, n_folds: int = 5, seed: int = 0, max_ratio: 
     raise RuntimeError(f"no fold assignment within max_ratio={max_ratio} after {max_tries} tries")
 
 
-def make_folds(protocol: str, groups: np.ndarray, n_folds: int = 5, seed: int = 0) -> np.ndarray:
-    """Fold IDs for ``protocol`` in {'random', 'lso'}."""
+def make_folds(protocol: str, studies: np.ndarray, donors: np.ndarray, n_folds: int = 5,
+               seed: int = 0) -> np.ndarray:
+    """Fold IDs for ``protocol`` in {'random', 'lso'}.
+
+    Args:
+        studies: DatasetID per sample (groups for leave-study-out).
+        donors: donor label per sample (groups for the random protocol; most
+            donors have one sample, so this is close to a plain shuffle).
+    """
     if protocol == "random":
-        return random_folds(len(groups), n_folds, seed)
+        return group_folds(donors, n_folds, seed)
     if protocol == "lso":
-        return group_folds(groups, n_folds, seed)
+        return group_folds(studies, n_folds, seed)
     raise ValueError(f"unknown protocol {protocol!r}")

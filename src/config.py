@@ -45,6 +45,25 @@ EXCLUDED_SAMPLES = {
     "GSM2126406": "implausible age (891 years)",
 }
 
+# Hugging Face commit of ComputAgeBench that our files come from (main on 2026-10-06;
+# last upstream change 2025-02-05). Pin it so re-downloads give the same data.
+HF_REVISION = "3cf52681537b303a5b7e21df03a3ae0a94ed497e"
+
+# Benchmark meta lists 6 samples (GSM3330597-GSM3330602) under two studies
+# (GSE118468 with sex unknown, GSE118469 with sex M). load_meta keeps one row per
+# sample: the row with known sex, else the first row.
+
+# Cell-type labels are spelled differently across studies; map them to one form.
+CELLTYPE_FIXES = {"CD4 +T cells": "CD4+ T cells"}
+CELLTYPE_REPLACE = [("T-cells", "T cells"), ("B-cells", "B cells")]
+
+# Studies that profile several cell types from the same donors. In these, a donor
+# is identified by (study, age, sex), and the random protocol keeps a donor's
+# samples in one fold (otherwise the same person, same age, is in train and test).
+# Found by: >1 cell type in a study and (age, sex) repeated across cell types.
+# Limitation: twin/family cohorts (e.g. GSE56105) cannot be grouped from this meta.
+MULTI_CELLTYPE_DONOR_STUDIES = ("GSE110554", "GSE184269", "GSE59065")
+
 # Horvath (2013) log-linear age transform: log scale below ADULT_AGE, linear above.
 ADULT_AGE = 20.0
 

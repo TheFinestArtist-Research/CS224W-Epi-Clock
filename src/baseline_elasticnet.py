@@ -1,18 +1,25 @@
 """Step 5: Horvath-style ElasticNet clock, random split vs leave-study-out.
 
-Pipeline for every outer fold (all statistics come from the training rows of
-that fold only; the test fold is never used to choose anything):
+Pipeline for every outer fold. All statistics come from the training rows of
+that fold; the test fold is never used to choose anything.
 
-1. Missing-rate filter: drop CpGs with more than ``--max-missing`` NaN in the
-   training rows.
-2. Screening: keep the ``--top-k`` CpGs with the largest |Pearson r| between
-   the (mean-imputed) beta value and the transformed age of training rows.
-3. Impute NaN with the training mean and standardize with training mean/SD
-   (glmnet's default standardization, as in Horvath 2013).
-4. ElasticNetCV (l1_ratio = 0.5, as in Horvath 2013) on the Horvath-transformed
-   age F(age). The penalty strength is chosen by an inner 5-fold CV that
-   follows the outer protocol: random inner folds for ``random``, inner
-   leave-study-out folds for ``lso``.
+1. Inner folds: 5 folds of the outer-training rows that follow the outer
+   protocol (random over donors for ``random``, whole studies for ``lso``).
+2. Screening, nested: for the outer-training rows AND for each inner-training
+   subset separately, drop CpGs with more than ``--max-missing`` NaN, then keep
+   the ``--top-k`` CpGs with the largest |Pearson r| between the mean-imputed
+   beta value and the transformed age. Each inner fold may only use its own
+   screened CpGs, so the inner CV error is honest and the penalty is not tuned
+   on CpGs that were picked with the inner validation labels.
+3. Impute NaN with the outer-training mean and standardize with the
+   outer-training mean/SD (glmnet's default standardization, as in Horvath 2013).
+   These steps use no labels.
+4. ElasticNet (l1_ratio = 0.5, as in Horvath 2013) on the Horvath-transformed
+   age F(age), with the penalty chosen by the inner CV (lowest mean MSE over a
+   40-value alpha grid), then refit on all outer-training rows using the
+   outer-screened CpGs. Solver: ``enet_gpu.ElasticNetCVGPU`` (scikit-learn's
+   objective, alpha grid, and duality-gap stopping rule, solved on the GPU;
+   checked against scikit-learn in tests/ and src/validate_enet_gpu.py).
 5. Predict the test fold and map back to years with F^-1.
 
 Outputs (results/elasticnet/):
@@ -20,10 +27,9 @@ Outputs (results/elasticnet/):
   folds.csv             per-fold details (alpha, non-zero CpGs, errors, time)
   metrics_pooled.csv    metrics per protocol and seed (pooled OOF predictions)
   metrics_summary.csv   mean and SD over seeds, plus the LSO - random gap
-  metrics_by_study.csv, metrics_by_age_group.csv, metrics_by_platform.csv,
-  metrics_by_celltype.csv
-  config.json
-results/splits/outer_folds.csv  fold IDs, so later models reuse the same splits
+  metrics_by_study.csv, metrics_by_study_seed.csv, metrics_by_age_group.csv,
+  metrics_by_platform.csv, metrics_by_celltype.csv, config.json
+results/splits/outer_folds.csv  fold IDs (canonical 5-fold setup), reused by later models
 figures/fig_elasticnet_baseline.png
 
 Run from ``Agent/``::
@@ -37,17 +43,15 @@ from __future__ import annotations
 import argparse
 import json
 import time
-import warnings
 
 import numpy as np
 import pandas as pd
-from sklearn.exceptions import ConvergenceWarning
-from sklearn.linear_model import ElasticNetCV
 
 from build_common_cpgs import load_common_matrix
 from config import ADULT_AGE, FIGURES_DIR, N_OUTER_FOLDS, RESULTS_DIR, SEEDS
-from data import horvath_inverse, horvath_transform
-from metrics import grouped_metrics, regression_metrics
+from data import donor_ids, horvath_inverse, horvath_transform, study_groups
+from enet_gpu import ElasticNetCVGPU
+from metrics import grouped_metrics
 from splits import make_folds
 
 OUT = RESULTS_DIR / "elasticnet"
@@ -55,37 +59,85 @@ SPLITS_OUT = RESULTS_DIR / "splits"
 AGE_BINS = [0, 20, 40, 60, 200]
 AGE_LABELS = ["<20", "20-40", "40-60", "60+"]
 BULK = {"Whole blood", "PBMC", "PBL", "Buffy coat"}
+PROTOCOLS = ("random", "lso")
 
 
-def train_feature_stats(X: np.ndarray, rows: np.ndarray, y: np.ndarray,
-                        chunk: int = 8192) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Per-CpG missing fraction, mean, and Pearson r with ``y`` on ``rows`` only.
+def nested_feature_stats(X: np.ndarray, rows: np.ndarray, y: np.ndarray, inner: np.ndarray,
+                         chunk: int = 4096) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Per-CpG statistics for the outer-training rows and every inner-training subset.
 
-    Works in column chunks so the full training matrix is never copied.
-    NaNs are replaced by the column mean before computing r.
+    One pass over X in column chunks. For each inner fold f we sum, over the
+    observed (non-NaN) entries of the rows in f: count, sum x, sum x^2, sum x*y,
+    and sum y. The statistics of any union of folds are then sums of these.
+    Subset s = all outer-training rows (index K) or all rows except inner fold k
+    (index k < K).
+
+    Pearson r is computed after mean imputation within the subset, i.e. imputed
+    entries add nothing to the covariance or the variance:
+        cov = sum_obs (x - m)(y - ybar),  var_x = sum_obs (x - m)^2,
+        var_y = sum_all (y - ybar)^2,      m = mean of observed x in the subset.
+
+    Args:
+        X: full matrix (n_samples, p), float32, NaN = missing.
+        rows: outer-training row indices into X.
+        y: target for ``rows`` (transformed age).
+        inner: inner fold id (0..K-1) for each of ``rows``.
+
+    Returns:
+        miss (K+1, p): missing fraction per subset.
+        mean (p,): mean of observed values over all outer-training rows.
+        corr (K+1, p): Pearson r per subset (0 for constant or empty columns).
     """
-    p = X.shape[1]
-    miss = np.empty(p, dtype=np.float64)
-    mean = np.empty(p, dtype=np.float64)
-    corr = np.empty(p, dtype=np.float64)
-    yc = (y - y.mean()).astype(np.float32)
-    y_norm = float(np.sqrt(np.sum(yc.astype(np.float64) ** 2)))
+    K = int(inner.max()) + 1
+    n, p = len(rows), X.shape[1]
+    onehot = np.zeros((n, K))
+    onehot[np.arange(n), inner] = 1.0
+    yv = y.astype(np.float64)
+    oy = onehot * yv[:, None]                      # (n, K): y in its own fold's column
+    N = np.zeros((K, p)); Sx = np.zeros((K, p)); Sxx = np.zeros((K, p))
+    Sxy = np.zeros((K, p)); Sy = np.zeros((K, p))
     for j0 in range(0, p, chunk):
         j1 = min(j0 + chunk, p)
-        block = X[rows, j0:j1]  # (n_train, chunk) float32 copy
-        nan = np.isnan(block)
-        n_obs = (~nan).sum(axis=0)
-        miss[j0:j1] = nan.mean(axis=0)
+        block = X[rows, j0:j1].astype(np.float64)   # (n, chunk)
+        obs = ~np.isnan(block)
+        block[~obs] = 0.0
+        N[:, j0:j1] = onehot.T @ obs
+        Sx[:, j0:j1] = onehot.T @ block
+        Sxx[:, j0:j1] = onehot.T @ (block * block)
+        Sxy[:, j0:j1] = oy.T @ block
+        Sy[:, j0:j1] = oy.T @ obs
+    n_fold = onehot.sum(0)                         # rows per inner fold
+    y_fold, yy_fold = oy.sum(0), (oy * yv[:, None]).sum(0)
+
+    def subset_stats(w: np.ndarray):
+        """w: (K,) 0/1 weights choosing which inner folds form the subset."""
+        n_s = w @ n_fold
+        y_s, yy_s = w @ y_fold, w @ yy_fold
+        ybar = y_s / n_s
+        var_y = yy_s - n_s * ybar ** 2
+        n_obs = w @ N
+        sx, sxx, sxy, sy = w @ Sx, w @ Sxx, w @ Sxy, w @ Sy
         with np.errstate(invalid="ignore", divide="ignore"):
-            m = np.where(n_obs > 0, np.nansum(block, axis=0, dtype=np.float64) / n_obs, np.nan)
-        mean[j0:j1] = m
-        block = np.where(nan, m.astype(np.float32), block) - m.astype(np.float32)  # impute, center
-        cov = yc @ block
-        sd = np.sqrt(np.einsum("ij,ij->j", block, block, dtype=np.float64))
-        with np.errstate(invalid="ignore", divide="ignore"):
-            corr[j0:j1] = np.where(sd > 0, cov / (sd * y_norm), 0.0)
-    corr[~np.isfinite(corr)] = 0.0
+            m = sx / n_obs
+            cov = sxy - m * sy - ybar * sx + n_obs * m * ybar
+            var_x = sxx - n_obs * m ** 2
+            r = cov / np.sqrt(var_x * var_y)
+        r[~np.isfinite(r) | (var_x <= 1e-12 * np.maximum(sxx, 1e-300))] = 0.0
+        return 1.0 - n_obs / n_s, m, r
+
+    miss = np.empty((K + 1, p)); corr = np.empty((K + 1, p))
+    for k in range(K):
+        w = np.ones(K); w[k] = 0.0
+        miss[k], _, corr[k] = subset_stats(w)
+    miss[K], mean, corr[K] = subset_stats(np.ones(K))
     return miss, mean, corr
+
+
+def top_k(miss: np.ndarray, corr: np.ndarray, k: int, max_missing: float) -> np.ndarray:
+    """Indices of the k CpGs with the largest |r| among those with miss <= max_missing."""
+    eligible = np.flatnonzero(miss <= max_missing)
+    order = np.argsort(-np.abs(corr[eligible]), kind="stable")
+    return np.sort(eligible[order[:k]])
 
 
 def prepare_design(X: np.ndarray, rows: np.ndarray, cols: np.ndarray, fill: np.ndarray,
@@ -109,43 +161,49 @@ def prepare_design(X: np.ndarray, rows: np.ndarray, cols: np.ndarray, fill: np.n
     return A, center, scale
 
 
-def run_fold(X, y_age, groups, tr, te, protocol, seed, fold, args):
-    """Fit one outer fold. Returns (test predictions in years, info dict)."""
+def run_fold(X, y_age, studies, cohorts, donors, tr, te, protocol, seed, fold, args):
+    """Fit one outer fold. Returns (test predictions in years, info dict).
+
+    ``studies`` (DatasetID) is used for reporting; ``cohorts`` (studies that
+    share people merged) and ``donors`` define the inner folds.
+    """
     t0 = time.time()
     y_tr = horvath_transform(y_age[tr], ADULT_AGE)
-    miss, mean, corr = train_feature_stats(X, tr, y_tr)
-    eligible = np.flatnonzero(miss <= args.max_missing)
-    k = min(args.top_k, len(eligible))
-    top = eligible[np.argsort(-np.abs(corr[eligible]), kind="stable")[:k]]
-    cols = np.sort(top)
+    # Inner CV follows the outer protocol; its seed depends on (seed, fold).
+    inner = make_folds(protocol, cohorts[tr], donors[tr], args.inner_folds, seed=1000 * seed + fold)
+    miss, mean, corr = nested_feature_stats(X, tr, y_tr, inner)
+    K = args.inner_folds
+    selected = [top_k(miss[s], corr[s], args.top_k, args.max_missing) for s in range(K + 1)]
+    cols = np.unique(np.concatenate(selected))      # union; the solver masks per fold
+    masks = np.stack([np.isin(cols, sel) for sel in selected], axis=1)   # (len(cols), K + 1)
     t_screen = time.time() - t0
 
     A_tr, center, scale = prepare_design(X, tr, cols, mean[cols])
     A_te, _, _ = prepare_design(X, te, cols, mean[cols], center, scale)
-
-    # Inner CV follows the outer protocol; its seed depends on (seed, fold).
-    inner = make_folds(protocol, groups[tr], args.inner_folds, seed=1000 * seed + fold)
-    inner_splits = [(np.flatnonzero(inner != f), np.flatnonzero(inner == f)) for f in range(args.inner_folds)]
-    model = ElasticNetCV(l1_ratio=args.l1_ratio, n_alphas=args.n_alphas, eps=args.eps, cv=inner_splits,
-                         max_iter=args.max_iter, tol=args.tol, n_jobs=args.n_jobs, selection="cyclic")
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always", ConvergenceWarning)
-        model.fit(A_tr, y_tr)
-    n_conv_warn = sum(issubclass(w.category, ConvergenceWarning) for w in caught)
+    inner_splits = [(np.flatnonzero(inner != f), np.flatnonzero(inner == f)) for f in range(K)]
+    model = ElasticNetCVGPU(l1_ratio=args.l1_ratio, n_alphas=args.n_alphas, eps=args.eps, cv=inner_splits,
+                            tol=args.tol, max_iter=args.max_iter, device=args.device)
+    model.fit(A_tr, y_tr, feature_masks=masks)
 
     pred_te = horvath_inverse(model.predict(A_te), ADULT_AGE)
     pred_tr = horvath_inverse(model.predict(A_tr), ADULT_AGE)
+    outer_sel = selected[K]
+    inner_overlap = np.mean([len(np.intersect1d(s, outer_sel)) / len(outer_sel) for s in selected[:K]])
+    best = int(np.argmin(np.abs(model.alphas_ - model.alpha_)))
     info = {
         "protocol": protocol, "seed": seed, "fold": fold,
         "n_train": int(len(tr)), "n_test": int(len(te)),
-        "n_train_studies": int(len(np.unique(groups[tr]))), "n_test_studies": int(len(np.unique(groups[te]))),
-        "n_cpgs_eligible": int(len(eligible)), "n_cpgs_screened": int(k),
-        "min_abs_r_screened": float(np.abs(corr[top]).min()),
-        "alpha": float(model.alpha_), "alpha_at_grid_edge": bool(model.alpha_ in (model.alphas_.max(), model.alphas_.min())),
+        "n_train_studies": int(len(np.unique(studies[tr]))), "n_test_studies": int(len(np.unique(studies[te]))),
+        "n_cpgs_eligible": int((miss[K] <= args.max_missing).sum()), "n_cpgs_screened": int(len(outer_sel)),
+        "n_cpgs_union": int(len(cols)), "inner_outer_screen_overlap": round(float(inner_overlap), 4),
+        "min_abs_r_screened": float(np.abs(corr[K][outer_sel]).min()),
+        "alpha": float(model.alpha_), "alpha_index": best,
+        "alpha_at_grid_edge": bool(best in (0, len(model.alphas_) - 1)),
         "n_nonzero": int(np.sum(model.coef_ != 0)),
         "train_mae": float(np.mean(np.abs(pred_tr - y_age[tr]))),
         "test_mae": float(np.mean(np.abs(pred_te - y_age[te]))),
-        "convergence_warnings": n_conv_warn,
+        "fits_not_converged": int(model.n_not_converged_),
+        "final_rel_gap": float(model.final_gap_),
         "time_screen_s": round(t_screen, 1), "time_total_s": round(time.time() - t0, 1),
     }
     return pred_te, info
@@ -160,8 +218,11 @@ def summarize(pred: pd.DataFrame) -> None:
 
     Besides metrics on the pooled out-of-fold predictions, two study-level
     numbers are added per protocol and seed: the MAE averaged over studies
-    (each study weighted equally) and the median over studies of |study bias|,
-    which measures study-specific offsets (batch effects).
+    (each study weighted equally) and the median over studies of |study bias|.
+    The second mixes study offsets (batch effects) with regression to the mean
+    (studies differ in age range, and penalized clocks have slope < 1) and
+    small-study noise, so compare it between protocols rather than read it as a
+    pure batch effect.
     """
     cols = ["mae", "medae", "bias", "mean_error", "rmse", "pearson_r", "study_macro_mae", "study_median_abs_bias"]
     pooled = grouped_metrics(pred, ["protocol", "seed"])
@@ -172,15 +233,17 @@ def summarize(pred: pd.DataFrame) -> None:
     pooled = pooled.merge(macro.reset_index(), on=["protocol", "seed"])
     pooled.to_csv(OUT / "metrics_pooled.csv", index=False)
 
+    present = [p for p in PROTOCOLS if p in set(pooled.protocol)]
     summ = pooled.groupby("protocol")[cols].agg(["mean", "std"])
     summ.columns = [f"{c}_{s}" for c, s in summ.columns]
-    summ = summ.reindex(["random", "lso"])
-    gap = {f"{c}_mean": summ.loc["lso", f"{c}_mean"] - summ.loc["random", f"{c}_mean"] for c in cols}
-    # SD of the per-seed gap (seeds are paired by index, not by fold content)
-    per_seed = pooled.pivot(index="seed", columns="protocol", values=cols)
-    for c in cols:
-        gap[f"{c}_std"] = float((per_seed[c]["lso"] - per_seed[c]["random"]).std())
-    summ.loc["lso_minus_random"] = pd.Series(gap)
+    summ = summ.reindex(present)
+    if len(present) == 2:  # gap only when both protocols were run
+        gap = {f"{c}_mean": summ.loc["lso", f"{c}_mean"] - summ.loc["random", f"{c}_mean"] for c in cols}
+        # SD of the per-seed difference (seeds are paired by index, not by fold content)
+        per_seed = pooled.pivot(index="seed", columns="protocol", values=cols)
+        for c in cols:
+            gap[f"{c}_std"] = float((per_seed[c]["lso"] - per_seed[c]["random"]).std())
+        summ.loc["lso_minus_random"] = pd.Series(gap)
     summ.index.name = "protocol"
     summ.to_csv(OUT / "metrics_summary.csv")
 
@@ -207,6 +270,7 @@ def make_figure(out_dir, path) -> None:
     pred = pd.read_csv(out_dir / "predictions.csv.gz")
     pooled = pd.read_csv(out_dir / "metrics_pooled.csv")
     by_study = pd.read_csv(out_dir / "metrics_by_study.csv")
+    protocols = [p for p in PROTOCOLS if p in set(pooled.protocol)]
     seed0 = int(pred.seed.min())
     n_seeds = pooled.seed.nunique()
     ps.apply_style()
@@ -218,7 +282,7 @@ def make_figure(out_dir, path) -> None:
         return f"{m.mean():{fmt}}" + (f" ± {m.std():.2f}" if n_seeds > 1 else "")
 
     # (a, b) predicted vs true age for one seed.
-    for k, protocol in enumerate(["random", "lso"]):
+    for k, protocol in enumerate(protocols):
         ax = fig.add_subplot(gs[0, k])
         d = pred[(pred.protocol == protocol) & (pred.seed == seed0)]
         ax.plot([0, 100], [0, 100], color=ps.INK_2, lw=1, zorder=1)
@@ -234,7 +298,7 @@ def make_figure(out_dir, path) -> None:
         ax.set_aspect("equal")
         ax.set_xlabel("Chronological age (years)")
         ax.set_ylabel("Predicted age (years)")
-        ax.set_title(ps.PROTOCOL_LABELS[protocol])
+        ax.set_title(f"{ps.PROTOCOL_LABELS[protocol]} (seed {seed0})")
         ps.panel_label(ax, "ab"[k])
 
     # (c) metric comparison, mean ± SD over seeds.
@@ -243,7 +307,7 @@ def make_figure(out_dir, path) -> None:
     x = np.arange(len(metrics))
     w = 0.36
     top = 0.0
-    for k, protocol in enumerate(["random", "lso"]):
+    for k, protocol in enumerate(protocols):
         m = pooled[pooled.protocol == protocol]
         means = np.array([m[c].mean() for c, _ in metrics])
         sds = np.array([m[c].std() if n_seeds > 1 else 0.0 for c, _ in metrics])
@@ -267,10 +331,11 @@ def make_figure(out_dir, path) -> None:
     ax = fig.add_subplot(gs[1, :])
     s = by_study.pivot(index="DatasetID", columns="protocol", values="mae_mean")
     n = by_study.groupby("DatasetID")["n"].first()
-    order = s.sort_values("lso", ascending=False).index
+    order = s.sort_values(protocols[-1], ascending=False).index
     xx = np.arange(len(order))
-    ax.vlines(xx, s.loc[order, "random"], s.loc[order, "lso"], color=ps.GRID, lw=2.5, zorder=1)
-    for protocol in ["random", "lso"]:
+    if len(protocols) == 2:
+        ax.vlines(xx, s.loc[order, "random"], s.loc[order, "lso"], color=ps.GRID, lw=2.5, zorder=1)
+    for protocol in protocols:
         ax.scatter(xx, s.loc[order, protocol], s=30, color=ps.PROTOCOL_COLORS[protocol], edgecolors=ps.SURFACE,
                    linewidths=1, zorder=3, label=ps.PROTOCOL_LABELS[protocol])
     ax.set_xticks(xx, [f"{d} ({n[d]})" for d in order], rotation=90, fontsize=6.5)
@@ -278,8 +343,10 @@ def make_figure(out_dir, path) -> None:
     ax.grid(axis="x", visible=False)
     ax.set_ylim(0, s.max().max() * 1.1)
     ax.set_ylabel("MAE (years), mean over seeds")
-    ratio = (s["lso"] / s["random"]).median()
-    ax.set_title(f"Per-study MAE (study, n samples); median LSO/random ratio = {ratio:.2f}")
+    title = "Per-study MAE (study, n samples)"
+    if len(protocols) == 2:
+        title += f"; median LSO/random ratio = {(s['lso'] / s['random']).median():.2f}"
+    ax.set_title(title)
     ax.legend(loc="upper right")
     ps.panel_label(ax, "d")
 
@@ -290,7 +357,7 @@ def make_figure(out_dir, path) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--protocols", nargs="+", default=["random", "lso"])
+    ap.add_argument("--protocols", nargs="+", default=list(PROTOCOLS), choices=list(PROTOCOLS))
     ap.add_argument("--seeds", nargs="+", type=int, default=list(SEEDS))
     ap.add_argument("--n-folds", type=int, default=N_OUTER_FOLDS)
     ap.add_argument("--inner-folds", type=int, default=5)
@@ -299,19 +366,19 @@ def main() -> None:
     ap.add_argument("--l1-ratio", type=float, default=0.5)
     ap.add_argument("--n-alphas", type=int, default=40)
     ap.add_argument("--eps", type=float, default=1e-3, help="alpha_min / alpha_max of the path")
-    ap.add_argument("--max-iter", type=int, default=5000)
-    ap.add_argument("--tol", type=float, default=1e-4)
-    ap.add_argument("--n-jobs", type=int, default=5, help="threads for the inner CV")
+    ap.add_argument("--tol", type=float, default=1e-4, help="duality-gap tolerance (relative to ||y||^2)")
+    ap.add_argument("--max-iter", type=int, default=5000, help="solver iterations per alpha")
+    ap.add_argument("--device", default="cuda", help="'cuda' or 'cpu' (CPU works but is much slower)")
     ap.add_argument("--quick", action="store_true", help="smoke test: first seed, first fold of each protocol")
     ap.add_argument("--out-tag", default="", help="suffix for the output folder (e.g. _k5000)")
     ap.add_argument("--plot-only", action="store_true", help="redraw the figure from saved results")
     args = ap.parse_args()
 
     global OUT
-    OUT = RESULTS_DIR / f"elasticnet{args.out_tag}{'_quick' if args.quick else ''}"
+    tag = f"{args.out_tag}{'_quick' if args.quick else ''}"
+    OUT = RESULTS_DIR / f"elasticnet{tag}"
     OUT.mkdir(parents=True, exist_ok=True)
-    SPLITS_OUT.mkdir(parents=True, exist_ok=True)
-    fig_path = FIGURES_DIR / f"fig_elasticnet_baseline{args.out_tag}{'_quick' if args.quick else ''}.png"
+    fig_path = FIGURES_DIR / f"fig_elasticnet_baseline{tag}.png"
     if args.plot_only:
         make_figure(OUT, fig_path)
         return
@@ -320,31 +387,40 @@ def main() -> None:
     X, cpgs, samples = load_common_matrix()
     print(f"loaded X {X.shape} in {time.time() - t0:.0f}s", flush=True)
     age = samples["Age"].to_numpy(dtype=np.float64)
-    groups = samples["DatasetID"].to_numpy()
+    studies = samples["DatasetID"].to_numpy()
+    cohorts = study_groups(samples)   # leave-study-out groups (studies sharing people merged)
+    donors = donor_ids(samples)       # random-split groups (one person = one group)
 
-    # Outer folds for every protocol and seed (saved for reuse by other models).
+    # Outer folds for every protocol and requested seed. The canonical 5-fold
+    # assignment is shared with later models in results/splits/outer_folds.csv;
+    # other settings are saved next to their own results.
+    seeds = args.seeds[:1] if args.quick else args.seeds
     folds = pd.DataFrame(index=samples.index)
-    folds["DatasetID"] = groups
-    for protocol in ("random", "lso"):
-        for seed in SEEDS:
-            folds[f"{protocol}_s{seed}"] = make_folds(protocol, groups, args.n_folds, seed)
-    folds.to_csv(SPLITS_OUT / "outer_folds.csv")
-    for c in folds.columns[1:]:  # sanity: leave-study-out folds never share a study
-        if c.startswith("lso"):
-            assert folds.groupby("DatasetID")[c].nunique().max() == 1
+    folds["DatasetID"] = studies
+    folds["cohort"] = cohorts
+    folds["donor"] = donors
+    for protocol in PROTOCOLS:
+        for seed in sorted(set(SEEDS) | set(seeds)):
+            folds[f"{protocol}_s{seed}"] = make_folds(protocol, cohorts, donors, args.n_folds, seed)
+    for c in folds.columns[3:]:  # sanity: no cohort (lso) or donor (random) split across folds
+        key = "cohort" if c.startswith("lso") else "donor"
+        assert folds.groupby(key)[c].nunique().max() == 1, c
+    canonical = args.n_folds == N_OUTER_FOLDS
+    SPLITS_OUT.mkdir(parents=True, exist_ok=True)
+    folds.to_csv((SPLITS_OUT / "outer_folds.csv") if canonical else (OUT / f"outer_folds_k{args.n_folds}.csv"))
 
     pred_rows, infos = [], []
-    seeds = args.seeds[:1] if args.quick else args.seeds
     for protocol in args.protocols:
         for seed in seeds:
             f_ids = folds[f"{protocol}_s{seed}"].to_numpy()
             for fold in (range(1) if args.quick else range(args.n_folds)):
                 tr, te = np.flatnonzero(f_ids != fold), np.flatnonzero(f_ids == fold)
-                pred, info = run_fold(X, age, groups, tr, te, protocol, seed, fold, args)
+                pred, info = run_fold(X, age, studies, cohorts, donors, tr, te, protocol, seed, fold, args)
                 infos.append(info)
                 print(f"{protocol:6s} seed {seed} fold {fold}: test MAE {info['test_mae']:.2f} "
-                      f"(train {info['train_mae']:.2f}), alpha {info['alpha']:.4g}, "
-                      f"{info['n_nonzero']} CpGs, {info['time_total_s']:.0f}s", flush=True)
+                      f"(train {info['train_mae']:.2f}), alpha {info['alpha']:.4g} [{info['alpha_index']}], "
+                      f"{info['n_nonzero']} CpGs, union {info['n_cpgs_union']}, "
+                      f"not converged {info['fits_not_converged']}, {info['time_total_s']:.0f}s", flush=True)
                 pred_rows.append(pd.DataFrame({"SampleID": samples.index[te], "protocol": protocol, "seed": seed,
                                                "fold": fold, "pred": pred}))
                 pd.DataFrame(infos).to_csv(OUT / "folds.csv", index=False)  # checkpoint
@@ -358,6 +434,7 @@ def main() -> None:
     summarize(pred)
     config = {k: v for k, v in vars(args).items()}
     config.update(n_samples=int(len(samples)), n_cpgs_common=int(len(cpgs)), adult_age=ADULT_AGE,
+                  solver="enet_gpu.ElasticNetCVGPU (batched FISTA, float32)", nested_screening=True,
                   runtime_min=round((time.time() - t0) / 60, 1))
     (OUT / "config.json").write_text(json.dumps(config, indent=2))
     print(pd.read_csv(OUT / "metrics_summary.csv").to_string(index=False))

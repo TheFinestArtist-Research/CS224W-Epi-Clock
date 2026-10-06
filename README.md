@@ -34,8 +34,9 @@ python src/download_computage.py --split train          # 46 training studies (1
 python src/download_computage.py --split benchmark      # 65 benchmark studies (20.0 GB), later
 ```
 
-The downloader verifies every file against the SHA-256 that Hugging Face reports and resumes
-interrupted downloads. Parquet layout: rows are probes, columns are GEO sample IDs, values are
+The downloader takes files from a pinned dataset commit (`config.HF_REVISION`), verifies every
+file against the SHA-256 that Hugging Face reports, resumes interrupted downloads, and writes
+`manifest.json` (commit, sizes, hashes) next to the data. Parquet layout: rows are probes, columns are GEO sample IDs, values are
 beta values in [0, 1], NaN means missing.
 
 ## Pipeline (run from this folder with the venv Python)
@@ -44,12 +45,17 @@ beta values in [0, 1], NaN means missing.
 |---|---|---|
 | Environment check | `src/check_env.py` | printed versions and GPU test |
 | Meta summary | `src/meta_summary.py` | `results/meta/`, `figures/fig_meta_overview.png` |
-| Common CpGs + missing values | `src/build_common_cpgs.py` (about 5 min) | `../Data/processed/train_common_*`, `results/cpg/`, `figures/fig_cpg_missingness.png` |
-| ElasticNet baseline | `src/baseline_elasticnet.py` | `results/elasticnet/`, `results/splits/outer_folds.csv`, `figures/fig_elasticnet_baseline.png` |
+| Common CpGs + missing values | `src/build_common_cpgs.py` (about 11 min) | `../Data/processed/train_common_*`, `results/cpg/`, `figures/fig_cpg_missingness.png` |
+| Duplicate-person QC | `src/find_duplicates.py` (about 2 min) | `results/qc/` (donor groups, study cohorts), `figures/fig_duplicate_qc.png` |
+| ElasticNet baseline | `src/baseline_elasticnet.py` (GPU, about 1 h) | `results/elasticnet/`, `results/splits/outer_folds.csv`, `figures/fig_elasticnet_baseline.png` |
+| Unit tests | `-m pytest -q -p no:cacheprovider tests` | 13 tests, about 30 s |
+| Solver check vs scikit-learn | `src/validate_enet_gpu.py 3000 3000` (about 15 min) | printed comparison; saved run in `results/solver_check/` |
 
 Processed data (`../Data/processed/`):
 
-- `train_common_betas.npy`: float32 matrix, 7,418 samples x 193,571 CpGs (5.7 GB), NaN = missing.
+- `train_common_betas.npy`: float32 matrix, 7,418 samples x 180,335 CpGs (5.4 GB), NaN = missing.
+  A CpG is included if every training study measured it (a row exists and every platform in the
+  study has at least one non-NaN value).
   Load it with `build_common_cpgs.load_common_matrix()`, which also returns the CpG names and
   the sample meta table in row order.
 - `train_common_nan_by_study.parquet`, `train_cpg_presence.parquet`: missing-value and
@@ -60,10 +66,13 @@ Processed data (`../Data/processed/`):
 - One sample is excluded: GSM2126406 (age 891 in the meta file). See `src/config.py`.
 - EPICv2 replicate probes (for example `cg00001229_TC11`) are collapsed to the `cg` name; the
   plain row wins when it exists, otherwise replicates are averaged (`src/data.py`).
-- Evaluation protocols: `random` (5-fold over samples) and `lso` (leave-study-out: 5 folds of
-  whole studies, balanced by sample count). Fold IDs for seeds 0-2 are saved in
-  `results/splits/outer_folds.csv`; every model should reuse them.
+- Evaluation protocols: `random` (5 folds over people: samples from the same person stay
+  together) and `lso` (leave-study-out: 5 folds of whole studies, balanced by sample count;
+  studies that share people are merged into one cohort). Donor groups and cohorts come from
+  `src/find_duplicates.py`. Fold IDs for seeds 0-2 are saved in `results/splits/outer_folds.csv`;
+  every model should reuse them.
 - Leakage rules: feature selection, imputation, scaling, and graph edges are fit on the
   training rows of each fold only; hyperparameters are tuned by inner CV inside the training
-  rows, using the same protocol as the outer split.
+  rows, using the same protocol as the outer split. Label-based feature screening is repeated
+  inside each inner training fold (nested), so the inner CV score is honest.
 - Errors are `prediction - true age`; bias is the median signed error.

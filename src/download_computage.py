@@ -10,7 +10,9 @@ Why a custom downloader instead of ``huggingface_hub``:
 The script uses only the Python standard library, so it runs before the
 project venv exists. Every file is checked against the size and hash that the
 Hugging Face API reports (SHA-256 for LFS files, git blob SHA-1 otherwise).
-Interrupted downloads resume from the ``.part`` file.
+Interrupted downloads resume from the ``.part`` file. Files come from a fixed
+dataset commit (``--revision``, default ``config.HF_REVISION``), and a
+``manifest.json`` next to the data records that commit and every file's hash.
 
 Examples (run from the ``Agent/`` folder)::
 
@@ -32,16 +34,26 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 REPO = "computage/computage_bench"
-API_TREE = f"https://huggingface.co/api/datasets/{REPO}/tree/main?recursive=true"
-RESOLVE = f"https://huggingface.co/datasets/{REPO}/resolve/main/"
+try:  # pinned commit of the dataset repo (see config.py)
+    from config import HF_REVISION
+except ImportError:  # running the script on its own
+    HF_REVISION = "3cf52681537b303a5b7e21df03a3ae0a94ed497e"
 META_FILES = ["computage_train_meta.tsv", "computage_bench_meta.tsv", "README.md"]
 DEFAULT_OUT = Path(__file__).resolve().parents[2] / "Data" / "raw" / "computage_bench"
 CHUNK = 8 * 1024 * 1024  # 8 MiB
 
 
-def list_repo_files() -> list[dict]:
+def api_tree(revision: str) -> str:
+    return f"https://huggingface.co/api/datasets/{REPO}/tree/{revision}?recursive=true"
+
+
+def resolve_url(revision: str, path: str) -> str:
+    return f"https://huggingface.co/datasets/{REPO}/resolve/{revision}/{path}"
+
+
+def list_repo_files(revision: str = HF_REVISION) -> list[dict]:
     """Return the repo tree as a list of ``{path, size, sha256 | sha1}`` dicts."""
-    with urllib.request.urlopen(API_TREE, timeout=60) as resp:
+    with urllib.request.urlopen(api_tree(revision), timeout=60) as resp:
         tree = json.load(resp)
     files = []
     for entry in tree:
@@ -82,7 +94,7 @@ def file_is_valid(dest: Path, info: dict) -> bool:
     return h.hexdigest() == _expected_digest(info)
 
 
-def download_one(info: dict, out_dir: Path, retries: int = 5) -> tuple[str, str]:
+def download_one(info: dict, out_dir: Path, revision: str = HF_REVISION, retries: int = 5) -> tuple[str, str]:
     """Download one file with resume and hash check. Returns (path, status)."""
     dest = out_dir / info["path"]
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -93,7 +105,7 @@ def download_one(info: dict, out_dir: Path, retries: int = 5) -> tuple[str, str]
         dest.unlink()
 
     part = dest.with_name(dest.name + ".part")
-    url = RESOLVE + info["path"]
+    url = resolve_url(revision, info["path"])
     for attempt in range(1, retries + 1):
         try:
             h = _new_hasher(info)
@@ -137,10 +149,11 @@ def main() -> int:
                     help="download all parquet files of a split (can be repeated)")
     ap.add_argument("--studies", nargs="*", default=None, help="only these GEO DatasetIDs (e.g. GSE100264)")
     ap.add_argument("--workers", type=int, default=4, help="parallel downloads")
+    ap.add_argument("--revision", default=HF_REVISION, help="dataset commit (default: the pinned one)")
     ap.add_argument("--dry-run", action="store_true", help="list what would be downloaded and exit")
     args = ap.parse_args()
 
-    files = list_repo_files()
+    files = list_repo_files(args.revision)
     wanted = []
     for info in files:
         p = info["path"]
@@ -167,13 +180,26 @@ def main() -> int:
     failed = 0
     t0 = time.time()
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
-        futures = [pool.submit(download_one, i, args.out) for i in wanted]
+        futures = [pool.submit(download_one, i, args.out, args.revision) for i in wanted]
         for k, fut in enumerate(as_completed(futures), 1):
             path, status = fut.result()
             failed += status.startswith("FAILED")
             print(f"[{k}/{len(wanted)}] {time.time() - t0:7.0f}s  {path}: {status}", flush=True)
     print(f"done in {time.time() - t0:.0f}s, failed={failed}")
+    write_manifest(args.out, args.revision, [i for i in wanted if (args.out / i["path"]).exists()])
     return 1 if failed else 0
+
+
+def write_manifest(out_dir: Path, revision: str, infos: list[dict]) -> None:
+    """Record the dataset commit and the hash of every downloaded file (merged with earlier runs)."""
+    path = out_dir / "manifest.json"
+    manifest = json.loads(path.read_text()) if path.exists() else {"repo": REPO, "files": {}}
+    if manifest.get("revision", revision) != revision:
+        print(f"WARNING: manifest revision {manifest['revision']} differs from {revision}")
+    manifest["revision"] = revision
+    for i in infos:
+        manifest["files"][i["path"]] = {"size": i["size"], "sha256": i["sha256"], "git_sha1": i["sha1"]}
+    path.write_text(json.dumps(manifest, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":

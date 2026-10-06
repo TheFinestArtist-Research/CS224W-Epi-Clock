@@ -15,6 +15,7 @@ Probe naming:
 
 from __future__ import annotations
 
+import json
 import re
 import warnings
 from collections import defaultdict
@@ -24,28 +25,93 @@ import numpy as np
 import pandas as pd
 import pyarrow.parquet as pq
 
-from config import (BENCH_META, BENCH_PARQUET_DIR, EXCLUDED_SAMPLES, PLATFORM_NAMES, TRAIN_META,
-                    TRAIN_PARQUET_DIR)
+from config import (BENCH_META, BENCH_PARQUET_DIR, CELLTYPE_FIXES, CELLTYPE_REPLACE, EXCLUDED_SAMPLES,
+                    MULTI_CELLTYPE_DONOR_STUDIES, PLATFORM_NAMES, RESULTS_DIR, TRAIN_META, TRAIN_PARQUET_DIR)
 
 SUFFIX = re.compile(r"_[A-Z]{2}\d+$")  # EPICv2 replicate suffix, e.g. _TC21, _BO11
 
 
-def load_meta(split: str = "train", drop_excluded: bool = True) -> pd.DataFrame:
-    """Load a ComputAgeBench meta table indexed by GEO sample ID.
+def normalize_celltype(label: str) -> str:
+    """One spelling per cell type (e.g. 'CD4+ T-cells' and 'CD4 +T cells' -> 'CD4+ T cells')."""
+    label = CELLTYPE_FIXES.get(label, label)
+    for old, new in CELLTYPE_REPLACE:
+        label = label.replace(old, new)
+    return label
 
-    Adds a ``Platform`` column (27K / 450K / EPIC / EPICv2). Samples listed in
-    ``config.EXCLUDED_SAMPLES`` are dropped unless ``drop_excluded=False``.
+
+def load_meta(split: str = "train", drop_excluded: bool = True) -> pd.DataFrame:
+    """Load a ComputAgeBench meta table indexed by GEO sample ID (one row per sample).
+
+    * Adds ``Platform`` (27K / 450K / EPIC / EPICv2).
+    * Missing sex becomes 'U'; missing cell type becomes 'Unknown'; cell-type
+      spellings are normalized (:func:`normalize_celltype`).
+    * Sample IDs listed twice (6 benchmark samples appear under two studies) keep
+      one row: the one with known sex, else the first. A warning lists them.
+    * Samples in ``config.EXCLUDED_SAMPLES`` are dropped unless ``drop_excluded=False``.
     """
     path = {"train": TRAIN_META, "benchmark": BENCH_META}[split]
     meta = pd.read_csv(path, sep="\t", index_col=0)
     meta["Gender"] = meta["Gender"].fillna("U")
-    meta["CellType"] = meta["CellType"].fillna("Unknown")
+    meta["CellType"] = meta["CellType"].fillna("Unknown").map(normalize_celltype)
     meta["Platform"] = meta["PlatformID"].map(PLATFORM_NAMES)
     if meta["Platform"].isna().any():
         raise ValueError(f"unknown PlatformID: {meta.loc[meta.Platform.isna(), 'PlatformID'].unique()}")
+    if not meta.index.is_unique:
+        dup = sorted(meta.index[meta.index.duplicated()].unique())
+        warnings.warn(f"{split} meta: {len(dup)} sample IDs appear more than once; keeping one row each: {dup}")
+        meta = meta.assign(_unknown_sex=(meta["Gender"] == "U"), _order=np.arange(len(meta)))
+        meta = meta.sort_values(["_unknown_sex", "_order"])
+        meta = meta[~meta.index.duplicated(keep="first")].sort_values("_order").drop(columns=["_unknown_sex", "_order"])
     if drop_excluded:
         meta = meta.drop(index=[s for s in EXCLUDED_SAMPLES if s in meta.index])
     return meta
+
+
+def donor_ids(meta: pd.DataFrame) -> np.ndarray:
+    """Donor label per sample, used to keep one person's samples in one fold.
+
+    Uses ``results/qc/donor_groups.csv`` from ``find_duplicates.py``: samples
+    linked by near-identical residual methylation profiles (replicates, repeat
+    visits, twins, the same person in two GEO series) plus, in multi-cell-type
+    studies, the (study, age, sex) proxy. Samples without a group are their own
+    donor. If the QC file is missing, only the proxy is used (with a warning).
+    """
+    ids = meta.index.to_numpy().astype(object)
+    path = RESULTS_DIR / "qc" / "donor_groups.csv"
+    if path.exists():
+        groups = pd.read_csv(path).set_index("SampleID")["donor_group"]
+        mapped = meta.index.map(groups)
+        return np.where(mapped.notna(), mapped.astype(object), ids)
+    warnings.warn("results/qc/donor_groups.csv not found (run src/find_duplicates.py); "
+                  "grouping only multi-cell-type studies by (study, age, sex)")
+    return proxy_donor_ids(meta)
+
+
+def proxy_donor_ids(meta: pd.DataFrame) -> np.ndarray:
+    """(study, age, sex) donor proxy in multi-cell-type studies; sample ID elsewhere.
+
+    Two donors of the same age and sex in such a study share a label, which only
+    makes the groups a little coarser.
+    """
+    multi = meta["DatasetID"].isin(MULTI_CELLTYPE_DONOR_STUDIES).to_numpy()
+    proxy = (meta["DatasetID"] + "|" + meta["Age"].astype(str) + "|" + meta["Gender"]).to_numpy()
+    return np.where(multi, proxy, meta.index.to_numpy().astype(object))
+
+
+def study_groups(meta: pd.DataFrame) -> np.ndarray:
+    """Leave-study-out group per sample: the DatasetID, or a merged cohort label.
+
+    Studies that share people (found by ``find_duplicates.py``, saved in
+    ``results/qc/cohorts.json``) form one group, so a person is never in a
+    training study and a test study at the same time. Per-study metrics still
+    use the DatasetID.
+    """
+    path = RESULTS_DIR / "qc" / "cohorts.json"
+    if not path.exists():
+        warnings.warn("results/qc/cohorts.json not found (run src/find_duplicates.py); grouping by DatasetID")
+        return meta["DatasetID"].to_numpy()
+    cohort = json.loads(path.read_text())
+    return meta["DatasetID"].map(lambda s: cohort.get(s, s)).to_numpy()
 
 
 def study_files(split: str = "train") -> dict[str, Path]:
@@ -58,6 +124,30 @@ def study_files(split: str = "train") -> dict[str, Path]:
 def read_probe_ids(path: Path) -> list[str]:
     """Read only the probe-ID column of a study parquet (fast, no beta values)."""
     return pq.read_table(path, columns=["index"]).column(0).to_pylist()
+
+
+def row_observed_counts(path: Path, sample_groups: dict[str, list[str]],
+                        batch_size: int = 256) -> dict[str, np.ndarray]:
+    """Count non-NaN values per probe row, separately for each group of samples.
+
+    Used to tell whether a probe was actually measured for every platform of a
+    study: a row can exist in the file but be NaN for all samples of one
+    platform (this happens in the mixed 450K+EPIC study GSE142512).
+
+    Returns:
+        {group name: int array with one count per parquet row}.
+    """
+    counts = {}
+    for group, samples in sample_groups.items():
+        c = None
+        for start in range(0, len(samples), batch_size):
+            batch = samples[start:start + batch_size]
+            table = pq.read_table(path, columns=batch)
+            block = np.column_stack([table.column(s).to_numpy(zero_copy_only=False) for s in batch])
+            obs = (~np.isnan(block)).sum(axis=1)
+            c = obs if c is None else c + obs
+        counts[group] = c
+    return counts
 
 
 def cpg_row_map(probe_ids: list[str]) -> dict[str, list[int]]:

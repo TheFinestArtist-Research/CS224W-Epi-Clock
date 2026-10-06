@@ -103,7 +103,10 @@ def study_table(m: pd.DataFrame) -> pd.DataFrame:
             "age_min": round(g.Age.min(), 2),
             "age_median": round(g.Age.median(), 1),
             "age_max": round(g.Age.max(), 1),
-            "pct_female": round(100 * (g.Gender == "F").mean(), 1),
+            # share of females among samples with known sex (NaN if none is known)
+            "pct_female_known": round(100 * (g.Gender == "F").sum() / max((g.Gender.isin(["F", "M"])).sum(), 1), 1)
+            if g.Gender.isin(["F", "M"]).any() else np.nan,
+            "n_sex_unknown": int((~g.Gender.isin(["F", "M"])).sum()),
             "n_HC": int((g.Class == "HC").sum()),
             "n_AAC": int((g.Class != "HC").sum()),
             "conditions": "; ".join(f"{k} ({v})" for k, v in g.Condition.value_counts().items()),
@@ -122,7 +125,7 @@ def make_figure(meta: dict[str, pd.DataFrame], path) -> None:
 
     # (a) Age distribution: step outlines plus a light wash.
     ax = fig.add_subplot(gs[0, 0])
-    bins = np.arange(0, 105, 5)
+    bins = np.arange(0, 110, 5)  # last bin [100, 105) keeps the oldest samples
     peak = 0
     for split, m in meta.items():
         counts, _ = np.histogram(m.Age.clip(upper=104.9), bins=bins)
@@ -132,7 +135,7 @@ def make_figure(meta: dict[str, pd.DataFrame], path) -> None:
     ax.set_ylim(0, peak * 1.3)  # headroom so the legend sits above the data
     ax.set_xlabel("Chronological age (years, 5-year bins)")
     ax.set_ylabel("Samples")
-    ax.set_xlim(0, 100)
+    ax.set_xlim(0, 105)
     ax.set_title("Age distribution")
     ax.legend(loc="upper right")
     ps.panel_label(ax, "a")

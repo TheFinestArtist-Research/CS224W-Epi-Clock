@@ -1,8 +1,11 @@
 """Step 4: common-CpG set across the training studies and a missing-value report.
 
 Definitions
-  * A CpG is *present* in a study if the study's parquet file has a row for it
-    (a plain ``cg`` name, or EPICv2 replicates collapsed to the ``cg`` name).
+  * A CpG is *present* (measured) in a study if the study's parquet file has a
+    row for it (a plain ``cg`` name, or EPICv2 replicates collapsed to the
+    ``cg`` name) AND at least one sample of every platform in that study has a
+    non-NaN value for it. The second condition matters for the mixed 450K+EPIC
+    study GSE142512, where many rows are NaN for all samples of one platform.
   * *Common set* = CpGs present in all 46 training studies (strict intersection).
   * Inside the common set, values can still be NaN (for example, probes that
     failed a detection p-value filter in some samples). We report these NaNs
@@ -42,7 +45,7 @@ import pyarrow.parquet as pq
 
 import plot_style as ps
 from config import EXCLUDED_SAMPLES, FIGURES_DIR, PLATFORM_ORDER, PROCESSED_DIR, RESULTS_DIR
-from data import SUFFIX, cpg_row_map, load_meta, read_probe_ids, read_study_matrix, study_files
+from data import SUFFIX, cpg_row_map, load_meta, read_probe_ids, read_study_matrix, row_observed_counts, study_files
 from meta_summary import to_markdown
 
 OUT = RESULTS_DIR / "cpg"
@@ -64,8 +67,21 @@ def load_common_matrix(mmap: bool = False) -> tuple[np.ndarray, list[str], pd.Da
     X = np.load(BETAS, mmap_mode="r" if mmap else None)
     cpgs = CPGS.read_text().split()
     samples = pd.read_csv(SAMPLES, sep="\t", index_col=0)
-    assert X.shape == (len(samples), len(cpgs)), "processed files are out of sync; rerun with --force"
+    if X.shape != (len(samples), len(cpgs)):
+        raise RuntimeError("processed files are out of sync; rerun build_common_cpgs.py --force")
+    if not processed_matches_meta(samples):
+        raise RuntimeError("processed samples differ from load_meta('train') (did EXCLUDED_SAMPLES change?); "
+                           "rerun build_common_cpgs.py --force")
     return X, cpgs, samples
+
+
+def processed_matches_meta(samples: pd.DataFrame | None = None) -> bool:
+    """True if the processed matrix holds exactly the samples of load_meta('train')."""
+    if samples is None:
+        if not SAMPLES.exists():
+            return False
+        samples = pd.read_csv(SAMPLES, sep="\t", index_col=0)
+    return set(samples.index) == set(load_meta("train").index)
 
 
 def compute() -> None:
@@ -78,14 +94,33 @@ def compute() -> None:
     study_platform = meta.groupby("DatasetID").Platform.agg(
         lambda s: "+".join(sorted(s.unique(), key=PLATFORM_ORDER.index)))
 
-    # ---- Pass 1: probe IDs only -> presence of each CpG in each study --------
-    presence: dict[str, set[str]] = {}
+    # ---- Pass 1: which CpGs each study actually measured ---------------------
+    # A CpG counts for a study only if the file has a row for it AND at least one
+    # sample of EVERY platform in that study has a non-NaN value there. (In the
+    # mixed 450K+EPIC study GSE142512, thousands of rows are NaN for all samples
+    # of one platform; a row alone would wrongly count as "present".)
+    in_file: dict[str, set[str]] = {}    # row exists in the parquet file
+    presence: dict[str, set[str]] = {}   # measured (row exists and observed on every platform)
     from_replicates: dict[str, set[str]] = {}  # CpGs that exist only as EPICv2 replicates
     probes = {}
     for ds, path in files.items():
         ids = read_probe_ids(path)
         rows = cpg_row_map(ids)
-        presence[ds] = set(rows)
+        names, row_lists = list(rows), list(rows.values())
+        first = np.fromiter((r[0] for r in row_lists), dtype=np.int64, count=len(row_lists))
+        multi = [j for j, r in enumerate(row_lists) if len(r) > 1]
+        groups = {p: list(g.index) for p, g in meta[meta.DatasetID == ds].groupby("Platform")}
+        observed = row_observed_counts(path, groups)
+        measured = np.ones(len(names), dtype=bool)
+        unmeasured_by_platform = {}
+        for p, cnt in observed.items():
+            got = cnt[first] > 0
+            for j in multi:  # a replicate set counts if any of its rows was observed
+                got[j] = cnt[row_lists[j]].sum() > 0
+            unmeasured_by_platform[p] = int((~got).sum())
+            measured &= got
+        in_file[ds] = set(names)
+        presence[ds] = {c for c, m in zip(names, measured) if m}
         from_replicates[ds] = {c for c, r in rows.items() if SUFFIX.search(ids[r[0]])}
         probes[ds] = {
             "n_rows_total": len(ids),
@@ -94,16 +129,26 @@ def compute() -> None:
             "n_rs_rows": sum(p.startswith("rs") for p in ids),
             "n_other_rows": sum(not p.startswith(("cg", "ch", "rs")) for p in ids),
             "n_cg_suffixed_rows": sum(p.startswith("cg") and bool(SUFFIX.search(p)) for p in ids),
-            "n_cpg_present": len(rows),
+            "n_cpg_in_file": len(rows),
+            "n_cpg_present": len(presence[ds]),  # measured on every platform of the study
+            "n_cpg_in_file_unmeasured": len(rows) - len(presence[ds]),
+            "unmeasured_by_platform": ";".join(f"{p}:{n}" for p, n in unmeasured_by_platform.items()),
             # CpGs that exist only as EPICv2 replicates (we average them)
             "n_cpg_from_replicates": len(from_replicates[ds]),
         }
+        print(f"pass 1: {ds} measured {len(presence[ds]):,} of {len(rows):,} CpGs in file "
+              f"({time.time() - t0:.0f}s)", flush=True)
     n_studies = len(files)
     counts = Counter()
     for s in presence.values():
         counts.update(s)
+    counts_file = Counter()
+    for s in in_file.values():
+        counts_file.update(s)
     common = sorted(c for c, k in counts.items() if k == n_studies)
-    print(f"pass 1 done in {time.time() - t0:.0f}s: union {len(counts):,} CpGs, common {len(common):,}")
+    n_common_rows_only = sum(k == n_studies for k in counts_file.values())
+    print(f"pass 1 done in {time.time() - t0:.0f}s: union {len(counts):,} CpGs, common {len(common):,} "
+          f"(rows in every file: {n_common_rows_only:,})")
 
     # Array-level view: union over single-platform studies, then intersect platforms.
     pure = {p: [ds for ds, sp in study_platform.items() if sp == p] for p in PLATFORM_ORDER}
@@ -200,6 +245,9 @@ def compute() -> None:
         "excluded_samples": EXCLUDED_SAMPLES,
         "n_cpg_union": len(counts),
         "n_cpg_common_all_studies": len(common),
+        "n_cpg_rows_in_every_file": int(n_common_rows_only),
+        "n_cpg_in_file_but_unmeasured": {ds: v["n_cpg_in_file_unmeasured"] for ds, v in probes.items()
+                                         if v["n_cpg_in_file_unmeasured"]},
         "n_cpg_present_in_at_least": {str(k): int((vals >= k).sum()) for k in (46, 45, 44, 43, 42, 40, 35, 30, 23)},
         "platform_studies_single_platform": {p: len(v) for p, v in pure.items()},
         "platform_union_cpgs": {p: len(v) for p, v in platform_union.items()},
@@ -265,8 +313,8 @@ def make_figure() -> None:
     ax.set_xticks(x, s.index, rotation=90, fontsize=6)
     ax.set_xlim(-0.8, len(s) - 0.2)
     ax.grid(axis="x", visible=False)
-    ax.set_ylabel("CpG probes in file (thousands)")
-    ax.set_title("CpG probes per training study (sorted)")
+    ax.set_ylabel("CpGs measured (thousands)")
+    ax.set_title("CpGs measured per training study (sorted)")
     mixed = [d for d, p in study.platform.items() if "+" in p]
     handles = [plt.Rectangle((0, 0), 1, 1, color=ps.PLATFORM_COLORS[p]) for p in ("450K", "EPIC", "EPICv2")]
     epic_label = "EPIC" + (f" (incl. {', '.join(mixed)}: 450K+EPIC)" if mixed else "")
@@ -326,10 +374,15 @@ def write_report() -> None:
         "# Common-CpG set and missing-value report (ComputAgeBench training data)", "",
         f"- Samples: {s['n_samples']:,} from {s['n_studies']} studies "
         f"(excluded: {', '.join(f'{k} ({v})' for k, v in s['excluded_samples'].items())}).",
-        f"- CpG probes seen in at least one study: {s['n_cpg_union']:,}.",
+        f"- CpGs measured in at least one study: {s['n_cpg_union']:,}.",
+        "- 'Measured' = the file has a row for the CpG and every platform in the study has at least one "
+        "non-NaN value for it.",
         f"- Array-level common set (union per platform, then intersect 450K/EPIC/EPICv2): "
         f"{s['array_level_common_cpgs']:,}.",
-        f"- **Strict common set (present in all {s['n_studies']} studies): {s['n_cpg_common_all_studies']:,} CpGs.**",
+        f"- **Strict common set (measured in all {s['n_studies']} studies): {s['n_cpg_common_all_studies']:,} CpGs.**",
+        f"- For comparison, CpGs with a row in every file: {s['n_cpg_rows_in_every_file']:,}. Rows that exist but "
+        f"are all-NaN for one platform of a study: "
+        f"{', '.join(f'{k} ({v:,})' for k, v in s['n_cpg_in_file_but_unmeasured'].items()) or 'none'}.",
         f"- Present in >= 45 studies: {s['n_cpg_present_in_at_least']['45']:,}; >= 44: "
         f"{s['n_cpg_present_in_at_least']['44']:,}; >= 40: {s['n_cpg_present_in_at_least']['40']:,}.",
         f"- Matrix: {s['matrix_shape'][0]:,} samples x {s['matrix_shape'][1]:,} CpGs, float32, "
@@ -361,7 +414,8 @@ def main() -> None:
     ap.add_argument("--force", action="store_true", help="rebuild processed files even if they exist")
     ap.add_argument("--plot-only", action="store_true", help="only redraw the figure and report")
     args = ap.parse_args()
-    if not args.plot_only and (args.force or not BETAS.exists() or not (OUT / "summary.json").exists()):
+    stale = not BETAS.exists() or not (OUT / "summary.json").exists() or not processed_matches_meta()
+    if not args.plot_only and (args.force or stale):
         compute()
     make_figure()
     write_report()
