@@ -33,7 +33,7 @@ DEEMPH = "#c3c2b7"  # gray for de-emphasized context marks
 
 PLATFORM_COLORS = {"450K": BLUE, "EPIC": ORANGE, "EPICv2": AQUA, "27K": YELLOW}
 PROTOCOL_COLORS = {"random": BLUE, "lso": ORANGE}
-PROTOCOL_LABELS = {"random": "Random split (within-study)", "lso": "Leave-study-out"}
+PROTOCOL_LABELS = {"random": "Random split (by donor)", "lso": "Leave-study-out"}
 
 
 def apply_style() -> None:

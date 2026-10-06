@@ -254,7 +254,10 @@ class ElasticNetCVGPU:
                 lists the features inner fold k may use; the last column lists the
                 features of the final model. Requires ``batched=True``.
         """
-        Xt = torch.as_tensor(np.ascontiguousarray(X), dtype=self.dtype, device=self.device)
+        if isinstance(X, torch.Tensor):  # already on a device (e.g. built on the GPU)
+            Xt = X.to(device=self.device, dtype=self.dtype).contiguous()
+        else:
+            Xt = torch.as_tensor(np.ascontiguousarray(X), dtype=self.dtype, device=self.device)
         yt = torch.as_tensor(y, dtype=self.dtype, device=self.device)
         n = Xt.shape[0]
         Fm = None
@@ -329,5 +332,9 @@ class ElasticNetCVGPU:
             torch.cuda.empty_cache()
         return self
 
-    def predict(self, X: np.ndarray) -> np.ndarray:
+    def predict(self, X) -> np.ndarray:
+        """Predictions for a numpy array or a torch tensor (computed in float64)."""
+        if isinstance(X, torch.Tensor):
+            coef = torch.as_tensor(self.coef_, dtype=torch.float64, device=X.device)
+            return (X.to(torch.float64) @ coef + self.intercept_).cpu().numpy()
         return np.asarray(X, dtype=np.float64) @ self.coef_ + self.intercept_

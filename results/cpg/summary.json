@@ -5,17 +5,25 @@
     "GSM2126406": "implausible age (891 years)"
   },
   "n_cpg_union": 899647,
-  "n_cpg_common_all_studies": 193571,
+  "n_cpg_common_all_studies": 180335,
+  "n_cpg_rows_in_every_file": 193571,
+  "n_cpg_in_file_but_unmeasured": {
+    "GSE142512": 376906,
+    "GSE147740": 122,
+    "GSE235717": 206,
+    "GSE40005": 1,
+    "GSE51057": 13
+  },
   "n_cpg_present_in_at_least": {
-    "46": 193571,
-    "45": 320228,
-    "44": 366152,
-    "43": 385295,
-    "42": 392875,
-    "40": 397396,
-    "35": 430587,
-    "30": 473812,
-    "23": 481121
+    "46": 180335,
+    "45": 309681,
+    "44": 361820,
+    "43": 383842,
+    "42": 392456,
+    "40": 397313,
+    "35": 429498,
+    "30": 467740,
+    "23": 480433
   },
   "platform_studies_single_platform": {
     "450K": 30,
@@ -38,19 +46,19 @@
   },
   "matrix_shape": [
     7418,
-    193571
+    180335
   ],
-  "matrix_gb_float32": 5.74,
-  "nan_frac_overall": 0.001935019341794561,
+  "matrix_gb_float32": 5.35,
+  "nan_frac_overall": 0.0009440617254504089,
   "n_common_cpgs_no_nan": 86052,
-  "n_common_cpgs_nan_gt_1pct": 17645,
-  "n_common_cpgs_nan_gt_5pct": 75,
-  "n_common_cpgs_nan_gt_10pct": 10,
+  "n_common_cpgs_nan_gt_1pct": 4409,
+  "n_common_cpgs_nan_gt_5pct": 1,
+  "n_common_cpgs_nan_gt_10pct": 0,
   "n_common_cpgs_all_nan_in_some_study": 0,
-  "n_samples_nan_gt_1pct": 409,
-  "n_samples_nan_gt_5pct": 13,
-  "max_sample_nan_frac": 0.07242303857499316,
+  "n_samples_nan_gt_1pct": 211,
+  "n_samples_nan_gt_5pct": 9,
+  "max_sample_nan_frac": 0.06918235506141349,
   "n_out_of_range_values": 0,
   "n_inf_values": 0,
-  "runtime_s": 264.9
+  "runtime_s": 703.6
 }

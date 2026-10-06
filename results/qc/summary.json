@@ -1,0 +1,74 @@
+{
+  "min_r": 0.3,
+  "min_margin": 0.1,
+  "min_shared": 5,
+  "n_samples": 7418,
+  "best_partner_r_median": 0.36754530668258667,
+  "best_partner_margin_median": 0.009982004761695862,
+  "best_partner_r_q99": 0.8823691606521606,
+  "n_links": 414,
+  "n_links_within_study": 174,
+  "n_links_cross_study": 240,
+  "n_links_sex_conflict": 1,
+  "link_age_diff_median": 1.0,
+  "precision_by_r_bin": [
+    {
+      "r_bin": "(0.3, 0.45]",
+      "n_links": 29,
+      "same_sex": 1.0,
+      "same_study": 1.0,
+      "median_age_diff": 5.0
+    },
+    {
+      "r_bin": "(0.45, 0.6]",
+      "n_links": 32,
+      "same_sex": 0.962,
+      "same_study": 0.938,
+      "median_age_diff": 0.0
+    },
+    {
+      "r_bin": "(0.6, 0.8]",
+      "n_links": 151,
+      "same_sex": 1.0,
+      "same_study": 0.536,
+      "median_age_diff": 0.0
+    },
+    {
+      "r_bin": "(0.8, 1.0]",
+      "n_links": 202,
+      "same_sex": 1.0,
+      "same_study": 0.168,
+      "median_age_diff": 1.0
+    }
+  ],
+  "links_by_study_pair": {
+    "GSE125105|GSE128235": 196,
+    "GSE174422|GSE174422": 95,
+    "GSE116378|GSE77445": 44,
+    "GSE142512|GSE142512": 15,
+    "GSE123914|GSE123914": 13,
+    "GSE61151|GSE61151": 13,
+    "GSE130748|GSE130748": 7,
+    "GSE53128|GSE53128": 6,
+    "GSE74548|GSE74548": 4,
+    "GSE51388|GSE51388": 4,
+    "GSE56105|GSE56105": 4,
+    "GSE67490|GSE67490": 3,
+    "GSE184269|GSE184269": 2,
+    "GSE110554|GSE110554": 1,
+    "GSE59065|GSE59065": 1,
+    "GSE112987|GSE112987": 1,
+    "GSE89093|GSE89093": 1,
+    "GSE120307|GSE120307": 1,
+    "GSE72773|GSE72773": 1,
+    "GSE65638|GSE65638": 1,
+    "GSE147740|GSE147740": 1
+  },
+  "n_samples_in_donor_groups": 1302,
+  "n_donor_groups": 477,
+  "largest_donor_group": 26,
+  "merged_cohorts": [
+    "GSE116378+GSE77445",
+    "GSE125105+GSE128235"
+  ]
+}

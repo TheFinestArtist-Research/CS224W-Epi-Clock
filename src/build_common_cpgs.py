@@ -348,9 +348,11 @@ def make_figure() -> None:
     ax.plot(xs, np.maximum(above, 0.8), color=ps.BLUE, lw=2, drawstyle="steps-post")
     for thr in (0.01, 0.05, 0.10):
         n_above = int((overall > thr).sum())
+        if n_above == 0:  # nothing to mark on a log axis
+            continue
         ax.scatter([thr], [n_above], s=30, color=ps.BLUE, edgecolors=ps.SURFACE, linewidths=1, zorder=3)
-        ax.annotate(f"{n_above:,} CpGs > {thr:.0%}", (thr, n_above), xytext=(8, 6), textcoords="offset points",
-                    fontsize=8, color=ps.INK_2)
+        ax.annotate(f"{n_above:,} CpG{'s' if n_above != 1 else ''} > {thr:.0%}", (thr, n_above), xytext=(8, 6),
+                    textcoords="offset points", fontsize=8, color=ps.INK_2)
     ax.set_xscale("log")
     ax.set_yscale("log")
     ax.set_xlim(10 ** -4.2, 1)

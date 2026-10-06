@@ -46,6 +46,7 @@ import time
 
 import numpy as np
 import pandas as pd
+import torch
 
 from build_common_cpgs import load_common_matrix
 from config import ADULT_AGE, FIGURES_DIR, N_OUTER_FOLDS, RESULTS_DIR, SEEDS
@@ -62,15 +63,15 @@ BULK = {"Whole blood", "PBMC", "PBL", "Buffy coat"}
 PROTOCOLS = ("random", "lso")
 
 
-def nested_feature_stats(X: np.ndarray, rows: np.ndarray, y: np.ndarray, inner: np.ndarray,
-                         chunk: int = 4096) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+def nested_feature_stats(X, rows: np.ndarray, y: np.ndarray, inner: np.ndarray,
+                         chunk: int = 8192) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Per-CpG statistics for the outer-training rows and every inner-training subset.
 
-    One pass over X in column chunks. For each inner fold f we sum, over the
-    observed (non-NaN) entries of the rows in f: count, sum x, sum x^2, sum x*y,
-    and sum y. The statistics of any union of folds are then sums of these.
-    Subset s = all outer-training rows (index K) or all rows except inner fold k
-    (index k < K).
+    One pass over X in column chunks (on the GPU when X is a CUDA tensor). For
+    each inner fold f we sum, over the observed (non-NaN) entries of the rows in
+    f: count, sum x, sum x^2, sum x*y, and sum y. The statistics of any union of
+    folds are then sums of these. Subset s = all outer-training rows (index K) or
+    all rows except inner fold k (index k < K).
 
     Pearson r is computed after mean imputation within the subset, i.e. imputed
     entries add nothing to the covariance or the variance:
@@ -78,35 +79,41 @@ def nested_feature_stats(X: np.ndarray, rows: np.ndarray, y: np.ndarray, inner: 
         var_y = sum_all (y - ybar)^2,      m = mean of observed x in the subset.
 
     Args:
-        X: full matrix (n_samples, p), float32, NaN = missing.
+        X: full matrix (n_samples, p), float32 numpy array or torch tensor, NaN = missing.
         rows: outer-training row indices into X.
         y: target for ``rows`` (transformed age).
         inner: inner fold id (0..K-1) for each of ``rows``.
 
-    Returns:
+    Returns (numpy arrays):
         miss (K+1, p): missing fraction per subset.
         mean (p,): mean of observed values over all outer-training rows.
         corr (K+1, p): Pearson r per subset (0 for constant or empty columns).
     """
+    Xt = X if isinstance(X, torch.Tensor) else torch.from_numpy(np.ascontiguousarray(X))
+    dev, f64 = Xt.device, torch.float64
     K = int(inner.max()) + 1
-    n, p = len(rows), X.shape[1]
-    onehot = np.zeros((n, K))
-    onehot[np.arange(n), inner] = 1.0
-    yv = y.astype(np.float64)
-    oy = onehot * yv[:, None]                      # (n, K): y in its own fold's column
-    N = np.zeros((K, p)); Sx = np.zeros((K, p)); Sxx = np.zeros((K, p))
-    Sxy = np.zeros((K, p)); Sy = np.zeros((K, p))
+    n, p = len(rows), Xt.shape[1]
+    rows_t = torch.as_tensor(rows, device=dev)
+    onehot = torch.zeros(n, K, dtype=f64, device=dev)
+    onehot[torch.arange(n, device=dev), torch.as_tensor(inner, device=dev)] = 1.0
+    yv = torch.as_tensor(y, dtype=f64, device=dev)
+    oy = onehot * yv[:, None]                       # (n, K): y in its own fold's column
+    N, Sx, Sxx, Sxy, Sy = (torch.zeros(K, p, dtype=f64, device=dev) for _ in range(5))
+    zero = torch.zeros((), dtype=f64, device=dev)
     for j0 in range(0, p, chunk):
         j1 = min(j0 + chunk, p)
-        block = X[rows, j0:j1].astype(np.float64)   # (n, chunk)
-        obs = ~np.isnan(block)
-        block[~obs] = 0.0
-        N[:, j0:j1] = onehot.T @ obs
+        block = Xt[rows_t, j0:j1].to(f64)           # (n, chunk)
+        obs = ~torch.isnan(block)
+        block = torch.where(obs, block, zero)
+        obsf = obs.to(f64)
+        N[:, j0:j1] = onehot.T @ obsf
         Sx[:, j0:j1] = onehot.T @ block
         Sxx[:, j0:j1] = onehot.T @ (block * block)
         Sxy[:, j0:j1] = oy.T @ block
-        Sy[:, j0:j1] = oy.T @ obs
-    n_fold = onehot.sum(0)                         # rows per inner fold
+        Sy[:, j0:j1] = oy.T @ obsf
+    N, Sx, Sxx, Sxy, Sy = (t.cpu().numpy() for t in (N, Sx, Sxx, Sxy, Sy))
+    onehot, oy, yv = onehot.cpu().numpy(), oy.cpu().numpy(), yv.cpu().numpy()
+    n_fold = onehot.sum(0)                          # rows per inner fold
     y_fold, yy_fold = oy.sum(0), (oy * yv[:, None]).sum(0)
 
     def subset_stats(w: np.ndarray):
@@ -125,9 +132,11 @@ def nested_feature_stats(X: np.ndarray, rows: np.ndarray, y: np.ndarray, inner: 
         r[~np.isfinite(r) | (var_x <= 1e-12 * np.maximum(sxx, 1e-300))] = 0.0
         return 1.0 - n_obs / n_s, m, r
 
-    miss = np.empty((K + 1, p)); corr = np.empty((K + 1, p))
+    miss = np.empty((K + 1, p))
+    corr = np.empty((K + 1, p))
     for k in range(K):
-        w = np.ones(K); w[k] = 0.0
+        w = np.ones(K)
+        w[k] = 0.0
         miss[k], _, corr[k] = subset_stats(w)
     miss[K], mean, corr[K] = subset_stats(np.ones(K))
     return miss, mean, corr
@@ -140,24 +149,31 @@ def top_k(miss: np.ndarray, corr: np.ndarray, k: int, max_missing: float) -> np.
     return np.sort(eligible[order[:k]])
 
 
-def prepare_design(X: np.ndarray, rows: np.ndarray, cols: np.ndarray, fill: np.ndarray,
-                   center: np.ndarray | None = None, scale: np.ndarray | None = None):
+def prepare_design(X, rows: np.ndarray, cols: np.ndarray, fill: np.ndarray,
+                   center=None, scale=None):
     """Gather X[rows][:, cols] as float64, mean-impute, and standardize.
 
     ``fill`` is the training mean of each column. If ``center``/``scale`` are
     None they are computed from these rows (training call); pass the training
-    values to transform test rows.
+    values to transform test rows. Works on numpy arrays or torch tensors (CPU or
+    GPU) and returns the same kind as ``X``.
     """
-    A = X[np.ix_(rows, cols)].astype(np.float64)
-    nan = np.isnan(A)
-    if nan.any():
-        A[nan] = np.take(fill, np.nonzero(nan)[1])
+    as_numpy = not isinstance(X, torch.Tensor)
+    Xt = torch.from_numpy(np.ascontiguousarray(X)) if as_numpy else X
+    dev = Xt.device
+    A = Xt[torch.as_tensor(rows, device=dev)][:, torch.as_tensor(cols, device=dev)].to(torch.float64)
+    fill_t = torch.as_tensor(fill, dtype=torch.float64, device=dev)
+    A = torch.where(torch.isnan(A), fill_t.expand_as(A), A)
     if center is None:
-        center = A.mean(axis=0)
-        scale = A.std(axis=0)
-        scale[scale == 0] = 1.0
-    A -= center
-    A /= scale
+        center = A.mean(dim=0)
+        scale = A.std(dim=0, unbiased=False)
+        scale = torch.where(scale == 0, torch.ones_like(scale), scale)
+    else:
+        center = torch.as_tensor(center, dtype=torch.float64, device=dev)
+        scale = torch.as_tensor(scale, dtype=torch.float64, device=dev)
+    A = (A - center) / scale
+    if as_numpy:
+        return A.numpy(), center.numpy(), scale.numpy()
     return A, center, scale
 
 
@@ -275,7 +291,7 @@ def make_figure(out_dir, path) -> None:
     n_seeds = pooled.seed.nunique()
     ps.apply_style()
     fig = plt.figure(figsize=(12.5, 9.2))
-    gs = fig.add_gridspec(2, 3, height_ratios=[1, 0.95], hspace=0.62, wspace=0.34)
+    gs = fig.add_gridspec(2, 3, height_ratios=[1, 0.95], hspace=0.5, wspace=0.34)
     lim = (-2, 105)
 
     def pm(m: pd.Series, fmt: str) -> str:
@@ -323,7 +339,7 @@ def make_figure(out_dir, path) -> None:
     ax.grid(axis="x", visible=False)
     ax.set_ylabel("Years")
     ax.set_ylim(min(0, ax.get_ylim()[0]), top * 1.3)
-    ax.set_title(f"Error metrics (mean ± SD, {n_seeds} seeds)")
+    ax.set_title(f"Error metrics (mean ± SD, {n_seeds} seed{'s' if n_seeds != 1 else ''})")
     ax.legend(loc="upper left", fontsize=7)
     ps.panel_label(ax, "c")
 
@@ -367,7 +383,9 @@ def main() -> None:
     ap.add_argument("--n-alphas", type=int, default=40)
     ap.add_argument("--eps", type=float, default=1e-3, help="alpha_min / alpha_max of the path")
     ap.add_argument("--tol", type=float, default=1e-4, help="duality-gap tolerance (relative to ||y||^2)")
-    ap.add_argument("--max-iter", type=int, default=5000, help="solver iterations per alpha")
+    ap.add_argument("--max-iter", type=int, default=2000,
+                    help="solver iterations per alpha; most fits converge in 700-2,000, the rest stop "
+                         "with a duality gap slightly above tol (counted in folds.csv)")
     ap.add_argument("--device", default="cuda", help="'cuda' or 'cpu' (CPU works but is much slower)")
     ap.add_argument("--quick", action="store_true", help="smoke test: first seed, first fold of each protocol")
     ap.add_argument("--out-tag", default="", help="suffix for the output folder (e.g. _k5000)")
@@ -385,7 +403,10 @@ def main() -> None:
 
     t0 = time.time()
     X, cpgs, samples = load_common_matrix()
-    print(f"loaded X {X.shape} in {time.time() - t0:.0f}s", flush=True)
+    # Keep the whole matrix on the GPU (5.4 GB in float32): screening and design
+    # gathers then take seconds instead of minutes, and system RAM is freed.
+    X = torch.from_numpy(X).to(args.device)
+    print(f"loaded X {tuple(X.shape)} on {args.device} in {time.time() - t0:.0f}s", flush=True)
     age = samples["Age"].to_numpy(dtype=np.float64)
     studies = samples["DatasetID"].to_numpy()
     cohorts = study_groups(samples)   # leave-study-out groups (studies sharing people merged)

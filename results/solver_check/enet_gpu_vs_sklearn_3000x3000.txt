@@ -1,0 +1,10 @@
+# Run on 2026-10-06 with the first (sequential) GPU solver; scikit-learn raised 57 ConvergenceWarnings (max_iter=5000).
+problem (3000, 3000), y sd 1.050
+time sklearn 704.5s | gpu 165.7s
+alpha grid max rel diff 7.89e-08
+alpha_ sklearn 0.0044443 (index 32) | gpu 0.0044443 (index 32)
+mse_path mean over folds, max rel diff 2.20e-03
+nonzero sklearn 687 | gpu 683; not converged gpu: 0
+coef corr 0.988662, max |diff| 7.74e-03, same alpha False
+pred max |diff| (transformed age) 5.09e-02, mean |diff| 9.39e-03
+
