@@ -545,6 +545,7 @@ def main() -> None:
     ap.add_argument("--out-tag", default="")
     ap.add_argument("--plot-only", action="store_true")
     ap.add_argument("--summarize-only", action="store_true", help="recompute metrics from predictions.csv.gz")
+    ap.add_argument("--resume", action="store_true", help="skip outer folds a stopped run already finished")
     args = ap.parse_args()
     for m in args.models:
         parse_model(m), model_args(m, args)             # fail early on a typo
@@ -592,9 +593,23 @@ def main() -> None:
 
     folds = pd.read_csv(RESULTS_DIR / "splits" / "outer_folds.csv", index_col=0)
     assert list(folds.index) == list(samples.index), "outer folds and matrix rows differ"
+    done = set()
+    if args.resume and (out / "folds.csv").exists() and (out / "predictions_partial.csv.gz").exists():
+        # Keep the outer folds that a stopped run finished for every requested model.
+        prev_info, prev_pred = pd.read_csv(out / "folds.csv"), pd.read_csv(out / "predictions_partial.csv.gz")
+        prev_info = prev_info[prev_info.model.isin(args.models)]
+        n_models = prev_info.groupby(["protocol", "seed", "fold"]).model.nunique()
+        done = {k for k, v in n_models.items() if v == len(set(args.models))}
+        keep = lambda d: d[[k in done for k in zip(d.protocol, d.seed, d.fold)]]  # noqa: E731
+        all_info = keep(prev_info).to_dict("records")
+        base_cols = ["SampleID", "protocol", "seed", "fold", "model", "pred"]
+        all_pred = [keep(prev_pred.loc[prev_pred.model.isin(args.models), base_cols])]
+        print(f"resume: {len(done)} outer folds already done", flush=True)
     for seed in args.seeds:
         for protocol in args.protocols:
             for fold in args.folds:
+                if (protocol, seed, fold) in done:
+                    continue
                 p, info = run_fold(X, cpg_names, samples, cohorts, donors, folds, protocol, seed, fold, args)
                 all_pred.append(p)
                 all_info += info

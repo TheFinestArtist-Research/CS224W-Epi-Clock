@@ -55,3 +55,7 @@ Thumbs.db
 *.synctex.gz
 *.out
 *.toc
+
+# Tuning runs: per-setting predictions are large and can be regenerated
+results/gnn_pilot_tune_*/predictions.csv.gz
+results/gnn_pilot_tune_*/predictions_partial.csv.gz
