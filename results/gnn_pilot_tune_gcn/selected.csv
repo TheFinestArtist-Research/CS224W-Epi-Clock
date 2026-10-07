@@ -1,0 +1,11 @@
+arch,protocol,seed,fold,model,val_mae,test_mae
+gcn,lso,0,0,"gcn@lr=1e-3,weight_decay=1e-2,layers=1",4.420295349893643,4.497419339094209
+gcn,lso,0,1,"gcn@lr=1e-3,weight_decay=1e-4,layers=1",3.203929665300026,7.1077115219839655
+gcn,lso,0,2,"gcn@lr=1e-3,weight_decay=1e-2,layers=2",3.41511007960581,4.825620300790213
+gcn,lso,0,3,"gcn@lr=1e-3,weight_decay=1e-2,layers=2",4.057199278325655,3.975970392079944
+gcn,lso,0,4,"gcn@lr=1e-3,weight_decay=1e-2,layers=1",4.14109374764894,4.060467621262147
+gcn,random,0,0,"gcn@lr=1e-3,weight_decay=1e-4,layers=1",3.3919234766070794,3.3865591488218727
+gcn,random,0,1,"gcn@lr=1e-3,weight_decay=1e-4,layers=1",3.24541245281666,3.287741867888712
+gcn,random,0,2,"gcn@lr=1e-3,weight_decay=1e-4,layers=1",3.5119781929792606,3.258457487485263
+gcn,random,0,3,"gcn@lr=1e-3,weight_decay=1e-4,layers=2",3.5363076171282155,3.527431054860082
+gcn,random,0,4,"gcn@lr=1e-3,weight_decay=1e-4,layers=2",3.2866879500052817,3.4994708931423197

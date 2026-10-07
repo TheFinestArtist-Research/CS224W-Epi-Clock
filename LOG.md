@@ -376,3 +376,69 @@ every graph give the same fit) and will be overwritten.
   on all runs.
 - Add Graph-EN and LightGBM rows to the proposal table; compile on Overleaf; check the length.
 - Check the published-clock scores against the ComputAgeBench paper.
+
+## Session 3 - 2026-10-07: remaining queue, tuning, more GNNs, related work
+
+### What changed
+
+- The queue was restarted twice. The second low-memory stop happened while another project's
+  Python jobs (about 5 GB) ran on the same machine. `train_gnn.py --resume` now skips outer folds
+  that a stopped run finished (tested on a real 2-fold run); the queue skips finished jobs.
+- All remaining jobs finished: Graph-EN + LightGBM (3 seeds), MLP tuning (18 settings, 3 seeds),
+  gene/STRING and typed-edge GNNs, GAT/GIN/GraphSAGE, GCN tuning (8 settings), threshold 0.3
+  (the last four on seed 0 only, 5 folds per protocol). Free RAM stayed at 15-16 GB.
+- `reports/related_work.md`: the three GNN-clock papers (GraphAge, RelAge-GNN, Li et al.) checked
+  by a multi-agent search with an independent fact-check, plus 6 other graph or knowledge-guided
+  clocks. All three main papers use the same Kaggle data (37 blood studies), a within-study random
+  split, one fold, and one seed; none holds out studies or randomizes the graph; their code has no
+  license.
+
+### Results (MAE in years; random / LSO)
+
+| Model | Random | LSO | Seeds |
+|---|---|---|---|
+| ElasticNet, 2k CpGs | 2.76 | 3.42 | 3 |
+| Graph-EN, co-methylation | 2.71 | 3.41 | 3 |
+| Graph-EN, no edges (same tuning) | 2.72 | 3.42 | 3 |
+| Graph-EN, gene/STRING | 2.74 | 3.40 | 3 |
+| LightGBM | 2.81 | 4.06 | 3 |
+| MLP, tuned (nested, per fold) | 2.96 | 3.92 | 3 |
+| GCN, tuned (nested, per fold) | 3.39 | 4.87 | 1 |
+| GraphSAGE / GAT / GIN | 3.34 / 3.42 / 3.51 | 4.54 / 4.37 / 4.96 | 1 |
+| RGCN, typed edges | 3.37 | 4.74 | 1 |
+| GCN, gene/STRING graph | 3.50 | 5.42 | 1 |
+| GCN, threshold 0.3 | 3.56 | 4.14 | 1 |
+
+(Seed-0 ElasticNet for comparison: 2.74 / 3.23.)
+
+- Tuning helps the MLP by about 0.3 years but not enough to reach ElasticNet; the GCN does not
+  improve with tuning (the validation choice is noisy under LSO).
+- Graph-EN: the real graph beats its controls by 0.004-0.011 years (2-4 days), consistently under
+  random splits (10-12 of 15 folds; some CIs exclude 0) but negligible. Most of the gain over
+  ElasticNet comes from the extra smoothing, which an empty graph gives too. The gene/STRING graph
+  is slightly worse than its rewired version under random splits (-0.017, CI excludes 0).
+- GNN graph controls: under random splits every real-vs-rewired difference is between -0.01 and
+  +0.12 with CIs that include 0. Under LSO the differences swing by about +-1 year in both
+  directions (n = 5 folds), so no architecture shows a reliable graph effect.
+- Why LSO swings so much: in LSO fold 1 (seed 0) the GNNs fail on one study, GSE147740 (EPIC,
+  PBMC, 1,024 samples). ElasticNet: MAE 2.21, median error -0.2. GCN on the gene/STRING graph:
+  MAE 12.6, median error -12.7 (the whole study is predicted 12.7 years too young); GCN 8.8,
+  RGCN 8.2. Hypothesis: a study-level shift in beta values that the linear model averages out but
+  the GNNs amplify. Per-sample normalization is a candidate fix to test.
+- LightGBM is worst under LSO (4.06) but best on the benchmark score. Trees cannot extrapolate
+  past the training age range; LSO folds that hold out child-heavy studies hurt them, while the
+  benchmark is mostly adults.
+
+### Open questions
+
+1. Reproduce GraphAge (reimplementation on its own split with several seeds, then under LSO)?
+   Waiting for Leonardo. Using GraphAge's released weights (license unknown) also needs a decision.
+2. GNN runs beyond the GCN used seed 0 only; LSO comparisons need 3 seeds to say more.
+3. Is the GSE147740 failure a normalization issue (e.g., per-sample centering or quantile
+   normalization) or a cell-type issue (PBMC vs whole blood)?
+
+### Next steps
+
+- Check GSE147740: beta-value distribution vs training studies; try per-sample normalization.
+- Run the best GNNs (GraphSAGE, GAT, RGCN) on seeds 1-2.
+- Update the proposal table (Graph-EN, LightGBM, tuned MLP and GCN).
