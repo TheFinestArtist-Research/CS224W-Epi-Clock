@@ -32,27 +32,64 @@ Spearman-Brown formula (exact for ICC(2,k) -> ICC(2,1)); for the other two
 sources it equals the raw value. Cross-platform (450K vs EPIC) ICCs are also
 lower than same-platform ones, so compare sources by rank, not by level.
 
+ICC is cohort dependent. It is between-person variance over total variance,
+so a probe that varies little between the people of one cohort gets a low ICC
+there even if its technical noise is small. Sugden's E-Risk cohort is all age
+18, so age-associated CpGs have little between-person variance and lower ICCs
+than they would in an age-diverse cohort. ``error_sd`` (Sugden and Zhang only)
+removes most of this dependence: error_sd = sd_beta * sqrt(1 - icc_single) is
+the SD of the technical error of one measurement, on the beta scale, in the
+source cohort. Bose gives no SD, so its error_sd is NaN.
+
+Why Sugden is the default source: it scores 100% of our 180,335 training
+CpGs and of every age-screened model set, and it measures 450K-vs-EPIC
+disagreement, the cross-platform noise that our mixed 450K/EPIC training data
+and leave-study-out folds face. Zhang (EPIC vs EPIC) scores 92.7% of the
+training CpGs (94.0% of the screened sets of seeds 0 and 1, 93.6% for seed 2);
+Bose (450K vs 450K) also scores 100% of them, but it uses raw GenomeStudio
+betas and flags QC failures (``drop_qc_fail``).
+
+What the report found (results/probe_reliability/summary.json): age-screened
+CpGs are more reliable than all CpGs, and mostly because they are more
+variable (the SD-matched comparison closes most of the gap). ICC correlates
+with the cross-study sign agreement of a CpG's age effect, but after also
+controlling for the strength of the age effect the link is weak (partial
+Spearman about 0.02-0.20), inside the 2,000 screened CpGs it is absent (signs
+differ between sources), and in the 10,000-CpG screened set it is at most 0.18.
+So probe reliability is not a strong lever for leave-study-out
+transfer among the CpGs our models already use.
+
 Leakage: the ICCs come from cohorts outside ComputAgeBench (GSE105018, ADNI and
 ARIC are not in our meta tables) and use no ages, so using them as fixed probe
 features cannot leak labels. The descriptive per-CpG SD and age correlation in
 the report use all training samples; they are only for the report, never for
 choosing features or hyperparameters.
 
+Downloads are pinned (OSF file version, GitHub commit) in
+``download_external.FILES``. ``build_table`` warns when a file's SHA-256
+differs from ``manifest.json``; for Bose, whose Europe PMC zip is generated on
+request, it checks the inner ICC_values.csv instead (22,694,963 bytes, 485,577
+rows). XML inside the .xlsx files is parsed with defusedxml, and zip members
+are size-checked before they are read.
+
 Outputs
   ../Data/processed/probe_reliability.parquet   long table, one row per (source, cpg):
       cpg, source, icc_raw (as published), icc (clipped to [0, 1]),
       icc_single (single-measure scale, clipped), mean_beta, sd_beta (from the
-      source study), qc_fail (Bose only)
+      source study), error_sd (sd_beta * sqrt(1 - icc_single); NaN for Bose),
+      qc_fail (Bose only)
   results/probe_reliability/sources.csv          every source considered, with status
   results/probe_reliability/coverage.csv         share of each CpG set with a score
   results/probe_reliability/quantiles.csv        ICC distribution per source and CpG set
   results/probe_reliability/screened_vs_all.csv  age-screened CpGs vs all and SD-matched CpGs
   results/probe_reliability/icc_correlates.csv   ICC vs SD and age association in our training data
+                                                 (all CpGs and the screened set; partial correlations)
   results/probe_reliability/agreement.csv        Spearman correlation between sources
   results/probe_reliability/summary.json, fig_probe_reliability.png
 
-Run from ``Agent/`` (about 2 minutes: parsing the .xlsx files takes ~45 s, the report
-reads the training matrix once in column blocks; ``--rebuild`` re-parses the raw files)::
+Run from ``Agent/`` (about 2 minutes with ``--rebuild``, which re-parses the raw files:
+parsing the two .xlsx files takes ~75 s; the report alone reads the training matrix once
+in column blocks and takes under a minute)::
 
     C:\\venvs\\cs224w\\Scripts\\python.exe src/download_external.py
     C:\\venvs\\cs224w\\Scripts\\python.exe src/probe_reliability.py
@@ -61,16 +98,20 @@ reads the training matrix once in column blocks; ``--rebuild`` re-parses the raw
 from __future__ import annotations
 
 import argparse
+import hashlib
 import io
 import json
 import time
-import xml.etree.ElementTree as ET
+import warnings
 import zipfile
 from pathlib import Path
 from typing import Sequence
+from xml.etree.ElementTree import Element  # type hints only; all parsing goes through defusedxml
 
 import numpy as np
 import pandas as pd
+import pyarrow.parquet as pq
+from defusedxml import ElementTree as ET  # downloaded .xlsx files are untrusted XML
 
 from config import EXTERNAL_DIR, PROCESSED_DIR, RESULTS_DIR
 
@@ -85,7 +126,7 @@ SOURCES = {
         "file": "8yvdu",  # OSF file id of Sugden_MethylationReliability_Data_S1.xlsx
         "k": 2,           # ICC is the mean of k measures
         "citation": "Sugden et al. 2020, Patterns 1(2):100014, doi:10.1016/j.patter.2020.100014",
-        "url": "https://osf.io/download/8yvdu (OSF project https://osf.io/83ucs/)",
+        "url": "https://osf.io/download/8yvdu/?revision=4 (OSF project https://osf.io/83ucs/, file version 4)",
         "license": "CC BY 4.0 (article Data S1; the OSF copy has the same values, checked 2026-10-10)",
         "arrays": "450K vs EPIC (cross-platform)",
         "design": "350 E-Risk blood samples (age 18), each measured on 450K and on EPIC",
@@ -95,7 +136,8 @@ SOURCES = {
         "file": "ADNI_ICC_annotation.xlsx",
         "k": 1,
         "citation": "Zhang et al. 2024, Epigenetics 19(1):2333660, doi:10.1080/15592294.2024.2333660",
-        "url": "https://github.com/TransBioInfoLab/DNAm-reliability/raw/main/results/ADNI_ICC_annotation.xlsx",
+        "url": ("https://github.com/TransBioInfoLab/DNAm-reliability/raw/d4d8f1ce17ca155a90571282b15831ad0f1cf8cf/"
+                "results/ADNI_ICC_annotation.xlsx (commit of 2024-02-03)"),
         "license": ("CC BY-NC 4.0 (article Supplementary Table 6; the GitHub copy has the same values, "
                     "checked 2026-10-10; the repo itself has no license file)"),
         "arrays": "EPIC v1 vs EPIC v1",
@@ -116,11 +158,34 @@ SOURCES = {
 
 NS = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
 REL = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
+MAX_MEMBER_BYTES = 200 * 2 ** 20     # zip members read fully into memory (nested zips, csv, small xml)
+MAX_STREAM_BYTES = 2 * 2 ** 30       # zip members parsed as a stream (the .xlsx sheets are 212-288 MB)
+# Bose: the Europe PMC zip is built on request (its hash can change), so check the inner table instead.
+BOSE_CSV = {"name": "ICC_values.csv", "bytes": 22_694_963, "rows": 485_577}
 
 
 # ---------------------------------------------------------------------------
-# Minimal .xlsx reader (standard library only, so no new dependency)
+# Minimal .xlsx reader (zipfile + defusedxml; no spreadsheet library needed)
 # ---------------------------------------------------------------------------
+
+def _member_info(z: zipfile.ZipFile, name: str, limit: int) -> zipfile.ZipInfo:
+    """ZipInfo of ``name``, refusing members whose uncompressed size is above ``limit`` bytes."""
+    info = z.getinfo(name)
+    if info.file_size > limit:
+        raise ValueError(f"{name} in {z.filename}: {info.file_size:,} bytes uncompressed is over the "
+                         f"{limit:,}-byte limit; refusing to read it")
+    return info
+
+
+def _read_member(z: zipfile.ZipFile, name: str, limit: int | None = None) -> bytes:
+    """Whole member as bytes, after checking its declared uncompressed size (default MAX_MEMBER_BYTES)."""
+    return z.read(_member_info(z, name, MAX_MEMBER_BYTES if limit is None else limit))
+
+
+def _open_member(z: zipfile.ZipFile, name: str, limit: int | None = None):
+    """Member opened for streaming, after checking its declared uncompressed size (default MAX_STREAM_BYTES)."""
+    return z.open(_member_info(z, name, MAX_STREAM_BYTES if limit is None else limit))
+
 
 def _column_index(ref: str) -> int:
     """Zero-based column index of a cell reference such as 'B12' or 'AA3'."""
@@ -134,9 +199,9 @@ def _column_index(ref: str) -> int:
 
 def _first_sheet_path(z: zipfile.ZipFile) -> str:
     """Path inside the zip of the workbook's first sheet."""
-    wb = ET.fromstring(z.read("xl/workbook.xml"))
+    wb = ET.fromstring(_read_member(z, "xl/workbook.xml"))
     rid = next(wb.iter(NS + "sheet")).get(REL + "id")
-    rels = ET.fromstring(z.read("xl/_rels/workbook.xml.rels"))
+    rels = ET.fromstring(_read_member(z, "xl/_rels/workbook.xml.rels"))
     target = next(r.get("Target") for r in rels if r.get("Id") == rid)
     return target.lstrip("/") if target.startswith("/") else "xl/" + target
 
@@ -146,7 +211,7 @@ def _shared_strings(z: zipfile.ZipFile) -> list[str]:
     if "xl/sharedStrings.xml" not in z.namelist():
         return []
     out = []
-    with z.open("xl/sharedStrings.xml") as f:
+    with _open_member(z, "xl/sharedStrings.xml") as f:
         for _, el in ET.iterparse(f):
             if el.tag == NS + "si":
                 parts = [el.find(NS + "t")] + [r.find(NS + "t") for r in el.findall(NS + "r")]
@@ -155,7 +220,7 @@ def _shared_strings(z: zipfile.ZipFile) -> list[str]:
     return out
 
 
-def _cell_value(c: ET.Element, strings: list[str]) -> str | None:
+def _cell_value(c: Element, strings: list[str]) -> str | None:
     """Text of one cell (shared strings resolved); None if empty."""
     kind = c.get("t")
     if kind == "inlineStr":
@@ -178,7 +243,7 @@ def read_xlsx_columns(path: Path, header: Sequence[str]) -> pd.DataFrame:
     cols = None
     with zipfile.ZipFile(path) as z:
         strings = _shared_strings(z)
-        with z.open(_first_sheet_path(z)) as f:
+        with _open_member(z, _first_sheet_path(z)) as f:
             parent = None
             for event, el in ET.iterparse(f, events=("start", "end")):
                 if event == "start":
@@ -236,25 +301,34 @@ def parse_zhang(path: Path) -> pd.DataFrame:
     return _numeric(read_xlsx_columns(path, list(names)), names)
 
 
-def _find_csv(z: zipfile.ZipFile, name: str) -> bytes:
-    """Bytes of ``name`` from a zip, looking one level into zips inside it."""
+def _find_csv(z: zipfile.ZipFile, name: str, depth: int = 1) -> bytes:
+    """Bytes of ``name`` from a zip, looking up to ``depth`` levels into zips inside it.
+
+    Every member is size-checked (MAX_MEMBER_BYTES) before it is read into memory.
+    """
     for member in z.namelist():
         if member.rsplit("/", 1)[-1] == name:
-            return z.read(member)
-    for member in z.namelist():
-        if member.lower().endswith(".zip"):
-            with zipfile.ZipFile(io.BytesIO(z.read(member))) as inner:
-                try:
-                    return _find_csv(inner, name)
-                except FileNotFoundError:
-                    pass
+            return _read_member(z, member)
+    if depth > 0:
+        for member in z.namelist():
+            if member.lower().endswith(".zip"):
+                with zipfile.ZipFile(io.BytesIO(_read_member(z, member))) as inner:
+                    try:
+                        return _find_csv(inner, name, depth - 1)
+                    except FileNotFoundError:
+                        pass
     raise FileNotFoundError(f"{name} not found in {z.filename}")
+
+
+def bose_csv_bytes(path: Path) -> bytes:
+    """Raw bytes of Bose et al.'s ICC_values.csv from the Europe PMC zip (a zip inside a zip)."""
+    with zipfile.ZipFile(path) as z:
+        return _find_csv(z, BOSE_CSV["name"])
 
 
 def parse_bose(path: Path) -> pd.DataFrame:
     """Bose et al. 2014 Additional file 2 (ICC_values.csv, possibly inside a zip of zips)."""
-    with zipfile.ZipFile(path) as z:
-        raw = pd.read_csv(io.BytesIO(_find_csv(z, "ICC_values.csv")))
+    raw = pd.read_csv(io.BytesIO(bose_csv_bytes(path)))
     by_start = {c.split("(")[0].strip(): c for c in raw.columns}
     df = pd.DataFrame({"cpg": raw[by_start["ilmnid"]], "icc_raw": raw[by_start["ICC value"]],
                        "qc_fail": raw[by_start["QC_drop"]]})
@@ -275,8 +349,20 @@ def single_measure_icc(icc: np.ndarray, k: int) -> np.ndarray:
     return icc if k == 1 else icc / (k - (k - 1) * icc)
 
 
+def error_sd(sd_beta, icc_single) -> np.ndarray:
+    """SD of the technical error of one measurement: sd_beta * sqrt(1 - icc_single).
+
+    With ICC = var_between / (var_between + var_error) and sd_beta^2 the total
+    variance in the source cohort, var_error = sd_beta^2 (1 - ICC). Unlike the
+    ICC, this does not drop just because the cohort varies little at a CpG.
+    """
+    sd = np.asarray(sd_beta, dtype=np.float64)
+    icc = np.clip(np.asarray(icc_single, dtype=np.float64), 0, 1)
+    return sd * np.sqrt(1 - icc)
+
+
 def tidy(df: pd.DataFrame, source: str) -> pd.DataFrame:
-    """Add source, clipped ICC, and single-measure ICC; keep one row per CpG.
+    """Add source, clipped ICC, single-measure ICC, and error SD; keep one row per CpG.
 
     Only ``cg`` probes are kept (our matrices hold only ``cg`` CpGs; Bose also
     lists non-CpG and SNP probes under non-Illumina names).
@@ -292,31 +378,72 @@ def tidy(df: pd.DataFrame, source: str) -> pd.DataFrame:
     for c in ("mean_beta", "sd_beta"):
         if c not in df:
             df[c] = np.nan
+    df["error_sd"] = error_sd(df["sd_beta"], df["icc_single"])  # NaN when the source has no SD (Bose)
     if "qc_fail" not in df:
         df["qc_fail"] = pd.NA
     df["qc_fail"] = df["qc_fail"].astype("boolean")
-    cols = ["cpg", "source", "icc_raw", "icc", "icc_single", "mean_beta", "sd_beta", "qc_fail"]
+    cols = ["cpg", "source", "icc_raw", "icc", "icc_single", "mean_beta", "sd_beta", "error_sd", "qc_fail"]
     out = df[cols].reset_index(drop=True)
-    for c in cols[2:7]:
+    for c in cols[2:8]:
         out[c] = out[c].astype(np.float32)
     return out
 
 
+def sha256_file(path: Path) -> str:
+    """SHA-256 of a file, read in 1 MB chunks."""
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        while chunk := f.read(1 << 20):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def verify_download(source: str, path: Path, manifest: dict) -> list[str]:
+    """Check a raw file against what we downloaded and analyzed; warn and return the problems found.
+
+    Sugden and Zhang: the SHA-256 must match ``manifest.json`` (written by
+    download_external.py). Bose: the Europe PMC zip is generated on request, so
+    the inner ICC_values.csv must have the expected size and row count instead.
+    """
+    problems = []
+    if source == "bose":
+        data = bose_csv_bytes(path)
+        rows = data.count(b"\n") - 1  # minus the header line
+        if len(data) != BOSE_CSV["bytes"] or rows != BOSE_CSV["rows"]:
+            problems.append(f"bose: {BOSE_CSV['name']} has {len(data):,} bytes and {rows:,} rows; expected "
+                            f"{BOSE_CSV['bytes']:,} bytes and {BOSE_CSV['rows']:,} rows")
+    else:
+        entry = manifest.get(path.name)
+        if entry is None:
+            problems.append(f"{source}: {path.name} is not in manifest.json, so its SHA-256 cannot be checked")
+        elif sha256_file(path) != entry["sha256"]:
+            problems.append(f"{source}: SHA-256 of {path.name} differs from manifest.json "
+                            f"({entry['sha256'][:12]}...); the file changed since it was downloaded")
+    for msg in problems:
+        warnings.warn(msg, stacklevel=2)
+    return problems
+
+
 def build_table(raw_dir: Path = RAW, out_path: Path = TABLE) -> pd.DataFrame:
-    """Parse every source and write the long parquet table."""
+    """Check every raw file (verify_download), parse it, and write the long parquet table."""
+    manifest_path = raw_dir / "manifest.json"
+    manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
     parts = []
     for source, parse in PARSERS.items():
         t0 = time.time()
         path = raw_dir / SOURCES[source]["file"]
         if not path.exists():
             raise FileNotFoundError(f"{path} is missing; run src/download_external.py")
+        verify_download(source, path, manifest)
         part = tidy(parse(path), source)
         print(f"  parsed {source}: {len(part):,} CpGs ({time.time() - t0:.0f}s)", flush=True)
         parts.append(part)
     table = pd.concat(parts, ignore_index=True)
     table["source"] = table["source"].astype("category")
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    table.to_parquet(out_path, index=False, compression="zstd")
+    tmp = out_path.with_name(out_path.name + ".tmp")  # replace in one step: readers never see half a file
+    table.to_parquet(tmp, index=False, compression="zstd")
+    tmp.replace(out_path)
     return table
 
 
@@ -324,25 +451,46 @@ def build_table(raw_dir: Path = RAW, out_path: Path = TABLE) -> pd.DataFrame:
 # Loader used by models and analyses
 # ---------------------------------------------------------------------------
 
+VALUES = ("icc", "icc_raw", "icc_single", "error_sd")
+
+
 def load_probe_reliability(cpgs: Sequence[str] | None = None, source: str = "sugden",
-                           value: str = "icc", path: Path = TABLE) -> pd.Series:
+                           value: str = "icc", path: Path = TABLE, drop_qc_fail: bool = False) -> pd.Series:
     """Per-CpG reliability as a Series indexed by CpG (NaN where the source has no score).
 
     Args:
         cpgs: CpG names to return, in this order. None = our 180,335 training CpGs
             (``train_common_cpgs.txt``).
-        source: 'sugden' (450K vs EPIC), 'zhang' (EPIC vs EPIC), or 'bose' (450K vs 450K).
+        source: 'sugden' (450K vs EPIC; the default, see the module docstring),
+            'zhang' (EPIC vs EPIC), or 'bose' (450K vs 450K).
         value: 'icc' (published ICC clipped to [0, 1]), 'icc_raw' (as published,
-            can be negative for Sugden), or 'icc_single' (single-measure scale, clipped).
+            can be negative for Sugden), 'icc_single' (single-measure scale,
+            clipped), or 'error_sd' (technical error SD on the beta scale,
+            sd_beta * sqrt(1 - icc_single); less cohort dependent than the ICC;
+            all NaN for Bose, which publishes no SD). Higher ICC = more reliable;
+            higher error_sd = less reliable.
+        drop_qc_fail: Bose only. True sets CpGs that failed Bose et al.'s QC to NaN.
     """
     if source not in SOURCES:
         raise ValueError(f"unknown source {source!r}; choose from {sorted(SOURCES)}")
-    if value not in ("icc", "icc_raw", "icc_single"):
-        raise ValueError(f"unknown value {value!r}")
+    if value not in VALUES:
+        raise ValueError(f"unknown value {value!r}; choose from {VALUES}")
+    if drop_qc_fail and source != "bose":
+        raise ValueError("drop_qc_fail needs source='bose' (only Bose et al. flag QC failures)")
     if not Path(path).exists():
         raise FileNotFoundError(f"{path} is missing; run src/probe_reliability.py")
-    table = pd.read_parquet(path, columns=["cpg", "source", value], filters=[("source", "==", source)])
-    scores = table.set_index("cpg")[value].astype(np.float64)
+    stored = set(pq.read_schema(path).names)
+    filters = [("source", "==", source)]
+    if value in stored:
+        t = pd.read_parquet(path, columns=["cpg", "source", value, "qc_fail"], filters=filters)
+    elif value == "error_sd":  # a table built before error_sd existed: compute it here
+        t = pd.read_parquet(path, columns=["cpg", "source", "sd_beta", "icc_single", "qc_fail"], filters=filters)
+        t["error_sd"] = error_sd(t["sd_beta"], t["icc_single"])
+    else:
+        raise ValueError(f"{path} has no column {value!r}; rebuild it with --rebuild")
+    if drop_qc_fail:
+        t.loc[t["qc_fail"].fillna(False).astype(bool).to_numpy(), value] = np.nan
+    scores = t.set_index("cpg")[value].astype(np.float64)
     if cpgs is None:
         cpgs = TRAIN_CPGS.read_text().split()
     out = scores.reindex(pd.Index(cpgs, name="cpg"))
@@ -475,17 +623,87 @@ def matched_draws(icc: pd.Series, cov: pd.Series, chosen: Sequence[str], n_rep: 
     return meds, first
 
 
-def partial_spearman(a: pd.Series, b: pd.Series, z: pd.Series) -> float:
-    """Spearman correlation of a and b after removing a linear effect of rank(z)."""
-    df = pd.concat([a, b, z], axis=1).dropna().rank()
-    zc = df.iloc[:, 2] - df.iloc[:, 2].mean()
+def partial_spearman(a: pd.Series, b: pd.Series, z: pd.Series | pd.DataFrame | Sequence[pd.Series]) -> float:
+    """Spearman correlation of a and b after removing a linear effect of the ranks of the covariate(s) z.
 
-    def resid(v):
+    ``z`` is one Series, a DataFrame, or a list of Series (aligned on the index).
+    Rows with a NaN in any input are dropped, every column is ranked, a and b
+    are regressed on all covariate ranks (least squares with an intercept), and
+    the residuals are correlated. Only a linear effect of the covariate ranks is
+    removed; a nonlinear dependence on the covariates can remain and inflate the
+    result, so a small partial correlation is the more trustworthy direction.
+    """
+    if isinstance(z, pd.Series):
+        zs = [z]
+    elif isinstance(z, pd.DataFrame):
+        zs = [z[c] for c in z.columns]
+    else:
+        zs = list(z)
+    cols = [a.rename("_a"), b.rename("_b")] + [s.rename(f"_z{i}") for i, s in enumerate(zs)]
+    df = pd.concat(cols, axis=1).dropna().rank()
+    Z = df.iloc[:, 2:].to_numpy()
+    Z = Z - Z.mean(axis=0)
+
+    def resid(v: np.ndarray) -> np.ndarray:
         v = v - v.mean()
-        return v - zc * (v @ zc) / (zc @ zc)
+        coef = np.linalg.lstsq(Z, v, rcond=None)[0]
+        return v - Z @ coef
 
-    ra, rb = resid(df.iloc[:, 0]), resid(df.iloc[:, 1])
+    ra, rb = resid(df["_a"].to_numpy()), resid(df["_b"].to_numpy())
     return float(ra @ rb / np.sqrt((ra @ ra) * (rb @ rb)))
+
+
+# (target, covariates): partial Spearman of ICC with the target at equal covariates.
+# sd_within alone was the original control; adding an age-effect strength measure (abs_r_age, the pooled
+# |r| with age, or abs_r_within_mean, the mean per-study r in absolute value) asks whether ICC still predicts
+# cross-study agreement once stronger age effects (which agree more often by construction) are accounted for.
+PARTIALS = [
+    ("abs_r_age", ("sd_within",)),
+    ("r_within_mean", ("sd_within",)),
+    ("sign_agree", ("sd_within",)),
+    ("sign_agree", ("sd_within", "abs_r_age")),
+    ("sign_agree", ("sd_within", "abs_r_within_mean")),
+    ("abs_r_age", ("sd_within", "abs_r_within_mean")),
+]
+
+
+def partial_name(target: str, covs: Sequence[str]) -> str:
+    """Column name of one PARTIALS entry, e.g. partial_spearman_icc_vs_sign_agree_given_sd_within+abs_r_age."""
+    return f"partial_spearman_icc_vs_{target}_given_{'+'.join(covs)}"
+
+
+def icc_correlates(scores: dict[str, pd.Series], stats: pd.DataFrame, sets: dict[str, Sequence[str]]) -> pd.DataFrame:
+    """Spearman and partial Spearman correlations of each source's ICC with the training-data CpG stats.
+
+    One row per (source, CpG set). The sets are all training CpGs and the
+    age-screened sets of the final models, so the table shows whether a link
+    that holds over all CpGs also holds among the CpGs the models use.
+    """
+    from scipy import stats as st
+
+    stats = stats.assign(abs_r_within_mean=stats["r_within_mean"].abs())
+    rows = []
+    for set_name, cpgs in sets.items():
+        sub = stats.loc[stats.index.intersection(pd.Index(cpgs))]
+        for src, sc in scores.items():
+            icc = sc.reindex(sub.index)
+            row = {"source": src, "cpg_set": set_name, "n_scored": int(icc.notna().sum())}
+            for col in sub.columns:
+                row[f"spearman_icc_vs_{col}"] = float(st.spearmanr(icc, sub[col], nan_policy="omit").statistic)
+            for target, covs in PARTIALS:
+                row[partial_name(target, covs)] = partial_spearman(icc, sub[target], [sub[c] for c in covs])
+            rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def expected_given(stats: pd.DataFrame, target: str, covs: Sequence[str], n_bins: int = 20) -> pd.Series:
+    """Per CpG: the mean of ``target`` among CpGs in the same quantile bin of every covariate.
+
+    This is what ``target`` would be if only the covariates mattered (a binned,
+    model-free regression); NaN where a covariate is NaN.
+    """
+    keys = [pd.qcut(stats[c].rank(method="first"), n_bins, labels=False) for c in covs]
+    return stats[target].groupby(keys).transform("mean")
 
 
 def sources_table() -> pd.DataFrame:
@@ -566,14 +784,17 @@ def make_figure(scores: dict[str, pd.Series], stats: pd.DataFrame, screened: lis
     ax.legend(loc="upper left")
     ps.panel_label(ax, "d")
 
-    ax = axes[1, 1]  # e: reliable probes have age associations that agree across studies
+    ax = axes[1, 1]  # e: sign agreement by ICC decile, observed vs expected from SD and age-effect strength
     dec = pd.Series(pd.qcut(s.rank(method="first"), 10, labels=False) + 1, index=s.index)
-    mean_share = stats["sign_agree"].groupby(dec).mean()
-    ax.plot(mean_share.index, mean_share.to_numpy(), color=ps.BLUE, marker="o", ms=4)
+    expected = expected_given(stats, "sign_agree", ("sd_within", "abs_r_age"))
+    ax.plot(stats["sign_agree"].groupby(dec).mean(), color=ps.BLUE, marker="o", ms=4, label="Observed")
+    ax.plot(expected.groupby(dec).mean(), color=ps.AQUA, ls="--", marker="o", ms=4,
+            label="Expected from SD and |r| with age alone")
     ax.set(xticks=range(1, 11), ylim=(0.4, 1.0), xlabel="ICC decile (Sugden; 1 = least reliable)",
-           ylabel="Mean share of studies", title="Cross-study agreement of the age effect")
-    ax.text(0.03, 0.95, "share of training studies whose age\ncorrelation has the pooled sign (all CpGs)",
+           ylabel="Mean share of studies", title="Age-effect sign agreement tracks effect strength")
+    ax.text(0.03, 0.97, "share of training studies whose age correlation\nhas the pooled sign (all training CpGs)",
             transform=ax.transAxes, va="top", fontsize=8, color=ps.INK_2)
+    ax.legend(loc="lower right")
     ps.panel_label(ax, "e")
 
     ax = axes[1, 2]  # f: agreement between two sources
@@ -619,6 +840,9 @@ def report(table: pd.DataFrame) -> dict:
         full = table.loc[table.source == src].set_index("cpg")
         for value in ("icc_raw", "icc", "icc_single"):
             qrows.append({"source": src, "value": value, "cpg_set": "whole_source", **describe(full[value])})
+        if "error_sd" in full and full["error_sd"].notna().any():  # Bose has no SD, so no error_sd
+            qrows.append({"source": src, "value": "error_sd", "cpg_set": "whole_source",
+                          **describe(full["error_sd"].astype(np.float64))})
         for set_name in ("all_training", "gnn_final_s0", "gnn_final_union_s012", "gnn_final_k10k_s0"):
             if set_name in sets:
                 qrows.append({"source": src, "value": "icc", "cpg_set": set_name,
@@ -630,7 +854,7 @@ def report(table: pd.DataFrame) -> dict:
     stats = training_cpg_stats()
     is_scr = pd.Series(stats.index.isin(screened), index=stats.index)
 
-    srows, crows, matched_first = [], [], {}
+    srows, matched_first = [], {}
     for src, s in scores.items():
         scr, other = s[is_scr].dropna(), s[~is_scr].dropna()
         base = {"source": src, "n_screened_scored": len(scr), "median_icc_screened": float(scr.median())}
@@ -648,15 +872,10 @@ def report(table: pd.DataFrame) -> dict:
             srows.append({**base, "match_on": cov_name, "median_icc_comparison": float(np.median(meds)),
                           "comparison_2.5pct": float(np.quantile(meds, 0.025)),
                           "comparison_97.5pct": float(np.quantile(meds, 0.975)), "mannwhitney_p": np.nan})
-        row = {"source": src}
-        for col in stats.columns:
-            row[f"spearman_icc_vs_{col}"] = float(st.spearmanr(s, stats[col], nan_policy="omit").statistic)
-        for col in ("abs_r_age", "r_within_mean", "sign_agree"):
-            row[f"partial_spearman_icc_vs_{col}_given_sd_within"] = partial_spearman(s, stats[col], stats["sd_within"])
-        crows.append(row)
     screened_df = pd.DataFrame(srows)
     screened_df.to_csv(OUT / "screened_vs_all.csv", index=False)
-    correlates = pd.DataFrame(crows)
+    corr_sets = {k: sets[k] for k in ("all_training", "gnn_final_s0", "gnn_final_k10k_s0") if k in sets}
+    correlates = icc_correlates(scores, stats, corr_sets)
     correlates.to_csv(OUT / "icc_correlates.csv", index=False)
 
     arows = []
@@ -677,18 +896,70 @@ def report(table: pd.DataFrame) -> dict:
         return coverage[coverage.cpg_set == set_name].set_index("source").coverage.round(4).to_dict()
 
     sv = screened_df.set_index(["source", "match_on"]).median_icc_comparison
-    cor = correlates.set_index("source")
+    cor = correlates[correlates.cpg_set == "all_training"].set_index("source")
+    cor_scr = correlates[correlates.cpg_set == "gnn_final_s0"].set_index("source")
+    cor_k10 = correlates[correlates.cpg_set == "gnn_final_k10k_s0"].set_index("source")
+    p_sd = partial_name("sign_agree", ("sd_within",))
+    p_abs = partial_name("sign_agree", ("sd_within", "abs_r_age"))
+    p_within = partial_name("sign_agree", ("sd_within", "abs_r_within_mean"))
+    strength = pd.concat([cor[p_abs], cor[p_within]])
+    seeds = [k for k in sets if k.startswith("gnn_final_s") and k[-1].isdigit()]
+    cov_seed = {k: by_source(k) for k in seeds}
+    zh = {k: v["zhang"] for k, v in cov_seed.items()}
+    full_cov = [src for src in SOURCES if all(v[src] == 1.0 for v in cov_seed.values())]
+    zh_groups = {}
+    for k, v in zh.items():
+        zh_groups.setdefault(round(100 * v, 1), []).append(k.rsplit("_", 1)[-1])
+    coverage_note = (f"{' and '.join(s.capitalize() for s in full_cov)} score 100% of the screened CpGs for all seeds "
+                     f"({', '.join(k.rsplit('_', 1)[-1] for k in seeds)}); Zhang scores "
+                     + " and ".join(f"{pct:.1f}% ({', '.join(ss)})" for pct, ss in sorted(zh_groups.items(),
+                                                                                      reverse=True))
+                     + f", and {100 * by_source('all_training')['zhang']:.1f}% of all training CpGs.")
+    conclusion = (
+        "ICC correlates with the cross-study sign agreement of a CpG's age effect (Spearman "
+        f"{cor['spearman_icc_vs_sign_agree'].min():.2f}-{cor['spearman_icc_vs_sign_agree'].max():.2f}; at equal "
+        f"within-study SD {cor[p_sd].min():.2f}-{cor[p_sd].max():.2f}). After also controlling for age-effect "
+        f"strength the ICC-to-cross-study-agreement link is weak (partial Spearman {strength.min():.2f}-"
+        f"{strength.max():.2f}) and absent inside the {len(screened):,} screened CpGs of gnn_final_s0 (raw "
+        f"Spearman {cor_scr['spearman_icc_vs_sign_agree'].min():.2f} to "
+        f"{cor_scr['spearman_icc_vs_sign_agree'].max():.2f}; partial "
+        f"{pd.concat([cor_scr[p_abs], cor_scr[p_within]]).min():.2f} to "
+        f"{pd.concat([cor_scr[p_abs], cor_scr[p_within]]).max():.2f}, with signs that differ between sources)"
+        + (f"; in the 10,000 screened CpGs of gnn_final_k10k_s0 the partials are "
+           f"{pd.concat([cor_k10[p_abs], cor_k10[p_within]]).min():.2f} to "
+           f"{pd.concat([cor_k10[p_abs], cor_k10[p_within]]).max():.2f}" if len(cor_k10) else "")
+        + ". So there is no consistent evidence that the more reliable of the screened CpGs transfer better across "
+        "studies, and the earlier claim that this matters for leave-study-out is withdrawn.")
+    err_sd = {src: load_probe_reliability(train_cpgs, src, value="error_sd") for src in ("sugden", "zhang")}
     summary = {
+        "conclusion": conclusion,
+        "cohort_note": ("ICC is cohort dependent: Sugden's E-Risk cohort is all age 18, so age-associated CpGs vary "
+                        "little between its people and get lower ICCs there than in an age-diverse cohort. "
+                        "error_sd = sd_beta * sqrt(1 - icc_single) (Sugden, Zhang) measures technical noise on the "
+                        "beta scale and depends less on the cohort."),
+        "default_source_note": ("Sugden stays the default: it scores 100% of the training CpGs and of every screened "
+                                "set, and it measures 450K-vs-EPIC noise, which our mixed-platform training data and "
+                                "leave-study-out folds face."),
+        "coverage_note": coverage_note,
         "n_rows_table": int(len(table)),
         "n_cpgs_per_source": table.source.value_counts().sort_index().astype(int).to_dict(),
         "coverage_all_training": by_source("all_training"),
-        "coverage_gnn_final_s0": by_source("gnn_final_s0"),
+        "coverage_gnn_final_by_seed": cov_seed,
         "median_icc_all_training": {s: round(float(scores[s].median()), 4) for s in SOURCES},
         "median_icc_gnn_final_s0": {s: round(float(scores[s].reindex(screened).median()), 4) for s in SOURCES},
         "median_icc_matched_sd_within": {s: round(float(sv[(s, "sd_within")]), 4) for s in SOURCES},
+        "median_error_sd_all_training": {s: round(float(v.median()), 4) for s, v in err_sd.items()},
+        "median_error_sd_gnn_final_s0": {s: round(float(v.reindex(screened).median()), 4) for s, v in err_sd.items()},
         "spearman_icc_vs_sd_within": cor["spearman_icc_vs_sd_within"].round(3).to_dict(),
-        "partial_spearman_icc_vs_sign_agree_given_sd_within":
-            cor["partial_spearman_icc_vs_sign_agree_given_sd_within"].round(3).to_dict(),
+        "spearman_icc_vs_sign_agree": cor["spearman_icc_vs_sign_agree"].round(3).to_dict(),
+        p_sd: cor[p_sd].round(3).to_dict(),
+        p_abs: cor[p_abs].round(3).to_dict(),
+        p_within: cor[p_within].round(3).to_dict(),
+        "screened_gnn_final_s0": {
+            "spearman_icc_vs_sign_agree": cor_scr["spearman_icc_vs_sign_agree"].round(3).to_dict(),
+            p_sd: cor_scr[p_sd].round(3).to_dict(),
+            p_abs: cor_scr[p_abs].round(3).to_dict(),
+            p_within: cor_scr[p_within].round(3).to_dict()},
         "agreement_spearman": {f"{r.source_a}~{r.source_b}": round(r.spearman, 3) for r in agreement.itertuples()},
     }
     (OUT / "summary.json").write_text(json.dumps(summary, indent=2))

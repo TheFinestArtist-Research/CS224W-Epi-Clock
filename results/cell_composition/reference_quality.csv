@@ -1,3 +1,3 @@
-reference,in_common_set,min_marker_cpgs_per_type,bulk_mean_rmse,bulk_median_abs_sum_minus_1,sorted_own_mean_excl_GSE110554,sorted_own_median_excl_GSE110554
-salas,113,11,0.047,0.0744,0.8631,0.9076
-reinius,222,35,0.042,0.0312,0.9039,0.9752
+reference,in_common_set,min_marker_cpgs_per_type,train_bulk_n,train_bulk_mean_rmse,train_bulk_median_abs_sum_minus_1,train_sorted_n_excl_GSE110554,train_sorted_own_mean_excl_GSE110554,train_sorted_own_median_excl_GSE110554,bench_bulk_n,bench_bulk_mean_rmse,bench_bulk_median_abs_sum_minus_1,bench_sorted_n_excl_GSE110554,bench_sorted_own_mean_excl_GSE110554,bench_sorted_own_median_excl_GSE110554,train_criteria_won
+salas,113,11,7057,0.0448,0.0709,324,0.8259,0.8552,7123,0.0492,0.0748,2532,0.8679,0.9097,1
+reinius,222,35,7057,0.0422,0.0469,324,0.818,0.8717,7123,0.0419,0.0266,2532,0.9148,0.9784,4

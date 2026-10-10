@@ -1,14 +1,39 @@
 {
+  "headline": "The PBMC-vs-whole-blood explanation for the GSE147740 GNN failure is not supported: by composition the study is granulocyte-rich like whole blood (neutrophil 0.79 with plain NNLS, 0.76 with an intercept, 0.70 with sum-to-one; model-free neutrophil marker contrast 0.029, versus 0.00 to 0.16 (10th-90th percentile) in whole-blood studies and 0.67-0.73 in PBMC studies). Its absolute estimates (neutrophil 0.79, NK/B near 0) are unreliable because its whole beta distribution is shifted (NNLS raw sum 0.81; only 11.3% of betas > 0.8 vs 16-49% in the other bulk-blood training studies, 45 study-platform-label groups). Within-study error-vs-composition correlations are weak (|Spearman rho| <= 0.27), secondary evidence.",
+  "notes": [
+    "Low raw sums alone do not predict a large LSO error: GSE235717 raw sum 0.852 (betas > 0.8: 16.6%), ElasticNet -0.3 y, GCN +2.1 y; GSE234461 raw sum 0.876 (betas > 0.8: 16.2%), ElasticNet -2.9 y, GCN -3.1 y, against GSE147740 raw sum 0.811.",
+    "0% of the GSE147740 samples pass the 'ok' flag (other bulk-blood training samples: 91%); the intercept fit needs an offset of -0.039 there (whole blood +0.002).",
+    "PRIMARY was chosen on training rows only (reference_quality.csv train_* columns; Reinius wins 4 of 5 criteria); bench_* columns are descriptive.",
+    "No quantile normalization against the reference (unlike minfi estimateCellCounts), so study-level beta shifts enter the estimates; use the 'ok' flag and the shift checks.",
+    "Per-sample uncertainty is about 0.05-0.1 for the minor lymphoid types (NK, B, CD8+ T, CD4+ T) in a simulation with noise SD 0.04 and no reference mismatch (mean absolute error < 0.02); study means are more reliable."
+  ],
   "primary_reference": "reinius",
+  "primary_chosen_on": "training rows only",
+  "training_only_choice": "reinius",
   "min_cpgs": 50,
+  "ok_rule": {
+    "raw_sum_range": [
+      0.9,
+      1.1
+    ],
+    "rmse_max": 0.08
+  },
+  "frac_ok": {
+    "train": 0.7881,
+    "benchmark": 0.9276
+  },
   "coverage": {
     "salas": {
       "n_ref_cpgs": 600,
-      "in_common_set": 113
+      "in_common_set": 113,
+      "neutrophil_hypo_markers": 7,
+      "neutrophil_hyper_markers": 4
     },
     "reinius": {
       "n_ref_cpgs": 600,
-      "in_common_set": 222
+      "in_common_set": 222,
+      "neutrophil_hypo_markers": 19,
+      "neutrophil_hyper_markers": 7
     }
   },
   "reference_quality": [
@@ -16,19 +41,37 @@
       "reference": "salas",
       "in_common_set": 113,
       "min_marker_cpgs_per_type": 11,
-      "bulk_mean_rmse": 0.047,
-      "bulk_median_abs_sum_minus_1": 0.0744,
-      "sorted_own_mean_excl_GSE110554": 0.8631,
-      "sorted_own_median_excl_GSE110554": 0.9076
+      "train_bulk_n": 7057,
+      "train_bulk_mean_rmse": 0.0448,
+      "train_bulk_median_abs_sum_minus_1": 0.0709,
+      "train_sorted_n_excl_GSE110554": 324,
+      "train_sorted_own_mean_excl_GSE110554": 0.8259,
+      "train_sorted_own_median_excl_GSE110554": 0.8552,
+      "bench_bulk_n": 7123,
+      "bench_bulk_mean_rmse": 0.0492,
+      "bench_bulk_median_abs_sum_minus_1": 0.0748,
+      "bench_sorted_n_excl_GSE110554": 2532,
+      "bench_sorted_own_mean_excl_GSE110554": 0.8679,
+      "bench_sorted_own_median_excl_GSE110554": 0.9097,
+      "train_criteria_won": 1
     },
     {
       "reference": "reinius",
       "in_common_set": 222,
       "min_marker_cpgs_per_type": 35,
-      "bulk_mean_rmse": 0.042,
-      "bulk_median_abs_sum_minus_1": 0.0312,
-      "sorted_own_mean_excl_GSE110554": 0.9039,
-      "sorted_own_median_excl_GSE110554": 0.9752
+      "train_bulk_n": 7057,
+      "train_bulk_mean_rmse": 0.0422,
+      "train_bulk_median_abs_sum_minus_1": 0.0469,
+      "train_sorted_n_excl_GSE110554": 324,
+      "train_sorted_own_mean_excl_GSE110554": 0.818,
+      "train_sorted_own_median_excl_GSE110554": 0.8717,
+      "bench_bulk_n": 7123,
+      "bench_bulk_mean_rmse": 0.0419,
+      "bench_bulk_median_abs_sum_minus_1": 0.0266,
+      "bench_sorted_n_excl_GSE110554": 2532,
+      "bench_sorted_own_mean_excl_GSE110554": 0.9148,
+      "bench_sorted_own_median_excl_GSE110554": 0.9784,
+      "train_criteria_won": 4
     }
   ],
   "focus_study": "GSE147740",
@@ -51,12 +94,99 @@
       "cd4_t_cell": 18.4,
       "cd8_t_cell": 60.3,
       "monocyte": 23.6,
-      "raw_sum": 0.7
+      "raw_sum": 0.7,
+      "frac_beta_gt_0.8": 1.4,
+      "neutrophil_marker_contrast": 26.2
     },
     "frac_samples_inside_other_bulk_1_99_range": 0.8262,
+    "frac_ok": 0.0,
+    "other_bulk_frac_ok": 0.9143,
     "median_raw_sum": 0.8114,
     "other_bulk_median_raw_sum": 0.9977
   },
+  "focus_shift_checks": {
+    "neutrophil_by_fit": {
+      "nnls": {
+        "focus_mean": 0.787,
+        "whole_blood_samples_mean": 0.621
+      },
+      "intercept": {
+        "focus_mean": 0.756,
+        "whole_blood_samples_mean": 0.621
+      },
+      "sum_to_one": {
+        "focus_mean": 0.697,
+        "whole_blood_samples_mean": 0.619
+      }
+    },
+    "intercept_fit_offset": {
+      "focus_median": -0.0389,
+      "whole_blood_samples_median": 0.0023
+    },
+    "marker_contrast": {
+      "definition": "mean beta of neutrophil-hypo minus neutrophil-hyper marker CpGs (neutrophil differs from every other type by > 0.2); per-study means of per-sample values",
+      "focus": 0.029,
+      "whole_blood_studies": {
+        "min": -0.114,
+        "q10": 0.0,
+        "q90": 0.164,
+        "max": 0.346
+      },
+      "n_whole_blood_studies": 34,
+      "pbmc_studies": {
+        "GSE184269": 0.732,
+        "GSE85311": 0.665
+      }
+    },
+    "frac_beta_gt_0.8": {
+      "focus": 0.1127,
+      "other_bulk_studies": {
+        "min": 0.162,
+        "q10": 0.269,
+        "q90": 0.453,
+        "max": 0.491
+      },
+      "n_other_bulk_studies": 45,
+      "lowest_other_bulk_studies": {
+        "GSE234461": 0.1616,
+        "GSE235717": 0.1662,
+        "GSE78743": 0.2035
+      }
+    }
+  },
+  "focus_max_abs_within_study_rho_error_vs_cell_type": 0.274,
+  "low_raw_sum_train_studies": [
+    {
+      "DatasetID": "GSE147740",
+      "CellType": "PBMC",
+      "n": 1024,
+      "raw_sum_mean": 0.811,
+      "frac_beta_gt_0.8_mean": 0.113,
+      "enet_median_error": 1.567,
+      "gcn_median_error": -4.123,
+      "gcn_abs_median_error": 6.277
+    },
+    {
+      "DatasetID": "GSE235717",
+      "CellType": "Whole blood",
+      "n": 35,
+      "raw_sum_mean": 0.852,
+      "frac_beta_gt_0.8_mean": 0.166,
+      "enet_median_error": -0.302,
+      "gcn_median_error": 2.053,
+      "gcn_abs_median_error": 2.053
+    },
+    {
+      "DatasetID": "GSE234461",
+      "CellType": "Whole blood",
+      "n": 245,
+      "raw_sum_mean": 0.876,
+      "frac_beta_gt_0.8_mean": 0.162,
+      "enet_median_error": -2.918,
+      "gcn_median_error": -3.102,
+      "gcn_abs_median_error": 3.102
+    }
+  ],
   "label_mismatch": [
     {
       "split": "train",
@@ -100,39 +230,83 @@
   "sorted_purity": [
     {
       "reference": "salas",
+      "split": "train",
       "excludes_GSE110554": false,
-      "n_sorted": 2893,
-      "own_median": 0.9086,
-      "own_mean": 0.8646,
-      "frac_own_ge_0.7": 0.9056
+      "n_sorted": 361,
+      "own_median": 0.8894,
+      "own_mean": 0.8418,
+      "frac_own_ge_0.7": 0.8449
     },
     {
       "reference": "salas",
+      "split": "train",
       "excludes_GSE110554": true,
-      "n_sorted": 2856,
-      "own_median": 0.9076,
-      "own_mean": 0.8631,
-      "frac_own_ge_0.7": 0.9044
+      "n_sorted": 324,
+      "own_median": 0.8552,
+      "own_mean": 0.8259,
+      "frac_own_ge_0.7": 0.8272
     },
     {
-      "reference": "reinius",
+      "reference": "salas",
+      "split": "benchmark",
       "excludes_GSE110554": false,
-      "n_sorted": 2893,
-      "own_median": 0.9759,
-      "own_mean": 0.905,
-      "frac_own_ge_0.7": 0.9056
+      "n_sorted": 2532,
+      "own_median": 0.9097,
+      "own_mean": 0.8679,
+      "frac_own_ge_0.7": 0.9143
+    },
+    {
+      "reference": "salas",
+      "split": "benchmark",
+      "excludes_GSE110554": true,
+      "n_sorted": 2532,
+      "own_median": 0.9097,
+      "own_mean": 0.8679,
+      "frac_own_ge_0.7": 0.9143
     },
     {
       "reference": "reinius",
+      "split": "train",
+      "excludes_GSE110554": false,
+      "n_sorted": 361,
+      "own_median": 0.8988,
+      "own_mean": 0.8358,
+      "frac_own_ge_0.7": 0.8199
+    },
+    {
+      "reference": "reinius",
+      "split": "train",
       "excludes_GSE110554": true,
-      "n_sorted": 2856,
-      "own_median": 0.9752,
-      "own_mean": 0.9039,
-      "frac_own_ge_0.7": 0.9044
+      "n_sorted": 324,
+      "own_median": 0.8717,
+      "own_mean": 0.818,
+      "frac_own_ge_0.7": 0.7994
+    },
+    {
+      "reference": "reinius",
+      "split": "benchmark",
+      "excludes_GSE110554": false,
+      "n_sorted": 2532,
+      "own_median": 0.9784,
+      "own_mean": 0.9148,
+      "frac_own_ge_0.7": 0.9179
+    },
+    {
+      "reference": "reinius",
+      "split": "benchmark",
+      "excludes_GSE110554": true,
+      "n_sorted": 2532,
+      "own_median": 0.9784,
+      "own_mean": 0.9148,
+      "frac_own_ge_0.7": 0.9179
     }
   ],
   "spearman_neutrophil_vs_enet_median_error": 0.0507,
+  "spearman_raw_sum_mean_vs_enet_median_error": 0.2012,
   "spearman_neutrophil_vs_enet_abs_median_error": -0.0016,
+  "spearman_raw_sum_mean_vs_enet_abs_median_error": 0.0768,
   "spearman_neutrophil_vs_gcn_median_error": -0.031,
-  "spearman_neutrophil_vs_gcn_abs_median_error": -0.1299
+  "spearman_raw_sum_mean_vs_gcn_median_error": 0.2891,
+  "spearman_neutrophil_vs_gcn_abs_median_error": -0.1299,
+  "spearman_raw_sum_mean_vs_gcn_abs_median_error": 0.0862
 }

@@ -21,6 +21,7 @@ import datetime as dt
 import hashlib
 import json
 import sys
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -42,9 +43,14 @@ FILES = {
     # Sugden et al. 2020 Data S1 (OSF file id 8yvdu, saved as "8yvdu"; CC BY 4.0),
     # Zhang et al. 2024 EPIC table (CC BY-NC 4.0), and Bose et al. 2014 Additional
     # file 2 via the Europe PMC supplementary-files zip (CC BY 2.0; slow, ~10 min).
+    # Pinned (checked 2026-10-10; both give the SHA-256 in manifest.json): OSF file version 4
+    # (?revision=4, from the OSF API's versions list; uploaded 2020-01-23) and the only GitHub
+    # commit that touches the Zhang file (d4d8f1c, 2024-02-03). Europe PMC builds its zip on
+    # request and cannot be pinned; probe_reliability.build_table checks the table inside it.
     "probe_reliability": [
-        "https://osf.io/download/8yvdu",
-        "https://github.com/TransBioInfoLab/DNAm-reliability/raw/main/results/ADNI_ICC_annotation.xlsx",
+        "https://osf.io/download/8yvdu/?revision=4",
+        "https://github.com/TransBioInfoLab/DNAm-reliability/raw/d4d8f1ce17ca155a90571282b15831ad0f1cf8cf/"
+        "results/ADNI_ICC_annotation.xlsx",
         "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4180315/supplementaryFiles",
     ],
 }
@@ -64,13 +70,18 @@ def fetch(url: str, dest: Path) -> dict:
             "downloaded": dt.date.today().isoformat()}
 
 
+def file_name(url: str) -> str:
+    """Local file name for a URL: the last path segment (query strings such as ?revision=4 are ignored)."""
+    return urllib.parse.urlsplit(url).path.rstrip("/").rsplit("/", 1)[-1]
+
+
 def main() -> int:
     for source, urls in FILES.items():
         folder = OUT / source
         manifest_path = folder / "manifest.json"
         manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
         for url in urls:
-            name = url.rsplit("/", 1)[-1]
+            name = file_name(url)
             if name in manifest and (folder / name).exists():
                 print(f"skip {source}/{name} (already downloaded)")
                 continue

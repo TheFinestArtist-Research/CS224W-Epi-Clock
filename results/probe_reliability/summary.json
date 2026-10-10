@@ -1,4 +1,8 @@
 {
+  "conclusion": "ICC correlates with the cross-study sign agreement of a CpG's age effect (Spearman 0.32-0.40; at equal within-study SD 0.17-0.29). After also controlling for age-effect strength the ICC-to-cross-study-agreement link is weak (partial Spearman 0.02-0.20) and absent inside the 2,000 screened CpGs of gnn_final_s0 (raw Spearman -0.22 to -0.01; partial -0.20 to 0.16, with signs that differ between sources); in the 10,000 screened CpGs of gnn_final_k10k_s0 the partials are -0.09 to 0.18. So there is no consistent evidence that the more reliable of the screened CpGs transfer better across studies, and the earlier claim that this matters for leave-study-out is withdrawn.",
+  "cohort_note": "ICC is cohort dependent: Sugden's E-Risk cohort is all age 18, so age-associated CpGs vary little between its people and get lower ICCs there than in an age-diverse cohort. error_sd = sd_beta * sqrt(1 - icc_single) (Sugden, Zhang) measures technical noise on the beta scale and depends less on the cohort.",
+  "default_source_note": "Sugden stays the default: it scores 100% of the training CpGs and of every screened set, and it measures 450K-vs-EPIC noise, which our mixed-platform training data and leave-study-out folds face.",
+  "coverage_note": "Sugden and Bose score 100% of the screened CpGs for all seeds (s0, s1, s2); Zhang scores 94.0% (s0, s1) and 93.6% (s2), and 92.7% of all training CpGs.",
   "n_rows_table": 1561974,
   "n_cpgs_per_source": {
     "bose": 482421,
@@ -11,11 +15,25 @@
     "bose": 1.0,
     "any": 1.0
   },
-  "coverage_gnn_final_s0": {
-    "sugden": 1.0,
-    "zhang": 0.9395,
-    "bose": 1.0,
-    "any": 1.0
+  "coverage_gnn_final_by_seed": {
+    "gnn_final_s0": {
+      "sugden": 1.0,
+      "zhang": 0.9395,
+      "bose": 1.0,
+      "any": 1.0
+    },
+    "gnn_final_s1": {
+      "sugden": 1.0,
+      "zhang": 0.9395,
+      "bose": 1.0,
+      "any": 1.0
+    },
+    "gnn_final_s2": {
+      "sugden": 1.0,
+      "zhang": 0.936,
+      "bose": 1.0,
+      "any": 1.0
+    }
   },
   "median_icc_all_training": {
     "sugden": 0.0914,
@@ -32,15 +50,60 @@
     "zhang": 0.6559,
     "bose": 0.6016
   },
+  "median_error_sd_all_training": {
+    "sugden": 0.0194,
+    "zhang": 0.0167
+  },
+  "median_error_sd_gnn_final_s0": {
+    "sugden": 0.0241,
+    "zhang": 0.024
+  },
   "spearman_icc_vs_sd_within": {
     "sugden": 0.704,
     "zhang": 0.578,
     "bose": 0.691
   },
+  "spearman_icc_vs_sign_agree": {
+    "sugden": 0.321,
+    "zhang": 0.341,
+    "bose": 0.403
+  },
   "partial_spearman_icc_vs_sign_agree_given_sd_within": {
     "sugden": 0.171,
     "zhang": 0.222,
     "bose": 0.292
+  },
+  "partial_spearman_icc_vs_sign_agree_given_sd_within+abs_r_age": {
+    "sugden": 0.091,
+    "zhang": 0.134,
+    "bose": 0.199
+  },
+  "partial_spearman_icc_vs_sign_agree_given_sd_within+abs_r_within_mean": {
+    "sugden": 0.051,
+    "zhang": 0.022,
+    "bose": 0.1
+  },
+  "screened_gnn_final_s0": {
+    "spearman_icc_vs_sign_agree": {
+      "sugden": -0.217,
+      "zhang": -0.044,
+      "bose": -0.008
+    },
+    "partial_spearman_icc_vs_sign_agree_given_sd_within": {
+      "sugden": -0.178,
+      "zhang": 0.006,
+      "bose": 0.066
+    },
+    "partial_spearman_icc_vs_sign_agree_given_sd_within+abs_r_age": {
+      "sugden": -0.2,
+      "zhang": 0.026,
+      "bose": 0.11
+    },
+    "partial_spearman_icc_vs_sign_agree_given_sd_within+abs_r_within_mean": {
+      "sugden": -0.107,
+      "zhang": 0.049,
+      "bose": 0.164
+    }
   },
   "agreement_spearman": {
     "sugden~zhang": 0.731,
