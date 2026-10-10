@@ -1,7 +1,8 @@
 """Neural epigenetic clocks: GNNs on a shared CpG graph and an MLP baseline.
 
 All models take one sample as a vector of standardized beta values over the
-same selected CpGs (shape ``[batch, num_cpgs]``) and predict transformed age.
+same selected CpGs (shape ``[batch, num_cpgs]``, optionally followed by
+per-sample covariates such as cell proportions) and predict transformed age.
 All contain a linear skip term (a plain linear clock), so the hidden layers
 only have to learn what a linear clock misses. That keeps the comparison fair:
 any difference between a GNN on the real graph and on a random graph comes
@@ -63,6 +64,18 @@ class GNNClock(nn.Module):
     node-specific linear map of the final node states (the node order is fixed,
     so this keeps which CpG said what), plus the linear skip on the raw values.
 
+    Two optional inputs (both start switched off, so at initialization the model
+    gives exactly the output of the same model without them):
+
+    - ``reliability``: a fixed score per CpG in [0, 1] (probe test-retest
+      reliability, e.g. the ICC percentile). It scales each node's value
+      embedding, and each layer's update is multiplied by
+      ``1 + tanh(g_l) * (1 - 2 r_j)``. A learned ``g_l > 0`` means unreliable
+      probes take more from message passing and reliable ones less.
+    - ``num_covariates``: extra per-sample inputs after the CpG values (e.g. cell
+      proportions). They shift every node's initial state (sample-level
+      conditioning) and enter the linear skip.
+
     Args:
         num_nodes: number of CpGs (graph nodes).
         conv: layer type, one of :data:`CONVS`.
@@ -70,12 +83,16 @@ class GNNClock(nn.Module):
         num_layers: message-passing layers (each sees one more hop).
         dropout: dropout on node states.
         heads, num_relations, deg: passed to :func:`make_conv`.
+        reliability: optional [num_nodes] tensor of per-CpG scores in [0, 1].
+        num_covariates: number of per-sample covariate columns appended to ``x``.
     """
 
     def __init__(self, num_nodes: int, conv: str = "gcn", hidden: int = 32, num_layers: int = 2,
-                 dropout: float = 0.2, heads: int = 4, num_relations: int = 3, deg: torch.Tensor | None = None):
+                 dropout: float = 0.2, heads: int = 4, num_relations: int = 3, deg: torch.Tensor | None = None,
+                 reliability: torch.Tensor | None = None, num_covariates: int = 0):
         super().__init__()
         self.kind = conv
+        self.num_nodes = num_nodes
         self.value_proj = nn.Parameter(torch.randn(hidden) * 0.1)
         self.node_emb = nn.Parameter(torch.randn(num_nodes, hidden) * 0.1)
         self.convs = nn.ModuleList(make_conv(conv, hidden, heads, num_relations, deg) for _ in range(num_layers))
@@ -84,6 +101,17 @@ class GNNClock(nn.Module):
         self.skip = nn.Linear(num_nodes, 1)
         self.dropout = nn.Dropout(dropout)
         self._batched: dict = {}
+        # Optional parts are created last and start at zero: they draw no random numbers,
+        # so a model with them has the same initial weights as the same model without them.
+        self.register_buffer("reliability", None if reliability is None
+                             else torch.as_tensor(reliability, dtype=torch.float32).reshape(-1))
+        if reliability is not None:
+            self.value_rel = nn.Parameter(torch.zeros(hidden))
+            self.rel_gate = nn.Parameter(torch.zeros(num_layers))
+        self.num_covariates = num_covariates
+        if num_covariates:
+            self.cov_proj = nn.Parameter(torch.zeros(num_covariates, hidden))
+            self.cov_skip = nn.Parameter(torch.zeros(num_covariates))
 
     def zero_output(self) -> "GNNClock":
         """Start with output 0 (used when the model learns a correction to another clock)."""
@@ -113,11 +141,21 @@ class GNNClock(nn.Module):
 
     def forward(self, x: torch.Tensor, edge_index: torch.Tensor,
                 edge_type: torch.Tensor | None = None) -> torch.Tensor:
-        """x: [B, N] standardized values; edge_index: [2, E] shared graph. Returns [B]."""
-        h = x.unsqueeze(-1) * self.value_proj + self.node_emb           # [B, N, H]
-        for conv, norm in zip(self.convs, self.norms):
-            h = h + self.dropout(torch.relu(norm(self._message_pass(conv, h, edge_index, edge_type))))
-        return (h * self.readout).sum(dim=(1, 2)) + self.skip(x).squeeze(-1)
+        """x: [B, N (+ covariates)] standardized values; edge_index: [2, E] shared graph. Returns [B]."""
+        x, z = x[:, :self.num_nodes], x[:, self.num_nodes:]
+        value_proj = self.value_proj
+        if self.reliability is not None:
+            value_proj = value_proj + self.reliability[:, None] * self.value_rel   # [N, H]
+        h = x.unsqueeze(-1) * value_proj + self.node_emb               # [B, N, H]
+        if self.num_covariates:
+            h = h + (z @ self.cov_proj)[:, None, :]
+        for layer, (conv, norm) in enumerate(zip(self.convs, self.norms)):
+            update = self.dropout(torch.relu(norm(self._message_pass(conv, h, edge_index, edge_type))))
+            if self.reliability is not None:
+                update = update * (1 + torch.tanh(self.rel_gate[layer]) * (1 - 2 * self.reliability))[None, :, None]
+            h = h + update
+        out = (h * self.readout).sum(dim=(1, 2)) + self.skip(x).squeeze(-1)
+        return out + z @ self.cov_skip if self.num_covariates else out
 
 
 class GCNClock(GNNClock):

@@ -20,6 +20,11 @@ Model names are ``[enet+]<arch>[_<graph>]``:
          genet      graph-penalized ElasticNet (``graph_linear``): the graph only
                     changes the penalty; its strength (0 = ElasticNet) and alpha
                     (7 values around the ElasticNet choice) are tuned on validation
+         senet      graph-smoothed ElasticNet: each CpG value is mixed with the
+                    signed mean of its graph neighbors, x_j + lam * m_j * (nbr_j - x_j),
+                    then ElasticNet. m_j = 1, or 1 - reliability_j with ``@icc``
+                    (unreliable probes borrow more from neighbors). lam (0 =
+                    ElasticNet) and alpha are tuned on validation
          gcn, sage, gin, graphconv, gat, pna, rgcn
                     GNN clocks (``gnn_models.GNNClock``)
   graph  (none)     co-methylation graph (|r| >= threshold on inner-train rows)
@@ -39,6 +44,17 @@ Model names are ``[enet+]<arch>[_<graph>]``:
   @...   optional training settings for this model only, e.g.
          ``mlp@lr=3e-3,weight_decay=1e-2,dropout=0.5``; several settings of one
          model in one run share the fold preparation (used for tuning).
+         Two input settings (a teammate's ideas):
+         ``cell=1``  add the 6 estimated blood-cell proportions
+                     (``cell_composition``, --cell-reference) as covariates;
+                     standardized and imputed with inner-train rows.
+         ``icc=real|shuffled``  use per-probe reliability (``probe_reliability``,
+                     --icc-source) as the percentile rank among the selected
+                     CpGs (missing = median). enet: column weights r^gamma
+                     (= penalty factors r^-gamma), gamma tuned on validation
+                     (0 = ElasticNet); senet: the mixing m_j above; GNNs: the
+                     reliability inputs of ``GNNClock``. ``shuffled`` permutes
+                     the scores across CpGs (control).
 
 Paired controls: models with the same arch share the random seed (initial
 weights and batch order), so ``gcn`` and ``gcn_rewired`` differ only in the graph.
@@ -84,11 +100,12 @@ from metrics import grouped_metrics
 from splits import make_folds
 
 NO_GRAPH_ARCHS = ("enet", "lgbm", "mlp")
-GRAPH_ARCHS = ("genet",) + CONVS
+GRAPH_ARCHS = ("genet", "senet") + CONVS
 GRAPHS = ("comethyl", "rewired", "er", "empty", "prior", "prior_rewired", "typed", "typed_rewired")
 DEFAULT_MODELS = ("enet", "mlp", "gcn", "gcn_rewired", "gcn_er", "gcn_empty", "enet+mlp", "enet+gcn")
 PROTOCOLS = ("random", "lso")
-ARCH_LABELS = {"enet": "ElasticNet", "lgbm": "LightGBM", "mlp": "MLP", "genet": "Graph-EN", "gcn": "GCN",
+ARCH_LABELS = {"enet": "ElasticNet", "lgbm": "LightGBM", "mlp": "MLP", "genet": "Graph-EN",
+               "senet": "Smoothed EN", "gcn": "GCN",
                "sage": "GraphSAGE", "gin": "GIN", "graphconv": "GraphConv", "gat": "GAT", "pna": "PNA",
                "rgcn": "RGCN"}
 GRAPH_LABELS = {"comethyl": "real graph", "rewired": "rewired", "er": "random ER", "empty": "no edges",
@@ -98,18 +115,32 @@ GRAPH_LABELS = {"comethyl": "real graph", "rewired": "rewired", "er": "random ER
 
 TUNABLE = ("lr", "weight_decay", "dropout", "hidden", "layers", "heads", "epochs", "patience", "batch",
            "res_lr", "res_weight_decay", "res_patience", "lgbm_rounds")
+INPUTS = {"cell": ("0", "1"), "icc": ("none", "real", "shuffled")}   # per-model input settings (strings)
 
 
 def model_args(name: str, args: argparse.Namespace) -> argparse.Namespace:
     """Copy of ``args`` with the ``@key=value,...`` settings of a model name applied."""
     _, _, spec = name.partition("@")
     out = copy.copy(args)
+    for key, choices in INPUTS.items():
+        if not hasattr(out, key):
+            setattr(out, key, choices[0])
     for item in filter(None, spec.split(",")):
         key, _, value = item.partition("=")
+        if key in INPUTS:
+            if value not in INPUTS[key]:
+                raise ValueError(f"{name}: {key}={value!r}; choose from {INPUTS[key]}")
+            setattr(out, key, value)
+            continue
         if key not in TUNABLE:
-            raise ValueError(f"{name}: {key!r} cannot be set per model; choose from {TUNABLE}")
+            raise ValueError(f"{name}: {key!r} cannot be set per model; choose from {TUNABLE + tuple(INPUTS)}")
         setattr(out, key, type(getattr(args, key))(float(value)) if isinstance(getattr(args, key), int)
                 else float(value))
+    _, arch, _ = parse_model(name)
+    if out.cell == "1" and arch == "genet":
+        raise ValueError(f"{name}: genet takes no covariates")
+    if out.icc != "none" and arch in ("lgbm", "mlp", "genet"):
+        raise ValueError(f"{name}: icc is defined for enet, senet and GNNs only")
     return out
 
 
@@ -185,6 +216,84 @@ def fit_enet(A_tr, y_tr, A_va, y_va, crossfit, args):
     predict = lambda A: (A.float() @ w + b).cpu().numpy()  # noqa: E731
     predict.coef_, predict.intercept_ = w.cpu(), float(b)    # kept for explanations
     return predict, oof.cpu().numpy(), {"best_alpha_index": best, "n_nonzero": int((w != 0).sum())}
+
+
+def fit_enet_grid(A_tr, y_tr, A_va, y_va, transforms: dict):
+    """ElasticNet on transformed inputs; the transform and alpha with the lowest validation MSE.
+
+    ``transforms`` maps an option value (e.g. a reliability exponent) to a function
+    A -> A' that uses only fixed or inner-train quantities. Each option gets its own
+    40-value alpha path on its transformed inner-train rows. The transforms here are
+    affine, so the chosen model is also stored as one linear model on the original
+    design (``predict.coef_``, ``predict.intercept_``) for explanations.
+    """
+    yt = torch.as_tensor(np.concatenate([y_tr, y_va]), dtype=torch.float32, device=A_tr.device)
+    mask = torch.zeros(len(yt), 1, dtype=torch.float32, device=A_tr.device)
+    mask[:len(y_tr)] = 1.0
+    best = None
+    for option, T in transforms.items():
+        T_tr, T_va = T(A_tr).float(), T(A_va).float()
+        coefs, icepts, _, _, _ = enet_path_multi(torch.cat([T_tr, T_va]), yt, mask, alpha_path(T_tr, y_tr),
+                                                 0.5, 1e-4, 2000)
+        mse = ((T_va @ coefs[0].T + icepts[0] - yt[len(y_tr):, None]) ** 2).mean(dim=0)
+        k = int(torch.argmin(mse))
+        if best is None or float(mse[k]) < best[0]:
+            best = (float(mse[k]), option, k, coefs[0, k], icepts[0, k])
+    _, option, k, w, b = best
+    T = transforms[option]
+    predict = lambda A: (T(A).float() @ w + b).cpu().numpy()  # noqa: E731
+    p = A_tr.shape[1]
+    eye = torch.eye(p, dtype=A_tr.dtype, device=A_tr.device)
+    zero = torch.zeros(1, p, dtype=A_tr.dtype, device=A_tr.device)
+    offset = T(zero).float()[0]
+    predict.coef_ = ((T(eye).float() - offset) @ w).cpu()
+    predict.intercept_ = float(offset @ w + b)
+    return predict, {"best_option": option, "best_alpha_index": k, "n_nonzero": int((w != 0).sum())}
+
+
+def reliability_weights(r: np.ndarray, gammas, n_extra: int, device) -> dict:
+    """{gamma: A -> A * r^gamma} on the CpG columns (extra covariate columns keep weight 1)."""
+    out = {}
+    for g in gammas:
+        w = torch.ones(len(r) + n_extra, dtype=torch.float32, device=device)
+        w[:len(r)] = torch.as_tensor(np.asarray(r, dtype=np.float64) ** g, dtype=torch.float32, device=device)
+        out[g] = lambda A, w=w: A * w
+    return out
+
+
+def neighbor_smoothers(S: torch.Tensor, m: np.ndarray, lams, A_tr: torch.Tensor) -> dict:
+    """{lam: A -> standardized(x + lam * m * (P x - x))} with P the signed neighbor mean.
+
+    ``S`` is the signed normalized adjacency of the graph (signs of r from inner-train
+    rows); P = D^-1 sign(r) A, so a negatively correlated neighbor counts with its
+    sign flipped. CpGs without neighbors are left unchanged. After smoothing, every
+    CpG column is standardized again with inner-train statistics, so lam changes
+    the inputs, not the penalty scale. Columns after the first len(m) (covariates)
+    pass through.
+    """
+    n = len(m)
+    sign = torch.sign(S).float()
+    deg = sign.abs().sum(dim=1)
+    P_T = (sign / deg.clamp_min(1)[:, None]).T.contiguous()             # x @ P_T = signed neighbor mean
+    mix = torch.as_tensor(m, dtype=torch.float32, device=S.device) * (deg > 0).float()
+    out = {}
+    for lam in lams:
+        if lam == 0:
+            out[lam] = lambda A: A
+            continue
+
+        def raw(A, lam=lam):
+            x = A[:, :n].float()
+            return x + (x @ P_T - x) * (lam * mix)
+
+        sm = raw(A_tr)
+        center, scale = sm.mean(dim=0), sm.std(dim=0, unbiased=False).clamp_min(1e-6)
+
+        def smooth(A, raw=raw, center=center, scale=scale):
+            return torch.cat([(raw(A) - center) / scale, A[:, n:].float()], dim=1)
+
+        out[lam] = smooth
+    return out
 
 
 def fit_lgbm(A_tr, y_tr, A_va, y_va, seed, args):
@@ -284,16 +393,21 @@ def build_graphs(kinds: set[str], A_tr, cpg_names: list[str], gseed: int, args) 
 
 
 def fit_models(X, cpg_names, tr, va, targets, protocol, cohorts, donors, age, seed, fold, args, tag,
-               store: dict | None = None):
+               store: dict | None = None, feats: dict | None = None):
     """Select CpGs, build graphs, fit every model on ``tr`` (validation ``va``), predict ``targets``.
 
     Args:
-        targets: {name: callable(cols, mean, center, scale) -> design matrix (torch, on device)}
-            for the rows to predict (outer test fold, or benchmark samples).
+        targets: {name: callable(cols, mean, center, scale, transform) -> design matrix (torch, on
+            device)} for the rows to predict (outer test fold, or benchmark samples).
         tag: dict of identifiers copied into every info row (protocol, seed, fold).
         store: if a dict, it is filled with what is needed to explain the fitted
             models later: CpG names, imputation and scaling values, graphs,
             linear coefficients, and neural-net weights (all on the CPU).
+        feats: optional extra inputs. ``cov``: [n_samples, C] raw covariates of the
+            training samples (rows indexed like X), with ``target_cov`` {target: [rows, C]};
+            ``icc``: [n_cpgs] per-probe reliability over all CpGs (NaN = unknown);
+            ``qnorm``: [n_samples, G] per-sample quantile functions (``sample_quantiles``),
+            with ``target_qnorm`` {target: [rows, G]} for targets outside X.
 
     Returns:
         preds {model: {target: predicted age in years}}, info rows (list of dicts).
@@ -303,12 +417,19 @@ def fit_models(X, cpg_names, tr, va, targets, protocol, cohorts, donors, age, se
 
     # Features and graphs from inner-train rows only.
     dev = getattr(args, "device", None)                 # X stays on the CPU; blocks go to dev
-    miss, mean, corr = nested_feature_stats(X, tr, y_tr, np.arange(len(tr)) % 2, device=dev)
+    feats = feats or {}
+    tf, t_tf = None, {}
+    if feats.get("qnorm") is not None:                  # per-sample quantile normalization, target from tr
+        from sample_quantiles import QuantileNormalizer
+
+        tf = QuantileNormalizer(feats["qnorm"], tr)
+        t_tf = {t: tf.with_rows(Q) for t, Q in feats.get("target_qnorm", {}).items()}
+    miss, mean, corr = nested_feature_stats(X, tr, y_tr, np.arange(len(tr)) % 2, device=dev, transform=tf)
     cols = top_k(miss[-1], corr[-1], args.k, args.max_missing)
-    A_tr, c, s = prepare_design(X, tr, cols, mean[cols], device=dev)
-    A_va = prepare_design(X, va, cols, mean[cols], c, s, device=dev)[0]
+    A_tr, c, s = prepare_design(X, tr, cols, mean[cols], device=dev, transform=tf)
+    A_va = prepare_design(X, va, cols, mean[cols], c, s, device=dev, transform=tf)[0]
     A_tr, A_va = A_tr.float(), A_va.float()
-    A_t = {name: make(cols, mean[cols], c, s) for name, make in targets.items()}
+    A_t = {name: make(cols, mean[cols], c, s, t_tf.get(name, tf)) for name, make in targets.items()}
     n = len(cols)
     kinds = {parse_model(m)[2] for m in args.models} - {None}
     graphs = build_graphs(kinds, A_tr, [cpg_names[j] for j in cols], 10_000 * seed + fold, args)
@@ -326,6 +447,30 @@ def fit_models(X, cpg_names, tr, va, targets, protocol, cohorts, donors, age, se
                      models={"enet": {"coef": enet_predict.coef_, "intercept": enet_predict.intercept_}},
                      y_mean=y_mean, y_sd=y_sd, args=vars(args))
 
+    # Optional inputs. Covariates: standardized and imputed with inner-train rows.
+    # Reliability: percentile rank among the selected CpGs (no fitting, no ages).
+    Z = None
+    if feats.get("cov") is not None:
+        cov = feats["cov"]
+        mu, sd = np.nanmean(cov[tr], axis=0), np.nanstd(cov[tr], axis=0)
+        sd = np.where(sd > 0, sd, 1.0)
+
+        def zc(M):
+            M = np.where(np.isnan(M), mu, M)
+            return torch.as_tensor((M - mu) / sd, dtype=torch.float32, device=A_tr.device)
+
+        Z = {"tr": zc(cov[tr]), "va": zc(cov[va]), **{t: zc(feats["target_cov"][t]) for t in A_t}}
+    rel = {}
+    if feats.get("icc") is not None:
+        from scipy.stats import rankdata
+
+        v = np.asarray(feats["icc"], dtype=np.float64)[cols]
+        v = np.where(np.isnan(v), np.nanmedian(v), v)
+        pct = rankdata(v) / len(v)                                      # (0, 1]
+        rel = {"real": pct, "shuffled": np.random.default_rng(7000 + 1000 * seed + fold).permutation(pct)}
+        if store is not None:
+            store["reliability"] = rel
+
     preds, infos = {}, []
     run_args = args
     for name in run_args.models:
@@ -335,11 +480,33 @@ def fit_models(X, cpg_names, tr, va, targets, protocol, cohorts, donors, age, se
         graph = graphs[gkind] if gkind else (None, None)
         ei = graph[0]
         mseed = model_seed(name, seed, fold)
-        if arch == "enet":
+        r = rel[args.icc] if args.icc != "none" else None
+        if args.cell == "1":
+            if Z is None:
+                raise ValueError(f"{name}: cell=1 needs feats['cov']")
+            Dtr, Dva = torch.cat([A_tr, Z["tr"]], dim=1), torch.cat([A_va, Z["va"]], dim=1)
+            Dt = {t: torch.cat([A, Z[t]], dim=1) for t, A in A_t.items()}
+        else:
+            Dtr, Dva, Dt = A_tr, A_va, A_t
+        n_extra = Dtr.shape[1] - n
+        if arch == "enet" and r is None and not n_extra:
             out, extra = {t: base[t] for t in A_t}, dict(enet_info)
+        elif arch == "enet" and r is None:
+            predict, _, extra = fit_enet(Dtr, y_tr, Dva, y_va, crossfit, args)
+            out = {t: predict(A) for t, A in Dt.items()}
+        elif arch in ("enet", "senet"):
+            if arch == "enet":
+                transforms = reliability_weights(r, args.icc_gammas, n_extra, A_tr.device)
+            else:
+                m = np.ones(n) if r is None else 1.0 - r
+                transforms = neighbor_smoothers(signed_norm_adjacency(ei, n, A_tr), m, args.smooth_lams, Dtr)
+            predict, extra = fit_enet_grid(Dtr, y_tr, Dva, y_va, transforms)
+            out = {t: predict(A) for t, A in Dt.items()}
+            if store is not None:
+                store["models"][name] = {"coef": predict.coef_, "intercept": predict.intercept_}
         elif arch == "lgbm":
-            predict, extra = fit_lgbm(A_tr, y_tr, A_va, y_va, mseed, args)
-            out = {t: predict(A) for t, A in A_t.items()}
+            predict, extra = fit_lgbm(Dtr, y_tr, Dva, y_va, mseed, args)
+            out = {t: predict(A) for t, A in Dt.items()}
         elif arch == "genet":
             S = signed_norm_adjacency(ei, n, A_tr)
             b = enet_info["best_alpha_index"]               # search alpha near the ElasticNet choice
@@ -351,23 +518,27 @@ def fit_models(X, cpg_names, tr, va, targets, protocol, cohorts, donors, age, se
         else:
             torch.manual_seed(mseed)                    # initial weights depend on the seed only
             if arch == "mlp":
-                model = MLPClock(n, dropout=args.dropout)
+                model = MLPClock(n + n_extra, dropout=args.dropout)
             else:
                 deg = torch.bincount(degree(ei[1], n, dtype=torch.long)) if arch == "pna" else None
                 model = GNNClock(n, arch, hidden=args.hidden, num_layers=args.layers, dropout=args.dropout,
-                                 heads=args.heads, deg=deg)
+                                 heads=args.heads, deg=deg, num_covariates=n_extra,
+                                 reliability=None if r is None else torch.as_tensor(r, dtype=torch.float32))
             model = model.to(A_tr.device)
             if residual:
                 model.zero_output()
                 off = base
             else:
                 off = {k: np.full(len(v), y_mean) for k, v in base.items()}
-            predict, extra = fit_nn(model, graph, A_tr, y_tr, A_va, age[va], off["tr"], off["va"], y_sd, args,
+            predict, extra = fit_nn(model, graph, Dtr, y_tr, Dva, age[va], off["tr"], off["va"], y_sd, args,
                                     seed=mseed, residual=residual)
-            out = {t: predict(A, off[t]) for t, A in A_t.items()}
+            out = {t: predict(A, off[t]) for t, A in Dt.items()}
+            if getattr(model, "reliability", None) is not None:
+                extra["rel_gate"] = [round(float(g), 4) for g in torch.tanh(model.rel_gate.detach())]
+                extra["value_rel_norm"] = round(float(model.value_rel.detach().norm()), 4)
             if store is not None:
                 store["models"][name] = {"state_dict": {k: v.cpu() for k, v in model.state_dict().items()},
-                                         "settings": {k: getattr(args, k) for k in TUNABLE}}
+                                         "settings": {k: getattr(args, k) for k in TUNABLE + tuple(INPUTS)}}
         preds[name] = {t: horvath_inverse(v, ADULT_AGE) for t, v in out.items()}
         info = {**tag, "model": name, "n_train": len(tr), "n_val": len(va), "k": n,
                 "time_s": round(time.time() - t1, 1), "prep_s": round(t_prep, 1), **extra}
@@ -377,16 +548,19 @@ def fit_models(X, cpg_names, tr, va, targets, protocol, cohorts, donors, age, se
     return preds, infos
 
 
-def run_fold(X, cpg_names, samples, cohorts, donors, folds, protocol, seed, fold, args):
+def run_fold(X, cpg_names, samples, cohorts, donors, folds, protocol, seed, fold, args, feats=None):
     """All models on one outer fold. Returns a predictions frame and per-model info rows."""
     age = samples["Age"].to_numpy(dtype=np.float64)
     f = folds[f"{protocol}_s{seed}"].to_numpy()
     tr_all, te = np.flatnonzero(f != fold), np.flatnonzero(f == fold)
     hold = make_folds(protocol, cohorts[tr_all], donors[tr_all], 6, seed=2000 + 1000 * seed + fold)
     tr, va = tr_all[hold != 0], tr_all[hold == 0]
-    targets = {"te": lambda cols, fill, c, s: prepare_design(X, te, cols, fill, c, s, device=args.device)[0].float()}
+    targets = {"te": lambda cols, fill, c, s, tf=None: prepare_design(X, te, cols, fill, c, s, device=args.device,
+                                                                     transform=tf)[0].float()}
+    if feats and feats.get("cov") is not None:
+        feats = {**feats, "target_cov": {"te": feats["cov"][te]}}
     preds, infos = fit_models(X, cpg_names, tr, va, targets, protocol, cohorts, donors, age, seed, fold, args,
-                              {"protocol": protocol, "seed": seed, "fold": fold})
+                              {"protocol": protocol, "seed": seed, "fold": fold}, feats=feats)
     rows = []
     for info in infos:
         pred = preds[info["model"]]["te"]
@@ -399,10 +573,11 @@ def run_fold(X, cpg_names, samples, cohorts, donors, folds, protocol, seed, fold
     return pd.concat(rows), infos
 
 
-def run_final(X, cpg_names, samples, cohorts, donors, Xb, bench, seed, args, out):
+def run_final(X, cpg_names, samples, cohorts, donors, Xb, bench, seed, args, out, feats=None):
     """Fit on all training samples (validation: 1/6 of the cohorts) and predict the benchmark samples.
 
     Also saves the fitted models to ``out/models_s<seed>.pt`` (small; not in git).
+    ``feats`` as in :func:`fit_models`, with ``bench_cov`` for the benchmark rows.
     """
     from build_bench_matrix import gather_columns
 
@@ -410,14 +585,18 @@ def run_final(X, cpg_names, samples, cohorts, donors, Xb, bench, seed, args, out
     hold = make_folds("lso", cohorts, donors, 6, seed=5000 + seed)
     tr, va = np.flatnonzero(hold != 0), np.flatnonzero(hold == 0)
 
-    def bench_design(cols, fill, c, s):
+    def bench_design(cols, fill, c, s, tf=None):
         B = gather_columns(Xb, cols)                       # reads the memory-mapped matrix once
-        A = prepare_design(B, np.arange(len(B)), np.arange(len(cols)), fill, c, s)[0]
+        A = prepare_design(B, np.arange(len(B)), np.arange(len(cols)), fill, c, s, transform=tf)[0]
         return torch.as_tensor(A, dtype=torch.float32, device=args.device)
 
     store = {}
+    if feats and feats.get("cov") is not None:
+        feats = {**feats, "target_cov": {"bench": feats["bench_cov"]}}
+    if feats and feats.get("qnorm") is not None:
+        feats = {**feats, "target_qnorm": {"bench": feats["qnorm_bench"]}}
     preds, infos = fit_models(X, cpg_names, tr, va, {"bench": bench_design}, "lso", cohorts, donors, age,
-                              seed, 0, args, {"seed": seed}, store=store)
+                              seed, 0, args, {"seed": seed}, store=store, feats=feats)
     torch.save({**store, "train_rows": tr, "val_rows": va}, out / f"models_s{seed}.pt")
     rows = [pd.DataFrame({"SampleID": bench.index, "seed": seed, "model": m, "pred": p["bench"]})
             for m, p in preds.items()]
@@ -541,6 +720,17 @@ def main() -> None:
     ap.add_argument("--res-patience", type=int, default=40)
     ap.add_argument("--lgbm-rounds", type=int, default=3000)
     ap.add_argument("--lgbm-jobs", type=int, default=6)
+    ap.add_argument("--cell", default="0", choices=INPUTS["cell"], help="default for models without @cell=")
+    ap.add_argument("--icc", default="none", choices=INPUTS["icc"], help="default for models without @icc=")
+    ap.add_argument("--cell-reference", default="reinius", choices=["reinius", "salas"])
+    ap.add_argument("--icc-source", default="sugden", choices=["sugden", "zhang", "bose"])
+    ap.add_argument("--icc-gammas", nargs="+", type=float, default=[0.0, 0.5, 1.0, 2.0],
+                    help="reliability exponents tried by enet@icc (0 = ElasticNet)")
+    ap.add_argument("--smooth-lams", nargs="+", type=float, default=[0.0, 0.25, 0.5, 1.0],
+                    help="neighbor-mixing strengths tried by senet (0 = ElasticNet)")
+    ap.add_argument("--sample-norm", default="none", choices=["none", "quantile"],
+                    help="quantile-normalize every sample to the mean distribution of the inner-train rows "
+                         "(all models; ``sample_quantiles``)")
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--out-tag", default="")
     ap.add_argument("--plot-only", action="store_true")
@@ -573,6 +763,27 @@ def main() -> None:
         X = torch.from_numpy(X)
     cohorts, donors = study_groups(samples), donor_ids(samples)
     print(f"mapped X {tuple(X.shape)} (CPU; compute on {args.device}) in {time.time() - t0:.0f}s", flush=True)
+    margs = [model_args(m, args) for m in args.models]
+    feats = {}
+    if any(a.cell == "1" for a in margs):
+        from cell_composition import load_cell_composition
+
+        feats["cov"] = load_cell_composition("train", args.cell_reference).reindex(samples.index).to_numpy()
+        print(f"cell proportions ({args.cell_reference}): {np.isnan(feats['cov']).any(axis=1).sum()} rows "
+              "missing", flush=True)
+    if any(a.icc != "none" for a in margs):
+        from probe_reliability import load_probe_reliability
+
+        feats["icc"] = load_probe_reliability(cpg_names, source=args.icc_source).to_numpy()
+        print(f"probe reliability ({args.icc_source}): {np.isnan(feats['icc']).mean():.1%} of CpGs missing",
+              flush=True)
+
+    if args.sample_norm == "quantile":
+        from sample_quantiles import load_sample_quantiles
+
+        feats["qnorm"] = load_sample_quantiles("train")
+        if args.final:
+            feats["qnorm_bench"] = load_sample_quantiles("bench")
 
     all_pred, all_info = [], []
     if args.final:
@@ -580,8 +791,10 @@ def main() -> None:
 
         Xb, bench_cpgs, bench = load_bench_matrix()
         assert bench_cpgs == cpg_names, "benchmark and training CpG columns differ"
+        if "cov" in feats:
+            feats["bench_cov"] = load_cell_composition("bench", args.cell_reference).reindex(bench.index).to_numpy()
         for seed in args.seeds:
-            p, info = run_final(X, cpg_names, samples, cohorts, donors, Xb, bench, seed, args, out)
+            p, info = run_final(X, cpg_names, samples, cohorts, donors, Xb, bench, seed, args, out, feats=feats)
             all_pred.append(p)
             all_info += info
             pd.DataFrame(all_info).to_csv(out / "fits.csv", index=False)
@@ -610,7 +823,8 @@ def main() -> None:
             for fold in args.folds:
                 if (protocol, seed, fold) in done:
                     continue
-                p, info = run_fold(X, cpg_names, samples, cohorts, donors, folds, protocol, seed, fold, args)
+                p, info = run_fold(X, cpg_names, samples, cohorts, donors, folds, protocol, seed, fold, args,
+                                   feats=feats)
                 all_pred.append(p)
                 all_info += info
                 pd.DataFrame(all_info).to_csv(out / "folds.csv", index=False)          # checkpoint

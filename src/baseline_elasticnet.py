@@ -63,8 +63,8 @@ BULK = {"Whole blood", "PBMC", "PBL", "Buffy coat"}
 PROTOCOLS = ("random", "lso")
 
 
-def nested_feature_stats(X, rows: np.ndarray, y: np.ndarray, inner: np.ndarray,
-                         chunk: int = 8192, device=None) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+def nested_feature_stats(X, rows: np.ndarray, y: np.ndarray, inner: np.ndarray, chunk: int = 8192,
+                         device=None, transform=None) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Per-CpG statistics for the outer-training rows and every inner-training subset.
 
     One pass over X in column chunks, computed on ``device`` (default: where X
@@ -85,6 +85,8 @@ def nested_feature_stats(X, rows: np.ndarray, y: np.ndarray, inner: np.ndarray,
         rows: outer-training row indices into X.
         y: target for ``rows`` (transformed age).
         inner: inner fold id (0..K-1) for each of ``rows``.
+        transform: optional callable (block, rows) -> block applied to every
+            (rows x chunk) block after reading, e.g. a per-sample normalization.
 
     Returns (numpy arrays):
         miss (K+1, p): missing fraction per subset.
@@ -105,6 +107,8 @@ def nested_feature_stats(X, rows: np.ndarray, y: np.ndarray, inner: np.ndarray,
     for j0 in range(0, p, chunk):
         j1 = min(j0 + chunk, p)
         block = Xt[rows_x, j0:j1].to(dev, f64)      # (n, chunk)
+        if transform is not None:
+            block = transform(block, rows)
         obs = ~torch.isnan(block)
         block = torch.where(obs, block, zero)
         obsf = obs.to(f64)
@@ -152,7 +156,7 @@ def top_k(miss: np.ndarray, corr: np.ndarray, k: int, max_missing: float) -> np.
 
 
 def prepare_design(X, rows: np.ndarray, cols: np.ndarray, fill: np.ndarray,
-                   center=None, scale=None, device=None):
+                   center=None, scale=None, device=None, transform=None):
     """Gather X[rows][:, cols] as float64, mean-impute, and standardize.
 
     ``fill`` is the training mean of each column. If ``center``/``scale`` are
@@ -160,6 +164,8 @@ def prepare_design(X, rows: np.ndarray, cols: np.ndarray, fill: np.ndarray,
     values to transform test rows. Works on numpy arrays or torch tensors (CPU or
     GPU) and returns the same kind as ``X``, unless ``device`` is given: then the
     gathered block is moved there and torch tensors are returned.
+    ``transform``: optional callable (block, rows) -> block applied to the raw
+    gathered values before imputation (as in :func:`nested_feature_stats`).
     """
     as_numpy = not isinstance(X, torch.Tensor) and device is None
     Xt = X if isinstance(X, torch.Tensor) else torch.from_numpy(np.ascontiguousarray(X))
@@ -168,6 +174,8 @@ def prepare_design(X, rows: np.ndarray, cols: np.ndarray, fill: np.ndarray,
     # Columns first: gathering whole rows first would copy all 180k CpGs (GBs).
     A = Xt.index_select(1, torch.as_tensor(cols, device=src)).index_select(
         0, torch.as_tensor(rows, device=src)).to(dev, torch.float64)
+    if transform is not None:
+        A = transform(A, rows)
     fill_t = torch.as_tensor(fill, dtype=torch.float64, device=dev)
     A = torch.where(torch.isnan(A), fill_t.expand_as(A), A)
     if center is None:
