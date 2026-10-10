@@ -13,6 +13,39 @@
   },
   "first_test_ids_match_graphage_notebook": true,
   "last_test_ids_match_graphage_notebook": true,
-  "n_test_with_pair_partner_in_train": 28,
+  "n_related_samples": 352,
+  "n_related_groups": 120,
+  "n_test_with_related_in_train": 60,
+  "n_test_with_related_in_train_old_rule_exact_pairs": 28,
+  "related_rule": "kaggle_altumage.related_groups (lower bound)",
+  "constant_age_studies_not_checked": [
+    "E-GEOD-54399",
+    "E-GEOD-59592",
+    "E-GEOD-64940",
+    "GSE34257",
+    "GSE69176"
+  ],
+  "graphage_train_subset_sizes": [
+    2360,
+    2361,
+    2361,
+    2361,
+    2361
+  ],
+  "nan_and_labels": {
+    "n_blood_rows_dropped_by_nan_rule": 31,
+    "n_blood_missing_age": 0,
+    "n_blood_missing_gender": 31,
+    "n_blood_missing_age_or_gender": 31,
+    "n_files_with_nan_altum_cpgs": 0,
+    "n_files_with_nan_all_cg": 0,
+    "n_used_files_with_one_tissue_label": 37
+  },
+  "mixed_tissue_studies_kept_whole": {
+    "E-GEOD-54399": "Placenta",
+    "E-GEOD-59509": "Saliva; Vaginal swab",
+    "GSE34257": "Umbilical cord",
+    "GSE36642": "endothelial cells; placenta"
+  },
   "counts_match": true
 }

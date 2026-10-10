@@ -2,9 +2,16 @@
   "main": {
     "steps": [
       "main",
-      "variance"
+      "mlp_seeds",
+      "sub80",
+      "grid_edge",
+      "tables",
+      "figure"
     ],
     "device": "cuda",
+    "main_models": [
+      "mlp"
+    ],
     "n_alphas": 40,
     "eps": 0.001,
     "max_iter": 5000,
@@ -27,7 +34,26 @@
     "mlp_epochs": 300,
     "mlp_batch": 256,
     "mlp_eval_every": 10,
+    "mlp_restore": "auto",
     "mlp_seeds": [
+      0,
+      1,
+      2
+    ],
+    "mlp_extra_seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "mlp_seeds_modes": "both",
+    "sub80_mlp_seeds": [
       0,
       1,
       2
@@ -53,8 +79,15 @@
     "lgbm_cv_seeds": [
       0
     ],
+    "edge_eps": 0.0001,
+    "edge_n_alphas": 50,
+    "edge_protocols": [
+      "lso"
+    ],
+    "gpu_max_used_gb": 11.0,
+    "gpu_poll_s": 120,
     "resume": false,
-    "runtime_min": 7.5,
+    "runtime_min": 15.1,
     "torch": "2.14.1+cu130",
     "date": "2026-10-10"
   },
@@ -119,9 +152,19 @@
   },
   "mlp_seeds": {
     "steps": [
-      "mlp_seeds"
+      "mlp_seeds",
+      "sub80",
+      "grid_edge",
+      "tables",
+      "figure"
     ],
     "device": "cuda",
+    "main_models": [
+      "enet",
+      "altumage",
+      "lgbm",
+      "mlp"
+    ],
     "n_alphas": 40,
     "eps": 0.001,
     "max_iter": 5000,
@@ -144,6 +187,7 @@
     "mlp_epochs": 300,
     "mlp_batch": 256,
     "mlp_eval_every": 10,
+    "mlp_restore": "auto",
     "mlp_seeds": [
       0,
       1,
@@ -161,6 +205,17 @@
       8,
       9
     ],
+    "mlp_seeds_modes": "both",
+    "mlp_seeds_settings": [
+      "chosen",
+      "0.002,1.0,300"
+    ],
+    "sub80_mlp_seeds": [
+      0,
+      1,
+      2
+    ],
+    "sub80_mlp_tune": "main",
     "variance_states": [
       0,
       1,
@@ -182,8 +237,16 @@
     "lgbm_cv_seeds": [
       0
     ],
-    "resume": false,
-    "runtime_min": 2.0,
+    "edge_eps": 0.0001,
+    "edge_n_alphas": 50,
+    "edge_protocols": [
+      "lso"
+    ],
+    "gpu_max_used_gb": 11.0,
+    "gpu_poll_s": 120,
+    "min_free_ram_gb": 3.0,
+    "resume": true,
+    "runtime_min": 9.3,
     "torch": "2.14.1+cu130",
     "date": "2026-10-10"
   },
@@ -254,6 +317,206 @@
     ],
     "resume": true,
     "runtime_min": 17.0,
+    "torch": "2.14.1+cu130",
+    "date": "2026-10-10"
+  },
+  "sub80": {
+    "steps": [
+      "mlp_seeds",
+      "sub80",
+      "grid_edge",
+      "tables",
+      "figure"
+    ],
+    "device": "cuda",
+    "main_models": [
+      "enet",
+      "altumage",
+      "lgbm",
+      "mlp"
+    ],
+    "n_alphas": 40,
+    "eps": 0.001,
+    "max_iter": 5000,
+    "lgbm_leaves": [
+      7,
+      31
+    ],
+    "lgbm_lr": 0.05,
+    "lgbm_rounds": 4000,
+    "lgbm_patience": 200,
+    "lgbm_jobs": 8,
+    "mlp_lrs": [
+      0.002,
+      0.0005
+    ],
+    "mlp_regs": [
+      1.0,
+      0.1
+    ],
+    "mlp_epochs": 300,
+    "mlp_batch": 256,
+    "mlp_eval_every": 10,
+    "mlp_restore": "auto",
+    "mlp_seeds": [
+      0,
+      1,
+      2
+    ],
+    "mlp_extra_seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "mlp_seeds_modes": "both",
+    "mlp_seeds_settings": [
+      "chosen",
+      "0.002,1.0,300"
+    ],
+    "sub80_mlp_seeds": [
+      0,
+      1,
+      2
+    ],
+    "sub80_mlp_tune": "main",
+    "variance_states": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      42
+    ],
+    "cv_seeds": [
+      0,
+      1,
+      2
+    ],
+    "lgbm_cv_seeds": [
+      0
+    ],
+    "edge_eps": 0.0001,
+    "edge_n_alphas": 50,
+    "edge_protocols": [
+      "lso"
+    ],
+    "gpu_max_used_gb": 11.0,
+    "gpu_poll_s": 120,
+    "min_free_ram_gb": 3.0,
+    "resume": true,
+    "runtime_min": 16.7,
+    "torch": "2.14.1+cu130",
+    "date": "2026-10-10"
+  },
+  "grid_edge": {
+    "steps": [
+      "mlp_seeds",
+      "sub80",
+      "grid_edge",
+      "tables",
+      "figure"
+    ],
+    "device": "cuda",
+    "main_models": [
+      "enet",
+      "altumage",
+      "lgbm",
+      "mlp"
+    ],
+    "n_alphas": 40,
+    "eps": 0.001,
+    "max_iter": 5000,
+    "lgbm_leaves": [
+      7,
+      31
+    ],
+    "lgbm_lr": 0.05,
+    "lgbm_rounds": 4000,
+    "lgbm_patience": 200,
+    "lgbm_jobs": 8,
+    "mlp_lrs": [
+      0.002,
+      0.0005
+    ],
+    "mlp_regs": [
+      1.0,
+      0.1
+    ],
+    "mlp_epochs": 300,
+    "mlp_batch": 256,
+    "mlp_eval_every": 10,
+    "mlp_restore": "auto",
+    "mlp_seeds": [
+      0,
+      1,
+      2
+    ],
+    "mlp_extra_seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "mlp_seeds_modes": "both",
+    "mlp_seeds_settings": [
+      "chosen",
+      "0.002,1.0,300"
+    ],
+    "sub80_mlp_seeds": [
+      0,
+      1,
+      2
+    ],
+    "sub80_mlp_tune": "main",
+    "variance_states": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      42
+    ],
+    "cv_seeds": [
+      0,
+      1,
+      2
+    ],
+    "lgbm_cv_seeds": [
+      0
+    ],
+    "edge_eps": 0.0001,
+    "edge_n_alphas": 50,
+    "edge_protocols": [
+      "lso"
+    ],
+    "gpu_max_used_gb": 11.0,
+    "gpu_poll_s": 120,
+    "min_free_ram_gb": 3.0,
+    "resume": true,
+    "runtime_min": 11.5,
     "torch": "2.14.1+cu130",
     "date": "2026-10-10"
   }

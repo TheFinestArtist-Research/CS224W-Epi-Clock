@@ -1,0 +1,17 @@
+{
+  "n_pairs": 414,
+  "n_replicate_pairs": 189,
+  "replicate_rule": "age_diff <= 0.1 and no sex conflict",
+  "n_replicate_cross_study": 70,
+  "share_same_fold_min": 1.0,
+  "runs": [
+    "gnn_pilot",
+    "gnn_pilot_archs",
+    "gnn_pilot_linear",
+    "gnn_pilot_prior",
+    "gnn_pilot_thr03",
+    "gnn_pilot_tune_gcn",
+    "gnn_pilot_tune_mlp",
+    "elasticnet"
+  ]
+}
