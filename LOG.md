@@ -442,3 +442,78 @@ every graph give the same fit) and will be overwritten.
 - Check GSE147740: beta-value distribution vs training studies; try per-sample normalization.
 - Run the best GNNs (GraphSAGE, GAT, RGCN) on seeds 1-2.
 - Update the proposal table (Graph-EN, LightGBM, tuned MLP and GCN).
+
+## Session 4 - 2026-10-10: teammate ideas (cell mix, probe reliability), authors' code, GraphAge split
+
+### What changed
+
+- Teammate ideas (Anna): `src/cell_composition.py` (Houseman-style NNLS deconvolution, Reinius 450K
+  and Salas EPIC references from the computage wheel; 6 cell types), `src/probe_reliability.py`
+  (per-probe ICC from Sugden 2020, Zhang 2024, Bose 2014; pinned downloads with sha256 checks).
+- `train_gnn.py`: per-model input settings `@cell=1` (cell proportions as covariates; GNNs get them
+  as a sample-level shift of node states plus a linear term) and `@icc=real|shuffled` (reliability
+  percentile: column weights r^gamma for ElasticNet, neighbor mixing for the new graph-smoothed
+  ElasticNet `senet`, a per-layer reliability gate in `GNNClock`); `--sample-norm quantile`
+  (`src/sample_quantiles.py`: each sample mapped through its own beta distribution onto the mean
+  distribution of the inner-train rows). New optional parts start at zero, so with them a model has
+  the same initial weights as without.
+- Authors' code (permission by email, 2026-10-10): clones in `../Data/external/code/`, runners and
+  provenance in `third_party/`. `--mode train` runs their training loops unchanged, plus a
+  per-epoch val/test log and `--resume`.
+- GraphAge's data and split rebuilt (`src/kaggle_altumage.py`, `src/baselines_graphage_split.py`),
+  with our baselines on it. `src/clock_consistency.py`: prediction agreement on same-person pairs.
+- Each work package was checked by a separate reviewer agent; review fixes are committed.
+
+### Results
+
+- Cell composition: GSE147740 is labeled PBMC but is granulocyte-rich like whole blood (neutrophil
+  about 0.7-0.8 by three fits; PBMC studies 0.01-0.04), so "PBMC vs whole blood" does not explain the
+  GNN failure. Its whole beta distribution is shifted (NNLS raw sum 0.81; 11% of betas > 0.8 vs
+  16-49% in other bulk studies), so its absolute cell estimates are unreliable.
+- Cell proportions as covariates (3 seeds; MAE, random / LSO; change = with - without):
+  ElasticNet 2.760 / 3.432 (+0.003 / +0.013), LightGBM 2.802 / 4.067 (-0.007 / +0.010),
+  MLP 3.269 / 4.367 (+0.004 / +0.233), GCN 3.611 / 4.880 (+0.220 / +0.613). No model improves.
+- Rerun noise: the same GCN (same settings and seeds) in the pilot run and in this run differs by
+  0.62 +- 0.29 years under LSO (0.05 random); MLP 0.10 +- 0.21. ElasticNet is identical. So GCN
+  LSO differences below about 0.6 years are within run-to-run noise. To check: a duplicate model
+  inside one run, to separate GPU nondeterminism from code changes since the pilot.
+- Probe reliability (descriptive): the 2,000 age-screened CpGs are mostly reliable (Zhang ICC
+  median 0.78 vs 0.34 for all CpGs; 96% >= 0.4), mostly because they vary more within studies.
+  After adjusting for age-effect strength, ICC barely relates to cross-study agreement of the age
+  effect (partial rho 0.02-0.20; none inside the screened set).
+- Authors' code: graphage-seq's released test predictions reproduce 3.149 (epoch with the lowest
+  test MAE) and 3.192 (lowest validation MAE). GraphAge's released checkpoint gives 3.43-4.35 across
+  5 study-file orders, not 3.207; the training graph depends on the Kaggle file order. A search
+  over orders finds planted orders but not the published graph (10 printed edges, 4,558,878 edges),
+  so the graph probably cannot be rebuilt from the public files. Our run in Li et al.'s file order
+  gives 3.8450 / MSE 35.035 / R2 0.9491, the same as their table's "PNA-GNN" row.
+- GraphAge split (756 test samples): ElasticNet 3.420, MLP 3-seed ensemble 3.156, pretrained
+  AltumAge 3.710 (it saw about 59% of the test samples in training). On GraphAge's training size
+  (80% subsets): ElasticNet 3.564 +- 0.045, MLP ensemble 3.305 +- 0.083 (GraphAge reports 3.207).
+  Paired bootstrap SE between model families 0.09-0.11. Leave-study-out on the same data:
+  ElasticNet 3.42 -> 5.82 (+2.4 years). At least 60 test samples have a related sample (twin or
+  repeat) in training.
+- Clock test-retest (189 replicate pairs): mean |pred A - pred B| for same-study replicates,
+  random / LSO: ElasticNet 10k 1.31 / 1.38, LightGBM 1.60 / 1.60, MLP 1.95 / 1.94, GCN 1.98 / 2.12;
+  rewired, random and empty graphs are no less consistent than the real graph.
+
+### Interrupted: background queues stopped for low memory
+
+- 04:53: the harness stopped all three queues. The cell run had finished; the next job
+  (`--final` benchmark run with cell covariates) reached a 14.3 GB working set (training and
+  benchmark matrices both memory-mapped) and free RAM fell to 3.6 GB. I stopped the leftover
+  processes. Not run yet: cell_final, icc_linear, icc_gcn, cell_salas, qnorm, prior_s12, and the
+  authors' training runs (GraphAge about 9 h, graphage-seq about 14 h). Restart only when asked.
+
+### Open questions
+
+1. Restart order: the cross-validation jobs first, the benchmark (`--final`) job last or alone.
+2. Before publishing anything with the authors' code (Colab, blog), confirm that the permission
+   covers redistribution.
+3. Relabel GSE147740 and GSE96879 as granulocyte-containing in cell-type subset analyses?
+
+### Next steps
+
+- Probe-reliability runs (linear and GCN), Salas sensitivity, quantile normalization runs.
+- A duplicate-model run to measure GPU nondeterminism directly.
+- The authors' training runs, then report their selection rule vs validation-only selection.
