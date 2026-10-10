@@ -1,0 +1,5 @@
+seed,fold,test_mae_eps1e-4,alpha_index_of_50,n_nonzero,s,test_mae_eps1e-3_40alphas,alpha_index_of_40,note
+0,1,9.844040343482655,37,1823,72,9.66230924684645,39.0,"one-off check: LSO folds whose alpha hit the eps=1e-3 grid edge, refit with eps=1e-4 and 50 alphas"
+0,2,3.089138006206096,37,1884,93,3.103052321640043,39.0,"one-off check: LSO folds whose alpha hit the eps=1e-3 grid edge, refit with eps=1e-4 and 50 alphas"
+1,1,12.775324574618653,40,2170,81,11.11938994702772,39.0,"one-off check: LSO folds whose alpha hit the eps=1e-3 grid edge, refit with eps=1e-4 and 50 alphas"
+2,0,5.8152696924660265,48,4902,77,5.423615784602875,39.0,"one-off check: LSO folds whose alpha hit the eps=1e-3 grid edge, refit with eps=1e-4 and 50 alphas"

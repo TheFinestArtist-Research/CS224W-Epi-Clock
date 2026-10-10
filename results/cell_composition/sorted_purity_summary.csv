@@ -1,0 +1,5 @@
+reference,excludes_GSE110554,n_sorted,own_median,own_mean,frac_own_ge_0.7
+salas,False,2893,0.9086,0.8646,0.9056
+salas,True,2856,0.9076,0.8631,0.9044
+reinius,False,2893,0.9759,0.905,0.9056
+reinius,True,2856,0.9752,0.9039,0.9044

@@ -1,0 +1,5 @@
+rule,epoch,val_mae,test_mae,test_mse,test_r2
+lowest test MAE (best_test_model.pth),84,3.28254,3.148584,26.230043,0.961872
+lowest val MAE,56,3.257561,3.191799,25.559677,0.962846
+train rule: val improves and test < 5.5,56,3.257561,3.191799,25.559677,0.962846
+last epoch (150),150,3.291228,3.151918,26.306501,0.961761

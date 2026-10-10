@@ -1,0 +1,3 @@
+reference,n_ref_cpgs,in_common_set,in_common_neutrophil_marker,in_common_nk_cell_marker,in_common_b_cell_marker,in_common_cd4_t_cell_marker,in_common_cd8_t_cell_marker,in_common_monocyte_marker,in_all_46_raw_train_studies,in_ge40_raw_train_studies,epic_only,bench_27K_median_cpgs_used,bench_450K_median_cpgs_used,bench_EPIC_median_cpgs_used,bench_EPICv2_median_cpgs_used
+salas,600,113,13,26,11,22,30,11,113,245,343,6.0,113.0,113.0,112.0
+reinius,600,222,37,35,43,35,36,36,222,519,0,15.0,222.0,222.0,216.0

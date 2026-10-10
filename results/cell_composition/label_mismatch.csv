@@ -1,0 +1,4 @@
+split,DatasetID,Platform,CellType,looks_like,n,neutrophil,nk_cell,b_cell,cd4_t_cell,cd8_t_cell,monocyte,raw_sum,rmse,n_cpgs_median,n_no_estimate
+train,GSE147740,EPIC,PBMC,granulocyte-containing (whole blood),1024,0.7866,0.0068,0.0034,0.109,0.0439,0.0502,0.8113,0.0531,222.0,0
+train,GSE40005,450K,Whole blood,PBMC,12,0.0398,0.1414,0.1361,0.331,0.1819,0.1698,0.9753,0.0371,222.0,0
+train,GSE96879,450K,PBMC,granulocyte-containing (whole blood),33,0.5991,0.0522,0.0441,0.2117,0.0314,0.0616,1.0641,0.0405,222.0,0

@@ -1,0 +1,3 @@
+reference,in_common_set,min_marker_cpgs_per_type,bulk_mean_rmse,bulk_median_abs_sum_minus_1,sorted_own_mean_excl_GSE110554,sorted_own_median_excl_GSE110554
+salas,113,11,0.047,0.0744,0.8631,0.9076
+reinius,222,35,0.042,0.0312,0.9039,0.9752

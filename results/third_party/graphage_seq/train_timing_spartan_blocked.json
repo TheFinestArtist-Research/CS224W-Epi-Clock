@@ -1,0 +1,41 @@
+{
+  "train_calls": 1,
+  "n_train_full": 2361,
+  "train_wall_s": 23.74615819999599,
+  "train_steps": 200,
+  "train_first_step_s": 0.49344780000683386,
+  "train_step_median_s": 0.11646539998764638,
+  "train_step_mean_s": 0.11663782681566442,
+  "train_loss_subset": 1273.0821494102524,
+  "gpu_peak_allocated_gb_train": 2.638944256,
+  "gpu_peak_reserved_gb_train": 3.200253952,
+  "evals": [
+    {
+      "n_full": 590,
+      "n_timed": 100,
+      "wall_s": 4.439737599997898,
+      "per_sample_s": 0.04439737599997898
+    },
+    {
+      "n_full": 756,
+      "n_timed": 100,
+      "wall_s": 4.5374357999971835,
+      "per_sample_s": 0.04537435799997183
+    }
+  ],
+  "split_checks": {
+    "n_train_combined": 2951,
+    "n_test": 756,
+    "test_order_matches_released_predictions": true
+  },
+  "epoch_estimate_s": 335.7982860937506,
+  "num_epochs": 150,
+  "full_training_estimate_h": 13.991595253906276,
+  "setup_s_graph_loaders_deg_model": 60.7,
+  "script_prefix_s": 8.1,
+  "wall_s_total": 101.6,
+  "gpu": "NVIDIA GeForce RTX 5070 Ti",
+  "rss_gb_end": 8.003956736,
+  "run_dir": "C:\\Users\\Leonardo\\AppData\\Local\\Temp\\claude\\G--My-Drive-Education-Stanford-CS224W---Machine-Learning-with-Graphs-Projects-Agent\\69d62b77-5614-4c4b-999e-1350c3f6b80d\\scratchpad\\runs\\graphage_seq_train_timing",
+  "graph_impl": "blocked"
+}

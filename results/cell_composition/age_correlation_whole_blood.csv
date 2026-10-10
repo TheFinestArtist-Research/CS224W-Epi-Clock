@@ -1,0 +1,7 @@
+cell_type,n,n_studies,pooled_pearson_r,pooled_spearman_rho,pooled_slope_per_decade,within_n,within_n_studies,within_study_pearson_r
+neutrophil,4927,34,0.1726,0.1065,0.011,4881,31,0.075
+nk_cell,4927,34,0.0978,0.1049,0.0026,4881,31,0.0615
+b_cell,4927,34,-0.2849,-0.1954,-0.005,4881,31,-0.14
+cd4_t_cell,4927,34,-0.0337,0.0028,-0.0012,4881,31,-0.0137
+cd8_t_cell,4927,34,-0.3088,-0.3296,-0.0066,4881,31,-0.1555
+monocyte,4927,34,-0.0657,-0.0916,-0.0009,4881,31,0.0006

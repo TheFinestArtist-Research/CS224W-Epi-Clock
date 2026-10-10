@@ -38,6 +38,15 @@ FILES = {
     "cellage": ["https://genomics.senescence.info/cells/cellAge.zip"],
     "computage": ["https://files.pythonhosted.org/packages/e0/54/5a4786e10128625b56d7706b9fcef59093192563f8b0350ea83a1b25afc6/"
                   "computage-0.1.7-py3-none-any.whl"],
+    # Per-probe reliability (ICC) tables, parsed by probe_reliability.py:
+    # Sugden et al. 2020 Data S1 (OSF file id 8yvdu, saved as "8yvdu"; CC BY 4.0),
+    # Zhang et al. 2024 EPIC table (CC BY-NC 4.0), and Bose et al. 2014 Additional
+    # file 2 via the Europe PMC supplementary-files zip (CC BY 2.0; slow, ~10 min).
+    "probe_reliability": [
+        "https://osf.io/download/8yvdu",
+        "https://github.com/TransBioInfoLab/DNAm-reliability/raw/main/results/ADNI_ICC_annotation.xlsx",
+        "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4180315/supplementaryFiles",
+    ],
 }
 
 

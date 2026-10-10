@@ -1,0 +1,14 @@
+{
+  "first_study_file": [
+    "E-GEOD-53740.pkl"
+  ],
+  "last_study_file": [
+    "E-GEOD-56553.pkl"
+  ],
+  "evidence": "GraphAge notebook cell 86 output (test_combined.gender head/tail)",
+  "middle_order": "unknown (Kaggle input mounts list files in hash order)",
+  "n_studies_used": 37,
+  "n_samples": 3707,
+  "n_train": 2951,
+  "n_test": 756
+}

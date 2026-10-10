@@ -42,6 +42,12 @@ Tone for the blog: present these as differences in evaluation protocol, not as e
   studies are in ComputAgeBench (5 train, 4 benchmark).
 - Licensing: the three code repositories have no license. Asking the authors for a license (or
   permission) is an outward action; ask Leonardo first.
+- Permission (2026-10-10): Leonardo emailed the GraphAge authors (M. Sohel Rahman, Md. Abul
+  Hassan Samee) and the graphage-seq / RelAge-GNN authors (Yao Li, Xikun Zhang), and per Leonardo
+  both groups allowed us to use their code. Keep those emails. Before publishing any of their code
+  (Colab, blog), confirm that the permission covers redistribution, or link to their repositories
+  instead of copying. The original code lives outside our repo (`../Data/external/code/`); our
+  changes are listed in `third_party/README.md`.
 
 ## Other graph or knowledge-guided clocks (not independently re-checked)
 

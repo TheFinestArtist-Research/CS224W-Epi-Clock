@@ -1,0 +1,18 @@
+{
+  "n_samples": 3707,
+  "n_studies": 37,
+  "n_test": 756,
+  "n_train": 2951,
+  "n_files": 94,
+  "n_files_used": 37,
+  "expected": {
+    "n_samples": 3707,
+    "n_studies": 37,
+    "n_test": 756,
+    "n_train": 2951
+  },
+  "first_test_ids_match_graphage_notebook": true,
+  "last_test_ids_match_graphage_notebook": true,
+  "n_test_with_pair_partner_in_train": 28,
+  "counts_match": true
+}

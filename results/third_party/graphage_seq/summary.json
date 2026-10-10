@@ -1,0 +1,71 @@
+{
+  "source_repo": "https://github.com/yaoli2022/graphage-seq",
+  "commit": "7dd72fe3e22e67ec317b1de81d1651f08ad99223",
+  "n_test": 756,
+  "n_test_age_0": 151,
+  "released_predictions": {
+    "mae": 3.148584375975741,
+    "mse": 26.230045843476937,
+    "medae": 1.9348470000000013,
+    "r2": 0.9618718173389003,
+    "bias_median": 0.035048217500000006,
+    "pearson_r": 0.9809032227119207,
+    "n": 756
+  },
+  "released_predictions_age_gt0": {
+    "mae": 3.891166062710744,
+    "mse": 32.60125730171564,
+    "medae": 2.742613999999996,
+    "r2": 0.9276994257847855,
+    "bias_median": -0.26197576499999997,
+    "pearson_r": 0.963503205400181,
+    "n": 605
+  },
+  "paper_test_mae": 3.149,
+  "paper_val_chosen_test_mae": 3.192,
+  "epoch_selection": [
+    {
+      "rule": "lowest test MAE (best_test_model.pth)",
+      "epoch": 84,
+      "val_mae": 3.28254,
+      "test_mae": 3.148584,
+      "test_mse": 26.230043,
+      "test_r2": 0.961872
+    },
+    {
+      "rule": "lowest val MAE",
+      "epoch": 56,
+      "val_mae": 3.257561,
+      "test_mae": 3.191799,
+      "test_mse": 25.559677,
+      "test_r2": 0.962846
+    },
+    {
+      "rule": "train rule: val improves and test < 5.5",
+      "epoch": 56,
+      "val_mae": 3.257561,
+      "test_mae": 3.191799,
+      "test_mse": 25.559677,
+      "test_r2": 0.962846
+    },
+    {
+      "rule": "last epoch (150)",
+      "epoch": 150,
+      "val_mae": 3.291228,
+      "test_mae": 3.151918,
+      "test_mse": 26.306501,
+      "test_r2": 0.961761
+    }
+  ],
+  "prediction_file_vs_lowest_test_epoch_abs_diff": 3.7597574076286833e-07,
+  "test_metrics_csv_weighted_mae": 3.1917986577701947,
+  "n_epochs_logged": 150,
+  "n_epochs_test_below_val_chosen": 80,
+  "test_mae_epochs_101_150": {
+    "mean": 3.15122794,
+    "sd": 0.00045091799381136876,
+    "min": 3.150467,
+    "max": 3.152215
+  },
+  "corr_val_mae_test_mae_over_epochs": 0.9988246635128262
+}

@@ -1,0 +1,50 @@
+{
+  "n_rows_table": 1561974,
+  "n_cpgs_per_source": {
+    "bose": 482421,
+    "sugden": 438593,
+    "zhang": 640960
+  },
+  "coverage_all_training": {
+    "sugden": 1.0,
+    "zhang": 0.9266,
+    "bose": 1.0,
+    "any": 1.0
+  },
+  "coverage_gnn_final_s0": {
+    "sugden": 1.0,
+    "zhang": 0.9395,
+    "bose": 1.0,
+    "any": 1.0
+  },
+  "median_icc_all_training": {
+    "sugden": 0.0914,
+    "zhang": 0.3425,
+    "bose": 0.3166
+  },
+  "median_icc_gnn_final_s0": {
+    "sugden": 0.3549,
+    "zhang": 0.7806,
+    "bose": 0.7017
+  },
+  "median_icc_matched_sd_within": {
+    "sugden": 0.3324,
+    "zhang": 0.6559,
+    "bose": 0.6016
+  },
+  "spearman_icc_vs_sd_within": {
+    "sugden": 0.704,
+    "zhang": 0.578,
+    "bose": 0.691
+  },
+  "partial_spearman_icc_vs_sign_agree_given_sd_within": {
+    "sugden": 0.171,
+    "zhang": 0.222,
+    "bose": 0.292
+  },
+  "agreement_spearman": {
+    "sugden~zhang": 0.731,
+    "sugden~bose": 0.768,
+    "zhang~bose": 0.757
+  }
+}

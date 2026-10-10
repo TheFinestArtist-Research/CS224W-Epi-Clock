@@ -1,0 +1,260 @@
+{
+  "main": {
+    "steps": [
+      "main",
+      "variance"
+    ],
+    "device": "cuda",
+    "n_alphas": 40,
+    "eps": 0.001,
+    "max_iter": 5000,
+    "lgbm_leaves": [
+      7,
+      31
+    ],
+    "lgbm_lr": 0.05,
+    "lgbm_rounds": 4000,
+    "lgbm_patience": 200,
+    "lgbm_jobs": 8,
+    "mlp_lrs": [
+      0.002,
+      0.0005
+    ],
+    "mlp_regs": [
+      1.0,
+      0.1
+    ],
+    "mlp_epochs": 300,
+    "mlp_batch": 256,
+    "mlp_eval_every": 10,
+    "mlp_seeds": [
+      0,
+      1,
+      2
+    ],
+    "variance_states": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      42
+    ],
+    "cv_seeds": [
+      0,
+      1,
+      2
+    ],
+    "lgbm_cv_seeds": [
+      0
+    ],
+    "resume": false,
+    "runtime_min": 7.5,
+    "torch": "2.14.1+cu130",
+    "date": "2026-10-10"
+  },
+  "variance": {
+    "steps": [
+      "main",
+      "variance"
+    ],
+    "device": "cuda",
+    "n_alphas": 40,
+    "eps": 0.001,
+    "max_iter": 5000,
+    "lgbm_leaves": [
+      7,
+      31
+    ],
+    "lgbm_lr": 0.05,
+    "lgbm_rounds": 4000,
+    "lgbm_patience": 200,
+    "lgbm_jobs": 8,
+    "mlp_lrs": [
+      0.002,
+      0.0005
+    ],
+    "mlp_regs": [
+      1.0,
+      0.1
+    ],
+    "mlp_epochs": 300,
+    "mlp_batch": 256,
+    "mlp_eval_every": 10,
+    "mlp_seeds": [
+      0,
+      1,
+      2
+    ],
+    "variance_states": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      42
+    ],
+    "cv_seeds": [
+      0,
+      1,
+      2
+    ],
+    "lgbm_cv_seeds": [
+      0
+    ],
+    "resume": false,
+    "runtime_min": 9.2,
+    "torch": "2.14.1+cu130",
+    "date": "2026-10-10"
+  },
+  "mlp_seeds": {
+    "steps": [
+      "mlp_seeds"
+    ],
+    "device": "cuda",
+    "n_alphas": 40,
+    "eps": 0.001,
+    "max_iter": 5000,
+    "lgbm_leaves": [
+      7,
+      31
+    ],
+    "lgbm_lr": 0.05,
+    "lgbm_rounds": 4000,
+    "lgbm_patience": 200,
+    "lgbm_jobs": 8,
+    "mlp_lrs": [
+      0.002,
+      0.0005
+    ],
+    "mlp_regs": [
+      1.0,
+      0.1
+    ],
+    "mlp_epochs": 300,
+    "mlp_batch": 256,
+    "mlp_eval_every": 10,
+    "mlp_seeds": [
+      0,
+      1,
+      2
+    ],
+    "mlp_extra_seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "variance_states": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      42
+    ],
+    "cv_seeds": [
+      0,
+      1,
+      2
+    ],
+    "lgbm_cv_seeds": [
+      0
+    ],
+    "resume": false,
+    "runtime_min": 2.0,
+    "torch": "2.14.1+cu130",
+    "date": "2026-10-10"
+  },
+  "cv": {
+    "steps": [
+      "cv"
+    ],
+    "device": "cuda",
+    "n_alphas": 40,
+    "eps": 0.001,
+    "max_iter": 5000,
+    "lgbm_leaves": [
+      7,
+      31
+    ],
+    "lgbm_lr": 0.05,
+    "lgbm_rounds": 4000,
+    "lgbm_patience": 200,
+    "lgbm_jobs": 8,
+    "mlp_lrs": [
+      0.002,
+      0.0005
+    ],
+    "mlp_regs": [
+      1.0,
+      0.1
+    ],
+    "mlp_epochs": 300,
+    "mlp_batch": 256,
+    "mlp_eval_every": 10,
+    "mlp_seeds": [
+      0,
+      1,
+      2
+    ],
+    "mlp_extra_seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "variance_states": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      42
+    ],
+    "cv_seeds": [
+      0,
+      1,
+      2
+    ],
+    "lgbm_cv_seeds": [
+      0
+    ],
+    "resume": true,
+    "runtime_min": 17.0,
+    "torch": "2.14.1+cu130",
+    "date": "2026-10-10"
+  }
+}
