@@ -16,13 +16,26 @@ that code runs on this machine, never *what* it computes:
   the Spartan cluster used by Li et al., and Windows.
 * ``inline_show``: stands in for the Jupyter inline backend. ``plt.show()``
   saves the figure to disk and closes it, so figures do not pile up in memory.
-* ``free_ram_gb`` and ``wait_for_ram``: check free RAM before the large steps.
+* ``free_ram_gb`` and ``wait_for_ram``: check free RAM before the large steps;
+  ``peak_rss_gb``: the process's peak working set (recorded in every run JSON).
+* ``with_gc``: runs ``gc.collect()`` after each graph build.
+* ``force_weights_only``: every ``torch.load`` in the process uses
+  ``weights_only=True`` (the authors' resume code calls ``torch.load`` without it).
+* ``atomic_save``: write a checkpoint to a temp file, then rename (no half-written
+  file if a run is stopped).
+
+``make_graph_blocked`` is a short adaptation of the authors' ``make_graph`` edge
+rule (GraphAge notebook cell 55 / graphage-seq ``make_graph``), used with the
+authors' permission (email to Leonardo, 2026-10-10).
 """
 
 from __future__ import annotations
 
 import contextlib
+import functools
+import gc
 import os
+import tempfile
 import time
 from pathlib import Path
 
@@ -110,7 +123,17 @@ def blocked_make_graph_for(namespace: dict, block_rows: int = 1024):
             secondary_threshold=namespace["SECONDARY_THRESHOLD"],
             tertiary_threshold=namespace["TERTIARY_THRESHOLD"],
             edge_dim=namespace["EDGE_DIM"], block_rows=block_rows)
-    return make_graph
+    return with_gc(make_graph)
+
+
+def with_gc(fn):
+    """Wrap a function so that ``gc.collect()`` runs after it returns (frees the dense temporaries)."""
+    @functools.wraps(fn)
+    def wrapped(*args, **kwargs):
+        out = fn(*args, **kwargs)
+        gc.collect()
+        return out
+    return wrapped
 
 
 @contextlib.contextmanager
@@ -160,6 +183,31 @@ def inline_show(fig_dir: Path, prefix: str = "fig"):
     return show
 
 
+def edge_digest(edge_index: np.ndarray, edge_attr: np.ndarray, fingerprint, n_nodes: int = 20318) -> dict:
+    """Compact, comparable summary of a GraphAge-style graph.
+
+    ``sha256`` is the hash of the sorted int64 keys ``src * n_nodes + dst``
+    (little-endian bytes), so two graphs with the same directed edge set have the
+    same digest whatever their edge order. ``fingerprint_r`` is ``edge_attr[:, 0]``
+    (the co-methylation r) of the fingerprint edges, or None if an edge is absent.
+    """
+    import hashlib
+    ei = np.asarray(edge_index)
+    raw = ei[0].astype(np.int64) * n_nodes + ei[1].astype(np.int64)
+    order = np.argsort(raw, kind="stable")
+    keys = raw[order]
+    del raw
+    sha = hashlib.sha256(keys.astype("<i8").tobytes()).hexdigest()
+    pos = np.searchsorted(keys, [i * n_nodes + j for i, j, *_ in fingerprint])
+    r = []
+    for (i, j, *_), p in zip(fingerprint, pos):
+        hit = p < len(keys) and keys[p] == i * n_nodes + j
+        r.append(float(np.asarray(edge_attr)[order[p], 0]) if hit else None)
+    return {"n_edges": int(ei.shape[1]), "sha256_sorted_int64_keys": sha,
+            "fingerprint_edges": [[int(i), int(j)] for i, j, *_ in fingerprint], "fingerprint_r": r,
+            "first5": ei[:, :5].T.tolist(), "last5": ei[:, -5:].T.tolist()}
+
+
 def free_ram_gb() -> float:
     """Free physical RAM in GB (Windows via ctypes; elsewhere via os.sysconf)."""
     if os.name == "nt":
@@ -190,6 +238,56 @@ def wait_for_ram(need_gb: float, max_wait_s: int = 900, poll_s: int = 60) -> flo
             raise MemoryError(f"only {free:.1f} GB free after {max_wait_s} s (need {need_gb} GB)")
         print(f"[local] free RAM {free:.1f} GB < {need_gb} GB, waiting {poll_s} s ...")
         time.sleep(poll_s)
+
+
+def peak_rss_gb() -> float:
+    """Peak resident memory of this process in GB (Windows: peak working set)."""
+    try:
+        import psutil
+        info = psutil.Process().memory_info()
+        peak = getattr(info, "peak_wset", None)  # Windows only
+        if peak is None:
+            import resource  # Linux: ru_maxrss in kB
+            return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6
+        return peak / 1e9
+    except ImportError:
+        return float("nan")
+
+
+def force_weights_only() -> None:
+    """Make every later ``torch.load`` call use ``weights_only=True`` (safe loading)."""
+    if getattr(torch.load, "_weights_only_forced", False):
+        return
+    real_load = torch.load
+
+    @functools.wraps(real_load)
+    def load(*args, **kwargs):
+        kwargs["weights_only"] = True
+        return real_load(*args, **kwargs)
+    load._weights_only_forced = True
+    torch.load = load
+
+
+def atomic_save(obj, path: Path, save=None) -> None:
+    """``torch.save`` to a temp file in the same folder, then rename over ``path``."""
+    path = Path(path)
+    save = save or torch.save
+    fd, tmp = tempfile.mkstemp(dir=path.parent, suffix=".tmp")
+    os.close(fd)
+    try:
+        save(obj, tmp)
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+
+
+# Run folders with checkpoints live outside the synced Drive folder. Default: the
+# session scratchpad named in the project brief; override with CS224W_THIRD_PARTY_RUNS.
+DEFAULT_RUNS_ROOT = Path(os.environ.get("CS224W_THIRD_PARTY_RUNS") or (
+    Path(tempfile.gettempdir()) / "claude"
+    / "G--My-Drive-Education-Stanford-CS224W---Machine-Learning-with-Graphs-Projects-Agent"
+    / "69d62b77-5614-4c4b-999e-1350c3f6b80d" / "scratchpad" / "third_party_runs"))
 
 
 def process_rss_gb() -> float:

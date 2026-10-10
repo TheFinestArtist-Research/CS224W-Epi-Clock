@@ -12,8 +12,20 @@ samples. This script puts the runs side by side:
 * predictions: test MAE / MedAE / R2 / median bias, and how much the
   predictions for the same samples move between runs.
 
-Outputs: results/third_party/graphage/order_sensitivity.csv and
-order_sensitivity_pairs.csv.
+Edge-set Jaccard and prediction shift are separate measures: two graphs can
+share most edges and still move the same checkpoint's predictions a lot.
+
+Each run's graph files (``edge_index.npy``, ``edge_attr.npy``, written by
+notebook cell 266) stay in its run folder outside Drive (``run_dir`` in the run's
+inference JSON, e.g. ``<scratchpad>/runs/graphage_infer_<order>/``). A missing
+edge file is an error. A compact digest per run (sha256 of the sorted int64 edge
+keys ``src * 20318 + dst``, edge count, first/last edges, and the r of the 10
+fingerprint edges printed by the authors' explanation notebook) is saved to
+``results/third_party/graphage/edge_digests.json``, so the comparison can be
+checked after the run folders are deleted.
+
+Outputs: results/third_party/graphage/order_sensitivity.csv,
+order_sensitivity_pairs.csv and edge_digests.json.
 
 Run from the repo root:
     C:/venvs/cs224w/Scripts/python.exe third_party/compare_graphage_runs.py
@@ -31,19 +43,28 @@ import pandas as pd
 
 AGENT_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(AGENT_DIR / "src"))
+sys.path.insert(0, str(AGENT_DIR / "third_party"))
 from config import RESULTS_DIR  # noqa: E402
+from local_patches import edge_digest  # noqa: E402
+from search_graphage_order import FINGERPRINT  # noqa: E402
 
 OUT_DIR = RESULTS_DIR / "third_party" / "graphage"
 N_NODES = 20318
 
 
-def edge_keys(run_dir: Path) -> np.ndarray | None:
-    """Sorted int64 keys (src * N + dst) of the graph a run saved (cell 266), or None."""
-    path = Path(run_dir) / "edge_index.npy"
-    if not path.exists():
-        return None
-    ei = np.load(path, allow_pickle=False)  # our own output file, plain int64 array
-    return np.sort(ei[0].astype(np.int64) * N_NODES + ei[1].astype(np.int64))
+def load_edges(run_dir: Path) -> tuple[np.ndarray, np.ndarray]:
+    """edge_index and edge_attr a run saved (cell 266); raises if either file is missing."""
+    paths = [Path(run_dir) / "edge_index.npy", Path(run_dir) / "edge_attr.npy"]
+    for path in paths:
+        if not path.exists():
+            raise FileNotFoundError(f"missing graph file {path}: rerun run_graphage.py --mode infer for this order")
+    # our own output files, plain numeric arrays
+    return np.load(paths[0], allow_pickle=False), np.load(paths[1], allow_pickle=False)
+
+
+def edge_keys(edge_index: np.ndarray) -> np.ndarray:
+    """Sorted int64 keys (src * N + dst) of a graph."""
+    return np.sort(edge_index[0].astype(np.int64) * N_NODES + edge_index[1].astype(np.int64))
 
 
 def main() -> None:
@@ -69,14 +90,24 @@ def main() -> None:
     table = pd.DataFrame(rows)
     table.to_csv(OUT_DIR / "order_sensitivity.csv", index=False)
 
-    keys = {r["tag"]: edge_keys(r["run_dir"]) for r in runs}
+    keys, digests = {}, {}
+    for r in runs:
+        ei, ea = load_edges(r["run_dir"])
+        if ei.shape[1] != r["summary"]["graph"]["n_edges"]:
+            raise ValueError(f"{r['run_dir']}: edge file does not match the run summary")
+        digests[r["tag"]] = {"run_dir": r["run_dir"], **edge_digest(ei, ea, FINGERPRINT)}
+        keys[r["tag"]] = edge_keys(ei)
+        del ei, ea
+    target = [fr for _, _, fr, _ in FINGERPRINT]
+    (OUT_DIR / "edge_digests.json").write_text(json.dumps(
+        {"note": "sha256 of sorted int64 keys src*20318+dst (little-endian); fingerprint = 10 edges printed in "
+                 "graph-age-exaplanation-analysis.ipynb cells 28/30 (authors' training graph, 4,558,878 edges)",
+         "authors_fingerprint_r": target, "authors_n_edges": 4558878, "runs": digests}, indent=2))
     pairs = []
     for a, b in itertools.combinations(runs, 2):
         ka, kb = keys[a["tag"]], keys[b["tag"]]
-        jac = None
-        if ka is not None and kb is not None:
-            inter = np.intersect1d(ka, kb, assume_unique=True).size
-            jac = inter / (ka.size + kb.size - inter)
+        inter = np.intersect1d(ka, kb, assume_unique=True).size
+        jac = inter / (ka.size + kb.size - inter)
         # Test rows come out in a different order per file order: align by sample ID.
         m = a["pred"].merge(b["pred"], on="sample_id", suffixes=("_a", "_b"), validate="one_to_one")
         assert len(m) == len(a["pred"]) == len(b["pred"])

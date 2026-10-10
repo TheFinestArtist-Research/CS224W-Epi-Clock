@@ -1,9 +1,12 @@
 # Third-party code: GraphAge and graphage-seq
 
 This folder holds our small scripts that run the original code of two GNN
-epigenetic-clock papers on this machine. **The authors' code is not copied into
-this repo.** Their repos are cloned to `../Data/external/code/` (outside git),
-and the patched working copies we run are written next to the clones.
+epigenetic-clock papers on this machine. The authors' notebooks and scripts are
+**not copied into this repo**. Their repos are cloned to `../Data/external/code/`
+(outside git), and the patched working copies we run are written next to the
+clones. One exception: `local_patches.make_graph_blocked` is a short adaptation
+of the authors' `make_graph` edge rule (same rule, evaluated in row blocks), used
+with the authors' permission.
 
 ## Provenance and permission
 
@@ -13,29 +16,36 @@ and the patched working copies we run are written next to the clones.
 | Repo | https://github.com/bojack-horseman91/GraphAge | https://github.com/yaoli2022/graphage-seq |
 | Commit cloned (HEAD, 2026-10-10) | `0dd3f373ead947e771ad7e66d4a68838c73d57f5` | `f65fb8c3943cf5743ceb5cc0ac233fe41047e83f` |
 | Main code | `graphage-final-version-for-result-and-explanation.ipynb` | `graphagewithseq_no_cnn.py` |
-| Result files used | notebook outputs (cells 86, 163, 166, 168, 182) | commit `7dd72fe3e22e67ec317b1de81d1651f08ad99223` (`checkpoint_seq_no_CNN/*`, `baselines/*_predictions.csv`) |
+| Result files used | notebook outputs (cells 86, 163, 166, 168, 182); `graph-age-exaplanation-analysis.ipynb` cells 28 and 30 | commit `7dd72fe3e22e67ec317b1de81d1651f08ad99223` (`checkpoint_seq_no_CNN/*`, `baselines/*_predictions.csv`, `inference_original_graphage.py`) |
 | License file | none | none |
-| Permission | Both authors agreed by email to Leonardo on 2026-10-10 (per Leonardo) that we may run and test their code. | same |
+| Permission | Both authors agreed by email to Leonardo on 2026-10-10 (per Leonardo) that we may use, run and test their code. | same |
 
 Because neither repo has a license, we keep their code out of our repo and our
-reports, and only describe and cite it.
+reports (except the short `make_graph` adaptation above, used with permission),
+and only describe and cite it.
 
 Kaggle inputs of the GraphAge notebook (public datasets, no login), in
 `../Data/external/`, each with a `manifest.json` (url, Kaggle dataset/version id,
-size, sha256, date):
+size, sha256 of the zip, and sha256 of every extracted file, date):
 
 | Notebook input `/kaggle/input/...` | Kaggle dataset | Kaggle ids (dataset/version) | Local folder |
 |---|---|---|---|
 | `all-organs4` | salehsakibahmed/all-organs4 | 4928220 (1 version) | `kaggle_all_organs4/` (downloaded earlier) |
-| `checkpoint` | sakibahmedthesis/checkpoint | 5202985 / 8828066 | `graphage_kaggle/checkpoint/` (zip removed, weights kept) |
-| `cpgsite-info` | salehsakibahmed/cpgsite-info | 4700988 / 7986168 | `graphage_kaggle/cpgsite-info/` |
-| `graph-age` | sakibahmed91/graph-age | 4426545 / 7603571 | `graphage_kaggle/graph-age/` |
+| `checkpoint` | sakibahmedthesis/checkpoint | 5202985 / 8828066 | `graphage_kaggle/checkpoint/` (zip removed) |
+| `cpgsite-info` | salehsakibahmed/cpgsite-info | 4700988 / 7986168 | `graphage_kaggle/cpgsite-info/` (zip removed) |
+| `graph-age` | sakibahmed91/graph-age | 4426545 / 7603571 | `graphage_kaggle/graph-age/` (zip removed) |
 | `graph-age-images` | sakibahmed91/graph-age-images | 5330362 / 8855084 | `graphage_kaggle/graph-age-images/` |
 
 All dataset/version ids match the notebook's own `metadata.kaggle.dataSources`.
-Every `.pkl` and `.pth` file was scanned with `scan_graphage_pickles.py` before
-loading (globals: only pandas/numpy data classes, and torch tensor rebuild
-helpers for the checkpoints), and both checkpoints load with
+A zip is removed only after its sha256 matches the manifest and every member
+equals its extracted file (`fetch_graphage_kaggle.py`). Every `.pkl` and `.pth`
+file (127 files, including the 94 study files in `kaggle_all_organs4/all_organs`)
+was scanned with `scan_graphage_pickles.py` before loading. The scan uses an
+exact allowlist of globals: the 13 pandas/numpy data classes and `builtins.slice`
+seen in these files, a few closely related data classes (numpy 2 names, older
+pandas index classes, protocol-2 spellings), `builtins.set/frozenset/complex`,
+and, inside `.pth` zips only, `collections.OrderedDict` and the torch storage /
+tensor rebuild helpers. Anything else fails. Both checkpoints load with
 `torch.load(..., weights_only=True)`. Not available: `unhelathy-dataset`
 (case-study samples) and `check-point-for-cv`; they are not among the authors'
 public Kaggle datasets.
@@ -45,20 +55,23 @@ public Kaggle datasets.
 | File | What it does |
 |---|---|
 | `graphage_seq_history_metrics.py` | Reads Li et al.'s released predictions and per-epoch log from commit 7dd72fe (`git show`), recomputes the metrics, and finds the epoch picked by each selection rule. |
-| `fetch_graphage_kaggle.py` | Downloads the Kaggle inputs above and writes the manifests. |
-| `scan_graphage_pickles.py` | Lists the globals each downloaded pickle would import, without unpickling. |
+| `fetch_graphage_kaggle.py` | Downloads the Kaggle inputs above, writes the manifests (with per-file sha256), checks and removes duplicate zips. |
+| `scan_graphage_pickles.py` | Lists the globals each downloaded pickle would import, without unpickling; fails on anything off the exact allowlist. |
 | `recover_file_orders.py` | Recovers the study-file order each original run used (see "File order" below). |
+| `search_graphage_order.py` | Tries to recover GraphAge's Kaggle file order from the training-graph fingerprint (see "Order search"). |
 | `make_local_copies.py` | Writes the working copies and their `CHANGES.json` from the pinned clones. |
-| `local_patches.py` | Runtime helpers: row-blocked `make_graph`, `os.listdir` order, `plt.show` that saves figures, RAM checks. |
-| `run_graphage.py` | Runs the GraphAge working copy cell by cell (`--mode infer` or `--mode train-timing`). |
-| `run_graphage_seq.py` | Starts the graphage-seq training run as written, times 200 steps, stops. |
-| `compare_graphage_runs.py` | Puts the GraphAge inference runs (one per file order) side by side: edges, edge overlap, metrics, prediction shifts. |
-| `../tests/test_third_party_graph.py` | Checks that the blocked `make_graph` gives exactly the authors' edges (order and attributes), for both codes. |
+| `local_patches.py` | Runtime helpers: row-blocked `make_graph`, `gc.collect` after graph builds, `os.listdir` order, `plt.show` that saves figures, safe `torch.load`, atomic checkpoint saves, RAM checks, peak RAM, edge digest. |
+| `run_graphage.py` | Runs the GraphAge working copy cell by cell (`--mode infer`, `train`, or `train-timing`). |
+| `run_graphage_seq.py` | Runs the graphage-seq script as written (`--mode train` or `train-timing`). |
+| `compare_graphage_runs.py` | Puts the GraphAge inference runs (one per file order) side by side: edges, edge overlap, metrics, prediction shifts, edge digests. |
+| `../tests/test_third_party_graph.py` | Blocked `make_graph` == authors' function (both codes); `os.listdir` hook; order recovery; pickle allowlist; fast fingerprint == `np.corrcoef`; edge digest; training resume == uninterrupted run; the authors' loops still match the hooks' assumptions. |
 
 Outputs go to `results/third_party/` (small CSV/JSON). Files the authors' code
 writes to its working directory (checkpoints, `ytest.npy`, `edge_index.npy`,
-figures, logs) go to a run folder outside Drive (`--run-dir`, default
-`%TEMP%/cs224w_third_party/`).
+figures, logs) go to a run folder outside Drive (`--run-dir`; default
+`<session scratchpad>/third_party_runs/<model>_<mode>_<order>/`, set by
+`local_patches.DEFAULT_RUNS_ROOT`, override with the environment variable
+`CS224W_THIRD_PARTY_RUNS`).
 
 ## Changes in the working copies
 
@@ -93,17 +106,23 @@ graphage-seq script: four path edits (27K manifest, CpG list, study folder,
 
 Runtime hooks added by the runners (no source edits; see `local_patches.py`):
 
-* `make_graph` -> row-blocked version. The original builds five dense
-  20,318 x 20,318 matrices at once (about 17 GB peak); the blocked version uses
-  the same `np.corrcoef` call and the same edge rule on 1,024 rows at a time
-  (about 5 GB). The test in `tests/test_third_party_graph.py` runs the authors'
-  original function (read from the clones) and checks identical `edge_index` and
-  `edge_attr`. `--graph original` runs the authors' function instead (needs ~20 GB free).
+* `make_graph` -> row-blocked version, then `gc.collect()`. The original builds
+  five dense 20,318 x 20,318 matrices at once (about 17 GB peak); the blocked
+  version uses the same `np.corrcoef` call and the same edge rule on 1,024 rows at
+  a time (about 5 GB). The test in `tests/test_third_party_graph.py` runs the
+  authors' original function (read from the clones) and checks identical
+  `edge_index` and `edge_attr`. `--graph original` runs the authors' function
+  instead (needs ~20 GB free).
 * `os.listdir(all_organs)` returns a chosen order while the data-loading code runs.
 * `plt.show()` saves and closes the figures (stands in for Jupyter's inline backend).
-* GraphAge runs as cells in one namespace; `--mode train-timing` sets the
-  notebook's own flags `I_want_to_train=True`, `I_want_to_see_the_best=False` and
-  skips the inference-only cells 166, 168, 169, 181, 182.
+* Every `torch.load` in the process uses `weights_only=True` (graphage-seq's own
+  resume code calls `torch.load` without it).
+* GraphAge runs as cells in one namespace. `--mode infer` frees cell 163's graph
+  (`Organ_edge`, `Organ_attr`) and runs `gc.collect()` before cell 166 builds the
+  same graph again. `--mode train`/`train-timing` set the notebook's own flags
+  `I_want_to_train=True`, `I_want_to_see_the_best=False` and skip the
+  inference-only cells 166, 168, 169, 181, 182.
+* Training hooks (`--mode train`) are listed under "Full training runs".
 * Timing only: `train`/`test` (GraphAge) and `train_hierarchical`/`test_hierarchical`
   (graphage-seq) run on the first 200 / 100 samples of epoch 1, then the run stops.
 
@@ -114,16 +133,88 @@ does not depend on the order, so the 756 test samples are the same on every
 machine. But the order decides which training rows land in KFold fold 2, and so
 the validation set and the rows used to build the co-methylation graph.
 
-* Windows (this machine): alphabetical.
+* Windows (this machine): alphabetical, saved as `file_orders/windows_listdir.txt`
+  (`--order windows` loads this file; `--order live` uses `os.listdir` at run time).
 * Spartan (Li et al.): recovered exactly from the sample IDs in their released
   prediction files -> `results/third_party/file_orders/spartan_graphage_seq.txt`.
 * Kaggle (GraphAge): only the first study (E-GEOD-53740) and the last study
   (E-GEOD-56553) are known, from the printed test IDs in notebook cell 86. The
-  rest is not recoverable (Kaggle mounts list files in hash order).
-  `kaggle_like_<i>.txt` are three random orders with that first and last study. So our
-  GraphAge graph can differ slightly from theirs. Two checks show how close it is:
-  the edge count (notebook: 4,558,878) and the PNA degree buffers stored in the
-  checkpoint (`avg_deg_lin` = 10126.249023, a fingerprint of the training graph).
+  rest is not known (and the order search below did not recover it).
+  `kaggle_like_<i>.txt` are three random orders with that first and last study.
+  The graph changes a lot with the order (next section).
+
+**Graph fingerprint.** The authors' explanation notebook
+(`graph-age-exaplanation-analysis.ipynb`) loads the exact training graph of the
+released checkpoint (`edge_index (1).npy`, `edge_attr (1).npy` from a Kaggle
+dataset that is not public). Cell 28 prints its size, 4,558,878 edges (the same
+count that cells 163 and 166 of the main notebook print), and cell 30 prints its
+first and last 5 edges with their co-methylation r (`edge_attr[:, 0]`, float32,
+shown with 6 decimals):
+
+| src -> dst | r | same chr | | src -> dst | r | same chr |
+|---|---|---|---|---|---|---|
+| 0 -> 4 | 0.781274 | 0 | | 20317 -> 16199 | 0.699960 | 1 |
+| 0 -> 28 | 0.709163 | 0 | | 20317 -> 18213 | 0.711353 | 0 |
+| 0 -> 46 | 0.799524 | 0 | | 20317 -> 19288 | 0.744301 | 0 |
+| 0 -> 112 | 0.702216 | 0 | | 20317 -> 19507 | 0.715972 | 0 |
+| 0 -> 125 | 0.757843 | 0 | | 20317 -> 19711 | 0.706599 | 0 |
+
+These 10 values plus the edge count are our main fingerprint of the authors'
+graph. Each r depends on exactly which fold-2 training rows were used, so a
+correct order must reproduce all 10 to 6 decimals. (The same-chromosome flags
+agree with our node annotation.)
+
+The checkpoint also stores the PNA degree buffers (`avg_deg_lin` = 10126.249023,
+`avg_deg_log` = 8.913267). They are a weak check. The notebook's
+`compute_max_in_degree_and_histogram` (cell 111) adds up
+`torch.bincount(edge_index[1])` over the training graphs, which gives the
+in-degree of each node (indexed by node), not a histogram of degrees (indexed by
+degree); `max_degree` is the largest node index. PNA reads the vector as a degree
+histogram, so `avg_deg_lin` becomes the in-degree-weighted mean node index (about
+N/2 = 10,159 for any graph; 10,118-10,159 over our orders) and `avg_deg_log`
+the weighted mean of log(node index + 1), about 8.9. With the real degrees the
+values would be about 224 (4,558,878 / 20,318) and log(225) = 5.4. So in this
+model the amplification and attenuation scalers use 8.9 where PNA's definition
+gives 5.4; this is a constant factor on those features, which the following
+linear layers can absorb. The same function is used in graphage-seq.
+
+## Order search (2026-10-10): GraphAge's Kaggle order was not recovered
+
+`search_graphage_order.py` -> `results/third_party/file_orders/order_search_*.json`
+(`order_search_summary.json` is the overview).
+
+* Method. For a candidate order of the 35 middle studies, the fold-2 training
+  rows are fixed, and the 10 fingerprint correlations need only sums over 12 CpG
+  columns of those rows. We precompute, for each study and each possible offset in
+  `train_combined`, the sums over its rows that fall in the validation fold, so one
+  candidate costs 37 table lookups (about 170,000 candidates per second). Simulated
+  annealing (1,024 chains; swap, insertion and block moves) minimises the squared
+  difference to the 10 printed values.
+* Checks. The fast r equals `np.corrcoef` (max difference 1.3e-15) and equals the
+  `edge_attr` saved by our 5 inference runs (max 2.8e-8, float32); the full edge
+  list of node 0 from our edge rule equals each run's graph
+  (`order_search_validation.json`). `graphstats` (full edge rule, ~1 GB RAM)
+  reproduces the Spartan run's 4,635,140 edges and its `avg_deg_lin`.
+* Controls. With the target set to the fingerprint of a random known order, the
+  search finds that order exactly within 1 minute in all 4 tries (3 with the
+  first/last study fixed, 1 with both free).
+* Real target. No exact match in 9 runs (4-15 min each, 30-128 M candidates;
+  about 60 CPU-minutes in total).
+  Every run stops at a near-solution with log10(squared error) -6.5 to -6.9
+  (largest single difference 2.2e-4 to 3.5e-4). The same happens if we assume
+  KFold fold 0, 1, 3 or 4, a free first/last study, or the rows of the cell-73
+  `train_test_split` instead of KFold. The best near-solutions are not the
+  authors' graph: they have 4.69 M-4.75 M edges (authors: 4,558,878).
+* Why it may be impossible. Since planted orders are found quickly, the authors'
+  fingerprint is most likely not reachable from these 37 files with this
+  preprocessing: something about the rows or values differed in the authors'
+  Kaggle session (for example a different copy of a study file or an extra
+  processing step) that the public notebook and data do not show. Some other
+  checks agree with the public data: total samples (3,707), training rows
+  (2,360 after the cell-73 split), the set of 37 studies (cell 75), the test IDs
+  of the first and last study (cell 86), the printed `train_index` of KFold, the
+  column order (cells 106 and 144). Asking the authors for the two graph files
+  (or the file order) would settle it.
 
 ## How to rerun
 
@@ -137,17 +228,99 @@ git -c core.longpaths=true clone https://github.com/bojack-horseman91/GraphAge.g
 #    files in .git/refs break the clone; delete .git/**/desktop.ini if git complains)
 
 $PY third_party/graphage_seq_history_metrics.py        # graphage-seq numbers from git history
-$PY third_party/fetch_graphage_kaggle.py               # Kaggle inputs + manifests
+$PY third_party/fetch_graphage_kaggle.py               # Kaggle inputs + manifests (+ zip check/removal)
 $PY -I third_party/scan_graphage_pickles.py            # pickle scan (must print 0 failed)
 $PY third_party/recover_file_orders.py                 # file orders
 $PY third_party/make_local_copies.py                   # working copies + CHANGES.json
-$PY -m pytest -q tests/test_third_party_graph.py       # blocked graph == original graph
-$PY third_party/run_graphage.py --mode infer --order windows      # ~4 min each
+$PY -m pytest -q tests/test_third_party_graph.py       # blocked graph == original graph, hooks, ...
+$PY third_party/run_graphage.py --mode infer --order windows      # ~4 min each, ~8.5 GB RAM
 $PY third_party/run_graphage.py --mode infer --order spartan
 for i in 0 1 2; do $PY third_party/run_graphage.py --mode infer --order results/third_party/file_orders/kaggle_like_$i.txt; done
-$PY third_party/compare_graphage_runs.py
+$PY third_party/compare_graphage_runs.py               # needs the 5 run folders (edge files)
 $PY third_party/run_graphage.py --mode train-timing --order windows
-$PY third_party/run_graphage_seq.py
+$PY third_party/run_graphage_seq.py --mode train-timing
+# order search (CPU, < 1.5 GB RAM; cache of training rows outside Drive)
+C=<scratchpad>/order_search
+$PY -I third_party/search_graphage_order.py extract --cache $C
+$PY -I third_party/search_graphage_order.py validate --cache $C
+$PY -I third_party/search_graphage_order.py search --synthetic --minutes 5 --seed 1 --cache $C
+$PY -I third_party/search_graphage_order.py search --minutes 15 --seed 1 --cache $C
+$PY -I third_party/search_graphage_order.py graphstats results/third_party/file_orders/order_search_kaggle_seed1.json --cache $C
+```
+
+The inference runs whose graphs `compare_graphage_runs.py` read (run folders,
+2026-10-10, under `C:\Users\Leonardo\AppData\Local\Temp\claude\G--My-Drive-Education-Stanford-CS224W---Machine-Learning-with-Graphs-Projects-Agent\69d62b77-5614-4c4b-999e-1350c3f6b80d\scratchpad\runs\`):
+`graphage_infer_windows`, `graphage_infer_spartan`, `graphage_infer_kaggle_like_0`,
+`graphage_infer_kaggle_like_1`, `graphage_infer_kaggle_like_2`. Their edge
+digests (sha256 of the sorted int64 keys `src * 20318 + dst`, edge count,
+first/last edges, fingerprint r) are in `results/third_party/graphage/edge_digests.json`.
+These runs used the old `--order windows` (live `os.listdir`), which listed the
+files alphabetically, the same order as `windows_listdir.txt` (checked: the first
+test ID of the windows run is the first test ID of the first study in that file).
+
+## Full training runs (prepared, not run yet)
+
+Both runners execute the authors' training loops unchanged: their epochs (150),
+optimizer, scheduler, split (fold 2), loss, batch size 1 and checkpoint save rule.
+Runner-level additions only:
+
+* a per-epoch CSV with train loss, validation MAE, test MAE, lr, epoch time and
+  peak RAM/GPU (`results/third_party/<model>/train_log_<order>.csv`), so we can
+  report both the authors' selection rule and a validation-only choice;
+* checkpoints in the run folder outside Drive. GraphAge: the authors'
+  `best_model_fold_2_thre_0.7.pth` (their rule: validation MAE improves AND test
+  MAE < 5.5), our `ours_best_val.pth` (validation MAE only) and `ours_last.pth`
+  (model, optimizer, scheduler, epoch, history, RNG states; written atomically
+  every epoch). The authors' every-4-epochs `checkpoint_fold2_thres_0.7.pth` is
+  not written (`--keep-periodic` keeps it). graphage-seq: the authors'
+  `cv_fold2_checkpoint.pth` (every epoch; their resume point),
+  `cv_fold2_best_model.pth` (their rule), `cv_fold2_best_test_model.pth` (lowest
+  test MAE; their released predictions come from this file), their
+  `cv_fold2_all_metrics.csv`, and our `ours_best_val.pth`. Disk: about 0.45 GB
+  (GraphAge) and 0.55 GB (graphage-seq) per run;
+* resume after a stop with `--resume` (same command and run folder). GraphAge:
+  the finished epochs are replayed from the stored history without compute or
+  saves (so the authors' best-val bookkeeping is rebuilt exactly), then model,
+  optimizer, scheduler and RNG states are restored. A test checks that a resumed
+  run equals an uninterrupted one. graphage-seq resumes with its own code (model,
+  optimizer, scheduler, epoch, history and `deg` from `cv_fold2_checkpoint.pth`;
+  it does not restore RNG states);
+* a summary JSON (`train_<order>.json`) with the epoch, val MAE and test MAE of
+  each selection rule (authors' rule, validation-only, lowest test for reference,
+  last), peak RAM (`peak_wset`), peak GPU memory and wall time.
+
+GraphAge uses the **Spartan order** (Li et al.'s order: the order under which Li
+et al. ran the released checkpoint), because the Kaggle order was not recovered.
+Its graph has 4,635,140 edges, not the authors' 4,558,878, so this run trains
+the authors' code on a different (but valid) fold-2 split and graph.
+
+Commands (from `Agent/`; run one at a time; check first that at least 12 GB RAM
+is free and the GPU has at least 4 GB free):
+
+```
+# GraphAge, 150 epochs: ~9.0 h on the RTX 5070 Ti (217 s/epoch measured with a shared GPU) + ~2 min setup
+C:/venvs/cs224w/Scripts/python.exe third_party/run_graphage.py --mode train --order spartan
+#   resume after a stop:
+C:/venvs/cs224w/Scripts/python.exe third_party/run_graphage.py --mode train --order spartan --resume
+
+# graphage-seq, 150 epochs: ~14.0 h (336 s/epoch) + ~2 min setup
+C:/venvs/cs224w/Scripts/python.exe third_party/run_graphage_seq.py --mode train
+#   resume after a stop:
+C:/venvs/cs224w/Scripts/python.exe third_party/run_graphage_seq.py --mode train --resume
+```
+
+Run folders: `<scratchpad>/third_party_runs/graphage_train_spartan/` and
+`<scratchpad>/third_party_runs/graphage_seq_train_spartan/`. Expected resources
+(from the timing runs): process RAM about 8.3 GB at steady state plus about 5 GB
+during the one graph build at the start (the runner waits until 7 GB are free
+before it), GPU about 2.3 GB allocated / 2.8 GB reserved (GraphAge) and 2.6 / 3.2
+GB (graphage-seq). The new runs record the real peak RAM in their JSON.
+
+Smoke test (2-3 min each; outputs stay in the run folder, delete it afterwards):
+
+```
+C:/venvs/cs224w/Scripts/python.exe third_party/run_graphage.py --mode train --order spartan --max-epochs 1 --max-steps 50 --max-eval 100
+C:/venvs/cs224w/Scripts/python.exe third_party/run_graphage_seq.py --mode train --max-epochs 1 --max-steps 50 --max-eval 100
 ```
 
 ## Results (2026-10-10)
@@ -164,8 +337,8 @@ $PY third_party/run_graphage_seq.py
 * The choice of epoch hardly matters: after the learning rate decays, test MAE
   is flat (epochs 101-150: 3.1505-3.1522), so picking the epoch on the test set
   changes the number by at most about 0.04 years.
-* 151 of the 756 test samples are newborns (age 0) with errors near 0.1 years.
-  Without them, MAE is 3.89.
+* 151 of the 756 test samples are newborns (age 0); their mean absolute error is
+  0.17 years (the paper's age-group-0 MAE is 0.173). Without them, MAE is 3.89.
 * Other models in the same commit, same 756 rows: GraphAge-seq + CNN 3.27,
   DeepMAge (reimplemented) 3.22, AltumAge 3.71, ResnetAge 5.55, Horvath 5.82.
 
@@ -186,25 +359,38 @@ $PY third_party/run_graphage_seq.py
 
 * The test samples are the same in every run; only the graph changes (it is
   built from the fold-2 training rows, which depend on the file order). No order
-  reproduces the training graph: the PNA degree buffers never match the
-  checkpoint's (`avg_deg_lin` 10118-10159 vs 10126.249).
-* The graph is unstable: edge sets from two valid orders share only 58-91% of
-  edges (Jaccard), and the edge count ranges from 3.95 M to 4.73 M.
+  reproduces the training graph: the edge count and the 10 fingerprint r values
+  differ (see `edge_digests.json`), and so do the PNA buffers (`avg_deg_lin`
+  10118-10159 vs 10126.249).
+* The graphs differ a lot between orders: two valid orders share 58-91% of their
+  edges (Jaccard index), and the edge count ranges from 3.95 M to 4.73 M.
 * The model is very sensitive to the graph: the same checkpoint's predictions
-  for the same sample move by 1.2-5.9 years on average between orders, and
-  test MAE ranges 3.43-4.35. The most likely reason we do not get 3.207 is that
-  it needs the exact Kaggle graph, which cannot be rebuilt. The `PNAConv` and
-  degree-scaler source is identical in PyG 2.5.3 (the latest release when the
-  notebook ran, Aug 2024) and 2.8 (here), and all inputs match the notebook's
-  Kaggle dataset versions, so we found no other difference.
+  for the same sample move by 1.2-5.9 years on average between orders, and test
+  MAE ranges 3.43-4.35. Edge overlap and prediction shift are separate measures:
+  `kaggle_like_2` and `windows` share 91% of edges, yet predictions move by 3.1
+  years on average; `kaggle_like_0` and `kaggle_like_1` share only 58% and move by
+  1.3 years. The most likely reason we do not get 3.207 is that it needs the exact
+  Kaggle graph, which we could not rebuild. The `PNAConv` and degree-scaler
+  source is identical in PyG 2.5.3 (the latest release when the notebook ran, Aug
+  2024) and 2.8 (here), and all inputs match the notebook's Kaggle dataset
+  versions, so we found no other difference.
+* **Match with Li et al.** Our Spartan-order run gives MAE 3.8450, MSE 35.035 and
+  R2 0.9491. Li et al.'s Table 2 lists "PNA-GNN [9, 19]" (their sequence-agnostic
+  baseline) with exactly MAE 3.845, MSE 35.035 and R2 0.9491. Their repo has
+  `inference_original_graphage.py` (commit 7dd72fe), which loads the released
+  checkpoint `best_model_fold_2_thre_0.7 cur best 3.pth`, rebuilds the graph from
+  fold 2 with `os.listdir` on Spartan, and evaluates on the 756 test samples. The
+  match of all three metrics indicates that this table row is the released
+  GraphAge checkpoint evaluated on the graph rebuilt with the Spartan order
+  (the paper text does not say whether the row was retrained).
 * Our "val MAE" is not comparable to the notebook's: with another order, most of
   our fold-2 validation rows were training rows of the original run.
 
 ### Training time on this machine (not run to the end)
 
-`run_graphage.py --mode train-timing` and `run_graphage_seq.py`: 200 training
-steps of epoch 1 and 100 samples of each evaluation, batch size 1 as in the
-originals. The GPU was shared with other jobs, so these are upper-end numbers.
+`run_graphage.py --mode train-timing` and `run_graphage_seq.py --mode train-timing`:
+200 training steps of epoch 1 and 100 samples of each evaluation, batch size 1 as
+in the originals. The GPU was shared with other jobs, so these are upper-end numbers.
 
 | | GraphAge | graphage-seq |
 |---|---|---|
@@ -222,13 +408,15 @@ full run here would use their exact split and graph (4,635,140 edges).
 
 ### Open issues
 
-* GraphAge's exact training graph cannot be rebuilt (Kaggle file order unknown).
-  Their analysis notebook loads it from a private Kaggle dataset
-  (`explanation-of-threshold-0-7-fold-2/edge_index (1).npy`, `edge_attr (1).npy`);
-  asking the authors for these two files would allow an exact check. Otherwise a
-  retrained GraphAge (~9 h) gives a self-consistent number on our graph.
+* GraphAge's exact training graph could not be rebuilt (Kaggle file order not
+  recovered; see "Order search"). Their analysis notebook loads it from a Kaggle
+  dataset that is not public (`explanation-of-threshold-0-7-fold-2/edge_index (1).npy`,
+  `edge_attr (1).npy`); asking the authors for these two files would allow an
+  exact check. Otherwise the retrained GraphAge (~9 h, Spartan order) gives a
+  self-consistent number on a known graph.
 * Each run's process reaches about 8.0-8.3 GB RAM (three loaders of 20,318-node
-  graphs plus the data frames), slightly above our 8 GB guideline.
+  graphs plus the data frames), slightly above our 8 GB guideline. The runners now
+  record the peak working set.
 * The `--graph original` path (authors' dense `make_graph`, ~20 GB RAM) was not
   run on the full data; equality with the blocked version is tested on toy data
   with the authors' own function.

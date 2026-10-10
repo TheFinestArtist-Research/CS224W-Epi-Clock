@@ -41,10 +41,13 @@ DATASETS = {
     "sakibahmed91/graph-age-images": "graph-age-images",  # figures shown in the notebook
 }
 
-# Archives of model weights are deleted after extraction: the project rule keeps
-# checkpoint files over 100 MB out of the synced folder (each .pth here is 87 MB,
-# the zip is 118 MB). The manifest keeps the zip's size and sha256.
-REMOVE_ARCHIVE = {"checkpoint"}
+# Archives are deleted after extraction when the extracted files are a full copy:
+# the checkpoint zip (118 MB; the project rule keeps files over 100 MB out of the
+# synced folder) and the graph-age (174 MB) and cpgsite-info (6 MB) zips, which
+# only duplicate the extracted files. Before deleting, the zip's sha256 must match
+# the manifest and every member must match its extracted file (sha256); the
+# manifest keeps the zip's size and sha256 and every file's sha256.
+REMOVE_ARCHIVE = {"checkpoint", "cpgsite-info", "graph-age"}
 
 
 def sha256_of(path: Path) -> str:
@@ -79,17 +82,33 @@ def safe_extract(zip_path: Path, out_dir: Path) -> list[dict]:
 
 
 def finish_archive(name: str, out_dir: Path, manifest_path: Path) -> None:
-    """Delete the zip of a weights dataset after extraction and note it in the manifest."""
-    zip_path = out_dir / f"{name}.zip"
-    if name not in REMOVE_ARCHIVE or not zip_path.exists():
-        return
+    """Fill in per-file sha256, check the extracted files against the zip, maybe delete the zip."""
     manifest = json.loads(manifest_path.read_text())
+    zip_path = out_dir / f"{name}.zip"
     for f in manifest["files"]:
         f.setdefault("sha256", sha256_of(out_dir / f["name"]))
-    manifest["archive_removed"] = True
-    manifest_path.write_text(json.dumps(manifest, indent=2))
-    zip_path.unlink()
-    print(f"  removed {zip_path.name} (sha256 kept in manifest)")
+    if zip_path.exists():
+        if sha256_of(zip_path) != manifest["sha256"]:
+            raise ValueError(f"{zip_path} does not match the sha256 in its manifest")
+        with zipfile.ZipFile(zip_path) as z:
+            members = {m.filename: m for m in z.infolist() if not m.is_dir()}
+            if sorted(members) != sorted(f["name"] for f in manifest["files"]):
+                raise ValueError(f"{zip_path.name}: member list differs from the manifest")
+            for f in manifest["files"]:
+                h = hashlib.sha256()
+                with z.open(members[f["name"]]) as src:
+                    for chunk in iter(lambda: src.read(1 << 20), b""):
+                        h.update(chunk)
+                if h.hexdigest() != f["sha256"]:
+                    raise ValueError(f"{f['name']}: extracted file differs from the zip member")
+        manifest["archive_verified"] = "zip sha256 matches; every member equals its extracted file (sha256)"
+    if name in REMOVE_ARCHIVE and zip_path.exists():
+        manifest["archive_removed"] = True
+        manifest_path.write_text(json.dumps(manifest, indent=2))
+        zip_path.unlink()
+        print(f"  removed {zip_path.name} (zip and per-file sha256 kept in manifest)")
+    else:
+        manifest_path.write_text(json.dumps(manifest, indent=2))
 
 
 def main() -> None:

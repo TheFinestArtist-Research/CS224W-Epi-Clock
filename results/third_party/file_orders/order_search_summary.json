@@ -1,0 +1,220 @@
+{
+  "question": "Is there an order of the 37 used study files whose KFold fold-2 training rows reproduce the 10 edge correlations printed in graph-age-exaplanation-analysis.ipynb (cells 28/30) to 6 decimals?",
+  "answer": "No order found. Synthetic controls (target = fingerprint of a random known order) are recovered exactly in about 1 minute every time; on the real target every search stops at log10(SSE) -6.5 to -6.9 (max |diff| 2.2e-4 to 3.5e-4), also with folds 0,1,3,4, with free first/last study, and with the cell-73 train_test_split rows. The best near-solutions are not the authors' graph: 4.69M-4.75M edges vs 4,558,878.",
+  "validation": "order_search_validation.json: fast r == np.corrcoef (max diff 1.3e-15) and == the edge_attr saved by our 5 inference runs (max diff 2.8e-8, float32); node 0's full neighbour list from our edge rule == each run's graph.",
+  "runs": [
+    {
+      "file": "order_search_kaggle_fold-1_seed0.json",
+      "synthetic": false,
+      "fold": -1,
+      "free_ends": false,
+      "minutes": 4.0,
+      "chains": 1024,
+      "evals": 35525632,
+      "exact_6_decimal_match": false,
+      "best_log10_sse": -6.616,
+      "best_max_abs_diff": 0.00025848184438603816,
+      "found_truth": null,
+      "minutes_to_truth": null
+    },
+    {
+      "file": "order_search_kaggle_fold0_seed0.json",
+      "synthetic": false,
+      "fold": 0,
+      "free_ends": false,
+      "minutes": 4.0,
+      "chains": 1024,
+      "evals": 29852672,
+      "exact_6_decimal_match": false,
+      "best_log10_sse": -6.606,
+      "best_max_abs_diff": 0.0002719213504971396,
+      "found_truth": null,
+      "minutes_to_truth": null
+    },
+    {
+      "file": "order_search_kaggle_fold1_seed0.json",
+      "synthetic": false,
+      "fold": 1,
+      "free_ends": false,
+      "minutes": 4.0,
+      "chains": 1024,
+      "evals": 29904896,
+      "exact_6_decimal_match": false,
+      "best_log10_sse": -6.56,
+      "best_max_abs_diff": 0.00034896822148833273,
+      "found_truth": null,
+      "minutes_to_truth": null
+    },
+    {
+      "file": "order_search_kaggle_fold3_seed0.json",
+      "synthetic": false,
+      "fold": 3,
+      "free_ends": false,
+      "minutes": 4.0,
+      "chains": 1024,
+      "evals": 29991936,
+      "exact_6_decimal_match": false,
+      "best_log10_sse": -6.503,
+      "best_max_abs_diff": 0.00032472096734448286,
+      "found_truth": null,
+      "minutes_to_truth": null
+    },
+    {
+      "file": "order_search_kaggle_fold4_seed0.json",
+      "synthetic": false,
+      "fold": 4,
+      "free_ends": false,
+      "minutes": 4.0,
+      "chains": 1024,
+      "evals": 30007296,
+      "exact_6_decimal_match": false,
+      "best_log10_sse": -6.924,
+      "best_max_abs_diff": 0.00022181767875528724,
+      "found_truth": null,
+      "minutes_to_truth": null
+    },
+    {
+      "file": "order_search_kaggle_free_ends_seed0.json",
+      "synthetic": false,
+      "fold": 2,
+      "free_ends": true,
+      "minutes": 5.0,
+      "chains": 1024,
+      "evals": 44446720,
+      "exact_6_decimal_match": false,
+      "best_log10_sse": -6.657,
+      "best_max_abs_diff": 0.00023311726027408497,
+      "found_truth": null,
+      "minutes_to_truth": null
+    },
+    {
+      "file": "order_search_kaggle_seed0.json",
+      "synthetic": false,
+      "fold": 2,
+      "free_ends": false,
+      "minutes": 6.0,
+      "chains": 1024,
+      "evals": 70354944,
+      "exact_6_decimal_match": false,
+      "best_log10_sse": -6.741,
+      "best_max_abs_diff": 0.00027071506752240904,
+      "found_truth": null,
+      "minutes_to_truth": null
+    },
+    {
+      "file": "order_search_kaggle_seed1.json",
+      "synthetic": false,
+      "fold": 2,
+      "free_ends": false,
+      "minutes": 15.0,
+      "chains": 1024,
+      "evals": 127748096,
+      "exact_6_decimal_match": false,
+      "best_log10_sse": -6.741,
+      "best_max_abs_diff": 0.00024142969597729103,
+      "found_truth": null,
+      "minutes_to_truth": null
+    },
+    {
+      "file": "order_search_kaggle_seed2.json",
+      "synthetic": false,
+      "fold": 2,
+      "free_ends": false,
+      "minutes": 15.0,
+      "chains": 1024,
+      "evals": 127068160,
+      "exact_6_decimal_match": false,
+      "best_log10_sse": -6.882,
+      "best_max_abs_diff": 0.00025518416370018393,
+      "found_truth": null,
+      "minutes_to_truth": null
+    },
+    {
+      "file": "order_search_synthetic_free_ends_seed3.json",
+      "synthetic": true,
+      "fold": 2,
+      "free_ends": true,
+      "minutes": 5.0,
+      "chains": 1024,
+      "evals": 44253184,
+      "exact_6_decimal_match": true,
+      "best_log10_sse": -12.101,
+      "best_max_abs_diff": 4.463202665228039e-07,
+      "found_truth": true,
+      "minutes_to_truth": 1.0
+    },
+    {
+      "file": "order_search_synthetic_seed1.json",
+      "synthetic": true,
+      "fold": 2,
+      "free_ends": false,
+      "minutes": 5.0,
+      "chains": 1024,
+      "evals": 43373568,
+      "exact_6_decimal_match": true,
+      "best_log10_sse": -11.977,
+      "best_max_abs_diff": 4.986710890886314e-07,
+      "found_truth": true,
+      "minutes_to_truth": 1.0
+    },
+    {
+      "file": "order_search_synthetic_seed2.json",
+      "synthetic": true,
+      "fold": 2,
+      "free_ends": false,
+      "minutes": 5.0,
+      "chains": 1024,
+      "evals": 43378688,
+      "exact_6_decimal_match": true,
+      "best_log10_sse": -12.137,
+      "best_max_abs_diff": 3.9758955272528596e-07,
+      "found_truth": true,
+      "minutes_to_truth": 1.0
+    },
+    {
+      "file": "order_search_synthetic_seed99.json",
+      "synthetic": true,
+      "fold": 2,
+      "free_ends": false,
+      "minutes": 1.5,
+      "chains": 1024,
+      "evals": 14491648,
+      "exact_6_decimal_match": true,
+      "best_log10_sse": -11.892,
+      "best_max_abs_diff": 4.79332117220288e-07,
+      "found_truth": true,
+      "minutes_to_truth": 1.0
+    }
+  ],
+  "graphstats": {
+    "note": "search_graphage_order.py graphstats (fold 2): full edge rule on the fold-2 training rows; calibration: the spartan order gives 4,635,140 edges and avg_deg_lin 10118.0748, equal to the spartan inference run (4,635,140; buffer 10118.074 in float32)",
+    "authors": {
+      "n_edges": 4558878,
+      "ckpt_avg_deg_lin": 10126.249023,
+      "ckpt_avg_deg_log": 8.913267
+    },
+    "spartan_order": {
+      "n_edges": 4635140,
+      "avg_deg_lin": 10118.0748,
+      "avg_deg_log": 8.91104
+    },
+    "best_kaggle_seed0": {
+      "n_edges": 4750940,
+      "avg_deg_lin": 10128.6521,
+      "avg_deg_log": 8.91392,
+      "fingerprint_max_abs_diff": 0.000271
+    },
+    "best_kaggle_seed1": {
+      "n_edges": 4690172,
+      "avg_deg_lin": 10128.0905,
+      "avg_deg_log": 8.91292,
+      "fingerprint_max_abs_diff": 0.000241
+    },
+    "best_kaggle_seed2": {
+      "n_edges": 4722650,
+      "avg_deg_lin": 10134.3771,
+      "avg_deg_log": 8.91407,
+      "fingerprint_max_abs_diff": 0.000255
+    }
+  }
+}
