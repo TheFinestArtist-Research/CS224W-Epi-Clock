@@ -391,7 +391,8 @@ C:/venvs/cs224w/Scripts/python.exe third_party/run_graphage_seq.py --mode train 
 `run_graphage.py --mode train --order spartan` -> `results/third_party/graphage/train_spartan.json`
 and `train_log_spartan.csv`. The authors' training loop, 150 epochs, fold 2, one run with
 their seed (42; GPU kernels are not deterministic, so a rerun can differ). Graph of the Spartan
-order (4,635,140 edges). Wall time 7.95 h (median 187 s per epoch), peak RAM 9.5 GB.
+order (4,635,140 edges; the same sha256 as the Spartan inference graph). Wall time 7.95 h
+(median 187 s per epoch), peak RAM 9.5 GB.
 
 | Epoch chosen by | Epoch | Val MAE | Test MAE |
 |---|---|---|---|
@@ -399,20 +400,29 @@ order (4,635,140 edges). Wall time 7.95 h (median 187 s per epoch), peak RAM 9.5
 | validation only | 50 | 3.197 | **3.258** |
 | lowest test MAE (reference only) | 88 | 3.204 | 3.139 |
 | last epoch | 150 | 3.207 | 3.141 |
-| paper (released checkpoint, authors' graph) | | 3.282 | 3.207 |
+| GraphAge notebook (released checkpoint, authors' graph) | | 3.282* | 3.207 |
 
-* Retraining reaches the paper's level: 3.26 with the validation choice, 3.14 at the end of
-  training. The two rules pick the same epoch here, because test MAE is below 5.5 from epoch 6 on.
-* After epoch 100 the learning rate has decayed (8e-5 at the start, 8e-9 from epoch 100) and
-  test MAE is flat (3.140-3.141). Validation MAE is flat too (3.205-3.207) but stays above its
-  epoch-50 value, so the validation choice stops early. Over epochs 20-150, val and test MAE correlate (r = 0.95).
-* The released checkpoint on our rebuilt graphs gives 3.43-4.35 (previous section), while a model
-  trained on the rebuilt graph gives 3.14-3.26. So the gap there comes from pairing the checkpoint
-  with a graph it was not trained on, not from the code or the data.
-* Same test set, our baselines (`baselines_graphage_split.py`): MLP 3-seed ensemble 3.156 (all
-  training rows) and 3.305 +- 0.083 (80% subsets, about GraphAge's training size); ElasticNet
-  3.420 and 3.564 +- 0.045. Paired bootstrap SE between model families is 0.09-0.11, so one
-  GraphAge run is not clearly different from the MLP.
+\* The notebook's validation rows are another fold-2 split (other file order), so its val MAE
+is not comparable with ours.
+
+* One retraining run with the authors' code comes close to the paper's 3.207: 3.258 at the
+  validation-chosen epoch and 3.141 at the last epoch, on a different fold-2 split and graph.
+  The validation choice is a near-tie (epoch 65: val 3.198, test 3.172).
+* The two rules pick the same epoch here, because test MAE is below 5.5 from epoch 6 on.
+* The learning rate goes from 8e-5 to 8.4e-9 at epoch 95, where the scheduler stops (the next
+  step would be below its eps of 1e-8). Test MAE is flat from about epoch 86 (3.139-3.141).
+  Validation MAE stays at 3.205-3.207 after epoch 100, above its epoch-50 value, so the
+  validation choice stops early. Over epochs 20-150, val and test MAE correlate (r = 0.95).
+* On the same graph and test rows, the released checkpoint gives 3.845 (previous section) and
+  the retrained weights 3.14-3.26. This points to the checkpoint-graph pairing as the most likely
+  reason for the 3.43-4.35 range; the code and the public data can reach about 3.2. A direct
+  check needs the authors' training graph.
+* Same test set, our baselines (`baselines_graphage_split.py`): AltumAge-style MLP 3-seed
+  ensemble 3.156 (all training rows) and 3.305 +- 0.083 (80% subsets, about GraphAge's training
+  size); single MLP seeds 3.384 and 3.434 on average; ElasticNet 3.420 and 3.564 +- 0.045. With
+  our model-family paired SE (0.09-0.11) as a guide, one GraphAge run is within about 1-2 SE of
+  the MLP either way. GraphAge's per-sample predictions are not compared yet, and the training
+  rows differ (Spartan fold 2 vs our subsets).
 
 ### Training time on this machine (not run to the end)
 

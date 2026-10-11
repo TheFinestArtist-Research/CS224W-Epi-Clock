@@ -29,9 +29,9 @@ Tone for the blog: present these as differences in evaluation protocol, not as e
 - All three papers use the same public data and the same within-study random split, report one
   fold and one seed, and compare against baselines whose gap is about 0.1 years or less. None
   holds out whole studies or tests a randomized graph. Our two protocol changes (leave-study-out
-  and graph controls) are exactly what these papers did not test.
-- The GraphAge model is mostly a large MLP after one round of graph filtering. A "same MLP, no PNA
-  layer" ablation would show how much the graph layer adds.
+  and graph controls) are steps these papers did not include.
+- GraphAge applies one PNA graph layer followed by a large MLP head. A "same MLP, no PNA layer"
+  ablation would show how much the graph layer adds.
 - Reproduction plan options:
   1. Re-score GraphAge's published checkpoint on its own test split (data and weights are public).
   2. Re-implement the GraphAge architecture ourselves (no license, so we read the code but do not
@@ -48,17 +48,17 @@ Tone for the blog: present these as differences in evaluation protocol, not as e
   (Colab, blog), confirm that the permission covers redistribution, or link to their repositories
   instead of copying. The original code lives outside our repo (`../Data/external/code/`); our
   changes are listed in `third_party/README.md`.
-- Reproduction status (details in `third_party/README.md` and LOG.md session 4):
+- Reproduction status (details in `third_party/README.md` and LOG.md sessions 4-5):
   - graphage-seq: the released test predictions give MAE 3.149 (epoch with the lowest test MAE)
     and 3.192 (epoch with the lowest validation MAE).
   - GraphAge: the released checkpoint gives MAE 3.43-4.35 on the published test split, depending
     on the order in which the Kaggle study files are read (the training graph depends on it). In
-    the file order used by Li et al. it gives 3.8450 (MSE 35.035, R2 0.9491), the value of their
-    "PNA-GNN" row. Retraining with the authors' code (150 epochs, one run, on the graph of Li et
-    al.'s file order) gives test MAE 3.258 at the epoch chosen by validation (the authors' rule
-    picks the same epoch) and 3.141 at the last epoch. That is the paper's level; on the same test
-    set our MLP ensemble gives 3.156 (all training rows) and 3.305 +- 0.083 (GraphAge's training
-    size).
+    the file order used by Li et al. it gives 3.8450 (MSE 35.035, R2 0.9491), the same values as
+    their "PNA-GNN" row (their text does not say whether that row was retrained). One retraining
+    run with the authors' code (150 epochs, on the graph of Li et al.'s file order) gives test MAE
+    3.258 at the epoch chosen by validation (the authors' rule picks the same epoch) and 3.141 at
+    the last epoch, close to the paper's 3.207. On the same test set our AltumAge-style MLP gives
+    3.156 as a 3-seed ensemble and 3.384 as a single seed (all training rows).
 
 ## Other graph or knowledge-guided clocks (not independently re-checked)
 

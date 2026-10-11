@@ -556,16 +556,19 @@ every graph give the same fit) and will be overwritten.
   graph 2.762 / 3.431; `senet` + reliability 2.750 / 3.415.
   - Reliability weights: validation kept gamma = 0 (plain ElasticNet) in 11 of 15 LSO folds and
     12 of 15 random folds, so the model equals ElasticNet in most folds. Change vs ElasticNet
-    (positive = lower MAE): -0.016 random, +0.015 LSO (1 fold won, 11 tied). Real vs shuffled
-    reliability: -0.011 / +0.016. No clear effect. (The interim seed-0 reading of "about 0.03
-    worse" did not hold over 3 seeds.)
+    (positive = lower MAE): -0.016 +- 0.015 random (0 of 15 folds won, 4 lost), +0.015 LSO (1
+    fold won, 11 tied; the whole LSO gain comes from one fold, seed 2 fold 2). Real vs shuffled
+    reliability: -0.011 / +0.016. No useful effect. (The interim seed-0 reading, about 0.03
+    worse in the random split, shrank to 0.016 worse over 3 seeds.)
   - Graph smoothing: helps a little in the random split (+0.016 vs EN, 10 of 15 folds; real graph
-    vs rewired +0.021, 10 of 15) and hurts under LSO (-0.029 vs EN; real graph 0.016 worse than
-    rewired). Validation chose smoothing (lambda > 0) on the real graph in 15/15 random and 11/15
-    LSO folds, on the rewired graph in 6/15 and 5/15. So held-out training studies favor the real
+    vs rewired +0.021, 10 of 15) and is slightly worse under LSO (-0.029 +- 0.031 over seeds; 4
+    folds won, 4 tied, 7 lost); under LSO the real graph is no better than the rewired one
+    (-0.016 +- 0.026; 6 won, 6 lost). Validation chose smoothing (lambda > 0) on the real graph
+    in 15/15 random and 11/15 LSO folds, on the rewired graph in 6/15 and 5/15. So held-out training studies favor the real
     graph, but that does not carry over to the test studies.
-  - Under LSO, smoothing lowers MAE in 29 of 46 studies, but 3 large studies carry the whole pooled
-    loss: GSE147740 (1,024 samples, +0.13 y each; 0.018 of the 0.029), GSE152026, GSE184269. By
+  - Under LSO, smoothing lowers MAE in 29 of 46 studies and raises it in 17. Three studies
+    together exceed the net pooled loss (0.031 vs 0.029): GSE147740 (n = 1,024, +0.13 y per
+    sample; 0.018 alone), GSE152026 (n = 519) and GSE184269 (n = 167, +0.28 y per sample). By
     age, smoothing helps only the < 20 group (-0.05 y).
 - Queue reordered at 04:11 (Leonardo asked for the authors' trainings first): `queue11.sh` runs
   GraphAge training, then graphage-seq training, then icc_gcn (stopped at 12 of 30 outer folds;
@@ -574,7 +577,12 @@ every graph give the same fit) and will be overwritten.
 - GraphAge, full training with the authors' code (Spartan order graph, 150 epochs, one run, 7.95 h,
   peak RAM 9.5 GB): test MAE 3.258 at the epoch chosen by validation (epoch 50; the authors' rule
   picks the same epoch), 3.139 at the lowest-test epoch (88, reference only), 3.141 at the last
-  epoch. Paper 3.207. So the code reproduces the paper's level when the model is trained on the
-  graph it is tested with; the released checkpoint on a rebuilt graph gave 3.43-4.35. Same test
-  set: MLP ensemble 3.156 (all rows) / 3.305 +- 0.083 (GraphAge's training size), ElasticNet
-  3.420 / 3.564. Details in `third_party/README.md`.
+  epoch. Paper 3.207. One run on a different fold-2 split and graph comes close to the paper's
+  value. On the same graph the released checkpoint gave 3.845, so the checkpoint-graph pairing is
+  the most likely reason for the 3.43-4.35 range (a direct check needs the authors' graph). Same
+  test set: MLP 3-seed ensemble 3.156 (all rows) / 3.305 +- 0.083 (GraphAge's training size),
+  single MLP seeds 3.384 / 3.434, ElasticNet 3.420 / 3.564; one GraphAge run is within about 1-2
+  paired SE of the MLP. Details in `third_party/README.md`.
+- Claim check (workflow, 2 verifiers recomputing from the raw files): 22 of 31 claims confirmed;
+  1 wrong (the learning-rate epoch) and 8 worded too strongly. All fixed above, in
+  `third_party/README.md` and in `reports/related_work.md`.
