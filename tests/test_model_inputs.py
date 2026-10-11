@@ -10,7 +10,7 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from gnn_models import GNNClock  # noqa: E402
+from gnn_models import GNNClock, MLPClock  # noqa: E402
 from graph_linear import signed_norm_adjacency  # noqa: E402
 from train_gnn import (fit_enet_grid, model_args, neighbor_smoothers,  # noqa: E402
                        reliability_weights)
@@ -45,6 +45,38 @@ def test_gnn_optional_inputs_start_switched_off(conv):
         extra.rel_gate.fill_(1.0)
         extra.cov_skip.fill_(1.0)
     assert not torch.allclose(out_plain, extra(torch.cat([x, z], dim=1), ei, et))
+
+
+@pytest.mark.parametrize("shift", [True, False])
+def test_mlp_covariates_start_switched_off(shift):
+    n, B, C = 20, 6, 4
+    x, z = torch.randn(B, n), torch.randn(B, C)
+    for residual in (False, True):
+        torch.manual_seed(3)
+        plain = MLPClock(n, hidden=(16, 8), dropout=0.0)
+        torch.manual_seed(3)
+        extra = MLPClock(n, hidden=(16, 8), dropout=0.0, num_covariates=C, covariate_shift=shift)
+        if residual:
+            plain.zero_output(), extra.zero_output()
+        for k, v in plain.state_dict().items():
+            assert torch.equal(v, extra.state_dict()[k]), k
+        assert torch.allclose(plain(x), extra(torch.cat([x, z], dim=1)), atol=1e-6)
+    assert (extra.cov_in is not None) == shift
+    with torch.no_grad():
+        extra.cov_skip.fill_(1.0)
+    assert not torch.allclose(plain(x), extra(torch.cat([x, z], dim=1)))
+
+
+def test_gnn_covariate_skip_only():
+    n, C = 10, 2
+    torch.manual_seed(0)
+    m = GNNClock(n, "gcn", hidden=8, dropout=0.0, num_covariates=C, covariate_shift=False).eval()
+    assert m.cov_proj is None and m.cov_skip.shape == (C,)
+    x, z = torch.randn(3, n), torch.randn(3, C)
+    with torch.no_grad():
+        m.cov_skip.copy_(torch.tensor([1.0, -2.0]))
+    base = m(torch.cat([x, torch.zeros(3, C)], dim=1), ring(n))
+    assert torch.allclose(m(torch.cat([x, z], dim=1), ring(n)) - base, z @ m.cov_skip, atol=1e-5)
 
 
 def test_reliability_weights():
@@ -102,3 +134,7 @@ def test_model_args_inputs():
         model_args("genet@cell=1", args)
     with pytest.raises(ValueError):
         model_args("gcn@icc=yes", args)
+    assert model_args("gcn@cell=skip", args).cell == "skip"
+    for bad in ("enet@cell=skip", "lgbm@cell=skip", "genet@cell=skip"):
+        with pytest.raises(ValueError):
+            model_args(bad, args)

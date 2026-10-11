@@ -47,11 +47,16 @@ Model names are ``[enet+]<arch>[_<graph>]``:
          Two input settings (a teammate's ideas):
          ``cell=1``  add the 6 estimated blood-cell proportions
                      (``cell_composition``, --cell-reference) as covariates;
-                     standardized and imputed with inner-train rows.
+                     standardized and imputed with inner-train rows, then
+                     clipped to +-``--cov-clip`` SDs (sorted-cell samples are
+                     10+ SDs out). Neural nets take them through zero-initialized
+                     weights (same initial weights as without them): a shift of
+                     the first hidden layer / of every node state, plus the skip.
+         ``cell=skip``  neural nets only: covariates enter the linear skip only.
          ``icc=real|shuffled``  use per-probe reliability (``probe_reliability``,
                      --icc-source) as the percentile rank among the selected
                      CpGs (missing = median). enet: column weights r^gamma
-                     (= penalty factors r^-gamma), gamma tuned on validation
+                     (= L1 penalty factors r^-gamma, L2 r^-2 gamma), gamma tuned on validation
                      (0 = ElasticNet); senet: the mixing m_j above; GNNs: the
                      reliability inputs of ``GNNClock``. ``shuffled`` permutes
                      the scores across CpGs (control).
@@ -115,7 +120,7 @@ GRAPH_LABELS = {"comethyl": "real graph", "rewired": "rewired", "er": "random ER
 
 TUNABLE = ("lr", "weight_decay", "dropout", "hidden", "layers", "heads", "epochs", "patience", "batch",
            "res_lr", "res_weight_decay", "res_patience", "lgbm_rounds")
-INPUTS = {"cell": ("0", "1"), "icc": ("none", "real", "shuffled")}   # per-model input settings (strings)
+INPUTS = {"cell": ("0", "1", "skip"), "icc": ("none", "real", "shuffled")}   # per-model input settings (strings)
 
 
 def model_args(name: str, args: argparse.Namespace) -> argparse.Namespace:
@@ -137,8 +142,10 @@ def model_args(name: str, args: argparse.Namespace) -> argparse.Namespace:
         setattr(out, key, type(getattr(args, key))(float(value)) if isinstance(getattr(args, key), int)
                 else float(value))
     _, arch, _ = parse_model(name)
-    if out.cell == "1" and arch == "genet":
+    if out.cell != "0" and arch == "genet":
         raise ValueError(f"{name}: genet takes no covariates")
+    if out.cell == "skip" and arch not in ("mlp",) + CONVS:
+        raise ValueError(f"{name}: cell=skip is for neural nets (linear models and trees use cell=1)")
     if out.icc != "none" and arch in ("lgbm", "mlp", "genet"):
         raise ValueError(f"{name}: icc is defined for enet, senet and GNNs only")
     return out
@@ -455,9 +462,11 @@ def fit_models(X, cpg_names, tr, va, targets, protocol, cohorts, donors, age, se
         mu, sd = np.nanmean(cov[tr], axis=0), np.nanstd(cov[tr], axis=0)
         sd = np.where(sd > 0, sd, 1.0)
 
+        clip = getattr(args, "cov_clip", 0.0) or np.inf
+
         def zc(M):
             M = np.where(np.isnan(M), mu, M)
-            return torch.as_tensor((M - mu) / sd, dtype=torch.float32, device=A_tr.device)
+            return torch.as_tensor(np.clip((M - mu) / sd, -clip, clip), dtype=torch.float32, device=A_tr.device)
 
         Z = {"tr": zc(cov[tr]), "va": zc(cov[va]), **{t: zc(feats["target_cov"][t]) for t in A_t}}
     rel = {}
@@ -481,7 +490,7 @@ def fit_models(X, cpg_names, tr, va, targets, protocol, cohorts, donors, age, se
         ei = graph[0]
         mseed = model_seed(name, seed, fold)
         r = rel[args.icc] if args.icc != "none" else None
-        if args.cell == "1":
+        if args.cell != "0":
             if Z is None:
                 raise ValueError(f"{name}: cell=1 needs feats['cov']")
             Dtr, Dva = torch.cat([A_tr, Z["tr"]], dim=1), torch.cat([A_va, Z["va"]], dim=1)
@@ -518,11 +527,13 @@ def fit_models(X, cpg_names, tr, va, targets, protocol, cohorts, donors, age, se
         else:
             torch.manual_seed(mseed)                    # initial weights depend on the seed only
             if arch == "mlp":
-                model = MLPClock(n + n_extra, dropout=args.dropout)
+                model = MLPClock(n, dropout=args.dropout, num_covariates=n_extra,
+                                 covariate_shift=args.cell != "skip")
             else:
                 deg = torch.bincount(degree(ei[1], n, dtype=torch.long)) if arch == "pna" else None
                 model = GNNClock(n, arch, hidden=args.hidden, num_layers=args.layers, dropout=args.dropout,
                                  heads=args.heads, deg=deg, num_covariates=n_extra,
+                                 covariate_shift=args.cell != "skip",
                                  reliability=None if r is None else torch.as_tensor(r, dtype=torch.float32))
             model = model.to(A_tr.device)
             if residual:
@@ -723,6 +734,8 @@ def main() -> None:
     ap.add_argument("--cell", default="0", choices=INPUTS["cell"], help="default for models without @cell=")
     ap.add_argument("--icc", default="none", choices=INPUTS["icc"], help="default for models without @icc=")
     ap.add_argument("--cell-reference", default="reinius", choices=["reinius", "salas"])
+    ap.add_argument("--cov-clip", type=float, default=0.0,
+                    help="clip standardized covariates to +-this many SDs (0 = no clipping)")
     ap.add_argument("--icc-source", default="sugden", choices=["sugden", "zhang", "bose"])
     ap.add_argument("--icc-gammas", nargs="+", type=float, default=[0.0, 0.5, 1.0, 2.0],
                     help="reliability exponents tried by enet@icc (0 = ElasticNet)")
@@ -766,7 +779,7 @@ def main() -> None:
     print(f"mapped X {tuple(X.shape)} (CPU; compute on {args.device}) in {time.time() - t0:.0f}s", flush=True)
     margs = [model_args(m, args) for m in args.models]
     feats = {}
-    if any(a.cell == "1" for a in margs):
+    if any(a.cell != "0" for a in margs):
         from cell_composition import load_cell_composition
 
         feats["cov"] = load_cell_composition("train", args.cell_reference).reindex(samples.index).to_numpy()
@@ -783,6 +796,8 @@ def main() -> None:
         from sample_quantiles import load_sample_quantiles
 
         feats["qnorm"] = load_sample_quantiles("train")
+        if len(feats["qnorm"]) != X.shape[0]:
+            raise RuntimeError("sample_quantiles_train.npy does not match the matrix; rerun src/sample_quantiles.py")
         if args.final:
             feats["qnorm_bench"] = load_sample_quantiles("bench")
 
@@ -792,6 +807,18 @@ def main() -> None:
 
         Xb, bench_cpgs, bench = load_bench_matrix()
         assert bench_cpgs == cpg_names, "benchmark and training CpG columns differ"
+        if "qnorm_bench" in feats:
+            from sample_quantiles import observed_fraction
+
+            if len(feats["qnorm_bench"]) != Xb.shape[0]:
+                raise RuntimeError("sample_quantiles_bench.npy does not match the matrix; rerun src/sample_quantiles.py")
+            # A sample's quantile function uses its observed CpGs only. Samples that miss many
+            # common CpGs (27K arrays: 92%) describe another CpG set than the training target,
+            # and the map distorts them (e.g. beta 0.05 -> 0.6).
+            low = bench.loc[observed_fraction(Xb) < 0.95, "DatasetID"].value_counts()
+            if len(low):
+                raise SystemExit("--sample-norm quantile is not valid for benchmark samples with < 95% of the "
+                                 f"common CpGs observed: {low.to_dict()}")
         if "cov" in feats:
             feats["bench_cov"] = load_cell_composition("bench", args.cell_reference).reindex(bench.index).to_numpy()
         for seed in args.seeds:

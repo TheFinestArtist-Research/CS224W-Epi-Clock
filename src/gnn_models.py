@@ -74,7 +74,7 @@ class GNNClock(nn.Module):
       probes take more from message passing and reliable ones less.
     - ``num_covariates``: extra per-sample inputs after the CpG values (e.g. cell
       proportions). They shift every node's initial state (sample-level
-      conditioning) and enter the linear skip.
+      conditioning; off with ``covariate_shift=False``) and enter the linear skip.
 
     Args:
         num_nodes: number of CpGs (graph nodes).
@@ -85,11 +85,12 @@ class GNNClock(nn.Module):
         heads, num_relations, deg: passed to :func:`make_conv`.
         reliability: optional [num_nodes] tensor of per-CpG scores in [0, 1].
         num_covariates: number of per-sample covariate columns appended to ``x``.
+        covariate_shift: if False, covariates enter the linear skip only.
     """
 
     def __init__(self, num_nodes: int, conv: str = "gcn", hidden: int = 32, num_layers: int = 2,
                  dropout: float = 0.2, heads: int = 4, num_relations: int = 3, deg: torch.Tensor | None = None,
-                 reliability: torch.Tensor | None = None, num_covariates: int = 0):
+                 reliability: torch.Tensor | None = None, num_covariates: int = 0, covariate_shift: bool = True):
         super().__init__()
         self.kind = conv
         self.num_nodes = num_nodes
@@ -110,7 +111,7 @@ class GNNClock(nn.Module):
             self.rel_gate = nn.Parameter(torch.zeros(num_layers))
         self.num_covariates = num_covariates
         if num_covariates:
-            self.cov_proj = nn.Parameter(torch.zeros(num_covariates, hidden))
+            self.cov_proj = nn.Parameter(torch.zeros(num_covariates, hidden)) if covariate_shift else None
             self.cov_skip = nn.Parameter(torch.zeros(num_covariates))
 
     def zero_output(self) -> "GNNClock":
@@ -147,7 +148,7 @@ class GNNClock(nn.Module):
         if self.reliability is not None:
             value_proj = value_proj + self.reliability[:, None] * self.value_rel   # [N, H]
         h = x.unsqueeze(-1) * value_proj + self.node_emb               # [B, N, H]
-        if self.num_covariates:
+        if self.num_covariates and self.cov_proj is not None:
             h = h + (z @ self.cov_proj)[:, None, :]
         for layer, (conv, norm) in enumerate(zip(self.convs, self.norms)):
             update = self.dropout(torch.relu(norm(self._message_pass(conv, h, edge_index, edge_type))))
@@ -166,15 +167,28 @@ class GCNClock(GNNClock):
 
 
 class MLPClock(nn.Module):
-    """Two-hidden-layer MLP on the same CpG values, plus the same linear skip."""
+    """Two-hidden-layer MLP on the same CpG values, plus the same linear skip.
 
-    def __init__(self, num_inputs: int, hidden: tuple[int, int] = (256, 64), dropout: float = 0.2):
+    ``num_covariates``: extra per-sample inputs after the CpG values (e.g. cell
+    proportions). As in :class:`GNNClock` their weights are created last and start
+    at zero, so the model has the same initial weights and output as without them.
+    They enter the first hidden layer (off with ``covariate_shift=False``) and the
+    linear skip.
+    """
+
+    def __init__(self, num_inputs: int, hidden: tuple[int, int] = (256, 64), dropout: float = 0.2,
+                 num_covariates: int = 0, covariate_shift: bool = True):
         super().__init__()
+        self.num_inputs = num_inputs
         self.net = nn.Sequential(
             nn.Linear(num_inputs, hidden[0]), nn.ReLU(), nn.Dropout(dropout),
             nn.Linear(hidden[0], hidden[1]), nn.ReLU(), nn.Dropout(dropout),
             nn.Linear(hidden[1], 1))
         self.skip = nn.Linear(num_inputs, 1)
+        self.num_covariates = num_covariates
+        if num_covariates:
+            self.cov_in = nn.Parameter(torch.zeros(num_covariates, hidden[0])) if covariate_shift else None
+            self.cov_skip = nn.Parameter(torch.zeros(num_covariates))
 
     def zero_output(self) -> "MLPClock":
         """Start with output 0 (used when the model learns a correction to another clock)."""
@@ -185,4 +199,10 @@ class MLPClock(nn.Module):
 
     def forward(self, x: torch.Tensor, edge_index: torch.Tensor | None = None,
                 edge_type: torch.Tensor | None = None) -> torch.Tensor:
-        return self.net(x).squeeze(-1) + self.skip(x).squeeze(-1)
+        if not self.num_covariates:
+            return self.net(x).squeeze(-1) + self.skip(x).squeeze(-1)
+        x, z = x[:, :self.num_inputs], x[:, self.num_inputs:]
+        h = self.net[0](x)
+        if self.cov_in is not None:
+            h = h + z @ self.cov_in
+        return self.net[1:](h).squeeze(-1) + self.skip(x).squeeze(-1) + z @ self.cov_skip

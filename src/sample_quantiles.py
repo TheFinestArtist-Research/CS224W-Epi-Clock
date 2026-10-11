@@ -10,6 +10,12 @@ Leakage: each sample's quantile function uses only that sample's own betas (all
 common CpGs, no ages). The target is the mean quantile function of the
 training rows of each fold, so it is fit on training studies only.
 
+Missing values: a sample's quantile function uses its observed CpGs only. If a
+sample's missing CpGs are not random, its map shifts a little (GSE51057: 0.3-6.9%
+missing, mostly low-beta CpGs; about -0.1 years on ElasticNet predictions).
+Samples that miss many CpGs (27K arrays in the benchmark: 92%) cannot be mapped
+this way; ``train_gnn.py --final`` refuses them (:func:`observed_fraction`).
+
 Stored: ``../Data/processed/sample_quantiles_{train,bench}.npy``, float32
 [n_samples, G] with G = 1001 evenly spaced probabilities 0..1, rows in the
 order of the common matrices.
@@ -58,6 +64,17 @@ def compute(X, device="cuda", rows_per_block: int = 64) -> np.ndarray:
     for i in range(0, X.shape[0], rows_per_block):
         block = torch.from_numpy(np.ascontiguousarray(X[i:i + rows_per_block])).to(device)
         out[i:i + len(block)] = row_quantiles(block).cpu().numpy()
+    return out
+
+
+def observed_fraction(X, rows_per_block: int = 256) -> np.ndarray:
+    """Fraction of non-NaN columns in every row of X (numpy or memmap)."""
+    from memmap_pages import release_pages
+
+    out = np.empty(X.shape[0])
+    for i in range(0, X.shape[0], rows_per_block):
+        out[i:i + rows_per_block] = 1.0 - np.isnan(np.asarray(X[i:i + rows_per_block])).mean(axis=1)
+        release_pages(X)
     return out
 
 
