@@ -48,6 +48,13 @@ Tone for the blog: present these as differences in evaluation protocol, not as e
   (Colab, blog), confirm that the permission covers redistribution, or link to their repositories
   instead of copying. The original code lives outside our repo (`../Data/external/code/`); our
   changes are listed in `third_party/README.md`.
+- Reproduction status (details in `third_party/README.md` and LOG.md session 4):
+  - graphage-seq: the released test predictions give MAE 3.149 (epoch with the lowest test MAE)
+    and 3.192 (epoch with the lowest validation MAE).
+  - GraphAge: the released checkpoint gives MAE 3.43-4.35 on the published test split, depending
+    on the order in which the Kaggle study files are read (the training graph depends on it). In
+    the file order used by Li et al. it gives 3.8450 (MSE 35.035, R2 0.9491), the value of their
+    "PNA-GNN" row. Retraining with the authors' code (150 epochs) is queued.
 
 ## Other graph or knowledge-guided clocks (not independently re-checked)
 
