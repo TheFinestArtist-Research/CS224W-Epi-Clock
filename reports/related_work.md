@@ -54,7 +54,11 @@ Tone for the blog: present these as differences in evaluation protocol, not as e
   - GraphAge: the released checkpoint gives MAE 3.43-4.35 on the published test split, depending
     on the order in which the Kaggle study files are read (the training graph depends on it). In
     the file order used by Li et al. it gives 3.8450 (MSE 35.035, R2 0.9491), the value of their
-    "PNA-GNN" row. Retraining with the authors' code (150 epochs) is queued.
+    "PNA-GNN" row. Retraining with the authors' code (150 epochs, one run, on the graph of Li et
+    al.'s file order) gives test MAE 3.258 at the epoch chosen by validation (the authors' rule
+    picks the same epoch) and 3.141 at the last epoch. That is the paper's level; on the same test
+    set our MLP ensemble gives 3.156 (all training rows) and 3.305 +- 0.083 (GraphAge's training
+    size).
 
 ## Other graph or knowledge-guided clocks (not independently re-checked)
 

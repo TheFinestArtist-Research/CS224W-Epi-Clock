@@ -258,7 +258,7 @@ These runs used the old `--order windows` (live `os.listdir`), which listed the
 files alphabetically, the same order as `windows_listdir.txt` (checked: the first
 test ID of the windows run is the first test ID of the first study in that file).
 
-## Full training runs (prepared, not run yet)
+## Full training runs
 
 Both runners execute the authors' training loops unchanged: their epochs (150),
 optimizer, scheduler, split (fold 2), loss, batch size 1 and checkpoint save rule.
@@ -385,6 +385,34 @@ C:/venvs/cs224w/Scripts/python.exe third_party/run_graphage_seq.py --mode train 
   (the paper text does not say whether the row was retrained).
 * Our "val MAE" is not comparable to the notebook's: with another order, most of
   our fold-2 validation rows were training rows of the original run.
+
+### GraphAge: full training with the authors' code (2026-10-11)
+
+`run_graphage.py --mode train --order spartan` -> `results/third_party/graphage/train_spartan.json`
+and `train_log_spartan.csv`. The authors' training loop, 150 epochs, fold 2, one run with
+their seed (42; GPU kernels are not deterministic, so a rerun can differ). Graph of the Spartan
+order (4,635,140 edges). Wall time 7.95 h (median 187 s per epoch), peak RAM 9.5 GB.
+
+| Epoch chosen by | Epoch | Val MAE | Test MAE |
+|---|---|---|---|
+| authors' rule (val improves and test < 5.5) | 50 | 3.197 | **3.258** |
+| validation only | 50 | 3.197 | **3.258** |
+| lowest test MAE (reference only) | 88 | 3.204 | 3.139 |
+| last epoch | 150 | 3.207 | 3.141 |
+| paper (released checkpoint, authors' graph) | | 3.282 | 3.207 |
+
+* Retraining reaches the paper's level: 3.26 with the validation choice, 3.14 at the end of
+  training. The two rules pick the same epoch here, because test MAE is below 5.5 from epoch 6 on.
+* After epoch 100 the learning rate has decayed (8e-5 at the start, 8e-9 from epoch 100) and
+  test MAE is flat (3.140-3.141). Validation MAE is flat too (3.205-3.207) but stays above its
+  epoch-50 value, so the validation choice stops early. Over epochs 20-150, val and test MAE correlate (r = 0.95).
+* The released checkpoint on our rebuilt graphs gives 3.43-4.35 (previous section), while a model
+  trained on the rebuilt graph gives 3.14-3.26. So the gap there comes from pairing the checkpoint
+  with a graph it was not trained on, not from the code or the data.
+* Same test set, our baselines (`baselines_graphage_split.py`): MLP 3-seed ensemble 3.156 (all
+  training rows) and 3.305 +- 0.083 (80% subsets, about GraphAge's training size); ElasticNet
+  3.420 and 3.564 +- 0.045. Paired bootstrap SE between model families is 0.09-0.11, so one
+  GraphAge run is not clearly different from the MLP.
 
 ### Training time on this machine (not run to the end)
 

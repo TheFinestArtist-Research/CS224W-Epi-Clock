@@ -567,3 +567,14 @@ every graph give the same fit) and will be overwritten.
   - Under LSO, smoothing lowers MAE in 29 of 46 studies, but 3 large studies carry the whole pooled
     loss: GSE147740 (1,024 samples, +0.13 y each; 0.018 of the 0.029), GSE152026, GSE184269. By
     age, smoothing helps only the < 20 group (-0.05 y).
+- Queue reordered at 04:11 (Leonardo asked for the authors' trainings first): `queue11.sh` runs
+  GraphAge training, then graphage-seq training, then icc_gcn (stopped at 12 of 30 outer folds;
+  resumes), cell_v2, qnorm, prior_s12, cell_salas, cell_final. During GraphAge training free RAM
+  fell to about 2.4 GB (Chrome 8.5 GB, League client 2.6 GB); no stop happened.
+- GraphAge, full training with the authors' code (Spartan order graph, 150 epochs, one run, 7.95 h,
+  peak RAM 9.5 GB): test MAE 3.258 at the epoch chosen by validation (epoch 50; the authors' rule
+  picks the same epoch), 3.139 at the lowest-test epoch (88, reference only), 3.141 at the last
+  epoch. Paper 3.207. So the code reproduces the paper's level when the model is trained on the
+  graph it is tested with; the released checkpoint on a rebuilt graph gave 3.43-4.35. Same test
+  set: MLP ensemble 3.156 (all rows) / 3.305 +- 0.083 (GraphAge's training size), ElasticNet
+  3.420 / 3.564. Details in `third_party/README.md`.
