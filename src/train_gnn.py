@@ -757,10 +757,11 @@ def main() -> None:
     # X stays on the CPU (memory-mapped, shared through the OS file cache). Only column
     # blocks and the selected CpGs go to the GPU: the full matrix (5.4 GB) on a 16 GB
     # card left too little room, and Windows then spills GPU memory into system RAM.
+    # X stays a numpy memmap so the readers can release its pages after each block
+    # (memmap_pages.py); as a torch tensor it held all 5.4 GB in the working set.
     X, cpg_names, samples = load_common_matrix(mmap=True)
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", UserWarning)        # read-only memmap: we never write to X
-        X = torch.from_numpy(X)
+    # read-only memmap wrapped by torch.from_numpy inside the readers: we never write to X
+    warnings.filterwarnings("ignore", message="The given NumPy array is not writable", category=UserWarning)
     cohorts, donors = study_groups(samples), donor_ids(samples)
     print(f"mapped X {tuple(X.shape)} (CPU; compute on {args.device}) in {time.time() - t0:.0f}s", flush=True)
     margs = [model_args(m, args) for m in args.models]
