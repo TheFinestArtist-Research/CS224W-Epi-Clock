@@ -547,3 +547,23 @@ every graph give the same fit) and will be overwritten.
   cell_v2 (`--cov-clip 3`; enet, lgbm, mlp, gcn with and without cells, `gcn@cell=skip`, one run)
   -> qnorm -> prior_s12 -> cell_salas -> cell_final (benchmark) -> the authors' GraphAge and
   graphage-seq training (wait for 12 GB free RAM).
+
+### Results (added as jobs finish)
+
+- Probe reliability, linear models (`gnn_pilot_icc_linear`, 3 seeds x 5 folds, 142 min; MAE
+  random / LSO): ElasticNet 2.758 / 3.419; EN + reliability weights 2.773 / 3.404; EN + shuffled
+  reliability 2.762 / 3.420; graph-smoothed EN (`senet`) 2.742 / 3.448; `senet` on the rewired
+  graph 2.762 / 3.431; `senet` + reliability 2.750 / 3.415.
+  - Reliability weights: validation kept gamma = 0 (plain ElasticNet) in 11 of 15 LSO folds and
+    12 of 15 random folds, so the model equals ElasticNet in most folds. Change vs ElasticNet
+    (positive = lower MAE): -0.016 random, +0.015 LSO (1 fold won, 11 tied). Real vs shuffled
+    reliability: -0.011 / +0.016. No clear effect. (The interim seed-0 reading of "about 0.03
+    worse" did not hold over 3 seeds.)
+  - Graph smoothing: helps a little in the random split (+0.016 vs EN, 10 of 15 folds; real graph
+    vs rewired +0.021, 10 of 15) and hurts under LSO (-0.029 vs EN; real graph 0.016 worse than
+    rewired). Validation chose smoothing (lambda > 0) on the real graph in 15/15 random and 11/15
+    LSO folds, on the rewired graph in 6/15 and 5/15. So held-out training studies favor the real
+    graph, but that does not carry over to the test studies.
+  - Under LSO, smoothing lowers MAE in 29 of 46 studies, but 3 large studies carry the whole pooled
+    loss: GSE147740 (1,024 samples, +0.13 y each; 0.018 of the 0.029), GSE152026, GSE184269. By
+    age, smoothing helps only the < 20 group (-0.05 y).
