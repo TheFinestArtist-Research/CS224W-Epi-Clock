@@ -52,6 +52,7 @@ from build_common_cpgs import load_common_matrix
 from config import ADULT_AGE, FIGURES_DIR, N_OUTER_FOLDS, RESULTS_DIR, SEEDS
 from data import donor_ids, horvath_inverse, horvath_transform, study_groups
 from enet_gpu import ElasticNetCVGPU
+from memmap_pages import release_pages
 from metrics import grouped_metrics
 from splits import make_folds
 
@@ -107,6 +108,7 @@ def nested_feature_stats(X, rows: np.ndarray, y: np.ndarray, inner: np.ndarray, 
     for j0 in range(0, p, chunk):
         j1 = min(j0 + chunk, p)
         block = Xt[rows_x, j0:j1].to(dev, f64)      # (n, chunk)
+        release_pages(X)
         if transform is not None:
             block = transform(block, rows)
         obs = ~torch.isnan(block)
@@ -171,9 +173,18 @@ def prepare_design(X, rows: np.ndarray, cols: np.ndarray, fill: np.ndarray,
     Xt = X if isinstance(X, torch.Tensor) else torch.from_numpy(np.ascontiguousarray(X))
     src = Xt.device
     dev = src if device is None else torch.device(device)
-    # Columns first: gathering whole rows first would copy all 180k CpGs (GBs).
-    A = Xt.index_select(1, torch.as_tensor(cols, device=src)).index_select(
-        0, torch.as_tensor(rows, device=src)).to(dev, torch.float64)
+    if isinstance(X, np.memmap):
+        # Blocks of 512 rows (about 370 MB each); the mapped pages are released after each block.
+        rows_np, cols_t = np.asarray(rows), torch.as_tensor(cols)
+        parts = []
+        for i in range(0, len(rows_np), 512):
+            parts.append(torch.from_numpy(np.asarray(X[rows_np[i:i + 512]])).index_select(1, cols_t))
+            release_pages(X)
+        A = torch.cat(parts or [torch.empty(0, len(cols_t))]).to(dev, torch.float64)
+    else:
+        # Columns first: gathering whole rows first would copy all 180k CpGs (GBs).
+        A = Xt.index_select(1, torch.as_tensor(cols, device=src)).index_select(
+            0, torch.as_tensor(rows, device=src)).to(dev, torch.float64)
     if transform is not None:
         A = transform(A, rows)
     fill_t = torch.as_tensor(fill, dtype=torch.float64, device=dev)

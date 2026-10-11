@@ -29,6 +29,7 @@ import pandas as pd
 from build_common_cpgs import CPGS
 from config import PROCESSED_DIR, RESULTS_DIR
 from data import cpg_row_map, load_meta, read_probe_ids, read_study_matrix, sample_columns, study_files
+from memmap_pages import release_pages
 
 BETAS = PROCESSED_DIR / "bench_common_betas.npy"
 SAMPLES = PROCESSED_DIR / "bench_common_samples.tsv"
@@ -50,6 +51,7 @@ def gather_columns(X: np.ndarray, cols: np.ndarray, chunk: int = 512) -> np.ndar
     out = np.empty((X.shape[0], len(cols)), dtype=np.float32)
     for i in range(0, X.shape[0], chunk):
         out[i:i + chunk] = X[i:i + chunk][:, cols]
+        release_pages(X)
     return out
 
 
