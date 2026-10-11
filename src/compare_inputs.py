@@ -3,13 +3,18 @@
 Each comparison is a model and a reference that share the outer folds and the
 paired seed (``train_gnn.model_seed``); they differ only in one input setting
 (or, for the normalization runs, in the per-sample normalization of the inputs,
-which also changes which CpGs are selected). For each protocol we report:
+which also changes which CpGs are selected). Exception: in the first cell run
+(``gnn_pilot_cell``, "v1") ``mlp@cell=1`` drew other initial weights than ``mlp``
+(fixed since; the v2 run is paired). For each protocol we report:
 
 - pooled test MAE of both (mean and SD over seeds),
 - the paired difference ``reference - model`` (positive = the change helps),
-  mean and SD over seeds, and how many outer folds the model wins,
-- a noise floor: the same neural model rerun with the same settings and seed
-  (GPU training is not bit-reproducible), so a change smaller than this is noise,
+  mean and SD over seeds, and how many outer folds the model wins (a fold
+  difference below 1e-4 years is a tie, e.g. when validation picks the null option),
+- noise floors: the same neural model and seed twice in one run (GPU training is
+  not bit-reproducible), and in two runs (which also used other code versions).
+  A change smaller than the matching floor is noise; comparisons whose model and
+  reference come from different runs carry the run-to-run floor,
 - for focus studies (default GSE147740, the study where GNNs failed under
   leave-study-out), MAE and median signed error (bias) of both.
 
@@ -36,18 +41,28 @@ FOCUS = ("GSE147740",)
 
 # (idea, label, model runs, model, reference runs, reference)
 P, LIN, GCN = "gnn_pilot", "gnn_pilot_icc_linear", "gnn_pilot_icc_gcn"
-CELL, SALAS, QN = "gnn_pilot_cell", "gnn_pilot_cell_salas", "gnn_pilot_qnorm"
+CELL1, CELL, SALAS, QN = "gnn_pilot_cell", "gnn_pilot_cell_v2", "gnn_pilot_cell_salas", "gnn_pilot_qnorm"
 PRIOR = ("gnn_pilot_prior", "gnn_pilot_prior_s12")
+TIE = 1e-4                                       # years; smaller fold differences are ties
 COMPARISONS = [
-    # Noise floor: the same model and settings in two runs. ElasticNet is deterministic; neural
-    # nets are not (GPU scatter/matmul order), so their reruns differ even with the same seed.
-    ("noise", "MLP, rerun (same settings)", (CELL,), "mlp", (P,), "mlp"),
-    ("noise", "GCN, rerun (same settings)", (CELL,), "gcn", (P,), "gcn"),
+    # Noise floors. ElasticNet is deterministic; neural nets are not (GPU scatter/matmul
+    # order), so the same model, settings and seed differ between fits. gcn@lr=1e-3 is gcn.
+    ("noise", "GCN, same model twice in one run", (GCN,), "gcn@lr=1e-3", (GCN,), "gcn"),
+    ("noise", "MLP, same model in two runs", (CELL1,), "mlp", (P,), "mlp"),
+    ("noise", "GCN, same model in two runs", (CELL1,), "gcn", (P,), "gcn"),
+    # Cell proportions v2: clipped at 3 SD, neural-net pairs init-paired, all in one run.
     ("cell", "ElasticNet + cells", (CELL,), "enet@cell=1", (CELL,), "enet"),
     ("cell", "LightGBM + cells", (CELL,), "lgbm@cell=1", (CELL,), "lgbm"),
     ("cell", "MLP + cells", (CELL,), "mlp@cell=1", (CELL,), "mlp"),
-    ("cell", "GCN + cells", (CELL,), "gcn@cell=1", (CELL,), "gcn"),
+    ("cell", "GCN + cells (node shift + skip)", (CELL,), "gcn@cell=1", (CELL,), "gcn"),
+    ("cell", "GCN + cells (skip only)", (CELL,), "gcn@cell=skip", (CELL,), "gcn"),
     ("cell", "ElasticNet + cells (Salas ref.)", (SALAS,), "enet@cell=1", (SALAS,), "enet"),
+    ("cell", "LightGBM + cells (Salas ref.)", (SALAS,), "lgbm@cell=1", (SALAS,), "lgbm"),
+    # Cell proportions v1 (unclipped; the MLP pair is not init-paired). In the figure only until v2 exists.
+    ("cell_v1", "v1: ElasticNet + cells", (CELL1,), "enet@cell=1", (CELL1,), "enet"),
+    ("cell_v1", "v1: LightGBM + cells", (CELL1,), "lgbm@cell=1", (CELL1,), "lgbm"),
+    ("cell_v1", "v1: MLP + cells (unpaired init)", (CELL1,), "mlp@cell=1", (CELL1,), "mlp"),
+    ("cell_v1", "v1: GCN + cells (unclipped)", (CELL1,), "gcn@cell=1", (CELL1,), "gcn"),
     ("icc", "EN, reliability weights vs none", (LIN,), "enet@icc=real", (LIN,), "enet"),
     ("icc", "EN, reliability weights vs shuffled", (LIN,), "enet@icc=real", (LIN,), "enet@icc=shuffled"),
     ("icc", "Smoothed EN vs EN", (LIN,), "senet", (LIN,), "enet"),
@@ -65,8 +80,8 @@ COMPARISONS = [
     ("qnorm", "GCN rewired, quantile-normalized", (QN,), "gcn_rewired", (P,), "gcn_rewired"),
     ("qnorm", "GCN gene/STRING, quantile-normalized", (QN,), "gcn_prior", PRIOR, "gcn_prior"),
 ]
-IDEA_LABELS = {"noise": "rerun noise (no change)", "cell": "cell proportions", "icc": "probe reliability",
-               "qnorm": "sample normalization"}
+IDEA_LABELS = {"noise": "rerun noise (no change)", "cell": "cell proportions", "cell_v1": "cell proportions (v1)",
+               "icc": "probe reliability", "qnorm": "sample normalization"}
 
 
 def load_runs(runs, partial: bool):
@@ -110,16 +125,18 @@ def compare(samples: pd.DataFrame, partial: bool):
         keep = lambda d: d[[u in units for u in zip(d.protocol, d.seed, d.fold)]]  # noqa: E731
         pm, pr, fm, fr = keep(pm), keep(pr), keep(fm), keep(fr)
         mae_m, mae_r = pooled_mae(pm, age), pooled_mae(pr, age)
-        wins = fm.set_index(["protocol", "seed", "fold"]).test_mae < fr.set_index(["protocol", "seed", "fold"]).test_mae
+        gap = (fr.set_index(["protocol", "seed", "fold"]).test_mae
+               - fm.set_index(["protocol", "seed", "fold"]).test_mae)      # > 0: the model is better on the fold
         for protocol in sorted(set(mae_m.index.get_level_values(0))):
             d = (mae_r[protocol] - mae_m[protocol]).dropna()
-            w = wins.xs(protocol, level="protocol")
+            g = gap.xs(protocol, level="protocol")
             rows.append({"idea": idea, "comparison": label, "model": model, "reference": ref,
                          "model_run": "+".join(mruns), "reference_run": "+".join(rruns), "protocol": protocol,
-                         "n_seeds": len(d), "n_folds": len(w),
+                         "n_seeds": len(d), "n_folds": len(g),
                          "mae_model": mae_m[protocol].mean(), "mae_model_sd": mae_m[protocol].std(),
                          "mae_ref": mae_r[protocol].mean(), "mae_ref_sd": mae_r[protocol].std(),
-                         "delta": d.mean(), "delta_sd": d.std(), "fold_wins": int(w.sum())})
+                         "delta": d.mean(), "delta_sd": d.std(), "fold_wins": int((g > TIE).sum()),
+                         "fold_ties": int((g.abs() <= TIE).sum())})
         for side, p in (("model", pm), ("reference", pr)):
             p = p[(p.protocol == "lso") & study.reindex(p.SampleID).isin(FOCUS).to_numpy()]
             if p.empty:
@@ -145,8 +162,12 @@ def make_figure(comp: pd.DataFrame, foc: pd.DataFrame, path) -> None:
     import plot_style as ps
 
     ps.apply_style()
+    if (comp.idea == "cell").any():                 # v1 cell rows stay in the table only once v2 exists
+        comp = comp[comp.idea != "cell_v1"]
+        foc = foc[foc.idea != "cell_v1"] if not foc.empty else foc
     labels = list(dict.fromkeys(comp.comparison))
-    colors = {"noise": ps.DEEMPH, "cell": ps.BLUE, "icc": ps.ORANGE, "qnorm": ps.AQUA}
+    colors = {k: c for k, c in {"noise": ps.DEEMPH, "cell": ps.BLUE, "cell_v1": ps.BLUE_RAMP[3],
+                                "icc": ps.ORANGE, "qnorm": ps.AQUA}.items() if (comp.idea == k).any()}
     fig, axes = plt.subplots(1, 3, figsize=(15, 0.36 * len(labels) + 2.2), sharey=True,
                              gridspec_kw={"wspace": 0.08})
     y = np.arange(len(labels))
@@ -155,9 +176,11 @@ def make_figure(comp: pd.DataFrame, foc: pd.DataFrame, path) -> None:
         ax.barh(y, sub.delta, xerr=sub.delta_sd.fillna(0), height=0.6,
                 color=[colors.get(i, ps.INK_2) for i in sub.idea], error_kw={"elinewidth": 1, "capsize": 2})
         ax.axvline(0, color=ps.INK, lw=0.8)
-        for yi, (v, e, wins, n) in enumerate(zip(sub.delta, sub.delta_sd.fillna(0), sub.fold_wins, sub.n_folds)):
+        for yi, (v, e, wins, ties, n) in enumerate(zip(sub.delta, sub.delta_sd.fillna(0), sub.fold_wins,
+                                                        sub.fold_ties, sub.n_folds)):
             if np.isfinite(v):                          # label just past the error bar
-                ax.text(v + e if v >= 0 else v - e, yi, f" {v:+.2f} ({wins:.0f}/{n:.0f}) ", va="center",
+                tied = f", {ties:.0f} tied" if ties else ""
+                ax.text(v + e if v >= 0 else v - e, yi, f" {v:+.2f} ({wins:.0f}/{n:.0f}{tied}) ", va="center",
                         ha="left" if v >= 0 else "right", fontsize=7, color=ps.INK_2)
         lo, hi = np.nanmin(sub.delta - sub.delta_sd.fillna(0)), np.nanmax(sub.delta + sub.delta_sd.fillna(0))
         pad = 0.45 * max(hi - lo, 0.1)
@@ -203,7 +226,7 @@ def main() -> None:
     comp.to_csv(OUT / "comparisons.csv", index=False)
     foc.to_csv(OUT / "focus_studies.csv", index=False)
     show = comp[["comparison", "protocol", "n_seeds", "n_folds", "mae_ref", "mae_model", "delta", "delta_sd",
-                 "fold_wins"]]
+                 "fold_wins", "fold_ties"]]
     print(show.round(3).to_string(index=False))
     if not foc.empty:
         print(foc.round(2).to_string(index=False))

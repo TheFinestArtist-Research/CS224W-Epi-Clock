@@ -456,7 +456,8 @@ every graph give the same fit) and will be overwritten.
   ElasticNet `senet`, a per-layer reliability gate in `GNNClock`); `--sample-norm quantile`
   (`src/sample_quantiles.py`: each sample mapped through its own beta distribution onto the mean
   distribution of the inner-train rows). New optional parts start at zero, so with them a model has
-  the same initial weights as without.
+  the same initial weights as without. (Correction, session 5: true for GNNClock, not for the MLP
+  in this run; `mlp@cell=1` widened the first layer and drew other weights. Fixed in 33df5e6.)
 - Authors' code (permission by email, 2026-10-10): clones in `../Data/external/code/`, runners and
   provenance in `third_party/`. `--mode train` runs their training loops unchanged, plus a
   per-epoch val/test log and `--resume`.
@@ -473,6 +474,8 @@ every graph give the same fit) and will be overwritten.
 - Cell proportions as covariates (3 seeds; MAE, random / LSO; change = with - without):
   ElasticNet 2.760 / 3.432 (+0.003 / +0.013), LightGBM 2.802 / 4.067 (-0.007 / +0.010),
   MLP 3.269 / 4.367 (+0.004 / +0.233), GCN 3.611 / 4.880 (+0.220 / +0.613). No model improves.
+  (Session 5 review: the MLP pair was not init-paired, and the GCN loss sits mostly on sorted-cell
+  samples whose standardized proportions reach 13.6 SD; rerun as v2 with clipping, see session 5.)
 - Rerun noise: the same GCN (same settings and seeds) in the pilot run and in this run differs by
   0.62 +- 0.29 years under LSO (0.05 random); MLP 0.10 +- 0.21. ElasticNet is identical. So GCN
   LSO differences below about 0.6 years are within run-to-run noise. To check: a duplicate model
@@ -517,3 +520,30 @@ every graph give the same fit) and will be overwritten.
 - Probe-reliability runs (linear and GCN), Salas sensitivity, quantile normalization runs.
 - A duplicate-model run to measure GPU nondeterminism directly.
 - The authors' training runs, then report their selection rule vs validation-only selection.
+
+## Session 5 - 2026-10-11: memory fix, code review of the input ideas, queue restart
+
+### What changed
+
+- Memory: reading column blocks of the memory-mapped matrices kept every touched page in the
+  process working set (training 5.4 GB, benchmark 7.5 GB; the `--final` job held both and was
+  stopped). `src/memmap_pages.py` drops the pages after each block (VirtualUnlock); `train_gnn.py`
+  keeps X as a numpy memmap so this applies. A training job now peaks at about 2.3 GB (was 7 GB).
+- Code review (workflow: 5 reviewers - leakage, linear models, GNN inputs, quantile normalization,
+  analysis - and one verifier per finding). Confirmed and fixed (33df5e6):
+  - `mlp@cell=1` was not init-paired with `mlp` (wider first layer, other random weights).
+    MLPClock now takes covariates through zero-initialized weights, like GNNClock.
+  - GCN with cells lost most on sorted-cell samples (standardized proportions up to 13.6 SD; random
+    split, |z| > 5: GCN 4.33 -> 6.14 vs MLP 4.20 -> 4.42). New `--cov-clip` (SDs) and `@cell=skip`
+    (covariates only in the linear skip).
+  - Benchmark quantile normalization would distort samples that miss many CpGs (27K arrays: 92%
+    absent; beta 0.05 -> about 0.6). `--final --sample-norm quantile` now refuses them.
+  - `compare_inputs.py`: ties (|fold difference| <= 1e-4 y) counted apart from wins; a within-run
+    duplicate (`gcn@lr=1e-3` = `gcn`) as noise floor; cell v2 rows; v1 rows kept in the table.
+  - Refuted by the verifiers: Salas-reference leakage, the senet alpha range, and the qnorm
+    reference-run choice. Minor, noted only: non-random missing values shift a sample's quantile
+    map slightly (GSE51057, about -0.1 years).
+- Queue (`queue10.sh`, scratchpad): icc_linear (running) -> icc_gcn (with the duplicate GCN) ->
+  cell_v2 (`--cov-clip 3`; enet, lgbm, mlp, gcn with and without cells, `gcn@cell=skip`, one run)
+  -> qnorm -> prior_s12 -> cell_salas -> cell_final (benchmark) -> the authors' GraphAge and
+  graphage-seq training (wait for 12 GB free RAM).
