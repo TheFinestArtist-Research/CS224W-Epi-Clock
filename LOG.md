@@ -586,3 +586,40 @@ every graph give the same fit) and will be overwritten.
 - Claim check (workflow, 2 verifiers recomputing from the raw files): 22 of 31 claims confirmed;
   1 wrong (the learning-rate epoch) and 8 worded too strongly. All fixed above, in
   `third_party/README.md` and in `reports/related_work.md`.
+- Queue change at 13:38: after Leonardo closed other apps (about 15 GB free), `queue12.sh` runs our
+  jobs (icc_gcn, cell_v2, qnorm, prior_s12, cell_salas, cell_final; one at a time, each waits for
+  6 GB free RAM) next to the graphage-seq training. Sharing the machine slows both (nvidia-smi spot
+  checks showed the GPU at 98-100%, so probably GPU contention): graphage-seq epochs take about
+  555-630 s instead of 314-360 s. Paused 15:47-19:30 at Leonardo's request (both
+  processes suspended and resumed in place); the 13,480 s fold time of `gcn@lr=1e-3` (LSO, seed 2,
+  fold 4) includes the pause.
+- Probe reliability, GCN (`gnn_pilot_icc_gcn`, 3 seeds x 5 folds; MAE random / LSO): ElasticNet
+  2.758 / 3.419; GCN 3.452 / 5.145; the same GCN fitted a second time in the run (`gcn@lr=1e-3`,
+  same settings and initial weights) 3.482 / 4.983; GCN + reliability gate 3.480 / 4.776; GCN +
+  shuffled reliability 3.455 / 4.708.
+  - Re-fit noise under LSO is large. The duplicate GCN differs from the first fit by 0.162 +- 0.319
+    (seed SD) in pooled MAE, and single folds differ by up to 3.2 years (seed 2 fold 1: 8.38 vs
+    5.22). Across runs, plain GCN under LSO gave 4.267 (`gnn_pilot_cell`), 4.889 (`gnn_pilot`),
+    4.983 and 5.145 (this run): a range of 0.88 years for the same settings. In the random split the
+    four fits span 3.392-3.482.
+  - Reliability gate vs plain GCN: LSO +0.369 +- 0.839 (8 of 15 folds won), random -0.028 +- 0.086.
+    Real vs shuffled reliability: LSO -0.068 +- 0.247 (real wins 9 of 15 folds), random -0.025 +-
+    0.058. The reliability scores have no detectable effect (real is no better than shuffled). The
+    LSO gain of the gate itself comes from seed 2 only (per seed -0.17, -0.05, +1.34; in seed 2
+    both gated fits beat both plain fits by more than 1 year), so 3 seeds cannot tell whether the
+    gate helps under LSO.
+  - Where the LSO noise comes from: per-study MAE of near-identical GCN fits disagrees most on
+    GSE147740 (n = 1,024; seed 0: 7.19, 5.27, 11.08, 6.97 for the four GCN variants vs ElasticNet
+    2.21) and on small studies such as GSE130748 (n = 37). In 92 of 138 study-seed cells every GCN
+    variant has a higher MAE than ElasticNet.
+  - Consequence: under LSO, a same-run duplicate differs by 0.16 +- 0.32 (up to 0.41 per seed), and
+    plain GCN fits from three runs (different code versions) span 0.88 years. With 3 seeds, GCN
+    differences below about 0.4 years are within the measured re-fit noise, and differences up to
+    about 0.9 years need the same sign in every seed before they mean anything. In the random split
+    the floor is about 0.1 years. Earlier LSO readings: plain GCN vs no-edge GCN in the pilot (GCN
+    worse by 0.28 +- 0.45, mixed signs) is within the noise. GCN + cells v1 (-0.613 +- 0.301) is
+    worse in all 3 seeds and also in the random split (-0.22, beyond the 0.1 floor), so it is likely
+    a real loss (the unclipped covariates found in the code review).
+  - Claim check (workflow, 2 verifiers recomputing from the raw files): all numbers confirmed; the
+    free-RAM figure (14 -> 15 GB) was wrong, the GPU-bottleneck claim had no logged evidence, and
+    three conclusions were worded too strongly. Fixed above.
