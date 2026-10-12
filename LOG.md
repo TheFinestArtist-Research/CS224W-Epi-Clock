@@ -623,3 +623,95 @@ every graph give the same fit) and will be overwritten.
   - Claim check (workflow, 2 verifiers recomputing from the raw files): all numbers confirmed; the
     free-RAM figure (14 -> 15 GB) was wrong, the GPU-bottleneck claim had no logged evidence, and
     three conclusions were worded too strongly. Fixed above.
+- Low-memory stop (between 19:45 and 20:43; free RAM 3.9 GB at 20:43, with about 10 GB held by
+  another project's Python jobs): Claude Code stopped its background tasks for `queue12.sh` and the
+  waiters. Only the task wrappers stopped: the `queue12.sh` bash process and the Python jobs kept
+  running (I first reported the queue as stopped; that was wrong). The queue finished cell_v2
+  (23:37), qnorm (02:19), prior_s12 (02:56) and cell_salas (04:04) and started cell_final at 04:04.
+- Cell proportions on the benchmark (`gnn_final_cell`, `--final`, 3 seeds, 10.8 min; queue12 done
+  04:15; ComputAgeBench score, mean +- SD over seeds): ElasticNet 12.64 +- 2.92 -> with cells
+  12.30 +- 2.87 (per seed -1.11, 0.00, +0.07); LightGBM 15.91 +- 1.76 -> 15.44 +- 1.83 (+0.04,
+  -1.19, -0.26). Healthy-control MedAE barely moves (ElasticNet 3.46 -> 3.46, LightGBM 3.28 ->
+  3.37). The plain models in this run reproduce `gnn_final` exactly. Cells do not raise the score.
+  `results/benchmark/` and `fig_benchmark.png` now also list the `[cell]` rows.
+- Overnight runs analyzed by a workflow (one analyst per idea, one verifier per analyst
+  recomputing every claim from the raw files; 4 numbers or labels were wrong and 6 claims too
+  strong; all fixed below). MAE in
+  years, 3 seeds x 5 folds, change = reference - model (positive = helps).
+- Determinism (new): ElasticNet, LightGBM and the MLP give bit-identical predictions within one
+  code version (the MLP in `gnn_pilot_cell` and `gnn_pilot_cell_v2` is identical). Only the GCN
+  varies between fits (v1 vs v2 plain GCN: 3.3 years per sample under LSO). So the 0.095 "MLP in
+  two runs" floor measures code changes since the pilot, not GPU noise. `compare_inputs.py` now
+  uses the same-code cell v2 run as the MLP and GCN reference for normalization.
+- Cell proportions v2 (`gnn_pilot_cell_v2`, clipped at 3 SD, init-paired, 243 min) and Salas
+  reference (`gnn_pilot_cell_salas`, 68 min), random / LSO:
+  - ElasticNet -0.001 / -0.009 and LightGBM +0.006 / -0.011: a precise null (deterministic).
+    ElasticNet + cells is slightly worse in 8 of 9 non-tied LSO folds.
+  - MLP -0.019 / -0.189 +- 0.322 (LSO per seed +0.108, -0.532, -0.143). Because the MLP is
+    deterministic, its per-study losses are input effects: GSE56105 (n = 614) and GSE130748 get
+    worse in all 6 seed comparisons (v1 and v2).
+  - GCN, node shift + skip: +0.027 / -0.228 +- 0.517 (mixed signs). Skip only: +0.073 / +0.004
+    +- 0.841; the random gain is mostly a weak v2 plain GCN (vs the mean of 5 plain fits: +0.031).
+  - v1 -> v2: the random-split GCN loss (-0.220) is gone (+0.027). But 59% of the v1 loss was on
+    bulk samples with |z| <= 3, whose test inputs clipping does not change, so the fix (one fit
+    each) acts through training or is re-fit noise.
+  - Correction to the session-5 review: per-fold standardized proportions reach |z| 15.2 (random)
+    and 30.8 (LSO); the 13.6 SD figure came from standardizing over all 7,418 rows.
+  - Salas vs Reinius: differences <= 0.025. Every GCN variant loses to ElasticNet in 15/15 folds in
+    both protocols. Bottom line: drop cell proportions as a model input (precise null for the
+    linear and tree models; for MLP and GCN only effects above about 0.5-0.9 years are ruled out).
+- Quantile normalization (`gnn_pilot_qnorm`, 162 min):
+  - Leakage audit (both agents, code read and re-run of the project's selection code): the target
+    distribution is the mean quantile function of inner-train rows; CpG screen, imputation and
+    scaling are fit on normalized inner-train rows; each test sample uses only its own quantiles.
+    No test statistic enters. Two label-free caveats: the common CpG set is defined by presence in
+    all 46 studies (shared by all runs), and the idea came from LSO test-fold failures, so this is
+    exploratory until checked on held-out data.
+  - ElasticNet 2.758 / 3.419 -> 2.616 / 3.106: +0.142 +- 0.021 random (15/15 folds), +0.313 +-
+    0.147 LSO (per seed +0.151, +0.351, +0.437; 13/15). LightGBM 2.809 / 4.057 -> 2.747 / 3.628:
+    +0.062 / +0.429 +- 0.166 (13/15). Both references are deterministic, so these are exact.
+  - MLP (same-code reference): -0.139 random (all seeds worse), +0.287 LSO (per seed -0.002,
+    +0.299, +0.565). GCN: -0.057 / +0.765 +- 1.025 vs the same-code run; the normalized GCN is lower
+    than every unnormalized fit in each LSO seed, but only by 0.07-0.14 against the best one.
+  - The random-vs-LSO gap shrinks: ElasticNet 0.661 -> 0.490 (seed 0 barely changes), LightGBM
+    1.248 -> 0.881.
+  - Ranking inside the run: ElasticNet, LightGBM and MLP are 1st-3rd in every protocol and seed;
+    GCN and gene/STRING GCN swap places; rewired GCN is last in 5 of 6. LSO: 3.106, 3.628, 3.847,
+    4.137, 4.136, 4.450. Under LSO GCN beats its rewired graph by 0.313 +- 0.172 (same sign in all
+    seeds), but same-run duplicate fits differ more per fold
+    (0.72) than GCN and rewired do (0.47), and the sparse gene/STRING graph beats rewired by the
+    same margin, so "a shuffled dense graph hurts" fits as well as "the real graph helps".
+  - Where the ElasticNet LSO gain comes from: 34 of 46 studies improve; 5 studies give 71%;
+    GSE130748 (n = 37, ages 70-83) alone gives 0.052 (bias +15.4 -> +1.5). 0.240 of the 0.313 is
+    within-study error.
+  - GSE147740: ElasticNet gets worse (2.67 -> 3.03, bias +1.42 -> +2.63), LightGBM better (2.91 ->
+    2.51). The normalized GCN (3.71) is inside the range of unnormalized GCN fits (3.54-6.79), so
+    this does not show that the beta shift caused the GNN failure. But none of 9 normalized GCN-type
+    fits exceeds MAE 5.14 on this study, while 9 of 20 unnormalized real-graph GCN/RGCN fits exceed
+    7: fewer failures, cause not proven.
+  - Normalization changes about 946 of the 2,000 selected CpGs, so the effect mixes rescaled inputs
+    with a different CpG set.
+- Gene/STRING prior GCN, 3 seeds (`gnn_pilot_prior` seed 0 + `gnn_pilot_prior_s12` seeds 1-2, 38
+  min): random 3.486 +- 0.037, LSO 4.983 +- 0.639 (5.422, 5.278, 4.250). Worse than ElasticNet and
+  LightGBM in every seed (LSO +0.69 to +2.20 vs ElasticNet; 1/15 folds won). Against plain GCN the
+  sign changes across seeds; the init-paired seed-0 comparison is 5.422 vs 5.265 (within noise).
+  GSE147740 gives most of the gap in seeds 0-1 (study MAE 12.62, 10.96, 2.57; bias -12.7, +10.9,
+  +0.5); validation did not flag those folds (val 3.35 vs test 9.91). This failure is shared by the
+  GCN family, not specific to the prior. The rewired prior exists for seed 0 only (4.322 vs 5.422,
+  driven by the GSE147740 fold). The prior graph is sparse: 2,353-3,344 edges per fold and 34-41%
+  of CpGs without edges. Under normalization it equals the plain GCN (4.136 vs 4.137) and is
+  worse than MLP, LightGBM and ElasticNet in every seed. No prior-specific effect is shown.
+
+### Open questions
+
+1. Make quantile normalization the default? It is the largest input effect so far, but it was
+   chosen after looking at LSO test folds. Confirm on held-out data first: the benchmark (needs
+   450K/EPIC-only scoring, since 27K samples are refused) or new outer seeds.
+2. Separate the two parts of the normalization effect: raw selection with normalized values, and
+   normalized selection with raw values.
+3. GCN re-fit noise under LSO: more seeds, or ensembles of re-fits, before any GCN-variant claim.
+
+### Next steps
+
+- graphage-seq training (epoch 90 of 150 at 04:10): summarize its selection rules when it ends.
+- Proposal: update the numbers (input ideas mostly null; normalization as an exploratory finding).

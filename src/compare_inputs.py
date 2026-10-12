@@ -45,8 +45,9 @@ CELL1, CELL, SALAS, QN = "gnn_pilot_cell", "gnn_pilot_cell_v2", "gnn_pilot_cell_
 PRIOR = ("gnn_pilot_prior", "gnn_pilot_prior_s12")
 TIE = 1e-4                                       # years; smaller fold differences are ties
 COMPARISONS = [
-    # Noise floors. ElasticNet is deterministic; neural nets are not (GPU scatter/matmul
-    # order), so the same model, settings and seed differ between fits. gcn@lr=1e-3 is gcn.
+    # Noise floors. ElasticNet, LightGBM and (within one code version) the MLP are deterministic;
+    # the GCN is not (GPU scatter order), so the same GCN, settings and seed differ between fits.
+    # gcn@lr=1e-3 is gcn. The two-run floors also contain code changes since the pilot.
     ("noise", "GCN, same model twice in one run", (GCN,), "gcn@lr=1e-3", (GCN,), "gcn"),
     ("noise", "MLP, same model in two runs", (CELL1,), "mlp", (P,), "mlp"),
     ("noise", "GCN, same model in two runs", (CELL1,), "gcn", (P,), "gcn"),
@@ -73,10 +74,13 @@ COMPARISONS = [
      "senet_rewired@icc=real"),
     ("icc", "GCN, reliability gate vs none", (GCN,), "gcn@icc=real", (GCN,), "gcn"),
     ("icc", "GCN, reliability gate vs shuffled", (GCN,), "gcn@icc=real", (GCN,), "gcn@icc=shuffled"),
+    # Normalization references: the cell v2 run used the same code as the qnorm run, and its MLP is
+    # bit-identical to the v1 MLP (deterministic within one code version), so it is the clean
+    # MLP/GCN reference. Rewired and gene/STRING GCN exist only in older-code runs.
     ("qnorm", "ElasticNet, quantile-normalized", (QN,), "enet", (P,), "enet"),
     ("qnorm", "LightGBM, quantile-normalized", (QN,), "lgbm", ("gnn_pilot_linear",), "lgbm"),
-    ("qnorm", "MLP, quantile-normalized", (QN,), "mlp", (P,), "mlp"),
-    ("qnorm", "GCN, quantile-normalized", (QN,), "gcn", (P,), "gcn"),
+    ("qnorm", "MLP, quantile-normalized", (QN,), "mlp", (CELL,), "mlp"),
+    ("qnorm", "GCN, quantile-normalized", (QN,), "gcn", (CELL,), "gcn"),
     ("qnorm", "GCN rewired, quantile-normalized", (QN,), "gcn_rewired", (P,), "gcn_rewired"),
     ("qnorm", "GCN gene/STRING, quantile-normalized", (QN,), "gcn_prior", PRIOR, "gcn_prior"),
 ]
