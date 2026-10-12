@@ -743,7 +743,10 @@ every graph give the same fit) and will be overwritten.
 - `train_gnn.py --qnorm-part {both,selection,values}`: normalize for the CpG screen only (models
   see raw values) or for the model inputs only (raw screen). Default unchanged: one LSO fold of
   ElasticNet, LightGBM and MLP with `--qnorm-part both` is bit-identical to `gnn_pilot_qnorm`.
-  `compare_inputs.py` has rows for the two parts.
+  `compare_inputs.py` has rows for the two parts. Runs: `gnn_pilot_qnorm_sel`, `gnn_pilot_qnorm_val`
+  (LSO and random), `gnn_final_qnorm_sel`, `gnn_final_qnorm_val` (benchmark; scored in
+  `results/benchmark_qnorm_parts/`, `benchmark_paired.py --suffix`), and `gnn_final_raw_now` (raw MLP
+  and GCN final fits with the current code, as a reference check; `benchmark_paired.py --samples-from`).
 - `third_party/run_graphage_seq.py --mode infer`: per-sample predictions of a finished training
   run's checkpoints, made by the authors' own evaluation function; it reproduces the logged
   validation and test MAE of all four checkpoints to within 6e-7 years. `--tag` names a further
@@ -813,3 +816,79 @@ every graph give the same fit) and will be overwritten.
   single seed (mean of 3), trained on all 2,951 training rows; at about graphage-seq's training
   size (80% subsets, 2,360-2,361 rows) the ensemble gives 3.305 +- 0.083. One run per side cannot
   show how typical either number is.
+- Normalization split into its two parts (`--qnorm-part`; `gnn_pilot_qnorm_sel`: CpG screen on
+  normalized values, models see raw values, i.e. the normalized run's CpG set; `gnn_pilot_qnorm_val`:
+  raw screen, i.e. the raw run's CpG set, with normalized values; ElasticNet, LightGBM, MLP; 3 seeds x
+  5 folds x 2 protocols; 15 and 13 min). Gain in MAE (reference - model, years), LSO / random, with
+  the same references as the full comparison (`compare_inputs.py`):
+
+  | Model | Full normalization | Screen only | Inputs only |
+  |---|---|---|---|
+  | ElasticNet | +0.313 / +0.142 | +0.062 / +0.015 | +0.328 / +0.109 |
+  | LightGBM | +0.429 / +0.062 | +0.049 / +0.020 | +0.215 / +0.022 |
+  | MLP | +0.287 / -0.139 | -0.427 / +0.068 | +0.218 / -0.067 |
+
+  - ElasticNet: normalized values alone give the whole LSO gain, in every seed (inputs only
+    +0.166, +0.402, +0.417 vs full +0.151, +0.351, +0.437; 14 of 15 folds). The changed CpG set adds
+    little (+0.062, 7 of 15 folds).
+  - LightGBM: neither part alone gives the full gain. Per LSO seed: full +0.456, +0.581, +0.252;
+    inputs only +0.332, +0.342, -0.029; screen only +0.089, +0.008, +0.049. So in seeds 1-2 the
+    two parts together give about 0.23 more than their sum.
+  - MLP: normalized inputs help under LSO (+0.218 +- 0.227); the normalized CpG set with raw values
+    hurts in LSO seeds 1-2 (-0.369, -0.907), mostly through GSE147740 (study MAE 7.52 +- 5.51 vs
+    3.47 for the raw run).
+- The two parts on the benchmark (`gnn_final_qnorm_sel`, `gnn_final_qnorm_val`: final fits, 3
+  seeds, ElasticNet, LightGBM, MLP; same 10,024 samples; `results/benchmark_qnorm_parts/`).
+  Healthy-control MAE vs raw, paired as above (normalized minus raw; negative = better):
+
+  | Model | Full normalization | Screen only | Inputs only |
+  |---|---|---|---|
+  | ElasticNet | -0.03 [-0.37, +0.19] | -0.36 [-1.16, +0.06] (-0.52, -0.29, -0.28) | +0.17 [-0.20, +0.53] (+0.27, +0.06, +0.18) |
+  | LightGBM | -0.66 [-1.26, -0.20] | -0.24 [-0.45, -0.08] (-0.47, -0.03, -0.21) | -0.41 [-0.94, -0.06] (-0.60, -0.31, -0.33) |
+  | MLP | +0.08 [-0.95, +1.15] | -0.89 [-1.56, -0.42] (-0.66, -2.15, +0.14) | +0.04 [-0.91, +1.02] (+0.46, -0.59, +0.26) |
+
+  (per seed in parentheses after the interval). The intervals resample studies on seed-averaged
+  errors, so they leave out fit-to-fit variation, which is large for the neural nets. Total scores
+  stay within seed noise (ElasticNet 12.33 raw, 12.77 screen only, 12.44 inputs only; LightGBM
+  14.93, 14.98, 14.29; MLP 10.34, 11.14, 10.22).
+  - Reference check (`gnn_final_raw_now`: raw MLP and GCN final fits with today's code): the MLP
+    is bit-identical to the `gnn_final` MLP (all 3 seeds, 31,212 predictions), so the raw MLP
+    reference is same-code. The GCN is not reproducible between fits: the refit changes
+    healthy-control MAE by -0.34, -0.29, +0.67 per seed (mean +0.015 [-0.38, +0.34];
+    `paired_hc_refit_noise.csv`). The normalized GCN's change (-0.34; per seed -1.09, -1.00,
+    +1.08) is within this refit noise.
+  - LightGBM is the one consistent case in MAE: under LSO and on the benchmark healthy controls both
+    parts lower the MAE on average (under LSO the screen only slightly, +0.049, and inputs only
+    +0.332, +0.342, -0.029 per seed, 9 of 15 folds), and the full normalization lowers it most. Its
+    benchmark total score does not improve (14.93 -> 14.31; AA1 12.33 -> 10.33).
+  - ElasticNet: under LSO the normalized inputs give the gain and the CpG set adds little; on the
+    benchmark the pattern is the other way round (inputs only slightly worse in all 3 seeds, screen
+    only better in all 3), and neither interval excludes 0.
+  - MLP: the normalized CpG set with raw values hurts under LSO (GSE147740). On the benchmark
+    controls it is lower on average (-0.89) but not in every seed (-0.66, -2.15, +0.14); most of
+    that comes from seed 1, where the raw MLP fit is poor (HC MAE 7.06 vs 5.54 and 4.82; bias
+    +3.92). Without seed 1 it is -0.26 [-0.64, +0.18].
+  - These are 9 exploratory comparisons chosen after the LSO results; with 95% intervals one could
+    exclude 0 by chance. What holds up in both evaluations is the lower MAE of LightGBM with full
+    normalization (LSO MAE and benchmark healthy-control MAE; not the benchmark score).
+
+### Open questions
+
+1. Normalization: keep it as an option for LightGBM-type models rather than the default for all?
+   For ElasticNet the LSO and benchmark results disagree on which part matters; for the MLP the
+   benchmark comparison is too noisy to tell (one poor raw fit drives it).
+2. graphage-seq: how large is the run-to-run spread of the authors' script? A second rerun
+   (`--tag _r2`) started at 15:40 (about 18 h).
+3. Do the AA1 changes under normalization reflect study offsets or biology? AA1 tasks have no
+   controls, so they cannot tell; AA2 tasks compare with controls of the same study and are less
+   exposed to study offsets.
+
+### Next steps
+
+- When the graphage-seq rerun `_r2` ends: `run_graphage_seq.py --mode infer --tag _r2` (queued) and
+  `graphage_seq_retrain_compare.py --tag _r2`; report the spread of the three runs.
+- Proposal (due Oct 20): input ideas mostly null; normalization lowers LightGBM's MAE under LSO
+  (+0.43 years) and on the benchmark healthy controls (-0.66 [-1.26, -0.20]) but not its benchmark
+  score (14.93 -> 14.31); other models inconsistent; still exploratory (the idea came from LSO test
+  folds, and LightGBM is 1 of 4 models checked); graph question unchanged (GCN family below
+  ElasticNet and LightGBM under LSO).

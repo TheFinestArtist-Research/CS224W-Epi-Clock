@@ -18,7 +18,7 @@ Run from ``Agent/``::
 
     C:\\venvs\\cs224w\\Scripts\\python.exe src/benchmark_paired.py --a gnn_final --b gnn_final_qnorm --out-tag _qnorm
 
-Output: results/benchmark<tag>/paired_hc.csv and paired_hc_by_study.csv.
+Output: results/benchmark<tag>/paired_hc<suffix>.csv and paired_hc_by_study<suffix>.csv.
 """
 
 from __future__ import annotations
@@ -53,6 +53,9 @@ def main() -> None:
     ap.add_argument("--b", default="gnn_final_qnorm", help="changed run")
     ap.add_argument("--models", nargs="*", default=None, help="models in both runs (default: all shared)")
     ap.add_argument("--out-tag", default="_qnorm", help="write to results/benchmark<tag>/")
+    ap.add_argument("--suffix", default="", help="output file suffix, e.g. _sel (paired_hc<suffix>.csv)")
+    ap.add_argument("--samples-from", default=None,
+                    help="also keep only the samples this run predicted (default: those both runs predicted)")
     args = ap.parse_args()
 
     meta = pd.read_csv(BENCH_SAMPLES, sep="\t", index_col=0)
@@ -62,6 +65,9 @@ def main() -> None:
     models = args.models or sorted(set(pa.model) & set(pb.model))
     seeds = sorted(set(pa.seed) & set(pb.seed))
     keep = hc.index[hc.index.isin(pa.SampleID) & hc.index.isin(pb.SampleID)]
+    if args.samples_from:
+        ps = pd.read_csv(RESULTS_DIR / args.samples_from / "bench_predictions.csv.gz", usecols=["SampleID"])
+        keep = keep[keep.isin(ps.SampleID)]
     print(f"{len(keep)} healthy controls in {hc.loc[keep].DatasetID.nunique()} studies; seeds {seeds}; "
           f"models {models}")
 
@@ -95,9 +101,9 @@ def main() -> None:
     res = pd.DataFrame(rows)
     out = RESULTS_DIR / f"benchmark{args.out_tag}"
     out.mkdir(parents=True, exist_ok=True)
-    res.to_csv(out / "paired_hc.csv", index=False)
+    res.to_csv(out / f"paired_hc{args.suffix}.csv", index=False)
     bs = pd.concat(by_study, ignore_index=True)
-    bs.to_csv(out / "paired_hc_by_study.csv", index=False)
+    bs.to_csv(out / f"paired_hc_by_study{args.suffix}.csv", index=False)
     print(res.round(3).to_string(index=False))
     for model in models:
         s = bs[bs.model == model].sort_values("diff")
