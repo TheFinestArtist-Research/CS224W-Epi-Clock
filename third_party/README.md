@@ -62,7 +62,8 @@ public Kaggle datasets.
 | `make_local_copies.py` | Writes the working copies and their `CHANGES.json` from the pinned clones. |
 | `local_patches.py` | Runtime helpers: row-blocked `make_graph`, `gc.collect` after graph builds, `os.listdir` order, `plt.show` that saves figures, safe `torch.load`, atomic checkpoint saves, RAM checks, peak RAM, edge digest. |
 | `run_graphage.py` | Runs the GraphAge working copy cell by cell (`--mode infer`, `train`, or `train-timing`). |
-| `run_graphage_seq.py` | Runs the graphage-seq script as written (`--mode train` or `train-timing`). |
+| `run_graphage_seq.py` | Runs the graphage-seq script as written (`--mode train` or `train-timing`); `--mode infer` gets per-sample predictions of a finished training run's checkpoints with the authors' evaluation function. |
+| `graphage_seq_retrain_compare.py` | Our graphage-seq training run next to the authors' (per-epoch logs, selection rules, learning-rate schedule, per-sample test predictions, our baselines on the same rows); writes `figures/fig_graphage_seq_retrain.png`. |
 | `compare_graphage_runs.py` | Puts the GraphAge inference runs (one per file order) side by side: edges, edge overlap, metrics, prediction shifts, edge digests. |
 | `../tests/test_third_party_graph.py` | Blocked `make_graph` == authors' function (both codes); `os.listdir` hook; order recovery; pickle allowlist; fast fingerprint == `np.corrcoef`; edge digest; training resume == uninterrupted run; the authors' loops still match the hooks' assumptions. |
 
@@ -307,6 +308,9 @@ C:/venvs/cs224w/Scripts/python.exe third_party/run_graphage.py --mode train --or
 C:/venvs/cs224w/Scripts/python.exe third_party/run_graphage_seq.py --mode train
 #   resume after a stop:
 C:/venvs/cs224w/Scripts/python.exe third_party/run_graphage_seq.py --mode train --resume
+#   afterwards: per-sample predictions of its checkpoints (~4 min, ~9.5 GB peak RAM), then the comparison
+C:/venvs/cs224w/Scripts/python.exe third_party/run_graphage_seq.py --mode infer
+C:/venvs/cs224w/Scripts/python.exe third_party/graphage_seq_retrain_compare.py
 ```
 
 Run folders: `<scratchpad>/third_party_runs/graphage_train_spartan/` and
@@ -423,6 +427,62 @@ is not comparable with ours.
   our model-family paired SE (0.09-0.11) as a guide, one GraphAge run is within about 1-2 SE of
   the MLP either way. GraphAge's per-sample predictions are not compared yet, and the training
   rows differ (Spartan fold 2 vs our subsets).
+
+### graphage-seq: full training with the authors' code (2026-10-12)
+
+`run_graphage_seq.py --mode train` -> `results/third_party/graphage_seq/train_spartan.json`,
+`train_log_spartan.csv` and `train_log_spartan_authors_metrics.csv` (the authors' own per-epoch
+CSV). Then `--mode infer` -> `retrain_predictions_spartan.csv.gz` and `retrain_infer_spartan.json`,
+and `graphage_seq_retrain_compare.py` -> `retrain_vs_authors_epochs.csv`,
+`retrain_vs_authors_test.csv` and `figures/fig_graphage_seq_retrain.png`.
+
+The authors' script, unchanged: 150 epochs, fold 2, the script's seeds (global seed 0 for random,
+NumPy and torch; random_state 42 for its train/test, train/val and KFold splits and the fold
+shuffle), their split (the 756 test rows come out in the order of their released prediction
+files) and graph (4,635,140 edges). One run, from epoch 1 without a restart (`train_spartan.json`
+shows `resume: true` only because the job was started with `--resume`; no checkpoint existed, and
+`log.txt` shows one start from epoch 1). The process was paused once for 3.7 h during epoch 30 (suspended and
+resumed in place); this does not change the computation, and the runs differ well before that
+epoch. Wall time 21.9 h including the pause (median 381 s per epoch, slower than the 336 s timing
+estimate because other jobs shared the machine at times, probably through GPU contention:
+nvidia-smi spot checks showed the GPU at 98-100%; the first 10 and last 12 epochs took 311-321 s); peak RAM 9.5 GB, GPU 2.64 GB allocated / 3.20 GB
+reserved. The inference run reproduces the logged validation and test MAE of every checkpoint
+to within 6e-7 years.
+
+| Epoch chosen by | Authors' run: epoch, val, test | Our run: epoch, val, test |
+|---|---|---|
+| authors' rule (val improves and test < 5.5) | 56, 3.258, **3.192** | 37, 3.373, **3.471** |
+| validation only | 56, 3.258, 3.192 | 37, 3.373, 3.471 |
+| lowest test MAE (their released predictions; reference only) | 84, 3.283, **3.149** | 54, 3.435, 3.300 |
+| last epoch | 150, 3.291, 3.152 | 150, 3.421, 3.305 |
+
+* The two runs start almost the same (epoch-1 training loss: authors 788.553, ours 788.606; the
+  first epoch's data order and initialization are fixed by the script) and then drift apart; GPU
+  arithmetic is not bit-reproducible, and our hardware and library versions differ from the
+  authors'. From epoch 5 on, single-epoch validation MAE often differs by 0.1-0.3 years between
+  the runs (0.41 at epoch 8), and both curves are noisy (after epoch 30, one-epoch spikes up to
+  4.39 in the authors' run). From epoch 56 on our validation MAE is above theirs in every epoch
+  (by 0.02-0.17; 0.13 from epoch 100 on).
+* The learning-rate scheduler (ReduceLROnPlateau on validation MAE, patience 4, factor 0.4)
+  reacts to that noise. In our run validation MAE stayed above its epoch-26 value (3.492) for
+  epochs 27-31, so the first cut came at epoch 31; in the authors' run it came at epoch 54.
+  Training MAE levelled off once the rate was down to about 2e-6 (from about epoch 55 in ours
+  and 75-80 in theirs): final training MAE 2.87 vs 1.85 years. The rate stopped falling at 8.4e-9
+  at epoch 82 in ours and 101 in theirs (min_lr is 1e-11, but a further cut would be smaller than
+  the scheduler's eps of 1e-8). Test MAE is flat after that in both runs (epochs 101-150: ours
+  3.305-3.307, theirs 3.150-3.152).
+* Per-sample comparison on the 756 test rows (`retrain_vs_authors_test.csv`): our last epoch vs
+  their released predictions, MAE +0.157 (paired bootstrap SE 0.061 over rows, 0.077 over
+  studies); the predictions for the same sample differ by 1.32 years on average (error
+  correlation 0.91). Without the 151 test samples aged 0 or below (118 at age 0 and 33 with small
+  negative, prenatal ages; 605 rows left): 4.075 vs 3.891.
+* Same test rows, our baselines (trained on all 2,951 training rows, more than the 2,361 fold-2
+  rows graphage-seq uses): AltumAge-style MLP 3-seed ensemble 3.156, single seeds 3.207-3.515
+  (mean 3.384), ElasticNet 3.420, LightGBM 3.703. On 80% subsets (2,360-2,361 rows, about
+  graphage-seq's training size): MLP ensemble 3.305 +- 0.083, ElasticNet 3.564 +- 0.045.
+* So one rerun of the authors' code gives 3.30-3.47 here, against 3.15-3.19 in their run. One
+  run per side cannot show how typical either number is; a second rerun (about 18 h) would
+  give a first estimate of the run-to-run spread.
 
 ### Training time on this machine (not run to the end)
 

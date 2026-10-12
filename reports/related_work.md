@@ -48,9 +48,18 @@ Tone for the blog: present these as differences in evaluation protocol, not as e
   (Colab, blog), confirm that the permission covers redistribution, or link to their repositories
   instead of copying. The original code lives outside our repo (`../Data/external/code/`); our
   changes are listed in `third_party/README.md`.
-- Reproduction status (details in `third_party/README.md` and LOG.md sessions 4-5):
+- Reproduction status (details in `third_party/README.md` and LOG.md sessions 4-6):
   - graphage-seq: the released test predictions give MAE 3.149 (epoch with the lowest test MAE)
-    and 3.192 (epoch with the lowest validation MAE).
+    and 3.192 (epoch with the lowest validation MAE). One retraining run with the authors' script
+    (2026-10-12; same split, graph, seed and 150 epochs) gives 3.471 at the validation-chosen
+    epoch (the authors' rule picks the same epoch) and 3.305 at the last epoch. The two runs
+    start almost the same (epoch-1 training loss: ours 788.61, theirs 788.55) but drift apart, and the
+    learning-rate scheduler, which reacts to the noisy validation MAE, first lowered the rate at
+    epoch 31 in our run vs epoch 54 in the authors' run. One run per side cannot say how
+    typical either result is. On the same test rows our AltumAge-style MLP gives 3.156 as a
+    3-seed ensemble and 3.384 as a single seed (mean of 3), trained on all 2,951 training rows
+    (graphage-seq trains on 2,361); at about that training size (80% subsets) the ensemble
+    gives 3.305 +- 0.083.
   - GraphAge: the released checkpoint gives MAE 3.43-4.35 on the published test split, depending
     on the order in which the Kaggle study files are read (the training graph depends on it). In
     the file order used by Li et al. it gives 3.8450 (MSE 35.035, R2 0.9491), the same values as

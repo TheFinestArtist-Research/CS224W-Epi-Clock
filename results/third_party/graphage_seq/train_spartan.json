@@ -1,0 +1,152 @@
+{
+  "smoke": false,
+  "resume": true,
+  "max_epochs": null,
+  "max_steps": null,
+  "max_eval": null,
+  "selection": {
+    "epochs_completed": 150,
+    "their_rule_best_model": {
+      "epoch": 37,
+      "val_mae": 3.3734216690063477,
+      "test_mae": 3.471449136734009
+    },
+    "val_only_best": {
+      "epoch": 37,
+      "val_mae": 3.3734216690063477,
+      "test_mae": 3.471449136734009
+    },
+    "their_best_test_model": {
+      "epoch": 54,
+      "val_mae": 3.4353394508361816,
+      "test_mae": 3.3001561164855957
+    },
+    "last_epoch": {
+      "epoch": 150,
+      "val_mae": 3.4205448627471924,
+      "test_mae": 3.305266857147217
+    }
+  },
+  "checkpoints": [
+    "cv_fold2_best_model.pth",
+    "cv_fold2_best_test_model.pth",
+    "cv_fold2_checkpoint.pth",
+    "ours_best_val.pth"
+  ],
+  "split_checks": {
+    "n_train_combined": 2951,
+    "n_test": 756,
+    "test_order_matches_released_predictions": true
+  },
+  "graph": {
+    "n_edges": 4635140,
+    "sha256_sorted_int64_keys": "9b2e97f9e3e75c11821b681173f2dc6959be1fb75094e5195c695fd8b416d049",
+    "fingerprint_edges": [
+      [
+        0,
+        4
+      ],
+      [
+        0,
+        28
+      ],
+      [
+        0,
+        46
+      ],
+      [
+        0,
+        112
+      ],
+      [
+        0,
+        125
+      ],
+      [
+        20317,
+        16199
+      ],
+      [
+        20317,
+        18213
+      ],
+      [
+        20317,
+        19288
+      ],
+      [
+        20317,
+        19507
+      ],
+      [
+        20317,
+        19711
+      ]
+    ],
+    "fingerprint_r": [
+      0.7713688611984253,
+      null,
+      0.7898936867713928,
+      0.706287145614624,
+      0.7455133199691772,
+      0.7003880143165588,
+      0.7094757556915283,
+      0.7352644801139832,
+      0.7008785605430603,
+      0.7063680291175842
+    ],
+    "first5": [
+      [
+        0,
+        4
+      ],
+      [
+        0,
+        46
+      ],
+      [
+        0,
+        112
+      ],
+      [
+        0,
+        125
+      ],
+      [
+        0,
+        142
+      ]
+    ],
+    "last5": [
+      [
+        20317,
+        18213
+      ],
+      [
+        20317,
+        19288
+      ],
+      [
+        20317,
+        19507
+      ],
+      [
+        20317,
+        19711
+      ],
+      [
+        20317,
+        20259
+      ]
+    ]
+  },
+  "script_prefix_s": 6.1,
+  "wall_s_total": 78696.9,
+  "gpu": "NVIDIA GeForce RTX 5070 Ti",
+  "rss_gb_end": 3.500621824,
+  "ram_peak_gb": 9.501421568,
+  "gpu_peak_allocated_gb": 2.638944256,
+  "gpu_peak_reserved_gb": 3.200253952,
+  "run_dir": "C:\\Users\\Leonardo\\AppData\\Local\\Temp\\claude\\G--My-Drive-Education-Stanford-CS224W---Machine-Learning-with-Graphs-Projects-Agent\\69d62b77-5614-4c4b-999e-1350c3f6b80d\\scratchpad\\third_party_runs\\graphage_seq_train_spartan",
+  "graph_impl": "blocked"
+}

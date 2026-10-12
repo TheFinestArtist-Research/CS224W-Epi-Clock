@@ -35,11 +35,27 @@ Modes:
                 summary JSON (both selection rules, peak RAM/GPU, wall time), and
                 ``--max-epochs/--max-steps/--max-eval`` for a short smoke run whose
                 outputs stay in the run folder.
+  infer         Per-sample predictions of a finished ``train`` run's checkpoints
+                (the authors' best-model, best-test-model and last-epoch files, and
+                our ``ours_best_val.pth``) on the fold-2 validation rows and the 756
+                test rows. The authors' code runs as in ``train`` (same split, graph,
+                loaders, degree histogram and model) in a fresh run folder, so it
+                does not resume; in epoch 1, ``train_hierarchical`` does nothing and
+                each ``test_hierarchical`` call (validation, then test) evaluates
+                every checkpoint with the authors' function, then the run stops. The
+                checkpoints are only read. Output:
+                results/third_party/graphage_seq/retrain_predictions_spartan<tag>.csv.gz
+                and retrain_infer_spartan<tag>.json (MAE per checkpoint next to the
+                training log's value for that epoch).
+  --tag         names a further run (e.g. ``_r2`` for a second training run): run folder
+                ``graphage_seq_<mode>_spartan<tag>`` and output files ``..._spartan<tag>...``,
+                so the first run's files are kept.
 
 Run from the repo root:
     C:/venvs/cs224w/Scripts/python.exe third_party/run_graphage_seq.py --mode train-timing
     C:/venvs/cs224w/Scripts/python.exe third_party/run_graphage_seq.py --mode train
     C:/venvs/cs224w/Scripts/python.exe third_party/run_graphage_seq.py --mode train --resume
+    C:/venvs/cs224w/Scripts/python.exe third_party/run_graphage_seq.py --mode infer
 """
 
 from __future__ import annotations
@@ -78,6 +94,45 @@ class StopTiming(Exception):
 
 class StopTraining(Exception):
     """Raised to end a smoke run after ``--max-epochs`` epochs (after the epoch's checkpoint)."""
+
+
+class StopInfer(Exception):
+    """Raised after every checkpoint has been evaluated on the test rows."""
+
+
+# infer: checkpoint files of a train run, and where the epoch of each is found
+INFER_CHECKPOINTS = {
+    "authors_rule": ("cv_fold2_best_model.pth", "their_rule_best_model"),
+    "ours_best_val": ("ours_best_val.pth", "val_only_best"),
+    "lowest_test": ("cv_fold2_best_test_model.pth", "their_best_test_model"),
+    "last": ("cv_fold2_checkpoint.pth", "last_epoch"),
+}
+
+
+def infer_wrappers(ns: dict, ckpt_dir: Path, rec: dict):
+    """No-op training step; each evaluation runs every checkpoint, then the run stops after the test rows."""
+    import torch
+    orig_test = ns["test_hierarchical"]
+
+    def train_hierarchical(train_loader, model, optimizer, criterion, epoch, show_plot=True):
+        return 0.0, 0.0, 0.0, 0.0
+
+    def test_hierarchical(loader, model, criterion, epoch=None, show_plot=True):
+        split = "val" if "val" not in rec else "test"
+        rec[split] = {}
+        for name, (fname, _) in INFER_CHECKPOINTS.items():
+            state = torch.load(ckpt_dir / fname, map_location=ns["device"])
+            if "model_state_dict" in state:            # the authors' per-epoch checkpoint
+                state = state["model_state_dict"]
+            model.load_state_dict(state)
+            print(f"[local] infer {split}: {name} ({fname})")
+            mae, _, _, truths, preds, _ = orig_test(loader, model, criterion, epoch, False)
+            rec[split][name] = {"mae": float(mae), "truths": truths, "preds": preds}
+        if split == "test":
+            raise StopInfer
+        return rec[split]["last"]["mae"], 0.0, 0.0, None, None, None
+
+    return train_hierarchical, test_hierarchical
 
 
 def released_test_ids() -> list[str]:
@@ -224,9 +279,48 @@ class SeqTrainHooks:
                 "last_epoch": pick(len(val) - 1)}
 
 
+def write_infer(ns: dict, infer: dict, train_run: Path, meta: dict, tag: str = "") -> None:
+    """Save the per-sample predictions of ``--mode infer`` and check them against the training log."""
+    import numpy as np
+    import pandas as pd
+    from sklearn.model_selection import KFold
+
+    train_combined, test_combined = ns["train_combined"], ns["test_combined"]
+    val_index = list(KFold(n_splits=5, shuffle=True, random_state=42).split(train_combined))[FOLD][1]
+    rows = {"val": train_combined.iloc[val_index], "test": test_combined}   # loader order = row order
+
+    # epoch of each checkpoint: the rules of SeqTrainHooks.summary on the run's own per-epoch log
+    log = pd.read_csv(train_run / "checkpoint" / f"cv_fold{FOLD}_all_metrics.csv")
+    eligible = log[log.test_mae < 5.5]
+    idx = {"authors_rule": eligible.val_mae.idxmin(), "ours_best_val": log.val_mae.idxmin(),
+           "lowest_test": log.test_mae.idxmin(), "last": log.index[-1]}
+
+    preds, checks = [], {}
+    for name in INFER_CHECKPOINTS:
+        r = log.loc[idx[name]]
+        checks[name] = {"epoch": int(r.epoch)}
+        for split, d in rows.items():
+            got = infer[split][name]
+            if len(got["truths"]) != len(d) or not np.allclose(got["truths"], d.age.to_numpy(), atol=1e-4):
+                raise RuntimeError(f"{split} rows do not match the loader order")
+            preds.append(pd.DataFrame({"split": split, "SampleID": d.index.astype(str), "age": d.age.to_numpy(),
+                                       "checkpoint": name, "epoch": int(r.epoch), "pred": got["preds"]}))
+            checks[name].update({f"{split}_mae": got["mae"], f"{split}_mae_log": float(r[f"{split}_mae"]),
+                                 f"{split}_abs_diff": abs(got["mae"] - float(r[f"{split}_mae"]))})
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    pd.concat(preds, ignore_index=True).to_csv(OUT_DIR / f"retrain_predictions_spartan{tag}.csv.gz", index=False)
+    out = {"train_run": str(train_run), "n_val": len(rows["val"]), "n_test": len(rows["test"]),
+           "checkpoints": checks, **meta}
+    (OUT_DIR / f"retrain_infer_spartan{tag}.json").write_text(json.dumps(out, indent=2, default=float))
+    print(json.dumps(checks, indent=2, default=float))
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--mode", choices=["train-timing", "train"], default="train-timing")
+    ap.add_argument("--mode", choices=["train-timing", "train", "infer"], default="train-timing")
+    ap.add_argument("--from-run", type=Path, default=None,
+                    help=f"infer: the train run folder (default {DEFAULT_RUNS_ROOT}/graphage_seq_train_spartan<tag>)")
+    ap.add_argument("--tag", default="", help="suffix of the run folder and output files of a further run, e.g. _r2")
     ap.add_argument("--steps", type=int, default=200, help="train-timing: train steps timed")
     ap.add_argument("--eval-steps", type=int, default=100, help="train-timing: eval samples timed")
     ap.add_argument("--resume", action="store_true",
@@ -242,9 +336,9 @@ def main() -> None:
     if args.need_ram is None:  # blocked graph: ~5 GB extra (3.3 GB correlation matrix + blocks)
         args.need_ram = 7.0 if args.graph == "blocked" else 20.0
     smoke = args.mode == "train" and any(v is not None for v in (args.max_epochs, args.max_steps, args.max_eval))
-    sub = "train_timing" if args.mode == "train-timing" else ("smoke" if smoke else "train")
+    sub = {"train-timing": "train_timing", "infer": "infer"}.get(args.mode, "smoke" if smoke else "train")
 
-    run_dir = args.run_dir or DEFAULT_RUNS_ROOT / f"graphage_seq_{sub}_spartan"
+    run_dir = args.run_dir or DEFAULT_RUNS_ROOT / f"graphage_seq_{sub}_spartan{args.tag}"
     run_dir.mkdir(parents=True, exist_ok=True)
     ckpt_dir = run_dir / "checkpoint"
     ckpt_dir.mkdir(exist_ok=True)
@@ -252,6 +346,13 @@ def main() -> None:
     if args.mode == "train" and last.exists() and not args.resume:
         raise SystemExit(f"{last} exists: the authors' code would resume from it. "
                          "Pass --resume, or choose a new --run-dir.")
+    if args.mode == "infer":
+        if last.exists():
+            raise SystemExit(f"{last} exists: the authors' code would resume from it; use a fresh --run-dir.")
+        from_ckpt = (args.from_run or DEFAULT_RUNS_ROOT / f"graphage_seq_train_spartan{args.tag}") / "checkpoint"
+        missing = [f for f, _ in INFER_CHECKPOINTS.values() if not (from_ckpt / f).exists()]
+        if missing:
+            raise SystemExit(f"missing in {from_ckpt}: {missing}")
     os.chdir(run_dir)
     os.environ["GRAPHAGE_SEQ_CHECKPOINT_DIR"] = str(ckpt_dir)
     sys.stdout = Tee(run_dir / "log.txt", "a" if args.resume else "w")
@@ -292,12 +393,15 @@ def main() -> None:
         return ei, ea
     ns["make_graph"] = recorded_make_graph
 
+    infer: dict = {}
     if args.mode == "train-timing":
         ns["train_hierarchical"], ns["test_hierarchical"] = timing_wrappers(ns, args.steps, args.eval_steps, timing)
+    elif args.mode == "infer":
+        ns["train_hierarchical"], ns["test_hierarchical"] = infer_wrappers(ns, from_ckpt, infer)
     else:
         out_dir = run_dir if smoke else OUT_DIR
         out_dir.mkdir(parents=True, exist_ok=True)
-        hooks = SeqTrainHooks(ns, args, ckpt_dir, out_dir / "train_log_spartan.csv")
+        hooks = SeqTrainHooks(ns, args, ckpt_dir, out_dir / f"train_log_spartan{args.tag}.csv")
         hooks.install()
     if torch.cuda.is_available():
         torch.cuda.reset_peak_memory_stats()
@@ -309,6 +413,8 @@ def main() -> None:
         print("[local] stopped at the start of epoch 2 (timed subset of epoch 1 done)")
     except StopTraining:
         print(f"[local] smoke run stopped after epoch {args.max_epochs}")
+    except StopInfer:
+        print("[local] infer: every checkpoint evaluated on the validation and test rows")
     t_call = time.perf_counter() - t_call
 
     meta = {"split_checks": checks, "graph": graph_info, "script_prefix_s": round(t_prefix, 1),
@@ -320,8 +426,11 @@ def main() -> None:
         summary = {"smoke": smoke, "resume": args.resume, "max_epochs": args.max_epochs,
                    "max_steps": args.max_steps, "max_eval": args.max_eval, "selection": hooks.summary(),
                    "checkpoints": sorted(p.name for p in ckpt_dir.glob("*.pth")), **meta}
-        (out_dir / "train_spartan.json").write_text(json.dumps(summary, indent=2, default=float))
+        (out_dir / f"train_spartan{args.tag}.json").write_text(json.dumps(summary, indent=2, default=float))
         print(json.dumps(summary, indent=2, default=float))
+        return
+    if args.mode == "infer":
+        write_infer(ns, infer, from_ckpt.parent, meta, args.tag)
         return
     n_train = timing.get("n_train_full", 0)
     evals = timing.get("evals", [])
@@ -336,7 +445,7 @@ def main() -> None:
         "setup_s_graph_loaders_deg_model": round(t_call - timed, 1), **meta,
     })
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    (OUT_DIR / f"train_timing_spartan_{args.graph}.json").write_text(json.dumps(timing, indent=2, default=float))
+    (OUT_DIR / f"train_timing_spartan{args.tag}_{args.graph}.json").write_text(json.dumps(timing, indent=2, default=float))
     print(json.dumps(timing, indent=2, default=float))
 
 

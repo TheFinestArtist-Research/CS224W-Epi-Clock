@@ -431,12 +431,20 @@ def fit_models(X, cpg_names, tr, va, targets, protocol, cohorts, donors, age, se
 
         tf = QuantileNormalizer(feats["qnorm"], tr)
         t_tf = {t: tf.with_rows(Q) for t, Q in feats.get("target_qnorm", {}).items()}
-    miss, mean, corr = nested_feature_stats(X, tr, y_tr, np.arange(len(tr)) % 2, device=dev, transform=tf)
+    # --qnorm-part separates the two effects of normalization: which CpGs the screen picks
+    # (sel_tf) and the values the models see (val_tf).
+    part = getattr(args, "qnorm_part", "both") if tf is not None else "both"
+    sel_tf = None if part == "values" else tf
+    val_tf = None if part == "selection" else tf
+    miss, mean, corr = nested_feature_stats(X, tr, y_tr, np.arange(len(tr)) % 2, device=dev, transform=sel_tf)
     cols = top_k(miss[-1], corr[-1], args.k, args.max_missing)
-    A_tr, c, s = prepare_design(X, tr, cols, mean[cols], device=dev, transform=tf)
-    A_va = prepare_design(X, va, cols, mean[cols], c, s, device=dev, transform=tf)[0]
+    if val_tf is not sel_tf:                            # fill values from the inputs the models see
+        mean = nested_feature_stats(X, tr, y_tr, np.arange(len(tr)) % 2, device=dev, transform=val_tf)[1]
+    A_tr, c, s = prepare_design(X, tr, cols, mean[cols], device=dev, transform=val_tf)
+    A_va = prepare_design(X, va, cols, mean[cols], c, s, device=dev, transform=val_tf)[0]
     A_tr, A_va = A_tr.float(), A_va.float()
-    A_t = {name: make(cols, mean[cols], c, s, t_tf.get(name, tf)) for name, make in targets.items()}
+    A_t = {name: make(cols, mean[cols], c, s, None if val_tf is None else t_tf.get(name, tf))
+           for name, make in targets.items()}
     n = len(cols)
     kinds = {parse_model(m)[2] for m in args.models} - {None}
     graphs = build_graphs(kinds, A_tr, [cpg_names[j] for j in cols], 10_000 * seed + fold, args)
@@ -744,15 +752,20 @@ def main() -> None:
     ap.add_argument("--sample-norm", default="none", choices=["none", "quantile"],
                     help="quantile-normalize every sample to the mean distribution of the inner-train rows "
                          "(all models; ``sample_quantiles``)")
+    ap.add_argument("--qnorm-part", default="both", choices=["both", "selection", "values"],
+                    help="with --sample-norm quantile: normalize for the CpG screen and the model inputs (both), "
+                         "for the screen only (models see raw values), or for the inputs only (raw screen)")
     ap.add_argument("--bench-drop-low-coverage", action="store_true",
                     help="--final --sample-norm quantile: leave out benchmark samples with < 95%% of the common "
-                         "CpGs observed (27K arrays) instead of stopping")
+                         "CpGs observed (the 27K arrays, GSE156994 and GSE214297) instead of stopping")
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--out-tag", default="")
     ap.add_argument("--plot-only", action="store_true")
     ap.add_argument("--summarize-only", action="store_true", help="recompute metrics from predictions.csv.gz")
     ap.add_argument("--resume", action="store_true", help="skip outer folds a stopped run already finished")
     args = ap.parse_args()
+    if args.qnorm_part != "both" and args.sample_norm != "quantile":
+        ap.error("--qnorm-part needs --sample-norm quantile")
     for m in args.models:
         parse_model(m), model_args(m, args)             # fail early on a typo
 

@@ -703,16 +703,16 @@ every graph give the same fit) and will be overwritten.
   worse than MLP, LightGBM and ElasticNet in every seed. No prior-specific effect is shown.
 
 - Benchmark check of normalization (started 04:42): `train_gnn.py --bench-drop-low-coverage`
-  leaves out benchmark samples with < 95% of the common CpGs observed (380 samples, 5 studies,
-  27K arrays) instead of stopping; `benchmark_eval.py --samples-from <run> --out-tag <tag>` scores
+  leaves out benchmark samples with < 95% of the common CpGs observed (380 samples in 5 studies:
+  the three 27K studies plus GSE156994 (450K) and GSE214297 (EPIC); corrected in session 6) instead of stopping; `benchmark_eval.py --samples-from <run> --out-tag <tag>` scores
   every clock on the same samples (default output unchanged, checked). The run
   (`gnn_final_qnorm`: enet, lgbm, mlp, gcn) finished seed 0 and was stopped at 04:47 by Claude
   Code's low-memory stop during seed 1 (this time the Python job itself ended; graphage-seq kept
   running). Not restarted. Interim, seed 0 only, 2,613 healthy controls, raw -> normalized:
   healthy-control MedAE ElasticNet 3.49 -> 3.25, LightGBM 3.57 -> 2.70, MLP 3.93 -> 3.76, GCN
   3.80 -> 4.10; total score ElasticNet 12.85 -> 10.85 (AA1 14 -> 11), LightGBM 12.58 -> 13.82,
-  MLP 9.84 -> 8.26, GCN 6.51 -> 10.48. One seed; wait for seeds 1-2. Interim files:
-  `results/benchmark_qnorm_partial/`.
+  MLP 9.84 -> 8.26, GCN 6.51 -> 10.48. One seed; wait for seeds 1-2. (Seeds 1-2 ran in session
+  6; the 3-seed results in `results/benchmark_qnorm/` replace the interim files.)
 
 ### Open questions
 
@@ -727,3 +727,89 @@ every graph give the same fit) and will be overwritten.
 
 - graphage-seq training (epoch 90 of 150 at 04:10): summarize its selection rules when it ends.
 - Proposal: update the numbers (input ideas mostly null; normalization as an exploratory finding).
+
+## Session 6 - 2026-10-12: normalization on the benchmark (3 seeds), graphage-seq rerun, normalization parts
+
+### What changed
+
+- Standing rule from Leonardo (about 15:00): after a low-memory stop, wait about 10 minutes, check
+  which jobs survived, and resume them without waiting for a reply. Queue scripts gate each step on
+  free RAM (checked every 10 minutes) and retry a killed step after 10 minutes.
+- `gnn_final_qnorm` seeds 1-2 ran at 15:00 (one process per seed, 2.2 min each) and were merged
+  with seed 0 (04:42); `config.json` records the merge.
+- New `src/benchmark_paired.py`: two runs compared on the same benchmark healthy controls
+  (per-sample error averaged over seeds; 95% interval from a bootstrap over studies; per seed; per
+  study) -> `results/benchmark_qnorm/paired_hc*.csv`.
+- `train_gnn.py --qnorm-part {both,selection,values}`: normalize for the CpG screen only (models
+  see raw values) or for the model inputs only (raw screen). Default unchanged: one LSO fold of
+  ElasticNet, LightGBM and MLP with `--qnorm-part both` is bit-identical to `gnn_pilot_qnorm`.
+  `compare_inputs.py` has rows for the two parts.
+- `third_party/run_graphage_seq.py --mode infer`: per-sample predictions of a finished training
+  run's checkpoints, made by the authors' own evaluation function; it reproduces the logged
+  validation and test MAE of all four checkpoints to within 6e-7 years. `--tag` names a further
+  run without overwriting the first one's files. New `third_party/graphage_seq_retrain_compare.py`
+  and `figures/fig_graphage_seq_retrain.png`.
+- `results/benchmark_qnorm_partial/` and `figures/fig_benchmark_qnorm_partial.png` (seed-0 interim)
+  removed; replaced by `results/benchmark_qnorm/` and `figures/fig_benchmark_qnorm.png`.
+
+### Results
+
+- Benchmark check of quantile normalization, 3 seeds (`benchmark_eval.py --runs gnn_final
+  gnn_final_qnorm --samples-from gnn_final_qnorm --out-tag _qnorm`): 10,024 benchmark samples
+  (the 380 samples with < 95% of the common CpGs observed are left out for every clock: all 145
+  27K-array samples (GSE49909, GSE56606, GSE62867), the 219 450K samples of GSE156994 and the 16
+  EPIC samples of GSE214297; this also removes 217 healthy controls and 5 tasks, 4 AA2 and 1 AA1),
+  2,613 healthy controls in 36 studies.
+  Raw -> normalized, mean (SD) over seeds:
+
+  | Model | Total score | AA2 (of 37) | AA1 (of 23) | HC MedAE | HC bias |
+  |---|---|---|---|---|---|
+  | ElasticNet | 12.33 (2.21) -> 12.60 (1.59) | 5.67 -> 6.67 | 12.33 -> 11.00 | 3.28 -> 3.24 | 1.51 -> 1.49 |
+  | LightGBM | 14.93 (2.26) -> 14.31 (1.03) | 7.33 -> 7.00 | 12.33 -> 10.33 | 3.07 -> 2.66 | 1.21 -> 0.77 |
+  | MLP | 10.34 (3.63) -> 8.16 (0.15) | 4.67 -> 4.00 | 14.00 -> 11.67 | 4.04 -> 3.58 | 2.46 -> 2.26 |
+  | GCN | 7.17 (3.54) -> 9.93 (0.50) | 4.33 -> 6.33 | 15.33 -> 13.33 | 4.72 -> 4.31 | 3.90 -> 3.10 |
+
+  Published clocks on the same samples: PhenoAge 16.00, Horvath 2013 15.00, Horvath skin & blood
+  13.44, Hannum 2.62.
+  - Healthy-control MAE, paired (`benchmark_paired.py`; each sample's absolute error averaged over
+    the 3 seeds; 95% interval from 2,000 bootstraps over the 36 studies; differences are
+    normalized minus raw, so negative = better):
+    LightGBM 4.71 -> 4.04, -0.66 [-1.26, -0.20], lower in every seed (-1.03, -0.59, -0.38), 23 of
+    36 studies better (MedAE -0.45 [-1.15, -0.02]). ElasticNet 4.93 -> 4.90, -0.03 [-0.37, +0.19]
+    (seeds -0.21, -0.01, +0.13). MLP 5.81 -> 5.89, +0.08 [-0.95, +1.15] (seeds +0.90, -1.68,
+    +1.02). GCN 6.97 -> 6.64, -0.34 [-0.86, +0.09] (seeds -1.09, -1.00, +1.08).
+  - So on held-out benchmark studies only LightGBM's MAE gain is confirmed (its interval excludes 0;
+    its LSO gain was 0.43 years). For ElasticNet the benchmark change is near zero (-0.03 [-0.37,
+    +0.19]); the interval just reaches an LSO-sized gain (0.31), so the benchmark neither confirms
+    nor rules out its LSO gain. MLP and GCN are mixed. LightGBM's total score does not improve
+    (14.93 -> 14.31).
+  - Total score: no model improves in every seed (per seed: ElasticNet -2.0, +3.1, -0.3;
+    LightGBM +1.2, -1.5, -1.6; MLP -1.6, +1.0, -6.0; GCN +4.0, +5.5, -1.2). The seed-to-seed SD of
+    the score is smaller after normalization for all four models (3 seeds only).
+  - AA1 hits (one-sample test that a condition group's mean age acceleration is above 0; no
+    controls) drop in 9 of 12 model-seed pairs. Over the 12 pairs, 43 task hits are lost and 20
+    gained. The losses are mostly rheumatoid arthritis (GSE137593, GSE137594, GSE138653,
+    GSE176168, GSE228104; 28 losses) and multiple sclerosis (GSE103929, GSE112596, GSE43976; 9
+    losses) groups, whose mean acceleration mostly moves from positive to near zero or negative.
+    Some HIV tasks (GSE185390, GSE53841, GSE185389) are gained. Without controls an AA1 task
+    cannot separate a disease effect from a study-level offset, and normalization removes some
+    study-level offsets, so these flips do not show whether normalization loses biology. AA2
+    (condition vs controls of the same study), mean change in tasks passed: ElasticNet +1.0, GCN
+    +2.0, LightGBM -0.33, MLP -0.67.
+  - The table's HC MedAE is the mean over seeds of each seed's MedAE (`benchmark_eval.py`); the
+    paired numbers use seed-averaged errors, so the two differ slightly.
+  - `enet+gcn` equals `enet` exactly in the benchmark tables: validation picked "no correction"
+    (epoch -1) in all 3 seeds of `gnn_final`.
+- graphage-seq: one full retraining with the authors' script, on their split, graph and seed
+  (150 epochs, 21.9 h including a 3.7 h pause during epoch 30; peak RAM 9.5 GB). Details in
+  `third_party/README.md`. Test MAE 3.471 at the epoch chosen by validation (the authors' rule
+  picks the same epoch, 37), 3.300 at the lowest-test epoch (54), 3.305 at the last epoch; the
+  authors' run gives 3.192, 3.149 and 3.152. The two runs start almost the same (epoch-1 training
+  loss: ours 788.606, theirs 788.553) and drift apart; the learning-rate scheduler, driven by the noisy
+  validation MAE, first cut the rate at epoch 31 in our run vs 54 in theirs, and our final
+  training MAE is 2.87 vs 1.85. Per sample (last epoch vs their released predictions): +0.157 MAE
+  (paired SE 0.061 over rows, 0.077 over studies), predictions differ by 1.32 years on average.
+  On the same test rows our AltumAge-style MLP gives 3.156 as a 3-seed ensemble and 3.384 as a
+  single seed (mean of 3), trained on all 2,951 training rows; at about graphage-seq's training
+  size (80% subsets, 2,360-2,361 rows) the ensemble gives 3.305 +- 0.083. One run per side cannot
+  show how typical either number is.

@@ -42,6 +42,7 @@ FOCUS = ("GSE147740",)
 # (idea, label, model runs, model, reference runs, reference)
 P, LIN, GCN = "gnn_pilot", "gnn_pilot_icc_linear", "gnn_pilot_icc_gcn"
 CELL1, CELL, SALAS, QN = "gnn_pilot_cell", "gnn_pilot_cell_v2", "gnn_pilot_cell_salas", "gnn_pilot_qnorm"
+QN_SEL, QN_VAL = "gnn_pilot_qnorm_sel", "gnn_pilot_qnorm_val"     # --qnorm-part selection / values
 PRIOR = ("gnn_pilot_prior", "gnn_pilot_prior_s12")
 TIE = 1e-4                                       # years; smaller fold differences are ties
 COMPARISONS = [
@@ -83,9 +84,18 @@ COMPARISONS = [
     ("qnorm", "GCN, quantile-normalized", (QN,), "gcn", (CELL,), "gcn"),
     ("qnorm", "GCN rewired, quantile-normalized", (QN,), "gcn_rewired", (P,), "gcn_rewired"),
     ("qnorm", "GCN gene/STRING, quantile-normalized", (QN,), "gcn_prior", PRIOR, "gcn_prior"),
+    # The two parts of normalization: the CpG screen on normalized values with raw model inputs
+    # ("screen only"), and the raw screen with normalized inputs ("inputs only"). Same references.
+    ("qnorm_part", "ElasticNet, normalized screen only", (QN_SEL,), "enet", (P,), "enet"),
+    ("qnorm_part", "ElasticNet, normalized inputs only", (QN_VAL,), "enet", (P,), "enet"),
+    ("qnorm_part", "LightGBM, normalized screen only", (QN_SEL,), "lgbm", ("gnn_pilot_linear",), "lgbm"),
+    ("qnorm_part", "LightGBM, normalized inputs only", (QN_VAL,), "lgbm", ("gnn_pilot_linear",), "lgbm"),
+    ("qnorm_part", "MLP, normalized screen only", (QN_SEL,), "mlp", (CELL,), "mlp"),
+    ("qnorm_part", "MLP, normalized inputs only", (QN_VAL,), "mlp", (CELL,), "mlp"),
 ]
 IDEA_LABELS = {"noise": "rerun noise (no change)", "cell": "cell proportions", "cell_v1": "cell proportions (v1)",
-               "icc": "probe reliability", "qnorm": "sample normalization"}
+               "icc": "probe reliability", "qnorm": "sample normalization",
+               "qnorm_part": "normalization, one part only"}
 
 
 def load_runs(runs, partial: bool):
@@ -171,7 +181,8 @@ def make_figure(comp: pd.DataFrame, foc: pd.DataFrame, path) -> None:
         foc = foc[foc.idea != "cell_v1"] if not foc.empty else foc
     labels = list(dict.fromkeys(comp.comparison))
     colors = {k: c for k, c in {"noise": ps.DEEMPH, "cell": ps.BLUE, "cell_v1": ps.BLUE_RAMP[3],
-                                "icc": ps.ORANGE, "qnorm": ps.AQUA}.items() if (comp.idea == k).any()}
+                                "icc": ps.ORANGE, "qnorm": ps.AQUA,
+                                "qnorm_part": ps.YELLOW}.items() if (comp.idea == k).any()}
     fig, axes = plt.subplots(1, 3, figsize=(15, 0.36 * len(labels) + 2.2), sharey=True,
                              gridspec_kw={"wspace": 0.08})
     y = np.arange(len(labels))

@@ -23,7 +23,8 @@ Outputs in results/benchmark/: aa_pvalues.csv (every task, model, seed),
 scores.csv (per model and seed), scores_summary.csv (mean and SD over seeds),
 hc_by_study.csv; figure figures/fig_benchmark.png. ``--samples-from <run>`` scores every
 clock on the samples that run predicted only (a quantile-normalized run leaves out the
-27K arrays); ``--out-tag`` keeps such a comparison apart (results/benchmark<tag>/).
+samples with < 95% of the common CpGs observed); ``--out-tag`` keeps such a comparison apart
+(results/benchmark<tag>/).
 
 Run from ``Agent/``::
 
@@ -154,7 +155,7 @@ def main() -> None:
     ap.add_argument("--models", nargs="*", default=None, help="our models to keep (default: all)")
     ap.add_argument("--samples-from", default=None,
                     help="score every clock only on the benchmark samples this run predicted "
-                         "(e.g. a quantile-normalized run without the 27K arrays)")
+                         "(e.g. a quantile-normalized run without the samples with < 95%% of the common CpGs observed)")
     ap.add_argument("--out-tag", default="", help="write to results/benchmark<tag>/ and fig_benchmark<tag>.png")
     args = ap.parse_args()
     out = RESULTS_DIR / f"benchmark{args.out_tag}"
