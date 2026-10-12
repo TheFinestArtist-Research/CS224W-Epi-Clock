@@ -702,6 +702,18 @@ every graph give the same fit) and will be overwritten.
   of CpGs without edges. Under normalization it equals the plain GCN (4.136 vs 4.137) and is
   worse than MLP, LightGBM and ElasticNet in every seed. No prior-specific effect is shown.
 
+- Benchmark check of normalization (started 04:42): `train_gnn.py --bench-drop-low-coverage`
+  leaves out benchmark samples with < 95% of the common CpGs observed (380 samples, 5 studies,
+  27K arrays) instead of stopping; `benchmark_eval.py --samples-from <run> --out-tag <tag>` scores
+  every clock on the same samples (default output unchanged, checked). The run
+  (`gnn_final_qnorm`: enet, lgbm, mlp, gcn) finished seed 0 and was stopped at 04:47 by Claude
+  Code's low-memory stop during seed 1 (this time the Python job itself ended; graphage-seq kept
+  running). Not restarted. Interim, seed 0 only, 2,613 healthy controls, raw -> normalized:
+  healthy-control MedAE ElasticNet 3.49 -> 3.25, LightGBM 3.57 -> 2.70, MLP 3.93 -> 3.76, GCN
+  3.80 -> 4.10; total score ElasticNet 12.85 -> 10.85 (AA1 14 -> 11), LightGBM 12.58 -> 13.82,
+  MLP 9.84 -> 8.26, GCN 6.51 -> 10.48. One seed; wait for seeds 1-2. Interim files:
+  `results/benchmark_qnorm_partial/`.
+
 ### Open questions
 
 1. Make quantile normalization the default? It is the largest input effect so far, but it was

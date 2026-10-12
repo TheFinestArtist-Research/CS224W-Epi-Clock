@@ -21,7 +21,9 @@ per sample, seed, and model) and ``results/benchmark/reference_predictions.csv.g
 
 Outputs in results/benchmark/: aa_pvalues.csv (every task, model, seed),
 scores.csv (per model and seed), scores_summary.csv (mean and SD over seeds),
-hc_by_study.csv; figure figures/fig_benchmark.png.
+hc_by_study.csv; figure figures/fig_benchmark.png. ``--samples-from <run>`` scores every
+clock on the samples that run predicted only (a quantile-normalized run leaves out the
+27K arrays); ``--out-tag`` keeps such a comparison apart (results/benchmark<tag>/).
 
 Run from ``Agent/``::
 
@@ -150,9 +152,18 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--runs", nargs="*", default=["gnn_final"], help="results/<run>/bench_predictions.csv.gz")
     ap.add_argument("--models", nargs="*", default=None, help="our models to keep (default: all)")
+    ap.add_argument("--samples-from", default=None,
+                    help="score every clock only on the benchmark samples this run predicted "
+                         "(e.g. a quantile-normalized run without the 27K arrays)")
+    ap.add_argument("--out-tag", default="", help="write to results/benchmark<tag>/ and fig_benchmark<tag>.png")
     args = ap.parse_args()
+    out = RESULTS_DIR / f"benchmark{args.out_tag}"
 
     meta = pd.read_csv(BENCH_SAMPLES, sep="\t", index_col=0)
+    if args.samples_from:
+        keep = pd.read_csv(RESULTS_DIR / args.samples_from / "bench_predictions.csv.gz", usecols=["SampleID"])
+        meta = meta[meta.index.isin(set(keep.SampleID))]
+        print(f"scoring on the {len(meta)} benchmark samples predicted by {args.samples_from}")
     tasks = task_table()
     preds = []
     for run in args.runs:
@@ -171,29 +182,30 @@ def main() -> None:
     if ref.exists():
         preds.append(pd.read_csv(ref).assign(seed=np.nan))
     pred = pd.concat(preds, ignore_index=True)
+    pred = pred[pred.SampleID.isin(meta.index)]
 
     pvals = aa_pvalues(pred, meta, tasks)
     sc = scores(pred, meta, pvals)
-    OUT.mkdir(parents=True, exist_ok=True)
-    pvals.to_csv(OUT / "aa_pvalues.csv", index=False)
-    sc.to_csv(OUT / "scores.csv", index=False)
+    out.mkdir(parents=True, exist_ok=True)
+    pvals.to_csv(out / "aa_pvalues.csv", index=False)
+    sc.to_csv(out / "scores.csv", index=False)
     cols = ["score", "AA2", "AA2_tasks", "AA1", "AA1_tasks", "hc_medae", "hc_mede", "hc_mae"]
     summary = sc.groupby("model")[cols].agg(["mean", "std"])
     summary.columns = [f"{c}_{s}" for c, s in summary.columns]
     summary = summary.reset_index().sort_values("score_mean", ascending=False)
-    summary.to_csv(OUT / "scores_summary.csv", index=False)
+    summary.to_csv(out / "scores_summary.csv", index=False)
 
     hc = meta[meta.Tissue.isin(TISSUES) & meta.Age.notna() & (meta.Condition == "HC")]
     by = pred.merge(hc[["DatasetID", "Age"]], left_on="SampleID", right_index=True)
     by["abs_err"] = (by.pred - by.Age).abs()
     by["err"] = by.pred - by.Age
     by.groupby(["model", "DatasetID"])[["abs_err", "err"]].median().rename(
-        columns={"abs_err": "medae", "err": "mede"}).reset_index().to_csv(OUT / "hc_by_study.csv", index=False)
+        columns={"abs_err": "medae", "err": "mede"}).reset_index().to_csv(out / "hc_by_study.csv", index=False)
 
     show = summary[["model", "score_mean", "score_std", "AA2_mean", "AA2_tasks_mean", "AA1_mean", "AA1_tasks_mean",
                     "hc_medae_mean", "hc_mede_mean", "hc_mae_mean"]]
     print(show.round(2).to_string(index=False))
-    make_figure(summary, FIGURES_DIR / "fig_benchmark.png", int(sc.seed.nunique()))
+    make_figure(summary, FIGURES_DIR / f"fig_benchmark{args.out_tag}.png", int(sc.seed.nunique()))
 
 
 if __name__ == "__main__":

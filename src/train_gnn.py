@@ -744,6 +744,9 @@ def main() -> None:
     ap.add_argument("--sample-norm", default="none", choices=["none", "quantile"],
                     help="quantile-normalize every sample to the mean distribution of the inner-train rows "
                          "(all models; ``sample_quantiles``)")
+    ap.add_argument("--bench-drop-low-coverage", action="store_true",
+                    help="--final --sample-norm quantile: leave out benchmark samples with < 95%% of the common "
+                         "CpGs observed (27K arrays) instead of stopping")
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--out-tag", default="")
     ap.add_argument("--plot-only", action="store_true")
@@ -815,15 +818,20 @@ def main() -> None:
             # A sample's quantile function uses its observed CpGs only. Samples that miss many
             # common CpGs (27K arrays: 92%) describe another CpG set than the training target,
             # and the map distorts them (e.g. beta 0.05 -> 0.6).
-            low = bench.loc[observed_fraction(Xb) < 0.95, "DatasetID"].value_counts()
-            if len(low):
+            low = bench[observed_fraction(Xb) < 0.95]
+            if len(low) and not args.bench_drop_low_coverage:
                 raise SystemExit("--sample-norm quantile is not valid for benchmark samples with < 95% of the "
-                                 f"common CpGs observed: {low.to_dict()}")
+                                 f"common CpGs observed: {low.DatasetID.value_counts().to_dict()} "
+                                 "(--bench-drop-low-coverage leaves them out)")
+            # Predicted with the rest (each sample is mapped on its own), then left out of the output.
+            feats["bench_drop"] = set(low.index)
+            print(f"leaving out {len(low)} benchmark samples with < 95% of the common CpGs observed "
+                  f"({low.DatasetID.nunique()} studies)", flush=True)
         if "cov" in feats:
             feats["bench_cov"] = load_cell_composition("bench", args.cell_reference).reindex(bench.index).to_numpy()
         for seed in args.seeds:
             p, info = run_final(X, cpg_names, samples, cohorts, donors, Xb, bench, seed, args, out, feats=feats)
-            all_pred.append(p)
+            all_pred.append(p[~p.SampleID.isin(feats.get("bench_drop", ()))])
             all_info += info
             pd.DataFrame(all_info).to_csv(out / "fits.csv", index=False)
             pd.concat(all_pred).to_csv(out / "bench_predictions.csv.gz", index=False)
