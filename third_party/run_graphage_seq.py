@@ -50,6 +50,15 @@ Modes:
   --tag         names a further run (e.g. ``_r2`` for a second training run): run folder
                 ``graphage_seq_<mode>_spartan<tag>`` and output files ``..._spartan<tag>...``,
                 so the first run's files are kept.
+  --source      which copy of the authors' script runs: ``graphage-seq`` (default; the repo
+                we first ran, yaoli2022/graphage-seq) or ``seq-graph-aging`` (the authors'
+                MIT-licensed repo, a cleaned-up copy; its final call sits under
+                ``if __name__ == '__main__':`` and is run dedented). The MIT copy is for
+                ``--mode infer`` only: it saves one shared list as the train/val/test history
+                (our training hooks read it), and without the original module-level shape
+                checks the same seed gives other initial weights. For example,
+                ``--mode infer --source seq-graph-aging --tag _mitcode --from-run <first run>``
+                evaluates the first run's checkpoints with the MIT code.
 
 Run from the repo root:
     C:/venvs/cs224w/Scripts/python.exe third_party/run_graphage_seq.py --mode train-timing
@@ -64,9 +73,11 @@ import argparse
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
+import textwrap
 import time
 from pathlib import Path
 
@@ -79,12 +90,13 @@ from local_patches import (DEFAULT_RUNS_ROOT, atomic_save, blocked_make_graph_fo
                            peak_rss_gb, process_rss_gb, wait_for_ram, with_gc)
 from run_graphage import Tee, cuda_sync, gpu_peak  # noqa: E402
 
-COPY = EXTERNAL_DIR / "code" / "graphage-seq_local" / "graphagewithseq_no_cnn_local.py"
+COPIES = {name: EXTERNAL_DIR / "code" / f"{name}_local" / "graphagewithseq_no_cnn_local.py"
+          for name in ("graphage-seq", "seq-graph-aging")}        # written by make_local_copies.py
 SEQ_REPO = EXTERNAL_DIR / "code" / "graphage-seq"
 ALL_ORGANS = EXTERNAL_DIR / "kaggle_all_organs4" / "all_organs"
 ORDER_FILE = RESULTS_DIR / "third_party" / "file_orders" / "spartan_graphage_seq.txt"
 OUT_DIR = RESULTS_DIR / "third_party" / "graphage_seq"
-FINAL_CALL = "\ncross_validation_training(\n"
+FINAL_CALL = re.compile(r"^[ \t]*cross_validation_training\(", re.M)    # the call, not the def
 FOLD = 2
 
 
@@ -332,9 +344,15 @@ def main() -> None:
                     help="GB free before each graph build (default: 7 for blocked, 20 for original)")
     ap.add_argument("--graph", choices=["blocked", "original"], default="blocked")
     ap.add_argument("--run-dir", type=Path, default=None, help=f"default under {DEFAULT_RUNS_ROOT}")
+    ap.add_argument("--source", choices=sorted(COPIES), default="graphage-seq",
+                    help="which copy of the authors' script runs (see the module docstring)")
     args = ap.parse_args()
     if args.need_ram is None:  # blocked graph: ~5 GB extra (3.3 GB correlation matrix + blocks)
         args.need_ram = 7.0 if args.graph == "blocked" else 20.0
+    if args.source == "seq-graph-aging" and args.mode != "infer":
+        # In that copy `train_losses = val_maes = test_maes = []` makes one shared list, which our training hooks
+        # read, and the removed module-level shape checks shift the random stream before the model is built.
+        raise SystemExit("--source seq-graph-aging is for --mode infer only (see third_party/README.md)")
     smoke = args.mode == "train" and any(v is not None for v in (args.max_epochs, args.max_steps, args.max_eval))
     sub = {"train-timing": "train_timing", "infer": "infer"}.get(args.mode, "smoke" if smoke else "train")
 
@@ -364,11 +382,13 @@ def main() -> None:
     force_weights_only()
     import torch
 
-    text = COPY.read_text(encoding="utf-8")
-    cut = text.rfind(FINAL_CALL)
-    prefix, final_call = text[:cut], text[cut:]
+    copy = COPIES[args.source]
+    text = copy.read_text(encoding="utf-8")
+    cut = list(FINAL_CALL.finditer(text))[-1].start()
+    prefix, final_call = text[:cut], textwrap.dedent(text[cut:])
     order = [line.strip() for line in ORDER_FILE.read_text().splitlines() if line.strip()]
-    print(f"[local] mode={args.mode} free RAM at start: {free_ram_gb():.1f} GB; run_dir={run_dir}")
+    print(f"[local] mode={args.mode} source={args.source} free RAM at start: {free_ram_gb():.1f} GB; "
+          f"run_dir={run_dir}")
 
     ns: dict = {"__name__": "__main__"}
     timing: dict = {}
@@ -421,7 +441,7 @@ def main() -> None:
             "wall_s_total": round(time.perf_counter() - t_start, 1),
             "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
             "rss_gb_end": process_rss_gb(), "ram_peak_gb": peak_rss_gb(), **gpu_peak(),
-            "run_dir": str(run_dir), "graph_impl": args.graph}
+            "run_dir": str(run_dir), "graph_impl": args.graph, "source": args.source, "copy": str(copy)}
     if args.mode == "train":
         summary = {"smoke": smoke, "resume": args.resume, "max_epochs": args.max_epochs,
                    "max_steps": args.max_steps, "max_eval": args.max_eval, "selection": hooks.summary(),

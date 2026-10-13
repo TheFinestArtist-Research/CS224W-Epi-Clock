@@ -309,7 +309,8 @@ Notes:
 - Breakdowns (`results/gnn_pilot/metrics_by_*.csv`): under LSO the GCN is worst on EPIC (5.34 vs
   ElasticNet 3.29) and on sorted cell types (e.g. CD19+ B cells 11.7 vs 3.8).
 
-**ComputAgeBench benchmark** (trained on all 7,418 training samples; ours mean +- SD over 3 seeds;
+**ComputAgeBench benchmark** (`--final`: fit on about 5/6 of the training cohorts, 6,003-6,152 samples, with the
+other 1/6 as validation and no refit; corrected in session 7, the entry first said "trained on all 7,418"; ours mean +- SD over 3 seeds;
 score = #AA2 + #AA1 x (1 - max(0, bias) / MedAE); MedAE and bias on healthy controls):
 
 | Clock | Score | AA2 (of 41) | AA1 (of 24) | MedAE | Bias |
@@ -402,7 +403,7 @@ every graph give the same fit) and will be overwritten.
 | Graph-EN, no edges (same tuning) | 2.72 | 3.42 | 3 |
 | Graph-EN, gene/STRING | 2.74 | 3.40 | 3 |
 | LightGBM | 2.81 | 4.06 | 3 |
-| MLP, tuned (nested, per fold) | 2.96 | 3.92 | 3 |
+| MLP, tuned (nested, per fold) | 2.96 | 3.91 | 3 |
 | GCN, tuned (nested, per fold) | 3.39 | 4.87 | 1 |
 | GraphSAGE / GAT / GIN | 3.34 / 3.42 / 3.51 | 4.54 / 4.37 / 4.96 | 1 |
 | RGCN, typed edges | 3.37 | 4.74 | 1 |
@@ -892,3 +893,70 @@ every graph give the same fit) and will be overwritten.
   score (14.93 -> 14.31); other models inconsistent; still exploratory (the idea came from LSO test
   folds, and LightGBM is 1 of 4 models checked); graph question unchanged (GCN family below
   ElasticNet and LightGBM under LSO).
+
+## Session 7 - 2026-10-12 (evening): team update page, graphage-seq MIT copy and checkpoint
+
+### What changed
+
+- Team update for new teammates: first drafted as a PDF, then (at Leonardo's request) published as a
+  web page with charts and diagrams: https://claude.ai/artifact/68s1HRxtY8ozrDRiE44W9H (private until
+  shared; source `reports/team_update/team_site.html`, see the README there).
+- Claim check of the update (workflow: 4 section checkers recomputing from `results/`, one skeptic
+  per section, one new-teammate critique): 481 numeric claims checked, 34 confirmed problems, all
+  fixed in the page. Most were wording; the substantive ones: `--final` benchmark models are fit on
+  about 5/6 of the training cohorts (6,003-6,152 samples) with the other 1/6 as validation and no
+  refit (LOG session 2 said "trained on all 7,418"; corrected there); the cross-validation MLP is
+  `MLPClock` (256-64, ReLU), not AltumAge-style (that one is only used on GraphAge's split); the
+  co-methylation graph keeps 10 partners per CpG before symmetrization (mean degree about 17.7);
+  the 3-seed GCN pilot used one seed per model, so a GCN and its controls were not init-paired
+  there; the tuned MLP's LSO MAE is 3.91 (3.9146), not 3.92 (corrected in session 3's table); the
+  test-retest numbers are for the 119 same-study replicate pairs.
+- graphage-seq: Yao Li (author) added an MIT license to a cleaned-up copy of the code,
+  github.com/anonymous-26-coder/seq-graph-aging (commit f3b3f1c, cloned to
+  `../Data/external/code/seq-graph-aging`), and shared the authors' trained checkpoint by email.
+  The checkpoint now lives in `../Data/external/graphage_seq_authors_checkpoint/` with a
+  `manifest.json`; the 260 MB epoch-150 file was reduced to 87 MB by dropping the Adam state (the
+  rule: no checkpoint over 100 MB in the synced folder); two GraphAge files in the shared folder
+  were byte-identical to the Kaggle checkpoint and were not kept; macOS metadata dropped.
+- `third_party/make_local_copies.py` also writes `seq-graph-aging_local/` (same 4 path edits);
+  `run_graphage_seq.py --source seq-graph-aging` runs it (`--mode infer` only); the final call is
+  now found with a regex and dedented. The default path is unchanged (same local copy sha256, same
+  cut point, same final-call text).
+- Queue `run_seq_checks.sh` (scratchpad; starts after the r2 queue): `--mode infer --tag _mitcode
+  --source seq-graph-aging` on the first run's checkpoints, and `--mode infer --tag _authorsckpt` on
+  a staged copy of the authors' checkpoint (`third_party_runs/graphage_seq_authors_release`).
+- A Gmail reply draft to Yao (not sent) in Leonardo's thefinestartist.com mailbox: may we use the
+  weights publicly; is the paper's PNA-GNN 3.845 row the GraphAge checkpoint evaluated or
+  retrained; RelAge-GNN license; and the history-list bug below.
+
+### Results
+
+- MIT copy vs the code we ran (workflow: static AST diff of all 16 shared files, a run of both
+  versions on synthetic data, one skeptic per part; both skeptics agreed): the same computations
+  (split, features, graph, model, loss, optimizer, scheduler, checkpoint rules and files; byte-
+  identical metrics CSV and state_dicts on synthetic data from the same random state). Two
+  differences: (1) the original runs module-level shape checks between seeding and building the
+  model, the copy does not, so the same seed gives other initial weights (parameter hashes differ);
+  (2) `train_losses = val_maes = test_maes = []` makes one shared history list (results and weights
+  unaffected). None of our reported numbers changes.
+- The authors' checkpoint loads with `weights_only=True`, matches our model (21,690,373
+  parameters), and its stored degree histogram equals the one of our rebuilt graph: our rerun used
+  the authors' graph. Its metrics CSVs equal the copies in commit 7dd72fe.
+- Second rerun (r2), interim at epoch 85 of 150: validation picks epoch 41 (test MAE 3.416; first
+  run 3.471 at epoch 37; authors 3.192 at epoch 56); first learning-rate cut at epoch 30 (first run
+  31, authors 54); epoch-1 training loss 788.637 (first run 788.606, authors 788.553).
+
+### Open questions
+
+1. GraphAge permission: in the connected Gmail, the GraphAge thread has only Prof. Rahman's reply
+   of 2026-10-12 ("Let me talk to my student and get back to you"). If the go-ahead came through
+   another mailbox (taehwan@stanford.edu), note where; otherwise treat GraphAge as not yet approved
+   for anything public.
+2. May we redistribute the graphage-seq weights (Colab, blog)? Asked in the draft.
+
+### Next steps
+
+- After r2 (about 05:00 on 13 Oct): `graphage_seq_retrain_compare.py --tag _r2`, the two inference
+  checks, then the spread over three runs in `third_party/README.md`, `related_work.md` and the
+  team page.
+- Proposal update (due 20 Oct).

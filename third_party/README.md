@@ -17,12 +17,16 @@ with the authors' permission.
 | Commit cloned (HEAD, 2026-10-10) | `0dd3f373ead947e771ad7e66d4a68838c73d57f5` | `f65fb8c3943cf5743ceb5cc0ac233fe41047e83f` |
 | Main code | `graphage-final-version-for-result-and-explanation.ipynb` | `graphagewithseq_no_cnn.py` |
 | Result files used | notebook outputs (cells 86, 163, 166, 168, 182); `graph-age-exaplanation-analysis.ipynb` cells 28 and 30 | commit `7dd72fe3e22e67ec317b1de81d1651f08ad99223` (`checkpoint_seq_no_CNN/*`, `baselines/*_predictions.csv`, `inference_original_graphage.py`) |
-| License file | none | none |
+| License file | none | none in the repo we ran. Since 2026-10-12 the authors' cleaned-up copy https://github.com/anonymous-26-coder/seq-graph-aging has an MIT license (commit `f3b3f1c79bd5d4b9a3056cb1d014ddc64d7a907b`; cloned to `../Data/external/code/seq-graph-aging`) |
 | Permission | Both authors agreed by email to Leonardo on 2026-10-10 (per Leonardo) that we may use, run and test their code. | same |
+| Trained weights | Kaggle `sakibahmedthesis/checkpoint` (license unknown) | the authors' fold-2 checkpoint, shared by Yao Li by email on 2026-10-12: `../Data/external/graphage_seq_authors_checkpoint/` (see its `manifest.json`); not covered by the MIT repo, so ask before redistributing |
 
-Because neither repo has a license, we keep their code out of our repo and our
-reports (except the short `make_graph` adaptation above, used with permission),
-and only describe and cite it.
+GraphAge has no license, so we keep its code out of our repo and our reports
+(except the short `make_graph` adaptation above, used with permission) and only
+describe and cite it. For graphage-seq the MIT copy can be reused with its
+copyright and license notice; the code we ran and the authors' released results
+(commit 7dd72fe) are still in the unlicensed repo, so we keep reading those from
+the clone.
 
 Kaggle inputs of the GraphAge notebook (public datasets, no login), in
 `../Data/external/`, each with a `manifest.json` (url, Kaggle dataset/version id,
@@ -483,6 +487,48 @@ to within 6e-7 years.
 * So one rerun of the authors' code gives 3.30-3.47 here, against 3.15-3.19 in their run. One
   run per side cannot show how typical either number is; a second rerun (about 18 h) would
   give a first estimate of the run-to-run spread.
+
+### graphage-seq: the MIT copy and the authors' checkpoint (2026-10-12)
+
+**Is `seq-graph-aging` (MIT) the code we ran?** Checked by a workflow (static AST diff of every
+shared file, a run of both versions' functions on synthetic data, and one skeptic per part; the
+synthetic test script is in the session scratchpad, not in git). Its initial commit (2026-05-07)
+came 1.5 h after the last commit of `yaoli2022/graphage-seq`; the only later commit adds LICENSE.
+It has the same 16 `.py` files, with input paths taken from `GRAPHAGE_BASE_DIR`, about 450 print
+lines and the comments removed, small refactors, and the final call under
+`if __name__ == '__main__':`. Data selection, splits, sequence features, graph rule and thresholds,
+degree histogram, model, loss, optimizer, scheduler, train/test functions, checkpoint rules and
+output files are the same: started from the same random state, both versions give byte-identical
+metrics CSVs and state_dicts on synthetic data. Two differences:
+
+* **Random stream.** The original script runs shape-check code at module level (a
+  `DNASequenceEncoder` test with dropout in train mode, a small `HierarchicalNet`, `torch.randn` /
+  `randint` calls and a mock DataLoader) between seeding and building the fold-2 model. The MIT
+  copy drops it, so the same seed gives other initial weights (and, on a GPU, a shifted dropout
+  stream). Retraining with the MIT copy is therefore like a different seed. The authors' and our
+  epoch-1 losses (788.553, 788.606; r2 788.637) suggest the authors trained with the original stream.
+* **History lists.** `train_losses = val_maes = test_maes = []` makes one shared list, so the
+  histories saved in `cv_fold2_checkpoint.pth` are interleaved. The metrics CSV, the selection
+  rules and the weights are unaffected, but our training hooks read `val_maes`, so
+  `run_graphage_seq.py --source seq-graph-aging` refuses every mode except `infer`.
+
+None of our reported numbers changes: they all come from the original code. A caveat present in
+both versions: `best_test_mae_only` is not saved in the per-epoch checkpoint, so after a resume
+the first resumed epoch overwrites `cv_fold2_best_test_model.pth`; our first run did not restart
+(`retrain_infer_spartan.json` matches epoch 54 to about 1e-7), so nothing reported is affected.
+
+**The authors' checkpoint** (`../Data/external/graphage_seq_authors_checkpoint/`): the authors'
+rule / lowest-validation model (epoch 56), the lowest-test model (epoch 84) and the epoch-150
+checkpoint with the optimizer state removed (the original was 260 MB). All load with
+`weights_only=True`, have the same 34 tensors and shapes as our model (21,690,373 parameters), and
+the degree histogram stored in the checkpoint equals the one of our rebuilt graph, so our rerun
+used their graph. Its metrics CSVs and training-curve figure equal the files in commit 7dd72fe.
+Two GraphAge files in the shared folder were byte-identical to the Kaggle checkpoint and were not kept.
+
+Queued after the r2 run (`run_graphage_seq.py --mode infer`): `--tag _mitcode --source
+seq-graph-aging --from-run <first run>` (must reproduce `retrain_infer_spartan.json`), and
+`--tag _authorsckpt --from-run <staged copy of the authors' checkpoint>` (must reproduce their
+log: 3.192 / 3.149 / 3.152, and their released test predictions).
 
 ### Training time on this machine (not run to the end)
 

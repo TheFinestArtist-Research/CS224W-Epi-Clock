@@ -21,8 +21,8 @@ Tone for the blog: present these as differences in evaluation protocol, not as e
 | Graph controls (random / rewired / no edges) | none (only a co-methylation threshold sweep: more edges, lower MAE) | none (only drop-one-graph ablations) | none |
 | Headline MAE | 3.207 vs AltumAge retrained 3.296 | 3.43 vs AltumAge 3.30, GraphAge 3.42 (AltumAge best on MAE and MSE in its own table) | 3.149 vs DeepMAge-style MLP 3.222; graph-only PNA 3.845 |
 | Checkpoint choice | saved when val loss improves AND test loss < 5.5 | saved when test loss improves (`if test_loss < best_test_loss`; validation loss only printed) | 3.149 is the epoch with the lowest test MAE (epoch 84); the validation-best epoch gives 3.192 |
-| Code | github.com/bojack-horseman91/GraphAge, NO license (read only); notebooks on Kaggle | anonymous.4open.science/r/RelAge-GNN-F1E3, NO license; data and weights are Git LFS pointers that cannot be fetched | github.com/yaoli2022/graphage-seq (official link in the abstract), NO license; scripts, no GNN weights; test predictions and per-epoch log are in git history (commit 7dd72fe) |
-| Trained weights | public on Kaggle (`sakibahmedthesis/checkpoint`, 2 x 86.8 MB, license unknown) | not retrievable | not released |
+| Code | github.com/bojack-horseman91/GraphAge, NO license (read only); notebooks on Kaggle | anonymous.4open.science/r/RelAge-GNN-F1E3, NO license; data and weights are Git LFS pointers that cannot be fetched | github.com/yaoli2022/graphage-seq (official link in the abstract), NO license; scripts, no GNN weights; test predictions and per-epoch log are in git history (commit 7dd72fe). Since 2026-10-12 also an MIT-licensed cleaned-up copy, github.com/anonymous-26-coder/seq-graph-aging (same computations; see third_party/README.md) |
+| Trained weights | public on Kaggle (`sakibahmedthesis/checkpoint`, 2 x 86.8 MB, license unknown) | not retrievable | not public; the authors shared their fold-2 checkpoint with us by email (2026-10-12) |
 
 ## What this means for our project
 
@@ -48,6 +48,13 @@ Tone for the blog: present these as differences in evaluation protocol, not as e
   (Colab, blog), confirm that the permission covers redistribution, or link to their repositories
   instead of copying. The original code lives outside our repo (`../Data/external/code/`); our
   changes are listed in `third_party/README.md`.
+- Update (2026-10-12): Yao Li added an MIT license to a cleaned-up copy of the graphage-seq code
+  (github.com/anonymous-26-coder/seq-graph-aging) and shared the trained checkpoint by email
+  (`../Data/external/graphage_seq_authors_checkpoint/`). The MIT copy does the same computations as
+  the code we ran, but it no longer runs some module-level shape checks before building the model,
+  so the same seed gives other initial weights. The checkpoint's stored degree histogram equals
+  that of our rebuilt graph. Still open: whether we may redistribute the weights, and the
+  RelAge-GNN code license (asked in the first email, not answered).
 - Reproduction status (details in `third_party/README.md` and LOG.md sessions 4-6):
   - graphage-seq: the released test predictions give MAE 3.149 (epoch with the lowest test MAE)
     and 3.192 (epoch with the lowest validation MAE). One retraining run with the authors' script

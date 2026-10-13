@@ -1,0 +1,816 @@
+<title>Do Graphs Help Epigenetic Clocks?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* Layout: a lab-notebook page. A sticky contents rail on wide screens, one reading column of findings,
+   each backed by a chart drawn to scale from the project's result files. Blue = random split, orange = held-out studies. */
+:root {
+  --bg: #f3f6f7;
+  --surface: #ffffff;
+  --sunk: #e9eef0;
+  --ink: #16222a;
+  --muted: #56666f;
+  --line: #d4dde1;
+  --accent: #0d6b70;
+  --random: #2f6fd0;
+  --lso: #cf5f22;
+  --pub: #7d8a91;
+  --good: #23824f;
+  --warn: #a8710f;
+  --bad: #b8443a;
+  --f1: #2f6fd0; --f2: #cf5f22; --f3: #23824f; --f4: #8a4fc2; --f5: #a8710f;
+  --paper: #ffffff;   /* the matplotlib figures have a light background in both themes */
+  --display: "IBM Plex Sans Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1418; --surface: #151d22; --sunk: #1b252b; --ink: #e2e9ec; --muted: #9aa9b1; --line: #2a373f;
+    --accent: #4bb2b6; --random: #6c9ff0; --lso: #ef8a4e; --pub: #8d9aa1; --good: #4cc083; --warn: #e0a640; --bad: #e57a70;
+    --f1: #6c9ff0; --f2: #ef8a4e; --f3: #4cc083; --f4: #b58ae8; --f5: #e0a640;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1418; --surface: #151d22; --sunk: #1b252b; --ink: #e2e9ec; --muted: #9aa9b1; --line: #2a373f;
+  --accent: #4bb2b6; --random: #6c9ff0; --lso: #ef8a4e; --pub: #8d9aa1; --good: #4cc083; --warn: #e0a640; --bad: #e57a70;
+  --f1: #6c9ff0; --f2: #ef8a4e; --f3: #4cc083; --f4: #b58ae8; --f5: #e0a640;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15.5px; line-height: 1.58; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-inline: 20px; padding-block: 28px 64px; display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 44px; }
+@media (max-width: 900px) { .wrap { grid-template-columns: minmax(0, 1fr); gap: 0; padding-inline: 16px; } nav.toc { display: none; } }
+nav.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 20px); align-self: start; font-size: 13.5px; }
+nav.toc .k { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+nav.toc a { display: grid; grid-template-columns: 22px 1fr; padding: 4px 0; color: var(--muted); text-decoration: none; }
+nav.toc a span:first-child { font-family: var(--mono); font-size: 11.5px; padding-top: 2px; }
+nav.toc a:hover, nav.toc a:focus-visible { color: var(--accent); }
+main { min-width: 0; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.15; margin: 0; }
+h1 { font-size: clamp(30px, 5vw, 46px); font-weight: 700; letter-spacing: -.01em; }
+h2 { font-size: 27px; font-weight: 600; }
+h3 { font-size: 19px; font-weight: 600; margin-top: 22px; }
+p { margin: 0; max-width: 68ch; }
+a { color: var(--accent); }
+code, .mono { font-family: var(--mono); font-size: .88em; }
+code { background: var(--sunk); padding: 1px 5px; border-radius: 3px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+header.top { display: grid; gap: 12px; padding-bottom: 26px; border-bottom: 1px solid var(--line); }
+header.top .sub { font-size: 18px; color: var(--muted); max-width: 62ch; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: var(--muted); }
+.meta b { color: var(--ink); font-weight: 600; }
+.note { font-size: 13.5px; color: var(--muted); border-left: 3px solid var(--line); padding: 2px 0 2px 12px; }
+section { padding-block: 40px 8px; display: grid; gap: 14px; scroll-margin-top: 16px; }
+section > .head { display: grid; gap: 6px; }
+.lede { font-size: 16.5px; }
+.findings { display: grid; grid-template-columns: repeat(auto-fit, minmax(255px, 1fr)); gap: 12px; margin-top: 18px; }
+.finding { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 6px; align-content: start; }
+.finding .num { font-family: var(--display); font-size: 30px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.finding .num small { font-size: 15px; color: var(--muted); font-weight: 500; }
+.finding h4 { margin: 0; font-size: 15px; font-weight: 600; }
+.finding p { font-size: 13.5px; color: var(--muted); }
+.chip { justify-self: start; font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; border: 1px solid currentColor; }
+.chip.solid { color: var(--good); } .chip.null { color: var(--muted); } .chip.expl { color: var(--warn); } .chip.prog { color: var(--accent); } .chip.neg { color: var(--bad); }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: grid; gap: 10px; min-width: 0; }
+.panel .cap { font-size: 13px; color: var(--muted); max-width: 80ch; }
+.panel .cap b { color: var(--ink); }
+.chart { overflow-x: auto; }
+.chart svg { display: block; width: 100%; min-width: 560px; height: auto; font-family: var(--body); }
+.chart svg text { fill: var(--muted); font-size: 12px; }
+.chart svg text.lab { fill: var(--ink); font-size: 12.5px; }
+.chart svg text.val { font-family: var(--mono); font-size: 11px; }
+.chart svg .grid { stroke: var(--line); stroke-width: 1; }
+.chart svg .axis { stroke: var(--muted); stroke-width: 1; }
+.chart svg .zero { stroke: var(--ink); stroke-width: 1.2; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--muted); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.two > * { min-width: 0; }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 6px; max-width: 72ch; }
+ul.plain li::marker { color: var(--accent); }
+details.fig { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+details.fig summary { cursor: pointer; padding: 10px 14px; font-size: 13.5px; color: var(--accent); font-weight: 500; }
+details.fig summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+details.fig .inner { padding: 0 14px 14px; display: grid; gap: 8px; }
+details.fig img { background: var(--paper); border-radius: 4px; border: 1px solid var(--line); }
+details.fig .cap { font-size: 13px; color: var(--muted); }
+.toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; justify-self: start; }
+.toggle button { font: 500 13px var(--body); background: var(--surface); color: var(--muted); border: 0; padding: 7px 14px; cursor: pointer; }
+.toggle button[aria-pressed="true"] { background: var(--accent); color: var(--surface); }
+.toggle button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.callout { border: 1px solid var(--line); border-left: 4px solid var(--lso); background: var(--surface); border-radius: 6px; padding: 12px 14px; font-size: 14px; display: grid; gap: 6px; }
+.callout.teal { border-left-color: var(--accent); }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; min-width: 520px; }
+th { text-align: left; font-weight: 600; font-size: 12px; color: var(--muted); letter-spacing: .03em; border-bottom: 1px solid var(--line); padding: 6px 8px; }
+td { border-bottom: 1px solid var(--line); padding: 6px 8px; vertical-align: top; }
+td.n { font-family: var(--mono); font-size: 12.5px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.timeline { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.tl { border-top: 3px solid var(--line); padding-top: 8px; display: grid; gap: 4px; }
+.tl.now { border-top-color: var(--accent); }
+.tl .d { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.tl b { font-family: var(--display); font-size: 17px; font-weight: 600; }
+.tl p { font-size: 13.5px; color: var(--muted); }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.card { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; background: var(--surface); display: grid; gap: 4px; align-content: start; }
+.card b { font-size: 14.5px; }
+.card p { font-size: 13.5px; color: var(--muted); }
+pre.code { background: var(--sunk); border-radius: 6px; padding: 12px 14px; overflow-x: auto; font-family: var(--mono); font-size: 12.5px; line-height: 1.6; margin: 0; }
+.copy { justify-self: start; font: 500 12.5px var(--body); color: var(--accent); background: transparent; border: 1px solid var(--line); border-radius: 5px; padding: 4px 10px; cursor: pointer; }
+.copy:focus-visible { outline: 2px solid var(--accent); }
+.tree { font-family: var(--mono); font-size: 12.5px; line-height: 1.7; background: var(--sunk); border-radius: 6px; padding: 12px 14px; overflow-x: auto; white-space: pre; }
+.tree em { font-style: normal; color: var(--muted); }
+dl.gloss { display: grid; grid-template-columns: minmax(150px, 210px) minmax(0, 1fr); gap: 8px 16px; margin: 0; font-size: 14px; }
+dl.gloss dt { font-weight: 600; }
+dl.gloss dd { margin: 0; color: var(--muted); }
+@media (max-width: 560px) { dl.gloss { grid-template-columns: minmax(0, 1fr); gap: 2px; } dl.gloss dd { margin-bottom: 8px; } }
+.eq { font-family: "Cambria Math", "STIX Two Math", Cambria, serif; font-size: 16px; background: var(--sunk); border-radius: 6px; padding: 10px 14px; overflow-x: auto; white-space: nowrap; }
+footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) { .split-dot { transition: fill .45s ease; } }
+</style>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contents">
+  <div class="k">Contents</div>
+  <a href="#answer"><span>01</span><span>Answer so far</span></a>
+  <a href="#design"><span>02</span><span>How we test</span></a>
+  <a href="#shift"><span>03</span><span>Study shift</span></a>
+  <a href="#graphs"><span>04</span><span>Graph vs no graph</span></a>
+  <a href="#bench"><span>05</span><span>External benchmark</span></a>
+  <a href="#inputs"><span>06</span><span>Input ideas</span></a>
+  <a href="#noise"><span>07</span><span>How noisy</span></a>
+  <a href="#published"><span>08</span><span>Published GNN clocks</span></a>
+  <a href="#next"><span>09</span><span>Open questions, next steps</span></a>
+  <a href="#start"><span>10</span><span>Getting started</span></a>
+  <a href="#glossary"><span>11</span><span>Glossary</span></a>
+</nav>
+
+<main>
+<header class="top">
+  <div class="eyebrow">CS224W · Fall 2026 · Type 1 project · team update</div>
+  <h1>Do Graphs Help Epigenetic Clocks?</h1>
+  <p class="sub">An epigenetic clock predicts a person's age from DNA methylation. Recent papers add graph neural networks
+  to these clocks. We ask whether the graph still helps when the test data come from studies the model has never seen,
+  and whether a randomized graph does just as well.</p>
+  <div class="meta"><span><b>Status</b> 12–13 Oct 2026</span><span><b>Prepared by</b> Leonardo (Taehwan) Kim with Claude Code</span><span><b>Units</b> years of age</span></div>
+  <p class="note">For teammates. It includes results from two other groups' code, which we run with their permission;
+  please keep it within the team for now.</p>
+</header>
+
+<!-- ============================================================ 01 -->
+<section id="answer">
+  <div class="head"><div class="eyebrow">01 · Answer so far</div><h2>Graphs have not helped yet</h2></div>
+  <p class="lede">Every number below comes from 3 seeds × 5 folds unless marked otherwise. The labels say how solid each
+  result is.</p>
+  <div class="findings">
+    <div class="finding"><span class="chip solid">solid</span><div class="num">+24<small>% MAE</small></div>
+      <h4>Unseen studies are much harder</h4>
+      <p>ElasticNet MAE goes from 2.55 (random split) to 3.16 when whole studies are held out. New studies are also
+      predicted too old (median error +0.66).</p></div>
+    <div class="finding"><span class="chip neg">pilot scale</span><div class="num">4.89 <small>vs 3.42</small></div>
+      <h4>GNNs trail ElasticNet</h4>
+      <p>On the same 2,000 CpGs, no neural model clearly beats ElasticNet. Under held-out studies the GCN is 1.5 years
+      worse. Only the GCN has 3 seeds; PNA not run yet.</p></div>
+    <div class="finding"><span class="chip null">null</span><div class="num">≈ 0</div>
+      <h4>Real graph ≈ random graph</h4>
+      <p>Rewired, Erdős–Rényi and empty graphs do about as well as the real co-methylation graph. For graph-penalized
+      ElasticNet the real graph wins by 0.004–0.011 years.</p></div>
+    <div class="finding"><span class="chip solid">result</span><div class="num">15.91 <small>vs 16.00</small></div>
+      <h4>LightGBM ties the best published clock</h4>
+      <p>On ComputAgeBench (65 new studies), our LightGBM's score ties PhenoAge. Our clocks over-predict healthy people
+      by 1.1–1.6 years.</p></div>
+    <div class="finding"><span class="chip expl">exploratory</span><div class="num">−0.66 <small>years</small></div>
+      <h4>Input ideas: mostly null</h4>
+      <p>Cell proportions and probe reliability do nothing useful. Quantile normalization lowers LightGBM's error on
+      held-out benchmark controls; other models are inconsistent.</p></div>
+    <div class="finding"><span class="chip prog">in progress</span><div class="num">3.47 <small>vs 3.19</small></div>
+      <h4>Published GNN clocks rerun</h4>
+      <p>Retraining graphage-seq with the authors' code gives 3.47 (authors: 3.19). A second rerun finishes on 13 Oct.
+      The authors have now released the code under MIT.</p></div>
+  </div>
+</section>
+
+<!-- ============================================================ 02 -->
+<section id="design">
+  <div class="head"><div class="eyebrow">02 · How we test</div><h2>Two ways to split the data</h2></div>
+  <p>The data are 7,418 healthy blood samples from 46 public studies (ComputAgeBench). How we split them into training
+  and test folds decides what "accuracy" means. The published GNN clocks use the first kind. We add the second.</p>
+  <div class="panel">
+    <div class="toggle" role="group" aria-label="Split protocol">
+      <button type="button" id="btn-random" aria-pressed="true">Random split (by donor)</button>
+      <button type="button" id="btn-lso" aria-pressed="false">Leave-study-out</button>
+    </div>
+    <div class="chart" id="split-chart"></div>
+    <div class="legend" id="split-legend"></div>
+    <p class="cap" id="split-cap"></p>
+  </div>
+
+  <h3>Pipeline</h3>
+  <p>Every model sees the same CpGs, rows and validation split. Anything learned from data (the CpG screen, imputation,
+  scaling, graph edges, normalization targets) is fit on the training rows of each fold only.</p>
+  <div class="panel">
+<pre class="mermaid">
+flowchart LR
+  A["ComputAgeBench training set<br/>7,418 samples · 46 studies<br/>180,335 common CpGs"] --> B["Outer split<br/>5 folds × 3 seeds<br/>random or leave-study-out"]
+  B --> C["Per fold, training rows only<br/>screen 2,000 CpGs by age correlation<br/>impute · standardize<br/>co-methylation graph |r| ≥ 0.45"]
+  C --> D["Same inputs for every model<br/>ElasticNet · Graph-EN · LightGBM · MLP<br/>GCN · GraphSAGE · GAT · GIN · RGCN"]
+  C --> E["Graph controls<br/>rewired · Erdős–Rényi · no edges"]
+  D --> F["Cross-validation metrics<br/>MAE · median AE · bias · per study"]
+  E --> F
+  D --> G["External test: ComputAgeBench benchmark<br/>10,404 samples · 65 new studies<br/>AA1/AA2 tasks · total score"]
+</pre>
+    <p class="cap">For the external test each model is trained once: 5/6 of the training cohorts fit it, the other 1/6
+    picks the penalty, epoch or boosting round. There is no refit.</p>
+  </div>
+
+  <h3>The GNN clock</h3>
+  <p>Each CpG is a node. All samples share one graph; only the node values (the sample's methylation) change. A linear
+  skip term means the graph part only has to learn what a plain linear clock misses, and a GNN and its graph control
+  have the same number of parameters.</p>
+  <div class="panel">
+    <div class="chart" id="gnn-diagram"></div>
+    <div class="eq">h<sub>i</sub><sup>(0)</sup> = x<sub>i</sub>w + e<sub>i</sub> &nbsp;·&nbsp; h<sup>(l+1)</sup> = h<sup>(l)</sup> + Dropout(ReLU(LayerNorm(Conv(h<sup>(l)</sup>, A)))) &nbsp;·&nbsp; ŷ = Σ<sub>i</sub> ⟨h<sub>i</sub><sup>(L)</sup>, r<sub>i</sub>⟩ + βᵀx + b</div>
+    <p class="cap"><b>x<sub>i</sub></b> beta value of CpG i (standardized) · <b>w</b> shared value embedding ·
+    <b>e<sub>i</sub></b> learned identity embedding of CpG i · <b>r<sub>i</sub></b> per-node readout · <b>βᵀx + b</b> linear
+    skip · <b>ŷ</b> standardized Horvath-transformed age, mapped back to years. Defaults: 2 layers, 32 hidden units,
+    dropout 0.2. PyG layers: GCN, GraphSAGE, GIN, GAT, RGCN (PNA implemented, not yet run).</p>
+  </div>
+  <details class="fig"><summary>Full figure: the dataset at a glance</summary><div class="inner">
+    <img src="fig/fig_meta_overview.png" alt="Age distributions, platforms, benchmark condition classes and training studies by size" loading="lazy">
+    <p class="cap">Training set: 450K 4,133 samples, EPIC 2,989, EPICv2 296; median age 45. The benchmark is older
+    (median 53) and adds 7,574 samples with aging-related conditions. GSE147740 (EPIC, 1,024 samples) is the largest
+    training study and comes up again below.</p></div></details>
+</section>
+
+<!-- ============================================================ 03 -->
+<section id="shift">
+  <div class="head"><div class="eyebrow">03 · Study shift</div><h2>Holding out whole studies costs 0.61 years</h2></div>
+  <p>A Horvath-style ElasticNet on 10,000 screened CpGs, the strongest simple baseline. The same model, the same data;
+  only the split changes.</p>
+  <div class="panel">
+    <div class="legend"><span><i style="background:var(--random)"></i>Random split (by donor)</span><span><i style="background:var(--lso)"></i>Leave-study-out</span></div>
+    <div class="chart" id="shift-chart"></div>
+    <p class="cap">Mean ± SD over 3 seeds of pooled out-of-fold metrics. <b>Bias</b> = median of (prediction − age).
+    <b>|Study bias|</b> = median over studies of each study's absolute median error: each unseen study gets its own
+    offset.</p>
+  </div>
+  <ul class="plain">
+    <li>The oldest group is hardest: 60+ goes from 3.68 to 4.63 and is under-predicted (regression to the mean).</li>
+    <li>Sorted cell types suffer most: 3.54 → 5.06 (bulk blood 2.50 → 3.07).</li>
+    <li>Which CpGs look age-related depends on the training studies: inner screens overlap 96% under random splits but
+    72% under leave-study-out.</li>
+  </ul>
+  <details class="fig"><summary>Full figure: predicted vs true age and per-study error</summary><div class="inner">
+    <img src="fig/fig_elasticnet_baseline.png" alt="ElasticNet scatter plots for both protocols, error metrics and per-study MAE" loading="lazy">
+    <p class="cap">Most studies get worse when held out. One small study (GSE130748, 37 samples) goes from 4.1 to
+    10.9.</p></div></details>
+</section>
+
+<!-- ============================================================ 04 -->
+<section id="graphs">
+  <div class="head"><div class="eyebrow">04 · Graph vs no graph</div><h2>No GNN reaches ElasticNet, and the real graph is not special</h2></div>
+  <p>All models below use the same 2,000 CpGs per fold. Each line runs from the random-split MAE (blue) to the
+  leave-study-out MAE (orange). A longer line means the model suffers more from study shift.</p>
+  <div class="panel">
+    <div class="legend"><span><i style="background:var(--random)"></i>Random split</span><span><i style="background:var(--lso)"></i>Leave-study-out</span><span><i style="background:var(--accent)"></i>Non-graph baseline</span></div>
+    <div class="chart" id="dumbbell"></div>
+    <p class="cap">MAE in years. Rows marked "1 seed" ran with default settings on seed 0; compare them with seed-0
+    ElasticNet (2.74 / 3.23). Graph-EN = ElasticNet plus a penalty that pulls neighbouring CpGs' weights together.</p>
+  </div>
+  <div class="two">
+    <div class="callout teal"><b>Graph controls</b>
+      <span>Random split: real-graph GNNs beat their controls by −0.01 to +0.12 years, every 95% interval includes 0.
+      Leave-study-out: differences swing about ±1 year in both directions. Graph-EN: the real co-methylation graph wins
+      by 0.004–0.011 years; with the gene/STRING graph it is slightly worse than its rewired version.</span></div>
+    <div class="callout"><b>Why held-out results swing: GSE147740</b>
+      <span>One EPIC study of 1,024 samples. In seed 0 ElasticNet's MAE on it is 2.21, while the gene/STRING GCN has 12.6
+      and predicts the study 12.7 years too young; in seed 1 the same model predicts it 10.9 years too old. A shift in
+      the study's beta values is one hypothesis; normalization did not confirm it.</span></div>
+  </div>
+  <p class="note">One exception: with quantile normalization the GCN beats its rewired graph under leave-study-out by
+  0.31 ± 0.17 years in all 3 seeds. But two identical GCN fits differ more per fold (0.72) than GCN and rewired do (0.47),
+  and the sparse gene/STRING graph beats the rewired one by the same margin. So "a shuffled dense graph hurts" explains it
+  as well as "the real graph helps".</p>
+  <details class="fig"><summary>Full figure: real graph vs control graphs, paired per fold</summary><div class="inner">
+    <img src="fig/fig_graph_controls.png" alt="Forest plot of control minus real-graph MAE for each architecture and control" loading="lazy">
+    <p class="cap">Positive = the real graph has lower MAE. Note the axis ranges: about ±0.4 years for random splits,
+    ±4 years for leave-study-out. Bracket tags name the run.</p></div></details>
+</section>
+
+<!-- ============================================================ 05 -->
+<section id="bench">
+  <div class="head"><div class="eyebrow">05 · External benchmark</div><h2>ComputAgeBench: 10,404 samples from 65 new studies</h2></div>
+  <p>The benchmark asks whether a clock finds faster aging in people with a condition (AA2: vs healthy controls of the
+  same study; AA1: above zero, for studies without controls) and how accurate it is on healthy controls. Total score =
+  #AA2 + #AA1 × (1 − max(0, bias) / MedAE); higher is better, maximum 65. Only over-prediction is penalized.</p>
+  <div class="panel">
+    <div class="legend"><span><i style="background:var(--lso)"></i>Our clocks (mean ± SD, 3 seeds)</span><span><i style="background:var(--pub)"></i>Published clocks</span></div>
+    <div class="chart" id="bench-chart"></div>
+    <p class="cap">Right column: healthy-control median absolute error and bias. Published clocks are scored with
+    coefficients from the <code>computage</code> package through our re-implementation, not yet checked against the
+    benchmark paper. Their missing CpGs are filled with reference medians (Hannum: 11% of values on average). The
+    published clocks were trained on other data, and PhenoAge targets phenotypic age, so the error columns are not a
+    like-for-like contest.</p>
+  </div>
+  <ul class="plain">
+    <li>Our linear and tree clocks have the lowest healthy-control error here but predict healthy people 1.1–1.6 years
+    too old, which costs AA1 credit. The GCN over-predicts by 3.8 years.</li>
+    <li>Explanations (integrated gradients or coefficients mapped to genes): no model's top 100 genes are enriched in
+    GenAge or CellAge (all p &gt; 0.09). The test has little power: about 1 GenAge hit is expected by chance.</li>
+  </ul>
+</section>
+
+<!-- ============================================================ 06 -->
+<section id="inputs">
+  <div class="head"><div class="eyebrow">06 · Input ideas</div><h2>Anna's ideas, and one from the GSE147740 failure</h2></div>
+  <div class="cards">
+    <div class="card"><span class="chip null">null</span><b>Cell-type proportions</b><p>6 blood cell fractions per sample
+    (Houseman-style deconvolution) as covariates. ElasticNet and LightGBM: a precise zero. MLP and GCN: small losses
+    with mixed signs.</p></div>
+    <div class="card"><span class="chip null">null</span><b>Probe reliability</b><p>Test-retest reliability (ICC) per CpG
+    as weights or a gate. Real reliability is no better than shuffled reliability (|difference| ≤ 0.02 years for linear
+    models).</p></div>
+    <div class="card"><span class="chip expl">exploratory</span><b>Quantile normalization</b><p>Each sample's beta values
+    mapped onto the training rows' mean distribution. The largest effect under leave-study-out, but chosen after
+    looking at held-out folds.</p></div>
+  </div>
+  <div class="panel">
+    <div class="legend"><span><i style="background:var(--lso)"></i>Leave-study-out</span><span><i style="background:var(--random)"></i>Random split</span></div>
+    <div class="chart" id="ideas-chart"></div>
+    <p class="cap"><b>Gain</b> = MAE of the reference minus MAE with the idea (years, mean over 3 seeds); right of zero
+    helps. "Screen only" normalizes for choosing CpGs but feeds raw values; "inputs only" feeds normalized values to the
+    raw CpG set. The GCN's +0.77 has an SD of 1.03 over seeds (see section 07).</p>
+  </div>
+  <h3>Does the normalization gain hold on held-out benchmark studies?</h3>
+  <p>We checked on the benchmark's 2,613 healthy controls in 36 studies (10,024 samples; samples missing over 5% of our
+  CpGs left out). Here <b>left of zero is better</b>.</p>
+  <div class="panel">
+    <div class="chart" id="forest-chart"></div>
+    <p class="cap">Healthy-control MAE, normalized minus raw, each sample's error averaged over 3 seeds; 95% interval from
+    2,000 bootstraps over studies. Only LightGBM is consistent across both evaluations, and its total score does not
+    improve (14.93 → 14.31). These are 10 comparisons chosen after the cross-validation results, so one interval could
+    exclude zero by chance.</p>
+  </div>
+  <details class="fig"><summary>Full figures: all input ideas in cross-validation, and the benchmark scores</summary><div class="inner">
+    <img src="fig/fig_input_ideas.png" alt="Gain in MAE for every input idea under leave-study-out and random splits, and the median error on GSE147740" loading="lazy">
+    <p class="cap">Gray rows refit the same settings: twice in one run (re-fit noise), or in two runs with different code
+    versions.</p>
+    <img src="fig/fig_benchmark_qnorm_parts.png" alt="Benchmark total score, AA2 tasks, healthy-control MedAE and bias for raw and normalized models" loading="lazy">
+    <p class="cap">[qnorm] = full normalization, [qnorm_sel] = screen only, [qnorm_val] = inputs only.</p></div></details>
+</section>
+
+<!-- ============================================================ 07 -->
+<section id="noise">
+  <div class="head"><div class="eyebrow">07 · How noisy</div><h2>The GCN gives a different answer every time</h2></div>
+  <p>ElasticNet, LightGBM and the MLP give bit-identical predictions when refit with the same code. The GCN does not
+  (GPU nondeterminism), and under leave-study-out the spread is large.</p>
+  <div class="panel">
+    <div class="chart" id="noise-chart"></div>
+    <p class="cap">Pooled leave-study-out MAE of the plain GCN with identical settings, from four fits in three runs
+    (different code versions), next to the 2,000-CpG ElasticNet. Refitting the same GCN twice within one run changes MAE by
+    0.16 ± 0.32 years (single folds by up to 3.2 years).</p>
+  </div>
+  <div class="callout teal"><b>Rule of thumb for reading GCN results</b><span>With 3 seeds, a GCN difference below about
+  0.4 years under leave-study-out is noise. Up to about 0.9 years, it needs the same sign in every seed. In the random
+  split the floor is about 0.1 years.</span></div>
+</section>
+
+<!-- ============================================================ 08 -->
+<section id="published">
+  <div class="head"><div class="eyebrow">08 · Published GNN clocks</div><h2>Rerunning GraphAge and graphage-seq with the authors' code</h2></div>
+  <p>Three recent GNN clocks (GraphAge, RelAge-GNN, graphage-seq by Li et al.) use the same public Kaggle data (37 blood
+  studies, 3,707 samples) and a within-study random split with 756 test samples, one fold and one seed. Below, every
+  number is on those same 756 test samples.</p>
+  <div class="panel">
+    <div class="legend"><span><i style="background:var(--pub)"></i>Reported or released by authors</span><span><i style="background:var(--lso)"></i>Our run of the authors' code</span><span><i style="background:var(--accent)"></i>Our non-graph baselines</span></div>
+    <div class="chart" id="pub-chart"></div>
+    <p class="cap">Training runs: filled dot = the epoch chosen by validation (the authors' own rule picks the same one),
+    hollow dot = the last epoch; for the authors' graphage-seq run the hollow dot is the lowest-test epoch (3.149, the
+    paper's number). GraphAge's released checkpoint gives 3.43–4.35 depending on the file order; the dot is 3.845, on Li et
+    al.'s graph. MLP = our AltumAge-style MLP. GNN clocks train on about 2,361 rows (an 80% subset); our baselines are
+    shown for all 2,951 training rows and, with ± SD, for the five 80% subsets. With one GNN run per paper and a paired SE
+    of about 0.1 years, no side is clearly better.</p>
+  </div>
+  <div class="two">
+    <div class="callout"><b>graphage-seq: two runs of the same script drift apart</b><span>Same code, split, graph and
+    seed. Epoch-1 training loss: ours 788.61, theirs 788.55. The learning-rate scheduler reacts to the noisy validation
+    MAE and first cut the rate at epoch 31 in our run vs 54 in theirs. A second rerun ends on 13 Oct.</span></div>
+    <div class="callout teal"><b>GraphAge</b><span>The released checkpoint gives 3.43–4.35 depending on the order in which
+    the Kaggle files are read (the graph depends on it). Our retraining (Li et al.'s file order, so a different split and
+    graph than the paper) gives 3.258 at the validation-chosen epoch; paper 3.207.</span></div>
+  </div>
+  <details class="fig"><summary>Full figure: graphage-seq training curves, authors' run vs ours</summary><div class="inner">
+    <img src="fig/fig_graphage_seq_retrain.png" alt="Validation MAE, test MAE and learning rate per epoch for both graphage-seq runs" loading="lazy"></div></details>
+  <details class="fig"><summary>Full figure: our baselines on GraphAge's split</summary><div class="inner">
+    <img src="fig/fig_graphage_split.png" alt="Test MAE of reported and our baseline models on GraphAge's 756 test samples, seed spread, and leave-study-out" loading="lazy">
+    <p class="cap">Panel (c): the same Kaggle data with whole studies held out. ElasticNet 3.42 → 5.82, LightGBM 3.72 →
+    6.17. The full-data MLP bar in (a) uses 10 seeds; the chart above quotes the 3-seed run.</p></div></details>
+
+  <h3>Code, licenses and the new checkpoint</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Paper</th><th>Code</th><th>License</th><th>Weights</th></tr></thead>
+    <tbody>
+      <tr><td>GraphAge (PNAS Nexus 2025)</td><td>bojack-horseman91/GraphAge</td><td>none; permission by email (10 Oct)</td><td>Kaggle, license unknown</td></tr>
+      <tr><td>graphage-seq (Li et al., arXiv 2605.10541)</td><td>yaoli2022/graphage-seq (what we ran); anonymous-26-coder/seq-graph-aging (cleaned copy)</td><td>MIT on the cleaned copy (12 Oct)</td><td>shared by email (12 Oct); public use asked</td></tr>
+      <tr><td>RelAge-GNN (arXiv 2605.07175)</td><td>anonymous mirror</td><td>none</td><td>not retrievable (Git LFS pointers); asked</td></tr>
+    </tbody></table></div>
+  <ul class="plain">
+    <li><b>Is the MIT copy the same code?</b> For every computation, yes: on synthetic data, starting from the same random
+    state, both versions give byte-identical results. Two differences: the cleaned copy no longer runs some shape-check
+    code before building the model, so the same seed gives other initial weights; and one line makes the saved
+    train/val/test history a single shared list (results and weights unaffected). Our reported numbers all come from
+    the original code.</li>
+    <li><b>The authors' checkpoint</b> loads into the model (21,690,373 parameters), and the degree histogram stored in it
+    equals the one of the graph we rebuilt. So our rerun used exactly their split and graph.</li>
+    <li><b>Queued for 13 Oct:</b> the authors' checkpoint through our pipeline (should give 3.192 / 3.149 / 3.152), and our
+    checkpoints through the MIT code (should give 3.471 / 3.300 / 3.305).</li>
+  </ul>
+</section>
+
+<!-- ============================================================ 09 -->
+<section id="next">
+  <div class="head"><div class="eyebrow">09 · Open questions, next steps</div><h2>What we need to decide</h2></div>
+  <ul class="plain">
+    <li><b>Normalization:</b> keep quantile normalization as an option for LightGBM-type models, or make it the default?
+    Only LightGBM's gain holds on held-out data.</li>
+    <li><b>GCN noise:</b> more seeds, or ensembles of refits, before any claim about GCN variants?</li>
+    <li><b>Age balance:</b> holding out a child-heavy study can leave few children in training (one fold keeps 37
+    training samples under age 10, of 206). Keep pure leave-study-out, or stratify by age?</li>
+    <li><b>Graph checks for the final report:</b> more seeds for GraphSAGE, GAT and RGCN; PNA; edge-type ablations; a
+    correlation-threshold sweep?</li>
+    <li><b>Admin (Leonardo):</b> private GitHub remote, Overleaf, permission to use the graphage-seq checkpoint publicly.</li>
+  </ul>
+  <div class="timeline">
+    <div class="tl now"><span class="d">13 Oct</span><b>Reruns done</b><p>graphage-seq rerun #2 and the two checkpoint checks.</p></div>
+    <div class="tl"><span class="d">20 Oct</span><b>Proposal</b><p>2 pages, NeurIPS style; draft in <code>reports/proposal/</code>.</p></div>
+    <div class="tl"><span class="d">10 Nov</span><b>Milestone</b><p>More GNN seeds, PNA, ablations, explainability, PyG PR draft.</p></div>
+    <div class="tl"><span class="d">18 Nov</span><b>Exam</b><p>Keep that week light.</p></div>
+    <div class="tl"><span class="d">10 Dec</span><b>Final</b><p>Medium blog draft (staff review first), Colab that reproduces every result.</p></div>
+  </div>
+  <h3>Where a teammate could start</h3>
+  <div class="cards">
+    <div class="card"><b>PyG pull request</b><p><code>src/graphs.py</code> has a <code>CorrelationGraph</code> builder fit on
+    training rows. It needs the PyG API, tests and docs, and a TA's go-ahead (extra credit).</p></div>
+    <div class="card"><b>Explainability</b><p><code>src/explain.py</code> already does integrated gradients and the
+    GenAge/CellAge tests. Still to do: GNNExplainer, a Captum cross-check, more models.</p></div>
+    <div class="card"><b>Writing and figures</b><p>The proposal, then the blog: diagrams and GIFs score points in the
+    rubric.</p></div>
+    <div class="card"><b>Biology review</b><p>Study labels (GSE147740 is labeled PBMC but looks like whole blood), sorted
+    cells, which benchmark tasks make sense.</p></div>
+  </div>
+</section>
+
+<!-- ============================================================ 10 -->
+<section id="start">
+  <div class="head"><div class="eyebrow">10 · Getting started</div><h2>Repository map</h2></div>
+  <p>The code is in a local git repository (a private GitHub remote is planned; ask Leonardo for access).
+  <code>LOG.md</code> records every session with all numbers.</p>
+  <div class="tree">Agent/
+  CLAUDE.md        <em># project guide: deadlines, rules, research plan</em>
+  LOG.md           <em># work log, sessions 1-6</em>
+  src/             <em># pipeline, models, training and analysis</em>
+    train_gnn.py   <em># main runner: every model, graph, control and input option</em>
+    gnn_models.py  <em># GNNClock and the MLP</em>
+    graphs.py      <em># co-methylation graph and controls (CorrelationGraph)</em>
+    benchmark_eval.py, benchmark_paired.py   <em># ComputAgeBench scoring</em>
+  results/         <em># one folder per run: gnn_pilot_* (cross-validation), gnn_final_* (benchmark)</em>
+  figures/         <em># every figure on this page</em>
+  third_party/     <em># runners for the authors' GraphAge and graphage-seq code</em>
+../Data/           <em># downloads and processed matrices, about 52 GB (outside git)</em></div>
+  <div class="panel">
+    <pre class="code" id="cmds">python src/train_gnn.py --models enet mlp gcn gcn_rewired gcn_er gcn_empty --out-tag _mytest
+python src/train_gnn.py --final --models enet lgbm mlp gcn --out-tag _mytest
+python src/benchmark_eval.py --runs gnn_final_mytest --out-tag _mytest</pre>
+    <button type="button" class="copy" id="copy-cmds">Copy commands</button>
+    <p class="cap">Run from <code>Agent/</code> with the project venv (Python 3.11.9, PyTorch 2.14.1 CUDA 13.0, PyG
+    2.8.0.post1; pins in <code>requirements.txt</code>). A cross-validation run takes from about 15 minutes (linear and
+    tree models) to 4 hours (several GNNs) on an RTX 5070 Ti.</p>
+  </div>
+  <div class="callout teal"><b>Team rules</b><span>Fit feature selection, imputation, normalization and graph edges on
+  training studies only, and never use a test fold to choose settings. Data go in <code>../Data</code> (outside git);
+  virtual environments, caches and checkpoints over 100 MB stay out of the Google Drive folder. No secrets in synced
+  folders. Ask Leonardo before data over 100 GB, paid cloud, opening PRs or posting anything public. In the blog, describe
+  other groups' work neutrally.</span></div>
+</section>
+
+<!-- ============================================================ 11 -->
+<section id="glossary">
+  <div class="head"><div class="eyebrow">11 · Glossary</div><h2>Terms used on this page</h2></div>
+  <dl class="gloss">
+    <dt>CpG, beta value</dt><dd>A DNA site that can be methylated; the beta value (0–1) is the methylated fraction in a sample.</dd>
+    <dt>Epigenetic clock</dt><dd>A model that predicts age from methylation. Predicted minus actual age is "age acceleration".</dd>
+    <dt>450K, EPIC, EPICv2, 27K</dt><dd>Illumina methylation arrays with about 450,000, 850,000, 930,000 and 27,000 CpGs.</dd>
+    <dt>GSE…</dt><dd>A GEO series ID; one public study.</dd>
+    <dt>Random split (by donor)</dt><dd>Folds mix samples from all studies but keep one person's samples together.</dd>
+    <dt>Leave-study-out</dt><dd>Each test fold holds whole studies that the model never saw (44 cohorts after merging two pairs of series that share people).</dd>
+    <dt>MAE, MedAE, bias</dt><dd>Mean and median absolute error; bias = median of (prediction − age).</dd>
+    <dt>AA1, AA2</dt><dd>ComputAgeBench tasks: does a condition group show positive age acceleration (AA1), or more than healthy controls of the same study (AA2)?</dd>
+    <dt>Graph controls</dt><dd>Rewired: same degrees, shuffled partners. Erdős–Rényi: random edges, same expected count. No edges: no message passing.</dd>
+    <dt>Graph-EN</dt><dd>ElasticNet with a Laplacian penalty that ties neighbouring CpGs' weights; with no edges it becomes a plain ridge term.</dd>
+    <dt>Bulk blood, PBMC, sorted cells</dt><dd>A mix of blood cells; mononuclear cells only (no granulocytes); one purified cell type.</dd>
+    <dt>ICC</dt><dd>Intraclass correlation: how well a probe's value repeats when the same sample is measured twice.</dd>
+  </dl>
+</section>
+
+<footer>Numbers come from <code>LOG.md</code> (sessions 1–6) and the files under <code>results/</code>; an independent
+check recomputed them from those files on 12 Oct. ComputAgeBench is CC BY-SA 4.0.</footer>
+</main>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  const NS = "http://www.w3.org/2000/svg";
+  const css = (name) => `var(${name})`;            // colors stay live tokens, so a theme switch restyles the charts
+  function el(tag, attrs, parent, text) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) {
+      if (k === "fill" || k === "stroke") e.style[k] = attrs[k];
+      else if (k === "style") e.style.cssText += ";" + attrs[k];
+      else e.setAttribute(k, attrs[k]);
+    }
+    if (text !== undefined) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function svg(container, w, h, label) {
+    const s = el("svg", { viewBox: `0 0 ${w} ${h}`, role: "img", "aria-label": label });
+    document.getElementById(container).appendChild(s);
+    return s;
+  }
+  const fmt = (v, d = 2) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(d);
+
+  // ---------------------------------------------------------------- split explainer
+  const studies = [
+    { name: "Study A", n: 34 }, { name: "Study B", n: 22 }, { name: "Study C", n: 18 },
+    { name: "Study D", n: 14 }, { name: "Study E", n: 10 }, { name: "Study F", n: 8 }, { name: "Study G", n: 6 },
+  ];
+  const lsoFold = [0, 1, 2, 3, 4, 2, 3];               // whole studies to folds, balanced by size
+  let seed = 7;
+  const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const randFold = studies.map((s) => Array.from({ length: s.n }, () => Math.floor(rand() * 5)));
+  const foldColor = (f) => `var(--f${f + 1})`;
+  const sp = svg("split-chart", 760, 250, "Samples grouped by study, colored by test fold");
+  const dots = [];
+  studies.forEach((s, i) => {
+    const x0 = 92, y = 22 + i * 32;
+    el("text", { x: 0, y: y + 4, class: "lab" }, sp, s.name);
+    for (let j = 0; j < s.n; j++) {
+      const c = el("circle", { cx: x0 + j * 19, cy: y, r: 6.5, class: "split-dot" }, sp);
+      dots.push({ c, i, j });
+    }
+  });
+  const legend = document.getElementById("split-legend");
+  legend.innerHTML = [0, 1, 2, 3, 4].map((f) => `<span><i style="background:${foldColor(f)}"></i>Test fold ${f + 1}</span>`).join("");
+  const cap = document.getElementById("split-cap");
+  function setSplit(mode) {
+    dots.forEach((d) => { d.c.style.fill = foldColor(mode === "random" ? randFold[d.i][d.j] : lsoFold[d.i]); });
+    document.getElementById("btn-random").setAttribute("aria-pressed", String(mode === "random"));
+    document.getElementById("btn-lso").setAttribute("aria-pressed", String(mode === "lso"));
+    cap.innerHTML = mode === "random"
+      ? "<b>Random split.</b> Every study appears in every fold, so the model has seen each test sample's study (its lab, batch and array) during training. One person's samples stay in one fold. ElasticNet MAE: 2.55."
+      : "<b>Leave-study-out.</b> Each study sits in exactly one fold, so every test study is new to the model, as in real use. This is what the published GNN clocks did not test. ElasticNet MAE: 3.16.";
+  }
+  document.getElementById("btn-random").addEventListener("click", () => setSplit("random"));
+  document.getElementById("btn-lso").addEventListener("click", () => setSplit("lso"));
+  setSplit("random");
+
+  // ---------------------------------------------------------------- GNN diagram
+  (function () {
+    const g = svg("gnn-diagram", 760, 230, "Diagram of the GNN clock");
+    const beta = [0.82, 0.15, 0.64, 0.33, 0.91, 0.48];
+    el("text", { x: 20, y: 18, class: "lab" }, g, "one sample: beta values");
+    beta.forEach((b, i) => {
+      el("rect", { x: 40, y: 30 + i * 30, width: 70, height: 24, rx: 3, fill: css("--accent"), "fill-opacity": (0.15 + 0.8 * b).toFixed(2) }, g);
+      el("text", { x: 120, y: 47 + i * 30, class: "val" }, g, "cg" + (i + 1) + "  " + b.toFixed(2));
+    });
+    el("text", { x: 255, y: 18, class: "lab" }, g, "shared CpG graph (same for all samples)");
+    const P = [[300, 60], [380, 45], [440, 100], [330, 140], [410, 180], [290, 205]];
+    const E = [[0, 1], [1, 2], [0, 3], [3, 4], [2, 4], [3, 5], [1, 3]];
+    E.forEach(([a, b]) => el("line", { x1: P[a][0], y1: P[a][1], x2: P[b][0], y2: P[b][1], stroke: css("--muted"), "stroke-width": 1.4 }, g));
+    P.forEach((p, i) => {
+      el("circle", { cx: p[0], cy: p[1], r: 15, fill: css("--surface"), stroke: css("--accent"), "stroke-width": 2 }, g);
+      el("text", { x: p[0], y: p[1] + 4, "text-anchor": "middle", class: "val" }, g, "cg" + (i + 1));
+    });
+    el("line", { x1: 205, y1: 115, x2: 262, y2: 115, stroke: css("--muted"), "stroke-width": 1.5, "marker-end": "url(#ar)" }, g);
+    const defs = el("defs", {}, g);
+    const m = el("marker", { id: "ar", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto" }, defs);
+    el("path", { d: "M0,0 L10,5 L0,10 z", fill: css("--muted") }, m);
+    el("line", { x1: 470, y1: 115, x2: 532, y2: 115, stroke: css("--muted"), "stroke-width": 1.5, "marker-end": "url(#ar)" }, g);
+    el("text", { x: 470, y: 104, class: "val" }, g, "2 layers");
+    el("rect", { x: 540, y: 60, width: 200, height: 46, rx: 6, fill: css("--sunk"), stroke: css("--line") }, g);
+    el("text", { x: 552, y: 80, class: "lab" }, g, "readout: Σ node states · r");
+    el("text", { x: 552, y: 97, class: "val" }, g, "per-CpG weights");
+    el("rect", { x: 540, y: 124, width: 200, height: 46, rx: 6, fill: css("--sunk"), stroke: css("--line") }, g);
+    el("text", { x: 552, y: 144, class: "lab" }, g, "+ linear skip βᵀx + b");
+    el("text", { x: 552, y: 161, class: "val" }, g, "a plain linear clock");
+    el("text", { x: 552, y: 205, class: "lab" }, g, "= predicted age");
+  })();
+
+  // ---------------------------------------------------------------- shift chart (grouped bars)
+  (function () {
+    const rows = [
+      { k: "MAE", r: 2.55, rs: 0.01, l: 3.16, ls: 0.06 },
+      { k: "Median AE", r: 1.83, rs: 0.02, l: 2.29, ls: 0.08 },
+      { k: "Study-macro MAE", r: 3.02, rs: 0.02, l: 3.67, ls: 0.01 },
+      { k: "Bias", r: 0.02, rs: 0.02, l: 0.66, ls: 0.18 },
+      { k: "|Study bias|", r: 0.62, rs: 0.07, l: 1.35, ls: 0.08 },
+    ];
+    const W = 760, H = 262, L = 50, B = 40, T = 28, max = 4;
+    const s = svg("shift-chart", W, H, "ElasticNet metrics, random split vs leave-study-out");
+    const y = (v) => H - B - (v / max) * (H - B - T);
+    for (let t = 0; t <= max; t++) { el("line", { x1: L, x2: W - 10, y1: y(t), y2: y(t), class: "grid" }, s); el("text", { x: L - 8, y: y(t) + 4, "text-anchor": "end" }, s, t.toFixed(0)); }
+    el("text", { x: L - 8, y: 12, "text-anchor": "end" }, s, "years");
+    const gw = (W - L - 20) / rows.length;
+    rows.forEach((r, i) => {
+      const cx = L + gw * i + gw / 2, bw = 34;
+      [["r", -bw - 3, "--random"], ["l", 3, "--lso"]].forEach(([key, off, col]) => {
+        const v = r[key], sd = r[key + "s"];
+        el("rect", { x: cx + off, y: y(v), width: bw, height: y(0) - y(v), fill: css(col), rx: 2 }, s);
+        el("line", { x1: cx + off + bw / 2, x2: cx + off + bw / 2, y1: y(v + sd), y2: y(Math.max(0, v - sd)), stroke: css("--ink"), "stroke-width": 1.2 }, s);
+        el("text", { x: cx + off + bw / 2, y: y(v + sd) - 5, "text-anchor": "middle", class: "val" }, s, v.toFixed(2));
+      });
+      el("text", { x: cx, y: H - B + 18, "text-anchor": "middle", class: "lab" }, s, r.k);
+    });
+  })();
+
+  // ---------------------------------------------------------------- dumbbell
+  (function () {
+    const rows = [
+      ["ElasticNet", 2.76, 3.42, 3, "base"], ["Graph-EN, co-methylation", 2.71, 3.41, 3, "graph"], ["Graph-EN, gene/STRING", 2.74, 3.40, 3, "graph"],
+      ["MLP, tuned", 2.96, 3.91, 3, "base"], ["LightGBM", 2.81, 4.06, 3, "base"], ["MLP, default", 3.26, 4.23, 3, "base"],
+      ["GCN, threshold 0.3", 3.56, 4.14, 1, "graph"], ["GCN, Erdős–Rényi control", 3.53, 4.31, 3, "ctrl"], ["GAT", 3.42, 4.37, 1, "graph"],
+      ["GraphSAGE", 3.34, 4.54, 1, "graph"], ["GCN, no-edges control", 3.46, 4.61, 3, "ctrl"], ["GCN, rewired control", 3.50, 4.64, 3, "ctrl"],
+      ["RGCN, typed edges", 3.37, 4.74, 1, "graph"], ["GCN, tuned", 3.39, 4.87, 1, "graph"], ["GCN, co-methylation", 3.44, 4.89, 3, "graph"],
+      ["GIN", 3.51, 4.96, 1, "graph"], ["GCN, gene/STRING", 3.49, 4.98, 3, "graph"],
+    ];
+    rows.sort((a, b) => a[2] - b[2]);
+    const W = 760, rh = 24, T = 26, L = 230, R = 70, H = T + rows.length * rh + 30, lo = 2.5, hi = 5.2;
+    const s = svg("dumbbell", W, H, "Random-split and leave-study-out MAE per model");
+    const x = (v) => L + (v - lo) / (hi - lo) * (W - L - R);
+    for (let t = 2.5; t <= 5.01; t += 0.5) { el("line", { x1: x(t), x2: x(t), y1: T - 8, y2: H - 26, class: "grid" }, s); el("text", { x: x(t), y: H - 8, "text-anchor": "middle" }, s, t.toFixed(1)); }
+    el("text", { x: W - R + 8, y: T - 12 }, s, "seeds");
+    rows.forEach(([name, r, l, seeds, kind], i) => {
+      const yy = T + i * rh + 6;
+      el("text", { x: L - 10, y: yy + 4, "text-anchor": "end", class: "lab", style: kind === "base" ? `fill:${css("--accent")};font-weight:600` : "" }, s, name);
+      el("line", { x1: x(r), x2: x(l), y1: yy, y2: yy, stroke: css("--line"), "stroke-width": 4, "stroke-linecap": "round" }, s);
+      el("circle", { cx: x(r), cy: yy, r: 5.5, fill: css("--random") }, s);
+      el("circle", { cx: x(l), cy: yy, r: 5.5, fill: css("--lso") }, s);
+      el("text", { x: x(l) + 9, y: yy + 4, class: "val" }, s, l.toFixed(2));
+      el("text", { x: W - R + 18, y: yy + 4, class: "val" }, s, seeds === 1 ? "1" : "3");
+    });
+    el("line", { x1: x(3.42), x2: x(3.42), y1: T - 8, y2: H - 26, stroke: css("--accent"), "stroke-dasharray": "4 3", "stroke-width": 1.2 }, s);
+    el("text", { x: x(3.42) + 4, y: T - 12, class: "val", style: `fill:${css("--accent")}` }, s, "ElasticNet, held out");
+  })();
+
+  // ---------------------------------------------------------------- benchmark chart
+  (function () {
+    const rows = [
+      ["PhenoAge 2018", 16.00, 0, 8.01, -4.19, true], ["LightGBM", 15.91, 1.76, 3.28, 1.12, false], ["Horvath 2013", 15.00, 0, 5.33, -0.04, true],
+      ["Horvath skin & blood", 13.66, 0, 4.16, 1.16, true], ["ElasticNet, 10k CpGs", 13.41, 1.10, 3.27, 1.29, false], ["Graph-EN, co-methylation", 13.22, 1.84, 3.70, 1.57, false],
+      ["ElasticNet, 2k CpGs", 12.64, 2.92, 3.46, 1.42, false], ["Graph-EN, rewired", 12.37, 2.60, 3.58, 1.49, false], ["GCN, rewired", 11.22, 4.22, 4.92, 2.07, false],
+      ["MLP", 10.97, 3.69, 4.16, 2.34, false], ["GCN, no edges", 6.88, 2.33, 5.09, 3.98, false], ["GCN, co-methylation", 6.64, 2.18, 4.84, 3.80, false],
+      ["Hannum 2013", 3.23, 0, 7.51, 6.46, true],
+    ];
+    const W = 760, rh = 25, T = 42, L = 170, H = T + rows.length * rh + 14, sx0 = L, sx1 = 470, max = 20;
+    const s = svg("bench-chart", W, H, "ComputAgeBench total score, healthy-control MedAE and bias");
+    const x = (v) => sx0 + v / max * (sx1 - sx0);
+    for (let t = 0; t <= max; t += 5) { el("line", { x1: x(t), x2: x(t), y1: T - 6, y2: H - 10, class: "grid" }, s); el("text", { x: x(t), y: T - 12, "text-anchor": "middle" }, s, t); }
+    el("text", { x: L, y: 12, class: "lab" }, s, "Total score");
+    el("text", { x: 520, y: 12, class: "lab" }, s, "HC MedAE");
+    el("text", { x: 640, y: 12, class: "lab" }, s, "HC bias");
+    rows.forEach(([name, v, sd, medae, bias, pub], i) => {
+      const yy = T + i * rh + 4;
+      el("text", { x: L - 10, y: yy + 12, "text-anchor": "end", class: "lab" }, s, name);
+      el("rect", { x: x(0), y: yy, width: x(v) - x(0), height: 16, rx: 2, fill: css(pub ? "--pub" : "--lso") }, s);
+      if (sd) el("line", { x1: x(v - sd), x2: x(Math.min(max, v + sd)), y1: yy + 8, y2: yy + 8, stroke: css("--ink"), "stroke-width": 1.2 }, s);
+      el("text", { x: x(Math.min(max, v + sd)) + 6, y: yy + 12, class: "val" }, s, v.toFixed(2));
+      el("text", { x: 520, y: yy + 12, class: "val" }, s, medae.toFixed(2));
+      el("text", { x: 640, y: yy + 12, class: "val", style: bias > 0.5 ? `fill:${css("--lso")}` : "" }, s, fmt(bias));
+    });
+  })();
+
+  // ---------------------------------------------------------------- input ideas (diverging bars)
+  (function () {
+    const groups = [
+      ["Cell proportions", [["ElasticNet", -0.009, -0.001], ["LightGBM", -0.011, 0.006], ["MLP", -0.189, -0.019], ["GCN", -0.228, 0.027]]],
+      ["Probe reliability", [["ElasticNet, weights", 0.015, -0.016], ["GCN gate, real vs shuffled", -0.068, -0.025]]],
+      ["Quantile normalization", [["ElasticNet", 0.313, 0.142], ["LightGBM", 0.429, 0.062], ["MLP", 0.287, -0.139], ["GCN", 0.765, -0.057]]],
+      ["Normalization, screen only", [["ElasticNet", 0.062, 0.015], ["LightGBM", 0.049, 0.020], ["MLP", -0.427, 0.068]]],
+      ["Normalization, inputs only", [["ElasticNet", 0.328, 0.109], ["LightGBM", 0.215, 0.022], ["MLP", 0.218, -0.067]]],
+    ];
+    const rows = [];
+    groups.forEach(([g, items]) => { rows.push({ head: g }); items.forEach((it) => rows.push({ name: it[0], l: it[1], r: it[2] })); });
+    const W = 760, rh = 21, T = 24, L = 220, R = 30, lo = -0.6, hi = 0.8, H = T + rows.length * rh + 26;
+    const s = svg("ideas-chart", W, H, "Gain in MAE for each input idea");
+    const x = (v) => L + (v - lo) / (hi - lo) * (W - L - R);
+    for (let t = -0.6; t <= 0.81; t += 0.2) { const tt = Math.round(t * 10) / 10; el("line", { x1: x(tt), x2: x(tt), y1: T - 6, y2: H - 22, class: tt === 0 ? "zero" : "grid" }, s); el("text", { x: x(tt), y: H - 6, "text-anchor": "middle" }, s, fmt(tt, 1)); }
+    el("text", { x: x(0.02), y: T - 10 }, s, "helps →");
+    el("text", { x: x(-0.02), y: T - 10, "text-anchor": "end" }, s, "← hurts");
+    rows.forEach((r, i) => {
+      const yy = T + i * rh + 4;
+      if (r.head) { el("text", { x: 4, y: yy + 11, class: "lab", style: "font-weight:600" }, s, r.head); return; }
+      el("text", { x: L - 10, y: yy + 11, "text-anchor": "end" }, s, r.name);
+      const bar = (v, off, col) => el("rect", { x: Math.min(x(0), x(v)), y: yy + off, width: Math.max(1, Math.abs(x(v) - x(0))), height: 7, fill: css(col), rx: 1.5 }, s);
+      bar(r.l, 0, "--lso"); bar(r.r, 8, "--random");
+      el("text", { x: (r.l >= 0 ? x(r.l) + 5 : x(r.l) - 5), y: yy + 7, "text-anchor": r.l >= 0 ? "start" : "end", class: "val" }, s, fmt(r.l, 2));
+    });
+  })();
+
+  // ---------------------------------------------------------------- forest (benchmark HC MAE difference)
+  (function () {
+    const rows = [
+      ["ElasticNet", "full", -0.03, -0.37, 0.19], ["ElasticNet", "screen only", -0.36, -1.16, 0.06], ["ElasticNet", "inputs only", 0.17, -0.20, 0.53],
+      ["LightGBM", "full", -0.66, -1.26, -0.20], ["LightGBM", "screen only", -0.24, -0.45, -0.08], ["LightGBM", "inputs only", -0.41, -0.94, -0.06],
+      ["MLP", "full", 0.08, -0.95, 1.15], ["MLP", "screen only", -0.89, -1.56, -0.42], ["MLP", "inputs only", 0.04, -0.91, 1.02],
+      ["GCN", "full", -0.34, -0.86, 0.09], ["GCN", "refit only, no change", 0.015, -0.38, 0.34],
+    ];
+    const W = 760, rh = 24, T = 26, L = 230, R = 70, lo = -1.75, hi = 1.25, H = T + rows.length * rh + 26;
+    const s = svg("forest-chart", W, H, "Healthy-control MAE difference with 95% intervals");
+    const x = (v) => L + (v - lo) / (hi - lo) * (W - L - R);
+    for (let t = -1.5; t <= 1.01; t += 0.5) { el("line", { x1: x(t), x2: x(t), y1: T - 6, y2: H - 22, class: t === 0 ? "zero" : "grid" }, s); el("text", { x: x(t), y: H - 6, "text-anchor": "middle" }, s, fmt(t, 1)); }
+    el("text", { x: x(-0.04), y: T - 10, "text-anchor": "end" }, s, "← normalized better");
+    el("text", { x: x(0.04), y: T - 10 }, s, "raw better →");
+    let prev = "";
+    rows.forEach(([m, part, mid, a, b], i) => {
+      const yy = T + i * rh + 8;
+      const sig = b < 0 || a > 0;
+      el("text", { x: L - 10, y: yy + 4, "text-anchor": "end", class: "lab" }, s, (m !== prev ? m + " · " : "") + part);
+      prev = m;
+      const col = part.startsWith("refit") ? css("--pub") : sig ? css("--good") : css("--muted");
+      el("line", { x1: x(a), x2: x(b), y1: yy, y2: yy, stroke: col, "stroke-width": 2 }, s);
+      el("circle", { cx: x(mid), cy: yy, r: 5, fill: col }, s);
+      el("text", { x: W - R + 8, y: yy + 4, class: "val" }, s, fmt(mid, 2));
+    });
+  })();
+
+  // ---------------------------------------------------------------- noise strip
+  (function () {
+    const W = 760, H = 168, L = 170, R = 40, lo = 3.2, hi = 5.3;
+    const s = svg("noise-chart", W, H, "Leave-study-out MAE of repeated fits");
+    const x = (v) => L + (v - lo) / (hi - lo) * (W - L - R);
+    for (let t = 3.5; t <= 5.01; t += 0.5) { el("line", { x1: x(t), x2: x(t), y1: 14, y2: H - 26, class: "grid" }, s); el("text", { x: x(t), y: H - 8, "text-anchor": "middle" }, s, t.toFixed(1)); }
+    el("text", { x: L - 10, y: 48, "text-anchor": "end", class: "lab" }, s, "ElasticNet (any run)");
+    el("circle", { cx: x(3.42), cy: 44, r: 7, fill: css("--accent") }, s);
+    el("text", { x: x(3.42) + 12, y: 48, class: "val" }, s, "3.42, identical every time");
+    el("text", { x: L - 10, y: 98, "text-anchor": "end", class: "lab" }, s, "GCN, 4 fits");
+    el("line", { x1: x(4.267), x2: x(5.145), y1: 94, y2: 94, stroke: css("--line"), "stroke-width": 6, "stroke-linecap": "round" }, s);
+    [4.267, 4.889, 4.983, 5.145].forEach((v, i) => { el("circle", { cx: x(v), cy: 94, r: 6.5, fill: css("--lso") }, s); el("text", { x: x(v), y: i % 2 ? 116 : 80, "text-anchor": "middle", class: "val" }, s, v.toFixed(2)); });
+    el("text", { x: x(4.7), y: 138, "text-anchor": "middle" }, s, "span 0.88 years, same settings");
+  })();
+
+  // ---------------------------------------------------------------- published clocks
+  (function () {
+    const rows = [
+      { n: "GraphAge, paper", k: "pub", a: 3.207 },
+      { n: "GraphAge, released checkpoint", k: "pub", range: [3.43, 4.35], a: 3.845, note: "3.43–4.35" },
+      { n: "GraphAge, our retraining", k: "ours", a: 3.258, b: 3.141 },
+      { n: "graphage-seq, authors' run", k: "pub", a: 3.192, b: 3.149 },
+      { n: "graphage-seq, our rerun #1", k: "ours", a: 3.471, b: 3.305 },
+      { n: "graphage-seq, our rerun #2", k: "ours", pending: true },
+      { n: "AltumAge, retrained (GraphAge paper)", k: "pub", a: 3.296 },
+      { n: "MLP ensemble, all rows", k: "base", a: 3.156 },
+      { n: "MLP ensemble, 80% subsets", k: "base", a: 3.305, sd: 0.083 },
+      { n: "MLP single seed, all rows", k: "base", a: 3.384 },
+      { n: "ElasticNet, all rows", k: "base", a: 3.420 },
+      { n: "ElasticNet, 80% subsets", k: "base", a: 3.564, sd: 0.045 },
+      { n: "LightGBM, all rows", k: "base", a: 3.70, d: 2 },
+    ];
+    const W = 760, rh = 25, T = 22, L = 250, R = 60, lo = 3.0, hi = 4.5, H = T + rows.length * rh + 26;
+    const s = svg("pub-chart", W, H, "Test MAE on GraphAge's 756 test samples");
+    const x = (v) => L + (v - lo) / (hi - lo) * (W - L - R);
+    for (let t = 3.0; t <= 4.51; t += 0.25) { el("line", { x1: x(t), x2: x(t), y1: T - 8, y2: H - 22, class: "grid" }, s); el("text", { x: x(t), y: H - 6, "text-anchor": "middle" }, s, t.toFixed(2)); }
+    const colOf = { pub: css("--pub"), ours: css("--lso"), base: css("--accent") };
+    rows.forEach((r, i) => {
+      const yy = T + i * rh + 4, c = colOf[r.k];
+      el("text", { x: L - 10, y: yy + 4, "text-anchor": "end", class: "lab" }, s, r.n);
+      if (r.pending) { el("text", { x: x(3.02), y: yy + 4, class: "val" }, s, "running, ends 13 Oct"); return; }
+      if (r.range) el("line", { x1: x(r.range[0]), x2: x(r.range[1]), y1: yy, y2: yy, stroke: c, "stroke-width": 5, "stroke-opacity": 0.45, "stroke-linecap": "round" }, s);
+      if (r.sd) el("line", { x1: x(r.a - r.sd), x2: x(r.a + r.sd), y1: yy, y2: yy, stroke: c, "stroke-width": 2 }, s);
+      if (r.b !== undefined) {
+        el("line", { x1: x(r.a), x2: x(r.b), y1: yy, y2: yy, stroke: c, "stroke-width": 1.2, "stroke-dasharray": "3 2" }, s);
+        el("circle", { cx: x(r.b), cy: yy, r: 5.5, fill: css("--surface"), stroke: c, "stroke-width": 2 }, s);
+      }
+      el("circle", { cx: x(r.a), cy: yy, r: 5.5, fill: c }, s);
+      const right = Math.max(r.a, r.b || 0, r.range ? r.range[1] : 0, r.a + (r.sd || 0));
+      el("text", { x: x(right) + 10, y: yy + 4, class: "val" }, s, r.note || (r.a.toFixed(r.d || 3) + (r.b !== undefined ? " / " + r.b.toFixed(3) : "") + (r.sd ? " ± " + r.sd.toFixed(3) : "")));
+    });
+  })();
+
+  // ---------------------------------------------------------------- copy button
+  document.getElementById("copy-cmds").addEventListener("click", (e) => {
+    const text = document.getElementById("cmds").textContent;
+    const btn = e.currentTarget;
+    const done = (ok) => { btn.textContent = ok ? "Copied" : "Select the text to copy"; setTimeout(() => { btn.textContent = "Copy commands"; }, 1800); };
+    try {
+      navigator.clipboard.writeText(text).then(() => done(true), () => {
+        const r = document.createRange(); r.selectNodeContents(document.getElementById("cmds"));
+        const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r); done(false);
+      });
+    } catch (err) { done(false); }
+  });
+})();
+</script>
