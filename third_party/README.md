@@ -505,8 +505,11 @@ metrics CSVs and state_dicts on synthetic data. Two differences:
   `DNASequenceEncoder` test with dropout in train mode, a small `HierarchicalNet`, `torch.randn` /
   `randint` calls and a mock DataLoader) between seeding and building the fold-2 model. The MIT
   copy drops it, so the same seed gives other initial weights (and, on a GPU, a shifted dropout
-  stream). Retraining with the MIT copy is therefore like a different seed. The authors' and our
-  epoch-1 losses (788.553, 788.606; r2 788.637) suggest the authors trained with the original stream.
+  stream). Retraining with the MIT copy is therefore like a different seed (on a GPU, bit-level
+  reproduction is not possible with either version: our two runs of the original already differ at
+  epoch 1, 788.606 vs 788.637). The authors very likely trained with the original text: the script
+  last changed in commit 7dd72fe, which also holds their released per-epoch log, and the MIT copy
+  appeared afterwards.
 * **History lists.** `train_losses = val_maes = test_maes = []` makes one shared list, so the
   histories saved in `cv_fold2_checkpoint.pth` are interleaved. The metrics CSV, the selection
   rules and the weights are unaffected, but our training hooks read `val_maes`, so
