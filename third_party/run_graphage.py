@@ -45,6 +45,7 @@ Run from the repo root, for example:
     C:/venvs/cs224w/Scripts/python.exe third_party/run_graphage.py --mode infer --order windows
     C:/venvs/cs224w/Scripts/python.exe third_party/run_graphage.py --mode train --order spartan
     C:/venvs/cs224w/Scripts/python.exe third_party/run_graphage.py --mode train --order spartan --resume
+    C:/venvs/cs224w/Scripts/python.exe third_party/run_graphage.py --mode train --order spartan --tag _r2  # a further run
 """
 
 from __future__ import annotations
@@ -522,6 +523,8 @@ def main() -> None:
                     help="GB free before each graph build (default: 7 for blocked, 20 for original)")
     ap.add_argument("--run-dir", type=Path, default=None,
                     help=f"working dir for files the notebook writes (default under {DEFAULT_RUNS_ROOT})")
+    ap.add_argument("--tag", default="",
+                    help="train: suffix of the run dir and output files of a further run, e.g. _r2")
     args = ap.parse_args()
     if args.need_ram is None:  # blocked graph: ~5 GB extra (3.3 GB correlation matrix + blocks)
         args.need_ram = 7.0 if args.graph == "blocked" else 20.0
@@ -530,7 +533,7 @@ def main() -> None:
     smoke = args.mode == "train" and any(v is not None for v in (args.max_epochs, args.max_steps, args.max_eval))
     sub = {"infer": "infer", "train": "smoke" if smoke else "train", "train-timing": "train_timing"}[args.mode]
 
-    run_dir = args.run_dir or DEFAULT_RUNS_ROOT / f"graphage_{sub}_{args.order_tag}"
+    run_dir = args.run_dir or DEFAULT_RUNS_ROOT / f"graphage_{sub}_{args.order_tag}{args.tag}"
     run_dir.mkdir(parents=True, exist_ok=True)
     order = load_order(args.order)  # read before chdir: the path may be relative
     os.chdir(run_dir)  # the notebook writes ytest.npy, edge_index.npy, checkpoints, ... to its cwd
@@ -555,7 +558,7 @@ def main() -> None:
     if args.mode == "train":
         out_dir = run_dir if smoke else OUT_DIR
         out_dir.mkdir(parents=True, exist_ok=True)
-        log_csv = out_dir / f"train_log_{args.order_tag}.csv"
+        log_csv = out_dir / f"train_log_{args.order_tag}{args.tag}.csv"
         hooks = TrainHooks(ns, args, run_dir, log_csv)
 
     def record_graph(fn):
@@ -630,7 +633,7 @@ def main() -> None:
                    "checkpoints": sorted(p.name for p in run_dir.glob("*.pth")),
                    "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
                    "reported": REPORTED, **meta}
-        path = (run_dir if smoke else OUT_DIR) / f"train_{args.order_tag}.json"
+        path = (run_dir if smoke else OUT_DIR) / f"train_{args.order_tag}{args.tag}.json"
         path.write_text(json.dumps(summary, indent=2, default=float))
         print(json.dumps({k: v for k, v in summary.items() if k != "cell_seconds"}, indent=2, default=float))
     else:
