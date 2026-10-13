@@ -959,3 +959,65 @@ every graph give the same fit) and will be overwritten.
   checks, then the spread over three runs in `third_party/README.md`, `related_work.md` and the
   team page.
 - Proposal update (due 20 Oct).
+
+## Session 8 - 2026-10-13: proposal draft as a Google Doc
+
+### What changed
+
+- First full draft of the proposal, as a Google Doc in Drive > CS224W > Projects:
+  "CS224W Proposal - Do Graphs Help Epigenetic Clocks? (draft)",
+  https://docs.google.com/document/d/1JoEhqKJzDvQaFCihtO_0ZBNw9o6pjeH9Hh8HEeI3SK4/edit.
+  Team line: Anna (achukaev@), Taehwan (taehwan@), Zhiyun (zr92@), alphabetical by first name.
+  Sections: application and question; data, task and metrics; graphs and models (Figure 1: split
+  protocols + GNNClock, Eqs. 1-3 from `src/gnn_models.py`); preliminary results (Table 1); plan to
+  Nov 10 and Dec 10; 30 references. NeurIPS page geometry (Letter, 5.5 in text width, Times 10 pt).
+- Build files in `reports/proposal/gdoc_build/` (text in `content.py`, figure script, .docx builder,
+  verification results; see its README). `references.bib`: "Sparsity is all you need" updated to the
+  journal version (Brief Bioinform 27(4):bbag425, 2026; checked on the OUP page) and 6 new entries
+  (erdos1959, hamilton2017graphsage, levine2018phenoage, sundararajan2017ig, ying2019gnnexplainer,
+  kokhlikyan2020captum).
+- Course format check: the project description (4.1) asks for "the NeurIPS'22 style file", about 2
+  pages without references, no abstract; it never says LaTeX, but that style file exists only as a
+  LaTeX package (the NeurIPS page says "You must use the NeurIPS 2022 LaTeX style file").
+
+### Verification
+
+- Round 1 (workflow, 8 section checkers + one skeptic per finding, 45 agents): 357 claims checked as
+  correct, 37 findings, 33 confirmed or partly. Main fixes: the published GNN clocks do not use
+  gene-interaction (STRING) edges (now "co-methylation, genomic position or shared genes"); split
+  citations ([6, 7] GNNs vs simpler models, [6, 8] randomized priors); AA1/AA2 pass rule; figure
+  "same seed" vs the pilot's unpaired seeds (note c); probe reliability was never an input feature;
+  the GCN refit-noise rule applies to the GCN only; integrated gradients and the GenAge/CellAge test
+  already ran (null, all p > 0.09) and IG now has its method citation; the signed Laplacian is our
+  variant of Li and Li; length (table cut from 17 to 11 rows, text trimmed).
+- Round 2 (3 checkers + skeptics, 12 agents): 171 claims correct, 9 findings, all applied ("best of
+  the four published clocks we scored", the 0.9-year same-sign rule, BH p < 0.05, low-power caveat,
+  Graph-EN range is for the co-methylation graph, signed Laplacian marked as ours, bib entries).
+- Body: 1,177 words without the 3 display equations (1,208 with them), 1 figure, 1 table, 30
+  references. Rendered in Google Docs the body runs about 2.6 pages (4 pages with references);
+  "aim for 2 pages" would need about 700 words or a smaller table/figure. Left to the team.
+
+### Problems on the way
+
+- Upload with the Drive connector (`create_file`, base64 .docx, about 104k characters) failed
+  ("not a valid base64 string"); no file was created. Drive for desktop did not sync new local files
+  within about 35 minutes (the Drive copy of `references.bib` was still the Oct 10 version), so the
+  .docx was uploaded through the Drive web page (Chrome extension: file input + drop event), opened in
+  Docs and converted with File > Save as Google Docs. The intermediate .docx is still in the Projects
+  folder (id 1c1Rh_xcPGiUd6ZJCdvyanbANeEvIBw0v); not deleted.
+- The .docx column widths did not survive the import; set by hand in Docs (1.9 + 4 x 0.9 in) and the
+  header row pinned (the table breaks across pages 2-3).
+- Sharing: nothing was shared, but the Projects folder is shared, so the doc inherits edit access
+  for achukaev@stanford.edu, zr92@stanford.edu and leonardokim@google.com.
+
+### Open questions
+
+1. Final format: submit a PDF from the Google Doc, or port to `proposal.tex` (neurips_2022) at the end?
+2. Length: keep about 2.6 pages, or cut to 2 (about 700 words, or drop Table 1 rows / shrink Figure 1)?
+3. Full names for the author line (only first names were given).
+4. Trash the intermediate .docx in the Projects folder?
+
+### Next steps
+
+- Team review of the draft; then port to LaTeX or export the PDF, and submit by Oct 20, 11:59pm PT.
+- graphage-seq r2 rerun and the two checkpoint checks (paused/queued from session 7) when resumed.
