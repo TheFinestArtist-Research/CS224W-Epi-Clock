@@ -948,10 +948,9 @@ every graph give the same fit) and will be overwritten.
 
 ### Open questions
 
-1. GraphAge permission: in the connected Gmail, the GraphAge thread has only Prof. Rahman's reply
-   of 2026-10-12 ("Let me talk to my student and get back to you"). If the go-ahead came through
-   another mailbox (taehwan@stanford.edu), note where; otherwise treat GraphAge as not yet approved
-   for anything public.
+1. GraphAge permission: resolved. The connected Gmail showed only Prof. Rahman's holding reply of
+   2026-10-12, but Leonardo confirmed (2026-10-12, late evening) that both author groups gave
+   permission.
 2. May we redistribute the graphage-seq weights (Colab, blog)? Asked in the draft.
 
 ### Next steps
