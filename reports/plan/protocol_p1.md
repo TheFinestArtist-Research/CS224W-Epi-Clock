@@ -170,3 +170,32 @@ sample-weighted mean instead of the cohort mean; per-fold pairs as in the pilot
   diagnosing the stop I read the last lines of both logs. They showed the per-fold test MAEs of
   4 outer folds of the GCN run (seed 4 folds 2-4, seed 5 fold 0) and about 3 of the linear run
   (seed 5 folds 2-4, seed 6 fold 0). Nothing in sections 1-7 was changed after that.
+- 2026-10-15 05:15 PDT, before any P4 code or run existed: the RelAge-GNN rules for P4 (from a
+  3-agent design workflow, wf_b4f188ce-f44; cell numbers are 0-based indices into the released
+  notebook's 279 cells). They add to section 6 and change nothing there.
+  - Model: the released gated `MultiGraphNet` (cell 116), trained from scratch. The released
+    checkpoint (no gate) is not used.
+  - Graphs, as in the released code (cell 59), not the paper: G1 = \|r\| > 0.70; G2 = same
+    chromosome AND \|r\| > 0.7; G3 = same gene symbol (a missing symbol never matches). No
+    self-loops, both directions, edge attributes r / 1 / 1, correlations from the inner-train rows
+    only. Built with a row-blocked copy of the authors' function that is tested equal to it.
+  - PNA degree constants: per outer fold, the authors' degree function (the commented-out path in
+    cell 189) applied to the real G1, G2 and G3 on the inner-train rows; conv k gets G_k; the same
+    constants in every arm. `deg/deg.pt` is not loaded: its rows include our LSO test studies, it
+    comes from an older graph definition, and it feeds the branches in another order. Its
+    constants are reported for reference.
+  - Arms: real and none (empty edge lists for all three relations); 5 folds x 2 arms = 10 runs,
+    one run each. A rewired arm (each relation rewired on its own, as in section 6) is optional
+    and runs only if GPU time allows (P10). No Erdos-Renyi arm.
+  - Rows, order, selection: the same outer folds, validation rows (group 2 of 5) and Kaggle 94-file
+    data as P3 and P6 (this overrides the code's `desired_fold` of 4); the Spartan file order;
+    validation MAE only, patience 20, cap 100 epochs (the code runs 200). The constant learning
+    rate of 3.2e-5 stays as released (the scheduler is never stepped). The authors' test-based
+    save rule is logged, not used. A fold whose best epoch is 90 or later is reported as possibly
+    capped; the cap is not raised after seeing results.
+  - Run-only changes: DataLoader `num_workers=0`, `pin_memory=False` (Windows, RAM); figures
+    closed; cells that only display, need missing inputs, or run inference at top level are
+    skipped, so the random sequence is seed 42, then cell 189's shuffle. Batch size 1 and 4-step
+    gradient accumulation are kept.
+  - Smoke and timing runs inform scheduling only. Reporting as section 6: per study, and the
+    cohort-level real - none differences, descriptive only.
