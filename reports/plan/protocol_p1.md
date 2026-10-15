@@ -225,3 +225,35 @@ sample-weighted mean instead of the cohort mean; per-fold pairs as in the pilot
   the section 4 test per architecture (Holm over its 3 controls). RGCN uses typed edges, so the
   four arms do not carry over; its controls will be fixed in a later entry before it runs.
   Matched tuning, edge-type ablations and the degree-cap sweep are later, separate steps.
+- 2026-10-15 09:10 PDT, before any P4 or P5 run and before any P5 code (from a 3-agent P5 design
+  workflow, wf_718654fd-a29):
+  - Stall rule, per model: P3 (GraphAge) keeps 5 epochs, since its healthy runs have training R2
+    above 0 from epoch 1. P4 (RelAge-GNN) and P5 (graphage-seq) use 10 epochs: graphage-seq's two
+    healthy within-study runs had training R2 <= 0 in epochs 1-4 and turned positive at epoch 5,
+    and RelAge starts slowly at its constant learning rate (training R2 -1.45 after epoch 1 on
+    fold 0, in a check run).
+  - P5 rules (graphage-seq, `graphagewithseq_no_cnn.py` at yaoli2022/graphage-seq@f65fb8c):
+    - Model: the authors' `HierarchicalNet`, trained from scratch; no released checkpoint; the
+      MIT copy is not used for training (it changes the random stream).
+    - Graph as released: |r| > 0.70, or same chromosome and (|r| > 0.68 or (|MapInfo
+      difference| < 1e5 and |r| > 0.66)); both directions, no self-loops; attributes r, same
+      chromosome, same gene; correlations from each fold's inner-train rows (row-blocked copy,
+      tested equal). This is P3's rule, so the real graphs should equal P3's per fold.
+    - Arms: real and none, 5 folds x 2 = 10 runs, one run each. Rewired (section 6 definition)
+      only if it can finish by Nov 25. No Erdos-Renyi arm.
+    - Degree constants: the authors' degree function on the real graph of the inner-train rows,
+      in every arm (P3's stand-in, including its loader-pass RNG draw).
+    - Rows and order: the same outer folds, validation rows (group 2 of 5) and data as P3, P4
+      and P6; the Spartan file order; the authors' shuffle of the inner-train rows.
+    - Selection: validation MAE only, first minimum, patience 20, cap 100 (the code runs 150);
+      the authors' ReduceLROnPlateau on validation MAE as released; the authors' rule (validation
+      improves and test < 5.5) is logged, not used; their lowest-test checkpoint is not written. A
+      best epoch of 90 or later is reported as possibly capped.
+    - Initial weights: the torch RNG state at model creation must equal the authors' path (one
+      loader draw after the prefix), and the parameter sum and hash must equal a within-study
+      reference recorded on this GPU before any P5 run; a mismatch stops the run before training.
+    - Run-only changes: file-order hook, blocked graph, figures to files, `weights_only` loads,
+      checkpoints outside Drive, our resume file (with RNG state) instead of the authors'
+      `cv_fold2_checkpoint.pth`, unused within-study frames deleted; CUDA required; batch size 1.
+  - Wording fix for section 6: an all-zero degree histogram makes PNA raise ZeroDivisionError at
+    construction (it does not give NaN).
