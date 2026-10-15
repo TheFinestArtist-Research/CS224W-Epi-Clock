@@ -219,3 +219,9 @@ sample-weighted mean instead of the cohort mean; per-fold pairs as in the pilot
   run folders) are not results. Added rule: if a P3 or P4 run's training R2 is 0 or below in each
   of its first 5 epochs, the queue is stopped and the run is reported as not trained; any rerun
   would apply to every arm of that fold and be recorded here.
+- 2026-10-15 08:30 PDT, before any P7 run: P7 covers GAT, GIN and GraphSAGE, each with the real
+  co-methylation graph and the rewired, Erdos-Renyi and empty controls (paired initial weights per
+  architecture, as in P1), LSO, seeds 0-2, default settings (hidden 32, 2 layers), analysed with
+  the section 4 test per architecture (Holm over its 3 controls). RGCN uses typed edges, so the
+  four arms do not carry over; its controls will be fixed in a later entry before it runs.
+  Matched tuning, edge-type ablations and the degree-cap sweep are later, separate steps.
