@@ -6,7 +6,8 @@ epigenetic-clock papers on this machine. The authors' notebooks and scripts are
 (outside git), and the patched working copies we run are written next to the
 clones. One exception: `local_patches.make_graph_blocked` is a short adaptation
 of the authors' `make_graph` edge rule (same rule, evaluated in row blocks), used
-with the authors' permission.
+with the authors' permission. `relage_patches.make_relage_graphs_blocked` does the
+same for RelAge-GNN's three graphs (used per Leonardo's 2026-10-14 decision; see below).
 
 ## Provenance and permission
 
@@ -43,6 +44,11 @@ also serves the Git LFS files (data and the 42.5 MB checkpoint
 they were not saved. No license file. Per Leonardo (2026-10-14) we proceed as if the
 authors allowed us to use, run, modify and port the code, without waiting for a reply. That is
 not a license: before anything public, list what would be redistributed and ask Leonardo.
+The working copy we run is `../Data/external/code/RelAge-GNN_local/relage_local.py`
+(`make_local_copies.py --only relage`; see "RelAge-GNN under leave-study-out" below). There is
+no commit to pin, so the notebook's sha256 (`561535e5...98ef5`) is pinned in
+`make_local_copies.py` and checked against `manifest.json` before the copy is written.
+`deg/deg.pt` is still not loaded by anything.
 
 Kaggle inputs of the GraphAge notebook (public datasets, no login), in
 `../Data/external/`, each with a `manifest.json` (url, Kaggle dataset/version id,
@@ -79,15 +85,18 @@ public Kaggle datasets.
 | `scan_graphage_pickles.py` | Lists the globals each downloaded pickle would import, without unpickling; fails on anything off the exact allowlist. |
 | `recover_file_orders.py` | Recovers the study-file order each original run used (see "File order" below). |
 | `search_graphage_order.py` | Tries to recover GraphAge's Kaggle file order from the training-graph fingerprint (see "Order search"). |
-| `make_local_copies.py` | Writes the working copies and their `CHANGES.json` from the pinned clones. |
+| `make_local_copies.py` | Writes the working copies and their `CHANGES.json` from the pinned clones (`--only graphage/seq/relage/all`; default: GraphAge and graphage-seq, as before). |
 | `local_patches.py` | Runtime helpers: row-blocked `make_graph`, `gc.collect` after graph builds, `os.listdir` order, `plt.show` that saves figures, safe `torch.load`, atomic checkpoint saves, RAM checks, peak RAM, edge digest. |
+| `relage_patches.py` | RelAge-only runtime helpers (kept apart so the P3 runs never see `local_patches.py` change): row-blocked three-graph `make_graph`, `plt.show` that saves only the first figures, PNA degree buffers. |
 | `run_graphage.py` | Runs the GraphAge working copy cell by cell (`--mode infer`, `train`, `train-timing`, or `lso` for leave-study-out with graph controls). |
+| `run_relage.py` | Runs the RelAge-GNN working copy cell by cell under leave-study-out (P4; `--arm real/none/rewired`). Reuses `run_graphage.py` and `local_patches.py` without changing them. |
 | `run_graphage_seq.py` | Runs the graphage-seq script as written (`--mode train` or `train-timing`); `--mode infer` gets per-sample predictions of a finished training run's checkpoints with the authors' evaluation function. |
 | `graphage_seq_retrain_compare.py` | Our graphage-seq training run next to the authors' (per-epoch logs, selection rules, learning-rate schedule, per-sample test predictions, our baselines on the same rows); writes `figures/fig_graphage_seq_retrain.png`. |
 | `graphage_seq_runs_paired.py` | Our two graphage-seq reruns compared sample by sample (paired MAE differences, error correlation), and the authors' checkpoint through our code vs their released predictions. |
 | `compare_graphage_runs.py` | Puts the GraphAge inference runs (one per file order) side by side: edges, edge overlap, metrics, prediction shifts, edge digests. |
 | `../tests/test_graphage_lso.py` | The leave-study-out mode of `run_graphage.py` on toy data: split, study-grouped validation, rewiring, degree histogram, early stopping, resume, final scoring. |
 | `../tests/test_third_party_graph.py` | Blocked `make_graph` == authors' function (both codes); `os.listdir` hook; order recovery; pickle allowlist; fast fingerprint == `np.corrcoef`; edge digest; training resume == uninterrupted run; the authors' loops still match the hooks' assumptions. |
+| `../tests/test_relage_lso.py` | `run_relage.py` on toy data: blocked three-graph builder == the authors' cell 59; degree stand-in == cell 109; the authors' gated model on real and empty graphs; per-relation rewiring; a toy LSO run; val/test labels by function; resume == uninterrupted run; stop/resume/stop; `main()` on a toy copy; the real copy still matches the hooks. |
 
 Outputs go to `results/third_party/` (small CSV/JSON). Files the authors' code
 writes to its working directory (checkpoints, `ytest.npy`, `edge_index.npy`,
@@ -126,6 +135,29 @@ GraphAge notebook (cell numbers are 0-based notebook positions):
 
 graphage-seq script: four path edits (27K manifest, CpG list, study folder,
 `CHECKPOINT_DIR` -> `$GRAPHAGE_SEQ_CHECKPOINT_DIR`, outside Drive). Nothing else.
+
+RelAge-GNN notebook (`RelAge-GNN_local/relage_local.py`; 279 cells, 0-based positions,
+markdown included; 122 code cells kept, all at or before cell 190):
+
+1. Input paths (22 places in 19 cells; the expected count per cell is checked): the notebook's
+   relative `kaggle/input/...` paths and the absolute `/kaggle/input/...` ones of its image cells
+   become our local folders. `kaggle/input/Graph Age/` is `graphage_kaggle/graph-age/` here; the
+   released checkpoint path (cell 162, not used) points at `RelAge-GNN/kaggle/input/checkpoint/`,
+   which has no checkpoint, so it can never pick up GraphAge's. `deg/deg.pt` is left as is
+   (relative to the run folder, where it does not exist).
+2. Shell magics commented out (7 lines: `!conda`, `!pwd`, `!ls`, `!pip install`, `!echo`).
+3. Dropped cells: 20 and 38 (`rapidfuzz` import and one sanity print); 172-180 except the
+   empty 174 and the markdown 177 (the "unhealthy Normalized" case study, input not available);
+   every code cell after 190 (78 cells: the explainer, the TensorFlow AltumAge comparison, cell
+   220's raw `pickle.load` of untrusted AltumAge weights, xlsx output). The copy is not written if
+   a kept cell contains `pickle.load(`, `tensorflow` or `unhealthy Normalized`.
+4. Cell 103 (`data_loader_maker`): `num_workers=4` -> `0`, `pin_memory=True` -> `False`,
+   `prefetch_factor=2` -> `None`. On Windows each loader would spawn 4 workers per epoch and
+   pickle the ~2 GB data list to each; torch rejects `prefetch_factor` without workers; pinning
+   would copy the shared edge tensors every step. `shuffle=False`, so the batch order is the same.
+   A text edit, not a runtime wrapper, because cell 141 rebinds `DataLoader`.
+5. Cells 160 and 162: `torch.load(...)` gets `weights_only=True` (162 also `map_location=device`).
+   Both are replaced or unused at run time; this is for safety only.
 
 Runtime hooks added by the runners (no source edits; see `local_patches.py`):
 
@@ -255,7 +287,9 @@ $PY third_party/fetch_graphage_kaggle.py               # Kaggle inputs + manifes
 $PY -I third_party/scan_graphage_pickles.py            # pickle scan (must print 0 failed)
 $PY third_party/recover_file_orders.py                 # file orders
 $PY third_party/make_local_copies.py                   # working copies + CHANGES.json
+$PY third_party/make_local_copies.py --only relage     # RelAge-GNN copy only (safe while P3 runs)
 $PY -m pytest -q tests/test_third_party_graph.py       # blocked graph == original graph, hooks, ...
+$PY -m pytest -q tests/test_relage_lso.py              # RelAge: blocked graphs == cell 59, hooks, toy runs
 $PY third_party/run_graphage.py --mode infer --order windows      # ~4 min each, ~8.5 GB RAM
 $PY third_party/run_graphage.py --mode infer --order spartan
 for i in 0 1 2; do $PY third_party/run_graphage.py --mode infer --order results/third_party/file_orders/kaggle_like_$i.txt; done
@@ -671,6 +705,105 @@ section 6. Runner-level hooks only; the authors' cells are unchanged:
   NaN-safe epoch choice, smoke routing by value, overwrite guard).
 * Cost: about 10 GB RAM per run (one at a time), 190-210 s per epoch, up to about 5.8 h per run;
   15 runs (5 folds x 3 arms) about 50-85 GPU-h.
+
+### RelAge-GNN under leave-study-out (P4; code ready, not run yet)
+
+`run_relage.py --lso-fold F --arm {real,none,rewired}` runs the released RelAge-GNN notebook
+(Qing et al., arXiv 2605.07175v1) on the Kaggle data with whole studies held out. The rules are
+in `reports/plan/protocol_p1.md` (section 6 and the P4 entry of section 8, fixed before any P4
+code). The runner executes the kept cells of the working copy up to the training call (cell
+190) in one namespace and imports the P3 pieces from `run_graphage.py` and `local_patches.py`
+without changing them (outer folds, `StudyKFold`, rewiring, the degree function, early stop,
+resume). Runtime hooks only; the authors' cells are as listed above:
+
+* **Model.** The released gated `MultiGraphNet` (cell 116: three PNA branches, a per-node gate,
+  a 20,318 -> 512 -> ... -> 1 head), trained from scratch. The released checkpoint has no gate and
+  does not fit this class; it is not used.
+* **Rows.** As in P3: cell 77 loads the 94 Kaggle files in the Spartan order (`os.listdir` hook;
+  the list must be a permutation of the folder's `.pkl` files), then the rows are regrouped into
+  test = the studies of outer fold F and outer-training rows. Validation = study group 2 of 5
+  (`StudyKFold` replaces `KFold`; cell 189's `desired_fold=4` is set to 2 after the cell runs).
+  These are the same rows as P3 and P6.
+* **Graphs** (cell 59, as released, not as in the paper): G1 = |r| > 0.70 (attribute r);
+  G2 = same chromosome AND |r| > 0.7 (a literal, so G2 is G1's same-chromosome part; attribute
+  1); G3 = same gene symbol, a missing symbol never matching (attribute 1). No self-loops, both
+  directions, correlations from the shuffled inner-train rows. The row-blocked builder
+  (`relage_patches.py`) gives the same edges, order and attributes as the authors' function
+  (tested on toy data for 3 block sizes); the authors' dense version needs about 17-20 GB and is
+  only behind `--graph original` (a smoke setting). The runner checks that the CpG columns and
+  the annotation rows are in the same order (G1 uses one, G2/G3 and the features the other).
+* **Arms.** `real`; `none` = three empty edge lists (`edge_attr` of shape [0, 1]; `None` would
+  crash); `rewired` (optional, P10) = each relation rewired on its own with P3's double-edge swap
+  (10 swaps per edge, seed 0, attribute rows permuted), so G2 is no longer a subset of G1.
+* **PNA degrees.** `deg/deg.pt` is never loaded (its rows include our LSO test studies, it comes
+  from an older graph definition, and it feeds the branches in another order).
+  `load_degree_info_torch('deg/deg.pt')` is replaced by the authors' own degree function (cell
+  109; the commented-out call in cell 189) on the REAL G1, G2, G3 and the inner-train rows; conv k
+  gets G_k, in every arm. The summary records our PNA constants per fold, checks that the trained
+  model's buffers equal them, and lists deg.pt's constants for reference only.
+* **Training** as released: Adam (lr 3.2e-5, weight decay 6e-4), MSE, batch size 1, gradient
+  accumulation over 4 samples. The `ReduceLROnPlateau` is created but never stepped, so the
+  learning rate is constant. Stopping: cap 100 epochs (the code runs 200) or 20 epochs without a
+  better validation MAE. Validation is `test2()` (cell 123) and test is `test()` (cell 122); the
+  hooks label them by function, not by call order, and end the epoch after `test()` (the P3
+  hooks rely on the scheduler step, which RelAge never calls). The authors' save rule (test MAE
+  improves) is logged as `their_rule_saved` and its checkpoint goes to `Ablation_G1/` in the run
+  folder, never read. `ours_best_val.pth` (validation only) is scored at the end. A best epoch of
+  90 or later is flagged `possibly_capped`.
+* **Skipped cells** (kept in the copy, not run): 158 (display), 167 (a top-level fold-2 graph
+  and loaders), 169/182 (inference), 170/183 (NameError), 185 (top-level `get_X_Y`). So the NumPy
+  sequence is seed 42 (cell 131), then cell 189's shuffle; the initial weights are the same in
+  every arm. Figures: the first 6 are saved, later ones only closed (`train()` opens one per
+  epoch).
+* **Outputs** in `results/third_party/relage_lso/`, with P3's file names:
+  * `predictions_f<F>_<arm><tag>.csv.gz`: the same columns as P3 (fold, arm, sample, dataset,
+    age, pred, split in {val, test}, epoch).
+  * `train_log_f<F>_<arm><tag>.csv`: P3's columns (epoch, train loss, val/test MAE, lr, epoch
+    seconds, the authors' rule flag, peak RAM/GPU) plus `train_s`, `val_s`, `test_s`.
+  * `summary_f<F>_<arm><tag>.json`: P3's keys (chosen epoch, stop reason, recomputed vs logged
+    MAE, `graph.real.n_edges` and `graph.arm.n_edges`, here the sum over G1-G3, ...). It differs
+    in the graph block, which also has one record per relation (`graph.real.G1`...`G3`: edge
+    count, digest, isolated nodes; G1's cross-chromosome share; G2's subset-of-G1 flag), and it
+    adds the PNA degree constants and buffer check, the checked file order (`file_order`, with its
+    sha256), the best checkpoint's epoch and sha256, timing, and the working copy's sha256.
+
+  Run folders: `<scratchpad>/third_party_runs/relage_lso[_smoke]_f<F>_<arm><tag>/` (`log.txt`
+  also gets warnings and the traceback of any error). Any non-protocol setting makes a smoke run
+  whose outputs stay in its run folder; a smoke run prints a timing estimate (seconds per
+  training and per eval sample, a full epoch, 100 epochs).
+* **Guards.** A finished run is not overwritten (`--tag` for another); `--resume` on a finished
+  run only prints "already finished", and `--resume --rescore` scores it again, keeping the old
+  timing and RAM numbers under `previous_run`. A folder with checkpoints but no summary needs
+  `--resume` (or `--tag`), also for smoke runs. A `.lock` file with the PID keeps a second
+  process out of a run folder. `ours_last.pth` records the epoch and sha256 of
+  `ours_best_val.pth`; a resume refuses a best file that does not match (a stop between the two
+  saves), and a protocol run refuses to write outputs if the rescored MAE of the chosen epoch
+  differs from the logged one by more than 0.01 years. The runner also refuses a working copy
+  whose sha256 differs from its `CHANGES.json`, a file order other than the requested one (the
+  studies must first appear in the order file's order), a `deg/deg.pt` in the run folder, and a
+  protocol run without CUDA.
+* Tests: `tests/test_relage_lso.py` (toy data, CPU). Not yet run on the real data.
+* Expected cost (design estimate; the timing smoke run will replace it): about 10 GB RAM at peak
+  (graph build, then ~3 GB of loaders), one run at a time and never next to P3 or P5;
+  170-300 s per epoch for `real` (4.7-8.3 h per 100 epochs) and 1-1.5 min for `none`; 10 runs
+  (5 folds x real/none) about 33-55 GPU-h unshared.
+
+Commands (from `Agent/`). The runner waits (up to 15 min each, then stops) for 11 GB of free RAM
+before it loads the data in cell 77, while the process still holds almost nothing
+(`--need-ram-start`, default `--need-ram` + 4), and again for 7 GB before the graph build in
+cell 190 (`--need-ram`):
+
+```
+C:/venvs/cs224w/Scripts/python.exe third_party/make_local_copies.py --only relage
+# smoke + timing (outputs in the run folder only), then the resume check on the same folder
+C:/venvs/cs224w/Scripts/python.exe third_party/run_relage.py --lso-fold 0 --arm real --max-epochs 1 --max-steps 300 --max-eval 150
+C:/venvs/cs224w/Scripts/python.exe third_party/run_relage.py --lso-fold 0 --arm real --max-epochs 2 --max-steps 300 --max-eval 150 --resume
+C:/venvs/cs224w/Scripts/python.exe third_party/run_relage.py --lso-fold 0 --arm none --max-epochs 1 --max-steps 300 --max-eval 150
+# full runs, one at a time: f0 real, f0 none, f1 real, ...
+C:/venvs/cs224w/Scripts/python.exe third_party/run_relage.py --lso-fold 0 --arm real
+C:/venvs/cs224w/Scripts/python.exe third_party/run_relage.py --lso-fold 0 --arm real --resume   # after a stop
+C:/venvs/cs224w/Scripts/python.exe third_party/run_relage.py --lso-fold 0 --arm real --resume --rescore   # score again
+```
 
 ### Training time on this machine (not run to the end)
 

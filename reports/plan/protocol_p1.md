@@ -199,3 +199,9 @@ sample-weighted mean instead of the cohort mean; per-fold pairs as in the pilot
     gradient accumulation are kept.
   - Smoke and timing runs inform scheduling only. Reporting as section 6: per study, and the
     cohort-level real - none differences, descriptive only.
+- 2026-10-15 06:06 PDT, wording only (from the P4 code review, wf_b136ef83-4c9; no P4 run yet):
+  the run-only loader changes also include `prefetch_factor=None`, which torch requires without
+  workers. The skipped cells are 158, 167, 169, 170, 182, 183 and 185; cells 167 and 185 build
+  data and a graph at top level and take NumPy draws, so skipping them makes cell 189's shuffle
+  the first draw after seed 42. The authors' own cell execution order is unknown and is not
+  reproduced.
