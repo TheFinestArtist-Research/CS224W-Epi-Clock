@@ -170,14 +170,15 @@ footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line);
       <h4>Unseen studies are much harder</h4>
       <p>ElasticNet MAE goes from 2.55 (random split) to 3.16 when whole studies are held out. New studies are also
       predicted too old (median error +0.66).</p></div>
-    <div class="finding"><span class="chip neg">pilot scale</span><div class="num">4.89 <small>vs 3.42</small></div>
+    <div class="finding"><span class="chip neg">10 seeds</span><div class="num">4.94 <small>vs 3.95</small></div>
       <h4>GNNs trail ElasticNet</h4>
-      <p>On the same 2,000 CpGs, no neural model clearly beats ElasticNet. Under held-out studies the GCN is 1.5 years
-      worse. Only the GCN has 3 seeds; PNA not run yet.</p></div>
-    <div class="finding"><span class="chip null">null</span><div class="num">≈ 0</div>
+      <p>Held-out studies, mean over the 44 study cohorts: GCN 4.94, MLP 4.58, LightGBM 4.44, ElasticNet 3.95. The GCN
+      without edges is as far behind (4.91), so the gap is not caused by the graph. PNA (3 seeds) is running.</p></div>
+    <div class="finding"><span class="chip null">pre-registered</span><div class="num">+0.04 <small>/ +0.11 / −0.03</small></div>
       <h4>Real graph ≈ random graph</h4>
-      <p>Rewired, Erdős–Rényi and empty graphs do about as well as the real co-methylation graph. For graph-penalized
-      ElasticNet the real graph wins by 0.004–0.011 years.</p></div>
+      <p>A test fixed before the run (10 seeds, same initial weights, held-out studies): the real co-methylation graph
+      vs rewired / Erdős–Rényi / empty graphs. All 90% intervals lie inside ±0.3 years: no useful graph effect. For
+      graph-penalized ElasticNet the difference is 0.004 years.</p></div>
     <div class="finding"><span class="chip solid">result</span><div class="num">15.91 <small>vs 16.00</small></div>
       <h4>LightGBM ties the best published clock</h4>
       <p>On ComputAgeBench (65 new studies), our LightGBM's score ties PhenoAge. Our clocks over-predict healthy people
@@ -294,6 +295,19 @@ flowchart LR
   0.31 ± 0.17 years in all 3 seeds. But two identical GCN fits differ more per fold (0.72) than GCN and rewired do (0.47),
   and the sparse gene/STRING graph beats the rewired one by the same margin. So "a shuffled dense graph hurts" explains it
   as well as "the real graph helps".</p>
+  <h3>The pre-registered test (15 Oct)</h3>
+  <p>We wrote the analysis down and committed it before the run: the GCN with the real graph vs the same GCN (same
+  initial weights) on a rewired, an Erdős–Rényi and an empty graph; 10 seeds; held-out studies. The statistic is the
+  mean MAE difference over the 44 study cohorts, with a cluster-robust interval. "No useful graph effect" means all
+  three 90% intervals lie inside ±0.3 years.</p>
+  <div class="panel">
+    <img src="fig/fig_graph_controls_cohort_p1.png" alt="Forest plot of real-graph minus control-graph MAE differences with 90 and 95 percent intervals, and of each model versus ElasticNet" loading="lazy" style="width:100%;height:auto">
+    <p class="cap">Left: MAE(control) − MAE(real graph); &gt; 0 means the real graph helps. Thick bars: 90% intervals;
+    thin bars: 95%; grey band: ±0.3 years. Open circles: without GSE147740, the largest study. Right: each model vs
+    ElasticNet. Result: +0.04 / +0.11 / −0.03 years, so "no useful graph effect", also without GSE147740. Caveat: when
+    large cohorts get more weight, the estimates lean toward the real graph (+0.04 to +0.16), and none is significant.
+    Scope: this GCN, this graph and these settings.</p>
+  </div>
   <details class="fig"><summary>Full figure: real graph vs control graphs, paired per fold</summary><div class="inner">
     <img src="fig/fig_graph_controls.png" alt="Forest plot of control minus real-graph MAE for each architecture and control" loading="lazy">
     <p class="cap">Positive = the real graph has lower MAE. Note the axis ranges: about ±0.4 years for random splits,
@@ -406,6 +420,13 @@ flowchart LR
     and graph than the paper; same code and seed) give 3.258 and 3.083 at the validation-chosen epoch, and 3.141 and
     3.080 at the last epoch. The paper's 3.207 lies between them: single runs can differ by about 0.2 years.</span></div>
   </div>
+  <div class="callout"><b>Under leave-study-out (started 15 Oct)</b><span>We now train GraphAge, and next RelAge-GNN,
+  with the authors' code on held-out studies: the same 5 study folds as our ElasticNet, validation on whole studies, the
+  epoch chosen on validation only, and the real graph vs a rewired graph vs no edges. Baselines fitted on exactly the
+  same training and validation rows: ElasticNet 5.40, LightGBM 6.16, AltumAge-style MLP 6.81 (3-seed ensemble). A first
+  lesson: GraphAge's training depends on its initial weights. Our first run started from other weights than the
+  authors' code path (our replacement for one helper skipped a random-number draw) and never got past the mean age;
+  with the authors' initial weights it learns as on their split.</span></div>
   <details class="fig"><summary>Full figure: graphage-seq training curves, authors' run vs ours</summary><div class="inner">
     <img src="fig/fig_graphage_seq_retrain.png" alt="Validation MAE, test MAE and learning rate per epoch for both graphage-seq runs" loading="lazy"></div></details>
   <details class="fig"><summary>Full figure: graphage-seq training curves, authors' run vs our rerun #2</summary><div class="inner">
@@ -443,7 +464,8 @@ flowchart LR
   <ul class="plain">
     <li><b>Normalization:</b> keep quantile normalization as an option for LightGBM-type models, or make it the default?
     Only LightGBM's gain holds on held-out data.</li>
-    <li><b>GCN noise:</b> more seeds, or ensembles of refits, before any claim about GCN variants?</li>
+    <li><b>GCN noise:</b> the 10-seed test with shared initial weights gave intervals of about ±0.2 years; the other
+    GNNs get 3 seeds, so only large differences will show.</li>
     <li><b>Age balance:</b> holding out a child-heavy study can leave few children in training (one fold keeps 37
     training samples under age 10, of 206). Keep pure leave-study-out, or stratify by age?</li>
     <li><b>Graph checks for the final report:</b> more seeds for GraphSAGE, GAT and RGCN; PNA; edge-type ablations; a
@@ -456,7 +478,8 @@ flowchart LR
   </ul>
   <div class="timeline">
     <div class="tl"><span class="d">13–15 Oct</span><b>Reruns done</b><p>graphage-seq and GraphAge rerun #2, the two checkpoint checks.</p></div>
-    <div class="tl now"><span class="d">15 Oct</span><b>Main test started</b><p>Analysis rules fixed first (<code>reports/plan/protocol_p1.md</code>); GCN with real, rewired, random and empty graphs, 10 seeds.</p></div>
+    <div class="tl"><span class="d">15 Oct</span><b>Main test done</b><p>Rules fixed first (<code>reports/plan/protocol_p1.md</code>); GCN with real, rewired, random and empty graphs, 10 seeds: no useful graph effect.</p></div>
+    <div class="tl now"><span class="d">15–22 Oct</span><b>Published code, held-out studies</b><p>GraphAge (15 runs), then RelAge-GNN (10 runs); PNA with graph controls (3 seeds).</p></div>
     <div class="tl"><span class="d">20 Oct</span><b>Proposal</b><p>2 pages, NeurIPS style; draft in <code>reports/proposal/</code>.</p></div>
     <div class="tl"><span class="d">10 Nov</span><b>Milestone</b><p>More GNN seeds, PNA, ablations, explainability, PyG PR draft.</p></div>
     <div class="tl"><span class="d">18 Nov</span><b>Exam</b><p>Keep that week light.</p></div>
