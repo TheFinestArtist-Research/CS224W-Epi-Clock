@@ -66,7 +66,9 @@ Reading the result:
   differences are positive.
 - **No useful graph effect** if, for all three controls, the 90% CI of mean d lies inside
   +-0.3 years (equivalence, TOST at 0.05). 0.3 years is about the refit noise of one GCN run.
-- Otherwise **inconclusive**.
+- **The graph hurts** if all three corrected p-values are below 0.05 and all three mean
+  differences are negative.
+- Otherwise **inconclusive**. The three per-control results are reported either way.
 
 Sensitivity analyses (reported, not used to decide): the same test without GSE147740 (43 cohorts;
 it dominates the LSO error); the sample-weighted mean instead of the cohort mean; per-fold pairs
@@ -100,4 +102,8 @@ as in the pilot (`analyze_controls.py`).
 
 ## 8. Changes
 
-None so far.
+- 2026-10-15 02:45 PDT, while P1 was running but before any P1 result was read: added the "graph hurts" outcome to section 4. The
+  first version had no outcome for a significantly worse real graph. This came up when the new
+  cohort-level code (`analyze_controls.py --cohort`) was tested on the pilot runs, whose results
+  were already known (`results/paired_controls_cohort_pilot.csv`; 3 seeds, unpaired initial
+  weights; the pilot's seeds 0-2 use the same outer folds as P1's seeds 0-2).

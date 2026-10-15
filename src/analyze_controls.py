@@ -11,11 +11,26 @@ folds the real graph wins. Every model is also compared with ElasticNet
 Pairs: X_rewired, X_er, X_empty vs X (co-methylation graph); X_prior_rewired vs
 X_prior; X_typed_rewired vs X_typed (rgcn = rgcn_typed).
 
-Outputs: results/paired_controls.csv and figures/fig_graph_controls.png.
+Cohort-level test (``--cohort``; the primary test of reports/plan/protocol_p1.md):
+folds share training rows, so the per-fold table above is only a rough guide.
+Under LSO every cohort (the LSO unit, ``data.study_groups``) is in the test fold
+once per seed. For each model we take the cohort's test MAE in every seed and
+average over seeds; then d_c = MAE_c(reference) - MAE_c(model) over the cohorts.
+Reported: two-sided Wilcoxon signed-rank p, Holm-corrected within each family of
+real-vs-control pairs; mean d with t-based 95% CI and cohort-bootstrap 95% CI;
+cohorts won; the sample-weighted mean d; and an equivalence test (TOST: the 90%
+t CI inside +-``--margin`` years). ``--merge`` treats the runs as one, so models
+from different runs on the same folds can be compared (``--extra``); a model
+name present in several runs is taken from the first.
+
+Outputs: results/paired_controls.csv and figures/fig_graph_controls.png; with
+``--cohort``, results/paired_controls_cohort<tag>.csv (``--tag``).
 
 Run from ``Agent/``::
 
     C:\\venvs\\cs224w\\Scripts\\python.exe src/analyze_controls.py --runs gnn_pilot gnn_pilot_linear
+    C:\\venvs\\cs224w\\Scripts\\python.exe src/analyze_controls.py --runs gnn_pilot_p1 gnn_pilot_p1_linear \\
+        --cohort --merge --extra gcn:mlp gcn:lgbm mlp:lgbm --tag _p1
 """
 
 from __future__ import annotations
@@ -27,7 +42,10 @@ import pandas as pd
 from scipy import stats
 
 from config import FIGURES_DIR, RESULTS_DIR
+from data import study_groups
 from train_gnn import model_label, parse_model
+
+DOMINANT_COHORT = "GSE147740"   # 1,024 samples; dominates the LSO error (sensitivity analysis)
 
 CONTROL_OF = {"rewired": "comethyl", "er": "comethyl", "empty": "comethyl", "prior_rewired": "prior",
               "typed_rewired": "typed"}
@@ -71,6 +89,105 @@ def paired_table(runs: list[str]) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def cohort_mae(runs: list[str], merge: bool) -> dict[str, tuple[pd.DataFrame, pd.Series, dict]]:
+    """Per run (or one merged entry ``'+'.join(runs)``): (cohort x model MAE under LSO, mean over
+    seeds; samples per cohort; seeds per model)."""
+    out = {}
+    for run in runs:
+        pred = pd.read_csv(RESULTS_DIR / run / "predictions.csv.gz")
+        pred = pred[pred.protocol == "lso"].copy()
+        pred["cohort"] = study_groups(pred)
+        pred["err"] = (pred.pred - pred.age).abs()
+        per_seed = pred.groupby(["model", "seed", "cohort"]).err.mean()
+        tab = per_seed.groupby(["cohort", "model"]).mean().unstack("model")
+        n = pred.drop_duplicates("SampleID").groupby("cohort").size()
+        out[run] = (tab, n, pred.groupby("model").seed.nunique().to_dict())
+    if merge and len(out) > 1:
+        parts = list(out.values())
+        merged, n, seeds = parts[0][0], parts[0][1], dict(parts[0][2])
+        for tab, n2, s2 in parts[1:]:
+            if not tab.index.equals(merged.index) or not n2.equals(n):
+                raise ValueError("runs have different cohorts or samples; cannot merge")
+            new = [m for m in tab.columns if m not in merged.columns]
+            merged = merged.join(tab[new])
+            seeds.update({m: s2[m] for m in new})
+        out = {"+".join(runs): (merged, n, seeds)}
+    return out
+
+
+def holm(p: np.ndarray) -> np.ndarray:
+    """Holm-adjusted p-values."""
+    p = np.asarray(p, dtype=float)
+    order = np.argsort(p)
+    adj = np.empty_like(p)
+    running = 0.0
+    for rank, i in enumerate(order):
+        running = max(running, (len(p) - rank) * p[i])
+        adj[i] = min(1.0, running)
+    return adj
+
+
+def cohort_stats(d: np.ndarray, w: np.ndarray, margin: float, n_boot: int = 10_000) -> dict:
+    """Paired statistics of cohort differences ``d`` (weights ``w`` = samples per cohort)."""
+    n = len(d)
+    se = d.std(ddof=1) / np.sqrt(n)
+    t95, t90 = stats.t.ppf(0.975, n - 1), stats.t.ppf(0.95, n - 1)
+    boot = np.random.default_rng(0).choice(d, size=(n_boot, n), replace=True).mean(axis=1)
+    p_w = stats.wilcoxon(d, alternative="two-sided").pvalue if np.any(d != 0) else 1.0
+    lo90, hi90 = d.mean() - t90 * se, d.mean() + t90 * se
+    return {"n_cohorts": n, "mean_diff": d.mean(), "ci95_low": d.mean() - t95 * se, "ci95_high": d.mean() + t95 * se,
+            "boot95_low": np.quantile(boot, 0.025), "boot95_high": np.quantile(boot, 0.975),
+            "median_diff": np.median(d), "wins": int((d > 0).sum()), "weighted_mean_diff": np.average(d, weights=w),
+            "p_wilcoxon": p_w, "ci90_low": lo90, "ci90_high": hi90,
+            "equivalent": bool(lo90 > -margin and hi90 < margin)}
+
+
+def cohort_table(runs: list[str], merge: bool, extra: list[str], margin: float) -> pd.DataFrame:
+    """Cohort-level paired tests for every pair of ``pairs`` (+ ``extra`` 'model:reference' pairs)."""
+    rows = []
+    for run, (tab, n, seeds) in cohort_mae(runs, merge).items():
+        models = list(tab.columns)
+        todo = pairs(models) + [(m, r, "extra") for m, _, r in (e.partition(":") for e in extra)
+                                if m in models and r in models]
+        n = n.reindex(tab.index)
+        for subset, keep in (("all", np.ones(len(tab), bool)), (f"without {DOMINANT_COHORT}",
+                                                                  tab.index != DOMINANT_COHORT)):
+            for model, ref, kind in todo:
+                d = (tab[ref] - tab[model])[keep]
+                ok = d.notna().to_numpy()
+                rows.append({"run": run, "subset": subset, "kind": kind, "model": model, "reference": ref,
+                             "seeds_model": seeds.get(model), "seeds_ref": seeds.get(ref),
+                             "model_mae_cohort_mean": tab[model][keep].mean(), "ref_mae_cohort_mean": tab[ref][keep].mean(),
+                             **cohort_stats(d.to_numpy()[ok], n[keep].to_numpy()[ok], margin)})
+    out = pd.DataFrame(rows)
+    out["p_holm"] = np.nan
+    ctrl = out.kind == "control"
+    for _, idx in out[ctrl].groupby(["run", "subset", "model"]).groups.items():  # family: one real-graph model
+        out.loc[idx, "p_holm"] = holm(out.loc[idx, "p_wilcoxon"].to_numpy())
+    return out
+
+
+def verdicts(tab: pd.DataFrame) -> pd.DataFrame:
+    """Reading rule of protocol_p1.md section 4 for every real-graph model with all three controls."""
+    rows = []
+    t = tab[tab.kind == "control"]
+    for (run, subset, model), g in t.groupby(["run", "subset", "model"]):
+        kinds = {parse_model(r)[2] for r in g.reference}
+        if not {"rewired", "er", "empty"} <= kinds:
+            continue
+        g = g[[parse_model(r)[2] in ("rewired", "er", "empty") for r in g.reference]]
+        if ((g.p_holm < 0.05) & (g.mean_diff > 0)).all():
+            v = "the graph helps"
+        elif g.equivalent.all():
+            v = "no useful graph effect"
+        elif ((g.p_holm < 0.05) & (g.mean_diff < 0)).all():
+            v = "the graph hurts"
+        else:
+            v = "inconclusive"
+        rows.append({"run": run, "subset": subset, "model": model, "verdict": v})
+    return pd.DataFrame(rows)
+
+
 def make_figure(tab: pd.DataFrame, path) -> None:
     """Forest plot of the paired MAE differences, one panel per protocol."""
     import matplotlib.pyplot as plt
@@ -111,8 +228,26 @@ def make_figure(tab: pd.DataFrame, path) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--runs", nargs="+", default=["gnn_pilot"])
+    ap.add_argument("--cohort", action="store_true", help="cohort-level paired tests (LSO) only")
+    ap.add_argument("--merge", action="store_true", help="--cohort: treat the runs as one (same folds)")
+    ap.add_argument("--extra", nargs="*", default=[], help="--cohort: more 'model:reference' pairs")
+    ap.add_argument("--margin", type=float, default=0.3, help="--cohort: equivalence margin in years")
+    ap.add_argument("--tag", default="", help="--cohort: suffix of the output file")
     args = ap.parse_args()
     runs = [r for r in args.runs if (RESULTS_DIR / r / "folds.csv").exists()]
+    missing = sorted(set(args.runs) - set(runs))
+    if missing:
+        print("skipped (no folds.csv):", missing)
+    if args.cohort:
+        tab = cohort_table(runs, args.merge, args.extra, args.margin)
+        tab.to_csv(RESULTS_DIR / f"paired_controls_cohort{args.tag}.csv", index=False)
+        show = tab[["subset", "kind", "model", "reference", "model_mae_cohort_mean", "ref_mae_cohort_mean",
+                    "mean_diff", "ci95_low", "ci95_high", "wins", "n_cohorts", "p_wilcoxon", "p_holm", "equivalent"]]
+        print(show.round(4).to_string(index=False))
+        v = verdicts(tab)
+        if len(v):
+            print(v.to_string(index=False))
+        return
     tab = paired_table(runs)
     tab.to_csv(RESULTS_DIR / "paired_controls.csv", index=False)
     show = tab[["run", "kind", "model", "reference", "protocol", "n_folds", "model_mae", "ref_mae", "mean_diff",
