@@ -1202,6 +1202,32 @@ every graph give the same fit) and will be overwritten.
 - The GCN arms and the MLP sometimes predict above 105 years for GSE130748 (ages 76-81): 50-68
   predictions per GCN arm, 27 for the MLP, 6 for ElasticNet.
 
+### P3 first run did not learn; fixed (07:08-08:02)
+
+- The first full P3 run (fold 0, real graph, started 06:35) stayed at the mean age: training R2
+  -0.11 to -0.04 for 6 epochs (within-study runs: 0.16 after epoch 1, 0.78 after epoch 2). I
+  stopped the queue and the P3 run (P2 kept running).
+- Diagnosis (scripts in the session scratchpad, `diag_p3/`): the loaders were correct (node
+  feature 0 equals the beta rows, labels aligned, no NaN; a ridge on those betas gives R2 0.95-0.97).
+  The same stall happened with no edges and with seed 43, so it was not the graph. Hooks on the
+  model showed the difference: within-study, every node's PNA output starts negative (mean -0.24)
+  and about half turn positive during epoch 1; in the LSO run they all started positive and nearly
+  constant (mean 0.93-1.06, spread across samples 0.003), so the MLP head only learned the mean.
+- Cause: our stand-in for `compute_max_in_degree_and_histogram` skipped the loader pass that the
+  authors' function starts; that pass draws from the torch RNG, so the model got other initial
+  weights. Fixed (the stand-in makes the same draw; test added). The initial parameter sum then
+  equals the within-study run's (-43.4447741620) and fold 0 learns in epoch 1 (training R2 0.18).
+  Committed as a05f7b1; protocol section 8 records it, with a stall rule (training R2 <= 0 in each
+  of the first 5 epochs: stop and report).
+- So GraphAge's training outcome depends on its initial weights: with an unlucky start it does not
+  learn at all. Worth a sentence in the write-up (neutral: a property of the released settings).
+- RelAge check (P4 code, fold 0, one full epoch): training MSE 1,575 (R2 -1.45), i.e. still
+  climbing from 0 toward the mean at its constant lr 3.2e-5; 4.5 min per epoch with P2 sharing the
+  GPU (7.5 h at the 100-epoch cap). The stall rule will catch a P4 run that never learns.
+- New queue `run_queue3.sh` (08:02): the 15 P3 runs, then the 10 P4 runs, one at a time, with the
+  stall check every 2 minutes and the P6 row check after each P3 run. P2 keeps running on its own
+  (first fold took 41 min next to the GPU-sharing runs, so about 10 h for 15 folds).
+
 ### Open questions
 
 1-3 as in session 9 (plan defaults, Gmail draft question 1, copying the rerun checkpoints).
