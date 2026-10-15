@@ -125,6 +125,32 @@ def test_degree_histogram_stand_in_equals_the_authors_function():
 
 
 @needs_copy
+def test_degree_stand_in_draws_from_the_torch_rng_like_the_authors_function(monkeypatch):
+    """The model is created right after the degree call, so its initial weights depend on the
+    torch RNG state; the stand-in must leave the same state as the authors' function."""
+    from types import SimpleNamespace
+
+    from torch_geometric.data import Data
+    from torch_geometric.loader import DataLoader
+    ns = {"torch": torch}
+    exec(compile(_cell_with("def compute_max_in_degree_and_histogram("), "<authors>", "exec"), ns)
+    authors = ns["compute_max_in_degree_and_histogram"]
+    ei, ea, n = _authors_style_graph()
+    graphs = [Data(x=torch.randn(n, 2), y=torch.tensor(1.0), edge_index=ei, edge_attr=ea) for _ in range(7)]
+    monkeypatch.setattr(rg, "kaggle_lso_folds", lambda: None)
+    lso = rg.LsoRun({"data_loader_maker": lambda *a, **k: None},
+                    SimpleNamespace(lso_fold=0, arm="none", tag=""), Path("."))
+    lso.install_training_patches()
+    lso.real_ei = ei
+    torch.manual_seed(42)
+    authors(DataLoader(graphs, batch_size=1))
+    after_authors = torch.rand(3)
+    torch.manual_seed(42)
+    lso.ns["compute_max_in_degree_and_histogram"](DataLoader(graphs, batch_size=1))
+    assert torch.equal(torch.rand(3), after_authors)
+
+
+@needs_copy
 def test_authors_model_runs_on_the_empty_graph_with_the_real_histogram():
     from torch_geometric.nn import BatchNorm, PNAConv
     n = 40

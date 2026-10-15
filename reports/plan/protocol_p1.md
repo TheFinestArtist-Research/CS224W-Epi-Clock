@@ -205,3 +205,17 @@ sample-weighted mean instead of the cohort mean; per-fold pairs as in the pilot
   data and a graph at top level and take NumPy draws, so skipping them makes cell 189's shuffle
   the first draw after seed 42. The authors' own cell execution order is unknown and is not
   reproduced.
+- 2026-10-15 08:01 PDT, P3 fix before any valid P3 result: the first full P3 run (fold 0, real
+  graph) did not learn. Its training R2 stayed between -0.11 and -0.04 for 6 epochs (validation
+  MAE 20.2-20.6, test MAE 34-36; I saw these numbers while diagnosing). Cause: our stand-in for the
+  authors' degree function did not start a pass over the training loader. The authors' function
+  does, and starting a DataLoader iterator draws from the torch RNG, so the model created next got
+  other initial weights than in the authors' code path. With those weights every node's PNA output
+  started positive and almost constant, and training stalled at the mean age (also with seed 43,
+  and with no edges, in diagnostic runs). The stand-in now makes the same draw (test added). The
+  initial parameter sum then equals that of the within-study training run (-43.4447741620), and
+  fold 0 learns in epoch 1 (training R2 0.18; within-study 0.16). The failed run was moved out of
+  the results and fold 0 restarts from scratch. Diagnostic runs (smoke settings, outputs in their
+  run folders) are not results. Added rule: if a P3 or P4 run's training R2 is 0 or below in each
+  of its first 5 epochs, the queue is stopped and the run is reported as not trained; any rerun
+  would apply to every arm of that fold and be recorded here.

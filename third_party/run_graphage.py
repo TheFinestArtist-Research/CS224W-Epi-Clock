@@ -832,6 +832,13 @@ class LsoRun:
         def histogram(loader):
             if self.real_ei is None:
                 raise RuntimeError("degree histogram requested before the graph was built")
+            # The authors' function starts one pass over the loader (it reads the first batch),
+            # and starting a DataLoader iterator draws from the torch RNG. Do the same, so the
+            # model created next gets the same initial weights as in the authors' code path.
+            # (Without this draw the initial weights differed, and on LSO fold 0 every node's
+            # PNA output started positive and training stalled at the mean age.)
+            for _ in loader:
+                break
             return authors_degree_histogram(self.real_ei, len(loader.dataset))
         ns["compute_max_in_degree_and_histogram"] = histogram
         orig_maker = ns["data_loader_maker"]
