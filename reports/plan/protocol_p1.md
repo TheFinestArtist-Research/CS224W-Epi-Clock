@@ -225,7 +225,7 @@ sample-weighted mean instead of the cohort mean; per-fold pairs as in the pilot
   the section 4 test per architecture (Holm over its 3 controls). RGCN uses typed edges, so the
   four arms do not carry over; its controls will be fixed in a later entry before it runs.
   Matched tuning, edge-type ablations and the degree-cap sweep are later, separate steps.
-- 2026-10-15 09:10 PDT, before any P4 or P5 run and before any P5 code (from a 3-agent P5 design
+- 2026-10-15 08:51 PDT, before any P4 or P5 run and before any P5 code (from a 3-agent P5 design
   workflow, wf_718654fd-a29):
   - Stall rule, per model: P3 (GraphAge) keeps 5 epochs, since its healthy runs have training R2
     above 0 from epoch 1. P4 (RelAge-GNN) and P5 (graphage-seq) use 10 epochs: graphage-seq's two
