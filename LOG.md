@@ -1097,3 +1097,101 @@ every graph give the same fit) and will be overwritten.
 
 - When P1 ends (about 07:00): run the analysis exactly as in `protocol_p1.md`, then report.
 - P2 (PNA x 4 graphs x 3 seeds) after P1; P3 smoke test after the runner is reviewed.
+
+## Session 10 - 2026-10-15 (04:38-06:40): P1 stop and resume, P1 result, P6 and P4 code, new queue
+
+### What changed
+
+- P1 stop: both Python processes ended at 04:38:38 without a traceback (most likely the
+  low-memory stop; the wrapper logged "exit 127", i.e. `wait` lost its children). The checkpoints
+  were intact (26 and 31 of 50 folds). I stopped the post-P1 queue so it would not start P3/P2 on
+  an incomplete P1, and resumed both runs at 04:48 with `--resume` (RAM-gated retries). The GCN run
+  ended 06:26, the linear run 05:55. Protocol section 8 discloses that while diagnosing I saw the
+  per-fold test MAEs of about 7 folds in the log tails. Each run's `config.json` was written by
+  the resumed call (`resume: true`; `runtime_min` covers only the resumed part); the original
+  command was the same except `--resume`.
+- P6: `src/baselines_graphage_lso.py` (ElasticNet, LightGBM, AltumAge-style MLP on the inner-train
+  and validation rows of the P3 runs; no refit on validation rows) and 6 tests. Running on CPU
+  since 04:47.
+- P4: rules written into protocol section 8 at 05:15, before any code. Design workflow
+  (wf_b4f188ce-f44, 3 agents), implementation by a subagent: `third_party/run_relage.py`,
+  `third_party/relage_patches.py`, `make_local_copies.py --only relage` (working copy in
+  `../Data/external/code/RelAge-GNN_local/`, sha256-checked), `tests/test_relage_lso.py` (22).
+  The P3 files (`run_graphage.py`, `local_patches.py`, their tests) were not touched.
+- `analyze_controls.py`: `--tag` also names the per-fold outputs (the P1 run would have
+  overwritten the pilot's `paired_controls.csv`); new cohort-level figure
+  `figures/fig_graph_controls_cohort_p1.png`.
+- `train_gnn.py --resume` reads saved predictions with `float_precision="round_trip"` (the plain
+  read changed some floats by one ulp).
+- `plan_real_question.md`: status line; the matched ElasticNet reference for P3 is 6.246 (seed-0
+  folds); the 5.815 often quoted is the mean over three fold seeds.
+- New queue `run_queue2.sh` (06:27): P3 smoke x 3 (all passed; real graph on fold 0 inner-train
+  rows: 2,893,292 directed edges), P4 smoke x 3 (real passed; 0.044 s per training sample, about
+  2.2 min per epoch, 3.6 h at the 100-epoch cap), then P2 next to the P3 full queue, then the 10
+  P4 runs one at a time.
+
+### Results: P1 (protocol_p1.md section 4, pre-registered)
+
+- Primary test, GCN real graph vs control (mean d over 440 seed x cohort cells, d = MAE(control)
+  - MAE(real), two-way cluster SE, t with 43 df, Holm over 3):
+  rewired +0.041 (SE 0.112, Holm p 1.0, 90% CI -0.15..+0.23), Erdos-Renyi +0.110 (0.089, 0.67,
+  -0.04..+0.26), empty -0.029 (0.090, 1.0, -0.18..+0.12). All three 90% CIs lie inside +-0.3:
+  **no useful graph effect**. Without GSE147740: +0.058 / +0.120 / -0.041, same verdict. The real
+  graph had the lower MAE in 24 / 30 / 20 of 44 cohorts.
+- Secondary, cohort-mean MAE: ElasticNet 3.945, Graph-EN 3.942 (equivalent to ElasticNet and to
+  its rewired control, d +0.004), LightGBM 4.437, MLP 4.577, GCN with no edges 4.913, GCN 4.942.
+  GCN vs ElasticNet -1.00 years (95% CI -1.28..-0.72); the GCN with no edges is as far behind
+  (-0.97), so the gap is not caused by the graph. GCN vs MLP -0.36 (p 0.005).
+- Pooled sample MAE, mean +- SD over 10 seeds: ElasticNet 3.353 +- 0.120, Graph-EN 3.351 +- 0.127,
+  Graph-EN rewired 3.357, LightGBM 4.080 +- 0.138, MLP 4.158 +- 0.404, GCN 4.416 +- 0.349, rewired
+  4.455 +- 0.449, ER 4.552 +- 0.470, empty 4.576 +- 0.714.
+- Sensitivity (reported, not used to decide): per-fold pairs (`results/paired_controls_p1.csv`,
+  sample-weighted fold MAE) +0.03 / +0.15 / +0.14 with 95% CIs of about +-0.3, so no equivalence
+  on that scale. A post-hoc sample-weighted cohort mean gives +0.04 / +0.14 / +0.16 (90% CI of the
+  empty control 0.00..+0.32). Reading: equivalent for the average cohort; when large cohorts get
+  more weight the estimates lean toward the real graph, and a benefit of about 0.3 years is not
+  excluded; nothing is significant.
+- Fragility: here the two-way SE is below the one-way (seed, fold) SE. With the larger SE the ER
+  upper bound is 0.286 (0.295 without GSE147740), still inside; a seed-level SE (9 df) puts the
+  rewired CI just outside (-0.24..+0.32).
+- The SE (about 0.1) came out half the projected 0.2. Not because of paired initial weights (the
+  A/A check shared them too): the 3-seed projection was dominated by one unit (seed 2 fold 1,
+  whose validation set is GSE147740 alone).
+- Scope: one GCN (hidden 32, 2 layers, default settings), one graph (|r| >= 0.45, 10 partners,
+  2,000 CpGs), LSO on the ComputAgeBench training cohorts. It does not say that graphs never help,
+  and it says nothing about published GNN clocks (P3-P5 test those under this protocol).
+
+### Verification
+
+- P1 analysis: wf_9a86d8b5-814 (3 agents). An independent recomputation (no import from src/)
+  matches every number (d within 1e-4, SE within 0.01%). Integrity: 300 + 200 fold rows, every
+  (seed, fold, model) once, no duplicate or NaN predictions, folds equal `outer_folds.csv`,
+  ElasticNet identical in both runs (max 3.6e-15 years), real and rewired edge counts equal in
+  all 50 folds, stopping rule held in all 250 neural fits. The interpretation review gave the
+  caveats above.
+- P6 code: wf_ca66d6f4-3d5 (4 agents): no leakage or protocol findings; resume robustness fixes
+  (atomic checkpoints, finished-fit filter, settings check), LightGBM RAM wait, P3 row check.
+- P4 code: wf_b136ef83-4c9 (5 agents): no protocol, leakage or fidelity findings; 11 robustness
+  fixes (restart guard and lock, finished-run handling, start RAM gate, best/last checkpoint
+  consistency, copy sha256, file-order check, stderr to log, CUDA check, more tests).
+
+### Problems on the way
+
+- The low-memory stop at 04:38 (above).
+- The old queue had already started a P3 smoke run at 06:27:14 when I replaced it. MSYS `kill`
+  did not stop the Windows child of the venv launcher; `Stop-Process` did. The new queue reran it.
+- I again wrote a guessed time (06:20) into the protocol; corrected to 06:06 from `date` at once.
+- LightGBM hit its 3,000-round cap in one P1 fold (seed 5 fold 2).
+- The GCN arms and the MLP sometimes predict above 105 years for GSE130748 (ages 76-81): 50-68
+  predictions per GCN arm, 27 for the MLP, 6 for ElasticNet.
+
+### Open questions
+
+1-3 as in session 9 (plan defaults, Gmail draft question 1, copying the rerun checkpoints).
+4. The proposal (due Oct 20) should state the P1 result with its scope and caveats.
+
+### Next steps
+
+- P6 ends on CPU (about 07:30); P2 and the P3 full queue run now; P4 full runs after P3.
+- P5 (graphage-seq LSO hooks) code; Graph-EN for P6 once P3 graph edge lists exist.
+- Add the P1 result to the proposal draft (local first).

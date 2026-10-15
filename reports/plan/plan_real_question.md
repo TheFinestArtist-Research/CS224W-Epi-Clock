@@ -22,7 +22,9 @@ Yes, we can proceed now. Every input is already on disk, including the RelAge-GN
 
 GPU-h assume an unshared GPU; sharing makes runs 1.9-2.2x slower.
 
-Status 2026-10-15 04:50 PDT: GraphAge r2 finished; P0 is done (reports/plan/protocol_p1.md). P1 started at 02:43, was stopped at 04:38 (low memory) and resumed at 04:48 with `--resume`. P3 smoke runs, then P2 next to the P3 queue, start when P1 ends (about 4-5 days earlier than the dates below). P6 runs on CPU now (`src/baselines_graphage_lso.py`). The P4 runner is being designed.
+Status 2026-10-15 04:50 PDT: GraphAge r2 finished; P0 is done (reports/plan/protocol_p1.md). P1 started at 02:43, was stopped at 04:38 (low memory) and resumed at 04:48 with `--resume`. P3 smoke runs, then P2 next to the P3 queue, start when P1 ends (about 4-5 days earlier than the dates below). P6 runs on CPU now (`src/baselines_graphage_lso.py`). The P4 runner is written and reviewed (`third_party/run_relage.py`); P4 runs follow P3.
+
+P1 result (06:40; LOG.md session 10): the pre-registered test gives **no useful graph effect** for the GCN (mean d vs rewired / ER / empty +0.04 / +0.11 / -0.03 years, all 90% CIs inside +-0.3); ElasticNet stays best (cohort-mean MAE 3.945 vs GCN 4.942).
 
 | # | Experiment | Answers | Code work | GPU-h (basis) | Dates |
 |---|---|---|---|---|---|

@@ -873,7 +873,8 @@ def main() -> None:
     done = set()
     if args.resume and (out / "folds.csv").exists() and (out / "predictions_partial.csv.gz").exists():
         # Keep the outer folds that a stopped run finished for every requested model.
-        prev_info, prev_pred = pd.read_csv(out / "folds.csv"), pd.read_csv(out / "predictions_partial.csv.gz")
+        prev_info = pd.read_csv(out / "folds.csv")
+        prev_pred = pd.read_csv(out / "predictions_partial.csv.gz", float_precision="round_trip")  # exact floats
         prev_info = prev_info[prev_info.model.isin(args.models)]
         n_models = prev_info.groupby(["protocol", "seed", "fold"]).model.nunique()
         done = {k for k, v in n_models.items() if v == len(set(args.models))}

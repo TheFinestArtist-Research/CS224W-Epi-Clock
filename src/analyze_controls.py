@@ -298,6 +298,52 @@ def make_figure(tab: pd.DataFrame, path) -> None:
     print("wrote", path)
 
 
+def make_cohort_figure(tab: pd.DataFrame, path, margin: float) -> None:
+    """Forest plot of the cohort-level test (``--cohort``).
+
+    Left: real graph vs each control (the primary test), with the 90% CI (thick; the equivalence
+    test) and the 95% CI (thin) from the two-way cluster-robust SE, and the +-margin band.
+    Right: each model vs ElasticNet. Filled markers: all cohorts; open markers: without GSE147740.
+    """
+    import matplotlib.pyplot as plt
+
+    import plot_style as ps
+
+    ps.apply_style()
+    panels = [("control", "MAE(control) - MAE(real graph), years  (> 0: real graph helps)",
+               "Real graph vs control graph"),
+              ("vs_enet", "MAE(ElasticNet) - MAE(model), years  (> 0: better than ElasticNet)",
+               "Each model vs ElasticNet")]
+    subsets = list(dict.fromkeys(tab.subset))
+    rows = {k: list(dict.fromkeys(zip(tab[tab.kind == k].model, tab[tab.kind == k].reference))) for k, _, _ in panels}
+    fig, axes = plt.subplots(1, 2, figsize=(12, 0.5 * max(len(r) for r in rows.values()) + 1.6), squeeze=False)
+    for ax, (kind, xlabel, title) in zip(axes[0], panels):
+        t = tab[tab.kind == kind]
+        pairs_k = rows[kind]
+        if kind == "control":
+            ax.axvspan(-margin, margin, color=ps.GRID, alpha=0.6, lw=0, label=f"+-{margin:g} years (equivalence)")
+        ax.axvline(0, color=ps.INK, lw=0.8)
+        for j, subset in enumerate(subsets):
+            s = t[t.subset == subset].set_index(["model", "reference"]).reindex(pairs_k)
+            y = np.arange(len(pairs_k)) + (0.18 * j if len(subsets) > 1 else 0)
+            color = ps.ORANGE if kind == "control" else ps.BLUE
+            ax.hlines(y, s.ci95_low, s.ci95_high, color=color, lw=1)
+            ax.hlines(y, s.ci90_low, s.ci90_high, color=color, lw=3.2)
+            ax.plot(s.mean_diff, y, "o", ms=6, mfc=color if j == 0 else ps.SURFACE, mec=color, mew=1.4,
+                    label=subset if subset != "all" else "all cohorts")
+        ax.set_yticks(np.arange(len(pairs_k)),
+                      [f"{model_label(m, ' ')} vs {model_label(r, ' ')}" for m, r in pairs_k], fontsize=8)
+        ax.invert_yaxis()
+        ax.grid(axis="y", visible=False)
+        ax.set_xlabel(xlabel, fontsize=8)
+        ax.set_title(f"{title} (mean over seed x cohort cells; 90% / 95% CI)", fontsize=9)
+        ax.legend(fontsize=7, loc="lower right" if kind == "control" else "lower left", frameon=False)
+    fig.tight_layout()
+    fig.savefig(path, bbox_inches="tight")
+    plt.close(fig)
+    print("wrote", path)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--runs", nargs="+", default=["gnn_pilot"])
@@ -323,6 +369,7 @@ def main() -> None:
         v = verdicts(tab)
         if len(v):
             print(v.to_string(index=False))
+        make_cohort_figure(tab, FIGURES_DIR / f"fig_graph_controls_cohort{args.tag}.png", args.margin)
         return
     tab = paired_table(runs)
     tab.to_csv(RESULTS_DIR / f"paired_controls{args.tag}.csv", index=False)
