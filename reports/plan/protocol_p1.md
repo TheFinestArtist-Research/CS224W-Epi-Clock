@@ -1,6 +1,6 @@
 # Analysis protocol, fixed before the runs (P0)
 
-Written 2026-10-15 03:05 PDT, before any P1 run started. It fixes the settings and the tests for
+Written 2026-10-15 at about 02:40 PDT (commit 0c7cd0e), before any P1 run started. It fixes the settings and the tests for
 P1 (GCN graph controls with 10 seeds) and the rules that later steps (P2-P6 in
 `plan_real_question.md`) reuse. The settings are the defaults proposed to Leonardo on 2026-10-14;
 he has not reviewed them yet. Any change goes in section 8 with its date and reason. A change
