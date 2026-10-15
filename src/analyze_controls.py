@@ -27,8 +27,8 @@ anti-conservative: in the pilot, gcn vs gcn_er gave Wilcoxon p = 0.005 but p = 0
 treats the runs as one (models from runs on the same outer folds; checked), so they can be
 compared (``--extra``); a model name present in several runs is taken from the first.
 
-Outputs: results/paired_controls.csv and figures/fig_graph_controls.png; with
-``--cohort``, results/paired_controls_cohort<tag>.csv (``--tag``).
+Outputs: results/paired_controls<tag>.csv and figures/fig_graph_controls<tag>.png; with
+``--cohort``, results/paired_controls_cohort<tag>.csv (``--tag``, default empty).
 
 Run from ``Agent/``::
 
@@ -305,7 +305,7 @@ def main() -> None:
     ap.add_argument("--merge", action="store_true", help="--cohort: treat the runs as one (same folds)")
     ap.add_argument("--extra", nargs="*", default=[], help="--cohort: more 'model:reference' pairs")
     ap.add_argument("--margin", type=float, default=0.3, help="--cohort: equivalence margin in years")
-    ap.add_argument("--tag", default="", help="--cohort: suffix of the output file")
+    ap.add_argument("--tag", default="", help="suffix of the output files (both modes)")
     args = ap.parse_args()
     runs = [r for r in args.runs if (RESULTS_DIR / r / "folds.csv").exists()]
     missing = sorted(set(args.runs) - set(runs))
@@ -325,11 +325,11 @@ def main() -> None:
             print(v.to_string(index=False))
         return
     tab = paired_table(runs)
-    tab.to_csv(RESULTS_DIR / "paired_controls.csv", index=False)
+    tab.to_csv(RESULTS_DIR / f"paired_controls{args.tag}.csv", index=False)
     show = tab[["run", "kind", "model", "reference", "protocol", "n_folds", "model_mae", "ref_mae", "mean_diff",
                 "ci_low", "ci_high", "wins"]]
     print(show.round(3).to_string(index=False))
-    make_figure(tab, FIGURES_DIR / "fig_graph_controls.png")
+    make_figure(tab, FIGURES_DIR / f"fig_graph_controls{args.tag}.png")
 
 
 if __name__ == "__main__":

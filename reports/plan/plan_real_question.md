@@ -20,17 +20,19 @@ Yes, we can proceed now. Every input is already on disk, including the RelAge-GN
 
 ## 3. Experiments (priority order)
 
-GPU-h assume an unshared GPU; sharing makes runs 1.9-2.2x slower. The GPU frees around 03:00-03:30 on Oct 15. GraphAge r2 was at epoch 96 of 150 at 23:51 (results/third_party/graphage/train_log_spartan_r2.csv).
+GPU-h assume an unshared GPU; sharing makes runs 1.9-2.2x slower.
+
+Status 2026-10-15 04:50 PDT: GraphAge r2 finished; P0 is done (reports/plan/protocol_p1.md). P1 started at 02:43, was stopped at 04:38 (low memory) and resumed at 04:48 with `--resume`. P3 smoke runs, then P2 next to the P3 queue, start when P1 ends (about 4-5 days earlier than the dates below). P6 runs on CPU now (`src/baselines_graphage_lso.py`). The P4 runner is being designed.
 
 | # | Experiment | Answers | Code work | GPU-h (basis) | Dates |
 |---|---|---|---|---|---|
 | P0 | Fix the protocol in advance: raw input, validation-only selection, seed counts. Study-level paired test over 44 cohorts, with and without GSE147740 | Avoids choosing after seeing results; correct statistical unit | analyze_controls.py | 0 | Oct 15-17 |
 | P1 | GCN with real, rewired, ER and empty graphs, same initial weights, 10 seeds. ElasticNet, Graph-EN, LightGBM and MLP on the same folds | Clean graph-control test | Seeds beyond 3 | ~3.5 (0.84 s/epoch) | Oct 15-16 |
 | P2 | PNA × 4 graphs × 3 seeds, after a VRAM smoke test | Missing architecture | Fix NaN output on the empty graph; smaller evaluation batch | 3-11 (1-3x GAT) | Oct 16-19 |
-| P3 | R1 GraphAge on Kaggle LSO: real, rewired, no edges; 5 folds, 1 seed | Does it beat ElasticNet's 5.815 (results/graphage_split/metrics_cv_summary.csv)? Does the graph matter? | Split and grouped-KFold hooks, validation-only stop, degree fix for no edges, seed hook | ~48 (4.5 h/run, 187-207 s/epoch) | Oct 20-23 |
+| P3 | R1 GraphAge on Kaggle LSO: real, rewired, no edges; 5 folds, 1 seed | Does it beat ElasticNet on the same folds (seed-0 folds: 6.246; the 5.815 in results/graphage_split/metrics_cv_summary.csv is the mean over three fold seeds) and the P6 baselines? Does the graph matter? | Split and grouped-KFold hooks, validation-only stop, degree fix for no edges, seed hook | ~48 (4.5 h/run, 187-207 s/epoch) | Oct 20-23 |
 | P4 | R1 RelAge: full model vs no edges | Same question | third_party/run_relage.py with a blocked builder for the 3 graphs | ~31 (cap of 100 epochs at ~200 s/epoch; timing run first) | Oct 24-26 |
 | P5 | R1 graphage-seq: real vs no edges | Same question | Hooks in run_graphage_seq.py | 33-43 (329-381 s/epoch) | Oct 27-Nov 1 |
-| P6 | R1 baselines (MLP, Graph-EN, ElasticNet) on the same folds and inner-train rows | Fair comparison for P3-P5 | baselines_graphage_split.py | ~5 | Oct 20 |
+| P6 | R1 baselines (ElasticNet, LightGBM, AltumAge-style MLP; Graph-EN later) on the same folds and inner-train rows | Fair comparison for P3-P5 | baselines_graphage_lso.py (new) | ~2 h on CPU | Oct 15 (running) |
 | P7 | GAT, GIN, SAGE and RGCN: 3 seeds with ER and empty controls; matched tuning; edge-type ablations; degree-cap sweep | Does the result hold across models? | New graph kinds | 20-30 (folds.csv; tuning cost unknown) | Nov 2-8 |
 | P8 | R2-lite: GraphAge-style and RelAge-style heads in our pipeline, on the top 2,000 of the 13,152 AltumAge CpGs in our common set | Answers "your GNN is not theirs" | edge_attr support, MLP readout | 2-8 | Nov 3-9 |
 | P9 | AA1/AA2 for the new GNNs; integrated gradients and GNNExplainer for each GNN and its controls; subset tables | Explainability, subsets | GNNExplainer; PNA in explain.py | <3 | Nov 19-Dec 1 |
