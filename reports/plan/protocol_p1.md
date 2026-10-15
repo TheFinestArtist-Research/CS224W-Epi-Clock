@@ -265,3 +265,22 @@ sample-weighted mean instead of the cohort mean; per-fold pairs as in the pilot
   is not resumed (exit code 3; a rerun needs a new tag and an entry here). Conditions a retry
   cannot fix exit with code 5, and the queue stops on 3, 4 and 5. The authors' loop catches
   Ctrl+C; the runner then writes no result and the run continues with --resume.
+- 2026-10-15 13:14 PDT, before any P3 control-arm result (fold 0 rewired was running) and before any
+  P4 or P5 result: the reading rule for P3-P5. Section 6 says only differences far above the refit
+  noise count; this makes it concrete. By then I had seen the P6 results and the fold 0 real-graph
+  run's summary (validation MAE 2.51, test MAE 6.70).
+  - Statistic: for each test study, d = MAE(reference) - MAE(model) (positive = the model is
+    better); the mean over studies, with the SE clustered by outer fold (5 folds, t with 4 df;
+    `analyze_controls.cohort_stats` with one seed). Also reported: the difference in pooled MAE
+    over all test samples, the per-fold differences, folds won and the sample-weighted mean.
+  - Rule: a difference counts ("model better" or "model worse") only if the 95% CI excludes 0 and
+    the pooled-MAE difference is larger than 0.35 years in the same direction. 0.35 is twice the
+    gap between our two within-study GraphAge retrains with the same seed (validation-chosen test
+    MAE 3.258 vs 3.083). Otherwise the reading is "no clear difference". One run per arm cannot
+    show equivalence, and we will not claim it.
+  - Pairs: real vs each control arm (P3: rewired and none; P4 and P5: none); each arm vs P6's
+    ElasticNet; the real arm vs LightGBM, the MLP seed ensemble and the refit ElasticNet. All
+    descriptive, with no multiplicity correction.
+  - Each comparison uses the folds that every compared model finished. A stalled or missing fold
+    is listed and left out.
+  - Code: `src/analyze_third_party_lso.py`.
