@@ -11,17 +11,21 @@ folds the real graph wins. Every model is also compared with ElasticNet
 Pairs: X_rewired, X_er, X_empty vs X (co-methylation graph); X_prior_rewired vs
 X_prior; X_typed_rewired vs X_typed (rgcn = rgcn_typed).
 
-Cohort-level test (``--cohort``; the primary test of reports/plan/protocol_p1.md):
-folds share training rows, so the per-fold table above is only a rough guide.
-Under LSO every cohort (the LSO unit, ``data.study_groups``) is in the test fold
-once per seed. For each model we take the cohort's test MAE in every seed and
-average over seeds; then d_c = MAE_c(reference) - MAE_c(model) over the cohorts.
-Reported: two-sided Wilcoxon signed-rank p, Holm-corrected within each family of
-real-vs-control pairs; mean d with t-based 95% CI and cohort-bootstrap 95% CI;
-cohorts won; the sample-weighted mean d; and an equivalence test (TOST: the 90%
-t CI inside +-``--margin`` years). ``--merge`` treats the runs as one, so models
-from different runs on the same folds can be compared (``--extra``); a model
-name present in several runs is taken from the first.
+Cohort-level test (``--cohort``; the primary test of reports/plan/protocol_p1.md section 4).
+Under LSO every cohort (the LSO unit, ``data.study_groups``) is in the test fold once per seed.
+For each pair we take d = MAE(reference) - MAE(model) of every (seed, cohort) cell and average
+over all cells (= the mean over cohorts of the seed-averaged difference; positive = the model,
+e.g. the real graph, is better). The cells are not independent: in one seed, the cohorts of an
+outer test fold share one fitted model pair and one control-graph draw, and a cohort recurs in
+every seed. So the primary SE is two-way cluster-robust (clusters: (seed, fold) units and
+cohorts) with a t reference distribution (df = min(#units, #cohorts) - 1). p-values are
+Holm-corrected within each family of real-vs-control pairs, and equivalence is a TOST (the 90%
+CI inside +-``--margin`` years). Also reported: a sign-flip test over (seed, fold) units, and
+the Wilcoxon test and bootstrap over cohorts. The last two treat cohorts as independent and are
+anti-conservative: in the pilot, gcn vs gcn_er gave Wilcoxon p = 0.005 but p = 0.21 when whole
+(seed, fold) units were flipped. Also: cohorts won and the sample-weighted mean. ``--merge``
+treats the runs as one (models from runs on the same outer folds; checked), so they can be
+compared (``--extra``); a model name present in several runs is taken from the first.
 
 Outputs: results/paired_controls.csv and figures/fig_graph_controls.png; with
 ``--cohort``, results/paired_controls_cohort<tag>.csv (``--tag``).
@@ -89,29 +93,37 @@ def paired_table(runs: list[str]) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def cohort_mae(runs: list[str], merge: bool) -> dict[str, tuple[pd.DataFrame, pd.Series, dict]]:
-    """Per run (or one merged entry ``'+'.join(runs)``): (cohort x model MAE under LSO, mean over
-    seeds; samples per cohort; seeds per model)."""
+def cohort_mae(runs: list[str], merge: bool) -> dict[str, tuple[pd.DataFrame, pd.Series, pd.Series, dict]]:
+    """Per run (or one merged entry ``'+'.join(runs)``), under LSO:
+
+    * per-seed cohort MAE: rows (seed, cohort), one column per model;
+    * the outer fold of each (seed, cohort) (the fitted model pair that scored it);
+    * samples per cohort; seeds per model.
+    """
     out = {}
     for run in runs:
         pred = pd.read_csv(RESULTS_DIR / run / "predictions.csv.gz")
         pred = pred[pred.protocol == "lso"].copy()
         pred["cohort"] = study_groups(pred)
         pred["err"] = (pred.pred - pred.age).abs()
-        per_seed = pred.groupby(["model", "seed", "cohort"]).err.mean()
-        tab = per_seed.groupby(["cohort", "model"]).mean().unstack("model")
+        per_seed = pred.groupby(["seed", "cohort", "model"]).err.mean().unstack("model")
+        fold = pred.groupby(["seed", "cohort"]).fold.agg(["min", "max"])
+        if (fold["min"] != fold["max"]).any():
+            raise ValueError(f"{run}: a cohort is split across outer folds")
         n = pred.drop_duplicates("SampleID").groupby("cohort").size()
-        out[run] = (tab, n, pred.groupby("model").seed.nunique().to_dict())
+        out[run] = (per_seed, fold["min"].rename("fold"), n, pred.groupby("model").seed.nunique().to_dict())
     if merge and len(out) > 1:
         parts = list(out.values())
-        merged, n, seeds = parts[0][0], parts[0][1], dict(parts[0][2])
-        for tab, n2, s2 in parts[1:]:
-            if not tab.index.equals(merged.index) or not n2.equals(n):
-                raise ValueError("runs have different cohorts or samples; cannot merge")
+        merged, fold, n, seeds = parts[0][0], parts[0][1], parts[0][2], dict(parts[0][3])
+        for tab, fold2, n2, s2 in parts[1:]:
+            common = fold.index.intersection(fold2.index)
+            if not n2.equals(n) or not fold.loc[common].equals(fold2.loc[common]):
+                raise ValueError("runs have different cohorts, samples or outer folds; cannot merge")
             new = [m for m in tab.columns if m not in merged.columns]
-            merged = merged.join(tab[new])
+            merged = merged.join(tab[new], how="outer")
+            fold = pd.concat([fold, fold2.drop(common)]).sort_index()
             seeds.update({m: s2[m] for m in new})
-        out = {"+".join(runs): (merged, n, seeds)}
+        out = {"+".join(runs): (merged.reindex(fold.index), fold, n, seeds)}
     return out
 
 
@@ -127,48 +139,107 @@ def holm(p: np.ndarray) -> np.ndarray:
     return adj
 
 
-def cohort_stats(d: np.ndarray, w: np.ndarray, margin: float, n_boot: int = 10_000) -> dict:
-    """Paired statistics of cohort differences ``d`` (weights ``w`` = samples per cohort)."""
+def twoway_cluster_mean(d: np.ndarray, unit: np.ndarray, cohort: np.ndarray) -> tuple[float, float, int]:
+    """Mean of the cells ``d`` and its two-way cluster-robust SE (Cameron, Gelbach and Miller 2011).
+
+    Cells are (seed, cohort). Clusters: the (seed, fold) unit, whose cohorts share one fitted model
+    pair and one control-graph draw, and the cohort, which recurs in every seed. V = V_unit +
+    V_cohort - V_cell, each with a G / (G - 1) small-sample factor; if V <= 0, the larger one-way
+    variance is used. Returns (mean, se, df) with df = min(G_unit, G_cohort) - 1.
+    """
     n = len(d)
-    se = d.std(ddof=1) / np.sqrt(n)
-    t95, t90 = stats.t.ppf(0.975, n - 1), stats.t.ppf(0.95, n - 1)
-    boot = np.random.default_rng(0).choice(d, size=(n_boot, n), replace=True).mean(axis=1)
-    p_w = stats.wilcoxon(d, alternative="two-sided").pvalue if np.any(d != 0) else 1.0
-    lo90, hi90 = d.mean() - t90 * se, d.mean() + t90 * se
-    return {"n_cohorts": n, "mean_diff": d.mean(), "ci95_low": d.mean() - t95 * se, "ci95_high": d.mean() + t95 * se,
-            "boot95_low": np.quantile(boot, 0.025), "boot95_high": np.quantile(boot, 0.975),
-            "median_diff": np.median(d), "wins": int((d > 0).sum()), "weighted_mean_diff": np.average(d, weights=w),
-            "p_wilcoxon": p_w, "ci90_low": lo90, "ci90_high": hi90,
-            "equivalent": bool(lo90 > -margin and hi90 < margin)}
+    psi = (d - d.mean()) / n
+
+    def v(groups):
+        sums = pd.Series(psi).groupby(np.asarray(groups)).sum().to_numpy()
+        g = len(sums)
+        return g / (g - 1) * float((sums ** 2).sum()), g
+
+    (vu, gu), (vc, gc), (vi, _) = v(unit), v(cohort), v(np.arange(n))
+    var = vu + vc - vi
+    if var <= 0:
+        var = max(vu, vc)
+    return float(d.mean()), float(np.sqrt(var)), min(gu, gc) - 1
+
+
+def unit_signflip_p(d: np.ndarray, unit: np.ndarray, n_perm: int = 100_000, seed: int = 0) -> float:
+    """Two-sided sign-flip p for the mean of ``d``; all cells of one (seed, fold) unit flip together."""
+    codes, uniq = pd.factorize(np.asarray(unit))
+    sums = np.bincount(codes, weights=d, minlength=len(uniq))
+    obs, rng, hits = abs(sums.sum()), np.random.default_rng(seed), 0
+    for start in range(0, n_perm, 10_000):
+        flips = rng.choice([-1.0, 1.0], size=(min(10_000, n_perm - start), len(uniq)))
+        hits += int((np.abs(flips @ sums) >= obs - 1e-12).sum())
+    return (1 + hits) / (1 + n_perm)
+
+
+def cohort_stats(D: pd.Series, fold: pd.Series, w: pd.Series, margin: float, n_boot: int = 10_000) -> dict:
+    """Paired statistics of the per-seed cohort differences ``D`` (index (seed, cohort)).
+
+    Primary (protocol_p1.md section 4): the mean over all (seed, cohort) cells, which equals the
+    mean over cohorts of the seed-averaged difference, with a two-way cluster-robust t test and
+    CIs. Secondary: sign-flip test over (seed, fold) units; Wilcoxon and bootstrap over cohorts
+    (both treat cohorts as independent, which they are not); the sample-weighted mean.
+    ``fold``: outer fold per (seed, cohort); ``w``: samples per cohort.
+    """
+    D = D.dropna()
+    seeds, cohorts = D.index.get_level_values("seed"), D.index.get_level_values("cohort")
+    unit = np.array([f"{s}-{f}" for s, f in zip(seeds, fold.reindex(D.index).to_numpy())])
+    mean, se, df = twoway_cluster_mean(D.to_numpy(), unit, np.asarray(cohorts))
+    t95, t90 = stats.t.ppf(0.975, df), stats.t.ppf(0.95, df)
+    dc = D.groupby(level="cohort").mean()                      # seed-averaged difference per cohort
+    boot = np.random.default_rng(0).choice(dc.to_numpy(), size=(n_boot, len(dc)), replace=True).mean(axis=1)
+    lo90, hi90 = mean - t90 * se, mean + t90 * se
+    return {"n_cohorts": len(dc), "n_seeds": len(np.unique(seeds)), "n_units": len(np.unique(unit)),
+            "mean_diff": mean, "se_cluster": se, "df": df,
+            "p_cluster": float(2 * stats.t.sf(abs(mean) / se, df)) if se > 0 else 1.0,
+            "ci95_low": mean - t95 * se, "ci95_high": mean + t95 * se, "ci90_low": lo90, "ci90_high": hi90,
+            "equivalent": bool(lo90 > -margin and hi90 < margin),
+            "p_signflip_units": unit_signflip_p(D.to_numpy(), unit),
+            "p_wilcoxon_cohorts": float(stats.wilcoxon(dc).pvalue) if np.any(dc != 0) else 1.0,
+            "boot95_low_cohorts": np.quantile(boot, 0.025), "boot95_high_cohorts": np.quantile(boot, 0.975),
+            "median_diff": float(dc.median()), "wins": int((dc > 0).sum()),
+            "weighted_mean_diff": float(np.average(dc, weights=w.reindex(dc.index)))}
 
 
 def cohort_table(runs: list[str], merge: bool, extra: list[str], margin: float) -> pd.DataFrame:
     """Cohort-level paired tests for every pair of ``pairs`` (+ ``extra`` 'model:reference' pairs)."""
     rows = []
-    for run, (tab, n, seeds) in cohort_mae(runs, merge).items():
+    for run, (tab, fold, n, seeds) in cohort_mae(runs, merge).items():
         models = list(tab.columns)
-        todo = pairs(models) + [(m, r, "extra") for m, _, r in (e.partition(":") for e in extra)
-                                if m in models and r in models]
-        n = n.reindex(tab.index)
-        for subset, keep in (("all", np.ones(len(tab), bool)), (f"without {DOMINANT_COHORT}",
-                                                                  tab.index != DOMINANT_COHORT)):
+        wanted = [tuple(e.split(":", 1)) for e in extra]
+        dropped = [f"{m}:{r}" for m, r in wanted if m not in models or r not in models]
+        if dropped:
+            print(f"WARNING [{run}]: --extra pairs not computed (model missing): {dropped}")
+        todo = pairs(models) + [(m, r, "extra") for m, r in wanted if m in models and r in models]
+        cohorts = tab.index.get_level_values("cohort")
+        for subset, keep in (("all", np.ones(len(tab), bool)),
+                             (f"without {DOMINANT_COHORT}", cohorts != DOMINANT_COHORT)):
+            t = tab[keep]
             for model, ref, kind in todo:
-                d = (tab[ref] - tab[model])[keep]
-                ok = d.notna().to_numpy()
+                if seeds.get(model) != seeds.get(ref):
+                    print(f"WARNING [{run}]: {model} has {seeds.get(model)} seeds, {ref} {seeds.get(ref)}; "
+                          "using the seeds both have")
+                both = t[[model, ref]].dropna()
+                cm = both.groupby(level="cohort").mean()
                 rows.append({"run": run, "subset": subset, "kind": kind, "model": model, "reference": ref,
                              "seeds_model": seeds.get(model), "seeds_ref": seeds.get(ref),
-                             "model_mae_cohort_mean": tab[model][keep].mean(), "ref_mae_cohort_mean": tab[ref][keep].mean(),
-                             **cohort_stats(d.to_numpy()[ok], n[keep].to_numpy()[ok], margin)})
+                             "model_mae_cohort_mean": cm[model].mean(), "ref_mae_cohort_mean": cm[ref].mean(),
+                             **cohort_stats(both[ref] - both[model], fold, n, margin)})
     out = pd.DataFrame(rows)
     out["p_holm"] = np.nan
     ctrl = out.kind == "control"
     for _, idx in out[ctrl].groupby(["run", "subset", "model"]).groups.items():  # family: one real-graph model
-        out.loc[idx, "p_holm"] = holm(out.loc[idx, "p_wilcoxon"].to_numpy())
+        out.loc[idx, "p_holm"] = holm(out.loc[idx, "p_cluster"].to_numpy())
     return out
 
 
 def verdicts(tab: pd.DataFrame) -> pd.DataFrame:
-    """Reading rule of protocol_p1.md section 4 for every real-graph model with all three controls."""
+    """Reading rule of protocol_p1.md section 4 for every real-graph model with all three controls.
+
+    Significance is checked before equivalence, in both directions; a significant effect whose 90%
+    CIs also lie inside the margin is marked as smaller than the margin.
+    """
     rows = []
     t = tab[tab.kind == "control"]
     for (run, subset, model), g in t.groupby(["run", "subset", "model"]):
@@ -176,12 +247,14 @@ def verdicts(tab: pd.DataFrame) -> pd.DataFrame:
         if not {"rewired", "er", "empty"} <= kinds:
             continue
         g = g[[parse_model(r)[2] in ("rewired", "er", "empty") for r in g.reference]]
-        if ((g.p_holm < 0.05) & (g.mean_diff > 0)).all():
-            v = "the graph helps"
+        sig = g.p_holm < 0.05
+        small = " (smaller than the equivalence margin)" if g.equivalent.all() else ""
+        if (sig & (g.mean_diff > 0)).all():
+            v = "the graph helps" + small
+        elif (sig & (g.mean_diff < 0)).all():
+            v = "the graph hurts" + small
         elif g.equivalent.all():
             v = "no useful graph effect"
-        elif ((g.p_holm < 0.05) & (g.mean_diff < 0)).all():
-            v = "the graph hurts"
         else:
             v = "inconclusive"
         rows.append({"run": run, "subset": subset, "model": model, "verdict": v})
@@ -238,11 +311,14 @@ def main() -> None:
     missing = sorted(set(args.runs) - set(runs))
     if missing:
         print("skipped (no folds.csv):", missing)
+    if args.cohort and missing:
+        raise SystemExit(f"--cohort needs every run in --runs; no folds.csv for {missing}")
     if args.cohort:
         tab = cohort_table(runs, args.merge, args.extra, args.margin)
         tab.to_csv(RESULTS_DIR / f"paired_controls_cohort{args.tag}.csv", index=False)
         show = tab[["subset", "kind", "model", "reference", "model_mae_cohort_mean", "ref_mae_cohort_mean",
-                    "mean_diff", "ci95_low", "ci95_high", "wins", "n_cohorts", "p_wilcoxon", "p_holm", "equivalent"]]
+                    "mean_diff", "se_cluster", "ci95_low", "ci95_high", "p_cluster", "p_holm", "equivalent",
+                    "p_signflip_units", "p_wilcoxon_cohorts", "wins", "n_seeds"]]
         print(show.round(4).to_string(index=False))
         v = verdicts(tab)
         if len(v):

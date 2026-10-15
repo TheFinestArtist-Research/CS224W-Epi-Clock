@@ -13,7 +13,7 @@ Tone for the blog: present these as differences in evaluation protocol, not as e
 |---|---|---|---|
 | Venue | PNAS Nexus 4(6) pgaf177, 2025 (arXiv 2408.00984) | arXiv 2605.07175, May 2026 | arXiv 2605.10541, May 2026 |
 | Data | 37 public blood studies, 3,707 samples, 27K + 450K (Kaggle `salehsakibahmed/all-organs4`, MIT) | same Kaggle data | same Kaggle data |
-| Nodes | 20,318 AltumAge CpGs; node features = beta + 9 annotations from the 27K manifest | same CpGs and node features; 3 graphs: G1 co-methylation (|r| > 0.70), G2 same chromosome AND |r| > 0.70 (code), G3 same gene (clique per gene symbol) | same; adds sequence features of each CpG |
+| Nodes | 20,318 AltumAge CpGs; node features = beta + 9 annotations from the 27K manifest | same CpGs and node features; 3 graphs. Paper (App. B.2): G1 co-methylation above a pre-specified threshold (no value given), G2 every same-chromosome pair (no correlation condition), G3 same gene. Released code: G1 \|r\| > 0.70, G2 same chromosome AND \|r\| > 0.7, G3 same gene (clique per gene symbol). The released `deg/deg.pt` holds the degrees of the full same-chromosome graph, so which G2 gave the reported 3.43 is not known | same; adds sequence features of each CpG |
 | Edges | co-methylation from training rows (|r| > 0.70, lower thresholds on the same chromosome / within 100 kb); about 4.6M directed edges | 3 relation graphs | GraphAge co-methylation graph |
 | Model | 1 PNAConv layer (10 -> 1 per CpG), then an 8-layer MLP on the 20,318 node outputs (about 21.7M parameters); batch size 1 | multi-graph PNA network | PNA-GNN + sequence branch |
 | Split | random 20% of each study -> 756-sample test set; 5-fold CV on the rest, only fold 2 reported; one seed | same (fold 2, seed 42) | same (fold 2) |
@@ -21,8 +21,8 @@ Tone for the blog: present these as differences in evaluation protocol, not as e
 | Graph controls (random / rewired / no edges) | none (only a co-methylation threshold sweep: more edges, lower MAE) | none (only drop-one-graph ablations) | none |
 | Headline MAE | 3.207 vs AltumAge retrained 3.296 | 3.43 vs AltumAge 3.30, GraphAge 3.42 (AltumAge best on MAE and MSE in its own table) | 3.149 vs DeepMAge-style MLP 3.222; graph-only PNA 3.845 |
 | Checkpoint choice | saved when val loss improves AND test loss < 5.5 | saved when test loss improves (`if test_loss < best_test_loss`; validation loss only printed) | 3.149 is the epoch with the lowest test MAE (epoch 84); the validation-best epoch gives 3.192 |
-| Code | github.com/bojack-horseman91/GraphAge, NO license (read only); notebooks on Kaggle | anonymous.4open.science/r/RelAge-GNN-F1E3, NO license; data and weights are Git LFS pointers that cannot be fetched | github.com/yaoli2022/graphage-seq (official link in the abstract), NO license; scripts, no GNN weights; test predictions and per-epoch log are in git history (commit 7dd72fe). Since 2026-10-12 also an MIT-licensed cleaned-up copy, github.com/anonymous-26-coder/seq-graph-aging (same computations; see third_party/README.md) |
-| Trained weights | public on Kaggle (`sakibahmedthesis/checkpoint`, 2 x 86.8 MB, license unknown) | not retrievable | not public; the authors shared their fold-2 checkpoint with us by email (2026-10-12) |
+| Code | github.com/bojack-horseman91/GraphAge, NO license (read only); notebooks on Kaggle | anonymous.4open.science/r/RelAge-GNN-F1E3, NO license, no commit ID (the site hides the GitHub repo); code downloaded 2026-10-15 (`../Data/external/code/RelAge-GNN/manifest.json`). Correction: the site's file API serves the Git LFS data and weights too | github.com/yaoli2022/graphage-seq (official link in the abstract), NO license; scripts, no GNN weights; test predictions and per-epoch log are in git history (commit 7dd72fe). Since 2026-10-12 also an MIT-licensed cleaned-up copy, github.com/anonymous-26-coder/seq-graph-aging (same computations; see third_party/README.md) |
+| Trained weights | public on Kaggle (`sakibahmedthesis/checkpoint`, 2 x 86.8 MB, license unknown) | retrievable through the file API (`kaggle/input/checkpoint/best_model_fold_2_thre_0.7.pth`, 42.5 MB; not saved); it does not load into the released model class as is (no gate, merge layer [1, 192]) | not public; the authors shared their fold-2 checkpoint with us by email (2026-10-12) |
 
 ## What this means for our project
 
@@ -43,8 +43,10 @@ Tone for the blog: present these as differences in evaluation protocol, not as e
 - Licensing: the three code repositories have no license. Asking the authors for a license (or
   permission) is an outward action; ask Leonardo first.
 - Permission (2026-10-10): Leonardo emailed the GraphAge authors (M. Sohel Rahman, Md. Abul
-  Hassan Samee) and the graphage-seq / RelAge-GNN authors (Yao Li, Xikun Zhang), and per Leonardo
-  both groups allowed us to use their code. Keep those emails. Before publishing any of their code
+  Hassan Samee) and the graphage-seq authors (Yao Li, Xikun Zhang; Xikun Zhang is also a
+  RelAge-GNN co-author), and per Leonardo both groups allowed us to use their code (GraphAge and
+  graphage-seq). The same email asked about the RelAge-GNN code license, which was not answered
+  (see the 2026-10-14 update below). Keep those emails. Before publishing any of their code
   (Colab, blog), confirm that the permission covers redistribution, or link to their repositories
   instead of copying. The original code lives outside our repo (`../Data/external/code/`); our
   changes are listed in `third_party/README.md`.
@@ -55,6 +57,10 @@ Tone for the blog: present these as differences in evaluation protocol, not as e
   so the same seed gives other initial weights. The checkpoint's stored degree histogram equals
   that of our rebuilt graph. Still open: whether we may redistribute the weights, and the
   RelAge-GNN code license (asked in the first email, not answered).
+- Update (2026-10-14): per Leonardo, we use the related papers' public code (including RelAge-GNN)
+  as if permission were given and do not wait for replies; Leonardo emails the authors himself
+  when a confirmation is needed. This is not a license, so before anything public we list what
+  would be redistributed and ask him.
 - Reproduction status (details in `third_party/README.md` and LOG.md sessions 4-6):
   - graphage-seq: the released test predictions give MAE 3.149 (epoch with the lowest test MAE)
     and 3.192 (epoch with the lowest validation MAE). One retraining run with the authors' script
@@ -63,7 +69,16 @@ Tone for the blog: present these as differences in evaluation protocol, not as e
     start almost the same (epoch-1 training loss: ours 788.61, theirs 788.55) but drift apart, and the
     learning-rate scheduler, which reacts to the noisy validation MAE, first lowered the rate at
     epoch 31 in our run vs epoch 54 in the authors' run. One run per side cannot say how
-    typical either result is. On the same test rows our AltumAge-style MLP gives 3.156 as a
+    typical either result is. A second rerun (2026-10-13) gives 3.416 / 3.333 (validation-chosen
+    / last epoch). At the end of training our two reruns agree closely (paired differences
+    0.02-0.06 years, error correlation 0.99), while each differs from the authors' run (error
+    correlation 0.90-0.92 at the same checkpoint rule). This does not separate a systematic cause
+    (setup or environment) from chance: all three runs use the same seed, our two runs converge
+    only after both cut the learning rate at epochs 30-31 (before that they differ from each other
+    as much as from the authors' run), and the authors' run missed a cut at epoch 31 by 0.011
+    years of validation MAE. The authors' checkpoint scored with our copy of their code reproduces
+    their log and their released predictions, so the gap comes from training, not evaluation. On the
+    same test rows our AltumAge-style MLP gives 3.156 as a
     3-seed ensemble and 3.384 as a single seed (mean of 3), trained on all 2,951 training rows
     (graphage-seq trains on 2,361); at about that training size (80% subsets) the ensemble
     gives 3.305 +- 0.083.
@@ -73,8 +88,11 @@ Tone for the blog: present these as differences in evaluation protocol, not as e
     their "PNA-GNN" row (their text does not say whether that row was retrained). One retraining
     run with the authors' code (150 epochs, on the graph of Li et al.'s file order) gives test MAE
     3.258 at the epoch chosen by validation (the authors' rule picks the same epoch) and 3.141 at
-    the last epoch, close to the paper's 3.207. On the same test set our AltumAge-style MLP gives
-    3.156 as a 3-seed ensemble and 3.384 as a single seed (all training rows).
+    the last epoch, close to the paper's 3.207. A second run with the same code, graph and seed
+    (2026-10-15) gives 3.083 and 3.080. The two runs differ by 0.17 years at the
+    validation-chosen epoch and 0.06 at the last epoch (two runs cannot bound the spread), and the
+    paper's 3.207 lies inside the range of our two runs. On the same test set our AltumAge-style
+    MLP gives 3.156 as a 3-seed ensemble and 3.384 as a single seed (all training rows).
 
 ## Other graph or knowledge-guided clocks (not independently re-checked)
 

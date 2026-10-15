@@ -155,7 +155,7 @@ footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line);
   <p class="sub">An epigenetic clock predicts a person's age from DNA methylation. Recent papers add graph neural networks
   to these clocks. We ask whether the graph still helps when the test data come from studies the model has never seen,
   and whether a randomized graph does just as well.</p>
-  <div class="meta"><span><b>Status</b> 12–13 Oct 2026</span><span><b>Prepared by</b> Leonardo (Taehwan) Kim with Claude Code</span><span><b>Units</b> years of age</span></div>
+  <div class="meta"><span><b>Status</b> 12–15 Oct 2026</span><span><b>Prepared by</b> Leonardo (Taehwan) Kim with Claude Code</span><span><b>Units</b> years of age</span></div>
   <p class="note">For teammates. It includes results from two other groups' code, which we run with their permission;
   please keep it within the team for now.</p>
 </header>
@@ -186,10 +186,10 @@ footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line);
       <h4>Input ideas: mostly null</h4>
       <p>Cell proportions and probe reliability do nothing useful. Quantile normalization lowers LightGBM's error on
       held-out benchmark controls; other models are inconsistent.</p></div>
-    <div class="finding"><span class="chip prog">in progress</span><div class="num">3.47 <small>vs 3.19</small></div>
+    <div class="finding"><span class="chip solid">2 runs each</span><div class="num">3.42–3.47 <small>vs 3.19</small></div>
       <h4>Published GNN clocks rerun</h4>
-      <p>Retraining graphage-seq with the authors' code gives 3.47 (authors: 3.19). A second rerun finishes on 13 Oct.
-      The authors have now released the code under MIT.</p></div>
+      <p>Two reruns of graphage-seq with the authors' code give 3.47 and 3.42 (authors: 3.19). Two GraphAge runs give
+      3.26 and 3.08 (paper: 3.21). Same code and seed, yet runs differ by up to 0.17 years.</p></div>
   </div>
 </section>
 
@@ -391,19 +391,25 @@ flowchart LR
     hollow dot = the last epoch; for the authors' graphage-seq run the hollow dot is the lowest-test epoch (3.149, the
     paper's number). GraphAge's released checkpoint gives 3.43–4.35 depending on the file order; the dot is 3.845, on Li et
     al.'s graph. MLP = our AltumAge-style MLP. GNN clocks train on about 2,361 rows (an 80% subset); our baselines are
-    shown for all 2,951 training rows and, with ± SD, for the five 80% subsets. With one GNN run per paper and a paired SE
-    of about 0.1 years, no side is clearly better.</p>
+    shown for all 2,951 training rows and, with ± SD, for the five 80% subsets. With two runs per GNN clock, a spread of
+    up to 0.2 years between runs, and a paired SE of about 0.1 years, no side is clearly better.</p>
   </div>
   <div class="two">
-    <div class="callout"><b>graphage-seq: two runs of the same script drift apart</b><span>Same code, split, graph and
-    seed. Epoch-1 training loss: ours 788.61, theirs 788.55. The learning-rate scheduler reacts to the noisy validation
-    MAE and first cut the rate at epoch 31 in our run vs 54 in theirs. A second rerun ends on 13 Oct.</span></div>
+    <div class="callout"><b>graphage-seq: our two reruns end close, the authors' run differs</b><span>Same code, split,
+    graph and seed. Our reruns give 3.471 and 3.416 at the validation-chosen epoch (authors: 3.192). At the end, our two
+    runs differ by 0.02–0.06 years (error correlation 0.99); each differs from the authors' run by 0.15–0.28
+    (correlation 0.90–0.92). But before the first learning-rate cut (epochs 31 and 30 in ours, 54 in theirs; theirs
+    missed a cut at epoch 31 by 0.011 years) our runs differ from each other as much as from theirs. So we cannot yet
+    tell a setup difference from chance in when the rate was cut.</span></div>
     <div class="callout teal"><b>GraphAge</b><span>The released checkpoint gives 3.43–4.35 depending on the order in which
-    the Kaggle files are read (the graph depends on it). Our retraining (Li et al.'s file order, so a different split and
-    graph than the paper) gives 3.258 at the validation-chosen epoch; paper 3.207.</span></div>
+    the Kaggle files are read (the graph depends on it). Two retraining runs (Li et al.'s file order, so a different split
+    and graph than the paper; same code and seed) give 3.258 and 3.083 at the validation-chosen epoch, and 3.141 and
+    3.080 at the last epoch. The paper's 3.207 lies between them: single runs can differ by about 0.2 years.</span></div>
   </div>
   <details class="fig"><summary>Full figure: graphage-seq training curves, authors' run vs ours</summary><div class="inner">
     <img src="fig/fig_graphage_seq_retrain.png" alt="Validation MAE, test MAE and learning rate per epoch for both graphage-seq runs" loading="lazy"></div></details>
+  <details class="fig"><summary>Full figure: graphage-seq training curves, authors' run vs our rerun #2</summary><div class="inner">
+    <img src="fig/fig_graphage_seq_retrain_r2.png" alt="Validation MAE, test MAE and learning rate per epoch, authors' graphage-seq run vs our second rerun" loading="lazy"></div></details>
   <details class="fig"><summary>Full figure: our baselines on GraphAge's split</summary><div class="inner">
     <img src="fig/fig_graphage_split.png" alt="Test MAE of reported and our baseline models on GraphAge's 756 test samples, seed spread, and leave-study-out" loading="lazy">
     <p class="cap">Panel (c): the same Kaggle data with whole studies held out. ElasticNet 3.42 → 5.82, LightGBM 3.72 →
@@ -415,7 +421,7 @@ flowchart LR
     <tbody>
       <tr><td>GraphAge (PNAS Nexus 2025)</td><td>bojack-horseman91/GraphAge</td><td>none; permission by email (10 Oct)</td><td>Kaggle, license unknown</td></tr>
       <tr><td>graphage-seq (Li et al., arXiv 2605.10541)</td><td>yaoli2022/graphage-seq (what we ran); anonymous-26-coder/seq-graph-aging (cleaned copy)</td><td>MIT on the cleaned copy (12 Oct)</td><td>shared by email (12 Oct); public use asked</td></tr>
-      <tr><td>RelAge-GNN (arXiv 2605.07175)</td><td>anonymous mirror</td><td>none</td><td>not retrievable (Git LFS pointers); asked</td></tr>
+      <tr><td>RelAge-GNN (arXiv 2605.07175)</td><td>anonymous mirror (code downloaded 15 Oct)</td><td>none; we use it as if permitted (Leonardo, 14 Oct)</td><td>retrievable through the mirror (42.5 MB); does not load into the released model class as is</td></tr>
     </tbody></table></div>
   <ul class="plain">
     <li><b>Is the MIT copy the same code?</b> For every computation, yes: on synthetic data, starting from the same random
@@ -425,8 +431,9 @@ flowchart LR
     the original code.</li>
     <li><b>The authors' checkpoint</b> loads into the model (21,690,373 parameters), and the degree histogram stored in it
     equals the one of the graph we rebuilt. So our rerun used exactly their split and graph.</li>
-    <li><b>Queued for 13 Oct:</b> the authors' checkpoint through our pipeline (should give 3.192 / 3.149 / 3.152), and our
-    checkpoints through the MIT code (should give 3.471 / 3.300 / 3.305).</li>
+    <li><b>Two checks passed (13 Oct):</b> the authors' checkpoint through our pipeline gives 3.192 / 3.149 / 3.152 and
+    reproduces their released test predictions row by row; our checkpoints through the MIT code give 3.471 / 3.300 /
+    3.305, as with the original code. So the gap comes from training, not evaluation.</li>
   </ul>
 </section>
 
@@ -441,10 +448,15 @@ flowchart LR
     training samples under age 10, of 206). Keep pure leave-study-out, or stratify by age?</li>
     <li><b>Graph checks for the final report:</b> more seeds for GraphSAGE, GAT and RGCN; PNA; edge-type ablations; a
     correlation-threshold sweep?</li>
+    <li><b>Defaults now in use (Leonardo to confirm):</b> raw input as primary (quantile normalization secondary); 10
+    seeds for the GCN, 3 for other GNNs, 1 for the published code under leave-study-out; the epoch is chosen on
+    validation studies only (patience 20, at most 100 epochs); the Kaggle leave-study-out folds are ElasticNet's; the
+    Colab downloads the authors' code from their URLs, and we redistribute no code or weights.</li>
     <li><b>Admin (Leonardo):</b> private GitHub remote, Overleaf, permission to use the graphage-seq checkpoint publicly.</li>
   </ul>
   <div class="timeline">
-    <div class="tl now"><span class="d">13 Oct</span><b>Reruns done</b><p>graphage-seq rerun #2 and the two checkpoint checks.</p></div>
+    <div class="tl"><span class="d">13–15 Oct</span><b>Reruns done</b><p>graphage-seq and GraphAge rerun #2, the two checkpoint checks.</p></div>
+    <div class="tl now"><span class="d">15 Oct</span><b>Main test started</b><p>Analysis rules fixed first (<code>reports/plan/protocol_p1.md</code>); GCN with real, rewired, random and empty graphs, 10 seeds.</p></div>
     <div class="tl"><span class="d">20 Oct</span><b>Proposal</b><p>2 pages, NeurIPS style; draft in <code>reports/proposal/</code>.</p></div>
     <div class="tl"><span class="d">10 Nov</span><b>Milestone</b><p>More GNN seeds, PNA, ablations, explainability, PyG PR draft.</p></div>
     <div class="tl"><span class="d">18 Nov</span><b>Exam</b><p>Keep that week light.</p></div>
@@ -767,10 +779,11 @@ check recomputed them from those files on 12 Oct. ComputAgeBench is CC BY-SA 4.0
     const rows = [
       { n: "GraphAge, paper", k: "pub", a: 3.207 },
       { n: "GraphAge, released checkpoint", k: "pub", range: [3.43, 4.35], a: 3.845, note: "3.43–4.35" },
-      { n: "GraphAge, our retraining", k: "ours", a: 3.258, b: 3.141 },
+      { n: "GraphAge, our run #1", k: "ours", a: 3.258, b: 3.141 },
+      { n: "GraphAge, our run #2", k: "ours", a: 3.083, b: 3.080 },
       { n: "graphage-seq, authors' run", k: "pub", a: 3.192, b: 3.149 },
       { n: "graphage-seq, our rerun #1", k: "ours", a: 3.471, b: 3.305 },
-      { n: "graphage-seq, our rerun #2", k: "ours", pending: true },
+      { n: "graphage-seq, our rerun #2", k: "ours", a: 3.416, b: 3.333 },
       { n: "AltumAge, retrained (GraphAge paper)", k: "pub", a: 3.296 },
       { n: "MLP ensemble, all rows", k: "base", a: 3.156 },
       { n: "MLP ensemble, 80% subsets", k: "base", a: 3.305, sd: 0.083 },

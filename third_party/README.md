@@ -1,4 +1,4 @@
-# Third-party code: GraphAge and graphage-seq
+# Third-party code: GraphAge, graphage-seq and RelAge-GNN
 
 This folder holds our small scripts that run the original code of two GNN
 epigenetic-clock papers on this machine. The authors' notebooks and scripts are
@@ -27,6 +27,22 @@ describe and cite it. For graphage-seq the MIT copy can be reused with its
 copyright and license notice; the code we ran and the authors' released results
 (commit 7dd72fe) are still in the unlicensed repo, so we keep reading those from
 the clone.
+
+**RelAge-GNN** (Qing et al., arXiv 2605.07175v1; not run yet). The paper's only code link is
+https://anonymous.4open.science/r/RelAge-GNN-F1E3/. That site does not expose the underlying
+GitHub repo or a commit, and no other copy was found (GitHub and web search, 2026-10-14). The
+repo was not cloned: on 2026-10-15 06:16 UTC its 7 files that are not stored in Git LFS were
+downloaded one by one through the site's file API to `../Data/external/code/RelAge-GNN/`, with
+a `manifest.json` (URL, size and sha256 of each file): the notebook
+`relagegnn-final-version-for-result-and-explanation.ipynb`, `README.md`, `conda.yaml` and
+`environment.yaml` (identical), `.gitattributes`, `kaggle/input/Graph Age/4th lteration/README.txt`
+and `deg/deg.pt` (652 kB; not code but a `torch.save` file with the three PNA degree histograms,
+so scan it like the GraphAge `.pth` files before loading). Nothing was executed. The file API
+also serves the Git LFS files (data and the 42.5 MB checkpoint
+`kaggle/input/checkpoint/best_model_fold_2_thre_0.7.pth`), so they can be fetched when needed;
+they were not saved. No license file. Per Leonardo (2026-10-14) we proceed as if the
+authors allowed us to use, run, modify and port the code, without waiting for a reply. That is
+not a license: before anything public, list what would be redistributed and ask Leonardo.
 
 Kaggle inputs of the GraphAge notebook (public datasets, no login), in
 `../Data/external/`, each with a `manifest.json` (url, Kaggle dataset/version id,
@@ -68,6 +84,7 @@ public Kaggle datasets.
 | `run_graphage.py` | Runs the GraphAge working copy cell by cell (`--mode infer`, `train`, or `train-timing`). |
 | `run_graphage_seq.py` | Runs the graphage-seq script as written (`--mode train` or `train-timing`); `--mode infer` gets per-sample predictions of a finished training run's checkpoints with the authors' evaluation function. |
 | `graphage_seq_retrain_compare.py` | Our graphage-seq training run next to the authors' (per-epoch logs, selection rules, learning-rate schedule, per-sample test predictions, our baselines on the same rows); writes `figures/fig_graphage_seq_retrain.png`. |
+| `graphage_seq_runs_paired.py` | Our two graphage-seq reruns compared sample by sample (paired MAE differences, error correlation), and the authors' checkpoint through our code vs their released predictions. |
 | `compare_graphage_runs.py` | Puts the GraphAge inference runs (one per file order) side by side: edges, edge overlap, metrics, prediction shifts, edge digests. |
 | `../tests/test_third_party_graph.py` | Blocked `make_graph` == authors' function (both codes); `os.listdir` hook; order recovery; pickle allowlist; fast fingerprint == `np.corrcoef`; edge digest; training resume == uninterrupted run; the authors' loops still match the hooks' assumptions. |
 
@@ -432,6 +449,43 @@ is not comparable with ours.
   the MLP either way. GraphAge's per-sample predictions are not compared yet, and the training
   rows differ (Spartan fold 2 vs our subsets).
 
+### GraphAge: second training run (2026-10-13 to 10-15)
+
+`run_graphage.py --mode train --order spartan --tag _r2` -> `train_spartan_r2.json` and
+`train_log_spartan_r2.csv`. Same code, seed (42), splits (`random_state=42`) and graph (same
+sha256) as the first run. A reboot on 2026-10-13 stopped it after epoch 86; on 2026-10-14
+`--resume` restored the model, optimizer, scheduler and random states from `ours_last.pth` and
+continued with epoch 87. (`train_spartan_r2.json`'s wall time, 3.4 h, covers only the resumed
+epochs.) Median
+207 s per epoch (the GPU was shared at times), peak RAM 9.6 GB, GPU 2.27 GB allocated.
+
+| Epoch chosen by | Run 1: epoch, val, test | Run 2: epoch, val, test |
+|---|---|---|
+| authors' rule (= validation only in both runs) | 50, 3.197, **3.258** | 71, 3.086, **3.083** |
+| lowest test MAE (reference only) | 88, 3.204, 3.139 | 88, 3.092, 3.078 |
+| last epoch | 150, 3.207, 3.141 | 150, 3.098, 3.080 |
+| first learning-rate cut | epoch 48 | epoch 35 |
+
+* The runs differ from epoch 1 (validation MAE 8.023 vs 8.043), because GPU kernels are not
+  deterministic. From epoch 20 on, run 2 has the lower validation MAE in 120 of 131 epochs and the
+  lower test MAE in 121; over epochs 100-150 it is lower by 0.11 (validation) and 0.06 (test).
+  The gap opens around epochs 35-48, when run 2's learning rate is cut first (epoch 48: test
+  3.140 vs 3.326).
+* Run 2's validation choice (epoch 71) comes before the restart, so the restart cannot explain it.
+* Same code, data, split, graph and seed: the validation-chosen test MAE is 3.258 in one run and
+  3.083 in the other, and the last-epoch MAE 3.141 and 3.080. The paper's 3.207 lies inside this
+  range. So run-to-run variation alone changed the test MAE by 0.17 years at the
+  validation-chosen epoch and by 0.06 at the last and lowest-test epochs. Two runs give one
+  difference per rule and cannot bound the spread; at a fixed epoch the test MAE differs by as
+  much as 0.49 (epoch 46, before run 1's first learning-rate cut).
+* Against our baselines on the same test rows (previous section), at the validation-chosen
+  epoch: run 2 is 0.07 below the MLP ensemble (3.156) and run 1 is 0.10 above it (at the last
+  epoch, 3.080 and 3.141: both below it). With the paired SE of 0.09-0.11 cited there, each gap
+  is about 1 SE or less. We
+  did not run inference with the retrained GraphAge checkpoints, so there is no per-sample paired
+  comparison. The checkpoints of both runs are only in the session scratchpad
+  (`third_party_runs/graphage_train_spartan{,_r2}`, about 0.43 GB each).
+
 ### graphage-seq: full training with the authors' code (2026-10-12)
 
 `run_graphage_seq.py --mode train` -> `results/third_party/graphage_seq/train_spartan.json`,
@@ -484,9 +538,51 @@ to within 6e-7 years.
   rows graphage-seq uses): AltumAge-style MLP 3-seed ensemble 3.156, single seeds 3.207-3.515
   (mean 3.384), ElasticNet 3.420, LightGBM 3.703. On 80% subsets (2,360-2,361 rows, about
   graphage-seq's training size): MLP ensemble 3.305 +- 0.083, ElasticNet 3.564 +- 0.045.
-* So one rerun of the authors' code gives 3.30-3.47 here, against 3.15-3.19 in their run. One
-  run per side cannot show how typical either number is; a second rerun (about 18 h) would
-  give a first estimate of the run-to-run spread.
+* So one rerun of the authors' code gives 3.30-3.47 here, against 3.15-3.19 in their run. The
+  second rerun (next section) estimates the run-to-run spread.
+
+### graphage-seq: second rerun (2026-10-13)
+
+`run_graphage_seq.py --mode train --tag _r2`, then `--mode infer --tag _r2`,
+`graphage_seq_retrain_compare.py --tag _r2` (`retrain_vs_authors_epochs_r2.csv`,
+`retrain_vs_authors_test_r2.csv`, `figures/fig_graphage_seq_retrain_r2.png`) and
+`graphage_seq_runs_paired.py` (`retrain_runs_paired.csv`). Same script, seeds, split and graph as
+the first rerun. Wall time 16.7 h, including a pause of about 2.7 h in epoch 88 (median 329 s per
+epoch); peak RAM 9.5 GB. The inference run reproduces the logged MAEs to within 1.3e-6 years.
+
+| Epoch chosen by | Authors' run: epoch, test | Our run 1 | Our run 2 |
+|---|---|---|---|
+| authors' rule (= validation only in all three runs) | 56, **3.192** | 37, **3.471** | 41, **3.416** |
+| lowest test MAE (reference only) | 84, 3.149 | 54, 3.300 | 73, 3.323 |
+| last epoch | 150, 3.152 | 150, 3.305 | 150, 3.333 |
+| first learning-rate cut | epoch 54 | epoch 31 | epoch 30 |
+
+* Our two reruns agree closely (`retrain_runs_paired.csv`, the same 756 test rows). Run 2 minus
+  run 1: -0.056 at the validation-chosen epoch (bootstrap SE 0.025 over rows, 0.026 over
+  studies), +0.022 at the lowest-test epoch (0.028 / 0.039) and +0.028 at the last epoch
+  (0.026 / 0.038). Their errors correlate at 0.992-0.994, and their predictions for the same
+  sample differ by 0.45-0.58 years on average.
+* Each rerun against the authors' checkpoint chosen by the same rule (their epochs 56 / 84 / 150,
+  scored with our code; `retrain_runs_paired.csv`): errors correlate at 0.90-0.92, predictions
+  differ by 1.30-1.46 years on average, and MAE is 0.15-0.28 years higher. Changing only the
+  checkpoint inside one run already lowers the error correlation to 0.96-0.98.
+* At the end of training our two runs are much closer to each other than to the authors' run.
+  This does not show that the gap is systematic:
+  (1) All three runs use the same seeds (global seed 0, random_state 42), so seed-to-seed
+  variation was never sampled; our two runs differ only through GPU nondeterminism.
+  (2) Up to the first learning-rate cut our two runs are no closer to each other than to the
+  authors' run: mean |difference| in validation MAE over epochs 5-30 is 0.141 (run 1 vs run 2),
+  0.121 (run 1 vs authors) and 0.140 (run 2 vs authors). Our runs converge only after both cut
+  the rate, at epochs 31 and 30.
+  (3) The authors' run missed the same cut narrowly: its validation MAE stayed above its epoch-26
+  value (3.517) in epochs 27-30 and came in at 3.506 in epoch 31, 0.011 below it. The cut timing,
+  which the scheduler takes from the noisy validation MAE, sets how long each run trains at the
+  full rate (final training MAE 2.87 and 2.75 vs 1.85). GraphAge's two same-seed runs on this
+  machine also cut first at different epochs (35 vs 48).
+  (4) The 0.02-0.06 spread between our runs is one pair, a single draw.
+  So the gap may come from the setup (hardware, library versions, or run conditions not
+  recorded in the released files), or from chance in when the learning rate was first cut. More
+  runs are needed to tell. The checks in the next section rule out our evaluation code.
 
 ### graphage-seq: the MIT copy and the authors' checkpoint (2026-10-12)
 
@@ -528,10 +624,17 @@ the degree histogram stored in the checkpoint equals the one of our rebuilt grap
 used their graph. Its metrics CSVs and training-curve figure equal the files in commit 7dd72fe.
 Two GraphAge files in the shared folder were byte-identical to the Kaggle checkpoint and were not kept.
 
-Queued after the r2 run (`run_graphage_seq.py --mode infer`): `--tag _mitcode --source
-seq-graph-aging --from-run <first run>` (must reproduce `retrain_infer_spartan.json`), and
-`--tag _authorsckpt --from-run <staged copy of the authors' checkpoint>` (must reproduce their
-log: 3.192 / 3.149 / 3.152, and their released test predictions).
+Two checks (2026-10-13, `run_graphage_seq.py --mode infer`), both passed:
+
+* `--tag _mitcode --source seq-graph-aging --from-run <first run>`: our first rerun's checkpoints
+  scored with the MIT copy give 3.471 / 3.300 / 3.305 (authors' rule / lowest test / last), the
+  same as with the original code (`retrain_infer_spartan_mitcode.json`).
+* `--tag _authorsckpt --from-run <staged copy of the authors' checkpoint>`: the authors'
+  checkpoints scored with our copy of their code give 3.192 / 3.149 / 3.152 and validation MAE
+  3.258 at epoch 56, as in their log, and the epoch-84 predictions equal their released test
+  predictions row by row (max difference 2.0e-5 years; `graphage_seq_runs_paired.py`).
+
+So the gap between their run and ours comes from training, not from how we evaluate.
 
 ### Training time on this machine (not run to the end)
 

@@ -1,0 +1,161 @@
+{
+  "train_run": "C:\\Users\\Leonardo\\AppData\\Local\\Temp\\claude\\G--My-Drive-Education-Stanford-CS224W---Machine-Learning-with-Graphs-Projects-Agent\\69d62b77-5614-4c4b-999e-1350c3f6b80d\\scratchpad\\third_party_runs\\graphage_seq_authors_release",
+  "n_val": 590,
+  "n_test": 756,
+  "checkpoints": {
+    "authors_rule": {
+      "epoch": 56,
+      "val_mae": 3.257561206817627,
+      "val_mae_log": 3.257561,
+      "val_abs_diff": 2.0681762702423612e-07,
+      "test_mae": 3.191798686981201,
+      "test_mae_log": 3.191799,
+      "test_abs_diff": 3.130187988809041e-07
+    },
+    "ours_best_val": {
+      "epoch": 56,
+      "val_mae": 3.257561206817627,
+      "val_mae_log": 3.257561,
+      "val_abs_diff": 2.0681762702423612e-07,
+      "test_mae": 3.191798210144043,
+      "test_mae_log": 3.191799,
+      "test_abs_diff": 7.898559570840291e-07
+    },
+    "lowest_test": {
+      "epoch": 84,
+      "val_mae": 3.2825400829315186,
+      "val_mae_log": 3.28254,
+      "val_abs_diff": 8.29315185413293e-08,
+      "test_mae": 3.1485841274261475,
+      "test_mae_log": 3.148584,
+      "test_abs_diff": 1.27426147411569e-07
+    },
+    "last": {
+      "epoch": 150,
+      "val_mae": 3.2912280559539795,
+      "val_mae_log": 3.291228,
+      "val_abs_diff": 5.5953979671841125e-08,
+      "test_mae": 3.1519181728363037,
+      "test_mae_log": 3.151918,
+      "test_abs_diff": 1.7283630349140822e-07
+    }
+  },
+  "split_checks": {
+    "n_train_combined": 2951,
+    "n_test": 756,
+    "test_order_matches_released_predictions": true
+  },
+  "graph": {
+    "n_edges": 4635140,
+    "sha256_sorted_int64_keys": "9b2e97f9e3e75c11821b681173f2dc6959be1fb75094e5195c695fd8b416d049",
+    "fingerprint_edges": [
+      [
+        0,
+        4
+      ],
+      [
+        0,
+        28
+      ],
+      [
+        0,
+        46
+      ],
+      [
+        0,
+        112
+      ],
+      [
+        0,
+        125
+      ],
+      [
+        20317,
+        16199
+      ],
+      [
+        20317,
+        18213
+      ],
+      [
+        20317,
+        19288
+      ],
+      [
+        20317,
+        19507
+      ],
+      [
+        20317,
+        19711
+      ]
+    ],
+    "fingerprint_r": [
+      0.7713688611984253,
+      null,
+      0.7898936867713928,
+      0.706287145614624,
+      0.7455133199691772,
+      0.7003880143165588,
+      0.7094757556915283,
+      0.7352644801139832,
+      0.7008785605430603,
+      0.7063680291175842
+    ],
+    "first5": [
+      [
+        0,
+        4
+      ],
+      [
+        0,
+        46
+      ],
+      [
+        0,
+        112
+      ],
+      [
+        0,
+        125
+      ],
+      [
+        0,
+        142
+      ]
+    ],
+    "last5": [
+      [
+        20317,
+        18213
+      ],
+      [
+        20317,
+        19288
+      ],
+      [
+        20317,
+        19507
+      ],
+      [
+        20317,
+        19711
+      ],
+      [
+        20317,
+        20259
+      ]
+    ]
+  },
+  "script_prefix_s": 7.0,
+  "wall_s_total": 304.5,
+  "gpu": "NVIDIA GeForce RTX 5070 Ti",
+  "rss_gb_end": 7.595565056,
+  "ram_peak_gb": 9.500893184,
+  "gpu_peak_allocated_gb": 2.131301376,
+  "gpu_peak_reserved_gb": 2.384461824,
+  "run_dir": "C:\\Users\\Leonardo\\AppData\\Local\\Temp\\claude\\G--My-Drive-Education-Stanford-CS224W---Machine-Learning-with-Graphs-Projects-Agent\\69d62b77-5614-4c4b-999e-1350c3f6b80d\\scratchpad\\third_party_runs\\graphage_seq_infer_spartan_authorsckpt",
+  "graph_impl": "blocked",
+  "source": "graphage-seq",
+  "copy": "G:\\My Drive\\Education\\Stanford\\CS224W - Machine Learning with Graphs\\Projects\\Data\\external\\code\\graphage-seq_local\\graphagewithseq_no_cnn_local.py"
+}

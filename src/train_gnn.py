@@ -29,7 +29,7 @@ Model names are ``[enet+]<arch>[_<graph>]``:
                     GNN clocks (``gnn_models.GNNClock``)
   graph  (none)     co-methylation graph (|r| >= threshold on inner-train rows)
          rewired    same graph, rewired with every degree kept (control)
-         er         Erdos-Renyi graph with the same number of edges (control)
+         er         Erdos-Renyi G(n, p) graph with the same expected number of edges (control)
          empty      no edges (control)
          prior      CpGs linked if on the same gene or on genes linked in
                     STRING v12 (score >= 700); uses no methylation data
@@ -64,8 +64,8 @@ Model names are ``[enet+]<arch>[_<graph>]``:
 Paired controls: models with the same arch share the random seed (initial
 weights and batch order), so ``gcn`` and ``gcn_rewired`` differ only in the graph.
 
-``--final`` trains on ALL training samples (validation: 1/6 of the cohorts)
-and predicts the ComputAgeBench benchmark samples, for ``benchmark_eval.py``.
+``--final`` trains on ALL training samples (validation: one of 6 sample-balanced groups of
+whole cohorts) and predicts the ComputAgeBench benchmark samples, for ``benchmark_eval.py``.
 
 Outputs: results/gnn_pilot<tag>/ (predictions.csv.gz, folds.csv, metrics_*.csv,
 config.json) and figures/fig_gnn_pilot<tag>.png; with --final,
@@ -116,6 +116,13 @@ ARCH_LABELS = {"enet": "ElasticNet", "lgbm": "LightGBM", "mlp": "MLP", "genet": 
 GRAPH_LABELS = {"comethyl": "real graph", "rewired": "rewired", "er": "random ER", "empty": "no edges",
                 "prior": "gene/STRING", "prior_rewired": "gene/STRING rewired", "typed": "typed edges",
                 "typed_rewired": "typed, rewired"}
+
+
+# PNA scales its aggregates by log(degree + 1) / mean log(degree + 1) over a degree histogram fixed
+# at construction. Controls use the histogram of the graph they are made from: then all arms have
+# the same constants and differ only in edges, and the empty graph does not give 0 / 0 (NaN).
+PNA_DEG_FROM = {"rewired": "comethyl", "er": "comethyl", "empty": "comethyl", "prior_rewired": "prior",
+                "typed_rewired": "typed"}
 
 
 TUNABLE = ("lr", "weight_decay", "dropout", "hidden", "layers", "heads", "epochs", "patience", "batch",
@@ -322,7 +329,7 @@ def predict_nn(model, A, graph, batch=512):
 
 
 def fit_nn(model, graph, A_tr, y_tr, A_va, age_va, off_tr, off_va, y_sd, args, seed, residual=False):
-    """Adam on (target - offset) / y_sd; keep the epoch with the lowest validation MAE (years).
+    """AdamW on (target - offset) / y_sd; keep the epoch with the lowest validation MAE (years).
 
     ``graph`` is (edge_index, edge_type), both None for the MLP. ``off_*`` is the
     starting prediction in transformed-age units: the training mean for a
@@ -338,7 +345,8 @@ def fit_nn(model, graph, A_tr, y_tr, A_va, age_va, off_tr, off_va, y_sd, args, s
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=wd)
 
     def val_mae():
-        pred = horvath_inverse(off_va + predict_nn(model, A_va, graph).cpu().numpy() * y_sd, ADULT_AGE)
+        pred = horvath_inverse(off_va + predict_nn(model, A_va, graph, args.eval_batch).cpu().numpy() * y_sd,
+                               ADULT_AGE)
         return float(np.mean(np.abs(pred - age_va)))
 
     best, best_epoch, wait = val_mae(), -1, 0
@@ -363,7 +371,7 @@ def fit_nn(model, graph, A_tr, y_tr, A_va, age_va, off_tr, off_va, y_sd, args, s
             if wait >= patience:
                 break
     model.load_state_dict(best_state)
-    predict = lambda A, off: off + predict_nn(model, A, graph).cpu().numpy() * y_sd  # noqa: E731
+    predict = lambda A, off: off + predict_nn(model, A, graph, args.eval_batch).cpu().numpy() * y_sd  # noqa: E731
     return predict, {"best_epoch": best_epoch, "epochs_run": epoch + 1, "val_mae": best}
 
 
@@ -538,7 +546,10 @@ def fit_models(X, cpg_names, tr, va, targets, protocol, cohorts, donors, age, se
                 model = MLPClock(n, dropout=args.dropout, num_covariates=n_extra,
                                  covariate_shift=args.cell != "skip")
             else:
-                deg = torch.bincount(degree(ei[1], n, dtype=torch.long)) if arch == "pna" else None
+                deg = None
+                if arch == "pna":   # degree histogram of the graph the control is made from (see PNA_DEG_FROM)
+                    ref = graphs[PNA_DEG_FROM.get(gkind, gkind)][0]
+                    deg = torch.bincount(degree(ref[1], n, dtype=torch.long))
                 model = GNNClock(n, arch, hidden=args.hidden, num_layers=args.layers, dropout=args.dropout,
                                  heads=args.heads, deg=deg, num_covariates=n_extra,
                                  covariate_shift=args.cell != "skip",
@@ -593,7 +604,9 @@ def run_fold(X, cpg_names, samples, cohorts, donors, folds, protocol, seed, fold
 
 
 def run_final(X, cpg_names, samples, cohorts, donors, Xb, bench, seed, args, out, feats=None):
-    """Fit on all training samples (validation: 1/6 of the cohorts) and predict the benchmark samples.
+    """Fit on all training samples and predict the benchmark samples.
+
+    Validation: one of 6 sample-balanced groups of whole cohorts.
 
     Also saves the fitted models to ``out/models_s<seed>.pt`` (small; not in git).
     ``feats`` as in :func:`fit_models`, with ``bench_cov`` for the benchmark rows.
@@ -732,6 +745,8 @@ def main() -> None:
     ap.add_argument("--epochs", type=int, default=150)
     ap.add_argument("--patience", type=int, default=20)
     ap.add_argument("--batch", type=int, default=128)
+    ap.add_argument("--eval-batch", type=int, default=512,
+                    help="samples per forward pass when predicting (memory only; PNA/GAT may need less)")
     ap.add_argument("--lr", type=float, default=1e-3)
     ap.add_argument("--weight-decay", type=float, default=1e-4)
     ap.add_argument("--res-lr", type=float, default=1e-4, help="learning rate of correction models")

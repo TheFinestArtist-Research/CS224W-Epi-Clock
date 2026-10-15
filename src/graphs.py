@@ -9,7 +9,7 @@ training fold and batch samples as node-feature tensors of shape
   features matrix. It follows a fit/transform style so it is fit on training
   rows only (leakage rule). This is also the planned PyG contribution.
 * :func:`rewire_degree_preserving` and :func:`random_graph_like` make control
-  graphs with the same degrees or the same number of edges, to test whether a
+  graphs with the same degrees or the same expected number of edges, to test whether a
   GNN gains anything from the real graph structure.
 """
 

@@ -138,3 +138,30 @@ def test_model_args_inputs():
     for bad in ("enet@cell=skip", "lgbm@cell=skip", "genet@cell=skip"):
         with pytest.raises(ValueError):
             model_args(bad, args)
+
+
+def test_pna_controls_use_the_source_graph_degree_histogram():
+    """PNA on the empty control: with its own histogram (all degrees 0) the amplification
+    scaler divides by mean log(deg + 1) = 0 and the output is NaN; with the histogram of the
+    co-methylation graph it is finite and the arms share the scaler constants."""
+    from torch_geometric.utils import degree
+
+    from train_gnn import GRAPHS, PNA_DEG_FROM
+
+    n, B = 12, 4
+    real = ring(n)
+    empty = torch.empty(2, 0, dtype=torch.long)
+    x = torch.randn(B, n)
+
+    def out(ei, deg_from):
+        torch.manual_seed(0)
+        m = GNNClock(n, "pna", hidden=8, dropout=0.0, deg=torch.bincount(degree(deg_from[1], n, dtype=torch.long)))
+        torch.nn.init.normal_(m.readout, std=0.1)              # readout starts at 0; make the graph part count
+        return m.eval()(x, ei)
+
+    assert torch.isnan(out(empty, empty)).any()
+    assert torch.isfinite(out(empty, real)).all()
+    assert not torch.allclose(out(empty, real), out(real, real))
+    # every control graph kind maps to a graph that build_graphs always returns with it
+    assert set(PNA_DEG_FROM) == {g for g in GRAPHS if g not in ("comethyl", "prior", "typed")}
+    assert set(PNA_DEG_FROM.values()) <= {"comethyl", "prior", "typed"}

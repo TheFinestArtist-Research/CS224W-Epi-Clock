@@ -21,7 +21,11 @@ reported too.
 - Outer folds: `results/splits/outer_folds.csv`, columns `lso_s0` to `lso_s9`. Seeds 0-2 are the
   pilot's folds. Seeds 3-9 were added with `src/extend_folds.py`, which uses the same rule
   (`splits.make_folds`) and first checks that it reproduces seeds 0-2 exactly.
-- Inner validation: 1/6 of the outer-training cohorts (`train_gnn.run_fold`), as in the pilot.
+- Inner validation (`train_gnn.run_fold`), as in the pilot: the outer-training cohorts are split
+  into 6 groups of whole cohorts with `splits.group_folds` (seed 2000 + 1000 x seed + fold),
+  balanced by samples, not by number of cohorts; group 0 is the validation set. Across the 50 P1
+  folds it holds 13-21% of the outer-training samples and 1-10 cohorts. In 3 folds (seed 2 fold 1,
+  seed 6 fold 2, seed 7 fold 3) it is GSE147740 alone.
 - Every model sees the same outer folds, inner-train rows, validation rows and CpGs.
 
 ## 3. Models and settings (P1)
@@ -35,44 +39,67 @@ what each model tunes on validation rows inside the fold.
 | LightGBM (`lgbm`) | none | boosting round (up to 3,000) |
 | MLP (`mlp`) | none | epoch |
 | Graph-EN (`genet`, `genet_rewired`) | co-methylation; rewired | graph-penalty strength and alpha |
-| GCN (`gcn`) | co-methylation: \|r\| >= 0.45 on inner-train rows, 10 strongest partners per CpG | epoch |
-| GCN controls (`gcn_rewired`, `gcn_er`, `gcn_empty`) | degree-preserving rewiring; Erdos-Renyi with the same edge count; no edges | epoch |
+| GCN (`gcn`) | co-methylation: \|r\| >= 0.45 on inner-train rows; each CpG keeps at most its 10 strongest partners, then the graph is made undirected, so degrees can exceed 10 (pilot LSO folds: mean degree 17-18.5) | epoch |
+| GCN controls (`gcn_rewired`, `gcn_er`, `gcn_empty`) | degree-preserving rewiring (same degrees and edge count); Erdos-Renyi G(n, p) with the same expected edge count; no edges | epoch |
 
-- Neural models: hidden 32, 2 layers, dropout 0.2, AdamW lr 1e-3, weight decay 1e-4, batch 128,
-  up to 150 epochs, patience 20, gradient clipping 1.0. The epoch with the lowest validation MAE is
-  kept (the untrained state counts as a candidate). No refit on validation rows.
+- Neural models: the GCN arms use hidden 32 and 2 message-passing layers. The MLP is `MLPClock`
+  with fixed hidden layers of 256 and 64 units plus a linear skip (`--hidden`/`--layers` do not
+  apply to it). Both use dropout 0.2, AdamW lr 1e-3, weight decay 1e-4, batch 128, up to 150
+  epochs, patience 20 and gradient clipping 1.0. The epoch with the lowest validation MAE is kept
+  (the untrained state counts as a candidate). No refit on validation rows.
 - Pairing: the four GCN arms share the model seed (initial weights and batch order), so they
   differ only in the edges. Control graphs are drawn again for each seed and fold.
 - Seeds 0-9. LSO only. The random-split protocol and the LSO - random gap keep the pilot's
   3 seeds.
-- GPU kernels are not deterministic, so a rerun can differ slightly. We report the run as it is.
+- Rerun noise: ElasticNet, LightGBM and the MLP give identical predictions on a rerun of the
+  same code. The GCN does not (GPU scatter-add order), and under LSO the difference is large: the
+  same GCN fitted twice in one run (`gnn_pilot_icc_gcn`, `gcn` vs `gcn@lr=1e-3`, same settings
+  and initial weights) differed by 0.16 +- 0.32 years in pooled MAE (SD over 3 seeds) and by up
+  to 3.2 years in one fold. Every GCN arm carries this noise; pairing by seed does not remove it.
+  We report the run as it is and do not rerun.
 
 ## 4. Primary test: does the co-methylation graph help the GCN?
 
-For each cohort c (44) and model m, MAE_c(m) is the mean absolute error on that cohort's samples
-when it is in the test fold, averaged over the 10 seeds. For each control k in {rewired, ER,
-empty}:
+For each seed s and cohort c (44), MAE_sc(m) is the mean absolute error of model m on that
+cohort's samples in seed s (each cohort is in the test fold once per seed). For each control k in
+{rewired, ER, empty}:
 
-- d_c = MAE_c(GCN on control k) - MAE_c(GCN on the real graph). Positive means the real graph
-  helps.
-- Test: two-sided Wilcoxon signed-rank test over the 44 cohorts. The three p-values are corrected
-  with Holm's method.
-- Also reported: mean d with a t-based 95% CI and a cohort-bootstrap 95% CI (10,000 resamples),
-  the number of cohorts where the real graph wins, and the sample-weighted mean d.
+- d_sc = MAE_sc(GCN on control k) - MAE_sc(GCN on the real graph). Positive means the real graph
+  helps. The statistic is mean d over all (seed, cohort) cells, which equals the mean over the 44
+  cohorts of the seed-averaged difference.
+- The cells are not independent: in one seed, the cohorts of an outer test fold share one fitted
+  model pair and one control-graph draw, and each cohort recurs in every seed. The test therefore
+  uses a two-way cluster-robust SE (clusters: the 50 (seed, fold) units and the 44 cohorts;
+  Cameron, Gelbach and Miller 2011) and a t distribution with min(50, 44) - 1 = 43 degrees of
+  freedom; two-sided p-values, Holm-corrected across the three controls.
+- Also reported (not used to decide): a sign-flip test that flips whole (seed, fold) units; the
+  Wilcoxon signed-rank test and a bootstrap over the 44 seed-averaged cohort differences (these
+  treat cohorts as independent and are anti-conservative); the number of cohorts where the real
+  graph wins; the sample-weighted mean d.
 
 Reading the result:
 
-- **The graph helps** only if all three corrected p-values are below 0.05 and all three mean
+- **The graph helps** if all three corrected p-values are below 0.05 and all three mean
   differences are positive.
-- **No useful graph effect** if, for all three controls, the 90% CI of mean d lies inside
-  +-0.3 years (equivalence, TOST at 0.05). 0.3 years is about the refit noise of one GCN run.
 - **The graph hurts** if all three corrected p-values are below 0.05 and all three mean
   differences are negative.
+- **No useful graph effect** if neither of the above holds and, for all three controls, the 90%
+  CI of mean d (cluster-robust) lies inside +-0.3 years (equivalence, TOST at 0.05).
 - Otherwise **inconclusive**. The three per-control results are reported either way.
+- The rules are checked in this order. If "helps" or "hurts" holds and all three 90% CIs also lie
+  inside +-0.3 years, the result is reported in that direction, marked as smaller than the margin.
+- The margin: 0.3 years is the SD over seeds of the pooled-MAE difference between two identical
+  GCN fits (0.16 +- 0.32, above). On the cohort-mean scale used here the same two fits differ
+  more (per seed +0.26, -0.10, +1.10; SD 0.61), and with 3 seeds their mean d is 0.42 with a
+  cluster-robust SE of 0.40 (`results/paired_controls_cohort_aa_check.csv`). With 10 seeds the SE
+  should be roughly 0.2 (a projection), so a 90% CI half-width is about 0.35 and the equivalence
+  outcome may be out of reach: with this design, "inconclusive" is a likely result when the true
+  effect is small. The margin is kept as written.
 
 Sensitivity analyses (reported, not used to decide): the same test without GSE147740 (43 cohorts;
-it dominates the LSO error); the sample-weighted mean instead of the cohort mean; per-fold pairs
-as in the pilot (`analyze_controls.py`).
+the largest cohort, 1,024 samples, and the one ElasticNet misses most under LSO); the
+sample-weighted mean instead of the cohort mean; per-fold pairs as in the pilot
+(`analyze_controls.py`).
 
 ## 5. Secondary comparisons (descriptive, no multiplicity claim)
 
@@ -90,6 +117,16 @@ as in the pilot (`analyze_controls.py`).
   The authors' rule (validation improves and test MAE < 5.5) is not used. Outer folds: the seed-0
   LSO folds that ElasticNet and LightGBM used (`results/graphage_split/predictions_cv.csv.gz`,
   protocol `lso`, seed 0; 688-782 samples per fold). Results are reported per study. With one run per arm, only differences far above the refit noise count.
+- **Validation rows in P3-P5:** whole studies, not random rows: the training studies of each
+  outer fold are split into 5 study groups with `splits.group_folds` (seed 0) and group 2 is the
+  validation set, mirroring the authors' "fold 2 of 5" on rows. The same rows serve every arm.
+- **Graph arms in P3-P5:** *real* = the authors' graph built on inner-train rows. *Rewired* =
+  degree-preserving double-edge swaps of the real graph's undirected pairs (10 swaps per edge,
+  seed 0), both directions kept; each new pair takes the attribute row (r, same chromosome, same
+  gene) of a random real pair, so attributes keep their distribution but carry no pair
+  information. *No edges* = an empty edge list. PNA layers in every arm use the real graph's
+  degree histogram, so the arms share the scaler constants (with no edges the authors' degree
+  function fails, and an all-zero histogram gives NaN).
 - **Baselines for P3-P5 (P6):** fitted on the same inner-train rows and chosen on the same
   validation rows as the published model.
 
@@ -107,3 +144,20 @@ as in the pilot (`analyze_controls.py`).
   cohort-level code (`analyze_controls.py --cohort`) was tested on the pilot runs, whose results
   were already known (`results/paired_controls_cohort_pilot.csv`; 3 seeds, unpaired initial
   weights; the pilot's seeds 0-2 use the same outer folds as P1's seeds 0-2).
+- 2026-10-15 02:55 PDT, before any P3-P5 code or run existed: added the validation-row rule and
+  the graph-arm definitions for P3-P5 to section 6 (the readiness plan named permuted control
+  attributes as a decision to fix in advance).
+- 2026-10-15 03:07 PDT, while P1 was running and before any P1 result was read (changes from a
+  verification workflow, 40 agents):
+  - Section 4, primary test: the Wilcoxon test over 44 cohorts treated the cohorts as independent.
+    In the pilot, gcn vs gcn_er gave p = 0.005 with it but p = 0.21 when whole (seed, fold) units
+    were flipped, and two identical GCN fits gave a cohort-level 90% t CI of 0.04-0.80. The
+    primary test is now the two-way cluster-robust t test on the same statistic (mean d); for the
+    identical fits it gives p = 0.32. The Wilcoxon test is still reported.
+  - Section 4, reading rules: they could overlap (a small significant effect can also pass the
+    equivalence test), and the code checked "helps", then equivalence, then "hurts", so a small
+    harm read as "no effect". Now both directions of significance are checked first.
+  - Section 4, margin: the justification cited the pooled-MAE refit noise; it now also gives the
+    cohort-scale numbers. The margin is unchanged.
+  - Wording only (no change to code or runs): inner validation (section 2), MLP architecture,
+    degree cap, Erdos-Renyi edge count and rerun noise (section 3), GSE147740 (section 4).

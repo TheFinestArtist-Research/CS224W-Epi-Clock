@@ -1,0 +1,9 @@
+rule,epoch,val_mae,test_mae,test_mse,test_r2,run,first_lr_drop_epoch,train_mae_last_epoch
+lowest test MAE (best_test_model.pth),84,3.28254,3.148584,26.230043,0.961872,authors,54,1.852644
+lowest val MAE,56,3.257561,3.191799,25.559677,0.962846,authors,54,1.852644
+train rule: val improves and test < 5.5,56,3.257561,3.191799,25.559677,0.962846,authors,54,1.852644
+last epoch (150),150,3.291228,3.151918,26.306501,0.961761,authors,54,1.852644
+lowest test MAE (best_test_model.pth),73,3.477897,3.322603,28.080193,0.959182,ours,30,2.746735
+lowest val MAE,41,3.330918,3.415606,28.18239,0.959034,ours,30,2.746735
+train rule: val improves and test < 5.5,41,3.330918,3.415606,28.18239,0.959034,ours,30,2.746735
+last epoch (150),150,3.493804,3.333201,28.272682,0.958903,ours,30,2.746735
