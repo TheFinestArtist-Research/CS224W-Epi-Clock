@@ -91,12 +91,14 @@ public Kaggle datasets.
 | `run_graphage.py` | Runs the GraphAge working copy cell by cell (`--mode infer`, `train`, `train-timing`, or `lso` for leave-study-out with graph controls). |
 | `run_relage.py` | Runs the RelAge-GNN working copy cell by cell under leave-study-out (P4; `--arm real/none/rewired`). Reuses `run_graphage.py` and `local_patches.py` without changing them. |
 | `run_graphage_seq.py` | Runs the graphage-seq script as written (`--mode train` or `train-timing`); `--mode infer` gets per-sample predictions of a finished training run's checkpoints with the authors' evaluation function. |
+| `run_graphage_seq_lso.py` | Runs the graphage-seq script under leave-study-out (P5; `--arm real/none/rewired`), and `--init-check within` writes the initial-weight reference. Reuses the P3/P4 runners and the patch modules without changing them. |
 | `graphage_seq_retrain_compare.py` | Our graphage-seq training run next to the authors' (per-epoch logs, selection rules, learning-rate schedule, per-sample test predictions, our baselines on the same rows); writes `figures/fig_graphage_seq_retrain.png`. |
 | `graphage_seq_runs_paired.py` | Our two graphage-seq reruns compared sample by sample (paired MAE differences, error correlation), and the authors' checkpoint through our code vs their released predictions. |
 | `compare_graphage_runs.py` | Puts the GraphAge inference runs (one per file order) side by side: edges, edge overlap, metrics, prediction shifts, edge digests. |
 | `../tests/test_graphage_lso.py` | The leave-study-out mode of `run_graphage.py` on toy data: split, study-grouped validation, rewiring, degree histogram, early stopping, resume, final scoring. |
 | `../tests/test_third_party_graph.py` | Blocked `make_graph` == authors' function (both codes); `os.listdir` hook; order recovery; pickle allowlist; fast fingerprint == `np.corrcoef`; edge digest; training resume == uninterrupted run; the authors' loops still match the hooks' assumptions. |
 | `../tests/test_relage_lso.py` | `run_relage.py` on toy data: blocked three-graph builder == the authors' cell 59; degree stand-in == cell 109; the authors' gated model on real and empty graphs; per-relation rewiring; a toy LSO run; val/test labels by function; resume == uninterrupted run; stop/resume/stop; `main()` on a toy copy; the real copy still matches the hooks. |
+| `../tests/test_graphage_seq_lso.py` | `run_graphage_seq_lso.py`: the real (pinned) copy run end to end on toy inputs; the within-study reference and the real/none/rewired runs start from identical weights (and not without the loader draw); degree stand-in == the authors' function; PNA buffers; the authors' loop with scripted metrics (patience, cap, labels, their rule); stall rule and the queue's log checks; resume == uninterrupted run; guards; final scoring. |
 
 Outputs go to `results/third_party/` (small CSV/JSON). Files the authors' code
 writes to its working directory (checkpoints, `ytest.npy`, `edge_index.npy`,
@@ -803,6 +805,203 @@ C:/venvs/cs224w/Scripts/python.exe third_party/run_relage.py --lso-fold 0 --arm 
 C:/venvs/cs224w/Scripts/python.exe third_party/run_relage.py --lso-fold 0 --arm real
 C:/venvs/cs224w/Scripts/python.exe third_party/run_relage.py --lso-fold 0 --arm real --resume   # after a stop
 C:/venvs/cs224w/Scripts/python.exe third_party/run_relage.py --lso-fold 0 --arm real --resume --rescore   # score again
+```
+
+### graphage-seq under leave-study-out (P5; code ready, not run yet)
+
+`run_graphage_seq_lso.py --lso-fold F --arm {real,none,rewired}` trains Li et al.'s
+`HierarchicalNet` (`graphagewithseq_no_cnn.py` at f65fb8c) from scratch on the Kaggle data with
+whole studies held out. The rules are in `reports/plan/protocol_p1.md` (section 6; section 8 at
+08:01 and 08:51). The runner imports `run_graphage.py`, `run_relage.py`, `run_graphage_seq.py`,
+`local_patches.py` and `relage_patches.py` without changing them, and refuses (exit code 5) a working
+copy whose sha256 is not the pinned one (the copy's `CHANGES.json` has no copy hash, so it is pinned in
+the runner). Every pin hashes the text with CRLF turned into LF, so a checkout that only changes line
+endings still matches (the copy as written today is CRLF; raw sha256 `3b7aa582...c30c8`, LF sha256
+`073014cc...c064a`). The MIT copy is not used for training (it changes the random stream).
+
+The copy is a plain script, so it runs in four text pieces in one namespace, each compiled with the
+copy's own line numbers (tracebacks point at the copy):
+
+* **A (L1-310)** imports, seed 0, annotation, function definitions. Protocol runs need `device` = cuda.
+* **B (L311-333)** loads the 94 files in the Spartan order (`os.listdir` hook) while every file read
+  is recorded. Then: the within-study split must be the authors' (2,951 + 756 rows, test rows in the
+  order of their released predictions); the rows are regrouped into outer-training rows and the test
+  studies of fold F (P3's `lso_split`, same folds as P3, P4, P6); the file and study order is checked
+  (P4's check). The per-file frames are deleted (never read again; about 0.6 GB).
+* **C (L334-1504)** within-study frames, the authors' module-level shape checks, the model and loop
+  definitions. The shape checks draw from the RNG, but nothing there depends on the data, so the
+  random state after C is the same in every run. The unused frames (`X_train`, ..., `variables_check`)
+  are deleted afterwards (about 0.9 GB). A test checks that no later code reads any deleted name.
+* **F** the final `cross_validation_training(...)` call, with runtime hooks:
+  * `KFold` -> `StudyKFold`: validation = study group 2 of 5 (the copy's `DESIRED_FOLD = 2`; no
+    override needed). The final scoring also checks these rows against P6's `group_folds` rule.
+  * `make_graph` (once, inner-train rows): node-order check first (the CpG columns, the annotation
+    rows and the `x_seq` rows must be one order), RAM wait, then the row-blocked builder (same edges).
+    Arms: `real`, `none` (no edges), `rewired` (optional, P3's double-edge swap).
+  * The degree function -> P3's stand-in: one pass start over the training loader (the authors'
+    function does this, and it draws from the torch RNG), then the authors' degree vector of the REAL
+    graph. Every arm gets the same PNA constants (the authors' function fails on an empty graph).
+  * `HierarchicalNet`: before construction the torch RNG state must equal the state after C plus one
+    DataLoader draw (the P3 bug of 08:01 cannot recur); the float64 sum and sha256 of the initial
+    parameters and the RNG hashes are logged and, in protocol runs, must equal `init_reference.json`.
+    The class's `__init__` calls `super(HierarchicalNet, self)`, which reads the global name, so the
+    wrapper puts the real class back under that name while it builds the model.
+  * Training as released: Adam (lr 8e-5, weight decay 6e-4), MSE, batch size 1, `ReduceLROnPlateau`
+    on validation MAE (factor 0.4, patience 4). Stop at 100 epochs or after 20 epochs without a better
+    validation MAE (the code runs 150). Validation and test are labelled by loader identity. The
+    authors' rule (validation improves and test < 5.5) is logged as `their_rule_saved`; their file
+    `cv_fold2_best_model.pth` is written but never read; their lowest-test file and their resume file
+    `cv_fold2_checkpoint.pth` are never written. A best epoch of 90 or later is flagged `possibly_capped`.
+  * Stall rule (P5: 10 epochs): training R2 <= 0 in each of epochs 1-10 stops the run before epoch 11
+    with exit code 3 and `stalled_f<F>_<arm><tag>.json` (the R2 history; no predictions). A stalled run
+    is not resumed (exit 3 again); a rerun covers every arm of that fold, is recorded in section 8, and
+    uses `--tag`.
+  * Every new epoch prints `[local] epoch k: train loss ... train R2 ... val MAE ... test MAE ...` and
+    `Epoch k/1000, Loss: ..., MAE: ..., MSE: ..., R2: ...`, both with the training R2 at full
+    precision (3e-05 must not print as 0.0000). The second one is the format the queue's existing stall
+    check reads (GraphAge and RelAge print it; graphage-seq prints `  Train - Loss: ...`). Replayed
+    epochs print neither, so a resumed run never repeats a line in the queue's log. stdout is line
+    buffered.
+* **Interrupted loop.** The authors' loop catches `KeyboardInterrupt` (L1473-1475) and returns. If it
+  returns before the runner's stop (and before its 150 epochs), the runner raises an error: no
+  predictions, no summary, and `ours_last.pth` stays the resume point (`--resume` continues). Protocol
+  runs without a stop reason are never scored.
+* **Resume.** Our `ours_last.pth` (model, optimizer, scheduler, epoch, history, RNG states including
+  CUDA, best epoch and its sha256, one record per process) replaces the authors' resume, which restores
+  no RNG state and would bring its own `deg`. `--resume` replays finished epochs from the stored history
+  (no compute, no loader pass, no saves), then restores everything at the next epoch; toy test: 4 + 3
+  epochs == 7. A new best is written as `ours_best_val.next.pth`, then `ours_last.pth` (with its sha256),
+  then renamed over `ours_best_val.pth`; a resume finishes a pending rename when the staged file is the
+  recorded one and deletes it otherwise, so a stop between the saves no longer leaves an unresumable
+  pair. Each process (PID, start time, copy and module hashes, versions, epochs it trained) is listed
+  under `processes` in `ours_last.pth` and in the summary.
+* **Final scoring.** `ours_best_val.pth` (first minimum of validation MAE) is scored with the authors'
+  own `test_hierarchical`, validation then test; the returned truths must equal the captured ages, the
+  PNA buffers must be the stand-in's, and in protocol runs the rescored MAE must be within 0.01 years of
+  the logged one.
+
+**The init reference (once, before any protocol run).** `--init-check within` runs the authors'
+within-study path unchanged (their `KFold` fold 2, their degree function, the real graph), stopped at
+model creation. It checks P3's stand-in against the authors' degree function on the real training
+loader (same result, same RNG state afterwards), the 4,635,140 edges and the released test order, and
+writes `results/third_party/graphage_seq_lso/init_reference.json`: parameter sum and sha256, sha256 of
+the post-C CPU RNG state and of the CUDA RNG state, device, versions, and the sha256 of the copy and
+the six modules (LF). Initial weights depend only on the CPU stream, but on a GPU the encoder check in
+C draws dropout from CUDA, so the reference must be recorded on this GPU (a CPU run differs). Protocol
+runs stop (exit code 4) if the reference is missing, if the copy or a module changed since it was
+written, if the torch, PyG or CUDA version differs, or if the initial weights or RNG hashes differ;
+smoke runs only log the comparison. It refuses to overwrite an existing reference; a regenerated
+reference goes in section 8.
+
+**Outputs** in `results/third_party/graphage_seq_lso/` with P3's names and columns:
+`predictions_f<F>_<arm><tag>.csv.gz` (fold, arm, sample, dataset, age, pred, split in {val, test},
+epoch), `train_log_f<F>_<arm><tag>.csv` (P3's columns, then train MAE/MSE/R2, validation and test
+MSE/R2, train/val/test seconds), `summary_f<F>_<arm><tag>.json` (P3's keys plus `within_split_check`,
+`init_check`, `degree`, `pna_buffers`, `file_order`, `provenance`, `stall_rule`, `possibly_capped`,
+`frames_deleted`, `best_checkpoint`, `processes`, `timing`). Run folders:
+`<scratchpad>/third_party_runs/graphage_seq_lso[_smoke]_f<F>_<arm><tag>/` (checkpoints, the authors'
+CSVs, `log.txt` with warnings and tracebacks). Guards as P4: no overwrite of a finished run (`--resume`
+only reports it, `--resume --rescore` scores it again), `--resume` needed for a folder with
+checkpoints, a refused `cv_fold2_checkpoint.pth`, RAM gates (11 GB before the data, 7 GB before the
+graph), CUDA for protocol runs. The `.lock` file counts as held only if its PID is a live python
+process running this runner for the same fold and arm (or `--init-check`); any other lock is removed
+as stale (a PID can be reused after a reboot). Any non-protocol setting makes a smoke run whose
+outputs stay in its run folder (nothing goes to `results/`); a smoke run prints a timing estimate.
+
+Exit codes: 0 done (or already finished); 3 stalled; 4 init check failed (missing or different
+reference, copy/module/version drift); 5 a condition a retry cannot fix (no CUDA or the wrong device,
+a copy that is not the pinned one, an unresumable best/last checkpoint pair, a rescored MAE more than
+0.01 years off the log). Other non-zero codes are errors that `--resume` may fix (an interrupted loop,
+a RAM wait that timed out).
+
+Tests: `tests/test_graphage_seq_lso.py` (22 tests, CPU, about 45 s; the queue's two log checks are
+tested as the README defines them, in Git Bash when it is there). The end-to-end tests run the real
+pinned copy, unchanged, on toy inputs written by the test (the copy reads its input folders from
+`GRAPHAGE_KAGGLE_INPUT` and `GRAPHAGE_ALL_ORGANS4`). Expected cost (design estimate): about 10 GB RAM,
+one run at a time and never next to P3 or P4; about 340 s per `real` epoch (about 6 h per run, 10.6 h
+at the cap), 1-2.5 min per `none` epoch; 10 runs about 35-75 GPU-h.
+
+Commands (from `Agent/`):
+
+```
+# once, on the GPU (about 3 min, about 10 GB): the init reference
+C:/venvs/cs224w/Scripts/python.exe third_party/run_graphage_seq_lso.py --init-check within
+# smoke + timing (outputs in the run folders only): init hashes must match the reference, PNA constants equal
+C:/venvs/cs224w/Scripts/python.exe third_party/run_graphage_seq_lso.py --lso-fold 0 --arm real --max-epochs 1 --max-steps 300 --max-eval 150
+C:/venvs/cs224w/Scripts/python.exe third_party/run_graphage_seq_lso.py --lso-fold 0 --arm none --max-epochs 1 --max-steps 300 --max-eval 150
+C:/venvs/cs224w/Scripts/python.exe third_party/run_graphage_seq_lso.py --lso-fold 0 --arm real --max-epochs 2 --max-steps 300 --max-eval 150 --resume
+# protocol runs, one at a time: f0 real, f0 none, f1 real, ...
+C:/venvs/cs224w/Scripts/python.exe third_party/run_graphage_seq_lso.py --lso-fold 0 --arm real --resume
+```
+
+Queue: a self-contained bash script (save it, for example, as `<scratchpad>/run_queue_p5.sh` and start
+it after the P4 queue has ended; P5 never runs next to P3 or P4). The runner applies the stall rule
+itself: exit code 3 and `stalled_*.json` are the signal. The two log checks are only a backup, used
+if a run were still training more than about 10 minutes after its first 10 epoch lines all showed
+R2 <= 0. Exit codes 3, 4 and 5 stop the queue; other failures are retried with `--resume` after 10
+minutes (3 tries per run).
+
+```
+#!/bin/bash
+S="/c/Users/Leonardo/AppData/Local/Temp/claude/G--My-Drive-Education-Stanford-CS224W---Machine-Learning-with-Graphs-Projects-Agent/69d62b77-5614-4c4b-999e-1350c3f6b80d/scratchpad"
+cd "/g/My Drive/Education/Stanford/CS224W - Machine Learning with Graphs/Projects/Agent" || exit 1
+PY=C:/venvs/cs224w/Scripts/python.exe
+OUT=results/third_party/graphage_seq_lso
+export PYTHONUNBUFFERED=1
+free_gb() { powershell.exe -NoProfile -Command "[int]((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1MB)" | tr -d '\r'; }
+wait_ram() { while [ "$(free_gb)" -lt "$1" ]; do echo "$(date +%T) free $(free_gb) GB < $1, waiting 10 min"; sleep 600; done; }
+# backup log checks: exit 0 if the first N such lines exist and every R2 is <= 0
+stalled() {
+  grep -aE "^Epoch [0-9]+/1000, Loss" "$1" 2>/dev/null | head -"$2" | sed -E 's/.*R2: (-?[0-9.eE+-]+).*/\1/' |
+    awk -v N="$2" 'BEGIN{n=0; pos=0} {n++; if ($1 > 0) pos=1} END{exit (n>=N && pos==0) ? 0 : 1}'
+}
+stalled_p5() {
+  grep -aE '^\[local\] epoch [0-9]+: ' "$1" 2>/dev/null | head -"$2" | sed -E 's/.*train R2 (-?[0-9.eE+-]+).*/\1/' |
+    awk -v N="$2" 'BEGIN{n=0; pos=0} {n++; if ($1 > 0) pos=1} END{exit (n>=N && pos==0) ? 0 : 1}'
+}
+kill_run() {
+  powershell.exe -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name='python.exe'\" | Where-Object { \$_.CommandLine -match 'run_graphage_seq_lso.py --lso-fold $1 --arm $2' } | ForEach-Object { Stop-Process -Id \$_.ProcessId -Force }"
+}
+run_p5() {  # fold arm -> 0 done, 1 failed 3 times, 2 stalled, 3 init check failed, 4 fatal (exit 5)
+  local f=$1 arm=$2 summary="$OUT/summary_f$1_$2.json" stall="$OUT/stalled_f$1_$2.json" log="$S/q_p5_f$1_$2.log"
+  for try in 1 2 3; do
+    [ -f "$summary" ] && return 0
+    [ -f "$stall" ] && { echo "STALL: $stall exists"; return 2; }
+    wait_ram 12
+    echo "P5 f$f $arm try $try start $(date) (free $(free_gb) GB)"
+    $PY third_party/run_graphage_seq_lso.py --lso-fold $f --arm $arm --resume >> "$log" 2>&1 &
+    local pid=$! backup=0
+    while kill -0 $pid 2>/dev/null; do
+      sleep 120
+      if stalled "$log" 10 || stalled_p5 "$log" 10; then
+        backup=$((backup + 1))
+        if [ $backup -ge 5 ] && kill -0 $pid 2>/dev/null && [ ! -f "$stall" ]; then
+          echo "STALL (log backup; the runner did not stop itself): P5 f$f $arm $(date)"; kill_run $f $arm; return 2
+        fi
+      fi
+    done
+    wait $pid; local rc=$?
+    echo "P5 f$f $arm try $try exit $rc $(date)"
+    case $rc in
+      3) echo "STALL: P5 f$f $arm $(date)"; return 2 ;;
+      4) echo "INIT CHECK FAILED: P5 f$f $arm $(date)"; return 3 ;;
+      5) echo "FATAL (a retry cannot fix it): P5 f$f $arm $(date)"; return 4 ;;
+    esac
+    [ -f "$summary" ] && return 0
+    [ -f "$stall" ] && return 2
+    sleep 600
+  done
+  return 1
+}
+echo "P5 queue start $(date)"
+for f in 0 1 2 3 4; do
+  for arm in real none; do
+    run_p5 $f $arm; rc=$?
+    [ $rc -ge 2 ] && { echo "P5 queue stopped (rc $rc) $(date)"; exit $rc; }
+    [ $rc -eq 1 ] && echo "P5 f$f $arm failed 3 times $(date)"
+  done
+done
+echo "P5 queue done $(date)"
 ```
 
 ### Training time on this machine (not run to the end)

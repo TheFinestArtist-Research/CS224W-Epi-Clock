@@ -257,3 +257,11 @@ sample-weighted mean instead of the cohort mean; per-fold pairs as in the pilot
       `cv_fold2_checkpoint.pth`, unused within-study frames deleted; CUDA required; batch size 1.
   - Wording fix for section 6: an all-zero degree histogram makes PNA raise ZeroDivisionError at
     construction (it does not give NaN).
+- 2026-10-15 10:04 PDT, wording and run mechanics only (P5 code review, wf_8dba9d31-f2c, 6 agents;
+  no P5 run yet): the P5 runner pins the authors' copy, its own code and the P3/P4 modules it
+  reuses (sha256 with line endings normalized) and the torch / PyG / CUDA versions to the
+  within-study initial-weight reference; any difference stops a protocol run before training
+  (exit code 4), and regenerating the reference is recorded here. A run that hits the stall rule
+  is not resumed (exit code 3; a rerun needs a new tag and an entry here). Conditions a retry
+  cannot fix exit with code 5, and the queue stops on 3, 4 and 5. The authors' loop catches
+  Ctrl+C; the runner then writes no result and the run continues with --resume.
