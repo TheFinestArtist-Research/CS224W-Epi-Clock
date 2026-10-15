@@ -41,7 +41,9 @@ def test_paired_rows_differences_and_signs():
     assert r.folds_won == 3 and r.wins == 6
     assert r.per_fold_diff == "0:+0.200;1:+0.600;2:+1.000"
     assert r.df == 2 and r.ci95_low < 0.6 < r.ci95_high
-    assert "equivalent" not in r.index
+    fold_means = np.array([0.2, 0.6, 1.0])                 # one seed: SE clustered by fold
+    assert r.se_cluster == pytest.approx(fold_means.std(ddof=1) / np.sqrt(3))
+    assert "equivalent" not in r.index and "weighted_mean_diff" not in r.index
 
 
 def test_paired_rows_reversed_pair_flips_sign():
@@ -83,26 +85,59 @@ def test_reading_threshold_is_protocol_value():
     assert at.NOISE_YEARS == 0.35                           # protocol_p1.md section 8, 13:14 entry
 
 
-def write_run(tmp, run, fold, arm, samples, stalled=False):
+def write_run(tmp, run, fold, arm, samples, val_samples=(), state="finished", tag="", pred_shift=1.0):
+    """A run's files as the runners write them. state: finished, stalled (P5's stalled_*.json),
+    started (a train log only)."""
     d = tmp / "third_party" / run
     d.mkdir(parents=True, exist_ok=True)
-    summary = {"chosen_epoch": 12, "epochs_run": 32, "stop_reason": "x", "val_mae": 1.0, "test_mae": 2.0}
-    (d / f"summary_f{fold}_{arm}.json").write_text(json.dumps(summary))
-    if not stalled:
-        pd.DataFrame({"sample": samples, "dataset": "GSE1", "age": 50.0, "pred": 51.0, "split": "test",
-                      "epoch": 12}).to_csv(d / f"predictions_f{fold}_{arm}.csv.gz", index=False)
+    name = f"f{fold}_{arm}{tag}"
+    if state == "stalled":
+        (d / f"stalled_{name}.json").write_text(json.dumps({"result": "not trained (stall rule)",
+                                                             "stop_reason": "R2 <= 0", "epochs_run": 10}))
+        return
+    (d / f"train_log_{name}.csv").write_text("epoch,train_loss\n1,1.0\n")
+    if state == "started":
+        return
+    rows = [{"sample": x, "split": "test"} for x in samples] + [{"sample": x, "split": "val"} for x in val_samples]
+    p = pd.DataFrame(rows).assign(fold=fold, arm=arm, dataset="GSE1", age=50.0, pred=50.0 + pred_shift, epoch=12)
+    p.to_csv(d / f"predictions_{name}.csv.gz", index=False)
+    summary = {"chosen_epoch": 12, "epochs_run": 32, "stop_reason": "x", "val_mae": abs(pred_shift),
+               "test_mae": abs(pred_shift)}
+    (d / f"summary_{name}.json").write_text(json.dumps(summary))
 
 
-def test_load_runs_lists_stalled_and_missing(tmp_path, monkeypatch):
+def test_load_runs_statuses(tmp_path, monkeypatch):
     monkeypatch.setattr(at, "RESULTS_DIR", tmp_path)
-    write_run(tmp_path, "relage_lso", 0, "real", ["a", "b"])
-    write_run(tmp_path, "relage_lso", 0, "none", ["a", "b"], stalled=True)
-    preds, info = at.load_runs("relage_lso")
-    st = info.set_index(["fold", "arm"]).status
-    assert st[(0, "real")] == "finished" and st[(0, "none")] == "stalled or no predictions"
-    assert st[(1, "real")] == "missing"
-    assert set(preds.model) == {"RelAge-GNN (real graph)"}
-    assert not bool(info.set_index(["fold", "arm"]).possibly_capped[(0, "real")])  # epoch 12 < 90
+    write_run(tmp_path, "graphage_seq_lso", 0, "real", ["a", "b"], ["c"])
+    write_run(tmp_path, "graphage_seq_lso", 0, "none", [], state="stalled")
+    write_run(tmp_path, "graphage_seq_lso", 1, "real", [], state="started")
+    preds, info = at.load_runs("graphage_seq_lso")
+    st = info.set_index(["fold", "arm"])
+    assert st.status[(0, "real")] == "finished"
+    assert st.status[(0, "none")] == "not trained (stall rule)" and st.epochs_run[(0, "none")] == 10
+    assert st.status[(1, "real")].startswith("started, no summary")
+    assert st.status[(1, "none")] == "missing"
+    assert set(preds.model) == {"graphage-seq (real graph)"} and len(preds) == 3
+    assert not bool(st.possibly_capped[(0, "real")])        # epoch 12 < 90
+
+
+def test_load_runs_rejects_summary_mismatch(tmp_path, monkeypatch):
+    monkeypatch.setattr(at, "RESULTS_DIR", tmp_path)
+    write_run(tmp_path, "relage_lso", 0, "real", ["a", "b"], ["c"])
+    d = tmp_path / "third_party" / "relage_lso"
+    s = json.loads((d / "summary_f0_real.json").read_text())
+    (d / "summary_f0_real.json").write_text(json.dumps({**s, "test_mae": s["test_mae"] + 0.01}))
+    with pytest.raises(RuntimeError, match="test MAE differs"):
+        at.load_runs("relage_lso")
+
+
+def test_load_runs_fold_tag(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(at, "RESULTS_DIR", tmp_path)
+    write_run(tmp_path, "relage_lso", 0, "real", ["a"], ["c"], pred_shift=1.0)
+    write_run(tmp_path, "relage_lso", 0, "real", ["a"], ["c"], tag="_r2", pred_shift=2.0)
+    preds, info = at.load_runs("relage_lso", {0: "_r2"})
+    assert preds.pred.tolist() == [52.0, 52.0] and info.tag[0] == "_r2"
+    assert "predictions_f0_real.csv.gz" in capsys.readouterr().out   # the untagged file is listed as not read
 
 
 def test_check_rows_rejects_other_rows(tmp_path, monkeypatch):
@@ -118,3 +153,73 @@ def test_check_rows_rejects_other_rows(tmp_path, monkeypatch):
         at.check_rows(ok, ok.assign(model="N", age=[1.0, 3.0]))
     with pytest.raises(RuntimeError, match="duplicate"):
         at.check_rows(pd.concat([ok, ok.iloc[:1]]), ok.assign(model="N"))
+    with pytest.raises(RuntimeError, match="non-finite"):
+        at.check_rows(ok.assign(pred=[0.0, np.nan]), ok.assign(model="N"))
+
+
+def test_main_end_to_end(tmp_path, monkeypatch):
+    """Two folds, 3 test studies and 1 validation study each. GraphAge (real graph) errs by 1 year
+    less than ElasticNet in every test sample, so it must read 'model better' with pooled_diff 1."""
+    rng = np.random.default_rng(0)
+    res, p6 = tmp_path / "results", tmp_path / "p6"
+    for d in (res, p6, tmp_path / "fig"):
+        d.mkdir()
+    rows = []
+    for f in range(2):
+        for s, role in enumerate(["test"] * 3 + ["val"]):
+            for i in range(6):
+                rows.append({"sample": f"S{f}{s}{i}", "dataset": f"GSE{f}{s}", "fold": f, "role": role,
+                             "age": float(rng.uniform(20, 80)), "e": float(rng.uniform(2, 4))})
+    sp = pd.DataFrame(rows)
+    sp[["sample", "dataset", "fold", "role"]].to_csv(p6 / "splits.csv", index=False)
+    base = sp.rename(columns={"role": "split"})
+    b = [base.assign(model="ElasticNet", seed=0, pred=base.age + base.e),
+         base.assign(model="LightGBM", seed=0, pred=base.age - base.e)]
+    b += [base.assign(model="AltumAge-style MLP", seed=k, pred=base.age + base.e + k) for k in (0, 1, 2)]
+    cols = ["sample", "dataset", "age", "model", "seed", "fold", "split", "pred"]
+    pd.concat(b)[cols].to_csv(p6 / "predictions.csv.gz", index=False)
+    t = base[base.split == "test"]
+    t.assign(model="ElasticNet", protocol="lso", seed=0, pred=t.age + 2 * t.e)[
+        ["sample", "dataset", "age", "model", "protocol", "seed", "fold", "pred"]].to_csv(tmp_path / "cv.csv.gz",
+                                                                                        index=False)
+    run_dir = res / "third_party" / "graphage_lso"
+    run_dir.mkdir(parents=True)
+    for f in range(2):
+        g = base[base.fold == f]
+        for arm, err in (("real", g.e - 1), ("rewired", g.e - 0.5), ("none", g.e)):
+            g.assign(arm=arm, pred=g.age + err, epoch=5)[["fold", "arm", "sample", "dataset", "age", "pred",
+                                                          "split", "epoch"]].to_csv(
+                run_dir / f"predictions_f{f}_{arm}.csv.gz", index=False)
+            mae = {sp_: float(err[g.split == sp_].abs().mean()) for sp_ in ("val", "test")}
+            (run_dir / f"summary_f{f}_{arm}.json").write_text(json.dumps(
+                {"chosen_epoch": 5, "epochs_run": 25, "stop_reason": "x", "val_mae": mae["val"],
+                 "test_mae": mae["test"]}))
+    monkeypatch.setattr(at, "RESULTS_DIR", res)
+    monkeypatch.setattr(at, "P6", p6)
+    monkeypatch.setattr(at, "CV_PRED", tmp_path / "cv.csv.gz")
+    monkeypatch.setattr(at, "FIGURES_DIR", tmp_path / "fig")
+    monkeypatch.setattr(sys, "argv", ["x", "--run", "graphage_lso"])
+    at.main()
+
+    out = run_dir / "analysis"
+    paired = pd.read_csv(out / "paired.csv")
+    real, rew, none = "GraphAge (real graph)", "GraphAge (rewired graph)", "GraphAge (no edges)"
+    want = {(real, rew, "control"), (real, none, "control"), (real, "ElasticNet", "vs_baseline"),
+            (rew, "ElasticNet", "vs_baseline"), (none, "ElasticNet", "vs_baseline"),
+            (real, "LightGBM", "vs_baseline"), (real, at.MLP, "vs_baseline"), (real, at.ENET_REFIT, "vs_baseline")}
+    assert set(zip(paired.model, paired.reference, paired.kind)) == want
+    p = paired.set_index(["model", "reference"])
+    assert p.pooled_diff[(real, "ElasticNet")] == pytest.approx(1.0)
+    assert p.mean_diff[(real, "ElasticNet")] == pytest.approx(1.0)
+    assert p.reading[(real, "ElasticNet")] == "model better"
+    assert p.pooled_diff[(real, rew)] == pytest.approx(0.5)
+    assert p.reading[(real, rew)] == "model better"                 # 0.5 > 0.35, every study +0.5
+    assert p.pooled_diff[(none, "ElasticNet")] == pytest.approx(0.0, abs=1e-12)
+    assert p.reading[(none, "ElasticNet")] == "no clear difference"
+    met = pd.read_csv(out / "metrics.csv").set_index("model")
+    assert met.mae[at.MLP] == pytest.approx(t.e.mean() + 1.0)       # mean of seeds 0-2: e + 1
+    assert met.mae[at.ENET_REFIT] == pytest.approx(2 * t.e.mean())
+    assert (met.n_folds == 2).all() and (met.n == 36).all()
+    runs = pd.read_csv(out / "runs.csv")
+    assert (runs.status[runs.fold < 2] == "finished").all() and (runs.status[runs.fold >= 2] == "missing").all()
+    assert (tmp_path / "fig" / "fig_graphage_lso.png").exists()
