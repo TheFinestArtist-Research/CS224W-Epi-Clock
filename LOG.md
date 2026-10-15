@@ -1243,6 +1243,15 @@ every graph give the same fit) and will be overwritten.
   `--resume` at 08:52 (epochs 1-9 replayed from `ours_last.pth`).
 - Team page republished (version 3) with the P1 result; it is shared as "anyone with the link"
   (sharing unchanged).
+- P5 runner (`third_party/run_graphage_seq_lso.py`, 22 tests): implemented by a subagent from the
+  design; review wf_8dba9d31-f2c (6 agents) found no protocol, leakage or RNG issues; fixes applied
+  (the authors' loop catches Ctrl+C, which could have produced a finished-looking result; pins with
+  normalized line endings; version check; staged best checkpoint; exit codes 3/4/5; stale lock).
+  Protocol section 8 note at 10:04. Committed 5592713.
+- Schedule now (all queued, one heavy job at a time): `run_queue4.sh` runs P3 (15 runs, up to ~8 h
+  each) then P4 (10 runs, up to ~7.5 h each); `run_p5_after_p4.sh` then writes the P5 init reference,
+  runs the P5 smoke runs and the 10 P5 runs; P2 (PNA, ~15-20 h at the current pace) then
+  `run_p7.sh` (GAT/GIN/GraphSAGE) run next to them on the GPU.
 
 ### Open questions
 
