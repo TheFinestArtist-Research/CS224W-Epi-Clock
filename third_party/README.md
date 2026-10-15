@@ -81,11 +81,12 @@ public Kaggle datasets.
 | `search_graphage_order.py` | Tries to recover GraphAge's Kaggle file order from the training-graph fingerprint (see "Order search"). |
 | `make_local_copies.py` | Writes the working copies and their `CHANGES.json` from the pinned clones. |
 | `local_patches.py` | Runtime helpers: row-blocked `make_graph`, `gc.collect` after graph builds, `os.listdir` order, `plt.show` that saves figures, safe `torch.load`, atomic checkpoint saves, RAM checks, peak RAM, edge digest. |
-| `run_graphage.py` | Runs the GraphAge working copy cell by cell (`--mode infer`, `train`, or `train-timing`). |
+| `run_graphage.py` | Runs the GraphAge working copy cell by cell (`--mode infer`, `train`, `train-timing`, or `lso` for leave-study-out with graph controls). |
 | `run_graphage_seq.py` | Runs the graphage-seq script as written (`--mode train` or `train-timing`); `--mode infer` gets per-sample predictions of a finished training run's checkpoints with the authors' evaluation function. |
 | `graphage_seq_retrain_compare.py` | Our graphage-seq training run next to the authors' (per-epoch logs, selection rules, learning-rate schedule, per-sample test predictions, our baselines on the same rows); writes `figures/fig_graphage_seq_retrain.png`. |
 | `graphage_seq_runs_paired.py` | Our two graphage-seq reruns compared sample by sample (paired MAE differences, error correlation), and the authors' checkpoint through our code vs their released predictions. |
 | `compare_graphage_runs.py` | Puts the GraphAge inference runs (one per file order) side by side: edges, edge overlap, metrics, prediction shifts, edge digests. |
+| `../tests/test_graphage_lso.py` | The leave-study-out mode of `run_graphage.py` on toy data: split, study-grouped validation, rewiring, degree histogram, early stopping, resume, final scoring. |
 | `../tests/test_third_party_graph.py` | Blocked `make_graph` == authors' function (both codes); `os.listdir` hook; order recovery; pickle allowlist; fast fingerprint == `np.corrcoef`; edge digest; training resume == uninterrupted run; the authors' loops still match the hooks' assumptions. |
 
 Outputs go to `results/third_party/` (small CSV/JSON). Files the authors' code
@@ -635,6 +636,41 @@ Two checks (2026-10-13, `run_graphage_seq.py --mode infer`), both passed:
   predictions row by row (max difference 2.0e-5 years; `graphage_seq_runs_paired.py`).
 
 So the gap between their run and ours comes from training, not from how we evaluate.
+
+### GraphAge under leave-study-out (P3; code ready, not run yet)
+
+`run_graphage.py --mode lso --lso-fold F --arm {real,rewired,none}` runs the authors' training
+code on the Kaggle data with whole studies held out, as fixed in `reports/plan/protocol_p1.md`
+section 6. Runner-level hooks only; the authors' cells are unchanged:
+
+* **Split.** After cell 73 loads the studies (Spartan order, fixed for this mode), the rows are
+  regrouped: test = the studies of outer fold F in ElasticNet's seed-0 LSO folds
+  (`results/graphage_split/predictions_cv.csv.gz`; 3,707 samples, 37 studies, folds of 719 /
+  755 / 763 / 782 / 688). The sample IDs and study labels are checked against that file.
+* **Validation.** The authors' `KFold` is replaced by `StudyKFold`: the outer-training studies
+  go into 5 groups with `splits.group_folds` (seed 0), and the authors' fold 2 makes group 2 the
+  validation set. Sizes per outer fold: 569 rows / 8 studies, 634 / 3, 719 / 1 (GSE41037 alone),
+  582 / 10, 607 / 4.
+* **Graph arms.** `make_graph` builds the authors' graph on the inner-train rows; *rewired*
+  applies a vectorized double-edge swap to its undirected pairs (10 accepted swaps per edge, seed
+  0; degrees kept exactly, no self-loops or multi-edges, both directions listed) and gives each
+  pair a permuted real attribute row; *none* has no edges. Every arm uses the real graph's degree
+  histogram (the authors' function crashes with no edges; it returns the in-degree count indexed
+  by node ID times the number of training samples, which we reproduce as is). On a synthetic graph
+  of the real size (20,318 nodes, 2.32M pairs) the rewiring takes about 29 s.
+* **Stopping.** At most 100 epochs, or 20 epochs without a strict improvement of validation MAE;
+  `ours_best_val.pth` (validation only) is scored. The authors' "test < 5.5" flag is logged, not
+  used.
+* **Outputs** in `results/third_party/graphage_lso/`: `predictions_f<F>_<arm>.csv.gz` (sample,
+  dataset, age, prediction, split for every validation and test row), `train_log_f<F>_<arm>.csv`
+  and `summary_f<F>_<arm>.json` (chosen epoch, stop reason, recomputed vs logged MAE, edges,
+  degree check, timing, peak RAM/GPU). Any non-protocol setting makes a smoke run whose outputs
+  stay in the run folder; a finished full run is not overwritten.
+* Tests: `tests/test_graphage_lso.py` (toy data). A review workflow (wf_5e8aec55-892, 4 agents)
+  found no leakage and no protocol mismatch; its low-severity points were applied (fixed order,
+  NaN-safe epoch choice, smoke routing by value, overwrite guard).
+* Cost: about 10 GB RAM per run (one at a time), 190-210 s per epoch, up to about 5.8 h per run;
+  15 runs (5 folds x 3 arms) about 50-85 GPU-h.
 
 ### Training time on this machine (not run to the end)
 
