@@ -1,0 +1,54 @@
+{
+  "steps": [
+    "fit",
+    "tables"
+  ],
+  "models": [
+    "enet",
+    "lgbm",
+    "mlp"
+  ],
+  "folds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "device": "cpu",
+  "n_alphas": 40,
+  "eps": 0.001,
+  "max_iter": 5000,
+  "lgbm_leaves": [
+    7,
+    31
+  ],
+  "lgbm_lr": 0.05,
+  "lgbm_rounds": 4000,
+  "lgbm_patience": 200,
+  "lgbm_jobs": 4,
+  "mlp_lrs": [
+    0.002,
+    0.0005
+  ],
+  "mlp_regs": [
+    1.0,
+    0.1
+  ],
+  "mlp_epochs": 300,
+  "mlp_batch": 256,
+  "mlp_eval_every": 10,
+  "mlp_seeds": [
+    0,
+    1,
+    2
+  ],
+  "gpu_max_used_gb": 11.0,
+  "gpu_poll_s": 180,
+  "min_free_ram_gb": 6.0,
+  "resume": true,
+  "out_dir": "G:\\My Drive\\Education\\Stanford\\CS224W - Machine Learning with Graphs\\Projects\\Agent\\results\\graphage_lso_baselines",
+  "runtime_min": 140.2,
+  "torch": "2.14.1+cu130",
+  "date": "2026-10-15"
+}

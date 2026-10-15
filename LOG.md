@@ -1161,6 +1161,23 @@ every graph give the same fit) and will be overwritten.
   2,000 CpGs), LSO on the ComputAgeBench training cohorts. It does not say that graphs never help,
   and it says nothing about published GNN clocks (P3-P5 test those under this protocol).
 
+### Results: P6 (baselines on the P3 rows; `results/graphage_lso_baselines/`, CPU, 04:47-07:08)
+
+- Pooled LSO test MAE over the 3,707 Kaggle samples (seed-0 folds; inner-train rows, choices on
+  the validation group, no refit): ElasticNet 5.396 (study-macro 5.765), LightGBM 6.156,
+  AltumAge-style MLP 6.550 / 7.487 / 6.947 for seeds 0-2 (seed ensemble 6.812). These are the
+  numbers P3 (GraphAge) and P4 (RelAge-GNN) will be compared with.
+- The earlier ElasticNet on the same folds (all outer-train rows, penalty by inner 5-fold LSO CV,
+  refit) has 6.246. Per fold, the penalty choice moves the test MAE a lot: fold 1 9.66 (smallest
+  penalty on the grid, 1,765 CpGs) vs 3.91 here (index 23, 143 CpGs); fold 3 4.95 vs 6.33 (here
+  the grid edge). So under LSO the ElasticNet result depends on how the penalty is tuned by up to
+  about 1 year pooled; both numbers will be reported.
+- LightGBM stopped early in every fold (best round 150-683 of 4,000). The run used the code before
+  the review fixes, so `fits.csv` has the old `rounds_at_cap` column (False everywhere, and the new
+  `cap_may_bind` would also be False) and there is no `settings.json`; the tables were rebuilt
+  with the fixed code (`--steps tables`; no duplicate rows). The P3 rows are compared once P3
+  predictions exist (`p3_rows_checked.json` is empty now).
+
 ### Verification
 
 - P1 analysis: wf_9a86d8b5-814 (3 agents). An independent recomputation (no import from src/)
@@ -1192,6 +1209,6 @@ every graph give the same fit) and will be overwritten.
 
 ### Next steps
 
-- P6 ends on CPU (about 07:30); P2 and the P3 full queue run now; P4 full runs after P3.
+- P2 and the P3 full queue run now; P4 full runs after P3. After each P3 run: `baselines_graphage_lso.py --steps tables` to check the P3 rows.
 - P5 (graphage-seq LSO hooks) code; Graph-EN for P6 once P3 graph edge lists exist.
 - Add the P1 result to the proposal draft (local first).
