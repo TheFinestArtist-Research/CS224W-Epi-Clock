@@ -1263,3 +1263,45 @@ every graph give the same fit) and will be overwritten.
 - P2 and the P3 full queue run now; P4 full runs after P3. After each P3 run: `baselines_graphage_lso.py --steps tables` to check the P3 rows.
 - P5 (graphage-seq LSO hooks) code; Graph-EN for P6 once P3 graph edge lists exist.
 - Add the P1 result to the proposal draft (local first).
+
+## Session 10, continued - 2026-10-15 (13:07-13:32): first P3 run, P3-P5 analysis code
+
+### What changed
+
+- P3 fold 0 real (GraphAge, LSO) finished at 13:06 (exit 0). Committed 3128f35. The P6 row check
+  passed (`p3_rows_checked.json` lists the file). Fold 0 rewired started at 13:07.
+- Protocol section 8, 13:14 entry (committed 6ff92cf before any control-arm result): the P3-P5
+  reading rule. Per test study d = MAE(reference) - MAE(model); the mean over studies with the SE
+  clustered by outer fold (t, 4 df). A difference counts only if the 95% CI excludes 0 and the
+  pooled-MAE difference is larger than 0.35 years in the same direction (twice the gap between our
+  two same-seed within-study GraphAge retrains, 3.258 vs 3.083). Otherwise "no clear difference";
+  no equivalence claims.
+- New `src/analyze_third_party_lso.py` (16 tests) for P3, P4 and P5: run statuses (finished,
+  not trained by the stall rule, started with no summary, missing), row, finiteness and
+  summary-MAE checks against P6, pooled and per-study metrics, the paired table with the reading,
+  and `figures/fig_<run>.png`. `--fold-tag F=TAG` reads a rerun fold. Review wf_0866efd3-4dc
+  (7 agents): no wrong numbers; an independent recomputation matched to 1e-14. Fixes: stalled
+  runs were listed as "missing", no NaN or summary checks, figure labels. Commits 9c70681, d94988f.
+
+### Results
+
+- P3 fold 0 real: the validation MAE chose epoch 38 of 58 (stopped after 20 epochs without
+  improvement); validation MAE 2.514, test MAE 6.703. About 303 s per epoch; peak RAM 10.1 GB, GPU
+  1.6 GB. One fold only, so no reading yet. On fold 0, the pooled test MAE difference vs P6's
+  ElasticNet is -0.10 years (GraphAge slightly worse), and the mean over the fold's studies is -0.85.
+- P2 (PNA) is slow: outer fold 0 took 41 min, but fold 1 had not finished after 6 h. The P2
+  process holds 13.2 GB of dedicated GPU memory plus 2.5 GB of shared (system) memory, so part of
+  its GPU memory spilled into system RAM. Free RAM is about 6 GB, with 94% of the commit limit in use.
+
+### Open questions
+
+1. P2: let it run, or restart it at a fold boundary under less memory pressure? Waiting for fold 1's
+   per-model times first.
+2-5 as before: proposal edits (due Oct 20), plan defaults, Gmail draft question 1, copying the
+   rerun checkpoints, RGCN controls for P7.
+
+### Next steps
+
+- After each P3 run: check the summary and the P6 row check; rerun `analyze_third_party_lso.py`
+  when all arms of a fold exist.
+- Decide on P2 when fold 1 ends.
