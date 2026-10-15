@@ -1021,3 +1021,79 @@ every graph give the same fit) and will be overwritten.
 
 - Team review of the draft; then port to LaTeX or export the PDF, and submit by Oct 20, 11:59pm PT.
 - graphage-seq r2 rerun and the two checkpoint checks (paused/queued from session 7) when resumed.
+
+## Session 9 - 2026-10-14/15: readiness plan, second reruns, P0 protocol, P1 started
+
+### What changed
+
+- Readiness workflow (wf_f667e56f-130, 9 agents): `reports/plan/plan_real_question.md` and
+  `readiness_surveys_2026-10-14.json`. Answer: the real question can be answered with the data on
+  disk (55.7 of 100 GB); the limits are code and GPU time. Priority list P0-P10 (P1-P9 about
+  145-185 GPU-h). Decisions for Leonardo listed there; the defaults are in use until he answers.
+- Per Leonardo (2026-10-14): use the related papers' public code (including RelAge-GNN) without
+  waiting for author replies (memory note). RelAge-GNN's 7 non-LFS files downloaded to
+  `../Data/external/code/RelAge-GNN/` with a manifest; provenance in `third_party/README.md`.
+  Correction: the Git LFS files (data, 42.5 MB checkpoint) are retrievable through the file API.
+- graphage-seq rerun #2 (ended 2026-10-13 08:20), its inference, and the two checks;
+  new `third_party/graphage_seq_runs_paired.py` (runs compared at the same checkpoint rule).
+- GraphAge rerun #2: stopped by a reboot after epoch 86, resumed with `--resume` (model,
+  optimizer, scheduler and RNG restored) at epoch 87 on 2026-10-14 23:14, ended 2026-10-15 02:39.
+- P0: `reports/plan/protocol_p1.md` committed before P1 started (0c7cd0e, 02:43); amendments in
+  its section 8, all made before any P1 result was read. `src/extend_folds.py` adds outer folds
+  for seeds 3-9 after checking that it reproduces seeds 0-2. `analyze_controls.py --cohort`:
+  the primary test is a two-way cluster-robust t test on mean d over (seed, cohort) cells
+  (clusters: (seed, fold) units and cohorts), Holm over the three controls, TOST at +-0.3.
+- `train_gnn.py`: PNA controls take the degree histogram of the graph they are made from (the
+  empty graph gave NaN; test added); `--eval-batch`.
+- P1 started 02:43: `--out-tag _p1` (enet, mlp, gcn x 4 graphs) and `_p1_linear` (enet, lgbm,
+  genet, genet_rewired), LSO, seeds 0-9.
+- A forked agent is writing the P3 runner (`run_graphage.py --mode lso`, `tests/test_graphage_lso.py`).
+
+### Results
+
+- graphage-seq (test MAE; validation-chosen / lowest test / last epoch): authors 3.192 / 3.149 /
+  3.152; our run 1 3.471 / 3.300 / 3.305; run 2 3.416 / 3.323 / 3.333. Run 2 - run 1: -0.056,
+  +0.022, +0.028 (SE over rows 0.025-0.028); error correlation 0.99. Each run vs the authors'
+  checkpoint at the same rule: +0.15 to +0.28, error correlation 0.90-0.92.
+  Checks: our checkpoints through the MIT code give 3.471 / 3.300 / 3.305; the authors'
+  checkpoint through our code gives 3.192 / 3.149 / 3.152 and matches their released test
+  predictions (max difference 2e-5 years). So the gap is in training, not evaluation.
+  Interpretation (corrected by the verification workflow): all three runs share the seed, and our
+  two runs converge only after both cut the learning rate at epochs 31 and 30; the authors' run
+  missed that cut by 0.011 years of validation MAE and cut first at epoch 54. A setup difference
+  cannot be told apart from chance yet. (In chat on 2026-10-14 I called the gap systematic; that
+  was too strong.)
+- GraphAge (validation-chosen / last epoch): run 1 3.258 / 3.141, run 2 3.083 / 3.080; paper
+  3.207. First learning-rate cut at epoch 48 vs 35.
+- Pilot re-analysed with the new cohort-level test (`results/paired_controls_cohort_pilot.csv`,
+  3 seeds): GCN real vs rewired / ER / empty mean d -0.41 / -0.60 / -0.55 (cluster SE 0.40-0.57,
+  Holm p 0.70 each): inconclusive. Graph-EN vs its controls: |d| <= 0.002, equivalent. The old
+  cohort Wilcoxon had given p = 0.005 for GCN vs ER.
+- A/A check (`results/paired_controls_cohort_aa_check.csv`): two identical GCN fits differ by
+  mean d 0.42 on the cohort scale (cluster SE 0.40, p 0.32). So the GCN refit noise on this scale
+  is about 0.6 per seed; with 10 seeds the equivalence outcome (+-0.3) may be out of reach.
+
+### Verification
+
+- Workflow wf_51c3af7c-22b (5 checkers + a skeptic per finding, 40 agents): 35 findings, 20
+  confirmed. Applied: primary test (cohorts are not independent units), symmetric reading rules,
+  margin justification, the graphage-seq interpretation above, SE and range wording, RelAge paths
+  and file list, the RelAge-GNN G2 definition (paper vs code), the permission wording, protocol
+  wording (MLP architecture, degree cap, ER edge count, inner validation, rerun noise).
+
+### Problems on the way
+
+- I wrote guessed clock times into the protocol three times; each was corrected from `date`.
+- The two P1 runs together use about 12-15 GB of the 16 GB GPU memory.
+
+### Open questions
+
+1. Leonardo: confirm or change the defaults in `plan_real_question.md` section 5.
+2. Leonardo: keep question 1 (public use of the weights) in the unsent Gmail draft to Yao Li?
+3. Leonardo: copy the 2.2 GB of rerun checkpoints out of the session temp folder (Storage Sense
+   may delete it)? Target outside Projects needs permission.
+
+### Next steps
+
+- When P1 ends (about 07:00): run the analysis exactly as in `protocol_p1.md`, then report.
+- P2 (PNA x 4 graphs x 3 seeds) after P1; P3 smoke test after the runner is reviewed.
