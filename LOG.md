@@ -1228,6 +1228,22 @@ every graph give the same fit) and will be overwritten.
   stall check every 2 minutes and the P6 row check after each P3 run. P2 keeps running on its own
   (first fold took 41 min next to the GPU-sharing runs, so about 10 h for 15 folds).
 
+### Later on 15 Oct (08:30-08:55)
+
+- P7 waiter (`run_p7.sh`): GAT, GIN, GraphSAGE x 4 graph arms, 3 seeds, LSO, starts when P2 ends;
+  scope fixed in protocol section 8 (08:30) before any P7 run. RGCN controls to be fixed later.
+- P5 design workflow (wf_718654fd-a29, 3 agents): new file `run_graphage_seq_lso.py`, initial-weight
+  equality against a within-study GPU reference, 10-epoch stall rule. Finding: graphage-seq's
+  healthy within-study runs have training R2 <= 0 in epochs 1-4, so the 5-epoch rule would misfire;
+  protocol section 8 (08:51) now uses 5 epochs for P3 and 10 for P4 and P5, plus the P5 rules.
+  (I first wrote 09:10 for that entry; corrected from `date`. New memory note: always run `date`
+  in its own call first.)
+- Queue swap: `run_queue4.sh` replaces queue3 (per-model stall epochs). Mistake: killing queue3's
+  child processes also killed the running P3 fold-0 real run at epoch 10; queue4 resumed it with
+  `--resume` at 08:52 (epochs 1-9 replayed from `ours_last.pth`).
+- Team page republished (version 3) with the P1 result; it is shared as "anyone with the link"
+  (sharing unchanged).
+
 ### Open questions
 
 1-3 as in session 9 (plan defaults, Gmail draft question 1, copying the rerun checkpoints).
