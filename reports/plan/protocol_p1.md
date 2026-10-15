@@ -161,3 +161,12 @@ sample-weighted mean instead of the cohort mean; per-fold pairs as in the pilot
     cohort-scale numbers. The margin is unchanged.
   - Wording only (no change to code or runs): inner validation (section 2), MLP architecture,
     degree cap, Erdos-Renyi edge count and rerun noise (section 3), GSE147740 (section 4).
+- 2026-10-15 04:38 PDT, during the run (not a change to the plan): both P1 Python processes ended
+  at 04:38:38 without a traceback, most likely the harness's low-memory stop. The checkpoints were
+  intact: 26 of 50 outer folds of `gnn_pilot_p1` and 31 of 50 of `gnn_pilot_p1_linear` were
+  complete. Both runs were restarted at about 04:48 with `--resume`, which keeps the finished
+  folds and reruns the rest. Every fold is seeded by (seed, fold), so the resumed folds are the
+  same jobs as in an uninterrupted run (up to the GPU nondeterminism of section 3). While
+  diagnosing the stop I read the last lines of both logs. They showed the per-fold test MAEs of
+  4 outer folds of the GCN run (seed 4 folds 2-4, seed 5 fold 0) and about 3 of the linear run
+  (seed 5 folds 2-4, seed 6 fold 0). Nothing in sections 1-7 was changed after that.
