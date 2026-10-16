@@ -885,7 +885,9 @@ def main() -> None:
         prev_pred = pd.read_csv(out / "predictions_partial.csv.gz", float_precision="round_trip")  # exact floats
         prev_info = prev_info[prev_info.model.isin(args.models)]
         n_models = prev_info.groupby(["protocol", "seed", "fold"]).model.nunique()
-        done = {k for k, v in n_models.items() if v == len(set(args.models))}
+        # A fold also needs its saved predictions: runs before 2026-10-16 wrote folds.csv first.
+        saved = prev_pred[prev_pred.model.isin(args.models)].groupby(["protocol", "seed", "fold"]).model.nunique()
+        done = {k for k, v in n_models.items() if v == len(set(args.models)) and saved.get(k, 0) == v}
         keep = lambda d: d[[k in done for k in zip(d.protocol, d.seed, d.fold)]]  # noqa: E731
         all_info = keep(prev_info).to_dict("records")
         base_cols = ["SampleID", "protocol", "seed", "fold", "model", "pred"]
@@ -900,10 +902,12 @@ def main() -> None:
                                    feats=feats)
                 all_pred.append(p)
                 all_info += info
-                pd.DataFrame(all_info).to_csv(out / "folds.csv", index=False)          # checkpoint
+                # Checkpoint: predictions first, then folds.csv, so every fold in folds.csv has its
+                # predictions (--resume keeps the folds listed in folds.csv).
+                pd.concat(all_pred).to_csv(out / "predictions_partial.csv.gz", index=False)
+                pd.DataFrame(all_info).to_csv(out / "folds.csv", index=False)
                 if torch.cuda.is_available():
                     torch.cuda.empty_cache()
-                pd.concat(all_pred).to_csv(out / "predictions_partial.csv.gz", index=False)
 
     pred = pd.concat(all_pred, ignore_index=True)
     pred = pred.merge(samples[["DatasetID", "Platform", "CellType", "Age"]].rename(columns={"Age": "age"}),
