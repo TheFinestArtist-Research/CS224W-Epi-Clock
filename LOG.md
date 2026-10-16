@@ -1356,3 +1356,26 @@ rerun checkpoints, RGCN controls for P7.
 - P2 should take about 10 h (14 outer folds at about 41 min each) if the cap holds. Check the
   time of fold 1.
 - P3 folds 1-4 should take about 46 h (real about 5 h, rewired about 6 h, none under 1 h).
+
+## Session 10, continued - 2026-10-15 (19:47-20:05): review fixes (wf_2c76f263-0cf)
+
+### What changed
+
+- A review workflow (8 agents) checked the queue, `mark_stalled.py`, the 19:44 protocol entry
+  and the GPU cap. Four findings held up under adversarial checks; all are fixed:
+  1. The stall check counted log lines, not epochs. An epoch that reruns after a killed try is
+     printed twice (it happened once, for fold 0 real epoch 10). Now one line per epoch.
+  2. The P5 init check and smoke runs refuse to run twice, so a restarted queue would stop at
+     P5. `run_queue6.sh` skips them when they already ran.
+  3. The GPU cap 0.75 could still overflow the card: the P3 process holds 3.55 GiB, not
+     1.9 GiB. P2 moves to 0.62 at its next fold boundary (`swap_p2_at_boundary.sh`), and the
+     P7 waiter was replaced (`run_p7c.sh`, 0.62).
+  4. A failed stall record now stops the queue, and the P2/P7 runners log the real exit code.
+- `run_queue6.sh` replaced queue5 at 20:02. It first watches the P3 fold 1 real run that queue5
+  started (same stall rule), then goes on as before.
+- Protocol section 8, 20:03 entry: these mechanics, plus a wording fix (below).
+
+### Results
+
+- Correction to the 19:20-19:47 entry: the none run's validation MAE (about 21 years) is close
+  to a constant prediction, but below what the inner-train mean age gives (22.9 years).

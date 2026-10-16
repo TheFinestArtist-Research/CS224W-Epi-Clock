@@ -307,3 +307,18 @@ sample-weighted mean instead of the cohort mean; per-fold pairs as in the pilot
     0.75`; P7 gets the same cap. In 3-epoch probes, two uncapped runs of the same PNA model
     already differed after epoch 1 (GPU scatter atomics), so `train_gnn.py` runs are not
     bit-reproducible on this GPU; the cap adds no difference beyond that.
+- 2026-10-15 20:03 PDT, wording and run mechanics only (review wf_2c76f263-0cf, 8 agents; no P3,
+  P4 or P5 result since 19:44):
+  - Wording fix for the 19:44 entry: the none run's validation MAE (20.9-21.5) is close to a
+    constant prediction, but below what the inner-train mean age gives (22.9; the median gives
+    22.7). Its training MSE (about 655) against the inner-train age variance (643.9) matches the
+    training R2 of about -0.02.
+  - The stall rule counts epochs, not log lines. The authors print the epoch line before
+    validation and before our checkpoint, so a try killed in between reruns that epoch on
+    `--resume` and prints it again. The queue and `mark_stalled.py` now keep one line per epoch
+    (the last one, as in the run's history). This happened once so far (fold 0 real, epoch 10,
+    after the first 5 epochs, so the rule was not affected).
+  - If writing a stall record fails, the queue stops (a stalled run without a record would be
+    resumed later).
+  - GPU cap 0.62 (9.9 GiB) instead of 0.75 for P2 (from its next outer fold) and P7: a P3 run
+    holds 3.55 GiB of GPU memory with its CUDA context, not the 1.9 GiB its allocator reports.

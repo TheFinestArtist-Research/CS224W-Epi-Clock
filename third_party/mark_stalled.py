@@ -28,8 +28,15 @@ R2_LINE = re.compile(r"^Epoch (\d+)/1000, Loss.*R2: (-?[0-9.eE+-]+)")
 
 
 def train_r2(log_text: str) -> list[float]:
-    """Training R2 of every "Epoch k/1000, Loss ..., R2: x" line, in log order."""
-    return [float(m.group(2)) for line in log_text.splitlines() if (m := R2_LINE.match(line))]
+    """Training R2 per epoch from the "Epoch k/1000, Loss ..., R2: x" lines, in epoch order.
+
+    The authors print this line before validation and before our checkpoint. A try killed after
+    the line but before the checkpoint reruns that epoch on --resume and prints it again; the
+    last line of an epoch is the one the run's history keeps, so it wins.
+    """
+    by_epoch = {int(m.group(1)): float(m.group(2))
+                for line in log_text.splitlines() if (m := R2_LINE.match(line))}
+    return [by_epoch[k] for k in sorted(by_epoch)]
 
 
 def stall_record(r2: list[float], n: int, log_csv: Path | None, fold: int, arm: str, tag: str) -> dict:

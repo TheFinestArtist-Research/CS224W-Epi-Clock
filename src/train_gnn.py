@@ -775,9 +775,10 @@ def main() -> None:
                          "CpGs observed (the 27K arrays, GSE156994 and GSE214297) instead of stopping")
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--gpu-mem-fraction", type=float, default=0.0,
-                    help="cap this process's CUDA memory at this fraction of the card (0 = no cap; memory "
-                         "only, the computation is the same). Without a cap the allocator cache of a long "
-                         "PNA run grew to 13 GB and spilled into system RAM when another job used the GPU")
+                    help="cap PyTorch's caching allocator at this fraction of the card (0 = no cap). The "
+                         "CUDA context (about 0.5 GB) comes on top. Memory only: results differ no more than "
+                         "two uncapped runs do. Without a cap the cache of a long PNA run grew to 13 GB and "
+                         "spilled into system RAM when another job used the GPU")
     ap.add_argument("--out-tag", default="")
     ap.add_argument("--plot-only", action="store_true")
     ap.add_argument("--summarize-only", action="store_true", help="recompute metrics from predictions.csv.gz")
