@@ -1402,3 +1402,58 @@ rerun checkpoints, RGCN controls for P7.
 
 - P2 should end around 07:30-08:30 on Oct 16, then P7 starts on its own.
 - Queue6 starts the next P3 run only when free RAM is at least 12 GB.
+
+## Session 10, continued - 2026-10-16 (00:08-06:10): P2 done, P3 fold 1 done, P7 started
+
+### What changed
+
+- P2 (PNA, 3 seeds, LSO) finished at 05:55. `analyze_controls.py --runs gnn_pilot_p2 --cohort
+  --tag _p2` (primary, protocol section 4 via section 6) and the per-fold version (`--tag _p2`).
+- A verification workflow (wf_a7dc09b3-394, 4 agents) recomputed every number from
+  `predictions.csv.gz` with its own code (exact match), checked the reading rule, the run
+  integrity after the restarts (75 fold rows, 7,418 samples per seed and model, folds equal to
+  `outer_folds.csv`) and `train_gnn.py`. No problem changes the result. Low-severity notes:
+  - `train_gnn.py` wrote `folds.csv` before `predictions_partial.csv.gz`; a kill between the two
+    would make `--resume` skip a fold. Fixed (3cb0833): predictions are written first, and
+    `--resume` keeps a fold only if its predictions were saved. P2 did not hit this.
+  - `results/gnn_pilot_p2/config.json` keeps only the last call: cap 0.62 and its runtime.
+    Seed 0 fold 0 ran with no cap and fold 1 with 0.75 (protocol section 8, 19:44 and 20:03).
+  - `pna_er` and `pna_empty` use the real graph's degree histogram for the PNA scalers (fixed in
+    the code before P2 started). The write-up should say so.
+- P7 (GAT, GIN, GraphSAGE x 4 graph arms, enet) started on its own at 05:57.
+
+### Results
+
+- P2 primary test (mean d over 132 seed x cohort cells, d = MAE(control) - MAE(real), so
+  positive = the real graph helps; 15 (seed, fold) units, 44 cohorts, df 14):
+
+  | Control | Mean d (years) | 90% CI | Holm p |
+  |---|---|---|---|
+  | No edges | -0.31 | -0.63 to 0.01 | 0.32 |
+  | Erdos-Renyi | -0.12 | -0.57 to 0.33 | 0.64 |
+  | Rewired | -0.30 | -0.75 to 0.15 | 0.51 |
+
+  Reading: **inconclusive** (also without GSE147740). The point estimates favor the controls.
+  With 3 seeds the test has low power: the 90% CIs are 0.32-0.45 years wide on each side, more
+  than the 0.3 margin, so "no useful graph effect" could not be reached.
+- PNA vs ElasticNet: -1.15 years in cohort-mean MAE (p = 0.0006).
+- Pooled MAE, mean +- SD over 3 seeds: ElasticNet 3.42 +- 0.17, PNA 4.72 +- 0.07, no edges
+  4.34 +- 0.46, ER 4.71 +- 0.36, rewired 4.45 +- 0.32.
+- Per-fold sensitivity (rough guide; folds share training rows): the real graph beat no edges
+  in 3 of 15 folds (mean -0.39, 95% CI -0.76 to -0.02), ER in 7, rewired in 5.
+- P3 fold 1: real stopped at epoch 31 (chose 11; val 7.93, test 4.22); rewired at epoch 29
+  (chose 9; val 7.43, test 5.75); none was not trained (stall rule; training R2 -0.195, -0.012,
+  -0.032, -0.022, -0.019). In fold 1 the rewired graph kept 29.3% of the real pairs (fold 0:
+  9.4%); this fold's real graph is denser (3.07 M pairs vs 1.45 M). Interim, folds 0-1 only
+  (descriptive, no reading): real vs rewired +0.81 years pooled, real vs P6 ElasticNet -0.20.
+- P3 fold 2 real started at 04:31, about 470-520 s per epoch, RAM peak 9.1 GB.
+
+### Open questions
+
+- None new. The five pending decisions for Leonardo are unchanged (proposal edits first).
+
+### Next steps
+
+- P7: 13 models x 15 folds; then `analyze_controls.py --runs gnn_pilot_p7 --cohort --tag _p7`
+  (one test per GNN family, as in protocol section 8, 08:30 entry).
+- P3 folds 2-4, then P4 and P5 (queue6).
