@@ -413,3 +413,8 @@ sample-weighted mean instead of the cohort mean; per-fold pairs as in the pilot
       treat it as live; `mark_stalled.py` refuses to overwrite a record. P5 pins `run_relage.py`,
       so P5's initial-weight reference is written only after this change.
   - P5 keeps its own rules (10-epoch stall window, selection and patience as in the 08:51 entry).
+- 2026-10-16 15:49 PDT, run mechanics only (no P5 run or P5 result exists yet; P7 finished at
+  15:46): P5 starts now (`run_queue10.sh`, the P5 part of `run_queue8.sh` unchanged) instead of
+  after P4, which waits for its within-study check. P5's rules do not change. P5 pins
+  `run_relage.py`; if the E <= 40 branch changes that file, P5 runs after the change fail the pin
+  check (exit code 4) and the P5 initial-weight reference is regenerated and recorded here.
