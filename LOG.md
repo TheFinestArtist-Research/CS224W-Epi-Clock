@@ -1484,3 +1484,37 @@ rerun checkpoints, RGCN controls for P7.
   started at 11:45 (P4 smoke: RAM peak 8.8 GB, GPU 2.1 GB reserved). Protocol section 8, 11:45
   entry.
 - New watcher `watch_all3.sh` (queue7, queue8, P7).
+
+## Session 10, continued - 2026-10-16 (13:35-15:12): P4 fold 0 real stalled; diagnosis
+
+- P4 (RelAge-GNN) fold 0 real hit the 10-epoch stall rule at 13:35: training R2 -1.45, -1.00,
+  -0.55, -0.24, -0.09, -0.03, -0.02, -0.01, -0.03, -0.03. `run_queue8.sh` stopped as planned
+  (P5 waits behind it). Record: `results/third_party/relage_lso/stalled_f0_real.json`.
+- Diagnosis (inner-train rows only; `third_party/diag_relage_init.py`, output
+  `diag_f0_real_init.json`): the output was the same for every sample. The training MAE per age
+  group was |age - c|, with c rising from about 3 to 33 years. In eval mode the prediction SD
+  across 48 rows was 0.004 years at initialization and 0.00004 at epoch 9 (age SD 27.1). The
+  start is not dead (22% of the node values entering the MLP are nonzero at init, 87% at epoch 9),
+  and 20 other initial weights also start almost constant (SD 0.001-0.011). The inputs are right:
+  beta varies across samples (SD 0.064); the 9 annotation features are constant and in [0, 1].
+  So no bug was found. The model has to amplify a small beta signal through a 1-unit merge layer,
+  at the constant lr 3.2e-5.
+- Within-study check (`third_party/diag_relage_within.py`, started 13:58, 40 epochs, about 5-7 h):
+  the same code path on the authors' own split; only its training R2 per epoch is read, and only
+  after it ends. It starts from the same initial weights as LSO fold 0 (sum 904.9629099650774).
+  The rule for using it was fixed beforehand: protocol section 8, 13:56 and 15:12 entries.
+  - No epoch with training R2 > 0 in 40 epochs: P4 ends with a neutral note; its GPU time goes to
+    P5.
+  - E <= 40: P4 continues with a stall window of max(40, E + 20), selection and patience only from
+    the run's first epoch with training R2 > 0, and an initial-weight check. Code changes and tests
+    come first; fold 0 real resumes from epoch 9.
+- Review wf_6b62ee4b-ab5 (11 agents): every number checked out. Main point: rule (2) needs code.
+  Resuming with today's runner would pick the epoch-1 model (val MAE 18.89 at epoch 1, rising
+  after), so nothing in P4 resumes until the code change. Wording and rule details went into the
+  15:12 entry.
+- Watcher fix: `watch_all3.sh` counted "0\n0" when a log had no match (grep -c || echo 0), so the
+  queue8 check errored every loop. `watch_all4.sh` fixes this and takes `QUEUES` (now "7").
+- What I saw that I should not rely on: the epoch 9 test MAE line of the stalled P4 run (log tail),
+  and the last 9 lines of the P7 log (seed 2, fold 1 test MAEs). Nothing depends on them.
+- Next: wait for the within-study check, then apply the branch. P3 fold 2 real and P7 keep
+  running. Open decisions for Leonardo are unchanged (proposal edits for Oct 20 first).
