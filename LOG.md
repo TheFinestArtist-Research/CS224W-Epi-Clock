@@ -1578,3 +1578,29 @@ rerun checkpoints, RGCN controls for P7.
 
 - P4 waits for the within-study check (results after it ends). P5 (queue10) started at 15:49.
   P3 continues (fold 2 real).
+
+## Session 10, continued - 2026-10-16 (15:49-16:58): P5 started; P4 fit-rule code prepared; queue6 fix
+
+- P5 (graphage-seq LSO) runs now (`run_queue10.sh`, protocol section 8, 15:49): init check
+  15:49-15:51 (the reference pins `run_relage.py` as committed, sha256 prefix aec1490ea37d), the
+  three smoke runs 15:51-15:58, fold 0 real from 15:58.
+- Correction to the 11:41-11:50 entry: "`run_queue6.sh` was stopped" was wrong. Only its task
+  wrapper was killed at 11:44; the script itself (bash pid 1484) kept waiting for the P3 fold 2
+  real run it had started. Once that run ended, it would have started P3 runs next to
+  `run_queue7.sh`, and later its old 10-epoch P4 part. Found by review wf_b02cf27c-891. Stopped at
+  16:53 with `kill 1484` (the bash only); the P3 python (Windows pid 32108) still runs, and
+  `run_queue7.sh` watches it. No duplicate run had started.
+- P4 fit-rule code (for the E <= 40 branch only) is written and tested in a scratch copy, not in
+  the repo, because P5 pins `run_relage.py`:
+  `FitRuleHooks` (selection and patience from the first epoch with training R2 > 0; stall window
+  W = max(40, E + 20), read from the check's JSON; the initial parameter sum must be
+  904.9629099650774; `--drop-stored-best` for fold 0 real; W and the dropped best kept in
+  `ours_last.pth`); the runner writes the stall record and exits with 3, and fatal fit-rule
+  checks exit with 5; `mark_stalled.py` never overwrites a record. Tests in the scratch copy:
+  35 RelAge and mark_stalled tests, 53 P3/P5 tests, all pass. Reviewed by wf_b02cf27c-891
+  (9 agents); its points are in the second version.
+- If E <= 40: commit that code, regenerate P5's reference at P5's next run start (exit 4, as the
+  15:49 entry says), rename the 10-epoch record, then start the new P4 queue. If not: P4 ends and
+  the scratch code is dropped.
+- Watchers: `watch_all4.sh` with `QUEUES=10` never fired (no start count for queue 10);
+  `watch_all5.sh` replaces it.
