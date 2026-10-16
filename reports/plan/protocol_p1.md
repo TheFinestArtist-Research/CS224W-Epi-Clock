@@ -284,3 +284,26 @@ sample-weighted mean instead of the cohort mean; per-fold pairs as in the pilot
   - Each comparison uses the folds that every compared model finished. A stalled or missing fold
     is listed and left out.
   - Code: `src/analyze_third_party_lso.py`.
+- 2026-10-15 19:44 PDT, after the P3 fold 0 none run hit the stall rule, before any other P3 run
+  and before any P4 or P5 run. By then I had seen the fold 0 rewired summary (validation-chosen
+  epoch 51 of 71, test MAE 6.75) and the none run's epoch 1 line of its log.
+  - P3 fold 0, arm none (no edges): training R2 -0.151, -0.021, -0.015, -0.017 and -0.021 in
+    epochs 1-5 (-0.017 and -0.012 in epochs 6-7, before the queue stopped it); validation MAE
+    20.9-21.5, about what the mean age gives. Reported as not trained (`stalled_f0_none.json`,
+    written by `third_party/mark_stalled.py`); not resumed.
+  - Not the 08:01 initialization bug: a diagnostic that stops at the start of epoch 1 found the
+    same initial parameters in the none and real arms of fold 0 (sum -43.4447741620, as in the
+    within-study run; same parameter hash and the same torch CPU and CUDA RNG states). The arms
+    differ only in the graph.
+  - Rule change: a stall in a none-arm run (P3, P4 or P5) is reported as not trained, and the
+    queue goes on with the next run. A stall in a real or rewired run still stops the queue (both
+    learned on fold 0, so a stall there would point to a bug). No rerun with other settings. If
+    the none arm stalls on every fold, the real-vs-none comparison has no folds; we then report
+    that the model did not train without edges under the authors' settings, and we draw no
+    conclusion about the graph's value from it. The real-vs-rewired comparison is not affected.
+  - Run mechanics only: P2 was stopped in outer fold 1 after 12 h without output (fold 0 took
+    41 min; its allocator cache had grown to 13 GB and spilled into system RAM next to a P3 run).
+    It restarted with `--resume` (fold 0 kept, fold 1 from the start) and `--gpu-mem-fraction
+    0.75`; P7 gets the same cap. In 3-epoch probes, two uncapped runs of the same PNA model
+    already differed after epoch 1 (GPU scatter atomics), so `train_gnn.py` runs are not
+    bit-reproducible on this GPU; the cap adds no difference beyond that.
