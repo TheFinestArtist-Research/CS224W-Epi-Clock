@@ -1518,3 +1518,63 @@ rerun checkpoints, RGCN controls for P7.
   and the last 9 lines of the P7 log (seed 2, fold 1 test MAEs). Nothing depends on them.
 - Next: wait for the within-study check, then apply the branch. P3 fold 2 real and P7 keep
   running. Open decisions for Leonardo are unchanged (proposal edits for Oct 20 first).
+
+## Session 10, continued - 2026-10-16 (15:46-16:01): P7 done (GAT, GIN, GraphSAGE)
+
+### What changed
+
+- P7 finished at 15:46: GAT, GIN and GraphSAGE, each with the real co-methylation graph and the
+  rewired, Erdos-Renyi and empty controls, plus ElasticNet; LSO, seeds 0-2 (15 units x 13 models).
+  It ran in two parts: 05:57-11:17 (9 units) and 11:42-15:46 (6 units), about 9.4 h in total.
+  `config.json` holds only the second call. Units s0 f0-f4 and s1 f0-f3 ran on `train_gnn.py`
+  from before 3cb0833 (checkpoint order only); ElasticNet's predictions equal P2's in all 15 units.
+- Analyses as fixed in protocol section 8 (08:30): `analyze_controls.py --runs gnn_pilot_p7
+  --cohort --tag _p7` (primary, one test per GNN family, Holm over its 3 controls) and the
+  per-fold version (`--tag _p7`).
+- Verification wf_ed3bcc56-ad9 (3 agents): every number in `paired_controls_cohort_p7.csv`
+  (42 rows), `paired_controls_p7.csv` and `metrics_summary.csv` recomputed with independent code
+  (match to about 1e-15; the sign-flip p is a 100k-draw estimate, within 0.004 of exact). Run
+  integrity is fine across the stop and resume. Only low-severity notes (below).
+
+### Results (cohort-level primary test; d = MAE(control) - MAE(real), positive = graph helps)
+
+| Family | Control | Mean d | 90% CI | Holm p |
+|---|---|---|---|---|
+| GAT | no edges | -0.14 | -0.63 to 0.34 | 1.00 |
+| GAT | Erdos-Renyi | -0.00 | -0.39 to 0.39 | 1.00 |
+| GAT | rewired | 0.37 | -0.11 to 0.85 | 0.59 |
+| GIN | no edges | -0.58 | -0.96 to -0.19 | 0.06 |
+| GIN | Erdos-Renyi | -0.26 | -0.76 to 0.24 | 0.75 |
+| GIN | rewired | 0.09 | -0.14 to 0.33 | 0.75 |
+| GraphSAGE | no edges | -0.14 | -0.33 to 0.04 | 0.20 |
+| GraphSAGE | Erdos-Renyi | -0.21 | -0.39 to -0.03 | 0.11 |
+| GraphSAGE | rewired | -0.34 | -0.58 to -0.11 | 0.07 |
+
+- Reading (section 4 rule): **inconclusive** for all three families, with all cohorts and
+  without GSE147740. No family has all three Holm p < 0.05, and none has all three 90% CIs inside
+  +-0.3 years.
+- Sensitivity only: without GSE147740, GIN vs no edges has Holm p = 0.043 (real graph worse by
+  0.62 years); with a one-way (seed, fold) SE it would be 0.081. GIN's other two controls are not
+  significant, so the reading stays inconclusive.
+- Every GNN is behind ElasticNet (cohort-level, real graph): GAT -1.18, GIN -1.20, GraphSAGE -1.07
+  years (all p < 0.001).
+- Pooled MAE, mean +- SD over 3 seeds: ElasticNet 3.42 +- 0.17; GAT 4.91 +- 0.50 (no edges 4.88,
+  ER 4.98, rewired 4.87); GIN 4.57 +- 0.09 (no edges 4.35, ER 4.97, rewired 5.25); GraphSAGE
+  4.75 +- 0.56 (no edges 4.72, ER 4.45, rewired 4.40).
+- Together with P1 (GCN: no useful graph effect) and P2 (PNA: inconclusive, point estimates
+  favour the controls): no GNN family shows a graph benefit under LSO, and all trail ElasticNet by
+  about 1-1.5 years.
+
+### Notes from the verification (low severity)
+
+- The per-fold table weights samples (large cohorts dominate), so its signs can differ from the
+  primary test (GIN vs ER: +0.38 per fold, -0.26 cohort-level). Use the cohort-level table for
+  directions.
+- `fig_gnn_pilot_p7.png` has an empty right half (LSO only) and overlapping tick labels;
+  `fig_graph_controls_p7.png` has one wins label on a CI cap. Fix before the blog figures.
+- `analyze_controls.py` prints the verdicts but does not save them; they are recorded here.
+
+### Next
+
+- P4 waits for the within-study check (results after it ends). P5 (queue10) started at 15:49.
+  P3 continues (fold 2 real).
