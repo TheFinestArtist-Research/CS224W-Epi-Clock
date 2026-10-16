@@ -1379,3 +1379,26 @@ rerun checkpoints, RGCN controls for P7.
 
 - Correction to the 19:20-19:47 entry: the none run's validation MAE (about 21 years) is close
   to a constant prediction, but below what the inner-train mean age gives (22.9 years).
+
+## Session 10, continued - 2026-10-15/16 (20:05-00:08): low-memory reaper, status check
+
+### What changed
+
+- At some point before 23:54 the Claude Code low-memory reaper stopped the five background
+  task shells (the queue6, P2 swap and P7 launchers and two watchers). The queue scripts
+  themselves (`run_queue6.sh`, `run_p2c.sh`, `run_p7c.sh`) and both training processes kept
+  running, so nothing was restarted. Free RAM was 3.7-4.1 GB at 23:55: the two training jobs
+  held about 7 GB resident; Chrome held about 10 GB. Free RAM was 11.1 GB at 00:07.
+- One new watcher (`watch_all.sh` in the scratchpad) replaces the two stopped watchers.
+
+### Results
+
+- P2: 6 of 15 outer folds done at 23:55 (seed 0 all folds, seed 1 fold 0). Recent folds took
+  45-57 min. No shared-memory (spill) GPU use; P2 holds 9.6 GiB, P3 3.55 GiB.
+- P3 fold 1 real: epoch 30 at 23:55, about 520 s per epoch, RAM peak 10.2 GB (flat since
+  epoch 1). Validation MAE went from about 20 to 8.4 years by epoch 27.
+
+### Next steps
+
+- P2 should end around 07:30-08:30 on Oct 16, then P7 starts on its own.
+- Queue6 starts the next P3 run only when free RAM is at least 12 GB.
