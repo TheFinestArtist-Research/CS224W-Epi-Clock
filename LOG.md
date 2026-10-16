@@ -1457,3 +1457,16 @@ rerun checkpoints, RGCN controls for P7.
 - P7: 13 models x 15 folds; then `analyze_controls.py --runs gnn_pilot_p7 --cohort --tag _p7`
   (one test per GNN family, as in protocol section 8, 08:30 entry).
 - P3 folds 2-4, then P4 and P5 (queue6).
+
+## Session 10, continued - 2026-10-16 (06:10-11:17): stopped for a RAM upgrade
+
+- Leonardo asked to stop everything for a RAM upgrade and a reboot. At 11:17 the queue scripts
+  (`run_queue6.sh`, `run_p7c.sh`), the watcher, the P3 run and the P7 run were stopped.
+- P3 fold 2 real: the checkpoint `ours_last.pth` (scratchpad, `third_party_runs/
+  graphage_lso_f2_real/`) holds epoch 48 and loads; best validation epoch so far is 44. Epoch 49
+  was lost. Checkpoints are written atomically (temp file, then replace).
+- P7: 9 of 15 outer folds done (folds.csv and predictions_partial.csv.gz agree); the 10th
+  fold (seed 1, fold 4, started 11:09) was lost.
+- To resume after the reboot: `run_queue6.sh` (it skips finished and stalled runs and resumes
+  P3 fold 2 real with `--resume`) and `run_p7c.sh` (P2 is done, so P7 starts at once with
+  `--resume`).
