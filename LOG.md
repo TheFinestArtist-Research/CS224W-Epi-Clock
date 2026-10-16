@@ -1305,3 +1305,54 @@ every graph give the same fit) and will be overwritten.
 - After each P3 run: check the summary and the P6 row check; rerun `analyze_third_party_lso.py`
   when all arms of a fold exist.
 - Decide on P2 when fold 1 ends.
+
+## Session 10, continued - 2026-10-15 (19:20-19:47): P3 fold 0 done, none arm stalled, P2 restarted
+
+### What changed
+
+- P3 fold 0 rewired finished at 19:19 (commit d177e6a). The next run, fold 0 none (no edges),
+  hit the stall rule at 19:27, and queue4 stopped as designed.
+- Checked that this is not the 08:01 initialization bug: a diagnostic stopped both arms at the
+  start of epoch 1. The none and real arms had the same initial parameters (sum -43.4447741620,
+  as in the within-study run), the same parameter hash and the same RNG states.
+- Protocol section 8, 19:44 entry: a none-arm stall (P3, P4 or P5) is reported as not trained
+  and the queue goes on. A real or rewired stall still stops the queue. No reruns with other
+  settings.
+- `third_party/mark_stalled.py` (with tests) writes `stalled_<name>.json` for P3 and P4 runs that
+  the queue stops. `stalled_f0_none.json` is committed (9185917).
+- P2: stopped at 19:24 after 12 h in outer fold 1 with no output. Restarted at 19:40 with
+  `--resume` (fold 0 kept) and the new `train_gnn.py --gpu-mem-fraction 0.75` (b1b8147).
+  The P7 waiter was replaced by `run_p7b.sh`, which uses the same cap.
+- `run_queue5.sh` replaces queue4 and the P5 waiter. It runs P3 (folds 1-4), then P4, then P5,
+  and skips runs that already have a summary or a stall record. It started at 19:45 with P3
+  fold 1 real.
+
+### Results
+
+- P3 fold 0 rewired: the validation MAE chose epoch 51 of 71 (validation MAE 2.572, test MAE
+  6.752); 312 s per epoch; peak RAM 9.9 GB. Rewiring kept every degree, and 9.4% of the
+  1,446,646 undirected pairs stayed in place.
+- P3 fold 0 none: training R2 -0.151, -0.021, -0.015, -0.017 and -0.021 in epochs 1-5;
+  validation MAE about 21 years (close to predicting the mean age). Not trained.
+- Fold 0 only (no reading until all 5 folds): real vs rewired, pooled MAE difference +0.05
+  years (real slightly better); real vs P6 ElasticNet -0.10 (real slightly worse).
+- P2 memory, from 3-epoch probes on outer fold 1:
+  - PNA: peak 8.1 GiB allocated and 10.2 GiB reserved, about 10 s per epoch. The slowdown came
+    from the allocator cache growing to 13 GB and spilling into system RAM, not from the model.
+  - GAT: 4.2 / 4.7 GiB. GIN and GraphSAGE: 1.0 / 2.3 GiB.
+- `train_gnn.py` is not bit-reproducible on this GPU: two uncapped probes of the same model
+  already differed after epoch 1 (GPU scatter atomics). PNA's early epochs swing widely, so a
+  3-epoch probe ended at the initial state in one run and at a trained state in another. The
+  cap adds no difference beyond this. P1, P2 and P7 use 3 seeds, which covers this variation.
+
+### Open questions
+
+1-5 as before: proposal edits (due Oct 20), plan defaults, Gmail draft question 1, copying the
+rerun checkpoints, RGCN controls for P7.
+
+### Next steps
+
+- After each P3 run, check the summary and the P6 row check.
+- P2 should take about 10 h (14 outer folds at about 41 min each) if the cap holds. Check the
+  time of fold 1.
+- P3 folds 1-4 should take about 46 h (real about 5 h, rewired about 6 h, none under 1 h).
