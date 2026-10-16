@@ -369,3 +369,47 @@ sample-weighted mean instead of the cohort mean; per-fold pairs as in the pilot
       10-epoch stall record as history.
   - While fixing a watcher script I also saw the last 9 lines of the P7 log (per-model test MAEs of
     seed 2, outer fold 1). P7's settings were fixed at 08:30 and nothing depends on them.
+- 2026-10-16 15:12 PDT, wording and rule details for the 13:56 entry (review wf_6b62ee4b-ab5,
+  11 agents). Written while the within-study check runs; I have not read any of its output. The
+  decision branches are unchanged; this fixes how they are applied.
+  - Diagnosis, wording: the eval-mode prediction SD fell about 110-fold from initialization to
+    epoch 9, while the across-sample SD of the MLP input rose about 19-fold. So the input
+    dependence shrank overall, and the r = 0.68 sits on an amplitude of about 2e-5 years. In
+    training mode, dropout gives the predictions an SD of about 3.3 years (age group 0: MSE - MAE^2
+    = 10.3-11.4 in epochs 6-10), so a constant prediction at the mean has training R2 of about
+    -0.017; R2 > 0 needs an input-driven part larger than this noise. The seed sweep used 16 rows
+    per seed.
+  - "Not the P3 kind of bug" rests on the code path, not on the seed sweep: in the released path
+    and in ours there is no torch RNG draw between cell 131's seed and cell 189's model (deg.pt is
+    a file; our degree function iterates no loader), and parameter shapes do not depend on the
+    data. Checked: the within-study path starts from the same initial weights as LSO fold 0
+    (10,628,899 parameters, sum 904.9629099650774, sha256 prefix 59880b88bd6e71f9).
+  - The within-study rows come from all 37 studies, so rows of the LSO test studies are among its
+    training rows. Only whether and when its training R2 turns positive is read; no prediction on
+    any LSO test row is used.
+  - The no-fit report sentence becomes: the released RelAge-GNN code (gated MultiGraphNet trained
+    from scratch with the released optimizer settings; PNA constants from the inner-train real
+    graphs instead of deg/deg.pt, within 0.9%) did not reach training R2 > 0 within 40 epochs on
+    the authors' within-study split, or within 10 epochs on LSO fold 0, in our environment (torch
+    2.14.1, PyG 2.8.0; the authors' environment file lists torch 2.9.1 and PyG 2.7.0). The authors'
+    loop runs 200 epochs; we did not test beyond 40. P4 then gives no reading on the graph.
+  - If the check stops early it is resumed with `--resume` (the last line per epoch counts), and E
+    is read only from its JSON after 40 epochs.
+  - Rule details for the E <= 40 branch, for every P4 run:
+    - Training R2 is the R2 the authors print for the epoch (1 - training MSE / variance of the
+      inner-train ages). F is the run's first epoch with training R2 > 0; later epochs with R2
+      <= 0 do not change F.
+    - Stall window W = max(40, E + 20) epochs (margin for runs that start later than the check):
+      a run stalls if its training R2 is <= 0 in each of epochs 1 to W.
+    - The chosen epoch is the first minimum of validation MAE over epochs F to the last. No
+      patience stop before F; after F, the run stops before epoch e if (e - 1) - (best epoch
+      among epochs >= F) >= 20. The cap stays 100 epochs.
+    - Before any P4 run starts or resumes: `run_relage.py` gets these rules in P4-only code (P3's
+      and P5's shared functions stay as they are), with tests (a resumed run equals an
+      uninterrupted one; no patience stop before F; fold 0's epoch 1 can never be chosen); every
+      P4 run checks that its initial parameter sum is 904.9629099650774 and stops otherwise; the
+      resumed fold 0 real run drops its stored best (epoch 1) and its epoch-1 `ours_best_val.pth`;
+      the 10-epoch stall record is renamed (kept as history) so that queues and the analysis do not
+      treat it as live; `mark_stalled.py` refuses to overwrite a record. P5 pins `run_relage.py`,
+      so P5's initial-weight reference is written only after this change.
+  - P5 keeps its own rules (10-epoch stall window, selection and patience as in the 08:51 entry).
