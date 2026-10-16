@@ -1,0 +1,278 @@
+{
+ "diagnostic": "P4 fold 0 real stall (third_party/diag_relage_init.py); inner-train rows only; not a result",
+ "date": "2026-10-16",
+ "k_rows": 48,
+ "rows": "the first 48 inner-train graphs of LSO fold 0 in loader order",
+ "seed_sweep_rows": 16,
+ "init": {
+  "n_params": 10628899,
+  "param_sum": 904.9629099650774,
+  "param_sha256": "59880b88bd6e71f9",
+  "cpu_rng": "2100ddf17e9c4d1a",
+  "cuda_rng": "aefdce03def94ffe",
+  "merge_layer_weight_sum": -0.3129386305809021,
+  "merge_layer_bias": 0.09520155191421509,
+  "probe": {
+   "k": 48,
+   "pred_mean": 0.32112033665180206,
+   "pred_sd": 0.0039627164578261865,
+   "pred_min": 0.3139151334762573,
+   "pred_max": 0.332555890083313,
+   "age_sd": 27.098515633836183,
+   "corr_pred_age": 0.02127936980168543,
+   "merge_preact_share_pos_mean": 0.22121189814060926,
+   "merge_preact_share_pos_max": 0.22576041519641876,
+   "merge_preact_max": 0.12666106224060059,
+   "merge_preact_mean": -0.07262442059194048,
+   "mlp_input_nonzero_nodes_per_sample": 4494.583333333333,
+   "mlp_input_sd_across_samples_mean_over_nodes": 0.000155189773067832,
+   "conv_share_pos": {
+    "conv1": 0.5990713834762573,
+    "conv2": 0.6333737745881081,
+    "conv3": 0.5523217270771662
+   },
+   "conv_sd_across_nodes": {
+    "conv1": 0.16120357594142357,
+    "conv2": 0.1859430829063058,
+    "conv3": 0.24304077494889498
+   },
+   "gate_alpha_mean": [
+    0.3111792504787445,
+    0.34458935260772705,
+    0.3442314565181732
+   ]
+  }
+ },
+ "last": {
+  "path": "<runs root>/relage_lso_f0_real/ours_last.pth",
+  "epoch": 9,
+  "merge_layer_weight_sum": -0.23971328139305115,
+  "merge_layer_bias": 0.09711867570877075,
+  "probe": {
+   "k": 48,
+   "pred_mean": 33.29475625356039,
+   "pred_sd": 3.504744102253075e-05,
+   "pred_min": 33.29464340209961,
+   "pred_max": 33.294822692871094,
+   "age_sd": 27.098515633836183,
+   "corr_pred_age": 0.6828019225607729,
+   "merge_preact_share_pos_mean": 0.869684516141812,
+   "merge_preact_share_pos_max": 0.8708041906356812,
+   "merge_preact_max": 0.40375179052352905,
+   "merge_preact_mean": 0.11936478363350034,
+   "mlp_input_nonzero_nodes_per_sample": 17670.25,
+   "mlp_input_sd_across_samples_mean_over_nodes": 0.0028966402169317007,
+   "conv_share_pos": {
+    "conv1": 0.5732430728773276,
+    "conv2": 0.6111888674398264,
+    "conv3": 0.5425901499887308
+   },
+   "conv_sd_across_nodes": {
+    "conv1": 0.1495692894483606,
+    "conv2": 0.16990251280367374,
+    "conv3": 0.24437139028062424
+   },
+   "gate_alpha_mean": [
+    0.3132316768169403,
+    0.34251439571380615,
+    0.3442540466785431
+   ]
+  }
+ },
+ "seed_sweep": [
+  {
+   "seed": 0,
+   "pred_sd": 0.007105173058854825,
+   "merge_preact_share_pos_mean": 0.631659734994173,
+   "mlp_input_nonzero_nodes_per_sample": 12834.0625
+  },
+  {
+   "seed": 1,
+   "pred_sd": 0.005448684264106408,
+   "merge_preact_share_pos_mean": 0.746419433504343,
+   "mlp_input_nonzero_nodes_per_sample": 15165.75
+  },
+  {
+   "seed": 2,
+   "pred_sd": 0.0008298463003316504,
+   "merge_preact_share_pos_mean": 1.0,
+   "mlp_input_nonzero_nodes_per_sample": 20318.0
+  },
+  {
+   "seed": 3,
+   "pred_sd": 0.005162212392844937,
+   "merge_preact_share_pos_mean": 0.2607047948986292,
+   "mlp_input_nonzero_nodes_per_sample": 5297.0
+  },
+  {
+   "seed": 4,
+   "pred_sd": 0.0040416023659599325,
+   "merge_preact_share_pos_mean": 0.11602089321240783,
+   "mlp_input_nonzero_nodes_per_sample": 2357.3125
+  },
+  {
+   "seed": 5,
+   "pred_sd": 0.002070083212991866,
+   "merge_preact_share_pos_mean": 0.8897590860724449,
+   "mlp_input_nonzero_nodes_per_sample": 18078.125
+  },
+  {
+   "seed": 6,
+   "pred_sd": 0.005045677277848997,
+   "merge_preact_share_pos_mean": 0.9043766595423222,
+   "mlp_input_nonzero_nodes_per_sample": 18375.125
+  },
+  {
+   "seed": 7,
+   "pred_sd": 0.005236591516064261,
+   "merge_preact_share_pos_mean": 0.336398147046566,
+   "mlp_input_nonzero_nodes_per_sample": 6834.9375
+  },
+  {
+   "seed": 8,
+   "pred_sd": 0.0037732856491088196,
+   "merge_preact_share_pos_mean": 0.5225538872182369,
+   "mlp_input_nonzero_nodes_per_sample": 10617.25
+  },
+  {
+   "seed": 9,
+   "pred_sd": 0.003237881847909739,
+   "merge_preact_share_pos_mean": 0.004681809252360836,
+   "mlp_input_nonzero_nodes_per_sample": 95.125
+  },
+  {
+   "seed": 10,
+   "pred_sd": 0.006510045944157133,
+   "merge_preact_share_pos_mean": 0.03267730586230755,
+   "mlp_input_nonzero_nodes_per_sample": 663.9375
+  },
+  {
+   "seed": 11,
+   "pred_sd": 0.002310991415416055,
+   "merge_preact_share_pos_mean": 0.9745392054319382,
+   "mlp_input_nonzero_nodes_per_sample": 19800.6875
+  },
+  {
+   "seed": 12,
+   "pred_sd": 0.0008111247750161838,
+   "merge_preact_share_pos_mean": 0.3107127919793129,
+   "mlp_input_nonzero_nodes_per_sample": 6313.0625
+  },
+  {
+   "seed": 13,
+   "pred_sd": 0.010587416191030149,
+   "merge_preact_share_pos_mean": 0.056596982991322875,
+   "mlp_input_nonzero_nodes_per_sample": 1149.9375
+  },
+  {
+   "seed": 14,
+   "pred_sd": 0.0014742812599886903,
+   "merge_preact_share_pos_mean": 1.0,
+   "mlp_input_nonzero_nodes_per_sample": 20318.0
+  },
+  {
+   "seed": 15,
+   "pred_sd": 0.0034201549293850354,
+   "merge_preact_share_pos_mean": 0.9866682328283787,
+   "mlp_input_nonzero_nodes_per_sample": 20047.125
+  },
+  {
+   "seed": 16,
+   "pred_sd": 0.008614511344456286,
+   "merge_preact_share_pos_mean": 0.30818731896579266,
+   "mlp_input_nonzero_nodes_per_sample": 6261.75
+  },
+  {
+   "seed": 17,
+   "pred_sd": 0.0026288185915583923,
+   "merge_preact_share_pos_mean": 0.0027623289497569203,
+   "mlp_input_nonzero_nodes_per_sample": 56.125
+  },
+  {
+   "seed": 18,
+   "pred_sd": 0.0012926598618319544,
+   "merge_preact_share_pos_mean": 0.9941369742155075,
+   "mlp_input_nonzero_nodes_per_sample": 20198.875
+  },
+  {
+   "seed": 19,
+   "pred_sd": 0.005722303741569569,
+   "merge_preact_share_pos_mean": 0.2806163262575865,
+   "mlp_input_nonzero_nodes_per_sample": 5701.5625
+  }
+ ],
+ "x": {
+  "shape": [
+   48,
+   20318,
+   10
+  ],
+  "sd_across_samples_mean_over_nodes": [
+   0.06408370286226273,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean_abs": [
+   0.26432377099990845,
+   0.7479082345962524,
+   0.1919955164194107,
+   0.25984352827072144,
+   0.09346392005681992,
+   0.5711684226989746,
+   0.3353676497936249,
+   0.38371244072914124,
+   0.38371703028678894,
+   0.49883517622947693
+  ],
+  "max_abs": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sd_across_nodes": [
+   0.3280911147594452,
+   0.43422433733940125,
+   0.16910670697689056,
+   0.23778067529201508,
+   0.29108864068984985,
+   0.49492132663726807,
+   0.4721304476261139,
+   0.34688428044319153,
+   0.34688401222229004,
+   0.31008973717689514
+  ],
+  "age_first5": [
+   0.0,
+   85.0,
+   21.0,
+   49.6043815612793,
+   59.0
+  ],
+  "feature_order": [
+   "beta",
+   "CPG_ISLAND",
+   "CPG_ISLAND_LEN",
+   "Distance_to_TSS",
+   "Next_Base_A",
+   "Next_Base_C",
+   "Next_Base_T",
+   "start",
+   "end",
+   "Normalized_MapInfo"
+  ]
+ }
+}

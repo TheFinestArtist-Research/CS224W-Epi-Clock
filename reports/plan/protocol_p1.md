@@ -330,3 +330,42 @@ sample-weighted mean instead of the cohort mean; per-fold pairs as in the pilot
   Sharing the GPU changes only speed and the usual non-bit-reproducible GPU sums. Jobs were
   stopped at 11:17 for the upgrade and resumed with `--resume` (P3 fold 2 real from epoch 48;
   P7 from its 10th outer fold).
+- 2026-10-16 13:56 PDT, after the P4 fold 0 real run hit the stall rule (13:35), before any other
+  P4 run and before the within-study check below. What I had seen of P4: this run's training R2,
+  training MSE and training MAE per age group in each epoch, its validation MAE per epoch (18.9 in
+  epoch 1, then rising to 22.9 in epoch 9), and, in the log tail, its epoch 9 test MAE line.
+  - Record: `stalled_f0_real.json` (training R2 -1.45, -1.00, -0.55, -0.24, -0.09, -0.03, -0.02,
+    -0.01, -0.03, -0.03 in epochs 1-10). `run_queue8.sh` stopped, as the rule says.
+  - Diagnosis (inner-train rows only; `third_party/diag_relage_init.py`, output in
+    `results/third_party/relage_lso/diag_f0_real_init.json`; diagnostic runs, not results):
+    - The output was almost the same for every sample in every epoch. The training MAE per age
+      group was \|age - c\| for one value c, which rose from about 3 years (epoch 1) to 33 (epoch
+      10). On 48 inner-train rows in eval mode, the prediction SD across samples was 0.004 years at
+      initialization and 0.00004 years at epoch 9 (age SD 27.1). That tiny variation already
+      correlated with age at epoch 9 (r = 0.68).
+    - Not a dead start and not the kind of bug found in P3 (08:01): at initialization 22% of the
+      node values that enter the MLP are nonzero (87% at epoch 9). With 20 other initial weights
+      (torch seeds 0-19) the prediction SD at initialization was 0.001-0.011 years every time, so
+      a near-constant start is a property of the released model on these inputs.
+    - The inputs are as expected: the beta value varies across samples (SD 0.064, mean over
+      nodes); the nine annotation features are the same for every sample and lie in [0, 1]. The
+      PNA constants differ from `deg/deg.pt`'s by less than 0.9%.
+  - So no bug was found. The 10-epoch window came from one epoch of a check run (08:51), so it may
+    be too short for this model. Check before deciding: `third_party/diag_relage_within.py` runs
+    P4's code path on the authors' own split (cell 77 as released, cell 189's KFold fold index 4
+    of 5), arm real, 40 epochs, no early stop; validation and test scoring use only 100 rows each
+    and are not read. Only its training R2 per epoch is used. It is a diagnostic, not a result.
+  - Rule, fixed now. E = the first epoch with training R2 > 0 in that check.
+    - No such epoch in 40: P4 ends. Report: with the released settings RelAge-GNN did not start to
+      fit its training rows within 40 epochs in our environment, on the authors' split or on LSO
+      fold 0, so P4 gives no reading on the graph. No other settings are tried in P4. Its GPU time
+      goes to P5.
+    - E <= 40: P4 goes on, with three changes for every P4 run: (1) the stall window is 40 epochs
+      (training R2 <= 0 in each of epochs 1-40); (2) only epochs from the run's first epoch with
+      training R2 > 0 on can be chosen, and the patience of 20 epochs counts from that epoch; (3)
+      a stall in any arm is reported as not trained and the queue goes on (the code path has now
+      been checked). The cap stays 100 epochs. Fold 0 real resumes from its epoch 9 checkpoint
+      (the stall rule only stopped it; resuming gives the run it would have been) and keeps its
+      10-epoch stall record as history.
+  - While fixing a watcher script I also saw the last 9 lines of the P7 log (per-model test MAEs of
+    seed 2, outer fold 1). P7's settings were fixed at 08:30 and nothing depends on them.
