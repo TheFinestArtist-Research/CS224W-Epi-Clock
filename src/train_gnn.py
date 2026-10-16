@@ -774,6 +774,10 @@ def main() -> None:
                     help="--final --sample-norm quantile: leave out benchmark samples with < 95%% of the common "
                          "CpGs observed (the 27K arrays, GSE156994 and GSE214297) instead of stopping")
     ap.add_argument("--device", default="cuda")
+    ap.add_argument("--gpu-mem-fraction", type=float, default=0.0,
+                    help="cap this process's CUDA memory at this fraction of the card (0 = no cap; memory "
+                         "only, the computation is the same). Without a cap the allocator cache of a long "
+                         "PNA run grew to 13 GB and spilled into system RAM when another job used the GPU")
     ap.add_argument("--out-tag", default="")
     ap.add_argument("--plot-only", action="store_true")
     ap.add_argument("--summarize-only", action="store_true", help="recompute metrics from predictions.csv.gz")
@@ -783,6 +787,9 @@ def main() -> None:
         ap.error("--qnorm-part needs --sample-norm quantile")
     for m in args.models:
         parse_model(m), model_args(m, args)             # fail early on a typo
+    if args.gpu_mem_fraction and args.device.startswith("cuda") and torch.cuda.is_available():
+        # At the cap the caching allocator frees its unused blocks and retries before it fails.
+        torch.cuda.set_per_process_memory_fraction(args.gpu_mem_fraction)
 
     out = RESULTS_DIR / f"gnn_{'final' if args.final else 'pilot'}{args.out_tag}"
     out.mkdir(parents=True, exist_ok=True)
