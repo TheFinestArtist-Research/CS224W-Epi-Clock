@@ -1470,3 +1470,17 @@ rerun checkpoints, RGCN controls for P7.
 - To resume after the reboot: `run_queue6.sh` (it skips finished and stalled runs and resumes
   P3 fold 2 real with `--resume`) and `run_p7c.sh` (P2 is done, so P7 starts at once with
   `--resume`).
+
+## Session 10, continued - 2026-10-16 (11:41-11:50): RAM upgrade, resume, P4 in parallel
+
+- RAM is now 64 GB (4 x 16 GB DDR5-6000; 41.7 GB free after boot). The scratchpad and its
+  checkpoints survived the reboot.
+- Resumed at 11:42: P3 fold 2 real (replayed epochs 1-48 from `ours_last.pth`) and P7
+  (`resume: 9 outer folds already done`).
+- P4 and P5 no longer wait for P3. `run_queue6.sh` was stopped (the P3 run kept going) and split
+  into `run_queue7.sh` (P3 only) and `run_queue8.sh` (P4, then the P5 init check, smoke runs and
+  runs). The only code change: a stall kill now matches the script name too, so a P4 stall cannot
+  kill a P3 run with the same fold and arm (checked on the live processes). P4 fold 0 real
+  started at 11:45 (P4 smoke: RAM peak 8.8 GB, GPU 2.1 GB reserved). Protocol section 8, 11:45
+  entry.
+- New watcher `watch_all3.sh` (queue7, queue8, P7).

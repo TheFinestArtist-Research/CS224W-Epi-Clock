@@ -322,3 +322,11 @@ sample-weighted mean instead of the cohort mean; per-fold pairs as in the pilot
     resumed later).
   - GPU cap 0.62 (9.9 GiB) instead of 0.75 for P2 (from its next outer fold) and P7: a P3 run
     holds 3.55 GiB of GPU memory with its CUDA context, not the 1.9 GiB its allocator reports.
+- 2026-10-16 11:45 PDT, run mechanics only (no P4 or P5 result exists yet): after a RAM upgrade
+  (32 to 64 GB) P4 and then P5 run next to P3 instead of after it (`run_queue8.sh` next to
+  `run_queue7.sh`; P7 also runs). The rules do not change: one run per arm, epoch chosen on
+  validation rows, the same stall rules (5 epochs for P3, 10 for P4 and P5), the same order
+  within each queue. A stall now stops only the run with the matching script, fold and arm.
+  Sharing the GPU changes only speed and the usual non-bit-reproducible GPU sums. Jobs were
+  stopped at 11:17 for the upgrade and resumed with `--resume` (P3 fold 2 real from epoch 48;
+  P7 from its 10th outer fold).
