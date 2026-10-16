@@ -1,4 +1,5 @@
 [
   "predictions_f0_real.csv.gz",
-  "predictions_f0_rewired.csv.gz"
+  "predictions_f0_rewired.csv.gz",
+  "predictions_f1_real.csv.gz"
 ]
