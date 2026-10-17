@@ -1656,3 +1656,31 @@ rerun checkpoints, RGCN controls for P7.
      `run_queue10.sh`. If it is restarted before this step, P5 exits 4 at the pin check and
      writes nothing.
   4. Start `run_queue11.sh` (P4).
+
+## Session 11 - 2026-10-17 (02:57-03:36): resumed; P4 fit rule committed; P4 started
+
+- Leonardo asked to continue. At 02:58, `run_queue7.sh` was restarted; it resumes P3 fold 2
+  rewired.
+- Review wf_f70159da-2fa (6 agents) of the fit-rule code and the P4 queue. No protocol or
+  leakage problem was found. Fixed:
+  - A repeated `--drop-stored-best` after a kill keeps the moved-file record and never
+    overwrites the kept file.
+  - A NaN training R2 counts as not fitted in the stall window.
+  - `--drop-stored-best` without `ours_last.pth` exits 5.
+  - Queue: the check for the old 10-epoch record now reads its content, `git diff HEAD` is used,
+    and more fatal messages are matched.
+  - Its adversarial tests became `tests/test_relage_fit_rule.py` (40 tests). 142 related tests
+    pass. Commit edd142e.
+- The old 10-epoch record is now `history_f0_real_stalled_10epoch.json`.
+- The P5 reference was regenerated because `run_relage.py`'s hash changed. All INIT_KEYS are
+  equal to the old reference. Protocol entry 2026-10-17 03:27, commit 0fc51a3.
+- Running now:
+  - `run_queue7.sh`: P3 fold 2 rewired.
+  - `run_queue10.sh`: P5 fold 0 real, continuing with epoch 29. The init check equals the new
+    reference.
+  - `run_queue11.sh`: P4 under the fit rule, W = 40. Fold 0 real resumed at epoch 10.
+    Training-age variance 643.926 (2,419 rows). The initial parameter sum equals
+    904.9629099650774. The stored best (epoch 1) was moved to
+    `ours_best_val_dropped_epoch1.pth`.
+  - Watcher: `watch_all5.sh` with queues 7, 10 and 11.
+- Free RAM was 19.6 GB with the three jobs running; GPU memory used was 9.8 GB.
