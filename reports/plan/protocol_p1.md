@@ -418,3 +418,37 @@ sample-weighted mean instead of the cohort mean; per-fold pairs as in the pilot
   after P4, which waits for its within-study check. P5's rules do not change. P5 pins
   `run_relage.py`; if the E <= 40 branch changes that file, P5 runs after the change fail the pin
   check (exit code 4) and the P5 initial-weight reference is regenerated and recorded here.
+- 2026-10-17 03:27 PDT, the within-study check and how the 13:56 and 15:12 rules are applied.
+  No P4 run has started or resumed under them yet. Of P5 I have seen only fold 0 real's log
+  lines up to epoch 28 (training loss, training R2 and validation MAE per epoch).
+  - Within-study check (`diag_within_train_r2.json`, finished 2026-10-16 20:32): 40 epochs run.
+    Training R2 was <= 0 in epochs 1-15 (-0.027 in epoch 15) and > 0 from epoch 16 (0.056; 0.88
+    in epoch 40). So E = 16 and the E <= 40 branch applies: W = max(40, 16 + 20) = 40. I read
+    only its JSON, which has the training MSE and R2 per epoch and the setup; it has no
+    validation or test numbers.
+  - Code: commit edd142e (the version reviewed in wf_b02cf27c-891, plus the fixes from review
+    wf_f70159da-2fa, 6 agents). The fixes:
+    - A repeated `--drop-stored-best` after a kill keeps the record of the moved file. The drop
+      never overwrites a kept file and never moves a file that `ours_last.pth` did not record.
+    - A NaN training R2 counts as "not fitted" in the stall window, as it already did for F.
+    - `--drop-stored-best` stops with exit code 5 if `ours_last.pth` is missing (a wrong run
+      dir would otherwise start fold 0 real at epoch 1).
+    - The review checked the authors' printed R2 against 1 - MSE / population variance of the
+      inner-train ages. They match within 2e-7 in all 40 check epochs.
+    - P3's and P5's code paths are unchanged: an AST comparison found no change in any
+      `run_relage.py` function or constant that P5 uses.
+    - Tests: 142 related tests pass, including 40 new ones in `tests/test_relage_fit_rule.py`
+      (resume at every epoch boundary equals an uninterrupted run, and the result matches the
+      protocol text applied by brute force).
+  - The 10-epoch record is renamed to `history_f0_real_stalled_10epoch.json`; its content is
+    unchanged.
+  - P5 reference regenerated, as the 15:49 entry says. P5 pins `run_relage.py`; its LF sha256
+    changed from aec1490ea37d93be to bbc677c79c852f2d. The old reference is kept as
+    `init_reference_superseded_2026-10-16.json`. The new one (`--init-check within`, 03:27) has
+    the same INIT_KEYS: parameter sum -12.044750325381756, parameter sha256 298d41d58ef7, 21,690,371
+    parameters, CPU and CUDA RNG states, device cuda. Only the module hash, the time and the run
+    dir differ. P5 fold 0 real resumes from its epoch 28 checkpoint under the new reference.
+  - Queue: `run_queue11.sh` (P4, folds 0-4, arms real then none, W from the JSON, fold 0 real
+    with `--drop-stored-best`; exit code 3 = stall record, not trained, queue goes on; exit code 5
+    or a fatal message = queue stops). It runs next to `run_queue7.sh` (P3) and `run_queue10.sh`
+    (P5).

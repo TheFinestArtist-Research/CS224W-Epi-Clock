@@ -1,0 +1,55 @@
+{
+  "what": "initial weights of graphage-seq's HierarchicalNet on the authors' within-study path (KFold fold 2, their degree function, real graph), stopped at model creation; every P5 protocol run must match INIT_KEYS",
+  "created": "2026-10-17T03:27:17-07:00",
+  "param_sum": -12.044750325381756,
+  "param_sha256": "298d41d58ef79260004284d8de8710af0b737d85267cb87621a1ce2f4c81df9a",
+  "n_parameters": 21690371,
+  "cpu_rng_sha256": "fe6ed8cf85a4199507c8b770bebef559fec04e9f498fc3c5502562c293a2a4c2",
+  "expected_state_sha256": "650ee153a7ba1e7f38e532cdc37986db800b3d459bcf08391427323135ed466c",
+  "cuda_rng_sha256": "f7548c023e431138b11357593f5cceb9dd35eb0b0a2041f0b1560212eeb6f13e",
+  "device": "cuda",
+  "init_keys": [
+    "param_sum",
+    "param_sha256",
+    "n_parameters",
+    "cpu_rng_sha256",
+    "cuda_rng_sha256",
+    "device"
+  ],
+  "expected_state_ok": true,
+  "degree_check": {
+    "stand_in_equals_authors": true,
+    "rng_state_after_equal": true,
+    "n_inner_train": 2361,
+    "max_target_node": 20317,
+    "avg_deg_lin": 10118.07421875,
+    "avg_deg_log": 8.911040306091309
+  },
+  "within": {
+    "n_train_combined": 2951,
+    "n_test": 756,
+    "test_order_matches_released_predictions": true,
+    "n_edges": 4635140,
+    "n_nodes": 20318,
+    "edge_sha256": "9b2e97f9e3e75c11821b681173f2dc6959be1fb75094e5195c695fd8b416d049"
+  },
+  "versions": {
+    "python": "3.11.9",
+    "torch": "2.14.1+cu130",
+    "torch_geometric": "2.8.0.post1",
+    "cuda": "13.0",
+    "numpy": "2.4.6",
+    "pandas": "2.3.3",
+    "gpu": "NVIDIA GeForce RTX 5070 Ti"
+  },
+  "copy_sha256": "073014cc3808c67483425dab9860087cab9b778574443492dbf41ed7a5ac064a",
+  "modules": {
+    "run_graphage.py": "a4f13b376b2e8b3e7023744ff77725c9420cdb5a2b1ac7bece9c66ff178fef26",
+    "run_relage.py": "bbc677c79c852f2d811de669e37f8bf09d9d189721d6f4692329e4457d95234a",
+    "run_graphage_seq.py": "10d5bf8c75a49b13622f201ea0da2814b5cc6c37f774a5f7b5b489cc786b65c6",
+    "local_patches.py": "c9a5622051bd3ae339abf5300413dcec23b7ed1b4bb5e240aa3f26a143f0b626",
+    "relage_patches.py": "3e2982ad633ff6659baf291acc4068c91732c86ed25499b36107cad37901ad06",
+    "run_graphage_seq_lso.py": "6b8aecaa0e4a247fa0244e76f4427cf08bb9fec0527e25704a895a88f86222a8"
+  },
+  "run_dir": "C:\\Users\\Leonardo\\AppData\\Local\\Temp\\claude\\G--My-Drive-Education-Stanford-CS224W---Machine-Learning-with-Graphs-Projects-Agent\\69d62b77-5614-4c4b-999e-1350c3f6b80d\\scratchpad\\third_party_runs\\graphage_seq_lso_init_within_r2"
+}
