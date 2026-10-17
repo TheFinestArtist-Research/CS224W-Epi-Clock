@@ -1684,3 +1684,21 @@ rerun checkpoints, RGCN controls for P7.
     `ours_best_val_dropped_epoch1.pth`.
   - Watcher: `watch_all5.sh` with queues 7, 10 and 11.
 - Free RAM was 19.6 GB with the three jobs running; GPU memory used was 9.8 GB.
+
+## Session 11, continued - 2026-10-17 (11:07-11:34): P4 fold 0 real done; paused at Leonardo's request
+
+- P4 fold 0 real finished at 11:07 under the fit rule (commit da5f43f). F = 20 (training R2 >
+  0 from epoch 20), chosen epoch 45 of 65 (no improvement for 20 epochs), validation MAE 4.56,
+  test MAE 7.97, training R2 0.92 in epoch 65. The epoch-1 best was dropped as planned. The
+  initial parameter sum matched. Fold 0 none started at 11:07.
+- Leonardo asked to pause. At about 11:31 the watcher, the queue scripts (`run_queue7.sh`,
+  `run_queue10.sh`, `run_queue11.sh`) and then the three Python jobs were stopped. Nothing of
+  ours runs now.
+- Resume points (`ours_last.pth` in the scratchpad's `third_party_runs/`):
+  - P3 fold 2 rewired: epoch 66 saved.
+  - P5 fold 0 real: epoch 91 saved (cap 100).
+  - P4 fold 0 none: epoch 5 saved.
+- To resume, restart the three queue scripts and `watch_all5.sh` with `QUEUES="7 10 11"`. Each
+  queue resumes its current run with `--resume`. The P5 reference and the committed
+  `run_relage.py` match, so P5's pin check passes. `run_queue11.sh` keeps W = 40 (stored in
+  `p4_fit_W`).
