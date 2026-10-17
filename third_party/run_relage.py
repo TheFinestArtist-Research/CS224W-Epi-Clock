@@ -143,6 +143,91 @@ DEG_PT_REFERENCE = {"conv1": {"avg_deg_lin": 10170.6846, "avg_deg_log": 8.924101
                     "conv3": {"avg_deg_lin": 10125.3311, "avg_deg_log": 8.913260}}
 HIST_KEYS = ("train_loss", "val_mae", "test_mae", "lr", "epoch_s", "train_s", "val_s", "test_s",
              "their_rule_saved", "ram_peak_gb", "gpu_peak_allocated_gb")
+# The P4 fit rule (protocol_p1.md section 8, 2026-10-16 13:56 and 15:12), used by FitRuleHooks.
+FIT_RULE = True                       # main() trains P4 runs with FitRuleHooks (tests switch it off)
+FIT_STALL_MIN, FIT_STALL_MARGIN = 40, 20   # stall window W = max(40, E + 20), E from the within-study check
+P4_INIT_PARAM_SUM = 904.9629099650774      # initial parameter sum of every P4 run (seed 42, no RNG draw before)
+INIT_SUM_TOL = 1e-9
+EXIT_STALLED, EXIT_FATAL = 3, 5      # 5: a fit-rule check failed (a retry cannot fix it; the queue stops)
+STALL_RULE_REF = "protocol_p1.md section 8, 2026-10-16 13:56 and 15:12"
+WITHIN_CHECK = RESULTS_DIR / "third_party" / "relage_lso" / "diag_within_train_r2.json"
+WITHIN_CHECK_EPOCHS = 40
+
+
+class FitRuleError(RuntimeError):
+    """A fit-rule check failed (initial weights, stall window, stored best): exit code 5."""
+
+
+def stall_window_from_check(path=None) -> int:
+    """W = max(40, E + 20) from the within-study check (protocol 15:12); SystemExit if P4 must not run."""
+    path = WITHIN_CHECK if path is None else path
+    if not Path(path).exists():
+        raise FitRuleError(f"{path} not found: the within-study check has not finished")
+    rec = json.loads(Path(path).read_text(encoding="utf-8"))
+    if rec.get("epochs_run") != WITHIN_CHECK_EPOCHS:
+        raise FitRuleError(f"{path}: {rec.get('epochs_run')} epochs, not {WITHIN_CHECK_EPOCHS}")
+    e = rec.get("first_epoch_train_r2_positive")
+    if e is None or e > WITHIN_CHECK_EPOCHS:
+        raise FitRuleError(f"{path}: no epoch with training R2 > 0 in {WITHIN_CHECK_EPOCHS}; P4 ends ({STALL_RULE_REF})")
+    return max(FIT_STALL_MIN, int(e) + FIT_STALL_MARGIN)
+
+
+class StopStall(StopTraining):
+    """Training R2 <= 0 in each of the first W epochs (the P4 stall rule of 2026-10-16)."""
+
+
+def train_r2_series(train_loss: list, age_var: float) -> list[float]:
+    """Training R2 per epoch: 1 - training MSE / variance of the training ages.
+
+    The authors' printed R2 (r2_score over the epoch's training predictions) is this value: their
+    epoch loss is the mean squared error over the same rows.
+    """
+    return [1.0 - float(v) / age_var for v in train_loss]
+
+
+def first_fit_epoch(r2: list) -> int | None:
+    """F: the first epoch (1-based) with training R2 > 0; later dips do not change it."""
+    return next((i + 1 for i, r in enumerate(r2) if r > 0), None)
+
+
+def fit_best_epoch(val_history: list, r2: list) -> int | None:
+    """The first minimum of validation MAE over epochs F .. last (None before F)."""
+    f = first_fit_epoch(r2)
+    if f is None or len(val_history) < f:
+        return None
+    v = np.nan_to_num(np.asarray(val_history[f - 1:], dtype=float), nan=np.inf)
+    if not np.isfinite(v).any():
+        return None
+    return f + int(np.argmin(v))
+
+
+def fit_stall_reason(r2: list, epoch: int, window: int | None) -> str | None:
+    """Reason to stop before ``epoch``: training R2 <= 0 in each of epochs 1 .. ``window``.
+
+    A NaN R2 counts as not fitted, as in ``first_fit_epoch``.
+    """
+    if not window:
+        return None
+    first = list(r2)[:window]
+    if epoch > window and len(first) == window and all(not (x > 0) for x in first):
+        return f"stall rule: training R2 <= 0 in each of epochs 1-{window}"
+    return None
+
+
+def fit_early_stop(val_history: list, r2: list, epoch: int, max_epochs: int, patience: int) -> str | None:
+    """Reason to stop before ``epoch`` (1-based) under the fit rule, or None.
+
+    The cap as in ``early_stop``. No patience stop before F; from F on, stop when the last
+    ``patience`` epochs brought no strict improvement of the best validation MAE among epochs
+    >= F. Uses epochs 1 .. epoch-1 only.
+    """
+    if epoch > max_epochs:
+        return f"epoch cap {max_epochs}"
+    best = fit_best_epoch(list(val_history)[:epoch - 1], list(r2)[:epoch - 1])
+    if best is not None and (epoch - 1) - best >= patience:
+        return (f"no improvement for {patience} epochs (best epoch {best}, first epoch with training "
+                f"R2 > 0: {first_fit_epoch(list(r2)[:epoch - 1])})")
+    return None
 
 
 class RelAgeHooks(rg.TrainHooks):
@@ -200,7 +285,7 @@ class RelAgeHooks(rg.TrainHooks):
 
         def train(train_loader, model, optimizer, criterion, epoch):
             hooks.model, hooks.optimizer = model, optimizer
-            reason = early_stop(hooks.hist["val_mae"], epoch, args.max_epochs, args.patience)
+            reason = hooks.stop_reason_before(epoch)
             if reason:
                 hooks.stop_reason = reason
                 raise StopTraining(reason)
@@ -278,6 +363,24 @@ class RelAgeHooks(rg.TrainHooks):
         ns["ReduceLROnPlateau"] = CapturePlateau
         torch.save = save
 
+    # Selection rules (FitRuleHooks overrides these three).
+    def stop_reason_before(self, epoch: int) -> str | None:
+        """Reason to stop before ``epoch``: the cap, or ``patience`` epochs without a better validation MAE."""
+        return early_stop(self.hist["val_mae"], epoch, self.args.max_epochs, self.args.patience)
+
+    def is_new_best(self, epoch: int, val: float) -> bool:
+        """Epoch ``epoch`` (already in the history) becomes ours_best_val.pth (NaN never counts)."""
+        return val < self.ours_best
+
+    def extra_state(self) -> dict:
+        """More entries for ours_last.pth (none here)."""
+        return {}
+
+    def chosen_epoch(self) -> int | None:
+        """The epoch final_eval scores: the first minimum of validation MAE."""
+        val = np.nan_to_num(np.asarray(self.hist["val_mae"], dtype=float), nan=np.inf)
+        return int(np.argmin(val)) + 1 if len(val) and np.isfinite(val.min()) else None
+
     def end_epoch(self, epoch: int):
         """After the epoch's real test() call: log, checkpoint, CSV."""
         p = self._pending
@@ -292,7 +395,7 @@ class RelAgeHooks(rg.TrainHooks):
                "gpu_peak_allocated_gb": gpu_peak().get("gpu_peak_allocated_gb", float("nan"))}
         for k in HIST_KEYS:
             self.hist[k].append(row[k])
-        if val < self.ours_best:                 # NaN never counts as better
+        if self.is_new_best(epoch, val):         # NaN never counts as better
             self.ours_best = val
             atomic_save(self.model.state_dict(), self.best_path, save=self.real_save)
             self.best_epoch, self.best_sha256 = epoch, file_sha256(self.best_path)
@@ -301,13 +404,149 @@ class RelAgeHooks(rg.TrainHooks):
         atomic_save({"epoch": epoch, "model": self.model.state_dict(), "optimizer": self.optimizer.state_dict(),
                      "scheduler": self.scheduler.state_dict(), "history": self.hist,
                      "their_best": self.their_best, "ours_best": self.ours_best, "rng": rng_state(),
-                     "best_epoch": self.best_epoch, "best_sha256": self.best_sha256},
+                     "best_epoch": self.best_epoch, "best_sha256": self.best_sha256, **self.extra_state()},
                     self.last_path, save=self.real_save)
         self.write_csv()
         self.timing.append({"epoch": epoch, **{k: p[k] for k in ("n_train", "n_val", "n_test", "train_s",
                                                                   "val_s", "test_s")}})
         print(f"[local] epoch {epoch}: train {p['train_loss']:.4f} val MAE {val:.4f} test MAE {tst:.4f} "
               f"lr {lr:.2e} ({row['epoch_s']:.0f} s) authors' test rule saved: {their}")
+
+
+class FitRuleHooks(RelAgeHooks):
+    """P4 hooks under the fit rule (protocol_p1.md section 8, 2026-10-16 13:56 and 15:12).
+
+    * Training R2 of an epoch = 1 - training MSE / variance of the training ages (the R2 the
+      authors print); F = the first epoch with training R2 > 0 (later dips do not change it).
+    * Stall: training R2 <= 0 in each of epochs 1 .. ``--stall-window`` stops the run
+      (``StopStall``; the runner writes stalled_<name>.json and exits with code 3).
+    * Only epochs >= F can become ours_best_val.pth or be chosen; there is no patience stop
+      before F, and the patience counts from the best epoch >= F. The cap is unchanged.
+    * Initial weights: the parameter sum at the first train() call of every process (epoch 1,
+      the model as cell 189 built it) must be ``P4_INIT_PARAM_SUM``.
+    * Resume: the stored best epoch must be the fit rule's. ``--drop-stored-best`` moves aside
+      a best checkpoint that the old rule chose before any epoch fitted (fold 0 real).
+    ``train_ages`` (set by run_cells) returns the inner-train ages in loader order.
+    """
+
+    def __init__(self, ns: dict, args, run_dir: Path, log_csv: Path):
+        self.age_var = None
+        self.train_ages = None
+        self.init_check = None
+        self.dropped_best = None
+        super().__init__(ns, args, run_dir, log_csv)   # its best-checkpoint check waits for the ages
+        if self.state is not None:
+            self.dropped_best = self.state.get("dropped_best")
+            stored = self.state.get("stall_window")
+            if "stall_window" in self.state and stored != getattr(args, "stall_window", None):
+                raise FitRuleError(f"{self.last_path}: stall window {stored}, but this process has "
+                                   f"{getattr(args, 'stall_window', None)}")
+
+    def extra_state(self) -> dict:
+        return {"stall_window": getattr(self.args, "stall_window", None), "dropped_best": self.dropped_best,
+                "train_age_var": self.age_var}
+
+    def r2(self) -> list[float]:
+        if self.age_var is None:
+            raise RuntimeError("the training ages are not known yet")
+        return train_r2_series(self.hist["train_loss"], self.age_var)
+
+    def stop_reason_before(self, epoch: int) -> str | None:
+        if self.age_var is None:
+            self.setup_fit_rule()
+        r2 = self.r2()
+        reason = fit_stall_reason(r2, epoch, getattr(self.args, "stall_window", None))
+        if reason:
+            self.stop_reason = reason
+            raise StopStall(reason)
+        return fit_early_stop(self.hist["val_mae"], r2, epoch, self.args.max_epochs, self.args.patience)
+
+    def is_new_best(self, epoch: int, val: float) -> bool:
+        f = first_fit_epoch(self.r2())            # this epoch's loss is already in the history
+        return f is not None and epoch >= f and val < self.ours_best
+
+    def chosen_epoch(self) -> int | None:
+        return fit_best_epoch(self.hist["val_mae"], self.r2())
+
+    def check_best_checkpoint(self):
+        """ours_best_val.pth must be the file ours_last.pth recorded, at the fit rule's best epoch."""
+        if self.age_var is None:
+            return                                # checked in setup_fit_rule() and again in final_eval
+        want = self.chosen_epoch()
+        if self.best_epoch != want:
+            raise FitRuleError(f"{self.last_path}: best epoch {self.best_epoch}, but the fit rule's best epoch "
+                               f"is {want}")
+        if self.best_epoch is None:
+            return
+        sha = file_sha256(self.best_path) if self.best_path.exists() else None
+        if sha != self.best_sha256:
+            raise RuntimeError(f"{self.best_path} is not the epoch-{self.best_epoch} checkpoint that "
+                               f"{self.last_path.name} recorded (a stop between the two saves?); "
+                               "this run cannot be resumed safely: start it again under a new --tag")
+
+    def setup_fit_rule(self):
+        """First train() call of this process: training-age variance, initial-weight check, resume check."""
+        if self.train_ages is None:
+            raise RuntimeError("FitRuleHooks needs train_ages (the inner-train ages)")
+        ages = np.asarray(self.train_ages(), dtype=float)
+        if self.args.max_steps:
+            ages = ages[:self.args.max_steps]
+        if len(ages) < 2 or not np.var(ages) > 0:
+            raise RuntimeError(f"cannot compute training R2 from {len(ages)} training ages")
+        self.age_var = float(np.var(ages))
+        params = [p.detach().double().cpu() for p in self.model.parameters()]
+        s = float(sum(p.sum() for p in params))
+        expected = P4_INIT_PARAM_SUM
+        self.init_check = {"param_sum": s, "expected": expected, "n_parameters": int(sum(p.numel() for p in params)),
+                           "equal": expected is None or abs(s - expected) <= INIT_SUM_TOL}
+        print(f"[local] fit rule: training-age variance {self.age_var:.3f} ({len(ages)} rows); initial parameter "
+              f"sum {s!r} (expected {expected!r})")
+        if not self.init_check["equal"]:
+            raise FitRuleError(f"initial parameter sum {s!r} differs from {expected!r}: not P4's initial weights "
+                               f"({STALL_RULE_REF})")
+        if self.replay_upto:
+            want = self.chosen_epoch()
+            if self.best_epoch != want:
+                if not getattr(self.args, "drop_stored_best", False):
+                    raise FitRuleError(f"{self.last_path}: stored best epoch {self.best_epoch}, but the fit rule's "
+                                       f"is {want}; --drop-stored-best moves the old file aside ({STALL_RULE_REF})")
+                if want is not None:
+                    raise FitRuleError(f"{self.last_path}: the fit rule's best epoch {want} has no saved weights")
+                moved = self.best_path.with_name(f"ours_best_val_dropped_epoch{self.best_epoch}.pth")
+                if self.best_path.exists():
+                    if file_sha256(self.best_path) != self.best_sha256:
+                        raise FitRuleError(f"{self.best_path} is not the epoch-{self.best_epoch} checkpoint that "
+                                           f"{self.last_path.name} recorded; it is not moved")
+                    if moved.exists():
+                        raise FitRuleError(f"{moved} exists; it is not overwritten")
+                    os.replace(self.best_path, moved)
+                elif not (moved.exists() and file_sha256(moved) == self.best_sha256):
+                    raise FitRuleError(f"neither {self.best_path.name} nor {moved.name} is the epoch-{self.best_epoch} "
+                                       f"checkpoint that {self.last_path.name} recorded")
+                # else: an earlier try moved it and stopped before the next epoch's ours_last.pth
+                self.dropped_best = {"epoch": self.best_epoch, "sha256": self.best_sha256, "val_mae": self.ours_best,
+                                     "moved_to": moved.name}
+                print(f"[local] fit rule: dropped the stored best (epoch {self.best_epoch}, chosen before any epoch "
+                      f"fitted); {self.best_path.name} -> {self.dropped_best['moved_to']}")
+                self.best_epoch, self.best_sha256, self.ours_best = None, None, float("inf")
+            self.check_best_checkpoint()
+
+    def fit_info(self) -> dict:
+        r2 = self.r2() if self.age_var is not None else None
+        return {"rule": STALL_RULE_REF, "stall_window": getattr(self.args, "stall_window", None),
+                "train_age_var": self.age_var, "train_r2": r2,
+                "first_fit_epoch": first_fit_epoch(r2) if r2 is not None else None,
+                "init_check": self.init_check, "dropped_best": self.dropped_best}
+
+    def summary(self) -> dict:
+        out = super().summary()
+        if "val_only_best" in out:        # over all epochs: the fit rule may not choose it
+            out["val_only_best_any_epoch_not_used"] = out.pop("val_only_best")
+        chosen = self.chosen_epoch() if self.age_var is not None else None
+        out["fit_rule_best"] = None if chosen is None else {
+            "epoch": chosen, "val_mae": float(self.hist["val_mae"][chosen - 1]),
+            "test_mae": float(self.hist["test_mae"][chosen - 1])}
+        return {**out, "fit_rule": self.fit_info()}
 
 
 def timing_estimate(timing: list, n_inner: int, n_val: int, n_test: int, max_epochs: int = LSO_MAX_EPOCHS):
@@ -551,6 +790,47 @@ class RelAgeLso(rg.LsoRun):
         return out
 
     # -- after training -----------------------------------------------------------
+    def write_stalled(self, hooks, meta: dict) -> dict:
+        """The fit rule's stall fired (FitRuleHooks): write stalled_<name>.json; no predictions.
+
+        Like ``mark_stalled.py``'s record: training R2, loss, validation MAE and learning rate per
+        epoch (not the test MAE). An existing record is never overwritten.
+        """
+        path = self.out_dir / f"stalled_{self.name}.json"
+        if path.exists():
+            raise RuntimeError(f"{path} exists; a stall record is not overwritten")
+        h, w = hooks.hist, getattr(self.args, "stall_window", None)
+        rec = {"fold": self.args.lso_fold, "arm": self.args.arm, "tag": self.args.tag,
+               "smoke": bool(self.args.lso_smoke), "result": "not trained (stall rule)",
+               "stop_reason": hooks.stop_reason,
+               "stall_rule": {"epochs": w, "rule": f"training R2 <= 0 in each of the first {w} epochs "
+                                                   f"({STALL_RULE_REF})", "fired": True},
+               "train_r2": hooks.r2(), "epochs_run": len(h["train_loss"]),
+               "history": {k: list(h[k]) for k in ("train_loss", "val_mae", "lr")},
+               "fit_rule": hooks.fit_info(), **self.split_info, "file_order": self.file_order,
+               "graph": self.graph, "degree": self.degree, "log_csv": str(hooks.log_csv),
+               **{k: v for k, v in meta.items() if k != "t_start"}}
+        self.out_dir.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(rec, indent=2, default=float))
+        print(f"[local] STALLED: {hooks.stop_reason}; wrote {path} (no predictions)")
+        return {**rec, "stalled": True}
+
+    def smoke_without_fit(self, hooks, meta: dict, tr_m: dict, val_ids: list, test_ids: list) -> dict:
+        """A smoke run that ended (cap) before any epoch had training R2 > 0: nothing to score; timing only."""
+        args = self.args
+        timing = timing_estimate(hooks.timing, len(tr_m["ids"]), len(val_ids), len(test_ids), LSO_MAX_EPOCHS)
+        summary = {"fold": args.lso_fold, "arm": args.arm, "tag": args.tag, "smoke": True, "chosen_epoch": None,
+                   "epochs_run": len(hooks.hist["val_mae"]), "stop_reason": hooks.stop_reason,
+                   "result": "no epoch with training R2 > 0 before the cap (fit rule); nothing scored",
+                   "selection": hooks.summary(), "timing": timing,
+                   **{k: v for k, v in meta.items() if k != "t_start"}}
+        (self.out_dir / f"summary_{self.name}.json").write_text(json.dumps(summary, indent=2, default=float))
+        print(f"[local] smoke: {summary['result']}")
+        if timing is not None:
+            print(f"[local] timing: about {timing['epoch_estimate_s'] / 60:.1f} min per full epoch, "
+                  f"{timing['run_estimate_h_at_cap']:.1f} h at the {timing['epochs_cap']}-epoch cap")
+        return summary
+
     def final_eval(self, hooks, meta: dict) -> dict:
         """Score ours_best_val.pth on the val and test rows; write predictions and the summary."""
         import torch
@@ -569,10 +849,14 @@ class RelAgeLso(rg.LsoRun):
             raise RuntimeError("captured loaders do not match the test rows / validation study group")
         if set(tr_m["ids"]) & set(val_ids) or set(tr_m["ids"]) | set(val_ids) != outer:
             raise RuntimeError("inner-train and validation rows do not partition the outer-training rows")
+        val_hist = np.array(hooks.hist["val_mae"], dtype=float)
+        chosen = hooks.chosen_epoch()            # FitRuleHooks: only epochs from the first with training R2 > 0
+        if chosen is None and isinstance(hooks, FitRuleHooks) and args.lso_smoke:
+            return self.smoke_without_fit(hooks, meta, tr_m, val_ids, test_ids)
+        if chosen is None:
+            raise RuntimeError("no epoch can be chosen (no validation MAE, or no epoch with training R2 > 0)")
         if not hooks.best_path.exists():
             raise RuntimeError(f"{hooks.best_path} not found: no epoch finished")
-        val_hist = np.array(hooks.hist["val_mae"], dtype=float)
-        chosen = int(np.argmin(np.nan_to_num(val_hist, nan=np.inf))) + 1
         hooks.check_best_checkpoint()            # the file is the chosen epoch's (as ours_last.pth recorded)
         model, device = hooks.model, ns["device"]
         model.load_state_dict(torch.load(hooks.best_path, map_location=device, weights_only=True))
@@ -786,11 +1070,32 @@ def main() -> None:
     ap.add_argument("--run-dir", type=Path, default=None,
                     help=f"working dir for files the notebook writes (default under {DEFAULT_RUNS_ROOT})")
     ap.add_argument("--tag", default="", help="suffix of the run dir and output files of a further run, e.g. _r2")
+    ap.add_argument("--stall-window", type=int, default=None,
+                    help=f"fit rule: stop when training R2 <= 0 in each of epochs 1..W. Protocol runs take W = "
+                         f"max({FIT_STALL_MIN}, E + {FIT_STALL_MARGIN}) from {WITHIN_CHECK.name} ({STALL_RULE_REF}); "
+                         "a different value stops the run. Smoke runs: no stall stop unless given")
+    ap.add_argument("--drop-stored-best", action="store_true",
+                    help="fit rule, with --resume: move aside a best checkpoint that the old rule chose before any "
+                         "epoch fitted (fold 0 real, stopped at epoch 9)")
     args = ap.parse_args()
     if args.rescore and not args.resume:
         ap.error("--rescore needs --resume")
+    if args.drop_stored_best and not args.resume:
+        ap.error("--drop-stored-best needs --resume")
     args.keep_periodic = False
     args.lso_smoke = is_smoke(args)
+    if FIT_RULE and not args.lso_smoke:
+        try:
+            want = stall_window_from_check()
+        except FitRuleError as e:
+            print(f"[local] FATAL: {e}", file=sys.stderr)
+            sys.exit(EXIT_FATAL)
+        if args.stall_window is None:
+            args.stall_window = want
+        if args.stall_window != want:
+            print(f"[local] FATAL: --stall-window {args.stall_window}, but the within-study check gives "
+                  f"max({FIT_STALL_MIN}, E + {FIT_STALL_MARGIN}) = {want}", file=sys.stderr)
+            sys.exit(EXIT_FATAL)
     if args.need_ram is None:   # blocked: the 3.3 GB correlation matrix + ~0.5 GB per block + loaders
         args.need_ram = 7.0 if args.graph == "blocked" else 20.0
     if args.need_ram_start is None:
@@ -805,6 +1110,11 @@ def main() -> None:
     ns: dict = {"__name__": "__main__"}
     lso = RelAgeLso(ns, args, out_dir)
     summary_path = out_dir / f"summary_{lso.name}.json"
+    stalled_path = out_dir / f"stalled_{lso.name}.json"
+    if stalled_path.exists():
+        print(f"[local] FATAL: {stalled_path} exists: this run stalled. A stalled run is not resumed unless "
+              "protocol section 8 says so; then the record is renamed first", file=sys.stderr)
+        sys.exit(EXIT_FATAL)
     args.previous_run = None
     if summary_path.exists():
         old = json.loads(summary_path.read_text())
@@ -820,11 +1130,16 @@ def main() -> None:
     if not args.resume and any((run_dir / f).exists() for f in ("ours_last.pth", "ours_best_val.pth")):
         raise SystemExit(f"{run_dir} holds checkpoints of an unfinished run: use --resume, or --tag / remove the "
                          "folder for a new run")
+    if args.drop_stored_best and not (run_dir / "ours_last.pth").exists():
+        print(f"[local] FATAL: --drop-stored-best, but {run_dir / 'ours_last.pth'} does not exist "
+              "(wrong run dir?)", file=sys.stderr)
+        sys.exit(EXIT_FATAL)
     run_dir.mkdir(parents=True, exist_ok=True)
     out_dir.mkdir(parents=True, exist_ok=True)
     if (run_dir / "deg" / "deg.pt").exists():
         raise SystemExit(f"{run_dir / 'deg' / 'deg.pt'} exists; P4 never loads deg.pt (remove it)")
     order = load_order(args.order)  # read before chdir: the path may be relative
+    result = None
     with run_lock(run_dir):
         t_start = time.perf_counter()
         cwd = os.getcwd()
@@ -832,8 +1147,12 @@ def main() -> None:
         out, err = sys.stdout, sys.stderr
         sys.stdout = tee = Tee(run_dir / "log.txt", "a" if args.resume else "w")
         sys.stderr = _StderrTee(tee, err)    # warnings, tracebacks and progress bars also go to log.txt
+        fatal = None
         try:
-            run_cells(args, ns, lso, run_dir, out_dir, order, provenance, t_start)
+            result = run_cells(args, ns, lso, run_dir, out_dir, order, provenance, t_start)
+        except FitRuleError as e:
+            print(traceback.format_exc())    # through the Tee into log.txt
+            fatal = e
         except BaseException:
             print(traceback.format_exc())    # through the Tee into log.txt
             raise
@@ -841,6 +1160,11 @@ def main() -> None:
             sys.stdout, sys.stderr = out, err
             tee.file.close()
             os.chdir(cwd)
+    if fatal is not None:
+        print(f"[local] FATAL: {fatal}", file=sys.stderr)
+        sys.exit(EXIT_FATAL)
+    if result is not None and result.get("stalled"):
+        sys.exit(EXIT_STALLED)
 
 
 def run_cells(args, ns: dict, lso: RelAgeLso, run_dir: Path, out_dir: Path, order, provenance: dict,
@@ -854,12 +1178,15 @@ def run_cells(args, ns: dict, lso: RelAgeLso, run_dir: Path, out_dir: Path, orde
     import torch
 
     cells = read_cells(COPY)
-    hooks = RelAgeHooks(ns, args, run_dir, out_dir / f"train_log_{lso.name}.csv")
+    hooks = (FitRuleHooks if FIT_RULE else RelAgeHooks)(ns, args, run_dir, out_dir / f"train_log_{lso.name}.csv")
+    if isinstance(hooks, FitRuleHooks):
+        hooks.train_ages = lambda: lso.made[0]["age"]      # inner-train ages, captured in cell 189
     phase_s: dict = {}
     print(f"[local] RelAge-GNN lso: fold {args.lso_fold}, arm {args.arm}, cap {args.max_epochs} epochs, patience "
           f"{args.patience}, order {args.order}, graph {args.graph}, smoke {args.lso_smoke}, run_dir {run_dir}")
     print(f"[local] free RAM at start: {free_ram_gb():.1f} GB")
     current = {"label": None, "t0": time.perf_counter()}
+    stalled = False
     try:
         for label, code in cells:
             if label.startswith("markdown") or "DROPPED" in label:
@@ -924,11 +1251,14 @@ def run_cells(args, ns: dict, lso: RelAgeLso, run_dir: Path, out_dir: Path, orde
         phase_s[current["label"]] = round(time.perf_counter() - current["t0"], 2)
         hooks.state = None   # a resumed run that stops at once still holds ours_last.pth in RAM
         gc.collect()
+        stalled = isinstance(stop, StopStall)
         print(f"[local] training stopped: {stop}")
 
     meta = {"t_start": t_start, "wall_s_total": round(time.perf_counter() - t_start, 1), "cell_seconds": phase_s,
             "run_dir": str(run_dir), "rss_gb_end": process_rss_gb(), "ram_peak_gb": peak_rss_gb(),
             "working_copy": provenance, "figures_saved": min(plt.show.counter["n"], FIGURES_KEPT), **gpu_peak()}
+    if stalled:
+        return lso.write_stalled(hooks, meta)
     return lso.final_eval(hooks, meta)
 
 

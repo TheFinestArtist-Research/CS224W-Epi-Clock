@@ -117,5 +117,6 @@ class WithinStudy(rr.RelAgeLso):
 
 if __name__ == "__main__":
     rr.RelAgeLso = WithinStudy        # main() looks the class up by this name
+    rr.FIT_RULE = False               # the hooks the check started with (it reads only the training R2)
     sys.argv[0] = str(AGENT_DIR / "third_party" / "run_relage.py")
     rr.main()

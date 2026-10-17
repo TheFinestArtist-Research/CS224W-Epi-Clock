@@ -49,3 +49,19 @@ def test_record_refuses_when_rule_not_met():
         stall_record([-0.1, 0.05, -0.1, -0.1, -0.1], 5, None, 0, "none", "")
     with pytest.raises(ValueError):
         stall_record([-0.1, -0.1, -0.1], 5, None, 0, "none", "")
+
+
+def test_main_never_overwrites_a_record(tmp_path, monkeypatch):
+    import mark_stalled
+    monkeypatch.setattr(mark_stalled, "RESULTS", tmp_path)
+    (tmp_path / "relage_lso").mkdir()
+    log = tmp_path / "console.log"
+    log.write_text(LOG.replace("Epoch 2/", "Epoch 1/").replace("Epoch 3/", "Epoch 2/").replace("Epoch 4/", "Epoch 3/")
+                   .replace("Epoch 5/", "Epoch 4/").replace("Epoch 6/", "Epoch 5/"))
+    argv = ["mark_stalled.py", "--run", "relage_lso", "--fold", "0", "--arm", "real", "--epochs", "5", "--log", str(log)]
+    monkeypatch.setattr(sys, "argv", argv)
+    mark_stalled.main()
+    first = (tmp_path / "relage_lso" / "stalled_f0_real.json").read_text()
+    with pytest.raises(SystemExit, match="not overwritten"):
+        mark_stalled.main()
+    assert (tmp_path / "relage_lso" / "stalled_f0_real.json").read_text() == first

@@ -15,6 +15,9 @@ the P4 entry of section 8; design items (a)-(i)):
 (g) resume == an uninterrupted run (RelAge-style loop: 4-step accumulation, test rule);
 (h) stop early, resume, stop again;
 (i) the real working copy still matches what the hooks assume;
+(j) the P4 fit rule (protocol_p1.md section 8, 2026-10-16 13:56 and 15:12): selection and patience
+    only from the first epoch with training R2 > 0, the stall window, the initial-weight check,
+    dropping a best checkpoint chosen under the old rule, resume == uninterrupted, the stall record;
 plus ``main()`` end to end (and resumed) on a toy percent-format copy with RelAge's hook cell
 numbers, toy study pickles written by the test, and a toy three-branch PNA model.
 
@@ -826,6 +829,7 @@ def _toy_runner(tmp_path, monkeypatch):
     for obj, name, value in ((rr, "COPY", copy), (rr, "RELAGE_MANIFEST", manifest),
                              (rr, "ALL_ORGANS", root / "all_organs"), (rr, "N_CPGS", len(info)),
                              (rr, "DEFAULT_RUNS_ROOT", tmp_path / "runs"), (rr, "OUT_DIR", tmp_path / "out"),
+                             (rr, "FIT_RULE", False),   # the fit-rule tests switch it on
                              (rg, "kaggle_lso_folds", lambda: folds)):
         monkeypatch.setattr(obj, name, value)
     monkeypatch.setitem(rg.NAMED_ORDERS, "spartan", order_file)
@@ -1042,3 +1046,242 @@ def test_real_copy_matches_the_hooks():
     assert rg.PERIODIC_CKPT.match("checkpoint_fold2_thres_0.7.pth")
     assert not rg.PERIODIC_CKPT.match("best_model2_thre_0.7.pth")
     assert os.path.basename("Ablation_G1/best_model2_thre_0.7.pth") == "best_model2_thre_0.7.pth"
+
+
+# ---------------------------------------------------------------- (j) the P4 fit rule
+
+FOLD0_VAL = [18.890, 19.004, 19.580, 20.316, 21.342, 22.133, 22.581, 22.810, 22.868]   # stalled_f0_real.json
+FOLD0_R2 = [-1.447, -1.004, -0.555, -0.242, -0.088, -0.035, -0.017, -0.013, -0.027]
+
+
+def test_fit_rule_functions():
+    assert rr.train_r2_series([150.0, 50.0], 100.0) == [-0.5, 0.5]
+    assert rr.first_fit_epoch([-1, -0.5, 0.1, -0.2, 0.3]) == 3 and rr.first_fit_epoch([-1, 0.0]) is None
+    assert rr.fit_best_epoch([18.9, 19, 19.6, 20, 18, 19], [-1, -1, -1, 0.1, -0.1, 0.2]) == 5   # F = 4, dip ignored
+    assert rr.fit_best_epoch([1.0, 2.0, 2.0], [0.1, 0.2, 0.3]) == 1                           # ties: first minimum
+    # fold 0 real (stopped at epoch 10): no epoch fitted, so nothing can be chosen and patience never stops it
+    assert rr.fit_best_epoch(FOLD0_VAL, FOLD0_R2) is None
+    assert rg.early_stop(FOLD0_VAL + [23.0] * 12, 22, 100, 20) is not None                   # the old rule: stop at 22
+    assert rr.fit_early_stop(FOLD0_VAL + [23.0] * 12, FOLD0_R2 + [-0.01] * 12, 22, 100, 20) is None
+    assert rr.fit_early_stop(FOLD0_VAL, FOLD0_R2, 101, 100, 20) == "epoch cap 100"
+    # patience counts from the best epoch >= F
+    r2 = [-0.5] * 4 + [0.2] * 40
+    val = [1.0, 5, 5, 5, 4, 3.5, 3.4, 3.3, 3.2, 3.0] + [3.1] * 34                          # best eligible: epoch 10
+    assert rr.fit_early_stop(val, r2, 30, 100, 20) is None
+    assert "best epoch 10" in rr.fit_early_stop(val, r2, 31, 100, 20)
+    assert rr.fit_early_stop(val, r2, 31, 100, 20).endswith("R2 > 0: 5)")
+    # the stall window
+    flat = [-0.1] * 40
+    assert rr.fit_stall_reason(flat, 41, 40) and rr.fit_stall_reason(flat, 40, 40) is None
+    assert rr.fit_stall_reason(flat[:39] + [0.01], 41, 40) is None
+    assert rr.fit_stall_reason(flat, 41, None) is None and rr.fit_stall_reason(flat[:30], 41, 40) is None
+
+
+AGES_VAR100 = np.array([0.0, 20.0] * 11)        # 22 training rows (as _relage_like_loop), variance 100
+
+
+def _scripted_ns(losses, vals):
+    """Like _relage_like_ns, but train() returns a scripted epoch loss (one real optimizer step each)."""
+    from torch.optim.lr_scheduler import ReduceLROnPlateau
+
+    def train(loader, model, optimizer, criterion, epoch):
+        model.train()
+        x, y = loader
+        _draw()
+        optimizer.zero_grad()
+        loss = criterion(torch.nn.functional.dropout(model(x).flatten(), 0.5), y)
+        loss.backward()
+        optimizer.step()
+        return losses[epoch - 1]
+
+    def evaluator(seq):
+        @torch.no_grad()
+        def evaluate(loader, model, criterion, gender=None, epoch=None):
+            _draw()
+            return seq[epoch - 1], pd.DataFrame({"MAE": [0.0]})
+        return evaluate
+    return {"train": train, "test2": evaluator(vals), "test": evaluator([9.0] * len(vals)),
+            "ReduceLROnPlateau": ReduceLROnPlateau, "DataLoader": None}
+
+
+def _fit_hooks(ns, run_dir, resume=False, max_epochs=100, patience=3, stall_window=None, drop=False):
+    args = SimpleNamespace(resume=resume, max_epochs=max_epochs, patience=patience, max_steps=None, max_eval=None,
+                           keep_periodic=False, stall_window=stall_window, drop_stored_best=drop)
+    hooks = rr.FitRuleHooks(ns, args, run_dir, run_dir / "log.csv")
+    hooks.train_ages = lambda: AGES_VAR100
+    hooks.install()
+    return hooks
+
+
+# epochs 1-3 do not fit (R2 -0.5), epoch 4 on fit (R2 0.5); epoch 1 has the lowest validation MAE overall
+FIT_LOSSES = [150.0] * 3 + [50.0] * 40
+FIT_VALS = [1.0, 5.0, 5.0, 4.0, 3.5, 3.0, 3.2, 3.3, 3.4, 3.1] + [3.5] * 33
+
+
+def _fit_run(run_dir, *, resume=False, max_epochs=100, drop=False, snapshots=None, hooks_cls=None):
+    run_dir.mkdir(exist_ok=True)
+    real_save = torch.save
+    ns = _scripted_ns(FIT_LOSSES, FIT_VALS)
+    if hooks_cls is rr.RelAgeHooks:
+        hooks = _hooks(ns, run_dir, resume=resume, max_epochs=max_epochs, patience=3)
+    else:
+        hooks = _fit_hooks(ns, run_dir, resume=resume, max_epochs=max_epochs, drop=drop)
+    try:
+        with pytest.raises(rg.StopTraining) as stop:
+            _relage_like_loop(ns, run_dir, num_epochs=40, snapshots=snapshots)
+    finally:
+        torch.save = real_save
+    return hooks, str(stop.value)
+
+
+def test_fit_rule_selects_only_fitting_epochs(tmp_path, monkeypatch):
+    monkeypatch.setattr(torch, "save", torch.save)   # restored after the test
+    monkeypatch.setattr(rr, "P4_INIT_PARAM_SUM", None)
+    snaps = []
+    hooks, stop = _fit_run(tmp_path, snapshots=snaps)
+    # best eligible epoch 6 (3.0); patience 3 -> stop before epoch 10; the old rule would pick epoch 1
+    assert "no improvement for 3 epochs (best epoch 6" in stop and len(hooks.hist["val_mae"]) == 9
+    assert hooks.chosen_epoch() == hooks.best_epoch == 6 and hooks.ours_best == 3.0
+    assert hooks.r2()[:4] == [-0.5, -0.5, -0.5, 0.5] and hooks.fit_info()["first_fit_epoch"] == 4
+    best = torch.load(tmp_path / "ours_best_val.pth", weights_only=True)
+    for k in best:
+        assert torch.equal(best[k], snaps[5][k])
+    hooks.check_best_checkpoint()
+    assert hooks.summary()["fit_rule"]["train_age_var"] == 100.0
+
+
+def test_fit_rule_resume_equals_an_uninterrupted_run(tmp_path, monkeypatch):
+    monkeypatch.setattr(torch, "save", torch.save)   # restored after the test
+    monkeypatch.setattr(rr, "P4_INIT_PARAM_SUM", None)
+    full, _ = _fit_run(tmp_path / "full")
+    _, stop = _fit_run(tmp_path / "split", max_epochs=2)            # before F: no best file yet
+    assert stop == "epoch cap 2" and not (tmp_path / "split" / "ours_best_val.pth").exists()
+    part, _ = _fit_run(tmp_path / "split", resume=True, max_epochs=7)
+    assert part.best_epoch == 6
+    part, _ = _fit_run(tmp_path / "split", resume=True)
+    assert part.hist["val_mae"] == full.hist["val_mae"] and part.best_epoch == full.best_epoch == 6
+    a = torch.load(tmp_path / "full" / "ours_best_val.pth", weights_only=True)
+    b = torch.load(tmp_path / "split" / "ours_best_val.pth", weights_only=True)
+    for k in a:
+        torch.testing.assert_close(a[k], b[k], rtol=0, atol=1e-6)
+
+
+def test_fit_rule_drops_a_best_checkpoint_of_the_old_rule(tmp_path, monkeypatch):
+    monkeypatch.setattr(torch, "save", torch.save)   # restored after the test
+    monkeypatch.setattr(rr, "P4_INIT_PARAM_SUM", None)
+    full, _ = _fit_run(tmp_path / "full")
+    old, stop = _fit_run(tmp_path / "old", max_epochs=3, hooks_cls=rr.RelAgeHooks)   # like fold 0 real
+    assert stop == "epoch cap 3" and old.best_epoch == 1
+    with pytest.raises(RuntimeError, match="--drop-stored-best"):
+        _fit_run(tmp_path / "old", resume=True)
+    assert (tmp_path / "old" / "ours_best_val.pth").exists()                     # nothing moved
+    new, _ = _fit_run(tmp_path / "old", resume=True, drop=True)
+    assert new.dropped_best["epoch"] == 1 and new.dropped_best["val_mae"] == 1.0
+    assert (tmp_path / "old" / "ours_best_val_dropped_epoch1.pth").exists()
+    assert new.best_epoch == full.best_epoch == 6 and new.hist["val_mae"] == full.hist["val_mae"]
+    a = torch.load(tmp_path / "full" / "ours_best_val.pth", weights_only=True)
+    b = torch.load(tmp_path / "old" / "ours_best_val.pth", weights_only=True)
+    for k in a:
+        torch.testing.assert_close(a[k], b[k], rtol=0, atol=1e-6)
+    again, _ = _fit_run(tmp_path / "old", resume=True)                           # a later resume is consistent
+    assert again.best_epoch == 6 and again.dropped_best == new.dropped_best        # kept in ours_last.pth
+    with pytest.raises(rr.FitRuleError, match="stall window"):                    # W is fixed for the run
+        _fit_hooks(_scripted_ns(FIT_LOSSES, FIT_VALS), tmp_path / "old", resume=True, stall_window=50)
+
+
+def test_fit_rule_stall_window_and_record(tmp_path, monkeypatch):
+    monkeypatch.setattr(torch, "save", torch.save)   # restored after the test
+    monkeypatch.setattr(rr, "P4_INIT_PARAM_SUM", None)
+    real_save = torch.save
+    ns = _scripted_ns([150.0] * 20, [5.0] * 20)
+    hooks = _fit_hooks(ns, tmp_path, stall_window=5)
+    try:
+        with pytest.raises(rr.StopStall, match="epochs 1-5"):
+            _relage_like_loop(ns, tmp_path, num_epochs=20)
+    finally:
+        torch.save = real_save
+    assert len(hooks.hist["train_loss"]) == 5 and not (tmp_path / "ours_best_val.pth").exists()
+    lso = _lso(monkeypatch, tmp_path, stall_window=5)
+    rec = lso.write_stalled(hooks, {"wall_s_total": 0.0, "t_start": 1.0})
+    saved = json.loads((tmp_path / "stalled_f0_real_t.json").read_text())
+    assert rec["stalled"] and saved["result"] == "not trained (stall rule)" and saved["stall_rule"]["epochs"] == 5
+    assert saved["train_r2"] == [-0.5] * 5 and "test_mae" not in saved["history"] and "t_start" not in saved
+    with pytest.raises(RuntimeError, match="not overwritten"):
+        lso.write_stalled(hooks, {})
+
+
+def test_fit_rule_initial_weight_check(tmp_path, monkeypatch):
+    monkeypatch.setattr(torch, "save", torch.save)   # restored after the test
+    torch.manual_seed(0)
+    want = float(sum(p.detach().double().sum() for p in torch.nn.Linear(3, 1).parameters()))
+    monkeypatch.setattr(rr, "P4_INIT_PARAM_SUM", want)                             # the toy model's sum
+    hooks, _ = _fit_run(tmp_path / "ok")
+    assert hooks.init_check["equal"] and hooks.init_check["param_sum"] == want
+    monkeypatch.setattr(rr, "P4_INIT_PARAM_SUM", want + 1e-6)
+    with pytest.raises(rr.FitRuleError, match="not P4's initial weights"):
+        _fit_run(tmp_path / "bad")
+
+
+def test_stall_window_from_the_within_study_check(tmp_path):
+    path = tmp_path / "check.json"
+    with pytest.raises(rr.FitRuleError, match="not found"):
+        rr.stall_window_from_check(path)
+    for epochs, e, want in ((40, 12, 40), (40, 1, 40), (40, 31, 51), (40, 40, 60)):
+        path.write_text(json.dumps({"epochs_run": epochs, "first_epoch_train_r2_positive": e}))
+        assert rr.stall_window_from_check(path) == want
+    for epochs, e in ((39, 12), (40, None)):
+        path.write_text(json.dumps({"epochs_run": epochs, "first_epoch_train_r2_positive": e}))
+        with pytest.raises(rr.FitRuleError):
+            rr.stall_window_from_check(path)
+
+
+def test_main_fit_rule_guards_and_stall_exit(tmp_path, monkeypatch):
+    _, _, run_main = _toy_runner(tmp_path, monkeypatch)
+    monkeypatch.setattr(rr, "FIT_RULE", True)
+    monkeypatch.setattr(rr, "P4_INIT_PARAM_SUM", None)
+    monkeypatch.setattr(rr, "LSO_MAX_EPOCHS", 3)
+    monkeypatch.setattr(rr, "cuda_available", lambda: True)
+    monkeypatch.setattr(rr, "PROTOCOL_DEVICE", "cpu")
+    check = tmp_path / "check.json"
+    monkeypatch.setattr(rr, "WITHIN_CHECK", check)
+    for argv in (["--lso-fold", "0", "--arm", "real"],                          # no within-study result yet
+                 ["--lso-fold", "0", "--arm", "real", "--stall-window", "10"]):
+        with pytest.raises(SystemExit) as ex:
+            run_main(*argv)
+        assert ex.value.code == rr.EXIT_FATAL
+    check.write_text(json.dumps({"epochs_run": 40, "first_epoch_train_r2_positive": 30}))   # W = 50
+    with pytest.raises(SystemExit) as ex:
+        run_main("--lso-fold", "0", "--arm", "real", "--stall-window", "40")      # not max(40, E + 20)
+    assert ex.value.code == rr.EXIT_FATAL
+    check.write_text(json.dumps({"epochs_run": 40, "first_epoch_train_r2_positive": None}))  # P4 ends
+    with pytest.raises(SystemExit) as ex:
+        run_main("--lso-fold", "0", "--arm", "real")
+    assert ex.value.code == rr.EXIT_FATAL
+    with pytest.raises(SystemExit):
+        run_main("--lso-fold", "0", "--arm", "real", "--drop-stored-best")      # needs --resume
+    # a smoke run whose toy model has training R2 <= 0 in epoch 1 stalls with W = 1: exit 3, a record, no predictions
+    run_dir = tmp_path / "run"
+    smoke = ["--lso-fold", "0", "--arm", "none", "--order", str(tmp_path / "order.txt"), "--max-eval", "5",
+             "--run-dir", str(run_dir), "--max-epochs", "3", "--stall-window", "1"]
+    with pytest.raises(SystemExit) as ex:
+        run_main(*smoke)
+    assert ex.value.code == rr.EXIT_STALLED
+    rec = json.loads((run_dir / "stalled_f0_none.json").read_text())
+    assert rec["train_r2"][0] <= 0 and rec["epochs_run"] == 1 and rec["smoke"]
+    assert not (run_dir / "predictions_f0_none.csv.gz").exists() and not (run_dir / ".lock").exists()
+    with pytest.raises(SystemExit) as ex:                                        # a stalled run is not resumed
+        run_main(*smoke, "--resume")
+    assert ex.value.code == rr.EXIT_FATAL
+    # a smoke run that reaches its cap before any epoch fits: a short summary, nothing scored
+    smoke2 = ["--lso-fold", "0", "--arm", "none", "--order", str(tmp_path / "order.txt"), "--max-eval", "5",
+              "--run-dir", str(tmp_path / "run2"), "--max-epochs", "1"]
+    run_main(*smoke2)
+    s2 = json.loads((tmp_path / "run2" / "summary_f0_none.json").read_text())
+    assert s2["chosen_epoch"] is None and "nothing scored" in s2["result"] and s2["timing"]["measured_epochs"] == [1]
+    assert "val_only_best_any_epoch_not_used" in s2["selection"] and s2["selection"]["fit_rule_best"] is None
+    # an initial-weight mismatch exits with code 5 (the queue stops; a retry cannot fix it)
+    monkeypatch.setattr(rr, "P4_INIT_PARAM_SUM", 1.0)
+    with pytest.raises(SystemExit) as ex:
+        run_main("--lso-fold", "0", "--arm", "none", "--order", str(tmp_path / "order.txt"), "--max-eval", "5",
+                 "--run-dir", str(tmp_path / "run3"), "--max-epochs", "1")
+    assert ex.value.code == rr.EXIT_FATAL and not (tmp_path / "run3" / ".lock").exists()

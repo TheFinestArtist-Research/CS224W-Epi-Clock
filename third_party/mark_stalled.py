@@ -1,4 +1,4 @@
-"""Write stalled_<name>.json for a P3 or P4 run that the queue stopped by the stall rule.
+"""Write stalled_<name>.json for a P3 run (or a P4 run under the old 10-epoch rule) that the queue stopped.
 
 The P3 (run_graphage.py) and P4 (run_relage.py) runners do not check the stall rule themselves.
 The queue script reads the authors' per-epoch lines ("Epoch k/1000, Loss ..., R2: x") from the
@@ -11,7 +11,8 @@ Usage (from Agent/):
         --log <console log of the run>
 
 The script checks the rule again (the first N training R2 values all <= 0) and refuses to
-write the record otherwise. It copies the training loss, validation MAE and learning rate of
+write the record otherwise. It never overwrites an existing record. P4 runs under the fit rule
+(protocol section 8, 2026-10-16 15:12) write their own record (``run_relage.py``). It copies the training loss, validation MAE and learning rate of
 each finished epoch from the run's train_log CSV (not the test MAE).
 """
 from __future__ import annotations
@@ -72,6 +73,8 @@ def main() -> None:
     r2 = train_r2(args.log.read_text(encoding="utf-8", errors="replace"))
     rec = stall_record(r2, args.epochs, out_dir / f"train_log_{name}.csv", args.fold, args.arm, args.tag)
     path = out_dir / f"stalled_{name}.json"
+    if path.exists():
+        raise SystemExit(f"{path} exists; a stall record is not overwritten")
     path.write_text(json.dumps(rec, indent=2))
     print(f"wrote {path} (training R2 of epochs 1-{len(r2)}: {', '.join(f'{x:.3f}' for x in r2)})")
 
