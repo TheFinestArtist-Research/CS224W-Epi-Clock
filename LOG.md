@@ -1604,3 +1604,16 @@ rerun checkpoints, RGCN controls for P7.
   the scratch code is dropped.
 - Watchers: `watch_all4.sh` with `QUEUES=10` never fired (no start count for queue 10);
   `watch_all5.sh` replaces it.
+
+## Session 10, continued - 2026-10-16 (18:02-18:03): paused at Leonardo's request
+
+- Leonardo asked to pause. At 18:02 the queue scripts (`run_queue7.sh`, `run_queue10.sh`) and the
+  watcher were stopped, then the three Python jobs. Nothing of ours runs now.
+- Resume points (`ours_last.pth` in the scratchpad's `third_party_runs/`):
+  - P3 fold 2 real: epoch 84 saved (`graphage_lso_f2_real`).
+  - P5 fold 0 real: epoch 14 saved (`graphage_seq_lso_f0_real`).
+  - P4 within-study check: epoch 26 of 40 saved (`relage_ws_diag`). Its output was not read.
+    As the 15:12 entry says, it is resumed with `--resume` and E is read only after 40 epochs.
+- To resume: start `run_queue7.sh` (it resumes P3 fold 2 real) and `run_queue10.sh` (P5 reference
+  and smoke runs exist, so it resumes fold 0 real), and rerun the within-study command with
+  `--resume`. The repo's `run_relage.py` is unchanged, so P5's pin still holds.
