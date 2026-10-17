@@ -1624,3 +1624,35 @@ rerun checkpoints, RGCN controls for P7.
   continuing with epoch 85), the within-study check (continuing with epoch 27 of 40; its output
   still unread) and `run_queue10.sh` (P5 fold 0 real, replayed epochs 1-14; the pin check
   passed). Free RAM 51 GB at the start. Watcher: `watch_all5.sh` (queues 7 and 10).
+
+## Session 10, continued - 2026-10-16 (19:32-20:41): within-study check done (E = 16); paused again
+
+- P3 fold 2 real finished at 19:32: chosen epoch 69 of 89, validation MAE 4.40 (committed
+  8b24f47). Fold 2 rewired started at 19:32.
+- The P4 within-study check finished at 20:32 after 40 epochs. E = 16: training R2 was -0.027 in
+  epoch 15, 0.056 in epoch 16 and 0.88 in epoch 40. So the E <= 40 branch of the 13:56 entry
+  applies, with W = max(40, 16 + 20) = 40. The JSON is not committed yet; it goes in with the
+  fit-rule code.
+- The fit-rule code was copied from the scratch copy into the repo working tree (not committed):
+  `run_relage.py`, `mark_stalled.py`, `diag_relage_within.py` and both test files, without the
+  scratch-only path changes. Tests: 35 RelAge and mark_stalled tests and 67 P3, P5 and analysis
+  tests pass. P5 uses only `run_relage.py` functions that did not change, but P5's pin on that
+  file now fails (new LF sha256 prefix 42795b790b5f21f8). So P5's reference must be regenerated
+  before P5 resumes.
+- `run_queue11.sh` (P4 under the fit rule) was written from the reviewed draft; exit code 5 now
+  also stops it. The verification workflow wf_f70159da-2fa (6 agents) started at 20:37 and was
+  stopped by the pause before it reported.
+- Paused at 20:39 at Leonardo's request. The watcher, the workflow, the queue scripts and then the
+  Python jobs were stopped. Nothing of ours runs now.
+- Resume points (`ours_last.pth` in the scratchpad's `third_party_runs/`):
+  - P3 fold 2 rewired: epoch 6 saved.
+  - P5 fold 0 real: epoch 28 saved.
+- To resume:
+  1. Restart `run_queue7.sh`; it resumes P3 fold 2 rewired.
+  2. Rerun the verification workflow and fix what it finds. Then commit the fit-rule code with
+     the check JSON, rename `stalled_f0_real.json` (kept as history) and write the protocol entry.
+  3. Regenerate the P5 reference: move `init_reference.json` aside, run `--init-check within`,
+     check that the INIT_KEYS are equal, and record it in the protocol. Then restart
+     `run_queue10.sh`. If it is restarted before this step, P5 exits 4 at the pin check and
+     writes nothing.
+  4. Start `run_queue11.sh` (P4).
