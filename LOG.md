@@ -1617,3 +1617,10 @@ rerun checkpoints, RGCN controls for P7.
 - To resume: start `run_queue7.sh` (it resumes P3 fold 2 real) and `run_queue10.sh` (P5 reference
   and smoke runs exist, so it resumes fold 0 real), and rerun the within-study command with
   `--resume`. The repo's `run_relage.py` is unchanged, so P5's pin still holds.
+
+## Session 10, continued - 2026-10-16 (18:39-18:42): resumed after the pause
+
+- Leonardo asked to continue. Restarted with `--resume`: `run_queue7.sh` (P3 fold 2 real,
+  continuing with epoch 85), the within-study check (continuing with epoch 27 of 40; its output
+  still unread) and `run_queue10.sh` (P5 fold 0 real, replayed epochs 1-14; the pin check
+  passed). Free RAM 51 GB at the start. Watcher: `watch_all5.sh` (queues 7 and 10).
