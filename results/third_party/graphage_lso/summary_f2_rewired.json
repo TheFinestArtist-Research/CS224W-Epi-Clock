@@ -1,0 +1,352 @@
+{
+  "fold": 2,
+  "arm": "rewired",
+  "tag": "",
+  "order": "spartan",
+  "graph_impl": "blocked",
+  "smoke": false,
+  "max_epochs": 100,
+  "patience": 20,
+  "max_steps": null,
+  "max_eval": null,
+  "inner_validation": {
+    "folds": 5,
+    "seed": 0,
+    "group": 2,
+    "n_inner_train": 2225,
+    "n_val": 719,
+    "val_studies": [
+      "GSE41037"
+    ]
+  },
+  "n_loaded": 3707,
+  "n_outer_train": 2944,
+  "n_test": 763,
+  "test_studies": [
+    "E-GEOD-54399",
+    "E-GEOD-56553",
+    "E-GEOD-58045",
+    "E-GEOD-59509",
+    "E-GEOD-64495",
+    "E-GEOD-64940",
+    "E-GEOD-67444",
+    "E-GEOD-67705",
+    "GSE20242"
+  ],
+  "outer_train_studies": [
+    "E-GEOD-51388",
+    "E-GEOD-52588",
+    "E-GEOD-53128",
+    "E-GEOD-53740",
+    "E-GEOD-54690",
+    "E-GEOD-57484",
+    "E-GEOD-59592",
+    "E-GEOD-62219",
+    "E-GEOD-65638",
+    "E-GEOD-71245",
+    "E-GEOD-71955",
+    "E-GEOD-72338",
+    "E-GEOD-77445",
+    "E-GEOD-79056",
+    "E-GEOD-83334",
+    "E-MTAB-2344",
+    "E-MTAB-2372",
+    "GSE19711",
+    "GSE20236",
+    "GSE34257",
+    "GSE36642",
+    "GSE37008",
+    "GSE41037",
+    "GSE49904",
+    "GSE56606",
+    "GSE57285",
+    "GSE69176",
+    "GSE99624"
+  ],
+  "chosen_epoch": 53,
+  "epochs_run": 73,
+  "stop_reason": "no improvement for 20 epochs (best epoch 53)",
+  "val_mae": 4.475137994418721,
+  "test_mae": 2.5655921501031966,
+  "logged_mae_at_chosen_epoch": {
+    "val": 4.475138067370164,
+    "test": 2.5655921800171915
+  },
+  "max_abs_diff_vs_log": 7.295144310859314e-08,
+  "selection": {
+    "epochs_completed": 73,
+    "their_rule_last_saved": {
+      "epoch": 53,
+      "val_mae": 4.475138067370164,
+      "test_mae": 2.5655921800171915
+    },
+    "val_only_best": {
+      "epoch": 53,
+      "val_mae": 4.475138067370164,
+      "test_mae": 2.5655921800171915
+    },
+    "test_best_for_reference": {
+      "epoch": 73,
+      "val_mae": 4.855103730160603,
+      "test_mae": 2.405848042119104
+    },
+    "last_epoch": {
+      "epoch": 73,
+      "val_mae": 4.855103730160603,
+      "test_mae": 2.405848042119104
+    },
+    "median_epoch_s": 542.7115789999953,
+    "resumed_from_epoch": 66,
+    "stop_reason": "no improvement for 20 epochs (best epoch 53)"
+  },
+  "graph": {
+    "real": {
+      "n_edges": 6229816,
+      "n_nodes": 20318,
+      "sha256_sorted_int64_keys": "2f0afb70f0e86f0290c1b6be897483cc24db6f1bc19ba0c09c4cedd76c02ffd4",
+      "fingerprint_edges": [
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          28
+        ],
+        [
+          0,
+          46
+        ],
+        [
+          0,
+          112
+        ],
+        [
+          0,
+          125
+        ],
+        [
+          20317,
+          16199
+        ],
+        [
+          20317,
+          18213
+        ],
+        [
+          20317,
+          19288
+        ],
+        [
+          20317,
+          19507
+        ],
+        [
+          20317,
+          19711
+        ]
+      ],
+      "fingerprint_r": [
+        0.7340499758720398,
+        null,
+        0.761733889579773,
+        null,
+        0.7051535248756409,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "first5": [
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          46
+        ],
+        [
+          0,
+          76
+        ],
+        [
+          0,
+          125
+        ],
+        [
+          0,
+          142
+        ]
+      ],
+      "last5": [
+        [
+          20315,
+          20138
+        ],
+        [
+          20315,
+          20156
+        ],
+        [
+          20315,
+          20199
+        ],
+        [
+          20315,
+          20204
+        ],
+        [
+          20315,
+          20242
+        ]
+      ]
+    },
+    "arm": {
+      "arm": "rewired",
+      "n_edges": 6229816,
+      "seconds": 58.1,
+      "m": 3114908,
+      "target_swaps": 31149080,
+      "accepted": 31149080,
+      "proposed": 70497638,
+      "rounds": 61,
+      "degrees_equal": true,
+      "undirected_pairs": 3114908,
+      "pairs_unchanged": 831869,
+      "real_one_directional_pairs": 0,
+      "attr_max_asymmetry_real": 0.0
+    }
+  },
+  "predictions": "G:\\My Drive\\Education\\Stanford\\CS224W - Machine Learning with Graphs\\Projects\\Agent\\results\\third_party\\graphage_lso\\predictions_f2_rewired.csv.gz",
+  "log_csv": "G:\\My Drive\\Education\\Stanford\\CS224W - Machine Learning with Graphs\\Projects\\Agent\\results\\third_party\\graphage_lso\\train_log_f2_rewired.csv",
+  "gpu": "NVIDIA GeForce RTX 5070 Ti",
+  "wall_s_total": 3487.7,
+  "cell_seconds": {
+    "local header": 0.0,
+    "cell 1": 0.0,
+    "cell 3": 0.06,
+    "cell 6": 0.0,
+    "cell 8": 0.07,
+    "cell 9": 0.0,
+    "cell 10": 0.0,
+    "cell 13": 0.0,
+    "cell 15": 0.45,
+    "cell 18": 0.0,
+    "cell 20": 1.36,
+    "cell 21": 0.0,
+    "cell 22": 0.01,
+    "cell 25": 0.2,
+    "cell 26": 0.0,
+    "cell 27": 0.06,
+    "cell 29": 0.0,
+    "cell 31": 0.01,
+    "cell 32": 0.0,
+    "cell 33": 0.0,
+    "cell 35": 0.0,
+    "cell 36": 0.0,
+    "cell 38": 0.0,
+    "cell 39": 0.0,
+    "cell 40": 0.0,
+    "cell 41": 0.0,
+    "cell 43": 0.0,
+    "cell 46": 0.0,
+    "cell 48": 0.0,
+    "cell 49": 0.0,
+    "cell 51": 0.0,
+    "cell 53": 0.0,
+    "cell 55": 0.0,
+    "cell 58": 0.0,
+    "cell 59": 0.0,
+    "cell 60": 0.0,
+    "cell 62": 0.02,
+    "cell 65": 0.0,
+    "cell 69": 0.0,
+    "cell 71": 0.0,
+    "cell 73": 3.27,
+    "cell 74": 0.0,
+    "cell 75": 0.0,
+    "cell 76": 0.0,
+    "cell 77": 0.0,
+    "cell 78": 0.0,
+    "cell 79": 0.0,
+    "cell 80": 0.0,
+    "cell 82": 0.0,
+    "cell 83": 0.12,
+    "cell 85": 0.17,
+    "cell 86": 0.0,
+    "cell 87": 0.0,
+    "cell 88": 0.0,
+    "cell 89": 0.0,
+    "cell 90": 0.03,
+    "cell 91": 0.01,
+    "cell 92": 0.0,
+    "cell 93": 0.0,
+    "cell 94": 0.0,
+    "cell 96": 0.0,
+    "cell 97": 0.0,
+    "cell 98": 0.0,
+    "cell 99": 0.0,
+    "cell 100": 0.0,
+    "cell 101": 0.0,
+    "cell 103": 0.01,
+    "cell 105": 0.0,
+    "cell 106": 0.0,
+    "cell 108": 0.0,
+    "cell 109": 0.0,
+    "cell 111": 0.0,
+    "cell 112": 0.0,
+    "cell 114": 0.0,
+    "cell 116": 0.0,
+    "cell 117": 0.0,
+    "cell 118": 0.0,
+    "cell 120": 0.0,
+    "cell 122": 0.0,
+    "cell 123": 0.0,
+    "cell 125": 0.0,
+    "cell 127": 0.0,
+    "cell 129": 0.0,
+    "cell 131": 0.0,
+    "cell 133": 0.0,
+    "cell 135": 0.0,
+    "cell 136": 0.0,
+    "cell 137": 0.0,
+    "cell 138": 0.0,
+    "cell 139": 0.0,
+    "cell 140": 0.0,
+    "cell 141": 0.0,
+    "cell 142": 0.0,
+    "cell 143": 0.0,
+    "cell 144": 0.0,
+    "cell 145": 0.0,
+    "cell 146": 0.0,
+    "cell 147": 0.0,
+    "cell 148": 0.0,
+    "cell 149": 0.02,
+    "cell 152": 0.0,
+    "cell 153": 0.0,
+    "cell 154": 0.0,
+    "cell 155": 0.0,
+    "cell 157": 0.0,
+    "cell 158": 0.0,
+    "cell 159": 0.04,
+    "cell 161": 0.0,
+    "cell 163": 0.0,
+    "cell 165": 0.0,
+    "cell 173": 0.0,
+    "cell 178": 0.0,
+    "cell 180": 0.0,
+    "cell 184": 0.3,
+    "cell 185": 0.01,
+    "cell 187": 0.0,
+    "cell 188": 0.0,
+    "cell 189": 0.0,
+    "cell 190": 3480.54
+  },
+  "run_dir": "C:\\Users\\Leonardo\\AppData\\Local\\Temp\\claude\\G--My-Drive-Education-Stanford-CS224W---Machine-Learning-with-Graphs-Projects-Agent\\69d62b77-5614-4c4b-999e-1350c3f6b80d\\scratchpad\\third_party_runs\\graphage_lso_f2_rewired",
+  "rss_gb_end": 5.023940608,
+  "ram_peak_gb": 9.297117184,
+  "gpu_peak_allocated_gb": 2.908755456,
+  "gpu_peak_reserved_gb": 3.74341632
+}
