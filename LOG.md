@@ -1702,3 +1702,15 @@ rerun checkpoints, RGCN controls for P7.
   queue resumes its current run with `--resume`. The P5 reference and the committed
   `run_relage.py` match, so P5's pin check passes. `run_queue11.sh` keeps W = 40 (stored in
   `p4_fit_W`).
+
+## Session 12 - 2026-10-18 (04:38-04:47): resumed after the pause
+
+- Leonardo asked to continue. Free RAM was 50 GB at the start. The queues were restarted a
+  minute or two apart, each with `--resume`:
+  - `run_queue7.sh`: P3 fold 2 rewired, continuing with epoch 67.
+  - `run_queue10.sh`: P5 fold 0 real, continuing with epoch 92. The init check equals the
+    reference.
+  - `run_queue11.sh`: P4 fold 0 none, continuing with epoch 6. W = 40, and the initial
+    parameter sum matched.
+- Watcher: `watch_all5.sh` with queues 7, 10 and 11. With all three running, free RAM is
+  26.7 GB and GPU memory used is 8.5 GB.
