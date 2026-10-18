@@ -4,5 +4,6 @@
   "predictions_f1_real.csv.gz",
   "predictions_f1_rewired.csv.gz",
   "predictions_f2_real.csv.gz",
-  "predictions_f2_rewired.csv.gz"
+  "predictions_f2_rewired.csv.gz",
+  "predictions_f3_real.csv.gz"
 ]
