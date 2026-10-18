@@ -1714,3 +1714,18 @@ rerun checkpoints, RGCN controls for P7.
     parameter sum matched.
 - Watcher: `watch_all5.sh` with queues 7, 10 and 11. With all three running, free RAM is
   26.7 GB and GPU memory used is 8.5 GB.
+
+## Session 12, continued - 2026-10-18 (05:38-05:45): P3 fold 2 complete, P5 fold 0 real done
+
+- P3 fold 2 rewired finished at 05:38: chosen epoch 53 of 73, validation MAE 4.48, test MAE
+  2.57 (12dcbdf). P6's row check covers it.
+- P5 fold 0 real finished at 05:41 at the epoch cap: chosen epoch 100 of 100, so it is flagged
+  `possibly_capped`; validation MAE 3.15, test MAE 7.60 (39f2010). The cap stays 100, as
+  fixed. P5 fold 0 none started.
+- P3 fold 2 none hit the stall rule (training R2 <= 0 in epochs 1-5, as in folds 0 and 1) and
+  is recorded as not trained (5fd7a4e). Fold 3 real started at 05:43.
+- Interim P3 analysis over folds 0-2 (`analyze_third_party_lso.py --run graphage_lso
+  --no-figure`; output not committed): real vs rewired graph, pooled difference 0.47 years,
+  95% CI -2.16 to 3.40, "no clear difference". Real graph vs ElasticNet: 0.02, "no clear
+  difference". The no-edges arm has not trained in any fold.
+- Running: P3 fold 3 real, P5 fold 0 none, P4 fold 0 none.
