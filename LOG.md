@@ -1794,8 +1794,9 @@ This session worked only on the proposal. It did not touch any job, queue, watch
     screen-overlap numbers. Keep Eqs. (1)-(3).
   - For the milestone: P2/P7 numbers, P3-P6, reproductions, RGCN controls, the PR draft.
 - Rewrite v4: `reports/proposal/gdoc_build/content_v4.py` (same markup as `content.py`) and
-  `proposal_v4_text.md`. Body 1,176 words (Oct 13 draft: 1,176 by the same count, but with
-  less content). Estimate (`estimate_pages.py`): text only 1.91 (LaTeX) to 1.98 (Docs) pages;
+  `proposal_v4_text.md`. Body 1,176 words, the same as the Oct 13 draft by the same count: v4 cut the benchmark,
+  "Other inputs" and pilot text but added P1, its caveats and symbol definitions. Estimate
+  (`estimate_pages.py`): text only 1.91 (LaTeX) to 1.98 (Docs) pages;
   with Figure 1 and Table 1, 2.41-2.48. Table 1 now has 6 rows and 3 columns. 28 references
   (PhenoAge and Sugden dropped with the cut text; the Kaggle URL added to the GraphAge entry).
 - Verification, three workflows of at most 10 agents each (checkers, then a skeptic per top
