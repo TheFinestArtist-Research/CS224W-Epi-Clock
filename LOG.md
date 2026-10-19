@@ -1815,3 +1815,26 @@ This session worked only on the proposal. It did not touch any job, queue, watch
   session (after `claude --continue`): edit the Doc in place to v4 (changed paragraphs, Table 1,
   references), keep its id, table widths and pinned header, then export a PDF and count pages.
 - Open: full author names; PDF from the Doc vs a LaTeX port (no TeX installed).
+
+## Session 13, continued - 2026-10-18 (22:40-22:51): team Doc updated to proposal v4
+
+- After `claude --continue` the Google Docs tools loaded. Leonardo had approved the update.
+- One guarded batch (164 requests, revision-checked) edited the existing Doc in place: the
+  changed body paragraphs, Eqs. (1) and (3) (bold h), Table 1 (rows reordered, 4 rows and the
+  Benchmark column deleted), the table caption and note, the two results paragraphs (two old
+  ones deleted), the Plan (now two paragraphs), and the references ([3] gets the Kaggle URL;
+  [26]-[28] are IG, Captum, GNNExplainer; old [29]-[30] removed). Same Doc id and link; title,
+  author lines, headings, Figure 1 and Eq. (2) untouched. The old text is in the Doc's version
+  history.
+- Check after the edit (read_doc): all 17 body blocks match v4 in text and in bold, italic,
+  sub/superscript and code runs; Table 1 is 7 x 4 with the pinned header kept (column widths
+  unchanged: 136.8 + 3 x 64.8 pt); caption 9 pt, note 8 pt; 28 references; the 4 resolved
+  section-assignment comments are still there.
+- PDF export (Drive), rendered with PyMuPDF in the scratchpad: 4 pages. The body ends on page 3,
+  where the references start. Layout notes for Leonardo, not changed:
+  - Figure 1 does not fit at the bottom of page 1, so page 1 has about a quarter page empty.
+  - Table 1 breaks across pages 2-3 (the header row repeats).
+  - The person chips that Leonardo added next to the headings (Leonardo, Anna Chukaeva, Zhiyun
+    Ren) print in the PDF; remove them before exporting a submission PDF.
+- The chips give the full names Anna Chukaeva and Zhiyun Ren; the author line still has first
+  names only (Leonardo's call).
