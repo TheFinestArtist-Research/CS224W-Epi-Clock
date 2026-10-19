@@ -1868,3 +1868,50 @@ This session worked only on the proposal. It did not touch any job, queue, watch
 - To resume: the same steps as on 2026-10-18 (restart `run_queue7.sh`, `run_queue10.sh` and
   `run_queue11.sh` a minute or two apart, then `watch_all5.sh` with `QUEUES="7 10 11"`). After
   P3 fold 4 rewired and none, P3 is complete and the final P3 analysis can run.
+
+## Session 12, continued - 2026-10-19 (09:40-14:47): P3 complete and analyzed; P4 fold 1 none
+
+- Resumed at 09:40-09:43. Resume lines checked: P3 fold 4 rewired continued with epoch 15, P5
+  fold 2 real with epoch 18 (init check equal), P4 fold 1 none with epoch 24 (initial parameter
+  sum as expected).
+- P4 fold 1 none finished at 13:01: fit rule F = 16, chosen epoch 49 of 69 (patience),
+  validation MAE 6.60, test MAE 8.86 (d13c58d). P4 folds 0-1 are complete. P4 fold 2 real
+  started at 13:01.
+- P3 fold 4 rewired finished at 13:57: chosen epoch 32 of 52, validation MAE 5.83, test MAE 7.64
+  (373da6f). Fold 4 none hit the stall rule at 14:09 (training R2 -0.184, -0.024, -0.016, -0.022,
+  -0.019; b71ee84). P3 is complete: real and rewired finished in all 5 folds; none did not train
+  in any fold. Queue 7 ended; the watcher now watches queues 10 and 11 only.
+- While checking the stall record, `head` on its train_log printed the epoch-1 row, which
+  includes that epoch's test MAE (25.3; an untrained model). Nothing depends on it.
+- P3 final analysis (`analyze_third_party_lso.py --run graphage_lso`; 742cbf9). Pooled test MAE
+  over 3,707 samples, 37 test studies: GraphAge real 6.20, rewired 6.38, ElasticNet 5.40,
+  LightGBM 6.16, MLP ensemble 6.81, refit ElasticNet 6.25. d = MAE(reference) - MAE(real), study
+  mean with 95% CI (df 4) and pooled difference:
+  - vs rewired: +0.42 (-0.72 to 1.57), pooled +0.18, folds won 3 of 5;
+  - vs ElasticNet: -0.04 (-1.03 to 0.95), pooled -0.80, folds won 2;
+  - rewired vs ElasticNet: -0.46 (-2.53 to 1.60), pooled -0.99;
+  - vs LightGBM: +0.88 (-0.30 to 2.07), pooled -0.04;
+  - vs MLP ensemble: +1.45 (-0.81 to 3.72), pooled +0.61;
+  - vs refit ElasticNet: +1.17 (-2.97 to 5.30), pooled +0.05.
+  Every pair reads "no clear difference" (no CI excludes 0). Real vs none and none vs
+  ElasticNet are "not computed": per protocol 19:44, GraphAge did not train without edges under
+  the authors' settings, and we draw no conclusion about the graph's value from that.
+- Verification: wf_9baddc1c-36a (8 agents: independent recomputation, protocol, run integrity,
+  figure, each with a skeptic) and wf_2e12c289-a50 (4 agents, on the fixes). The recomputation
+  without repo code matches every number to 1e-15. Fixed: pairs with no finished fold kept as
+  "not computed" rows (they were dropped silently); the pair list now has each arm vs
+  ElasticNet (protocol 13:14); runs.csv gets train_r2_epochs (the f3 and f4 stall records say
+  epochs_run 4 because `mark_stalled.py` counts epochs with a validation pass, while the rule saw
+  5 training R2 values); the figure was redrawn (stacked panels, larger text, CI on the study-mean
+  dot, pooled as a separate diamond, full reading rule and "not equal" in the legend, no-edges
+  status, per-pair fold counts). New test for an all-stalled none arm (17 tests pass).
+- Notes for the write-up (descriptive, not changes to the analysis):
+  - The negative pooled differences vs the baselines come mostly from one study, GSE41037 (fold
+    3, 719 samples, 19% of the test set): GraphAge real MAE 11.32 there vs ElasticNet 5.95. Any
+    number without it is post hoc (section 7 forbids dropping studies).
+  - The rewired control keeps 27-35% of the real undirected pairs in folds 1-3 (9-11% in folds
+    0 and 4), although all target swaps were accepted.
+  - Validation studies per fold: 8, 3, 1, 10, 4, so epoch choice is noisier in some folds (the
+    same rows for every arm, so pairs stay fair).
+  - The sign-flip p over 5 fold units cannot go below 0.0625; it is not part of the reading rule.
+- Running now: P5 fold 2 real and P4 fold 2 real.
