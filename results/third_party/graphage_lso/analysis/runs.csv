@@ -1,0 +1,16 @@
+fold,arm,tag,model,status,chosen_epoch,epochs_run,stop_reason,possibly_capped,val_mae,test_mae,train_r2_epochs
+0,real,,GraphAge (real graph),finished,38.0,58,no improvement for 20 epochs (best epoch 38),False,2.513891857236222,6.702753211803197,
+0,rewired,,GraphAge (rewired graph),finished,51.0,71,no improvement for 20 epochs (best epoch 51),False,2.572275588369607,6.752417111596544,
+0,none,,GraphAge (no edges),not trained (stall rule),,7,training R2 <= 0 in each of the first 5 epochs (stopped by the queue),,,,7.0
+1,real,,GraphAge (real graph),finished,11.0,31,no improvement for 20 epochs (best epoch 11),False,7.927212002149516,4.215259277788835,
+1,rewired,,GraphAge (rewired graph),finished,9.0,29,no improvement for 20 epochs (best epoch 9),False,7.4268695759096355,5.754359746958319,
+1,none,,GraphAge (no edges),not trained (stall rule),,5,training R2 <= 0 in each of the first 5 epochs (stopped by the queue),,,,5.0
+2,real,,GraphAge (real graph),finished,69.0,89,no improvement for 20 epochs (best epoch 69),False,4.404015247944499,2.7610227963547405,
+2,rewired,,GraphAge (rewired graph),finished,53.0,73,no improvement for 20 epochs (best epoch 53),False,4.475137994418721,2.5655921501031966,
+2,none,,GraphAge (no edges),not trained (stall rule),,7,training R2 <= 0 in each of the first 5 epochs (stopped by the queue),,,,7.0
+3,real,,GraphAge (real graph),finished,25.0,45,no improvement for 20 epochs (best epoch 25),False,4.140853604085249,10.883643693059607,
+3,rewired,,GraphAge (rewired graph),finished,20.0,40,no improvement for 20 epochs (best epoch 20),False,3.848554089318061,9.270030357343767,
+3,none,,GraphAge (no edges),not trained (stall rule),,4,training R2 <= 0 in each of the first 5 epochs (stopped by the queue),,,,5.0
+4,real,,GraphAge (real graph),finished,32.0,52,no improvement for 20 epochs (best epoch 32),False,1.9276199495840163,6.348114559172415,
+4,rewired,,GraphAge (rewired graph),finished,32.0,52,no improvement for 20 epochs (best epoch 32),False,5.834501087355546,7.641045003512138,
+4,none,,GraphAge (no edges),not trained (stall rule),,4,training R2 <= 0 in each of the first 5 epochs (stopped by the queue),,,,5.0

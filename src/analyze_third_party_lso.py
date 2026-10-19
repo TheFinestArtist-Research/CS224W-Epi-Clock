@@ -25,7 +25,9 @@ run's validation and test MAE equal its summary's. A fold rerun under a tag is r
 ``--fold-tag F=TAG`` (all arms of that fold).
 
 Comparisons use the folds that every compared model finished (``n_folds`` in the outputs). A
-fold whose run stalled or is missing is listed in runs.csv and left out of every comparison.
+fold whose run stalled or is missing is listed in runs.csv and left out of every comparison. A
+pair with no such fold (e.g. an arm that stalled in every fold) still gets a row in paired.csv,
+with n_folds 0 and a "not computed" reading, and the figure lists the arm with its status.
 
 Paired statistics (one run per arm, so descriptive): for a pair (model, reference), d_s =
 MAE_s(reference) - MAE_s(model) for each test study s (positive = the model is better), averaged
@@ -36,7 +38,9 @@ samples and per fold. The "reading" column applies the section 8 rule (see ``rea
 Outputs (results/third_party/<run>/analysis/):
   runs.csv            one row per (fold, arm): status (finished, not trained (stall rule), started
                       with no summary, missing), chosen epoch, epochs run, stop reason, possibly
-                      capped, validation and test MAE
+                      capped, validation and test MAE; for a stall, train_r2_epochs = the number
+                      of training R2 values the rule saw (epochs_run counts epochs with a
+                      validation pass, so it can be one less)
   metrics.csv         pooled test metrics per model over the common folds, and study-macro MAE
   metrics_by_study.csv  per-study n, MAE and bias per model
   paired.csv          one row per pair: cohort-level statistics, pooled and per-fold differences
@@ -120,7 +124,7 @@ def load_runs(run: str, fold_tags: dict[int, str] | None = None) -> tuple[pd.Dat
             elif (run_dir / f"stalled_{name}.json").exists():
                 s = json.loads((run_dir / f"stalled_{name}.json").read_text())
                 row.update(status=s.get("result", "not trained (stall rule)"), stop_reason=s.get("stop_reason"),
-                           epochs_run=s.get("epochs_run"))
+                           epochs_run=s.get("epochs_run"), train_r2_epochs=len(s.get("train_r2") or []))
             elif any((run_dir / f"{k}_{name}{ext}").exists() for k, ext in
                      (("train_log", ".csv"), ("summary", ".json"), ("predictions", ".csv.gz"))):
                 row["status"] = "started, no summary (stopped by the stall rule, killed, or running)"
@@ -204,7 +208,11 @@ def paired_rows(test: pd.DataFrame, pairs: list[tuple[str, str, str]]) -> pd.Dat
     out = []
     for model, ref, kind in pairs:
         folds = common_folds(test, [model, ref])
-        if not folds:
+        if not folds:                              # keep the pair visible (protocol 19:44)
+            gone = [m for m in (model, ref) if m not in set(test.model)]
+            why = f"{' and '.join(gone)} has no finished run" if gone else "no fold where both finished"
+            out.append({"kind": kind, "model": model, "reference": ref, "n_folds": 0, "n_samples": 0,
+                        "reading": f"not computed: {why}"})
             continue
         a = test[(test.model == model) & test.fold.isin(folds)].set_index("sample")
         b = test[(test.model == ref) & test.fold.isin(folds)].set_index("sample").reindex(a.index)
@@ -231,46 +239,108 @@ def paired_rows(test: pd.DataFrame, pairs: list[tuple[str, str, str]]) -> pd.Dat
     return pd.DataFrame(out)
 
 
-def make_figure(test: pd.DataFrame, models: list[str], folds: list[int], paired: pd.DataFrame, path: Path,
-                title: str) -> None:
-    """Left: pooled test MAE per model with per-fold MAEs. Right: study-mean d with fold-clustered 95% CI."""
+SHORT_A = {ENET_REFIT: "ElasticNet\n(refit, inner CV)", MLP: "MLP, 3-seed ensemble\n(AltumAge-style)"}
+SHORT_B = {ENET_REFIT: "ElasticNet (refit)", MLP: "MLP ensemble"}
+
+
+def short_name(m: str, label: str, short: dict[str, str] = SHORT_B) -> str:
+    """'GraphAge (real graph)' -> 'real graph'; long baseline names -> ``short``."""
+    return m[len(label) + 2:-1] if m.startswith(f"{label} (") else short.get(m, m)
+
+
+def make_figure(test: pd.DataFrame, rows: list[str], folds: list[int], paired: pd.DataFrame, info: pd.DataFrame,
+                path: Path, title: str) -> None:
+    """(a) Pooled test MAE per model (bar) and each outer fold's MAE (dots); an arm with no finished
+    run gets its status instead of a bar. (b) Paired differences: the study mean with its
+    fold-clustered 95% CI (dot and line) and the pooled difference (hollow diamond, no CI)."""
     import matplotlib.pyplot as plt
+    from matplotlib.lines import Line2D
+    from matplotlib.patches import Patch
 
     import plot_style as ps
 
     ps.apply_style()
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 0.45 * max(len(models), len(paired)) + 1.8))
-    y = np.arange(len(models))
-    for i, m in enumerate(models):
+    plt.rcParams.update({"font.size": 11, "axes.titlesize": 12, "axes.labelsize": 11, "xtick.labelsize": 10.5,
+                         "ytick.labelsize": 10.5, "legend.fontsize": 10})   # readable at blog width
+    n1, n2 = len(rows), max(len(paired), 1)
+    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(7.2, 0.45 * n1 + 0.62 * n2 + 3.4),
+                                   gridspec_kw={"height_ratios": [0.45 * n1 + 1.0, 0.62 * n2 + 1.0]})
+    nf = info.fold.nunique()
+    jitter = {f: (k - (len(folds) - 1) / 2) * 0.08 for k, f in enumerate(folds)}   # keeps close dots apart
+    labels = []
+    for i, m in enumerate(rows):
+        color = ps.BLUE if m in BASELINES else ps.ORANGE
+        st = info[info.model == m]
+        not_done = st[st.status != "finished"]
         g = test[(test.model == m) & test.fold.isin(folds)]
-        per_fold = g.assign(e=(g.pred - g.age).abs()).groupby("fold").e.mean()
-        color = ps.ORANGE if m not in BASELINES else ps.BLUE
-        ax1.barh(i, (g.pred - g.age).abs().mean(), color=color, alpha=0.35, height=0.6)
-        ax1.plot(per_fold.to_numpy(), np.full(len(per_fold), i), "o", ms=4, color=color)
-    ax1.set_yticks(y, models, fontsize=8)
-    ax1.invert_yaxis()
-    ax1.set_xlabel("Test MAE, years (bar: pooled; dots: outer folds)", fontsize=8)
-    ax1.set_title(f"{title} under leave-study-out (outer fold{'s' if len(folds) > 1 else ''} "
-                  f"{', '.join(map(str, folds))})", fontsize=9)
+        if g.empty:                                # e.g. the no-edges arm stalled in every fold
+            why = "; ".join(f"{s} in {k} of {nf} folds" for s, k in not_done.status.value_counts().items())
+            why = why.replace("not trained (stall rule)", "did not train")
+            rule = "\n(training R² ≤ 0 in the first epochs: the stall rule)" if "did not train" in why else ""
+            ax1.text(0.15, i, f"no result: {why}{rule}", va="center", fontsize=10, color=ps.INK_2, style="italic")
+        else:
+            per_fold = g.assign(e=(g.pred - g.age).abs()).groupby("fold").e.mean()
+            ax1.barh(i, (g.pred - g.age).abs().mean(), color=color, alpha=0.35, height=0.62)
+            ax1.plot(per_fold.to_numpy(), [i + jitter[f] for f in per_fold.index], "o", ms=4.5, color=color)
+        lab = short_name(m, title, SHORT_A) if m in BASELINES else m
+        if len(not_done) and not g.empty:
+            lab += f"\n(no result in fold{'s' if len(not_done) > 1 else ''} {', '.join(map(str, not_done.fold))})"
+        labels.append(lab)
+    ax1.set_yticks(np.arange(n1), labels)
+    ax1.set_ylim(n1 - 0.5, -0.5)
+    ax1.set_xlabel("Test MAE, years\n(bar: all test samples pooled; dots: one per outer fold, fold 0 on top)")
+    which = f"{len(folds)} outer folds" if len(folds) == nf else f"outer folds {', '.join(map(str, folds))}"
+    ax1.set_title(f"{title} under leave-study-out: test MAE ({which})")
     ax1.grid(axis="y", visible=False)
-    if len(paired):
-        yy = np.arange(len(paired))
-        ax2.axvline(0, color=ps.INK, lw=0.8)
-        ax2.axvspan(-NOISE_YEARS, NOISE_YEARS, color=ps.GRID, alpha=0.6, lw=0,
-                    label=f"pooled difference within +-{NOISE_YEARS:g} years: below the threshold")
-        colors = [ps.ORANGE if k == "control" else ps.BLUE for k in paired.kind]
-        ax2.hlines(yy, paired.ci95_low, paired.ci95_high, color=colors, lw=1.2)
-        ax2.scatter(paired.pooled_diff, yy, facecolor=ps.SURFACE, edgecolor=colors, linewidths=1.4, s=60, zorder=3,
-                    label="pooled over test samples")
-        ax2.scatter(paired.mean_diff, yy, color=colors, s=18, zorder=4, label="mean over studies (95% CI over folds)")
-        ax2.set_yticks(yy, [f"{m}\nvs {r}\n({n} fold{'s' if n > 1 else ''}; {rd})" for m, r, n, rd in
-                            zip(paired.model, paired.reference, paired.n_folds, paired.reading)], fontsize=7)
-        ax2.invert_yaxis()
-        ax2.grid(axis="y", visible=False)
-        ax2.set_xlabel("MAE(reference) - MAE(model), years  (> 0: model better)", fontsize=8)
-        ax2.set_title("Paired differences (one run per arm: descriptive)", fontsize=9)
-        ax2.legend(fontsize=7, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=1)
-    fig.tight_layout()
+    ps.panel_label(ax1, "a")
+
+    yy = np.arange(len(paired))
+    ax2.axvline(0, color=ps.INK, lw=0.8)
+    ax2.axvspan(-NOISE_YEARS, NOISE_YEARS, color=ps.DEEMPH, alpha=0.35, lw=0)
+    done = paired.n_folds > 0
+    colors = np.array([ps.ORANGE if k == "control" else ps.BLUE for k in paired.kind])
+    if done.any():
+        p = paired[done]
+        ax2.hlines(yy[done], p.ci95_low, p.ci95_high, color=colors[done], lw=1.4)
+        ax2.scatter(p.mean_diff, yy[done], color=colors[done], s=26, zorder=4)
+        ax2.scatter(p.pooled_diff, yy[done] + 0.24, marker="D", facecolor=ps.SURFACE, edgecolor=colors[done],
+                    linewidths=1.3, s=30, zorder=3)
+    for y0, (_, r) in zip(yy, paired.iterrows()):
+        if r.n_folds > 0:                          # each pair uses its own common folds
+            txt = r.reading if r.n_folds == nf else f"{r.reading}\n({int(r.n_folds)} of {nf} folds)"
+            ax2.text(1.02, y0, txt, transform=ax2.get_yaxis_transform(), va="center", fontsize=10,
+                     color=ps.INK_2)
+        else:
+            gone = [short_name(m, title) for m in (r.model, r.reference) if m not in set(test.model)]
+            note = (f"not computed: the {' and '.join(gone)} arm has no finished run" if gone
+                    else "not computed: no fold where both finished")
+            if r.reference == arm_name(title, "none") and r.reference not in set(test.model):   # protocol 19:44
+                note = (f"not computed: {title} did not train without\nedges under the authors' settings; "
+                        "no conclusion\nabout the graph's value")
+            ax2.text(0.02, y0, note, transform=ax2.get_yaxis_transform(), ha="left", va="center", fontsize=10,
+                     color=ps.INK_2, style="italic", zorder=5,
+                     bbox={"facecolor": ps.SURFACE, "edgecolor": "none", "pad": 2})
+    ax2.set_yticks(yy, [f"{short_name(m, title)}\nvs {short_name(r, title)}"
+                        for m, r in zip(paired.model, paired.reference)])
+    ax2.set_ylim(len(paired) - 0.45, -0.55)
+    ax2.grid(axis="y", visible=False)
+    ax2.set_xlabel("MAE(second) − MAE(first), years\n(> 0: the first model has lower error)")
+    ax2.set_title("Paired differences in test MAE\n(one training run per arm, so descriptive only)")
+    ps.panel_label(ax2, "b")
+    handles = [Line2D([0], [0], color=ps.INK_2, lw=1.4, marker="o", ms=5),
+               Line2D([0], [0], ls="none", marker="D", mfc=ps.SURFACE, mec=ps.INK_2, mew=1.3, ms=5.5),
+               Patch(color=ps.DEEMPH, alpha=0.35),
+               Line2D([0], [0], ls="none", marker="s", color=ps.ORANGE, ms=6),
+               Line2D([0], [0], ls="none", marker="s", color=ps.BLUE, ms=6)]
+    names = ["mean over test studies, 95% CI over folds", "pooled over all test samples (no CI)",
+             f"±{NOISE_YEARS:g} years: a pooled difference this small never counts",
+             "real graph vs a graph control", f"{title} vs a non-graph baseline"]
+    rule = (f"A difference counts only if the 95% CI excludes 0 and the pooled\ndifference is beyond "
+            f"±{NOISE_YEARS:g} years in the same direction. Otherwise the reading\nis \"no clear "
+            "difference\", which does not mean the models are equal.")
+    ax2.legend(handles, names, loc="upper left", bbox_to_anchor=(-0.02, -0.2), ncol=1, handlelength=1.6,
+               title=rule, title_fontsize=10, alignment="left")
+    fig.tight_layout(h_pad=2.0)
     fig.savefig(path, bbox_inches="tight")
     plt.close(fig)
     print("wrote", path)
@@ -305,17 +375,18 @@ def main() -> None:
     met.to_csv(out / "metrics.csv", index=False)
     by_study.to_csv(out / "metrics_by_study.csv", index=False)
 
-    real = arm_name(label, "real")
-    pairs = [(real, arm_name(label, a), "control") for a in arms if a != "real"]
-    pairs += [(m, b, "vs_baseline") for m in gnn for b in (ENET,)] + [(real, b, "vs_baseline") for b in BASELINES[1:]]
-    paired = paired_rows(test, [p for p in pairs if p[0] in set(test.model) and p[1] in set(test.model)])
+    # Pairs fixed in protocol section 8 (13:14); a pair with no finished fold gets a "not computed" row.
+    real, every = arm_name(label, "real"), [arm_name(label, a) for a in arms]
+    pairs = [(real, m, "control") for m in every[1:]]
+    pairs += [(m, ENET, "vs_baseline") for m in every] + [(real, b, "vs_baseline") for b in BASELINES[1:]]
+    paired = paired_rows(test, pairs)
     paired.to_csv(out / "paired.csv", index=False)
     print(f"folds used for metrics: {folds}")
     if len(paired):
-        print(paired[["model", "reference", "n_folds", "pooled_diff", "mean_diff", "ci95_low", "ci95_high",
-                      "folds_won", "reading"]].round(3).to_string(index=False))
+        print(paired.reindex(columns=["model", "reference", "n_folds", "pooled_diff", "mean_diff", "ci95_low",
+                                      "ci95_high", "folds_won", "reading"]).round(3).to_string(index=False))
     if not args.no_figure and folds:
-        make_figure(test, models, folds, paired, FIGURES_DIR / f"fig_{args.run}.png", label)
+        make_figure(test, every + list(BASELINES), folds, paired, info, FIGURES_DIR / f"fig_{args.run}.png", label)
 
 
 if __name__ == "__main__":

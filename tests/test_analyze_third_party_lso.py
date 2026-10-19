@@ -157,9 +157,11 @@ def test_check_rows_rejects_other_rows(tmp_path, monkeypatch):
         at.check_rows(ok.assign(pred=[0.0, np.nan]), ok.assign(model="N"))
 
 
-def test_main_end_to_end(tmp_path, monkeypatch):
-    """Two folds, 3 test studies and 1 validation study each. GraphAge (real graph) errs by 1 year
-    less than ElasticNet in every test sample, so it must read 'model better' with pooled_diff 1."""
+def main_inputs(tmp_path, monkeypatch, none_stalled=False):
+    """P6 files, the refit ElasticNet and a GraphAge run with two folds (3 test studies and 1
+    validation study each). GraphAge (real graph) errs by 1 year less than ElasticNet in every test
+    sample. With ``none_stalled`` the no-edges arm has a stall record in both folds instead of a run.
+    Returns the run folder and the test rows."""
     rng = np.random.default_rng(0)
     res, p6 = tmp_path / "results", tmp_path / "p6"
     for d in (res, p6, tmp_path / "fig"):
@@ -187,6 +189,11 @@ def test_main_end_to_end(tmp_path, monkeypatch):
     for f in range(2):
         g = base[base.fold == f]
         for arm, err in (("real", g.e - 1), ("rewired", g.e - 0.5), ("none", g.e)):
+            if arm == "none" and none_stalled:
+                (run_dir / f"stalled_f{f}_none.json").write_text(json.dumps(
+                    {"result": "not trained (stall rule)", "stop_reason": "R2 <= 0", "epochs_run": 4,
+                     "train_r2": [-0.2, -0.1, -0.1, -0.1, -0.1]}))
+                continue
             g.assign(arm=arm, pred=g.age + err, epoch=5)[["fold", "arm", "sample", "dataset", "age", "pred",
                                                           "split", "epoch"]].to_csv(
                 run_dir / f"predictions_f{f}_{arm}.csv.gz", index=False)
@@ -199,6 +206,12 @@ def test_main_end_to_end(tmp_path, monkeypatch):
     monkeypatch.setattr(at, "CV_PRED", tmp_path / "cv.csv.gz")
     monkeypatch.setattr(at, "FIGURES_DIR", tmp_path / "fig")
     monkeypatch.setattr(sys, "argv", ["x", "--run", "graphage_lso"])
+    return run_dir, t
+
+
+def test_main_end_to_end(tmp_path, monkeypatch):
+    """GraphAge (real graph) must read 'model better' vs ElasticNet with pooled_diff 1."""
+    run_dir, t = main_inputs(tmp_path, monkeypatch)
     at.main()
 
     out = run_dir / "analysis"
@@ -222,4 +235,27 @@ def test_main_end_to_end(tmp_path, monkeypatch):
     assert (met.n_folds == 2).all() and (met.n == 36).all()
     runs = pd.read_csv(out / "runs.csv")
     assert (runs.status[runs.fold < 2] == "finished").all() and (runs.status[runs.fold >= 2] == "missing").all()
+    assert (tmp_path / "fig" / "fig_graphage_lso.png").exists()
+
+
+def test_main_none_arm_stalled_everywhere(tmp_path, monkeypatch):
+    """Protocol 19:44: if the none arm stalls in every fold, its pairs are kept as 'not computed'
+    rows (not dropped), the other pairs are unchanged, and runs.csv records the stall."""
+    run_dir, _ = main_inputs(tmp_path, monkeypatch, none_stalled=True)
+    at.main()
+
+    out = run_dir / "analysis"
+    p = pd.read_csv(out / "paired.csv").set_index(["model", "reference"])
+    real, rew, none = "GraphAge (real graph)", "GraphAge (rewired graph)", "GraphAge (no edges)"
+    assert len(p) == 8                                          # the same 8 pairs as with a trained none arm
+    for pair in ((real, none), (none, "ElasticNet")):
+        assert p.n_folds[pair] == 0 and p.n_samples[pair] == 0 and np.isnan(p.pooled_diff[pair])
+        assert p.reading[pair] == "not computed: GraphAge (no edges) has no finished run"
+    assert p.reading[(real, "ElasticNet")] == "model better" and p.n_folds[(real, rew)] == 2
+    runs = pd.read_csv(out / "runs.csv")
+    stalled = runs[(runs.arm == "none") & (runs.fold < 2)]
+    assert (stalled.status == "not trained (stall rule)").all()
+    assert (stalled.train_r2_epochs == 5).all() and (stalled.epochs_run == 4).all()
+    met = pd.read_csv(out / "metrics.csv")
+    assert none not in set(met.model) and (met.n_folds == 2).all()
     assert (tmp_path / "fig" / "fig_graphage_lso.png").exists()
