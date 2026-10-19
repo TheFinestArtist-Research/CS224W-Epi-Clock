@@ -1755,3 +1755,27 @@ rerun checkpoints, RGCN controls for P7.
   - P3-P5's rule cannot show equivalence.
 - Running: P3 fold 3 rewired, P4 fold 1 real, P5 fold 1 real. Rough finish of all R1 runs: about
   Oct 22-23.
+
+## Session 12, continued - 2026-10-18 (21:30-22:09): P3 fold 3 complete, P5 fold 1 real; paused
+
+- P3 fold 3 rewired finished at 21:29: chosen epoch 20 of 40, validation MAE 3.85, test MAE 9.27
+  (ea657b9). Fold 3 none hit the stall rule (training R2 <= 0 in epochs 1-5) and is recorded as
+  not trained (c4130f0). The none arm has not trained in any of folds 0-3.
+- Interim P3 analysis over folds 0-3 (`analyze_third_party_lso.py --run graphage_lso
+  --no-figure`; output not committed). d = MAE(reference) - MAE(GraphAge real):
+  - vs rewired: study mean +0.48 (95% CI -1.35 to 2.30), pooled -0.07;
+  - vs P6 ElasticNet: study mean +0.04 (95% CI -1.55 to 1.62), pooled -1.16, mostly from fold 3
+    (test MAE 10.88).
+  Both read "no clear difference".
+- P5 fold 1 real finished at 22:02: chosen epoch 35 of 55 (patience), validation MAE 6.19, test
+  MAE 4.22, init check equal (ef09f51). P5 fold 1 none started at 22:02.
+- Leonardo asked to pause. At about 22:07, the watcher, the three queue scripts and then the
+  three Python jobs were stopped. Nothing of ours runs now.
+- Resume points (`ours_last.pth` in the scratchpad's `third_party_runs/`):
+  - P3 fold 4 real: 3 epochs logged.
+  - P4 fold 1 real: 67 epochs logged (W = 40; it fitted, since it ran past epoch 40).
+  - P5 fold 1 none: 2 epochs logged; `ours_last.pth` was written at 22:08, so it may hold
+    epoch 3.
+- To resume, restart `run_queue7.sh`, `run_queue10.sh` and `run_queue11.sh` a minute or two
+  apart, then `watch_all5.sh` with `QUEUES="7 10 11"`. Each queue resumes its current run with
+  `--resume`.
