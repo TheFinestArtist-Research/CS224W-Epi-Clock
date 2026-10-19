@@ -7,5 +7,6 @@
   "predictions_f2_rewired.csv.gz",
   "predictions_f3_real.csv.gz",
   "predictions_f3_rewired.csv.gz",
-  "predictions_f4_real.csv.gz"
+  "predictions_f4_real.csv.gz",
+  "predictions_f4_rewired.csv.gz"
 ]
