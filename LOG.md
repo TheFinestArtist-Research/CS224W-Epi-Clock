@@ -1729,3 +1729,29 @@ rerun checkpoints, RGCN controls for P7.
   95% CI -2.16 to 3.40, "no clear difference". Real graph vs ElasticNet: 0.02, "no clear
   difference". The no-edges arm has not trained in any fold.
 - Running: P3 fold 3 real, P5 fold 0 none, P4 fold 0 none.
+
+## Session 12, continued - 2026-10-18 (07:36-20:49): fold-0 none arms done, P3 fold 3 real, proposal handoff
+
+- P5 fold 0 none finished at 07:35: chosen epoch 68 of 88, validation MAE 4.30, test MAE 8.70
+  (200a4da). P5 fold 1 real started at 07:35.
+- P4 fold 0 none finished at 08:11 under the fit rule: F = 16, chosen epoch 99 of the 100 cap
+  (`possibly_capped`), validation MAE 5.59, test MAE 8.32 (216d2e4). P4 fold 1 real started at
+  08:11.
+- P3 fold 3 real finished at 13:15: chosen epoch 25 of 45, validation MAE 4.14, test MAE 10.88
+  (e878e2c, with P6's row check). Fold 3 rewired started at 13:15.
+- Slower epochs since about 08:00 (P3 about 735 s, P4 about 730 s, P5 about 945 s): fold 1's
+  real graph has 6.14 M directed edges vs 2.89 M in fold 0 (P5), and P4's G1 has 6.08 M. No GPU
+  throttling, and 9-13.5 GB of 16 GB GPU memory used. The queues and the watcher are normal.
+- What I saw that I should not rely on: the epoch-45 line of the P3 fold 3 real log tail, which
+  shows that epoch's test MAE. The chosen epoch (25) was already fixed by validation MAE.
+  Nothing depends on it.
+- Leonardo will open a separate session for the proposal (Korean page, status, scope, rewrite).
+  Handoff note: `reports/proposal/handoff_2026-10-18.md`, checked by wf_6d642324-76a (4 agents,
+  44 findings, all applied). Main corrections:
+  - `revision_2026-10-15.md` adds about +100 words, not +40.
+  - The page count depends on what counts: 2.6 pages with Figure 1 and Table 1, about 2.0 for
+    the text alone.
+  - GraphAge's reproductions used Li et al.'s file order.
+  - P3-P5's rule cannot show equivalence.
+- Running: P3 fold 3 rewired, P4 fold 1 real, P5 fold 1 real. Rough finish of all R1 runs: about
+  Oct 22-23.
