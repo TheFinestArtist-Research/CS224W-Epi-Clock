@@ -1838,3 +1838,33 @@ This session worked only on the proposal. It did not touch any job, queue, watch
     Ren) print in the PDF; remove them before exporting a submission PDF.
 - The chips give the full names Anna Chukaeva and Zhiyun Ren; the author line still has first
   names only (Leonardo's call).
+
+## Session 12, continued - 2026-10-19 (01:12-08:19): P5 fold 1 none, P4 fold 1 real, P3 fold 4 real; paused
+
+- Resumed at 01:12-01:15 (queues 7, 10, 11 a minute or two apart; watcher after 4 minutes).
+  Resume lines checked: P3 fold 4 real continued with epoch 4, P5 fold 1 none with epoch 3 (init
+  check equal), P4 fold 1 real with epoch 68 (initial parameter sum 904.9629099650774, as
+  expected).
+- P5 fold 1 none finished at 04:13: chosen epoch 71 of 91 (patience), validation MAE 6.94, test
+  MAE 6.21 (d7ece5e). Same samples, studies and initial weights as the real arm. P5 fold 1 is
+  complete (real test MAE 4.22). P5 fold 2 real started at 04:13.
+- P4 fold 1 real finished at 06:38: fit rule F = 12, chosen epoch 95 of the 100 cap (possibly
+  capped), validation MAE 7.37, test MAE 4.19 (7b6d4a4). P4 fold 1 none started at 06:38.
+- P3 fold 4 real finished at 06:41: chosen epoch 32 of 52 (patience), validation MAE 1.93, test
+  MAE 6.35 (ea09780; `p3_rows_checked.json` updated). Its test studies do not overlap folds 0-3.
+  P3 fold 4 rewired started at 06:41.
+- Disclosure: the check of the P4 fold 1 real summary printed the whole nested `selection`
+  block. That block stores, by design, the test MAE at the authors' rule epoch (72), at the last
+  epoch (100) and at the validation-only best. The chosen epoch was already fixed by the fit
+  rule on validation MAE, so nothing depends on these numbers. Later checks print named fields
+  only.
+- Leonardo asked to pause. At about 08:18, the watcher, the three queue scripts and then the
+  three Python jobs were stopped. Nothing of ours runs now.
+- Resume points (`ours_last.pth` in the scratchpad's `third_party_runs/`):
+  - P3 fold 4 rewired: 14 epochs logged; `ours_last.pth` written at 08:13.
+  - P5 fold 2 real: 17 epochs logged; `ours_last.pth` written at 08:11.
+  - P4 fold 1 none: 23 epochs logged; `ours_last.pth` written at 08:15. It has not reached
+    W = 40 yet, so the fit-rule outcome is still open.
+- To resume: the same steps as on 2026-10-18 (restart `run_queue7.sh`, `run_queue10.sh` and
+  `run_queue11.sh` a minute or two apart, then `watch_all5.sh` with `QUEUES="7 10 11"`). After
+  P3 fold 4 rewired and none, P3 is complete and the final P3 analysis can run.
