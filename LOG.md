@@ -1779,3 +1779,38 @@ rerun checkpoints, RGCN controls for P7.
 - To resume, restart `run_queue7.sh`, `run_queue10.sh` and `run_queue11.sh` a minute or two
   apart, then `watch_all5.sh` with `QUEUES="7 10 11"`. Each queue resumes its current run with
   `--resume`.
+
+## Session 13 (proposal session) - 2026-10-18 (20:50-22:39): Korean and English pages, scope, concise rewrite
+
+This session worked only on the proposal. It did not touch any job, queue, watcher or run log.
+
+- Read the handoff note, the live Doc, the course project doc (sections 1.3 and 4.1) and the
+  rubric. The live Doc had not changed since Oct 13 and had no comments.
+- Scope decided with Leonardo:
+  - Figures and tables do not count toward the 2 pages; shorter is better.
+  - Preliminary results: a short paragraph and a small table. P1 replaces the 3-seed pilot.
+  - P3-P5: one plan item without numbers, plus one data sentence on the Kaggle dataset.
+  - Cut: "Other inputs", the benchmark results paragraph and AA1/AA2 detail, the refit-noise and
+    screen-overlap numbers. Keep Eqs. (1)-(3).
+  - For the milestone: P2/P7 numbers, P3-P6, reproductions, RGCN controls, the PR draft.
+- Rewrite v4: `reports/proposal/gdoc_build/content_v4.py` (same markup as `content.py`) and
+  `proposal_v4_text.md`. Body 1,176 words (Oct 13 draft: 1,176 by the same count, but with
+  less content). Estimate (`estimate_pages.py`): text only 1.91 (LaTeX) to 1.98 (Docs) pages;
+  with Figure 1 and Table 1, 2.41-2.48. Table 1 now has 6 rows and 3 columns. 28 references
+  (PhenoAge and Sugden dropped with the cut text; the Kaggle URL added to the GraphAge entry).
+- Verification, three workflows of at most 10 agents each (checkers, then a skeptic per top
+  finding): wf_7fbd15aa-1c7 (first Korean page, 28 findings), wf_e86963e5-a40 (v3 and page v2,
+  48 findings), wf_3dc759be-2ad (v4 and both pages, 15 findings). Applied: P1 scope and the
+  size-weighted and seed-level-SE caveats, "rules fixed before any result of this test"
+  (not "before the run"), symbol definitions, Graph-EN definition, bias = median, the
+  cohort-mean scale note, "randomized prior graphs or pathways" for [8], Captum as a
+  cross-check, a Korean mistranslation in the plan (P4/P5 have only real vs none).
+- Pages (private by default; the English page is shared by link):
+  - Korean: https://claude.ai/artifact/NsiDkcGpocyywQYRsTFaUo (source in the session scratchpad).
+  - English: https://claude.ai/artifact/N6zxmYVMxdf43rv62ba5Mv
+  - Both: Part A = the proposal v4, Part B = current status (as of 22:36, R1 paused).
+- Not done yet: the Google Doc update. Leonardo approved it, but this session has only the
+  Drive connector; the Google Docs tools did not load after Leonardo connected them. Next
+  session (after `claude --continue`): edit the Doc in place to v4 (changed paragraphs, Table 1,
+  references), keep its id, table widths and pinned header, then export a PDF and count pages.
+- Open: full author names; PDF from the Doc vs a LaTeX port (no TeX installed).
