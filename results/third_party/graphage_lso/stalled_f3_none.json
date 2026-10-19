@@ -1,0 +1,42 @@
+{
+  "fold": 3,
+  "arm": "none",
+  "tag": "",
+  "smoke": false,
+  "result": "not trained (stall rule)",
+  "stop_reason": "training R2 <= 0 in each of the first 5 epochs (stopped by the queue)",
+  "stall_rule": {
+    "epochs": 5,
+    "rule": "training R2 <= 0 in each of the first 5 epochs (protocol_p1.md section 8, 08:01 and 08:51)",
+    "fired": true
+  },
+  "train_r2": [
+    -0.1686265468597412,
+    -0.019849538803100586,
+    -0.027501821517944336,
+    -0.023532629013061523,
+    -0.019922256469726562
+  ],
+  "epochs_run": 4,
+  "history": {
+    "train_loss": [
+      986.2146250985828,
+      860.6603872599491,
+      867.1181950463616,
+      863.7685926533841
+    ],
+    "val_mae": [
+      23.19660250345866,
+      23.29127689243592,
+      22.91255851299902,
+      23.057941895579965
+    ],
+    "lr": [
+      8.000000000000002e-05,
+      8.000000000000002e-05,
+      8.000000000000002e-05,
+      8.000000000000002e-05
+    ]
+  },
+  "log_csv": "G:\\My Drive\\Education\\Stanford\\CS224W - Machine Learning with Graphs\\Projects\\Agent\\results\\third_party\\graphage_lso\\train_log_f3_none.csv"
+}
