@@ -1,0 +1,844 @@
+{
+  "fold": 3,
+  "arm": "none",
+  "tag": "",
+  "order": "spartan",
+  "graph_impl": "blocked",
+  "smoke": false,
+  "max_epochs": 100,
+  "patience": 20,
+  "max_steps": null,
+  "max_eval": null,
+  "inner_validation": {
+    "folds": 5,
+    "seed": 0,
+    "group": 2,
+    "authors_desired_fold_overridden": 4,
+    "n_inner_train": 2343,
+    "n_val": 582,
+    "val_studies": [
+      "E-GEOD-51388",
+      "E-GEOD-52588",
+      "E-GEOD-54399",
+      "E-GEOD-54690",
+      "E-GEOD-59509",
+      "E-GEOD-59592",
+      "E-GEOD-64495",
+      "E-GEOD-67444",
+      "E-GEOD-71245",
+      "GSE20242"
+    ]
+  },
+  "n_loaded": 3707,
+  "n_outer_train": 2925,
+  "n_test": 782,
+  "test_studies": [
+    "E-GEOD-65638",
+    "E-MTAB-2372",
+    "GSE41037"
+  ],
+  "outer_train_studies": [
+    "E-GEOD-51388",
+    "E-GEOD-52588",
+    "E-GEOD-53128",
+    "E-GEOD-53740",
+    "E-GEOD-54399",
+    "E-GEOD-54690",
+    "E-GEOD-56553",
+    "E-GEOD-57484",
+    "E-GEOD-58045",
+    "E-GEOD-59509",
+    "E-GEOD-59592",
+    "E-GEOD-62219",
+    "E-GEOD-64495",
+    "E-GEOD-64940",
+    "E-GEOD-67444",
+    "E-GEOD-67705",
+    "E-GEOD-71245",
+    "E-GEOD-71955",
+    "E-GEOD-72338",
+    "E-GEOD-77445",
+    "E-GEOD-79056",
+    "E-GEOD-83334",
+    "E-MTAB-2344",
+    "GSE19711",
+    "GSE20236",
+    "GSE20242",
+    "GSE34257",
+    "GSE36642",
+    "GSE37008",
+    "GSE49904",
+    "GSE56606",
+    "GSE57285",
+    "GSE69176",
+    "GSE99624"
+  ],
+  "chosen_epoch": 18,
+  "epochs_run": 38,
+  "stop_reason": "no improvement for 20 epochs (best epoch 18, first epoch with training R2 > 0: 18)",
+  "possibly_capped": false,
+  "val_mae": 13.734646824283049,
+  "test_mae": 16.006921192302425,
+  "logged_mae_at_chosen_epoch": {
+    "val": 13.734646762769247,
+    "test": 16.006921192569195
+  },
+  "max_abs_diff_vs_log": 6.151380205210444e-08,
+  "selection": {
+    "epochs_completed": 38,
+    "their_rule_last_saved": {
+      "epoch": 38,
+      "val_mae": 16.47645092164118,
+      "test_mae": 7.258752394820113
+    },
+    "test_best_for_reference": {
+      "epoch": 38,
+      "val_mae": 16.47645092164118,
+      "test_mae": 7.258752394820113
+    },
+    "last_epoch": {
+      "epoch": 38,
+      "val_mae": 16.47645092164118,
+      "test_mae": 7.258752394820113
+    },
+    "median_epoch_s": 105.92288394999923,
+    "resumed_from_epoch": null,
+    "stop_reason": "no improvement for 20 epochs (best epoch 18, first epoch with training R2 > 0: 18)",
+    "val_only_best_any_epoch_not_used": {
+      "epoch": 18,
+      "val_mae": 13.734646762769247,
+      "test_mae": 16.006921192569195
+    },
+    "fit_rule_best": {
+      "epoch": 18,
+      "val_mae": 13.734646762769247,
+      "test_mae": 16.006921192569195
+    },
+    "fit_rule": {
+      "rule": "protocol_p1.md section 8, 2026-10-16 13:56 and 15:12",
+      "stall_window": 40,
+      "train_age_var": 843.909193030297,
+      "train_r2": [
+        -1.559731299734905,
+        -1.1665498178967835,
+        -0.713680454555305,
+        -0.36483339604591114,
+        -0.14728541213429058,
+        -0.05230382369310216,
+        -0.02817367457205444,
+        -0.016422704595642434,
+        -0.02278441918527907,
+        -0.01602782447790374,
+        -0.019778096412504054,
+        -0.02296913507348952,
+        -0.01840357228620637,
+        -0.024639648927694102,
+        -0.030292770700035776,
+        -0.01882912325903785,
+        -0.012945519272020256,
+        0.565774196527397,
+        0.7430355484811058,
+        0.8122789549919925,
+        0.8379100064489627,
+        0.8455380026770939,
+        0.848976220096703,
+        0.8661437417805872,
+        0.8725015147486577,
+        0.874680535692647,
+        0.8724395842805318,
+        0.8803789156769644,
+        0.8786542864732965,
+        0.8845738800011956,
+        0.8872023906829438,
+        0.8841721845899442,
+        0.8917791436139865,
+        0.894363827955789,
+        0.8962001921946525,
+        0.8964942689153006,
+        0.8961897263646593,
+        0.9019661661304351
+      ],
+      "first_fit_epoch": 18,
+      "init_check": {
+        "param_sum": 904.9629099650774,
+        "expected": 904.9629099650774,
+        "n_parameters": 10628899,
+        "equal": true
+      },
+      "dropped_best": null
+    }
+  },
+  "best_checkpoint": {
+    "epoch": 18,
+    "sha256": "f51cb793329c155f6639d1d8d83f30928b868bb0c22aef556baf820babc479a4"
+  },
+  "file_order": {
+    "name": "spartan",
+    "sha256": "f241608ea3c2f8c56a9eb9b94c9202fadf2040f337e4ee86871c08d3bba93c0a",
+    "n_files_read": 94,
+    "n_files_with_rows": 37,
+    "study_order": [
+      "E-MTAB-2372",
+      "E-GEOD-79056",
+      "E-GEOD-67444",
+      "GSE57285",
+      "E-GEOD-53740",
+      "GSE20236",
+      "E-GEOD-59509",
+      "GSE69176",
+      "GSE99624",
+      "GSE34257",
+      "E-GEOD-64940",
+      "GSE56606",
+      "E-GEOD-83334",
+      "E-GEOD-51388",
+      "GSE36642",
+      "E-GEOD-77445",
+      "E-GEOD-62219",
+      "E-GEOD-56553",
+      "E-GEOD-58045",
+      "GSE19711",
+      "GSE41037",
+      "E-GEOD-64495",
+      "E-GEOD-59592",
+      "E-GEOD-54399",
+      "E-GEOD-52588",
+      "GSE37008",
+      "E-GEOD-67705",
+      "E-GEOD-57484",
+      "E-GEOD-71955",
+      "E-GEOD-72338",
+      "E-MTAB-2344",
+      "E-GEOD-53128",
+      "GSE49904",
+      "E-GEOD-65638",
+      "E-GEOD-54690",
+      "E-GEOD-71245",
+      "GSE20242"
+    ]
+  },
+  "rescored": false,
+  "previous_run": null,
+  "authors_rule": "test MAE strictly improves (cell 189); test-chosen, logged as their_rule_saved, not used",
+  "graph": {
+    "n_nodes": 20318,
+    "threshold_corr_global": 0.7,
+    "build_s": 17.0,
+    "real": {
+      "n_edges": 7515870,
+      "G1": {
+        "n_edges": 7088966,
+        "sha256_sorted_int64_keys": "c22f09e8c93752714be008dd5997fc38a20a6bf675dc8bcbea880732dd7b2e2e",
+        "first5": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            0,
+            12
+          ],
+          [
+            0,
+            26
+          ]
+        ],
+        "last5": [
+          [
+            20315,
+            20138
+          ],
+          [
+            20315,
+            20156
+          ],
+          [
+            20315,
+            20199
+          ],
+          [
+            20315,
+            20209
+          ],
+          [
+            20315,
+            20242
+          ]
+        ],
+        "isolated_nodes": 4671,
+        "self_loops": 0,
+        "attr_min": -0.984062910079956,
+        "attr_max": 0.9989755749702454,
+        "cross_chromosome_share": 0.9428142270678121
+      },
+      "G2": {
+        "n_edges": 405388,
+        "sha256_sorted_int64_keys": "4ebca2aa0770ac4fa32a5e5c734da0fe08956b01245930c55f1356d0c8e02bee",
+        "first5": [
+          [
+            0,
+            7
+          ],
+          [
+            0,
+            183
+          ],
+          [
+            0,
+            1072
+          ],
+          [
+            0,
+            1393
+          ],
+          [
+            0,
+            1600
+          ]
+        ],
+        "last5": [
+          [
+            20315,
+            17381
+          ],
+          [
+            20315,
+            19072
+          ],
+          [
+            20315,
+            19152
+          ],
+          [
+            20315,
+            19299
+          ],
+          [
+            20315,
+            20049
+          ]
+        ],
+        "isolated_nodes": 7969,
+        "self_loops": 0,
+        "attr_min": 1.0,
+        "attr_max": 1.0,
+        "subset_of_G1": true
+      },
+      "G3": {
+        "n_edges": 21516,
+        "sha256_sorted_int64_keys": "c6f88539d447254496a02906375c3bf70d2690c31fb5635398559bd1b66f4460",
+        "first5": [
+          [
+            0,
+            8017
+          ],
+          [
+            1,
+            8515
+          ],
+          [
+            2,
+            9473
+          ],
+          [
+            6,
+            8575
+          ],
+          [
+            7,
+            4262
+          ]
+        ],
+        "last5": [
+          [
+            20311,
+            2541
+          ],
+          [
+            20312,
+            6742
+          ],
+          [
+            20313,
+            7427
+          ],
+          [
+            20314,
+            13978
+          ],
+          [
+            20315,
+            5002
+          ]
+        ],
+        "isolated_nodes": 5152,
+        "self_loops": 0,
+        "attr_min": 1.0,
+        "attr_max": 1.0
+      }
+    },
+    "arm": {
+      "arm": "none",
+      "n_edges": 0,
+      "seconds": 0.0,
+      "G1": {
+        "n_edges": 0
+      },
+      "G2": {
+        "n_edges": 0
+      },
+      "G3": {
+        "n_edges": 0
+      }
+    }
+  },
+  "degree": {
+    "source": "authors' degree function (cell 109) on the real G1/G2/G3, inner-train rows; conv k gets G_k; same in every arm",
+    "ours": {
+      "conv1": {
+        "relation": "G1",
+        "n_inner_train": 2343,
+        "max_target_node": 20315,
+        "avg_deg_lin": 10170.4052734375,
+        "avg_deg_log": 8.915361404418945
+      },
+      "conv2": {
+        "relation": "G2",
+        "n_inner_train": 2343,
+        "max_target_node": 20315,
+        "avg_deg_lin": 10188.5400390625,
+        "avg_deg_log": 8.919061660766602
+      },
+      "conv3": {
+        "relation": "G3",
+        "n_inner_train": 2343,
+        "max_target_node": 20315,
+        "avg_deg_lin": 10211.533203125,
+        "avg_deg_log": 8.92456340789795
+      }
+    },
+    "model_buffers": {
+      "conv1": {
+        "avg_deg_lin": 10170.4052734375,
+        "avg_deg_log": 8.915361404418945,
+        "equal_ours": true
+      },
+      "conv2": {
+        "avg_deg_lin": 10188.5400390625,
+        "avg_deg_log": 8.919061660766602,
+        "equal_ours": true
+      },
+      "conv3": {
+        "avg_deg_lin": 10211.533203125,
+        "avg_deg_log": 8.92456340789795,
+        "equal_ours": true
+      }
+    },
+    "deg_pt_reference_not_loaded": {
+      "conv1": {
+        "avg_deg_lin": 10170.6846,
+        "avg_deg_log": 8.924101
+      },
+      "conv2": {
+        "avg_deg_lin": 10186.6416,
+        "avg_deg_log": 8.922395
+      },
+      "conv3": {
+        "avg_deg_lin": 10125.3311,
+        "avg_deg_log": 8.91326
+      }
+    }
+  },
+  "model": {
+    "class": "MultiGraphNet",
+    "gated": true,
+    "n_parameters": 10628899
+  },
+  "timing": {
+    "measured_epochs": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38
+    ],
+    "measured_samples": [
+      {
+        "n_train": 2343,
+        "n_val": 582,
+        "n_test": 782
+      },
+      {
+        "n_train": 2343,
+        "n_val": 582,
+        "n_test": 782
+      },
+      {
+        "n_train": 2343,
+        "n_val": 582,
+        "n_test": 782
+      },
+      {
+        "n_train": 2343,
+        "n_val": 582,
+        "n_test": 782
+      },
+      {
+        "n_train": 2343,
+        "n_val": 582,
+        "n_test": 782
+      },
+      {
+        "n_train": 2343,
+        "n_val": 582,
+        "n_test": 782
+      },
+      {
+        "n_train": 2343,
+        "n_val": 582,
+        "n_test": 782
+      },
+      {
+        "n_train": 2343,
+        "n_val": 582,
+        "n_test": 782
+      },
+      {
+        "n_train": 2343,
+        "n_val": 582,
+        "n_test": 782
+      },
+      {
+        "n_train": 2343,
+        "n_val": 582,
+        "n_test": 782
+      },
+      {
+        "n_train": 2343,
+        "n_val": 582,
+        "n_test": 782
+      },
+      {
+        "n_train": 2343,
+        "n_val": 582,
+        "n_test": 782
+      },
+      {
+        "n_train": 2343,
+        "n_val": 582,
+        "n_test": 782
+      },
+      {
+        "n_train": 2343,
+        "n_val": 582,
+        "n_test": 782
+      },
+      {
+        "n_train": 2343,
+        "n_val": 582,
+        "n_test": 782
+      },
+      {
+        "n_train": 2343,
+        "n_val": 582,
+        "n_test": 782
+      },
+      {
+        "n_train": 2343,
+        "n_val": 582,
+        "n_test": 782
+      },
+      {
+        "n_train": 2343,
+        "n_val": 582,
+        "n_test": 782
+      },
+      {
+        "n_train": 2343,
+        "n_val": 582,
+        "n_test": 782
+      },
+      {
+        "n_train": 2343,
+        "n_val": 582,
+        "n_test": 782
+      },
+      {
+        "n_train": 2343,
+        "n_val": 582,
+        "n_test": 782
+      },
+      {
+        "n_train": 2343,
+        "n_val": 582,
+        "n_test": 782
+      },
+      {
+        "n_train": 2343,
+        "n_val": 582,
+        "n_test": 782
+      },
+      {
+        "n_train": 2343,
+        "n_val": 582,
+        "n_test": 782
+      },
+      {
+        "n_train": 2343,
+        "n_val": 582,
+        "n_test": 782
+      },
+      {
+        "n_train": 2343,
+        "n_val": 582,
+        "n_test": 782
+      },
+      {
+        "n_train": 2343,
+        "n_val": 582,
+        "n_test": 782
+      },
+      {
+        "n_train": 2343,
+        "n_val": 582,
+        "n_test": 782
+      },
+      {
+        "n_train": 2343,
+        "n_val": 582,
+        "n_test": 782
+      },
+      {
+        "n_train": 2343,
+        "n_val": 582,
+        "n_test": 782
+      },
+      {
+        "n_train": 2343,
+        "n_val": 582,
+        "n_test": 782
+      },
+      {
+        "n_train": 2343,
+        "n_val": 582,
+        "n_test": 782
+      },
+      {
+        "n_train": 2343,
+        "n_val": 582,
+        "n_test": 782
+      },
+      {
+        "n_train": 2343,
+        "n_val": 582,
+        "n_test": 782
+      },
+      {
+        "n_train": 2343,
+        "n_val": 582,
+        "n_test": 782
+      },
+      {
+        "n_train": 2343,
+        "n_val": 582,
+        "n_test": 782
+      },
+      {
+        "n_train": 2343,
+        "n_val": 582,
+        "n_test": 782
+      },
+      {
+        "n_train": 2343,
+        "n_val": 582,
+        "n_test": 782
+      }
+    ],
+    "per_train_sample_s": 0.036336789393940715,
+    "per_eval_sample_s": 0.015681735153955746,
+    "full_epoch_rows": {
+      "inner_train": 2343,
+      "val": 582,
+      "test": 782
+    },
+    "epoch_estimate_s": 106.52698429999873,
+    "epochs_cap": 100,
+    "run_estimate_h_at_cap": 2.9590828972221868,
+    "setup_s": 61.8
+  },
+  "predictions": "G:\\My Drive\\Education\\Stanford\\CS224W - Machine Learning with Graphs\\Projects\\Agent\\results\\third_party\\relage_lso\\predictions_f3_none.csv.gz",
+  "log_csv": "G:\\My Drive\\Education\\Stanford\\CS224W - Machine Learning with Graphs\\Projects\\Agent\\results\\third_party\\relage_lso\\train_log_f3_none.csv",
+  "gpu": "NVIDIA GeForce RTX 5070 Ti",
+  "wall_s_total": 3937.0,
+  "cell_seconds": {
+    "local header": 0.0,
+    "cell 1": 0.0,
+    "cell 3": 0.11,
+    "cell 6": 0.0,
+    "cell 8": 0.0,
+    "cell 9": 0.0,
+    "cell 10": 0.0,
+    "cell 11": 0.0,
+    "cell 12": 0.0,
+    "cell 15": 0.0,
+    "cell 16": 0.0,
+    "cell 18": 0.0,
+    "cell 19": 0.51,
+    "cell 22": 0.0,
+    "cell 24": 1.43,
+    "cell 25": 0.0,
+    "cell 26": 0.0,
+    "cell 29": 0.25,
+    "cell 30": 0.0,
+    "cell 31": 0.08,
+    "cell 33": 0.0,
+    "cell 35": 0.01,
+    "cell 36": 0.0,
+    "cell 37": 0.0,
+    "cell 39": 0.0,
+    "cell 40": 0.0,
+    "cell 42": 0.0,
+    "cell 43": 0.0,
+    "cell 44": 0.0,
+    "cell 45": 0.0,
+    "cell 47": 0.0,
+    "cell 50": 0.0,
+    "cell 52": 0.0,
+    "cell 53": 0.0,
+    "cell 55": 0.0,
+    "cell 57": 0.0,
+    "cell 59": 0.0,
+    "cell 62": 0.0,
+    "cell 63": 0.0,
+    "cell 64": 0.0,
+    "cell 66": 0.0,
+    "cell 69": 0.0,
+    "cell 73": 0.0,
+    "cell 75": 0.0,
+    "cell 77": 3.68,
+    "cell 78": 0.0,
+    "cell 79": 0.0,
+    "cell 80": 0.0,
+    "cell 82": 0.0,
+    "cell 83": 0.19,
+    "cell 85": 0.23,
+    "cell 86": 0.0,
+    "cell 87": 0.01,
+    "cell 88": 0.0,
+    "cell 89": 0.0,
+    "cell 90": 0.03,
+    "cell 91": 0.01,
+    "cell 92": 0.0,
+    "cell 94": 0.0,
+    "cell 95": 0.0,
+    "cell 96": 0.0,
+    "cell 97": 0.01,
+    "cell 98": 0.0,
+    "cell 99": 0.0,
+    "cell 101": 0.0,
+    "cell 103": 0.0,
+    "cell 104": 0.0,
+    "cell 106": 0.0,
+    "cell 107": 0.0,
+    "cell 109": 0.0,
+    "cell 110": 0.0,
+    "cell 112": 0.0,
+    "cell 114": 0.0,
+    "cell 115": 0.0,
+    "cell 116": 0.0,
+    "cell 118": 0.0,
+    "cell 120": 0.0,
+    "cell 122": 0.0,
+    "cell 123": 0.0,
+    "cell 124": 0.0,
+    "cell 126": 0.0,
+    "cell 127": 0.0,
+    "cell 129": 0.0,
+    "cell 131": 0.0,
+    "cell 133": 0.0,
+    "cell 135": 0.0,
+    "cell 136": 0.0,
+    "cell 137": 0.0,
+    "cell 138": 0.0,
+    "cell 139": 0.0,
+    "cell 140": 0.0,
+    "cell 141": 0.0,
+    "cell 142": 0.0,
+    "cell 143": 0.0,
+    "cell 144": 0.0,
+    "cell 145": 0.0,
+    "cell 146": 0.0,
+    "cell 147": 0.0,
+    "cell 148": 0.03,
+    "cell 151": 0.0,
+    "cell 152": 0.0,
+    "cell 153": 0.0,
+    "cell 154": 0.0,
+    "cell 156": 0.0,
+    "cell 157": 0.0,
+    "cell 160": 0.0,
+    "cell 161": 0.0,
+    "cell 162": 0.0,
+    "cell 164": 0.0,
+    "cell 166": 0.0,
+    "cell 174": 0.0,
+    "cell 181": 0.0,
+    "cell 186": 0.0,
+    "cell 188": 0.0,
+    "cell 189": 0.0,
+    "cell 190": 3929.08
+  },
+  "run_dir": "C:\\Users\\Leonardo\\AppData\\Local\\Temp\\claude\\G--My-Drive-Education-Stanford-CS224W---Machine-Learning-with-Graphs-Projects-Agent\\69d62b77-5614-4c4b-999e-1350c3f6b80d\\scratchpad\\third_party_runs\\relage_lso_f3_none",
+  "rss_gb_end": 7.047745536,
+  "ram_peak_gb": 7.757295616,
+  "working_copy": {
+    "copy": "G:\\My Drive\\Education\\Stanford\\CS224W - Machine Learning with Graphs\\Projects\\Data\\external\\code\\RelAge-GNN_local\\relage_local.py",
+    "copy_sha256": "5c56516f97a81d76bfc67295dccbe5701d5b770c3c999e2dc62bdf8eb5410689",
+    "source": "https://anonymous.4open.science/r/RelAge-GNN-F1E3/relagegnn-final-version-for-result-and-explanation.ipynb",
+    "source_sha256": "561535e5dcbb0b2f987aa5b81793670bc3d78e45f1936e439fe8c0f7daa98ef5"
+  },
+  "figures_saved": 6,
+  "gpu_peak_allocated_gb": 0.411805184,
+  "gpu_peak_reserved_gb": 0.459276288
+}
