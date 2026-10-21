@@ -1915,3 +1915,14 @@ This session worked only on the proposal. It did not touch any job, queue, watch
     same rows for every arm, so pairs stay fair).
   - The sign-flip p over 5 fold units cannot go below 0.0625; it is not part of the reading rule.
 - Running now: P5 fold 2 real and P4 fold 2 real.
+
+## Session 13, continued - 2026-10-20 (17:53-18:12): one intro edit in the team Doc
+- Leonardo edited the Doc's intro paragraph himself: CpG spelled out, "Recent GNN clocks report lower
+  error than non-graph baselines when tested on held-out samples from the same studies they were
+  trained on", and "In gene expression and other omics data, ... a randomized graph or pathway map
+  often works as well as the real one". With his approval I changed "We ask:" to "This raises two
+  questions:" (one replaceAllText, guarded by revision; text and bold question checked after).
+- The Doc is now ahead of `reports/proposal/gdoc_build/content_v4.py`. The English and Korean pages
+  stay at v4, as Leonardo asked.
+- Open: check that all three GNN-clock papers compare against non-graph baselines, as the new
+  sentence says. "GNN" is no longer spelled out in the body (only in the title).
