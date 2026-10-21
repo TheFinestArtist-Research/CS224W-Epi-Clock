@@ -1926,3 +1926,14 @@ This session worked only on the proposal. It did not touch any job, queue, watch
   stay at v4, as Leonardo asked.
 - Open: check that all three GNN-clock papers compare against non-graph baselines, as the new
   sentence says. "GNN" is no longer spelled out in the body (only in the title).
+- 18:12-18:26, more Doc edits approved by Leonardo (each checked after by reading the Doc back):
+  - Checked the three GNN-clock papers (workflow: one agent per paper, a logic reviewer, two
+    skeptics). All three test on samples from their training studies. GraphAge (3.207 vs
+    AltumAge 3.296) and Li et al. (3.149 vs DeepMAge 3.222) report lower MAE than every non-graph
+    baseline; RelAge-GNN does not (3.43 vs AltumAge 3.30; MSE 29.46 vs 28.31) and claims only
+    "competitive accuracy and stronger correlation". So the intro now says "report errors
+    comparable to or lower than those of non-graph baselines".
+  - "Cytosine–phosphate–Guanine" lowercased. "GNN" stays unexpanded in the body (Leonardo: the
+    course is about GNNs).
+  - Data paragraph rewritten shorter (121 to 111 words, one line less): one opening sentence for
+    ComputAgeBench, "array types", Why-this-dataset before the Kaggle sentence, prior knowledge last.
