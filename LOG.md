@@ -1943,7 +1943,7 @@ This session worked only on the proposal. It did not touch any job, queue, watch
   - Metrics paragraph: first sentence given a verb ("We report ..., the standard clock metrics"),
     "will also report" to "also report", "built from tasks that test" to "which checks". Same
     length and numbers.
-- 18:45-19:05, Doc review (PDF export, 4 pages; body text about 1.8 pages without Figure 1 and
+- 18:45-19:00, Doc review (PDF export, 4 pages; body text about 1.8 pages without Figure 1 and
   Table 1; Figure 1 ends "Graphs and models" on page 2, Table 1 whole on page 2, heading chips
   gone). Someone else had edited several paragraphs in the meantime. Fixed with Leonardo's
   approval: "median absolute error (MAE)" to "mean absolute error (MAE)"; "although none of the
