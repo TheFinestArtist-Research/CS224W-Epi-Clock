@@ -1917,10 +1917,10 @@ This session worked only on the proposal. It did not touch any job, queue, watch
 - Running now: P5 fold 2 real and P4 fold 2 real.
 
 ## Session 13, continued - 2026-10-20 (17:53-18:12): one intro edit in the team Doc
-- Leonardo edited the Doc's intro paragraph himself: CpG spelled out, "Recent GNN clocks report lower
+- Leonardo edited the Doc's intro paragraph directly: CpG spelled out, "Recent GNN clocks report lower
   error than non-graph baselines when tested on held-out samples from the same studies they were
   trained on", and "In gene expression and other omics data, ... a randomized graph or pathway map
-  often works as well as the real one". With his approval I changed "We ask:" to "This raises two
+  often works as well as the real one". With Leonardo's approval I changed "We ask:" to "This raises two
   questions:" (one replaceAllText, guarded by revision; text and bold question checked after).
 - The Doc is now ahead of `reports/proposal/gdoc_build/content_v4.py`. The English and Korean pages
   stay at v4, as Leonardo asked.
