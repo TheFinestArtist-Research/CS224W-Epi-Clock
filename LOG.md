@@ -1964,3 +1964,13 @@ This session worked only on the proposal. It did not touch any job, queue, watch
     10 pt, 17 pt title between rules, 12 pt headings, 5.5 pt paragraph gaps all match. Differs:
     no page numbers, 11.5 pt line pitch (style: 11 pt), no bottom rule in Table 1, top title
     rule 3 pt (style: 4 pt), not produced from the style file.
+- 19:35-19:50, Doc edits approved by Leonardo (no AI-use line, by request):
+  - Graphs: "The *co-methylation* graph links each CpG to at most its 10 strongest partners ...
+    (mean degree about 17.7 once undirected). The *prior* graph links ... The *typed* graph keeps ...".
+  - Data: "We use 7,418 healthy blood samples from the training part of ComputAgeBench".
+  - Format: line spacing 96% on every paragraph but the title (line pitch now 11.0 pt, as in
+    NeurIPS), top title rule 4 pt, bottom rule (1.5 pt) under Table 1. Page numbers could not be
+    added: the Docs API has no page-number field and the Chrome extension was not connected.
+  - Fresh PDF export checked: 4 pages; all fixed phrases present, no "median absolute error",
+    "although" or "AI use"; the results now end on page 2 and Plan starts page 3, References
+    follow on page 3.
