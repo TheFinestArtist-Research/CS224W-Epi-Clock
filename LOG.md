@@ -1985,3 +1985,68 @@ This session worked only on the proposal. It did not touch any job, queue, watch
   reviewers (fidelity, Korean quality): no meaning errors; 22 wording and terminology fixes
   applied. Header chips, the Part A lead, the author line (full names) and the page footer now
   say "final proposal (Oct 20)". Part B (run status as of Oct 18) is unchanged.
+
+## Session 12, continued - 2026-10-19 14:47 to 2026-10-20 23:00: P4 and P5 complete and analyzed
+- All R1 queues are done (P5 22:34, P4 22:52 on 10-20). No training process is left.
+- Runs finished (chosen epoch of epochs run, validation MAE, test MAE; F = first epoch with
+  training R2 > 0 for P4):
+  - P4 f2 real: F 16, 50 of 70, 6.13, 4.64 (7afc077). f2 none: F 16, 29 of 49, 5.84, 8.32 (a81dc0e).
+  - P4 f3 real: 84 of 100 (cap), 4.81, 6.90 (366e767). f3 none: F 18, 18 of 38, 13.73, 16.01 (c75ab35).
+  - P4 f4 real: F 15, 69 of 89, 2.57, 7.15 (94121a4). f4 none: F 14, 24 of 44, 2.63, 15.08 (7cdeb8d).
+  - P5 f2 real: 71 of 91, 5.09, 3.88 (c9d6a02). f2 none: 76 of 96, 6.16, 8.18 (a8a7707).
+  - P5 f3 real: 21 of 41, 6.13, 6.60 (ffacea0). f3 none: 8 of 28, 9.95, 16.06 (aa48a9e).
+  - P5 f4 real: 52 of 72, 2.00, 6.63 (be21e3a). f4 none: 97 of 100 (cap), 1.90, 10.92 (18c1831).
+  - No run stalled. In fold 3, both none arms had their lowest validation MAE right after
+    training started to fit (P5 epoch 8, P4 epoch 18 = F); after that, validation MAE rose while
+    the training fit kept improving, and patience 20 stopped them. Recorded as is.
+- P5 final analysis (46be68b). Pooled test MAE over 3,707 samples, 37 studies: graphage-seq real
+  5.75, no edges 10.05, ElasticNet 5.40, LightGBM 6.16, MLP ensemble 6.81, refit ElasticNet 6.25.
+  Study mean with 95% CI (df 4) and pooled difference:
+  - real vs none: +3.15 (1.10 to 5.20), pooled +4.30, 5 of 5 folds: model better;
+  - real vs ElasticNet: -0.79 (-1.55 to -0.02), pooled -0.356: model worse, but only 0.0065
+    years past the 0.35 rule and 0.022 below 0 for the CI;
+  - none vs ElasticNet: -3.94 (-5.98 to -1.90), pooled -4.65: model worse;
+  - vs LightGBM +0.14 (-1.92 to 2.20), vs MLP ensemble +0.71 (-1.51 to 2.93), vs refit
+    ElasticNet +0.42 (-4.38 to 5.23): no clear difference.
+- P4 final analysis (8509458). Pooled test MAE: RelAge-GNN real 6.14, no edges 11.31 (baselines
+  as above).
+  - real vs none: +4.66 (2.36 to 6.95), pooled +5.17, 5 of 5 folds: model better;
+  - real vs ElasticNet: -0.81 (-2.42 to 0.80), pooled -0.74, real behind in all 5 folds by
+    pooled MAE (1 of 5 by the study mean): no clear difference;
+  - none vs ElasticNet: -5.46 (-6.75 to -4.18), pooled -5.91: model worse;
+  - vs LightGBM +0.12 (-2.82 to 3.06), vs MLP ensemble +0.69 (-1.75 to 3.13), vs refit
+    ElasticNet +0.40 (-5.09 to 5.90): no clear difference.
+- Verification: wf_bb476a5f-fd0 (P5) and wf_7baa8f55-cb6 (P4), 5 agents each: two independent
+  recomputations (one without pandas or repo code), data integrity (rows vs P6, epoch choice
+  replayed from validation columns, P4 fit rule and init sum 904.9629099650774 in all 10 runs),
+  protocol and figure, and a skeptic. Every number matches to 1e-14. The baseline rows are
+  identical across P3, P4 and P5.
+- Figure fix (46be68b): a possibly capped run (chosen epoch >= 90 of 100; protocol 08:51) is a
+  hollow dot with a note under panel a, and panel b says "first model better/worse". Capped
+  runs: P5 f0 real (100), P5 f4 none (97), P4 f0 none (99), P4 f1 real (95). P4 f3 real also
+  reached the cap but chose epoch 84. P3 numbers did not change. 17 tests pass.
+- Notes for the write-up (descriptive sensitivity checks; they do not change any reading):
+  - Real vs none is a no-message-passing ablation, not a test of the graph's content: P4 and
+    P5 have no rewired arm, and P3's rewired control read "no clear difference". Word it as
+    "without edges, the released model had much higher error on unseen studies".
+  - The none arms fail by collapsing or shifting whole studies (prediction SD below 0.3 x age
+    SD on GSE41037, GSE20236, E-GEOD-51388, E-MTAB-2372; infants predicted about 40-50 years
+    old in E-GEOD-67444 and E-GEOD-62219). P4 and P5 fail on mostly the same studies. A few
+    studies give most of the gain: median study gain 0.69 (P4) and 0.13 (P5) years; real wins
+    24 and 20 of 37 studies. P4: dropping E-GEOD-67444 alone makes the CI include 0. The
+    direction holds in every leave-one-fold-out.
+  - Validation did not warn of these failures: in fold 4 the none arm had validation MAE close
+    to or below the real arm (P4 2.63 vs 2.57; P5 1.90 vs 2.00) but test MAE 15.08 and 10.92.
+  - P5 "worse than ElasticNet" is fragile: it reads "no clear difference" after dropping any
+    one of folds 0, 1, 2 or 4, or GSE41037, and it reverses against the refit ElasticNet. The
+    two ElasticNet versions differ by 0.85 years pooled, so name the version in every sentence.
+  - P4 vs ElasticNet: "no clear difference" holds under every leave-one-out, but the point
+    estimate favors ElasticNet in all 5 folds.
+  - The three real-graph GNNs cannot be told apart: P4 vs P5 pooled -0.38 (CI -1.23 to 1.19),
+    P4 vs P3 +0.06, P5 vs P3 +0.45, all no clear difference. All three have higher pooled MAE
+    than the P6 ElasticNet (by 0.74, 0.36 and 0.80 years).
+  - With 5 folds the sign-flip p cannot go below 0.0625. The sample-weighted mean equals the
+    pooled difference with one run, so paired.csv leaves it out; say so once.
+- Next: update Part B of the team pages (run status as of Oct 18) with P3-P5; fix the P7
+  figure layout in the new style; the open decisions for Leonardo (plan section 5 defaults,
+  Gmail draft question 1, the 2.2 GB of scratchpad checkpoints, the P7 RGCN control).
