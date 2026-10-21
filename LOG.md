@@ -1949,7 +1949,7 @@ This session worked only on the proposal. It did not touch any job, queue, watch
   approval: "median absolute error (MAE)" to "mean absolute error (MAE)"; "although none of the
   differences is significantly different from zero" to "and none differs significantly from
   zero"; bold "Why graphs." added before the "Co-regulated CpGs ..." sentence.
-- 19:05-19:40, full review of the team Doc (no Doc edits): a workflow with five lenses
+- 19:05-19:30, full review of the team Doc (no Doc edits): a workflow with five lenses
   (requirements, rubric, TA, facts, format) plus an AI-policy check, then two skeptics.
   - All section 1.3 items and the 4.1 rules are covered; the public-data rule is met.
   - Must fix before submitting: export the PDF again (the review PDF predates the 18:45-19:00
