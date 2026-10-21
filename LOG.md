@@ -1964,7 +1964,7 @@ This session worked only on the proposal. It did not touch any job, queue, watch
     10 pt, 17 pt title between rules, 12 pt headings, 5.5 pt paragraph gaps all match. Differs:
     no page numbers, 11.5 pt line pitch (style: 11 pt), no bottom rule in Table 1, top title
     rule 3 pt (style: 4 pt), not produced from the style file.
-- 19:35-19:50, Doc edits approved by Leonardo (no AI-use line, by request):
+- 19:35-19:47, Doc edits approved by Leonardo (no AI-use line, by request):
   - Graphs: "The *co-methylation* graph links each CpG to at most its 10 strongest partners ...
     (mean degree about 17.7 once undirected). The *prior* graph links ... The *typed* graph keeps ...".
   - Data: "We use 7,418 healthy blood samples from the training part of ComputAgeBench".
