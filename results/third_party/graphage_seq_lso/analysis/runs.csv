@@ -1,0 +1,11 @@
+fold,arm,tag,model,status,chosen_epoch,epochs_run,stop_reason,possibly_capped,val_mae,test_mae
+0,real,,graphage-seq (real graph),finished,100,100,epoch cap 100,True,3.15191650390625,7.597123622894287
+0,none,,graphage-seq (no edges),finished,68,88,no improvement for 20 epochs (best epoch 68),False,4.2986159324646,8.701787948608398
+1,real,,graphage-seq (real graph),finished,35,55,no improvement for 20 epochs (best epoch 35),False,6.190092086791992,4.216827392578125
+1,none,,graphage-seq (no edges),finished,71,91,no improvement for 20 epochs (best epoch 71),False,6.936483383178711,6.209376335144043
+2,real,,graphage-seq (real graph),finished,71,91,no improvement for 20 epochs (best epoch 71),False,5.093087196350098,3.883795738220215
+2,none,,graphage-seq (no edges),finished,76,96,no improvement for 20 epochs (best epoch 76),False,6.161212921142578,8.178818702697754
+3,real,,graphage-seq (real graph),finished,21,41,no improvement for 20 epochs (best epoch 21),False,6.1281890869140625,6.595922946929932
+3,none,,graphage-seq (no edges),finished,8,28,no improvement for 20 epochs (best epoch 8),False,9.948362350463867,16.058486938476562
+4,real,,graphage-seq (real graph),finished,52,72,no improvement for 20 epochs (best epoch 52),False,2.0025434494018555,6.625901222229004
+4,none,,graphage-seq (no edges),finished,97,100,epoch cap 100,True,1.8998721837997437,10.921140670776367

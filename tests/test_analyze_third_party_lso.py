@@ -194,12 +194,13 @@ def main_inputs(tmp_path, monkeypatch, none_stalled=False):
                     {"result": "not trained (stall rule)", "stop_reason": "R2 <= 0", "epochs_run": 4,
                      "train_r2": [-0.2, -0.1, -0.1, -0.1, -0.1]}))
                 continue
-            g.assign(arm=arm, pred=g.age + err, epoch=5)[["fold", "arm", "sample", "dataset", "age", "pred",
-                                                          "split", "epoch"]].to_csv(
+            ep = 95 if (f, arm) == (1, "rewired") else 5               # one possibly capped run
+            g.assign(arm=arm, pred=g.age + err, epoch=ep)[["fold", "arm", "sample", "dataset", "age", "pred",
+                                                           "split", "epoch"]].to_csv(
                 run_dir / f"predictions_f{f}_{arm}.csv.gz", index=False)
             mae = {sp_: float(err[g.split == sp_].abs().mean()) for sp_ in ("val", "test")}
             (run_dir / f"summary_f{f}_{arm}.json").write_text(json.dumps(
-                {"chosen_epoch": 5, "epochs_run": 25, "stop_reason": "x", "val_mae": mae["val"],
+                {"chosen_epoch": ep, "epochs_run": min(ep + 20, 100), "stop_reason": "x", "val_mae": mae["val"],
                  "test_mae": mae["test"]}))
     monkeypatch.setattr(at, "RESULTS_DIR", res)
     monkeypatch.setattr(at, "P6", p6)
@@ -235,6 +236,8 @@ def test_main_end_to_end(tmp_path, monkeypatch):
     assert (met.n_folds == 2).all() and (met.n == 36).all()
     runs = pd.read_csv(out / "runs.csv")
     assert (runs.status[runs.fold < 2] == "finished").all() and (runs.status[runs.fold >= 2] == "missing").all()
+    capped = runs[runs.possibly_capped.eq(True)]
+    assert list(zip(capped.fold, capped.arm)) == [(1, "rewired")]    # chosen epoch 95 >= 90
     assert (tmp_path / "fig" / "fig_graphage_lso.png").exists()
 
 

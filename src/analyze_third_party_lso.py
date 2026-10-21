@@ -79,6 +79,9 @@ BASELINES = (ENET, LGBM, MLP, ENET_REFIT)
 # folds excludes 0 AND the pooled-MAE difference is larger than NOISE_YEARS. The other outcome
 # is "no clear difference" (one run per arm cannot show equivalence).
 NOISE_YEARS = 0.35
+# A run whose chosen epoch is this late may have been cut short by the 100-epoch cap (protocol
+# 08:51: report it). Same values as the runners' CAPPED_EPOCH and LSO_MAX_EPOCHS.
+CAPPED_EPOCH, MAX_EPOCHS = 90, 100
 
 
 def arm_name(label: str, arm: str) -> str:
@@ -110,7 +113,7 @@ def load_runs(run: str, fold_tags: dict[int, str] | None = None) -> tuple[pd.Dat
                 row.update({k: s.get(k) for k in ("chosen_epoch", "epochs_run", "stop_reason", "possibly_capped",
                                                   "val_mae", "test_mae")})
                 if row["possibly_capped"] is None and row["chosen_epoch"] is not None:
-                    row["possibly_capped"] = bool(row["chosen_epoch"] >= 90)
+                    row["possibly_capped"] = bool(row["chosen_epoch"] >= CAPPED_EPOCH)
                 row["status"] = "finished"
                 p = pd.read_csv(p_path, float_precision="round_trip")
                 p["sample"] = p["sample"].astype(str)
@@ -251,8 +254,9 @@ def short_name(m: str, label: str, short: dict[str, str] = SHORT_B) -> str:
 def make_figure(test: pd.DataFrame, rows: list[str], folds: list[int], paired: pd.DataFrame, info: pd.DataFrame,
                 path: Path, title: str) -> None:
     """(a) Pooled test MAE per model (bar) and each outer fold's MAE (dots); an arm with no finished
-    run gets its status instead of a bar. (b) Paired differences: the study mean with its
-    fold-clustered 95% CI (dot and line) and the pooled difference (hollow diamond, no CI)."""
+    run gets its status instead of a bar; a possibly capped run's dot is hollow. (b) Paired
+    differences: the study mean with its fold-clustered 95% CI (dot and line) and the pooled
+    difference (hollow diamond, no CI)."""
     import matplotlib.pyplot as plt
     from matplotlib.lines import Line2D
     from matplotlib.patches import Patch
@@ -267,7 +271,7 @@ def make_figure(test: pd.DataFrame, rows: list[str], folds: list[int], paired: p
                                    gridspec_kw={"height_ratios": [0.45 * n1 + 1.0, 0.62 * n2 + 1.0]})
     nf = info.fold.nunique()
     jitter = {f: (k - (len(folds) - 1) / 2) * 0.08 for k, f in enumerate(folds)}   # keeps close dots apart
-    labels = []
+    labels, any_capped = [], False
     for i, m in enumerate(rows):
         color = ps.BLUE if m in BASELINES else ps.ORANGE
         st = info[info.model == m]
@@ -280,15 +284,22 @@ def make_figure(test: pd.DataFrame, rows: list[str], folds: list[int], paired: p
             ax1.text(0.15, i, f"no result: {why}{rule}", va="center", fontsize=10, color=ps.INK_2, style="italic")
         else:
             per_fold = g.assign(e=(g.pred - g.age).abs()).groupby("fold").e.mean()
+            capped = set(st.fold[st["possibly_capped"].eq(True)]) if "possibly_capped" in st else set()
+            any_capped |= bool(capped & set(per_fold.index))
             ax1.barh(i, (g.pred - g.age).abs().mean(), color=color, alpha=0.35, height=0.62)
-            ax1.plot(per_fold.to_numpy(), [i + jitter[f] for f in per_fold.index], "o", ms=4.5, color=color)
+            for f, v in per_fold.items():
+                ax1.plot(v, i + jitter[f], "o", ms=4.5, color=color, mew=1.2,
+                         mfc=ps.SURFACE if f in capped else color)
         lab = short_name(m, title, SHORT_A) if m in BASELINES else m
         if len(not_done) and not g.empty:
             lab += f"\n(no result in fold{'s' if len(not_done) > 1 else ''} {', '.join(map(str, not_done.fold))})"
         labels.append(lab)
     ax1.set_yticks(np.arange(n1), labels)
     ax1.set_ylim(n1 - 0.5, -0.5)
-    ax1.set_xlabel("Test MAE, years\n(bar: all test samples pooled; dots: one per outer fold, fold 0 on top)")
+    cap_note = (f"\n(hollow dot: chosen epoch ≥ {CAPPED_EPOCH} of {MAX_EPOCHS}, so the epoch cap may have "
+                "cut training short)" if any_capped else "")
+    ax1.set_xlabel("Test MAE, years\n(bar: all test samples pooled; dots: one per outer fold, fold 0 on top)"
+                   + cap_note)
     which = f"{len(folds)} outer folds" if len(folds) == nf else f"outer folds {', '.join(map(str, folds))}"
     ax1.set_title(f"{title} under leave-study-out: test MAE ({which})")
     ax1.grid(axis="y", visible=False)
@@ -307,7 +318,8 @@ def make_figure(test: pd.DataFrame, rows: list[str], folds: list[int], paired: p
                     linewidths=1.3, s=30, zorder=3)
     for y0, (_, r) in zip(yy, paired.iterrows()):
         if r.n_folds > 0:                          # each pair uses its own common folds
-            txt = r.reading if r.n_folds == nf else f"{r.reading}\n({int(r.n_folds)} of {nf} folds)"
+            txt = {"model better": "first model better", "model worse": "first model worse"}.get(r.reading, r.reading)
+            txt = txt if r.n_folds == nf else f"{txt}\n({int(r.n_folds)} of {nf} folds)"
             ax2.text(1.02, y0, txt, transform=ax2.get_yaxis_transform(), va="center", fontsize=10,
                      color=ps.INK_2)
         else:
