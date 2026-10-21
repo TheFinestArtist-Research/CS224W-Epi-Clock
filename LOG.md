@@ -1979,3 +1979,9 @@ This session worked only on the proposal. It did not touch any job, queue, watch
   layout did not move (Plan starts page 3, References [1]-[28] follow).
 - Checked the second submission export (Doc renamed without "(draft)"): same text as the first,
   page numbers 1-4, and the "Why graphs." and "Graphs." paragraphs are now justified.
+- Updated Part A of both web pages to the final proposal text (English page version 3, Korean page
+  version 5; same links). English Part A matches the final Doc word for word (token diff: only
+  spacing around table cells and equation numbers). The Korean translation was checked by two
+  reviewers (fidelity, Korean quality): no meaning errors; 22 wording and terminology fixes
+  applied. Header chips, the Part A lead, the author line (full names) and the page footer now
+  say "final proposal (Oct 20)". Part B (run status as of Oct 18) is unchanged.
