@@ -1974,3 +1974,6 @@ This session worked only on the proposal. It did not touch any job, queue, watch
   - Fresh PDF export checked: 4 pages; all fixed phrases present, no "median absolute error",
     "although" or "AI use"; the results now end on page 2 and Plan starts page 3, References
     follow on page 3.
+- Checked Leonardo's submission PDF export (4 pages): page numbers 1-4 centered at the bottom; the
+  text matches the 19:47 export except for the page numbers; every fixed phrase is present; the
+  layout did not move (Plan starts page 3, References [1]-[28] follow).
