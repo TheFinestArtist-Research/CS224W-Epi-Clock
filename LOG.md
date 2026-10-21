@@ -1940,3 +1940,6 @@ This session worked only on the proposal. It did not touch any job, queue, watch
   - Task paragraph rewritten shorter (91 to 82 words, one line less): "all samples share one CpG
     graph", "5-fold random splits by donor with 5-fold LSO by cohort", the validation sentence
     split in two, and *F*(age) instead of "transformed age". Same numbers and leakage rules.
+  - Metrics paragraph: first sentence given a verb ("We report ..., the standard clock metrics"),
+    "will also report" to "also report", "built from tasks that test" to "which checks". Same
+    length and numbers.
