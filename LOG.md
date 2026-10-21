@@ -1949,3 +1949,18 @@ This session worked only on the proposal. It did not touch any job, queue, watch
   approval: "median absolute error (MAE)" to "mean absolute error (MAE)"; "although none of the
   differences is significantly different from zero" to "and none differs significantly from
   zero"; bold "Why graphs." added before the "Co-regulated CpGs ..." sentence.
+- 19:05-19:40, full review of the team Doc (no Doc edits): a workflow with five lenses
+  (requirements, rubric, TA, facts, format) plus an AI-policy check, then two skeptics.
+  - All section 1.3 items and the 4.1 rules are covered; the public-data rule is met.
+  - Must fix before submitting: export the PDF again (the review PDF predates the 18:45-19:00
+    fixes); "at most 10 partners ... (mean degree about 17.7)" contradicts itself since today's
+    edit (v4 had "its 10 strongest partners ... once undirected").
+  - Should fix: the main dataset has no sample count; "Prior links ... Typed keeps ..." read as
+    broken sentences; an AI-use note. Course pages (home, info, projects, FAQ) have no AI
+    policy (Canvas and Ed not checked); Stanford's default guidance (OCS, Feb 16 2023) asks
+    students to acknowledge non-incidental generative-AI use and does not permit AI to
+    substantially complete an assignment unless the instructor allows it.
+  - NeurIPS'22 format check on the PDF: US Letter, 1.5 in left margin, 5.5 in text width, Times
+    10 pt, 17 pt title between rules, 12 pt headings, 5.5 pt paragraph gaps all match. Differs:
+    no page numbers, 11.5 pt line pitch (style: 11 pt), no bottom rule in Table 1, top title
+    rule 3 pt (style: 4 pt), not produced from the style file.
