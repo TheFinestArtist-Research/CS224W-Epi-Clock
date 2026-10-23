@@ -43,9 +43,10 @@ organization TheFinestArtist-Research:
   figures/      PNG figures
   reports/      plan/ (protocol, plan), proposal/, blog/, team_update/
   notebooks/
-Data/           shared Google Drive folder (about 56 GiB), never in git:
+Data/           shared Google Drive folder (about 66 GiB), never in git:
   raw/ processed/ external/   inputs (what each holds: Data/README.md)
   checkpoints/                P3-P5 weights chosen on validation rows (team-internal)
+  runs_with_test_metrics/     P3-P5 LSO and within-study run folders (per-epoch test MAE): DO NOT OPEN yet
   results_extra/              result files too large for git; copy into results/ to use
   team/<initials>/            new data from teammates
 ```
@@ -77,10 +78,13 @@ its name to the lists in `tests/conftest.py`.
   into one cohort (`results/qc/`), and the cohort is the LSO unit.
 
 ### Test blindness
-- Never open `results/third_party/**/train_log_*.csv`, `results/third_party/**/history_*.json`, or
-  any queue or watcher log (`q_*.log` and similar). They hold per-epoch test MAE.
-- The repo's `.ignore` file and the deny rules in `.claude/settings.json` hide these files only
-  from plain searches and from Claude Code's Read tool. A search that can reach `results/` still
+- Never open `results/third_party/**/train_log_*.csv`, `results/third_party/**/history_*.json`,
+  any queue or watcher log (`q_*.log` and similar), or anything in the Drive folder
+  `Data/runs_with_test_metrics/` except its `README.md` (do not list, search or load the rest; even
+  file names there can give test information away). They hold per-epoch test MAE. Leonardo lifts this rule for P3-P5 when every
+  decision that uses those test folds is made (planned for about early December).
+- The repo's `.ignore` file and the deny rules in `.claude/settings.json` hide the repo files above
+  only from plain searches and from Claude Code's Read tool. No guard covers the Drive folder. A search that can reach `results/` still
   finds them when it has a positive glob (the Grep tool's `glob`, `rg -g`), uses `--no-ignore` or
   `-u`, or runs through another tool (`grep`, `find`, a script).
 - So every search that can reach `results/` must exclude them: with ripgrep add
@@ -88,6 +92,9 @@ its name to the lists in `tests/conftest.py`.
   later glob wins); with grep use base names, without `**/` (grep matches `--exclude` against the
   file name only): `--exclude='train_log_*.csv' --exclude='history_*.json' --exclude='q_*.log'`. Or search by file
   type (for example `rg -t py`), or search a narrower folder.
+- A search, listing or glob over the Drive `Data/` folder must skip `runs_with_test_metrics/`:
+  ripgrep `-g '!**/runs_with_test_metrics/third_party_runs/**'`, grep
+  `--exclude-dir=runs_with_test_metrics`, find `-path '*/runs_with_test_metrics' -prune`.
 - For run status, read only `summary_*.json`, `stalled_*.json`, `log/`, `LOG.md` and `git log`.
 - Never print, log or plot per-epoch test metrics. Score the test fold once, with the model chosen
   on validation rows.
@@ -155,7 +162,7 @@ its name to the lists in `tests/conftest.py`.
 - Do not change, move, rename or delete existing files in the shared Data folder. Put new data
   under `Data/team/<initials>/`, with a `manifest.json` (source, license, sha256, the script that
   made it).
-- The Data folder holds about 56 GiB (60 GB). Ask Leonardo before anything that would push it
+- The Data folder holds about 66 GiB (71 GB). Ask Leonardo before anything that would push it
   over 100 GB.
 - Keep processed files compact: float32, and only the CpGs you need.
 - `results/third_party/` belongs to Leonardo. Teammates read only its summary files.

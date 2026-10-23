@@ -173,7 +173,7 @@ Use a GPU runtime for GNN training.
 
 ## 2. Data
 
-The data is in the shared Google Drive folder `Projects/Data` (about 56 GiB, mostly raw files
+The data is in the shared Google Drive folder `Projects/Data` (about 66 GiB, mostly raw files
 you will not need):
 
 ```
@@ -187,6 +187,10 @@ Data/
                         or copy it (Leonardo's third-party runs only).
   checkpoints/          P3-P5 weights chosen on validation rows (4.1 GiB; team-internal,
                         trained with the unlicensed code; see its README.md and manifest.csv)
+  runs_with_test_metrics/  run folders of the P3-P5 LSO and within-study / authors' release
+                        runs (about 10 GiB): logs, learning curves, resume files.
+                        They hold per-epoch test MAE: DO NOT OPEN until Leonardo lifts the
+                        test-blindness rule (AGENTS.md). Its README.md is fine to read.
   results_extra/        result files too large for git (16 MiB): gnn_pilot_tune_{mlp,gcn}/
                         predictions.csv.gz, read by src/select_configs.py and
                         src/clock_consistency.py. Copy them into results/ to use them.
@@ -306,7 +310,9 @@ Processed data (`processed/` in the data folder):
   rows, using the same protocol as the outer split. Label-based feature screening is repeated
   inside each inner training fold (nested), so the inner CV score is honest.
 - Never read per-epoch test MAE: `results/third_party/**/train_log_*.csv`, `history_*.json`
-  and queue logs (`q_*.log`). `.ignore` hides them only from plain ripgrep searches, and the deny
+  and queue logs (`q_*.log`), and anything in the Drive folder `Data/runs_with_test_metrics/`
+  except its README.md (no guard covers that folder: skip it in every search over `Data/`).
+  `.ignore` hides the repo files only from plain ripgrep searches, and the deny
   rules in `.claude/settings.json` cover only Claude Code's Read tool and the simple read
   commands it recognizes. A search over `results/` with a glob (`rg -g`, the Grep tool's `glob`),
   `--no-ignore` or `-u` still reaches them, so add

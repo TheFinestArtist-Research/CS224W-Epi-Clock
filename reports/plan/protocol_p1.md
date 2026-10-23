@@ -452,3 +452,12 @@ sample-weighted mean instead of the cohort mean; per-fold pairs as in the pilot
     with `--drop-stored-best`; exit code 3 = stall record, not trained, queue goes on; exit code 5
     or a fatal message = queue stops). It runs next to `run_queue7.sh` (P3) and `run_queue10.sh`
     (P5).
+- 2026-10-23 about 16:30 PDT, after all P3-P5 runs were done and analyzed (exposure record, no
+  rule change): the run folders were copied to the shared Drive folder
+  `Data/runs_with_test_metrics/`. The first version of its `manifest.csv` was outside the closed
+  part and listed, per run, the checkpoints that the authors' code saves only while test MAE <
+  5.5 (`best_model*thre*.pth`, `cv_fold*_best_model.pth`). So it showed whether each run's test
+  MAE ever went under 5.5. A review agent read those 26 file names (names only, no numbers); the
+  copy script wrote them; the session that wrote this entry saw only totals by file kind. Nothing
+  was decided with it. The list is now inside the closed part (`third_party_runs/manifest.csv`).
+  The rule itself is "Test blindness" in `AGENTS.md`.

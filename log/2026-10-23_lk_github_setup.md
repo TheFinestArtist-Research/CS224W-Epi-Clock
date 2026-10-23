@@ -79,3 +79,36 @@
 ## Next steps
 - Run the full test suite once torch imports again, then merge.
 - Archive the Drive `Projects/Agent` folder.
+
+## Continued (2026-10-23 16:25-16:40 PDT): files with per-epoch test metrics
+- This replaces the "Not shared, still on Leonardo's machine" bullet and answers the open question
+  about where to keep these files.
+- Leonardo chose to keep these files in the shared Drive folder, clearly marked, instead of a
+  non-shared folder. Reason: the same per-epoch test MAE is already in git
+  (`results/third_party/**/train_log_*.csv`), so a non-shared folder would not hide it. The
+  protection is the rule plus the search guards (repo only; the Drive folder has only the rule and
+  its README).
+- New Drive folder `Data/runs_with_test_metrics/` (44 runs, 2,522 files, about 10.1 GiB): the run
+  folders of the 35 P3-P5 LSO runs and the 9 within-study / authors' release runs, without the
+  validation-chosen weights (in `Data/checkpoints/`). Smoke and diagnostic runs and the failed run
+  `graphage_lso_f0_real_failed_rng_2026-10-15` were not kept (temporary). Its `README.md` says
+  "do not open yet", why, what to use instead and what to do after an accidental look. The file
+  list with sha256 (`third_party_runs/manifest.csv`) is inside the closed part, because file names
+  can give test information away (some files are saved only while test MAE is low).
+- Copy check: every file in the list exists with the right size; 12 random files match their
+  sha256.
+- `AGENTS.md` (test blindness, folder map, how to skip the folder in searches), `README.md`,
+  `Data/README.md` and `Data/checkpoints/README.md` now name this folder. The rule is "Test
+  blindness" in `AGENTS.md` (`protocol_p1.md` section 7 forbids choices made by looking at test
+  folds). Leonardo lifts it for P3-P5 when every decision on those test folds is made (about
+  early December).
+- Smart App Control: Leonardo turned it off. torch imports again; `check_env.py --require-cuda`
+  passes on the RTX 5070 Ti; the full test suite passes on Leonardo's machine (289 passed, 0
+  skipped).
+
+## Protocol notes
+- 2026-10-23 about 16:30 PDT: the first version of the folder's `manifest.csv` was outside the
+  closed part and listed the checkpoints that the authors' code saves only while test MAE < 5.5.
+  So it showed, for each run, whether its test MAE ever went under 5.5. A review agent read those
+  file names (names only, no numbers), and the copy script wrote them. No one used them for any
+  decision. The list was moved inside the closed part. Entry added to `protocol_p1.md` section 8.
