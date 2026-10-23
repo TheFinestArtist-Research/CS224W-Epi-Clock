@@ -1,0 +1,86 @@
+# CI for every push to any branch, every pull request, and manual runs (Actions tab, "Run workflow").
+# - tests:  CPU-only unit tests that need no data folder, no GPU and no third-party code.
+#           Pushing a branch is enough to get a test run, before any PR is open.
+# - guards: on pull requests only, block changes that would break the third-party runs,
+#           change or delete per-epoch test-MAE logs, or add large files.
+name: tests
+
+on:
+  push:
+    branches: ["**"]  # every branch, including names with a slash such as ac/lightgbm-tuning
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install CPU torch, then the requirements
+        run: |
+          python -m pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r requirements.txt
+      - name: Run the tests
+        env:
+          CS224W_DATA: ${{ runner.temp }}/empty_data  # an empty data folder: no test may need data
+        run: |
+          mkdir -p "$CS224W_DATA"
+          python -m pytest -m "not thirdparty and not needs_data and not gpu" -q
+
+  guards:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Check protected files and file sizes
+        # bash here runs with -eo pipefail, so a failed git command fails the step
+        # instead of leaving an empty list that passes every check.
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          fail=0
+          # Files the PR changes, from where it left main (renames count as delete + add).
+          changed=$(git diff --name-only --no-renames "$BASE_SHA...$HEAD_SHA")
+          # Only the files the PR modifies or deletes (new files are not listed).
+          modified=$(git diff --name-only --no-renames --diff-filter=MD "$BASE_SHA...$HEAD_SHA")
+
+          # 1) The six modules whose SHA-256 the third-party runners check before a run.
+          for f in third_party/run_graphage.py third_party/run_relage.py \
+                   third_party/run_graphage_seq.py third_party/local_patches.py \
+                   third_party/relage_patches.py third_party/run_graphage_seq_lso.py; do
+            if grep -qxF "$f" <<< "$changed"; then
+              echo "::error::$f is a hashed module. Do not change it."
+              fail=1
+            fi
+          done
+
+          # 2) Per-epoch logs of the third-party runs (they hold test MAE). Existing ones must not
+          #    be changed or deleted. Adding new ones is allowed, so Leonardo can commit new runs.
+          #    Only file names are printed, never content.
+          if grep -E '^results/third_party/(.*/)?(train_log_[^/]*\.csv|history_[^/]*\.json)$' <<< "$modified"; then
+            echo "::error::This PR changes or deletes train_log or history files under results/third_party/."
+            fail=1
+          fi
+
+          # 3) No file over 10 MB in any commit of the PR (merge commits keep every commit).
+          big=$(git rev-list --objects "$BASE_SHA..$HEAD_SHA" \
+                | git cat-file --batch-check='%(objecttype) %(objectsize) %(rest)' \
+                | awk '$1 == "blob" && $2 > 10485760')
+          if [ -n "$big" ]; then
+            echo "$big"
+            echo "::error::This PR adds a file over 10 MB. Put data in the shared Data folder instead."
+            fail=1
+          fi
+
+          exit $fail

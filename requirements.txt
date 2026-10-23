@@ -1,15 +1,21 @@
 # Project environment (tested on Windows 11, Python 3.11.9, RTX 5070 Ti).
 #
-# Install PyTorch first from the CUDA index (RTX 50-series needs CUDA 12.8 or newer):
-#   python -m pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cu130
+# Install PyTorch first, for your platform (see README.md, "Setup"):
+#   Windows or Linux with an NVIDIA GPU (RTX 50-series needs CUDA 12.8 or newer):
+#     python -m pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cu130
+#   CPU only:
+#     python -m pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cpu
+#   Mac (Apple Silicon):
+#     python -m pip install torch==2.14.1
 # Then the rest:
 #   python -m pip install -r requirements.txt
+# To open the notebooks locally, also install requirements-dev.txt (Jupyter).
+# On Colab, use requirements-colab.txt instead (Colab already has torch and most of these).
 #
 # Note on pandas and scikit-learn pins: Windows 11 Smart App Control (enforce mode)
 # blocked compiled modules of the newest releases (pandas 3.0.6, scikit-learn 1.9.1).
 # Older, widely used releases load fine, so they are pinned here.
 # On Linux, macOS, or Colab, newer versions should also work.
-torch==2.14.1
 torch-geometric==2.8.0.post1
 numpy==2.4.6
 pandas==2.3.3
@@ -19,10 +25,11 @@ scikit-learn==1.7.2
 matplotlib==3.11.2
 seaborn==0.13.2
 lightgbm==4.7.0
+networkx==3.6.1
+psutil==7.2.2
 tqdm==4.70.1
 requests==2.34.2
 defusedxml==0.7.1
 joblib==1.6.0
 threadpoolctl==3.7.0
-ipykernel==7.4.0
-jupyter==1.1.1
+pytest==9.1.1

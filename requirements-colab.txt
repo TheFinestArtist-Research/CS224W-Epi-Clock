@@ -1,0 +1,9 @@
+# Packages to add on Google Colab. Colab already ships torch (keep its build) and most
+# of requirements.txt (numpy, pandas, pyarrow, scipy, scikit-learn, matplotlib, seaborn,
+# networkx, psutil, requests, pytest), so we keep its versions of those.
+# These may be missing on Colab or at another version there; the pins match requirements.txt.
+# Install on Colab with:
+#   !pip install -q -r requirements-colab.txt
+torch-geometric==2.8.0.post1
+lightgbm==4.7.0
+defusedxml==0.7.1
