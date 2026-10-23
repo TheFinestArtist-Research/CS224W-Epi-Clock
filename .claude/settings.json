@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Read(/results/third_party/**/train_log_*.csv)",
+      "Read(/results/third_party/**/history_*.json)",
+      "Read(**/q_*.log)"
+    ]
+  }
+}

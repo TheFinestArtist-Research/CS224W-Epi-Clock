@@ -1,0 +1,9 @@
+# Files that search tools skip. ripgrep reads this file, and Claude Code and Codex
+# search with ripgrep. Git does not read it (see .gitignore for that).
+#
+# Why: the third-party training logs and the job queue logs hold the TEST MAE of
+# every epoch. Reading them while choosing a model, an epoch or a setting would leak
+# the test folds, so a search must never show their content. Summary files are fine.
+results/third_party/**/train_log_*.csv
+results/third_party/**/history_*.json
+q_*.log

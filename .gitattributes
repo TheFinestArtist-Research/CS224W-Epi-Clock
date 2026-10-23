@@ -1,6 +1,19 @@
 # Normalize line endings so Windows, macOS, and Linux teammates see the same files.
 * text=auto eol=lf
+*.sh text eol=lf
+
+# Binary files: no line-ending changes, no text diffs, no merges.
 *.png binary
 *.jpg binary
 *.gif binary
 *.pdf binary
+*.gz binary
+*.pt binary
+*.npy binary
+*.docx binary
+*.xlsx binary
+
+# Per-epoch training logs of the third-party runs. They contain test MAE for every epoch,
+# which must not be read while choosing anything, so git diff hides their content.
+results/third_party/**/train_log_*.csv -diff linguist-generated
+results/third_party/**/history_*.json -diff linguist-generated

@@ -1,4 +1,4 @@
-# Data lives in ../Data (outside this repo). Never commit raw or processed data.
+# Data lives outside this repo (CS224W_DATA, default ../Data). Never commit raw or processed data.
 Data/
 data/
 *.parquet
@@ -15,6 +15,9 @@ data/
 *.ckpt
 *.pkl
 *.joblib
+# Exception: the saved final clocks (3 seeds per run, each under 10 MB).
+# src/explain.py loads them, so they are kept in git.
+!results/gnn_final*/models_s*.pt
 
 # Python
 __pycache__/
@@ -40,11 +43,26 @@ desktop.ini
 *.gslides
 Thumbs.db
 .DS_Store
+.tmp.drivedownload/
+.tmp.driveupload/
+
+# Personal agent settings (the shared rules are AGENTS.md, CLAUDE.md and .claude/settings.json)
+CLAUDE.local.md
+.claude/settings.local.json
+AGENTS.override.md
 
 # Secrets
 .env
+.env.*
 *.key
 *.pem
+kaggle.json
+credentials*.json
+token.json
+client_secret*.json
+
+# Experiment trackers
+wandb/
 
 # LaTeX build files
 *.aux
@@ -56,6 +74,12 @@ Thumbs.db
 *.out
 *.toc
 
-# Tuning runs: per-setting predictions are large and can be regenerated
+# Tuning runs: per-setting predictions are large (16 MB together; the MLP file alone is over
+# the 10 MB limit), so they stay out of git.
+# The copies live in the shared Data folder, Data/results_extra/gnn_pilot_tune_{mlp,gcn}/.
+# src/select_configs.py and src/clock_consistency.py read them: copy them into results/ to use them.
 results/gnn_pilot_tune_*/predictions.csv.gz
 results/gnn_pilot_tune_*/predictions_partial.csv.gz
+
+# Queue and watcher logs hold per-epoch test MAE: never commit them.
+q_*.log

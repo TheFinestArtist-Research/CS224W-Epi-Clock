@@ -1,3 +1,6 @@
+> Frozen on 2026-10-23. This file is kept as history and gets no new entries.
+> New session logs go to `log/`, one file per session; see `log/README.md`.
+
 # Work log
 
 Newest session at the bottom. Each entry: what changed, results (with numbers), open
