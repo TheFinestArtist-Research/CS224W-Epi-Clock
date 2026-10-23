@@ -13,6 +13,8 @@ Hugging Face API reports (SHA-256 for LFS files, git blob SHA-1 otherwise).
 Interrupted downloads resume from the ``.part`` file. Files come from a fixed
 dataset commit (``--revision``, default ``config.HF_REVISION``), and a
 ``manifest.json`` next to the data records that commit and every file's hash.
+Files go to ``config.RAW_DIR`` (under ``CS224W_DATA`` if set, else ``../Data``)
+unless ``--out`` is given.
 
 Examples (run from the ``Agent/`` folder)::
 
@@ -26,6 +28,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import sys
 import time
 import urllib.error
@@ -34,12 +37,16 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 REPO = "computage/computage_bench"
-try:  # pinned commit of the dataset repo (see config.py)
-    from config import HF_REVISION
-except ImportError:  # running the script on its own
+try:  # pinned commit of the dataset repo and the target folder (see config.py)
+    from config import HF_REVISION, RAW_DIR as DEFAULT_OUT
+except ImportError:  # running the script on its own (or with python -I): same rule as config.DATA_DIR
     HF_REVISION = "3cf52681537b303a5b7e21df03a3ae0a94ed497e"
+    _data_env = os.environ.get("CS224W_DATA", "").strip().strip("\"'").strip()
+    if _data_env and not Path(_data_env).expanduser().is_absolute():
+        raise RuntimeError(f"CS224W_DATA must be an absolute path to the shared Data folder, not {_data_env!r}")
+    _data_dir = Path(_data_env).expanduser() if _data_env else Path(__file__).resolve().parents[2] / "Data"
+    DEFAULT_OUT = _data_dir / "raw" / "computage_bench"
 META_FILES = ["computage_train_meta.tsv", "computage_bench_meta.tsv", "README.md"]
-DEFAULT_OUT = Path(__file__).resolve().parents[2] / "Data" / "raw" / "computage_bench"
 CHUNK = 8 * 1024 * 1024  # 8 MiB
 
 
@@ -152,6 +159,10 @@ def main() -> int:
     ap.add_argument("--revision", default=HF_REVISION, help="dataset commit (default: the pinned one)")
     ap.add_argument("--dry-run", action="store_true", help="list what would be downloaded and exit")
     args = ap.parse_args()
+    data_root = DEFAULT_OUT.parents[1]   # raw/computage_bench -> the Data folder
+    if args.out == DEFAULT_OUT and not os.environ.get("CS224W_DATA", "").strip() and not data_root.exists():
+        raise SystemExit(f"CS224W_DATA is not set and {data_root} does not exist. Set CS224W_DATA to the "
+                         "shared Data folder (README.md, section 2) instead of starting a new data folder.")
 
     files = list_repo_files(args.revision)
     wanted = []

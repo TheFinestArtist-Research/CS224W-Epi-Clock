@@ -25,7 +25,9 @@ import zipfile
 from pathlib import Path
 
 AGENT_DIR = Path(__file__).resolve().parents[1]
-DATA_EXTERNAL = AGENT_DIR.parent / "Data" / "external"
+sys.path.insert(0, str(AGENT_DIR / "src"))
+from config import EXTERNAL_DIR as DATA_EXTERNAL  # noqa: E402
+
 DEFAULT_PATHS = [DATA_EXTERNAL / "graphage_kaggle", DATA_EXTERNAL / "kaggle_all_organs4" / "all_organs"]
 
 STR_OPS = {"SHORT_BINUNICODE", "BINUNICODE", "BINUNICODE8", "UNICODE",

@@ -29,18 +29,23 @@ Outputs (results/elasticnet/):
   metrics_summary.csv   mean and SD over seeds, plus the LSO - random gap
   metrics_by_study.csv, metrics_by_study_seed.csv, metrics_by_age_group.csv,
   metrics_by_platform.csv, metrics_by_celltype.csv, config.json
-results/splits/outer_folds.csv  fold IDs (canonical 5-fold setup), reused by later models
+results/splits/outer_folds.csv  fold IDs (canonical 5-fold setup), reused by later models.
+  Frozen: written only when missing. A rerun checks that its folds equal the saved
+  ones and stops if they differ (``src/extend_folds.py`` adds seeds).
 figures/fig_elasticnet_baseline.png
 
 Run from ``Agent/``::
 
     C:\\venvs\\cs224w\\Scripts\\python.exe src/baseline_elasticnet.py
     C:\\venvs\\cs224w\\Scripts\\python.exe src/baseline_elasticnet.py --quick   # one fold, smoke test
+
+``--device`` defaults to "cuda" when PyTorch sees an NVIDIA GPU, else "cpu".
 """
 
 from __future__ import annotations
 
 import argparse
+import io
 import json
 import time
 
@@ -49,7 +54,7 @@ import pandas as pd
 import torch
 
 from build_common_cpgs import load_common_matrix
-from config import ADULT_AGE, FIGURES_DIR, N_OUTER_FOLDS, RESULTS_DIR, SEEDS
+from config import ADULT_AGE, FIGURES_DIR, N_OUTER_FOLDS, RESULTS_DIR, SEEDS, default_device
 from data import donor_ids, horvath_inverse, horvath_transform, study_groups
 from enet_gpu import ElasticNetCVGPU
 from memmap_pages import release_pages
@@ -417,6 +422,38 @@ def make_figure(out_dir, path) -> None:
     print("wrote", path)
 
 
+def save_or_check_folds(folds: pd.DataFrame, path) -> None:
+    """Write the canonical outer folds if ``path`` is missing, else check them against it.
+
+    ``results/splits/outer_folds.csv`` is frozen: every later model reads it, and
+    ``extend_folds.py`` added more seeds to it. A rerun does not rewrite it. It
+    checks that its rows, group columns, and fold columns equal the saved ones
+    (the saved file may have more seeds) and stops if anything differs, e.g. after
+    a change to the matrix, the donor/cohort grouping, or ``splits.py``.
+    """
+    if not path.exists():
+        folds.to_csv(path)
+        print("wrote", path)
+        return
+    saved = pd.read_csv(path, index_col=0)
+    new = pd.read_csv(io.StringIO(folds.to_csv()), index_col=0)  # parsed like the saved file
+    if not new.index.equals(saved.index):
+        raise SystemExit(f"{path}: the samples (rows) differ from this run's matrix ({len(saved)} saved, "
+                         f"{len(new)} now). Not changing the frozen folds; find out why the matrix changed.")
+    missing = [c for c in new.columns if c not in saved.columns]
+    if missing:
+        seeds = sorted({int(c.rpartition("_s")[2]) for c in missing if c.startswith(PROTOCOLS)})
+        raise SystemExit(f"{path} has no columns {missing}. Not changing the frozen folds; add the seeds "
+                         f"first with: python src/extend_folds.py --seeds {' '.join(map(str, seeds))}")
+    differ = [c for c in new.columns if not new[c].equals(saved[c])]
+    if differ:
+        raise SystemExit(f"{path}: columns {differ} differ from the folds this run made. Not changing the "
+                         "frozen folds: every saved result uses them. Find out what changed (matrix, "
+                         "donor/cohort grouping, or splits.py) before running again.")
+    n_checked = sum(c.startswith(PROTOCOLS) for c in new.columns)
+    print(f"outer folds match {path} ({n_checked} fold columns checked)")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--protocols", nargs="+", default=list(PROTOCOLS), choices=list(PROTOCOLS))
@@ -432,7 +469,9 @@ def main() -> None:
     ap.add_argument("--max-iter", type=int, default=2000,
                     help="solver iterations per alpha; most fits converge in 700-2,000, the rest stop "
                          "with a duality gap slightly above tol (counted in folds.csv)")
-    ap.add_argument("--device", default="cuda", help="'cuda' or 'cpu' (CPU works but is much slower)")
+    ap.add_argument("--device", default=default_device(),
+                    help="'cuda' or 'cpu' (default: cuda if PyTorch sees an NVIDIA GPU; CPU works but is much "
+                         "slower)")
     ap.add_argument("--quick", action="store_true", help="smoke test: first seed, first fold of each protocol")
     ap.add_argument("--out-tag", default="", help="suffix for the output folder (e.g. _k5000)")
     ap.add_argument("--plot-only", action="store_true", help="redraw the figure from saved results")
@@ -459,8 +498,9 @@ def main() -> None:
     donors = donor_ids(samples)       # random-split groups (one person = one group)
 
     # Outer folds for every protocol and requested seed. The canonical 5-fold
-    # assignment is shared with later models in results/splits/outer_folds.csv;
-    # other settings are saved next to their own results.
+    # assignment is shared with later models in results/splits/outer_folds.csv
+    # (frozen: written once, then only checked); other settings are saved next to
+    # their own results.
     seeds = args.seeds[:1] if args.quick else args.seeds
     folds = pd.DataFrame(index=samples.index)
     folds["DatasetID"] = studies
@@ -472,9 +512,11 @@ def main() -> None:
     for c in folds.columns[3:]:  # sanity: no cohort (lso) or donor (random) split across folds
         key = "cohort" if c.startswith("lso") else "donor"
         assert folds.groupby(key)[c].nunique().max() == 1, c
-    canonical = args.n_folds == N_OUTER_FOLDS
-    SPLITS_OUT.mkdir(parents=True, exist_ok=True)
-    folds.to_csv((SPLITS_OUT / "outer_folds.csv") if canonical else (OUT / f"outer_folds_k{args.n_folds}.csv"))
+    if args.n_folds == N_OUTER_FOLDS:  # canonical
+        SPLITS_OUT.mkdir(parents=True, exist_ok=True)
+        save_or_check_folds(folds, SPLITS_OUT / "outer_folds.csv")
+    else:
+        folds.to_csv(OUT / f"outer_folds_k{args.n_folds}.csv")
 
     pred_rows, infos = [], []
     for protocol in args.protocols:

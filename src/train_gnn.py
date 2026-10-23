@@ -70,12 +70,20 @@ whole cohorts) and predicts the ComputAgeBench benchmark samples, for ``benchmar
 Outputs: results/gnn_pilot<tag>/ (predictions.csv.gz, folds.csv, metrics_*.csv,
 config.json) and figures/fig_gnn_pilot<tag>.png; with --final,
 results/gnn_final<tag>/ (bench_predictions.csv.gz, fits.csv, config.json).
+A run stops if its output folder already holds outputs of an earlier run (e.g. the
+tracked results/gnn_pilot/ with the default empty tag): pick a new --out-tag,
+continue a stopped run with --resume, or replace the old outputs with --overwrite.
+A stopped --final run (no config.json, which is written last) has no fold
+checkpoints: --resume runs it again from the first seed.
 
-Run from ``Agent/``::
+Device: ``--device`` defaults to "cuda" when PyTorch sees an NVIDIA GPU, else "cpu"
+(with ``CS224W_REQUIRE_CUDA=1`` a missing GPU stops the run; see ``config.default_device``).
 
-    C:\\venvs\\cs224w\\Scripts\\python.exe src/train_gnn.py --seeds 0
-    C:\\venvs\\cs224w\\Scripts\\python.exe src/train_gnn.py --models enet genet genet_rewired lgbm --out-tag _linear
-    C:\\venvs\\cs224w\\Scripts\\python.exe src/train_gnn.py --final --models enet gcn gcn_rewired
+Run from ``Agent/``, with your own tag (``_<initials>_<topic>``, e.g. ``_ac_linear``)::
+
+    python src/train_gnn.py --seeds 0 --out-tag _<initials>_<topic>
+    python src/train_gnn.py --models enet genet genet_rewired lgbm --out-tag _<initials>_<topic>
+    python src/train_gnn.py --final --models enet gcn gcn_rewired --out-tag _<initials>_<topic>
 """
 
 from __future__ import annotations
@@ -94,7 +102,7 @@ from torch_geometric.utils import degree
 
 from baseline_elasticnet import AGE_BINS, AGE_LABELS, nested_feature_stats, prepare_design, top_k
 from build_common_cpgs import load_common_matrix
-from config import ADULT_AGE, FIGURES_DIR, RESULTS_DIR
+from config import ADULT_AGE, FIGURES_DIR, RESULTS_DIR, default_device
 from data import donor_ids, horvath_inverse, horvath_transform, study_groups
 from enet_gpu import enet_path_multi
 from gene_graph import knowledge_graph
@@ -727,6 +735,60 @@ def make_figure(out, path, models) -> None:
     print("wrote", path)
 
 
+# Files a run writes into its output folder (pilot and --final runs).
+RUN_OUTPUTS = ("predictions.csv.gz", "predictions_partial.csv.gz", "folds.csv", "metrics_summary.csv",
+               "bench_predictions.csv.gz", "fits.csv", "config.json")
+
+
+def check_output_folder(out, fig_path, args) -> None:
+    """Stop if ``out`` (or the run's figure) already holds outputs of an earlier run.
+
+    Without this check a teammate's first run with the default empty --out-tag would
+    replace the tracked results/gnn_pilot/. Allowed: --overwrite; --plot-only and
+    --summarize-only, which only redo the figure and metrics from the saved predictions;
+    and --resume when ``out`` holds a stopped run:
+
+    * pilot: its checkpoint files, or no finished run at all (a run killed before its
+      first complete checkpoint: the folds run again). Finished means predictions.csv.gz,
+      metrics_summary.csv, config.json or the figure exists (the tracked
+      results/gnn_pilot_tune_*/ keep their predictions.csv.gz in the Data folder).
+    * --final: no config.json, which is written last. It runs again from the first seed.
+    """
+    if args.overwrite or args.plot_only or args.summarize_only:
+        return
+    stopped = (out / "folds.csv").exists() and (out / "predictions_partial.csv.gz").exists()
+    finished = (any((out / f).exists() for f in ("predictions.csv.gz", "metrics_summary.csv", "config.json"))
+                or fig_path.exists())
+    if args.resume and not args.final and (stopped or not finished):
+        return  # continue the stopped run, or run again one killed before its first complete checkpoint
+    final_done = (out / "config.json").exists()   # --final writes config.json last
+    if args.resume and args.final and not final_done:
+        return  # a stopped --final run: it runs again from the first seed
+    found = [out / f for f in RUN_OUTPUTS if (out / f).exists()] + sorted(out.glob("models_s*.pt"))
+    if not args.final and fig_path.exists():
+        found.append(fig_path)
+    if not found:
+        return
+    where = f"{out.parent.name}/{out.name}"
+    names = ", ".join(p.name for p in found)
+    if args.final and final_done:
+        todo = "--resume reruns only a stopped --final run (no config.json). " if args.resume else ""
+        todo += "It holds a finished --final run: pick a new folder with --out-tag, or add --overwrite to replace it."
+    elif args.final:
+        todo = ("It holds a stopped --final run (no config.json, which is written last): add --resume to run it "
+                "again from the first seed, pick a new folder with --out-tag, or add --overwrite to start again.")
+    elif stopped or not finished:
+        todo = ("It holds a stopped run: add --resume to continue it, pick a new folder with --out-tag, "
+                "or add --overwrite to start again.")
+    else:
+        todo = "--resume has no stopped run to continue there. " if args.resume else ""
+        todo += ("Pick a new folder with --out-tag, redo only the metrics or figure with --summarize-only or "
+                 "--plot-only, or add --overwrite to replace them.")
+    raise SystemExit(f"{where} already holds outputs of an earlier run ({names}); this run would replace "
+                     f"them. {todo} Example: --out-tag _<initials>_<topic> writes results/gnn_"
+                     f"{'final' if args.final else 'pilot'}_<initials>_<topic>/.")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--protocols", nargs="+", default=list(PROTOCOLS), choices=list(PROTOCOLS))
@@ -773,16 +835,25 @@ def main() -> None:
     ap.add_argument("--bench-drop-low-coverage", action="store_true",
                     help="--final --sample-norm quantile: leave out benchmark samples with < 95%% of the common "
                          "CpGs observed (the 27K arrays, GSE156994 and GSE214297) instead of stopping")
-    ap.add_argument("--device", default="cuda")
+    ap.add_argument("--device", default=default_device(),
+                    help="'cuda' or 'cpu' (default: cuda if PyTorch sees an NVIDIA GPU, else cpu)")
     ap.add_argument("--gpu-mem-fraction", type=float, default=0.0,
                     help="cap PyTorch's caching allocator at this fraction of the card (0 = no cap). The "
                          "CUDA context (about 0.5 GB) comes on top. Memory only: results differ no more than "
                          "two uncapped runs do. Without a cap the cache of a long PNA run grew to 13 GB and "
                          "spilled into system RAM when another job used the GPU")
-    ap.add_argument("--out-tag", default="")
+    ap.add_argument("--out-tag", default="",
+                    help="suffix of the output folder and figure, e.g. _<initials>_<topic> "
+                         "(results/gnn_pilot_<initials>_<topic>/)")
     ap.add_argument("--plot-only", action="store_true")
     ap.add_argument("--summarize-only", action="store_true", help="recompute metrics from predictions.csv.gz")
-    ap.add_argument("--resume", action="store_true", help="skip outer folds a stopped run already finished")
+    ap.add_argument("--resume", action="store_true",
+                    help="skip outer folds a stopped run already finished (--final: run a stopped run again "
+                         "from the first seed)")
+    ap.add_argument("--overwrite", action="store_true",
+                    help="replace the outputs of an earlier run in the output folder (otherwise the run stops). "
+                         "Old files that this run does not write again stay, e.g. models_s3.pt after a 3-seed "
+                         "--final run; delete the folder first to start clean")
     args = ap.parse_args()
     if args.qnorm_part != "both" and args.sample_norm != "quantile":
         ap.error("--qnorm-part needs --sample-norm quantile")
@@ -793,8 +864,9 @@ def main() -> None:
         torch.cuda.set_per_process_memory_fraction(args.gpu_mem_fraction)
 
     out = RESULTS_DIR / f"gnn_{'final' if args.final else 'pilot'}{args.out_tag}"
-    out.mkdir(parents=True, exist_ok=True)
     fig_path = FIGURES_DIR / f"fig_gnn_pilot{args.out_tag}.png"
+    check_output_folder(out, fig_path, args)
+    out.mkdir(parents=True, exist_ok=True)
     if args.summarize_only:
         pred = pd.read_csv(out / "predictions.csv.gz")
         pred["age_group"] = pd.Categorical(pred["age_group"], categories=AGE_LABELS, ordered=True)
@@ -865,6 +937,8 @@ def main() -> None:
                   f"({low.DatasetID.nunique()} studies)", flush=True)
         if "cov" in feats:
             feats["bench_cov"] = load_cell_composition("bench", args.cell_reference).reindex(bench.index).to_numpy()
+        if args.resume:
+            print("resume: a --final run has no fold checkpoints; it runs again from the first seed", flush=True)
         for seed in args.seeds:
             p, info = run_final(X, cpg_names, samples, cohorts, donors, Xb, bench, seed, args, out, feats=feats)
             all_pred.append(p[~p.SampleID.isin(feats.get("bench_drop", ()))])

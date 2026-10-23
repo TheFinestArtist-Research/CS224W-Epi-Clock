@@ -7,8 +7,9 @@ This script rebuilds every existing column from the file's own ``cohort`` and
 the old folds stay exactly as they were), and appends the new seeds. Rows and
 the old columns are not changed.
 
-Note: rerunning ``baseline_elasticnet.py`` rewrites the file with its own seeds
-only; run this script again afterwards.
+Note: ``baseline_elasticnet.py`` no longer rewrites the file. It writes it only
+when it is missing; otherwise it checks its own folds against the file (which may
+have more seeds) and, if one of its seeds is missing, points to this script.
 
 Run from ``Agent/``::
 

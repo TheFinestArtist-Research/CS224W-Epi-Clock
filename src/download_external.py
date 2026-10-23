@@ -1,4 +1,7 @@
-"""Download external resources for gene graphs and explanation checks into ../Data/external.
+"""Download external resources for gene graphs and explanation checks into the data folder.
+
+Files go to ``config.EXTERNAL_DIR`` (``external/`` under ``CS224W_DATA`` if set, else
+under ``../Data``).
 
 Resources (each in its own folder; a ``manifest.json`` records URL, size, SHA-256, date):
   string/   STRING v12 human protein links and protein info (gene names), CC BY 4.0
@@ -10,22 +13,33 @@ Resources (each in its own folder; a ``manifest.json`` records URL, size, SHA-25
             coefficient tables are used (``reference_clocks.py`` reads them from the
             zip); the package code is not installed or run.
 
-Only standard library; run from ``Agent/``::
+Only standard library (``config`` has no other imports; without it, e.g. under
+``python -I``, the script uses the same folder rule itself); run from ``Agent/``::
 
     python src/download_external.py
 """
 
 from __future__ import annotations
 
+import argparse
 import datetime as dt
 import hashlib
 import json
+import os
 import sys
 import urllib.parse
 import urllib.request
 from pathlib import Path
 
-OUT = Path(__file__).resolve().parents[2] / "Data" / "external"
+try:  # the target folder (see config.py)
+    from config import EXTERNAL_DIR as OUT
+except ImportError:  # running the script on its own (or with python -I): same rule as config.DATA_DIR
+    _data_env = os.environ.get("CS224W_DATA", "").strip().strip("\"'").strip()
+    if _data_env and not Path(_data_env).expanduser().is_absolute():
+        raise RuntimeError(f"CS224W_DATA must be an absolute path to the shared Data folder, not {_data_env!r}")
+    _data_dir = Path(_data_env).expanduser() if _data_env else Path(__file__).resolve().parents[2] / "Data"
+    OUT = _data_dir / "external"
+
 FILES = {
     "string": [
         "https://stringdb-downloads.org/download/protein.links.v12.0/9606.protein.links.v12.0.txt.gz",
@@ -76,6 +90,11 @@ def file_name(url: str) -> str:
 
 
 def main() -> int:
+    # No options; parsing the (empty) arguments makes --help print this text instead of downloading.
+    argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter).parse_args()
+    if not os.environ.get("CS224W_DATA", "").strip() and not OUT.parent.exists():
+        raise SystemExit(f"CS224W_DATA is not set and {OUT.parent} does not exist. Set CS224W_DATA to the "
+                         "shared Data folder (README.md, section 2) instead of starting a new data folder.")
     for source, urls in FILES.items():
         folder = OUT / source
         manifest_path = folder / "manifest.json"

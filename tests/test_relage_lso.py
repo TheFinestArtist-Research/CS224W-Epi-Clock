@@ -44,13 +44,14 @@ from scipy.spatial.distance import pdist, squareform
 AGENT_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(AGENT_DIR / "src"))
 sys.path.insert(0, str(AGENT_DIR / "third_party"))
+from config import EXTERNAL_DIR  # noqa: E402
 import run_graphage as rg  # noqa: E402
 import run_relage as rr  # noqa: E402
 from relage_patches import (blocked_relage_make_graph_for, closing_show,  # noqa: E402
                             make_relage_graphs_blocked, pna_degree_buffers)
 from test_third_party_graph import _toy_input  # noqa: E402
 
-CODE_DIR = AGENT_DIR.parent / "Data" / "external" / "code"
+CODE_DIR = EXTERNAL_DIR / "code"
 NB = CODE_DIR / "RelAge-GNN" / rr.RELAGE_NB
 MANIFEST = CODE_DIR / "RelAge-GNN" / "manifest.json"
 needs_copy = pytest.mark.skipif(not rr.COPY.exists(), reason="local RelAge-GNN working copy not found")

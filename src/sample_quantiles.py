@@ -33,7 +33,7 @@ import time
 import numpy as np
 import torch
 
-from config import PROCESSED_DIR
+from config import PROCESSED_DIR, default_device
 
 GRID = 1001
 PATHS = {"train": PROCESSED_DIR / "sample_quantiles_train.npy",
@@ -58,8 +58,12 @@ def row_quantiles(block: torch.Tensor, grid: int = GRID) -> torch.Tensor:
     return s.gather(1, lo) * (1 - frac) + s.gather(1, hi) * frac
 
 
-def compute(X, device="cuda", rows_per_block: int = 64) -> np.ndarray:
-    """Quantile function of every row of X (numpy or memmap, float32)."""
+def compute(X, device=None, rows_per_block: int = 64) -> np.ndarray:
+    """Quantile function of every row of X (numpy or memmap, float32).
+
+    ``device``: None = cuda if PyTorch sees an NVIDIA GPU, else cpu.
+    """
+    device = default_device() if device is None else device
     out = np.empty((X.shape[0], GRID), dtype=np.float32)
     for i in range(0, X.shape[0], rows_per_block):
         block = torch.from_numpy(np.ascontiguousarray(X[i:i + rows_per_block])).to(device)
@@ -136,7 +140,8 @@ def main() -> None:
     from build_common_cpgs import load_common_matrix
 
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--device", default="cuda")
+    ap.add_argument("--device", default=default_device(),
+                    help="'cuda' or 'cpu' (default: cuda if PyTorch sees an NVIDIA GPU, else cpu)")
     ap.add_argument("--force", action="store_true")
     args = ap.parse_args()
     for split, load in [("train", load_common_matrix), ("bench", load_bench_matrix)]:

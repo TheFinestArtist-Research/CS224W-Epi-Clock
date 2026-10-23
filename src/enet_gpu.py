@@ -34,6 +34,8 @@ import math
 import numpy as np
 import torch
 
+from config import default_device
+
 
 def _soft_threshold(x: torch.Tensor, thr: float) -> torch.Tensor:
     return torch.sign(x) * torch.clamp(x.abs() - thr, min=0.0)
@@ -253,12 +255,14 @@ class ElasticNetCVGPU:
     Args:
         l1_ratio, n_alphas, eps, tol, max_iter: as in scikit-learn.
         cv: list of (train_idx, test_idx) arrays (row indices of X).
-        device: 'cuda' or 'cpu'. dtype: torch.float32 (default) or float64.
+        device: 'cuda' or 'cpu' (None: cuda if PyTorch sees an NVIDIA GPU, else cpu).
+        dtype: torch.float32 (default) or float64.
     """
 
     def __init__(self, l1_ratio=0.5, n_alphas=40, eps=1e-3, cv=None, tol=1e-4, max_iter=20000,
-                 device="cuda", dtype=torch.float32, batched=True):
+                 device=None, dtype=torch.float32, batched=True):
         self.l1_ratio, self.n_alphas, self.eps, self.cv = l1_ratio, n_alphas, eps, cv
+        device = default_device() if device is None else device
         self.tol, self.max_iter, self.device, self.dtype = tol, max_iter, device, dtype
         self.batched = batched  # True: all CV folds in one pass (enet_path_multi)
 

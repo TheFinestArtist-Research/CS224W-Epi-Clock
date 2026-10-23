@@ -23,7 +23,7 @@ sys.path.insert(0, str(AGENT_DIR / "third_party"))
 import run_graphage as rg  # noqa: E402
 from local_patches import make_graph_blocked  # noqa: E402
 
-COPY = AGENT_DIR.parent / "Data" / "external" / "code" / "GraphAge_local" / "graphage_local.py"
+COPY = rg.COPY  # config.EXTERNAL_DIR / "code" / "GraphAge_local" / "graphage_local.py"
 needs_copy = pytest.mark.skipif(not COPY.exists(), reason="local GraphAge working copy not found")
 
 

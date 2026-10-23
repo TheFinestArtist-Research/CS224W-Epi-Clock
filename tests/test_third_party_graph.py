@@ -25,10 +25,12 @@ import torch
 from scipy.spatial.distance import pdist, squareform
 
 AGENT_DIR = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(AGENT_DIR / "src"))
 sys.path.insert(0, str(AGENT_DIR / "third_party"))
+from config import EXTERNAL_DIR  # noqa: E402
 from local_patches import blocked_make_graph_for, make_graph_blocked  # noqa: E402
 
-CODE_DIR = AGENT_DIR.parent / "Data" / "external" / "code"
+CODE_DIR = EXTERNAL_DIR / "code"
 GRAPHAGE_NB = CODE_DIR / "GraphAge" / "graphage-final-version-for-result-and-explanation.ipynb"
 SEQ_SCRIPT = CODE_DIR / "graphage-seq" / "graphagewithseq_no_cnn.py"
 
