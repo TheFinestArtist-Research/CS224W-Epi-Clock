@@ -218,7 +218,7 @@ Nov 11 to Dec 10 (final):
 | P4 | RelAge-GNN under LSO on the Kaggle data | done and analyzed |
 | P5 | graphage-seq under LSO on the Kaggle data | done and analyzed |
 | P6 | Baselines on the same Kaggle folds and rows | done |
-| P7 | GAT, GIN and GraphSAGE with the four graph arms; RGCN with its controls | GAT, GIN, GraphSAGE done; RGCN with its controls done, 3 seeds: inconclusive (`log/2026-10-23_lk_rgcn_controls.md`; protocol section 8, 2026-10-23 23:25 and 2026-10-24 02:48); GCN graph-construction sweep running (protocol section 8, 2026-10-24 00:33); matched tuning and edge-type ablations not run |
+| P7 | GAT, GIN and GraphSAGE with the four graph arms; RGCN with its controls | GAT, GIN, GraphSAGE done; RGCN with its controls done, 3 seeds: inconclusive (`log/2026-10-23_lk_rgcn_controls.md`; protocol section 8, 2026-10-23 23:25 and 2026-10-24 02:48); GCN graph-construction sweep, 10 seeds (same log; protocol section 8, 2026-10-24 00:33 and 06:46): cell (0.45, 3) inconclusive, cell (0.8, 10) no useful graph effect at the edge of the margin, cell (0.45, 30) running; matched tuning and edge-type ablations not run |
 | P8 | GraphAge- and RelAge-style heads in our pipeline | not run |
 | P9 | AA1/AA2 for the new GNNs, explanations, subset tables | not run |
 | P10 | Optional robustness runs | not run |

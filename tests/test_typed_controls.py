@@ -150,6 +150,17 @@ def test_holm_family_has_only_the_three_primary_controls(monkeypatch, tmp_path):
     assert (tmp_path / "fig.png").stat().st_size > 0
 
 
+def test_graph_note_names_the_graph(monkeypatch, tmp_path):
+    for run, models, t, k in (("g", ["enet", "gcn", "gcn_er"], 0.8, 10), ("r", ["enet", "rgcn"], 0.45, 3)):
+        (tmp_path / run).mkdir()
+        (tmp_path / run / "config.json").write_text(
+            f'{{"models": {models!r}, "threshold": {t}, "max_degree": {k}}}'.replace("'", '"'))
+    monkeypatch.setattr(analyze_controls, "RESULTS_DIR", tmp_path)
+    assert analyze_controls.graph_note(["g"]) == "graph: co-methylation |r| >= 0.8, top 10 partners per CpG"
+    assert analyze_controls.graph_note(["r", "missing"]) == (
+        "typed graph (co-methylation |r| >= 0.45, top 3 partners per CpG; same gene; STRING)")
+
+
 def test_rgcn_arms_share_the_model_seed():
     seeds = {train_gnn.model_seed(f"rgcn_{g}" if g != "typed" else "rgcn", 1, 2) for g in train_gnn.TYPED_GRAPHS}
     assert len(seeds) == 1

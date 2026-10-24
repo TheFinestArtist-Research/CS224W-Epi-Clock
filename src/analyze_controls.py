@@ -42,6 +42,7 @@ Run from ``Agent/``::
 from __future__ import annotations
 
 import argparse
+import json
 
 import numpy as np
 import pandas as pd
@@ -276,8 +277,24 @@ def verdicts(tab: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def make_figure(tab: pd.DataFrame, path) -> None:
-    """Forest plot of the paired MAE differences, one panel per protocol."""
+def graph_note(runs: list[str]) -> str:
+    """The co-methylation graph settings of the runs (from their config.json), for figure scope lines."""
+    notes = []
+    for run in runs:
+        path = RESULTS_DIR / run / "config.json"
+        if not path.exists():
+            continue
+        cfg = json.loads(path.read_text())
+        if "threshold" not in cfg or "max_degree" not in cfg:
+            continue
+        g = f"co-methylation |r| >= {cfg['threshold']:g}, top {cfg['max_degree']} partners per CpG"
+        typed = any(parse_model(m)[1] == "rgcn" for m in cfg.get("models", []))
+        notes.append(f"typed graph ({g}; same gene; STRING)" if typed else f"graph: {g}")
+    return "; ".join(dict.fromkeys(notes))
+
+
+def make_figure(tab: pd.DataFrame, path, note: str = "") -> None:
+    """Forest plot of the paired MAE differences, one panel per protocol; ``note`` goes above."""
     import matplotlib.pyplot as plt
 
     import plot_style as ps
@@ -304,32 +321,44 @@ def make_figure(tab: pd.DataFrame, path) -> None:
                 ax.errorbar(mid[mask], y[mask], xerr=[(mid - lo)[mask], (hi - mid)[mask]], fmt="o", color=color,
                             ecolor=ps.INK_2, elinewidth=1, capsize=2.5)
         for yi, (w, n) in enumerate(zip(s.wins, s.n_folds)):
-            if pd.notna(n):
-                ax.text(1.0, yi, f"{int(w)}/{int(n)}", transform=ax.get_yaxis_transform(), ha="right", va="center",
-                        fontsize=7, color=ps.INK_2)
+            if pd.notna(n):                                    # outside the axes, clear of the CI caps
+                ax.text(1.01, yi, f"{int(w)}/{int(n)}", transform=ax.get_yaxis_transform(), ha="left", va="center",
+                        fontsize=7, color=ps.INK_2, clip_on=False)
         ax.axvline(0, color=ps.INK, lw=0.8)
         ax.set_yticks(y, labels, fontsize=8)
         ax.invert_yaxis()
         ax.grid(axis="y", visible=False)
         ax.set_xlabel("MAE(control) - MAE(real graph), years  (> 0: real graph helps)")
-        ax.set_title(f"{ps.PROTOCOL_LABELS[protocol]} (mean and rough 95% t CI over (seed, fold) units;\n"
+        ax.set_title(f"{ps.PROTOCOL_LABELS[protocol]}: per-fold pairs, a rough guide, not the primary test\n"
+                     "(mean and rough 95% t CI over (seed, fold) units;\n"
                      "at right: units where the real graph has the lower MAE)", fontsize=9)
+    if note:
+        fig.suptitle(note, fontsize=9)
+        fig.tight_layout()
     fig.savefig(path, bbox_inches="tight")
     plt.close(fig)
     print("wrote", path)
 
 
 def cohort_note(tab: pd.DataFrame, runs: list[str], seeds: list[int] | None) -> str:
-    """Scope line above the cohort figure; the reading only when the run's seeds are all used."""
+    """Scope lines above the cohort figure; the readings only when the run's seeds are all used.
+
+    The reading is the one for all cohorts; the other subsets' readings are shown as sensitivity.
+    """
     t = tab[tab.subset == "all"]
-    scope = (f"{' + '.join(runs)}; LSO; {int(t.n_cohorts.max())} cohorts; "
+    gn = graph_note(runs)
+    scope = (f"{' + '.join(runs)}{'; ' + gn if gn else ''}\nLSO; {int(t.n_cohorts.max())} cohorts; "
              f"{int(t.n_units.max())} (seed, fold) units")
     if seeds:
         return f"{scope}; seeds {', '.join(map(str, seeds))} only: a sensitivity check, not the reading"
+    lines = [f"{scope}; {int(t.n_seeds.max())} seeds"]
     v = verdicts(tab)
-    v = v[v.subset == "all"]
-    reading = "; ".join(f"{model_label(m, ' ')}: {r}" for m, r in zip(v.model, v.verdict))
-    return f"{scope}; {int(t.n_seeds.max())} seeds" + (f"\nReading (section 4, all cohorts): {reading}" if reading else "")
+    for subset in sorted(set(v.subset), key=lambda s: s != "all"):
+        g = v[v.subset == subset]
+        reading = "; ".join(f"{model_label(m, ' ')}: {r}" for m, r in zip(g.model, g.verdict))
+        lines.append(f"Reading (section 4, all cohorts): {reading}" if subset == "all"
+                     else f"{subset} (sensitivity, does not decide): {reading}")
+    return "\n".join(lines)
 
 
 def make_cohort_figure(tab: pd.DataFrame, path, margin: float, note: str = "") -> None:
@@ -357,15 +386,22 @@ def make_cohort_figure(tab: pd.DataFrame, path, margin: float, note: str = "") -
     rows = {k: list(dict.fromkeys(zip(t.model, t.reference))) for k, t in of_kind.items()}
     sec = tab[tab.kind == "control_secondary"]
     secondary = set(zip(sec.model, sec.reference)) | {(r, "enet") for r in sec.reference}
-    holm = tab[(tab.kind == "control") & (tab.subset == "all")].set_index(["model", "reference"]).p_holm
+    prim = tab[(tab.kind == "control") & (tab.subset == "all")].set_index(["model", "reference"])
+
+    def bound(x):                                     # one more digit when 3 digits would show the margin
+        return f"{x:+.4f}" if abs(abs(round(x, 3)) - margin) < 1e-9 else f"{x:+.3f}"
 
     def row_label(m, r):
         label = f"{model_label(m, ' ')} vs {model_label(r, ' ')}"
         if (m, r) in secondary:
             return label + "\n(secondary, not in the reading)"
-        return label + (f"\n(Holm p = {holm[(m, r)]:.2f}, all cohorts)" if (m, r) in holm.index else "")
+        if (m, r) not in prim.index:
+            return label
+        p = prim.loc[(m, r)]
+        return (label + f"\nall cohorts: Holm p = {p.p_holm:.2f}\n90% CI {bound(p.ci90_low)} to "
+                f"{bound(p.ci90_high)}: {'inside' if p.equivalent else 'not inside'} ±{margin:g}")
 
-    fig, axes = plt.subplots(1, 2, figsize=(12, 0.5 * max(len(r) for r in rows.values()) + 1.6), squeeze=False)
+    fig, axes = plt.subplots(1, 2, figsize=(12, 0.62 * max(len(r) for r in rows.values()) + 1.9), squeeze=False)
     for ax, (kind, xlabel, title) in zip(axes[0], panels):
         t = of_kind[kind]
         pairs_k = rows[kind]
@@ -436,7 +472,8 @@ def main() -> None:
     show = tab[["run", "kind", "model", "reference", "protocol", "n_folds", "model_mae", "ref_mae", "mean_diff",
                 "ci_low", "ci_high", "wins"]]
     print(show.round(3).to_string(index=False))
-    make_figure(tab, FIGURES_DIR / f"fig_graph_controls{args.tag}.png")
+    gn = graph_note(runs)
+    make_figure(tab, FIGURES_DIR / f"fig_graph_controls{args.tag}.png", " + ".join(runs) + (f"; {gn}" if gn else ""))
 
 
 if __name__ == "__main__":

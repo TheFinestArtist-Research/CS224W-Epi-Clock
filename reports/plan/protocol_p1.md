@@ -681,3 +681,32 @@ sample-weighted mean instead of the cohort mean; per-fold pairs as in the pilot
   - Both queues appended to the same queue log, so some lines near 03:39 were overwritten there,
     among them the new queue's commit line. The facts above come from the process list (start
     times, command lines) and from the run's files.
+- 2026-10-24 06:46 PDT, sweep cells 1-2 read (no rule changes; results in
+  `log/2026-10-23_lk_rgcn_controls.md`). Cell (0.45, 30) is running, and none of its results has
+  been read.
+  - Cells (0.45, 3) and (0.8, 10) ended at 04:24:15 and 06:21:28 with all 50 units. They were
+    analyzed as the 00:33 entry fixes. The analyses were first read just after 04:25:17 (cell 1)
+    and at or just after 06:22:53 (cell 2). Before that, the queue log was on screen at least
+    twice: near 03:39 (the overlap of the 03:41 entry; it may have shown per-unit test MAEs of a
+    few cell-1 units) and at 06:22 (the last lines of cell 2: per-unit test MAEs of seed 9 fold
+    4 and the pooled MAE per arm). The agent's notes do not show whether the end of cell 1 (its
+    pooled MAE table) was also on screen at about 04:25. Neither read stopped or changed the
+    sweep; cell 3 started at 06:21:29, before the cell-2 read.
+  - Readings by the section 4 rule, all cohorts: (0.45, 3) inconclusive; (0.8, 10) "no useful
+    graph effect", with the no-edge 90% CI 0.0005 years inside the margin. Without GSE147740
+    (sensitivity) both are inconclusive. The sweep is read when cell 3 is done.
+  - Correction to the 00:33 entry: the no-edge and ElasticNet arms do not repeat P1's fits "up
+    to GPU nondeterminism". Their predictions are bitwise identical in the two cells and equal
+    P1's to 1.4e-14. So in every cell these arms repeat fits whose results were seen in P1, and
+    the vs-no-edge d differs between cells only through the real-graph arm.
+  - Seeds: the 00:33 entry uses P1's 10 seeds, not the 3 that section 6 gives other GNNs (P2 and
+    P7), because with 3 seeds a cell almost never reaches the equivalence reading. This was fixed
+    before any run; it is noted here so that Leonardo sees it with the design.
+  - After the read, only figure code and one test changed (`analyze_controls.py`: the graph in
+    the scope line, each control's 90% CI and whether it is inside the margin, the sensitivity
+    reading; the per-fold figure says it is not the primary test and puts its unit counts
+    outside the axes). The CSVs are byte-identical. `train_gnn.py`
+    does not change while cell 3 runs.
+  - A verification workflow (wf_250d65fb-bf1, 5 agents) recomputed every number from the
+    predictions with its own code and found no error in the results; its wording and disclosure
+    findings are applied in the log.

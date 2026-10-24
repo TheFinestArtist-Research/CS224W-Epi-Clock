@@ -165,9 +165,10 @@ its name to the lists in `tests/conftest.py`.
 - P3-P5: a difference counts only if the 95% CI excludes 0 and the pooled MAE difference is over
   0.35 years in the same direction. Otherwise write "no clear difference".
 - "No clear difference" means we could not tell. It is not equivalence and not "no effect". Only
-  a section-4 equivalence result (±0.3 years; so far only P1) supports "no useful graph effect",
-  and only within that run's scope (for P1: one GCN at default settings, 10 seeds, one
-  co-methylation graph, ComputAgeBench LSO).
+  a section-4 equivalence result (±0.3 years; so far P1, and the (0.8, 10) cell of the P7 GCN
+  sweep at the edge of the margin) supports "no useful graph effect", and only within that run's
+  scope (for P1: one GCN at default settings, 10 seeds, one co-methylation graph, ComputAgeBench
+  LSO; for the sweep cell: the same GCN and seeds on the |r| >= 0.8, 10-partner graph).
 - Pooled MAE and cohort-mean MAE are different scales. Use one scale per statement and name it.
 - Never drop studies or cohorts from the primary analysis. A result without a study (for example
   without GSE147740) is a sensitivity analysis, reported next to the primary one.
