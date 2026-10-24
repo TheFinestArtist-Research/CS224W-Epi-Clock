@@ -19,6 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false  # no job pushes, so the token is not kept in .git/config
       - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
@@ -41,6 +43,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: Check protected files and file sizes
         # bash here runs with -eo pipefail, so a failed git command fails the step
         # instead of leaving an empty list that passes every check.

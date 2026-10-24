@@ -34,10 +34,16 @@ results/splits/outer_folds.csv  fold IDs (canonical 5-fold setup), reused by lat
   ones and stops if they differ (``src/extend_folds.py`` adds seeds).
 figures/fig_elasticnet_baseline.png
 
-Run from ``Agent/``::
+A run stops before it loads any data if its output folder (or its figure) already holds
+outputs of an earlier run, e.g. the tracked results/elasticnet/ with the default empty
+--out-tag: pick a new --out-tag, redraw only the figure with --plot-only, or replace the
+old outputs with --overwrite (a rerun of the run in LOG.md step 5 needs ``--overwrite``).
+There is no --resume: a stopped run starts again with --overwrite.
 
-    C:\\venvs\\cs224w\\Scripts\\python.exe src/baseline_elasticnet.py
-    C:\\venvs\\cs224w\\Scripts\\python.exe src/baseline_elasticnet.py --quick   # one fold, smoke test
+Run from the repo root, with your own tag (``_<initials>_<topic>``)::
+
+    python src/baseline_elasticnet.py --out-tag _<initials>_<topic>
+    python src/baseline_elasticnet.py --quick --out-tag _<initials>_<topic>   # one fold, smoke test
 
 ``--device`` defaults to "cuda" when PyTorch sees an NVIDIA GPU, else "cpu".
 """
@@ -454,6 +460,40 @@ def save_or_check_folds(folds: pd.DataFrame, path) -> None:
     print(f"outer folds match {path} ({n_checked} fold columns checked)")
 
 
+# Files a run writes into its output folder (folds.csv after every fold, as a checkpoint;
+# config.json last). A run with a non-canonical --n-folds also writes outer_folds_k<n>.csv there.
+RUN_OUTPUTS = ("predictions.csv.gz", "folds.csv", "metrics_pooled.csv", "metrics_summary.csv",
+               "metrics_by_study.csv", "metrics_by_study_seed.csv", "metrics_by_age_group.csv",
+               "metrics_by_platform.csv", "metrics_by_celltype.csv", "config.json")
+
+
+def check_output_folder(out, fig_path, args) -> None:
+    """Stop if ``out`` (or the run's figure) already holds outputs of an earlier run.
+
+    Without this check a run with the default empty --out-tag would replace the tracked
+    results/elasticnet/ after about an hour. Allowed: --overwrite, and --plot-only, which
+    only redraws the figure from the saved results. ``main`` calls it before loading data.
+    """
+    if args.overwrite or args.plot_only:
+        return
+    found = [out / f for f in RUN_OUTPUTS if (out / f).exists()] + sorted(out.glob("outer_folds_k*.csv"))
+    if fig_path.exists():
+        found.append(fig_path)
+    if not found:
+        return
+    where = f"{out.parent.name}/{out.name}"
+    names = ", ".join(p.name for p in found)
+    if (out / "folds.csv").exists() and not (out / "config.json").exists():
+        todo = ("It holds a stopped run (folds.csv without config.json, which is written last), and this "
+                "script cannot resume it: pick a new folder with --out-tag, or add --overwrite to start again.")
+    else:
+        todo = ("Pick a new folder with --out-tag, redraw only the figure with --plot-only, or add --overwrite "
+                "to replace them.")
+    raise SystemExit(f"{where} already holds outputs of an earlier run ({names}); this run would replace "
+                     f"them. {todo} Example: --out-tag _<initials>_<topic> writes "
+                     "results/elasticnet_<initials>_<topic>/.")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--protocols", nargs="+", default=list(PROTOCOLS), choices=list(PROTOCOLS))
@@ -473,15 +513,22 @@ def main() -> None:
                     help="'cuda' or 'cpu' (default: cuda if PyTorch sees an NVIDIA GPU; CPU works but is much "
                          "slower)")
     ap.add_argument("--quick", action="store_true", help="smoke test: first seed, first fold of each protocol")
-    ap.add_argument("--out-tag", default="", help="suffix for the output folder (e.g. _k5000)")
+    ap.add_argument("--out-tag", default="",
+                    help="suffix of the output folder and figure, e.g. _<initials>_<topic> "
+                         "(results/elasticnet_<initials>_<topic>/)")
     ap.add_argument("--plot-only", action="store_true", help="redraw the figure from saved results")
+    ap.add_argument("--overwrite", action="store_true",
+                    help="replace the outputs of an earlier run in the output folder (otherwise the run stops). "
+                         "Old files that this run does not write again stay; delete the folder first to "
+                         "start clean")
     args = ap.parse_args()
 
     global OUT
     tag = f"{args.out_tag}{'_quick' if args.quick else ''}"
     OUT = RESULTS_DIR / f"elasticnet{tag}"
-    OUT.mkdir(parents=True, exist_ok=True)
     fig_path = FIGURES_DIR / f"fig_elasticnet_baseline{tag}.png"
+    check_output_folder(OUT, fig_path, args)   # before the data are loaded
+    OUT.mkdir(parents=True, exist_ok=True)
     if args.plot_only:
         make_figure(OUT, fig_path)
         return

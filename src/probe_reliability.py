@@ -87,7 +87,7 @@ Outputs
   results/probe_reliability/agreement.csv        Spearman correlation between sources
   results/probe_reliability/summary.json, fig_probe_reliability.png
 
-Run from ``Agent/`` (about 2 minutes with ``--rebuild``, which re-parses the raw files:
+Run from the repo root (about 2 minutes with ``--rebuild``, which re-parses the raw files:
 parsing the two .xlsx files takes ~75 s; the report alone reads the training matrix once
 in column blocks and takes under a minute)::
 
@@ -510,14 +510,14 @@ SOURCE_LABELS = {"sugden": "Sugden 2020: 450K vs EPIC", "zhang": "Zhang 2024: EP
 
 def model_cpg_sets() -> dict[str, list[str]]:
     """CpGs used by our final models (top-K by |r| with age on the training rows of each seed)."""
-    import torch  # only needed here
+    from train_gnn import load_bundle  # only needed here (imports torch)
 
     sets = {}
     for tag in ("gnn_final", "gnn_final_k10k"):
         for seed in (0, 1, 2):
             path = RESULTS_DIR / tag / f"models_s{seed}.pt"
-            if path.exists():  # our own file, so a full load is fine
-                sets[f"{tag}_s{seed}"] = list(torch.load(path, weights_only=False, map_location="cpu")["cpgs"])
+            if path.exists():  # tracked in git: load_bundle uses weights_only=True, so the file cannot run code
+                sets[f"{tag}_s{seed}"] = list(load_bundle(path)["cpgs"])
     union = sorted(set().union(*(v for k, v in sets.items() if k.startswith("gnn_final_s"))))
     if union:
         sets["gnn_final_union_s012"] = union

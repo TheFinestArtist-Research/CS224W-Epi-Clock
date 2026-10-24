@@ -18,7 +18,7 @@ Uses the models saved by ``train_gnn.py --final`` (``results/gnn_final<tag>/mode
 Outputs: results/explain/cpg_importance.csv, gene_importance.csv,
 gene_enrichment.csv.
 
-Run from ``Agent/``::
+Run from the repo root::
 
     C:\\venvs\\cs224w\\Scripts\\python.exe src/explain.py --run gnn_final
 """
@@ -39,7 +39,7 @@ from build_common_cpgs import load_common_matrix
 from config import RESULTS_DIR
 from gene_graph import aging_gene_sets, cpg_gene_map
 from gnn_models import GNNClock, MLPClock
-from train_gnn import parse_model
+from train_gnn import load_bundle, parse_model
 
 OUT = RESULTS_DIR / "explain"
 
@@ -122,7 +122,7 @@ def main() -> None:
 
     imp_rows = []
     for path in bundles:
-        b = torch.load(path, weights_only=False)
+        b = load_bundle(path)   # weights_only: the tracked .pt files cannot run code when loaded
         seed = int(path.stem.split("_s")[-1])
         cols = np.array([col_of[c] for c in b["cpgs"]])
         raw = gather_columns(X, cols)[b["train_rows"]]          # columns first: rows of X are 180k wide

@@ -79,7 +79,7 @@ checkpoints: --resume runs it again from the first seed.
 Device: ``--device`` defaults to "cuda" when PyTorch sees an NVIDIA GPU, else "cpu"
 (with ``CS224W_REQUIRE_CUDA=1`` a missing GPU stops the run; see ``config.default_device``).
 
-Run from ``Agent/``, with your own tag (``_<initials>_<topic>``, e.g. ``_ac_linear``)::
+Run from the repo root, with your own tag (``_<initials>_<topic>``, e.g. ``_ac_linear``)::
 
     python src/train_gnn.py --seeds 0 --out-tag _<initials>_<topic>
     python src/train_gnn.py --models enet genet genet_rewired lgbm --out-tag _<initials>_<topic>
@@ -616,7 +616,8 @@ def run_final(X, cpg_names, samples, cohorts, donors, Xb, bench, seed, args, out
 
     Validation: one of 6 sample-balanced groups of whole cohorts.
 
-    Also saves the fitted models to ``out/models_s<seed>.pt`` (small; not in git).
+    Also saves the fitted models to ``out/models_s<seed>.pt`` (small; the ones in
+    results/gnn_final*/ are tracked in git). Load them with :func:`load_bundle`.
     ``feats`` as in :func:`fit_models`, with ``bench_cov`` for the benchmark rows.
     """
     from build_bench_matrix import gather_columns
@@ -646,20 +647,46 @@ def run_final(X, cpg_names, samples, cohorts, donors, Xb, bench, seed, args, out
     return pd.concat(rows), infos
 
 
+# The only non-torch types inside models_s<seed>.pt: numpy arrays (float64 "fill", int64
+# "train_rows" and "val_rows") and their dtypes. Checked on all 21 tracked results/gnn_final*/
+# files. A new array type in the bundle stops load_bundle with an UnpicklingError that names
+# the class; add it here only if it is a plain numpy data type. Built inside a function, so that
+# importing this module works with numpy 1.x too (np._core exists only in numpy 2).
+def bundle_globals() -> list:
+    return [np._core.multiarray._reconstruct, np.ndarray, np.dtype, np.dtypes.Float64DType,
+            np.dtypes.Int64DType]
+
+
+def load_bundle(path) -> dict:
+    """Load a ``models_s<seed>.pt`` file written by :func:`run_final`, on the CPU.
+
+    ``weights_only=True``: these files are tracked in git, and a changed binary file cannot be
+    reviewed in a PR diff. So the loader accepts only tensors, plain Python containers and the
+    numpy types in :func:`bundle_globals`, and stops (``pickle.UnpicklingError``) on anything else
+    instead of running code from the file.
+    """
+    with torch.serialization.safe_globals(bundle_globals()):
+        return torch.load(path, map_location="cpu", weights_only=True)
+
+
 def summarize(pred: pd.DataFrame, out) -> pd.DataFrame:
-    """Metrics per model and protocol (mean and SD over seeds) and the LSO - random gap."""
+    """Metrics per model and protocol (mean and SD over seeds) and the LSO - random gap.
+
+    The CSVs end lines with "\\n" on every system (pandas would write "\\r\\n" on Windows), so
+    redoing the metrics of a tracked folder with --summarize-only leaves git status clean.
+    """
     cols = ["mae", "medae", "bias", "pearson_r"]
     pooled = grouped_metrics(pred, ["model", "protocol", "seed"])
-    pooled.to_csv(out / "metrics_pooled.csv", index=False)
+    pooled.to_csv(out / "metrics_pooled.csv", index=False, lineterminator="\n")
     summ = pooled.groupby(["model", "protocol"])[cols].agg(["mean", "std"])
     summ.columns = [f"{c}_{s}" for c, s in summ.columns]
     summ = summ.reset_index()
-    summ.to_csv(out / "metrics_summary.csv", index=False)
+    summ.to_csv(out / "metrics_summary.csv", index=False, lineterminator="\n")
     for by, name in [("DatasetID", "study"), ("age_group", "age_group"), ("Platform", "platform"),
                      ("CellType", "celltype")]:
         g = grouped_metrics(pred, ["model", "protocol", "seed", by])
         g.groupby(["model", "protocol", by], observed=True)[cols].mean().reset_index().to_csv(
-            out / f"metrics_by_{name}.csv", index=False)
+            out / f"metrics_by_{name}.csv", index=False, lineterminator="\n")
     return summ
 
 

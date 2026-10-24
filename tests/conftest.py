@@ -1,6 +1,6 @@
 """Adds the markers thirdparty, needs_data and gpu (registered in ../pytest.ini) to the tests.
 
-They let each machine run the tests it can. Run from ``Agent/``::
+They let each machine run the tests it can. Run from the repo root::
 
     python -m pytest -m "not thirdparty and not needs_data and not gpu"   # CI: no data, no GPU
     python -m pytest -m "not thirdparty"                                  # a teammate with the data folder
@@ -12,7 +12,12 @@ They let each machine run the tests it can. Run from ``Agent/``::
   needs_data, since that code sits in the data folder.
 * needs_data: reads files under the data folder (``config.DATA_DIR``: raw/, processed/,
   external/), or result files that are not in git. Result files tracked in git do not count.
+  A needs_data test fails (it does not skip) when ``config.DATA_DIR`` has no ``processed/``
+  folder, so a wrong or unset ``CS224W_DATA`` cannot pass as a green run.
 * gpu: needs CUDA. No test needs it now: the tests that can use the GPU fall back to the CPU.
+
+A test that reads a per-epoch log with test metrics (``results/third_party/**/history_*.json``)
+is listed under thirdparty: those files are closed to teammates while the test-blindness rule holds.
 
 Most of these tests already skip themselves when their files are missing; the markers make the
 choice visible and keep CI from depending on a skip. When you add a test that needs the data,
@@ -20,7 +25,12 @@ the authors' code or a GPU, add its name below: the test file, then the test fun
 without parameters. A listed name that no longer exists stops the run, so the lists stay current.
 """
 
+import sys
+from pathlib import Path
+
 import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))   # for ``config`` below
 
 # The tests whose helpers or ``needs_copy`` skip conditions read the authors' code.
 THIRDPARTY = {
@@ -46,6 +56,9 @@ THIRDPARTY = {
         "test_resume_after_a_stop_between_the_best_and_last_saves",
         "test_init_reference_guards",
         "test_run_guards",
+    ],
+    "test_relage_fit_rule.py": [
+        "test_r2_formula_matches_printed_r2_of_fold0_real",   # reads a closed history_*.json file
     ],
     "test_relage_lso.py": [   # exec cells of the RelAge-GNN notebook, or read the working copy
         "test_blocked_graphs_equal_the_authors_cell_59",
@@ -103,3 +116,16 @@ def pytest_collection_modifyitems(config, items):
             added.append("needs_data")                    # the authors' code is in the data folder
         for marker in added:
             item.add_marker(marker)
+
+
+@pytest.hookimpl(tryfirst=True)   # before pytest evaluates the tests' skipif marks
+def pytest_runtest_setup(item):
+    """Fail a needs_data test when the data folder is missing, instead of letting it skip."""
+    if item.get_closest_marker("needs_data") is None:
+        return
+    import config
+
+    if not (config.DATA_DIR / "processed").is_dir():
+        pytest.fail(f"{config.DATA_DIR} has no processed/ folder. Set CS224W_DATA to the absolute path of the "
+                    "shared Data folder (README section 2), or deselect these tests with "
+                    '-m "not thirdparty and not needs_data and not gpu".', pytrace=False)

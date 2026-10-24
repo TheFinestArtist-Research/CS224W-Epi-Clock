@@ -2,6 +2,10 @@
 
 # Plan: answering the real question (2026-10-14)
 
+> **Status 2026-10-23:** P0-P6 done; P7 done except RGCN, matched tuning, edge-type ablations and
+> the degree-cap sweep (`docs/PROJECT.md` section 7). The dates and status lines below are history.
+> Section 5: items 2-5 are fixed by the protocol; items 6-7 are open (`docs/PROJECT.md` section 9).
+
 ## 1. Short answer
 
 Yes, we can proceed now. Every input is already on disk, including the RelAge-GNN code (Data/external/code/RelAge-GNN/manifest.json). The Data folder uses 55.7 of its 100 GB. The missing items are files we build on CPU or optional extras, so none of them blocks the question. What limits us is code and GPU time. The code we still need is LSO hooks for the published code and fixes for PNA. On GPU time, one published-model fit costs 4-12 GPU-h, so the full LSO × control × seed grid (500+ GPU-h) is out of reach. We run a smaller design that we fix in advance. So far no neural model beats ElasticNet under LSO: ElasticNet 3.419, MLP 4.228, GCN 4.889 (results/gnn_pilot/metrics_summary.csv).

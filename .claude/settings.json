@@ -4,7 +4,10 @@
     "deny": [
       "Read(/results/third_party/**/train_log_*.csv)",
       "Read(/results/third_party/**/history_*.json)",
-      "Read(**/q_*.log)"
+      "Read(**/train_log_*.csv)",
+      "Read(**/history_*.json)",
+      "Read(**/q_*.log)",
+      "Read(//**/runs_with_test_metrics/third_party_runs/**)"
     ]
   }
 }

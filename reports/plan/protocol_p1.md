@@ -461,3 +461,22 @@ sample-weighted mean instead of the cohort mean; per-fold pairs as in the pilot
   copy script wrote them; the session that wrote this entry saw only totals by file kind. Nothing
   was decided with it. The list is now inside the closed part (`third_party_runs/manifest.csv`).
   The rule itself is "Test blindness" in `AGENTS.md`.
+- 2026-10-23 17:17 PDT, exposure records from the final review before inviting teammates (no rule
+  change):
+  - Correction to the entry above: the session that wrote it did see more than totals. When it
+    removed the six `cv_fold2_best_model.pth` copies from `Data/checkpoints/` (about 14:30 PDT),
+    its tool output named the three P5 real-arm folds that had this file. That file is saved only
+    while test MAE < 5.5, so the session knows in which P5 real folds the test MAE went under 5.5
+    at some epoch (not when, and no numbers). After the removal, the three empty `checkpoint/`
+    folders stayed in `Data/checkpoints/` and showed the same thing; a review agent saw the count
+    (3 of 5, fold IDs masked) at about 16:49 PDT. The empty folders were deleted at about 17:05 PDT.
+    Nothing was decided with this.
+  - A review agent's repo-wide search printed test MAE at named epochs from open files of the
+    within-study reproduction of the authors' published results (the authors' own split, not the
+    P3-P5 LSO folds): `reports/plan/readiness_surveys_2026-10-14.json`,
+    `results/third_party/graphage_seq/epoch_selection.csv` and `retrain_vs_authors_epochs*.csv`,
+    and `Data/external/graphage_seq_authors_checkpoint/manifest.json`. These files are not closed
+    (see "Test blindness" in `AGENTS.md`); this note only records the look.
+  - Leonardo has not yet decided when the P3-P5 rule ends. Open decisions on those test folds:
+    rerunning the four runs that hit the epoch cap, a shuffled-graph control for P4 and P5, more
+    seeds. Anyone who takes part in them should know the above.

@@ -1,9 +1,15 @@
-# Files that search tools skip. ripgrep reads this file, and Claude Code and Codex
-# search with ripgrep. Git does not read it (see .gitignore for that).
+# Files that search tools skip. ripgrep reads this file, and Claude Code's Grep tool and Codex
+# search with ripgrep. Git does not read it (see .gitignore for that), and neither do grep, find,
+# git grep, scripts or Claude Code's Glob tool.
 #
 # Why: the third-party training logs and the job queue logs hold the TEST MAE of
 # every epoch. Reading them while choosing a model, an epoch or a setting would leak
 # the test folds, so a search must never show their content. Summary files are fine.
-results/third_party/**/train_log_*.csv
-results/third_party/**/history_*.json
-q_*.log
+#
+# The patterns start with **/ so that they also work when a search starts inside results/.
+# Patterns anchored at the repo root (results/third_party/**/...) did not: a search started in
+# results/ listed the files. A positive glob (rg -g '*.csv', the Grep tool's glob) or
+# -u/--no-ignore still overrides this file; see "Test blindness" in AGENTS.md.
+**/train_log_*.csv
+**/history_*.json
+**/q_*.log

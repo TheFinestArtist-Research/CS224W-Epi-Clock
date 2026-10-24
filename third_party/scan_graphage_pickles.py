@@ -12,6 +12,9 @@ allowlist (``SAFE_PICKLE`` for ``.pkl`` files, plus ``SAFE_TORCH`` inside torch
 does any STACK_GLOBAL whose two arguments are not plain strings pushed right
 before it, and any EXT1/EXT2/EXT4 opcode (copyreg extension registry).
 
+Any path that contains ``runs_with_test_metrics`` (the closed Drive folder with per-epoch test
+metrics) is skipped: the scan does not walk into it, and no file name from it is printed.
+
 Run from the repo root (paths are folders or files; default: the GraphAge inputs):
     C:/venvs/cs224w/Scripts/python.exe -I third_party/scan_graphage_pickles.py [paths...]
 """
@@ -19,6 +22,7 @@ Run from the repo root (paths are folders or files; default: the GraphAge inputs
 from __future__ import annotations
 
 import json
+import os
 import pickletools
 import sys
 import zipfile
@@ -29,6 +33,7 @@ sys.path.insert(0, str(AGENT_DIR / "src"))
 from config import EXTERNAL_DIR as DATA_EXTERNAL  # noqa: E402
 
 DEFAULT_PATHS = [DATA_EXTERNAL / "graphage_kaggle", DATA_EXTERNAL / "kaggle_all_organs4" / "all_organs"]
+CLOSED = "runs_with_test_metrics"   # the Drive folder with per-epoch test metrics: never scanned
 
 STR_OPS = {"SHORT_BINUNICODE", "BINUNICODE", "BINUNICODE8", "UNICODE",
            "SHORT_BINSTRING", "BINSTRING", "STRING"}
@@ -131,11 +136,29 @@ def scan_file(path: Path) -> dict:
     return {"file": str(path), "globals": sorted(globs), "unsafe": bad, "safe": not bad}
 
 
+def find_pickles(root: Path) -> list[Path]:
+    """``root`` itself if it is a file, else the .pkl and .pth files under it, sorted.
+
+    Skips every path that contains ``CLOSED``: the folder is never walked, so none of its
+    file names is read or printed.
+    """
+    if CLOSED in str(root.resolve()):
+        print(f"skipped {root}: inside {CLOSED} (closed folder)")
+        return []
+    if root.is_file():
+        return [root]
+    files = []
+    for folder, subfolders, names in os.walk(root):
+        subfolders[:] = [d for d in subfolders if CLOSED not in d]   # do not walk into the closed folder
+        files += [Path(folder) / n for n in names if Path(n).suffix in (".pkl", ".pth") and CLOSED not in n]
+    return sorted(files)
+
+
 def main(argv: list[str]) -> int:
     roots = [Path(a) for a in argv] or DEFAULT_PATHS
     files = []
     for r in roots:
-        files += [r] if r.is_file() else sorted(p for p in r.rglob("*") if p.suffix in (".pkl", ".pth"))
+        files += find_pickles(r)
     results = [scan_file(f) for f in files]
     for res in results:
         flag = "OK  " if res["safe"] else "FAIL"

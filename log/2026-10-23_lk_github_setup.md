@@ -112,3 +112,48 @@
   So it showed, for each run, whether its test MAE ever went under 5.5. A review agent read those
   file names (names only, no numbers), and the copy script wrote them. No one used them for any
   decision. The list was moved inside the closed part. Entry added to `protocol_p1.md` section 8.
+
+## Continued (2026-10-23 16:40-20:33 PDT): final review before inviting teammates
+- Commits so far on main: 923eeb2, 74d370c, ccc59cf, dbc84ad (setup), a157038 (closed folder docs).
+  These went to main directly as a one-time bootstrap; from now on everything goes through PRs.
+- Smart App Control is off; the full suite then passed (289 tests at that point), and CI passed
+  for every push.
+- A 7-agent review (fresh clone as a teammate, rules and leakage, privacy and licensing, Drive
+  layout, completeness, then a draft and a dry run of the teammate message and agent prompt) found
+  no BLOCKER. Fixed after it:
+  - `.ignore` patterns now start with `**/`, so a search started inside `results/` no longer
+    reaches the train logs (it did before). More deny rules in `.claude/settings.json`.
+    `AGENTS.md` and `CLAUDE.md` list what still gets past the guards (Glob tool, `git grep -a`,
+    `git show`, github.com) and give full Drive search commands. `Data/runs_with_test_metrics/`
+    has its own `.ignore`.
+  - Test-blindness scope written down: it covers the P3-P5 LSO folds; the within-study
+    reproduction files are open but never used for LSO decisions.
+  - `Data/checkpoints/`: smoke, diagnostic and failed-run weights and the three empty
+    `checkpoint/` folders removed (40 files, 2.8 GiB now). Exposure records in protocol section 8.
+  - The Drive `Agent` archive has `ARCHIVED.md` and pointer files instead of its old guides.
+  - `tests/conftest.py`: a needs_data test errors (not skips) when the data folder has no
+    `processed/`; one test that loads a closed history file is now `thirdparty`.
+  - `baseline_elasticnet.py` has an output guard (`--overwrite`), like `train_gnn.py`.
+  - `explain.py` and `probe_reliability.py` load the tracked `models_s*.pt` with
+    `weights_only=True` (all 21 files load the same as before).
+  - README: a "First day" section, expected test counts, setup notes (Smart App Control and torch,
+    older GPUs, macOS 14+, Colab cell fixes). `docs/PROJECT.md`: section 8 open tasks and
+    section 9 pending decisions. Issue template `gpu-run`; labels created; merge commits only.
+- Smoke timing (17:53-20:21, GPU hidden with `CUDA_VISIBLE_DEVICES=-1`): one LSO fold, one seed,
+  all 8 default models took 140 min on the CPU, too long for a first day. The README first-day
+  step now uses `--models enet mlp gcn --epochs 3`: 7 min, most of it loading the data from Drive.
+  Both timing outputs (`--out-tag _zz_smoketime`, `_zz_smoketime2`) were deleted.
+- Drive: created the empty folders `Data/team/ac`, `Data/team/lk` and `Data/team/zr`, so each can
+  get its own sharing role.
+- A 2-agent check of the teammate message and agent prompt (a consistency check against the docs
+  and a dry run of the prompt) found no blocker in the docs. Fixed after it: `AGENTS.md` (log what
+  kind of test numbers were seen, never the values; PowerShell search tools do not read
+  `.ignore`; the pytest subsets import `third_party/` modules on toy data, and plain pytest is for
+  Leonardo only), `CLAUDE.md` (Glob tool only on fixed folders), `log/README.md` (a Checks
+  section and the run time in the template), the README pytest line and the `.gitignore` venv
+  comment.
+- Final counts on this branch, with the data: `python -m pytest` 301 passed;
+  `-m "not thirdparty"` 270 passed, 31 deselected; the CI subset 259 passed, 42 deselected.
+- Left for Leonardo: Drive sharing roles (teammates are Editors on all of `Projects`), moving the
+  `Agent` archive out of `Projects` after this session, the team chat channel and sync, and the
+  decisions in `docs/PROJECT.md` section 9.

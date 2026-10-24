@@ -8,9 +8,14 @@ that protect shared results.
   download scripts follow the same rule when they cannot import ``config`` (``python -I``).
 * ``train_gnn.py`` stops instead of replacing the outputs of an earlier run (e.g. the tracked
   results/gnn_pilot/ with the default empty --out-tag), but --resume continues a stopped run.
-* ``baseline_elasticnet.py`` never rewrites the frozen results/splits/outer_folds.csv.
+* ``baseline_elasticnet.py`` never rewrites the frozen results/splits/outer_folds.csv, and it
+  stops before loading data instead of replacing an earlier run (e.g. the tracked
+  results/elasticnet/), unless --overwrite or --plot-only.
+* ``train_gnn.load_bundle`` loads the tracked results/gnn_final*/models_s*.pt with
+  ``weights_only=True`` and refuses any other pickled object.
+* ``third_party/scan_graphage_pickles.py`` never walks into the closed runs_with_test_metrics folder.
 
-Run from ``Agent/``::
+Run from the repo root::
 
     python -m pytest tests/test_device_and_guards.py -q
 """
@@ -19,6 +24,7 @@ import argparse
 import importlib
 import importlib.util
 import os
+import pickle
 import shutil
 import subprocess
 import sys
@@ -33,13 +39,14 @@ import torch
 SRC = Path(__file__).resolve().parents[1] / "src"
 sys.path.insert(0, str(SRC))
 
+import baseline_elasticnet  # noqa: E402
 import check_env  # noqa: E402
 from baseline_elasticnet import save_or_check_folds  # noqa: E402
 from config import FIGURES_DIR, RESULTS_DIR, SEEDS, default_device  # noqa: E402
 from enet_gpu import ElasticNetCVGPU  # noqa: E402
 from sample_quantiles import compute, row_quantiles  # noqa: E402
 from splits import make_folds  # noqa: E402
-from train_gnn import check_output_folder  # noqa: E402
+from train_gnn import check_output_folder, load_bundle  # noqa: E402
 
 _PARSE_ARGS = argparse.ArgumentParser.parse_args
 
@@ -319,6 +326,139 @@ def test_guard_protects_the_tracked_pilot_results():
     with pytest.raises(SystemExit, match="finished --final run"):
         check_output_folder(RESULTS_DIR / "gnn_final", FIGURES_DIR / "fig_gnn_pilot.png",
                             run_args(final=True, resume=True))
+
+
+# ---------------------------------------------------------------- baseline_elasticnet output guard
+
+
+def enet_args(**kw):
+    return SimpleNamespace(**{**dict(overwrite=False, plot_only=False), **kw})
+
+
+def enet_paths(tmp_path, tag="_x"):
+    return tmp_path / "results" / f"elasticnet{tag}", tmp_path / "figures" / f"fig_elasticnet_baseline{tag}.png"
+
+
+def no_data_load(*args, **kwargs):
+    raise AssertionError("the run loaded the data matrix; the output guard should have stopped it first")
+
+
+def test_enet_guard_allows_a_new_or_empty_folder(tmp_path):
+    out, fig = enet_paths(tmp_path)
+    baseline_elasticnet.check_output_folder(out, fig, enet_args())   # does not exist yet
+    touch(out / "desktop.ini")                                        # Google Drive's file
+    baseline_elasticnet.check_output_folder(out, fig, enet_args())
+
+
+@pytest.mark.parametrize("name", ["predictions.csv.gz", "metrics_summary.csv", "config.json", "outer_folds_k3.csv"])
+def test_enet_guard_stops_on_a_finished_run_unless_overwrite_or_plot_only(tmp_path, name):
+    out, fig = enet_paths(tmp_path)
+    touch(out / name)
+    with pytest.raises(SystemExit, match=f"results/elasticnet_x already holds.*{name}.*--out-tag.*--plot-only.*"
+                                         "--overwrite"):
+        baseline_elasticnet.check_output_folder(out, fig, enet_args())
+    baseline_elasticnet.check_output_folder(out, fig, enet_args(overwrite=True))
+    baseline_elasticnet.check_output_folder(out, fig, enet_args(plot_only=True))   # redraws from saved results
+
+
+def test_enet_guard_names_a_stopped_run(tmp_path):
+    """folds.csv is written after every fold and config.json last. There is no --resume."""
+    out, fig = enet_paths(tmp_path)
+    touch(out / "folds.csv")
+    with pytest.raises(SystemExit, match="stopped run.*cannot resume.*--overwrite to start again"):
+        baseline_elasticnet.check_output_folder(out, fig, enet_args())
+    touch(out / "config.json")
+    with pytest.raises(SystemExit, match="--plot-only"):
+        baseline_elasticnet.check_output_folder(out, fig, enet_args())
+
+
+def test_enet_guard_counts_the_figure(tmp_path):
+    out, fig = enet_paths(tmp_path)
+    touch(fig)
+    with pytest.raises(SystemExit, match="fig_elasticnet_baseline_x.png"):
+        baseline_elasticnet.check_output_folder(out, fig, enet_args())
+
+
+def test_enet_guard_protects_the_tracked_results(monkeypatch):
+    """The documented run (LOG.md step 5) has no --out-tag: it stops before loading any data."""
+    assert (RESULTS_DIR / "elasticnet" / "predictions.csv.gz").exists()
+    with pytest.raises(SystemExit, match="results/elasticnet already holds.*--overwrite"):
+        baseline_elasticnet.check_output_folder(RESULTS_DIR / "elasticnet",
+                                                FIGURES_DIR / "fig_elasticnet_baseline.png", enet_args())
+    before = sorted(p.name for p in (RESULTS_DIR / "elasticnet").iterdir())
+    monkeypatch.delenv("CS224W_REQUIRE_CUDA", raising=False)
+    monkeypatch.setattr(baseline_elasticnet, "load_common_matrix", no_data_load)
+    monkeypatch.setattr(baseline_elasticnet, "OUT", baseline_elasticnet.OUT)   # main() sets this global
+    monkeypatch.setattr(sys, "argv", ["prog", "--device", "cpu"])
+    with pytest.raises(SystemExit, match="results/elasticnet already holds"):
+        baseline_elasticnet.main()
+    assert sorted(p.name for p in (RESULTS_DIR / "elasticnet").iterdir()) == before
+
+
+def test_enet_main_plot_only_redraws_and_a_full_run_stops(monkeypatch, tmp_path):
+    out, fig = enet_paths(tmp_path)
+    touch(out / "predictions.csv.gz")
+    drawn = []
+    monkeypatch.delenv("CS224W_REQUIRE_CUDA", raising=False)
+    monkeypatch.setattr(baseline_elasticnet, "RESULTS_DIR", tmp_path / "results")
+    monkeypatch.setattr(baseline_elasticnet, "FIGURES_DIR", tmp_path / "figures")
+    monkeypatch.setattr(baseline_elasticnet, "load_common_matrix", no_data_load)
+    monkeypatch.setattr(baseline_elasticnet, "make_figure", lambda out_dir, path: drawn.append((out_dir, path)))
+    monkeypatch.setattr(baseline_elasticnet, "OUT", baseline_elasticnet.OUT)
+    monkeypatch.setattr(sys, "argv", ["prog", "--device", "cpu", "--out-tag", "_x", "--plot-only"])
+    baseline_elasticnet.main()
+    assert drawn == [(out, fig)]
+    monkeypatch.setattr(sys, "argv", ["prog", "--device", "cpu", "--out-tag", "_x"])
+    with pytest.raises(SystemExit, match="results/elasticnet_x already holds"):
+        baseline_elasticnet.main()
+
+
+# ---------------------------------------------------------------- model bundles (weights_only)
+
+
+class NotData:
+    """A class outside the loader's allowlist (a pickle can name any class or function)."""
+
+
+def test_tracked_model_bundles_load_with_weights_only():
+    """Every tracked results/gnn_final*/models_s*.pt loads without running pickled code."""
+    paths = sorted(RESULTS_DIR.glob("gnn_final*/models_s*.pt"))
+    assert len(paths) >= 21
+    for path in paths:
+        b = load_bundle(path)
+        assert {"cpgs", "fill", "center", "scale", "models", "train_rows", "val_rows"} <= set(b), path
+        assert b["fill"].dtype == np.float64 and b["train_rows"].dtype == np.int64, path
+
+
+def test_load_bundle_refuses_other_pickled_objects(tmp_path):
+    path = tmp_path / "models_s0.pt"
+    bundle = {"cpgs": ["cg1", "cg2"], "fill": np.zeros(2), "center": torch.zeros(2),
+              "train_rows": np.arange(3, dtype=np.int64), "models": {}}
+    torch.save(bundle, path)
+    b = load_bundle(path)
+    assert b["cpgs"] == ["cg1", "cg2"] and np.array_equal(b["train_rows"], [0, 1, 2])
+    torch.save({**bundle, "extra": NotData()}, path)
+    with pytest.raises(pickle.UnpicklingError, match="NotData"):
+        load_bundle(path)
+
+
+# ---------------------------------------------------------------- pickle scan skips the closed folder
+
+
+def test_pickle_scan_never_walks_into_the_closed_folder(tmp_path, capsys):
+    spec = importlib.util.spec_from_file_location("scan_graphage_pickles_under_test",
+                                                  SRC.parent / "third_party" / "scan_graphage_pickles.py")
+    scan = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(scan)
+    data = tmp_path / "Data"
+    for name in ["external/a.pkl", "external/sub/b.pth", "external/notes.txt",
+                 "runs_with_test_metrics/third_party_runs/run_f0/c.pkl"]:
+        touch(data / name)
+    assert scan.find_pickles(data) == [data / "external" / "a.pkl", data / "external" / "sub" / "b.pth"]
+    assert capsys.readouterr().out == ""                       # nothing printed from the closed folder
+    closed = data / "runs_with_test_metrics" / "third_party_runs"
+    assert scan.find_pickles(closed) == [] and scan.find_pickles(closed / "run_f0" / "c.pkl") == []
+    assert "skipped" in capsys.readouterr().out
 
 
 # ---------------------------------------------------------------- frozen outer folds

@@ -8,6 +8,20 @@ clones. One exception: `local_patches.make_graph_blocked` is a short adaptation
 of the authors' `make_graph` edge rule (same rule, evaluated in row blocks), used
 with the authors' permission. `relage_patches.make_relage_graphs_blocked` does the
 same for RelAge-GNN's three graphs (used per Leonardo's 2026-10-14 decision; see below).
+The test fixtures listed next also hold short excerpts of the authors' notebook cells.
+
+**Test fixtures that excerpt the authors' notebooks.** Some string fixtures in our tests are
+abridged excerpts of the authors' notebook cells. The tests use them to check that our hooks find
+and patch the right statements:
+- `tests/test_relage_lso.py`: `CELL77_LIKE`, `CELL189_RELAGE_LIKE` and `TOY_CELL77` (with the
+  shorter `TOY_CELL103` and `TOY_CELL123`, which keep the authors' function signatures).
+  `CELL189_RELAGE_LIKE` is the longest: the privacy review of 2026-10-23 counted 25 of its 36
+  lines as verbatim from RelAge-GNN cell 189.
+- `tests/test_graphage_lso.py`: `CELL73_LIKE` and `CELL189_LIKE` (GraphAge cells 73 and 189).
+
+The RelAge-GNN and GraphAge code has no license, so these fixtures are team-internal, like the
+authors' code. They never go into a public copy of this repo, the blog or the Colab. Before any
+public copy, remove them or shrink them to the statements the hooks match, with renamed variables.
 
 ## Provenance and permission
 

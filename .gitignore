@@ -25,7 +25,7 @@ __pycache__/
 *.egg-info/
 .ipynb_checkpoints/
 
-# Environments (the venv lives in C:\venvs\cs224w)
+# Environments (the README puts .venv in the clone; never commit it)
 .venv/
 venv/
 env/

@@ -40,8 +40,12 @@ Each work session adds one new file here. `LOG.md` in the repo root holds the hi
 ## What changed
 - <files and what changed in them, one line each>
 
+## Checks
+- `<command>`: <summary line, for example "270 passed, 31 deselected">
+
 ## Runs
-- results/<folder>: commit <hash>, `<exact command>`, run by <initials> on <machine>, <date and time>
+- results/<folder>: commit <hash>, `<exact command>`, run by <initials> on <machine>, <date and
+  time>, <run time in minutes>
 
 ## Results
 - <number, model, data, protocol, seeds, MAE scale, results folder>
@@ -53,5 +57,6 @@ Each work session adds one new file here. `LOG.md` in the repo root holds the hi
 - <step>
 
 ## Protocol notes (only if needed)
-- <rule changes proposed or approved; anything test-related seen by accident: file, numbers, time>
+- <rule changes proposed or approved; anything test-related seen by accident: file, what kind of
+  numbers (never the values), time>
 ```
