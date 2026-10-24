@@ -192,7 +192,7 @@ Oct 21 to Nov 10 (milestone):
 - The P2 and P7 results (PNA, GAT, GIN, GraphSAGE) and P3-P6 (published models under LSO, with
   baselines fitted on the same rows) in the report draft.
 - The reproductions.
-- RGCN with its controls (the control definition is still open; section 9).
+- RGCN with its controls (done on 2026-10-24; section 7).
 - The PyG PR draft, after a TA agrees on its scope (section 9).
 - Code and a report draft.
 
@@ -209,7 +209,7 @@ Nov 11 to Dec 10 (final):
   P4 and P5 complete and analyzed". Newer work is in `log/` (one file per session).
 - Quote any result only with its scope, its MAE scale and the reading rule in `AGENTS.md`.
 
-| Step | What it is | Status (2026-10-23) |
+| Step | What it is | Status (2026-10-24) |
 |---|---|---|
 | P0 | The analysis protocol, fixed in advance | done |
 | P1 | GCN with graph controls, 10 seeds | done |
@@ -218,7 +218,7 @@ Nov 11 to Dec 10 (final):
 | P4 | RelAge-GNN under LSO on the Kaggle data | done and analyzed |
 | P5 | graphage-seq under LSO on the Kaggle data | done and analyzed |
 | P6 | Baselines on the same Kaggle folds and rows | done |
-| P7 | GAT, GIN and GraphSAGE with the four graph arms; RGCN with its controls | GAT, GIN, GraphSAGE done; RGCN controls fixed (protocol section 8, 2026-10-23 23:25), run next; matched tuning, edge-type ablations and the degree-cap sweep not run |
+| P7 | GAT, GIN and GraphSAGE with the four graph arms; RGCN with its controls | GAT, GIN, GraphSAGE done; RGCN with its controls done, 3 seeds: inconclusive (`log/2026-10-23_lk_rgcn_controls.md`; protocol section 8, 2026-10-23 23:25 and 2026-10-24 02:48); GCN graph-construction sweep running (protocol section 8, 2026-10-24 00:33); matched tuning and edge-type ablations not run |
 | P8 | GraphAge- and RelAge-style heads in our pipeline | not run |
 | P9 | AA1/AA2 for the new GNNs, explanations, subset tables | not run |
 | P10 | Optional robustness runs | not run |
@@ -232,7 +232,7 @@ in `AGENTS.md` for every number.
 
 | Task | CPU or GPU | Inputs | Done-check | About hours |
 |---|---|---|---|---|
-| Milestone results draft in `reports/milestone/` (new): P1, P2 and P7 (graph controls) and P3-P6 (published models under LSO, next to the baselines) | CPU, no data | `results/paired_controls_cohort_p{1,2,7}.csv`, `results/gnn_pilot_p{1,2,7}/metrics_summary.csv`, `results/graphage_lso_baselines/`, the `analysis/` tables of `results/third_party/{graphage_lso,relage_lso,graphage_seq_lso}/`, the existing figures, `protocol_p1.md` sections 4, 6 and 8 | Every number names its scope, seeds, MAE scale and source file and follows the reading rules; Leonardo has reviewed it | 6-8 |
+| Milestone results draft in `reports/milestone/` (new): P1, P2 and P7 (graph controls) and P3-P6 (published models under LSO, next to the baselines) | CPU, no data | `results/paired_controls_cohort_p{1,2,7}.csv`, `results/paired_controls_cohort_lk_p7_rgcn.csv`, `results/gnn_pilot_p{1,2,7}/metrics_summary.csv`, `results/gnn_pilot_lk_p7_rgcn/metrics_summary.csv`, `results/graphage_lso_baselines/`, the `analysis/` tables of `results/third_party/{graphage_lso,relage_lso,graphage_seq_lso}/`, the existing figures, `protocol_p1.md` sections 4, 6 and 8 | Every number names its scope, seeds, MAE scale and source file and follows the reading rules; Leonardo has reviewed it | 6-8 |
 | Bring `CorrelationGraph` (`src/graphs.py`) up to the PyG PR spec in section 5: Pearson or Spearman, signed or absolute, threshold or top-k, and a `transform()` that returns per-sample `Data` objects sharing one `edge_index`. Start only after a TA agrees on the scope (section 9) | CPU, no data | Synthetic matrices; section 5 | The default arguments give the same `edge_index` and `edge_weight` as now (a test checks it), so P1-P7 do not change; new tests (for example `tests/test_corr_graph.py`) pass in the CI subset; docstrings | 8-10 |
 | Subset figures (error by age group, platform and cell type) and a pipeline diagram (data -> CpG selection -> graph -> model -> LSO evaluation) | CPU, no data | `results/gnn_pilot_p{1,2,7}/metrics_by_{age_group,platform,celltype}.csv`, `src/plot_style.py` | A new script (for example `src/plot_subsets.py`) rebuilds `figures/fig_subsets_*.png` from tracked CSVs only; the diagram is in `figures/`; captions say the scope | 5-6 |
 | `results/INDEX.md` (new): one line per results folder with its P-step (or "pilot" / "exploratory"), the script, the scope and the headline numbers with their MAE scale | CPU, no data | `results/*/config.json`, section 7, `log/`, `LOG.md`, `git log`. In `results/third_party/`, only the files teammates may read (`AGENTS.md`) | Every folder in `results/` is listed once; every number matches the CSV it cites | 3-4 |

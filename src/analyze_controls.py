@@ -22,8 +22,8 @@ outer test fold share one fitted model pair and one control-graph draw, and a co
 every seed. So the primary SE is two-way cluster-robust (clusters: (seed, fold) units and
 cohorts) with a t reference distribution (df = min(#units, #cohorts) - 1). p-values are
 Holm-corrected within each family of real-vs-control pairs, and equivalence is a TOST (the 90%
-CI inside +-``--margin`` years). Also reported: a sign-flip test over (seed, fold) units, and
-the Wilcoxon test and bootstrap over cohorts. The last two treat cohorts as independent and are
+CI inside +-``--margin`` years). Also reported: a sign-flip test over (seed, fold) units (Monte
+Carlo, 100,000 draws), and the Wilcoxon test and bootstrap over cohorts. The last two treat cohorts as independent and are
 anti-conservative: in the pilot, gcn vs gcn_er gave Wilcoxon p = 0.005 but p = 0.21 when whole
 (seed, fold) units were flipped. Also: cohorts won and the sample-weighted mean. ``--merge``
 treats the runs as one (models from runs on the same outer folds; checked), so they can be
@@ -297,8 +297,12 @@ def make_figure(tab: pd.DataFrame, path) -> None:
     for ax, protocol in zip(axes[0], protocols):
         s = t[t.protocol == protocol].set_index("label").reindex(labels)
         y = np.arange(len(labels))
-        ax.errorbar(s.mean_diff, y, xerr=[s.mean_diff - s.ci_low, s.ci_high - s.mean_diff], fmt="o",
-                    color=ps.PROTOCOL_COLORS[protocol], ecolor=ps.INK_2, elinewidth=1, capsize=2.5)
+        sec = s.kind.eq("control_secondary").to_numpy()
+        mid, lo, hi = (s[c].to_numpy(dtype=float) for c in ("mean_diff", "ci_low", "ci_high"))
+        for mask, color in ((~sec, ps.PROTOCOL_COLORS[protocol]), (sec, ps.INK_2)):   # secondary in grey
+            if mask.any():
+                ax.errorbar(mid[mask], y[mask], xerr=[(mid - lo)[mask], (hi - mid)[mask]], fmt="o", color=color,
+                            ecolor=ps.INK_2, elinewidth=1, capsize=2.5)
         for yi, (w, n) in enumerate(zip(s.wins, s.n_folds)):
             if pd.notna(n):
                 ax.text(1.0, yi, f"{int(w)}/{int(n)}", transform=ax.get_yaxis_transform(), ha="right", va="center",
@@ -308,20 +312,38 @@ def make_figure(tab: pd.DataFrame, path) -> None:
         ax.invert_yaxis()
         ax.grid(axis="y", visible=False)
         ax.set_xlabel("MAE(control) - MAE(real graph), years  (> 0: real graph helps)")
-        ax.set_title(f"{ps.PROTOCOL_LABELS[protocol]} (mean, 95% CI over folds; folds won at right)", fontsize=9)
+        ax.set_title(f"{ps.PROTOCOL_LABELS[protocol]} (mean and rough 95% t CI over (seed, fold) units;\n"
+                     "at right: units where the real graph has the lower MAE)", fontsize=9)
     fig.savefig(path, bbox_inches="tight")
     plt.close(fig)
     print("wrote", path)
 
 
-def make_cohort_figure(tab: pd.DataFrame, path, margin: float) -> None:
+def cohort_note(tab: pd.DataFrame, runs: list[str], seeds: list[int] | None) -> str:
+    """Scope line above the cohort figure; the reading only when the run's seeds are all used."""
+    t = tab[tab.subset == "all"]
+    scope = (f"{' + '.join(runs)}; LSO; {int(t.n_cohorts.max())} cohorts; "
+             f"{int(t.n_units.max())} (seed, fold) units")
+    if seeds:
+        return f"{scope}; seeds {', '.join(map(str, seeds))} only: a sensitivity check, not the reading"
+    v = verdicts(tab)
+    v = v[v.subset == "all"]
+    reading = "; ".join(f"{model_label(m, ' ')}: {r}" for m, r in zip(v.model, v.verdict))
+    return f"{scope}; {int(t.n_seeds.max())} seeds" + (f"\nReading (section 4, all cohorts): {reading}" if reading else "")
+
+
+def make_cohort_figure(tab: pd.DataFrame, path, margin: float, note: str = "") -> None:
     """Forest plot of the cohort-level test (``--cohort``).
 
     Left: real graph vs each control (the primary test), with the 90% CI (thick; the equivalence
-    test) and the 95% CI (thin) from the two-way cluster-robust SE, and the +-margin band.
-    Right: each model vs ElasticNet. Filled markers: all cohorts; open markers: without GSE147740.
+    test), the 95% CI (thin; not Holm-adjusted) from the two-way cluster-robust SE, the Holm p of
+    each control (all cohorts) and the +-margin band. Right: each model vs ElasticNet. Filled
+    markers: all cohorts; open markers: without GSE147740 (sensitivity). A secondary control is
+    grey in both panels. ``note`` (scope and reading; see ``cohort_note``) goes above the panels.
     """
     import matplotlib.pyplot as plt
+    from matplotlib.lines import Line2D
+    from matplotlib.patches import Patch
 
     import plot_style as ps
 
@@ -333,14 +355,23 @@ def make_cohort_figure(tab: pd.DataFrame, path, margin: float) -> None:
     subsets = list(dict.fromkeys(tab.subset))
     of_kind = {k: tab[tab.kind.str.startswith(k)] for k, _, _ in panels}     # 'control' includes the secondary
     rows = {k: list(dict.fromkeys(zip(t.model, t.reference))) for k, t in of_kind.items()}
+    sec = tab[tab.kind == "control_secondary"]
+    secondary = set(zip(sec.model, sec.reference)) | {(r, "enet") for r in sec.reference}
+    holm = tab[(tab.kind == "control") & (tab.subset == "all")].set_index(["model", "reference"]).p_holm
+
+    def row_label(m, r):
+        label = f"{model_label(m, ' ')} vs {model_label(r, ' ')}"
+        if (m, r) in secondary:
+            return label + "\n(secondary, not in the reading)"
+        return label + (f"\n(Holm p = {holm[(m, r)]:.2f}, all cohorts)" if (m, r) in holm.index else "")
+
     fig, axes = plt.subplots(1, 2, figsize=(12, 0.5 * max(len(r) for r in rows.values()) + 1.6), squeeze=False)
     for ax, (kind, xlabel, title) in zip(axes[0], panels):
         t = of_kind[kind]
         pairs_k = rows[kind]
         if kind == "control":
-            ax.axvspan(-margin, margin, color=ps.GRID, alpha=0.6, lw=0, label=f"+-{margin:g} years (equivalence)")
+            ax.axvspan(-margin, margin, color=ps.GRID, alpha=0.6, lw=0)
         ax.axvline(0, color=ps.INK, lw=0.8)
-        secondary = set(zip(t[t.kind == "control_secondary"].model, t[t.kind == "control_secondary"].reference))
         for j, subset in enumerate(subsets):
             s = t[t.subset == subset].set_index(["model", "reference"]).reindex(pairs_k)
             y = np.arange(len(pairs_k)) + (0.18 * j if len(subsets) > 1 else 0)
@@ -350,18 +381,21 @@ def make_cohort_figure(tab: pd.DataFrame, path, margin: float) -> None:
             ax.hlines(y, s.ci90_low, s.ci90_high, color=list(color), lw=3.2)
             for yi, x, c in zip(y, s.mean_diff, color):
                 ax.plot(x, yi, "o", ms=6, mfc=c if j == 0 else ps.SURFACE, mec=c, mew=1.4)
-            base = ps.ORANGE if kind == "control" else ps.BLUE
-            ax.plot([], [], "o", ms=6, mfc=base if j == 0 else ps.SURFACE, mec=base, mew=1.4,
-                    label=subset if subset != "all" else "all cohorts")
-        ax.set_yticks(np.arange(len(pairs_k)),
-                      [f"{model_label(m, ' ')} vs {model_label(r, ' ')}"
-                       + ("\n(secondary, not in the reading)" if (m, r) in secondary else "")
-                       for m, r in pairs_k], fontsize=8)
+        ax.set_yticks(np.arange(len(pairs_k)), [row_label(m, r) for m, r in pairs_k], fontsize=8)
         ax.invert_yaxis()
         ax.grid(axis="y", visible=False)
         ax.set_xlabel(xlabel, fontsize=8)
-        ax.set_title(f"{title} (mean over seed x cohort cells; 90% / 95% CI)", fontsize=9)
-        ax.legend(fontsize=7, loc="lower right" if kind == "control" else "lower left", frameon=False)
+        ax.set_title(f"{title} (mean over seed x cohort cells)", fontsize=9)
+    handles = [Patch(color=ps.GRID, alpha=0.6, label=f"±{margin:g} years (equivalence margin)"),
+               Line2D([], [], color=ps.INK_2, lw=3.2, label="90% CI (equivalence test)"),
+               Line2D([], [], color=ps.INK_2, lw=1, label="95% CI (not Holm-adjusted)")]
+    handles += [Line2D([], [], ls="", marker="o", ms=6, mfc=ps.INK_2 if j == 0 else ps.SURFACE, mec=ps.INK_2,
+                       mew=1.4, label="all cohorts" if subset == "all" else f"{subset} (sensitivity)")
+                for j, subset in enumerate(subsets)]
+    fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, 0.0), ncol=len(handles), fontsize=7,
+               frameon=False)                                     # below the panels, off the data
+    if note:
+        fig.suptitle(note, fontsize=9)
     fig.tight_layout()
     fig.savefig(path, bbox_inches="tight")
     plt.close(fig)
@@ -394,7 +428,8 @@ def main() -> None:
         v = verdicts(tab)
         if len(v):
             print(v.to_string(index=False))
-        make_cohort_figure(tab, FIGURES_DIR / f"fig_graph_controls_cohort{args.tag}.png", args.margin)
+        make_cohort_figure(tab, FIGURES_DIR / f"fig_graph_controls_cohort{args.tag}.png", args.margin,
+                           cohort_note(tab, runs, args.seeds))
         return
     tab = paired_table(runs, args.seeds)
     tab.to_csv(RESULTS_DIR / f"paired_controls{args.tag}.csv", index=False)

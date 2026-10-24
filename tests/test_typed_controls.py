@@ -142,7 +142,11 @@ def test_holm_family_has_only_the_three_primary_controls(monkeypatch, tmp_path):
         assert sorted(prim.reference) == sorted(models[2:5])
         assert np.allclose(prim.p_holm, holm(prim.p_cluster.to_numpy()))
         assert g[g.kind == "control_secondary"].p_holm.isna().all()
-    analyze_controls.make_cohort_figure(out, tmp_path / "fig.png", 0.3)      # draws the secondary arm too
+    note = analyze_controls.cohort_note(out, ["x"], None)
+    assert "Reading (section 4, all cohorts): RGCN" in note and "3 seeds" in note
+    sub = analyze_controls.cohort_note(out, ["x"], [1, 2])
+    assert "seeds 1, 2 only: a sensitivity check, not the reading" in sub and "Reading" not in sub
+    analyze_controls.make_cohort_figure(out, tmp_path / "fig.png", 0.3, note)   # draws the secondary arm too
     assert (tmp_path / "fig.png").stat().st_size > 0
 
 

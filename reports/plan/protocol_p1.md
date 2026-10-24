@@ -650,3 +650,19 @@ sample-weighted mean instead of the cohort mean; per-fold pairs as in the pilot
   - The RGCN run (23:25 entry) started at 23:54 from commit b8ef358, before these checks. Its
     queue (`run_p7_rgcn.sh`) retries any stop with `--resume`; a retry would import the code then
     committed. The analysis-side check covers the rule that a non-finite prediction stops the run.
+- 2026-10-24 02:48 PDT, after the RGCN run (23:25 entry). No rule changes; the result is read by
+  the 23:25 rule and recorded in `log/2026-10-23_lk_rgcn_controls.md`.
+  - The run (`results/gnn_pilot_lk_p7_rgcn`) ended at 02:26:40 in one try from commit b8ef358,
+    with no retry, so no later code came in through `--resume`. Its queue logged the commit but
+    did not check that `src/` was clean; the run started 8 s after that commit, and the only later
+    changes to `src/train_gnn.py` are the checks of the 00:50 entry. All 15 units have all six
+    models, and every prediction is finite.
+  - During the run the agent only counted finished model-folds and errors in its log. The results
+    were first read just after 02:26:47 (the last `date` before the analysis).
+  - Analysis as fixed: `analyze_controls.py --runs gnn_pilot_lk_p7_rgcn --cohort --tag
+    _lk_p7_rgcn`, the per-fold version, and the seeds 1-2 check (`--seeds 1 2 --tag
+    _lk_p7_rgcn_s12`); the rerun-noise check with the session script `rgcn_rerun_check.py`.
+  - A verification workflow (wf_e2ebd426-cb5, 5 agents) recomputed every number from the
+    predictions with its own code and found no error in the results. Its wording and figure
+    findings were applied before the result was recorded. The figure code of `analyze_controls.py`
+    changed after it (labels, legend, scope line; no number changes; the CSVs are byte-identical).
