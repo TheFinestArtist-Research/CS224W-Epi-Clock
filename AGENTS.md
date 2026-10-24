@@ -263,10 +263,10 @@ its name to the lists in `tests/conftest.py`.
 - Work on a branch `<initials>/<topic>` (`lk`, `ac`, `zr`) and open a small PR into `main`. Use
   merge commits only (no squash). Update a branch by merging `origin/main`; do not rebase shared
   branches. Commit hashes cited in logs must stay valid.
-- Never push to `main`. Never force-push. This is a team agreement: a private repo in a free GitHub
-  organization has no branch protection. The setup commits that Leonardo made on `main` on
-  2026-10-23, before any teammate was invited, were a one-time bootstrap. A teammate other than
-  the author reviews each PR; an agent's review helps but is not an approval.
+- Teammates never push to `main`. Leonardo, the repo owner, and his agent commit to `main`
+  directly (his decision, 2026-10-23); CI still runs on each push. Never force-push. This is a
+  team agreement: a private repo in a free GitHub organization has no branch protection. A
+  teammate other than the author reviews each PR; an agent's review helps but is not an approval.
 - Stage files by name. Never use `git add -A` or `git add .`. Never commit `desktop.ini`, `.env`
   files or personal files such as `CLAUDE.local.md`.
 

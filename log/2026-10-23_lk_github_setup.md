@@ -2,10 +2,10 @@
 
 - Author: Taehwan (Leonardo) Kim (lk)
 - Agent: Claude Code, Opus 5.5
-- Branches: lk/team-setup, lk/test-metrics-folder, lk/final-review-fixes (all merged into main),
-  lk/agent-archive-stays (last section)
-- Commits: see `git log 1ed3004..main` and the last section's branch
-- Time: 2026-10-22 to 2026-10-23 21:33 PDT (from `date`)
+- Branches: lk/team-setup, lk/test-metrics-folder, lk/final-review-fixes, lk/agent-archive-stays
+  (all merged into main)
+- Commits: see `git log 1ed3004..main`
+- Time: 2026-10-22 to 2026-10-23 23:00 PDT (from `date`)
 
 ## What changed
 - The repo is on GitHub: `TheFinestArtist-Research/CS224W-Epi-Clock` (private). `main` was pushed
@@ -203,3 +203,13 @@
   several MEDIUM items; all are fixed above.
 - For Leonardo: the Drive folder also lists a second Google account of Leonardo's as an Editor.
   Confirm that this account should keep access to the team-internal files.
+
+## Continued (2026-10-23 22:57-23:00 PDT): Leonardo commits to main directly
+- Leonardo's decision: he and his agent commit to `main` directly, with no branch or PR.
+  Teammates still work on branches and open PRs that another person reviews. `AGENTS.md` (Git)
+  and `README.md` (section 6) now say so.
+- `lk/agent-archive-stays` (41ce736) went into `main` by fast-forward; the branch was deleted.
+- Leonardo's second Google account keeps its Editor access on `Projects`. This answers the last
+  bullet of the section above.
+- `pytest -m "not thirdparty and not needs_data and not gpu"` with CUDA hidden: 259 passed, 42
+  deselected.
