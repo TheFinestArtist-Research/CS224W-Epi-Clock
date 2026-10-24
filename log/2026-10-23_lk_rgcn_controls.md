@@ -4,7 +4,7 @@
 - Agent: Claude Code, Opus 5.5
 - Branch: main (Leonardo commits to main directly)
 - Commits: see `git log` for this file
-- Time: 2026-10-23 23:23 PDT to (open; last update 2026-10-24 02:48) (from `date`)
+- Time: 2026-10-23 23:23 PDT to (open; last update 2026-10-24 03:41) (from `date`)
 
 ## What changed
 - Leonardo's decisions (in chat, "그냥 추천대로 갈게"): the P0 protocol is accepted as written;
@@ -77,7 +77,10 @@
   scratchpad), run by lk's agent on Leonardo's GPU (RTX 5070 Ti), started 2026-10-23 23:54 PDT,
   ended 2026-10-24 02:26 in one try (152.5 min).
 - The sweep (`run_p7_sweep.sh`, three runs `_lk_p7_sweep_t045_k03`, `_lk_p7_sweep_t080_k10`,
-  `_lk_p7_sweep_t045_k30`): started 2026-10-24 02:30 PDT from commit c2a5f33. Running.
+  `_lk_p7_sweep_t045_k30`): started 2026-10-24 02:30 PDT from commit c2a5f33. Leonardo asked to
+  pause at 02:59; the agent's stop missed the queue script, which resumed the run at 03:09. The
+  agent found and stopped it at 03:40, after it had started a new queue at 03:39 (commit f611d9c)
+  when Leonardo said to go on. Details in protocol section 8, 03:41 entry. Running.
 
 ## Results
 P7 RGCN with its controls (`results/gnn_pilot_lk_p7_rgcn`; protocol section 8, 23:25 rule and

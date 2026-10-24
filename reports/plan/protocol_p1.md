@@ -666,3 +666,18 @@ sample-weighted mean instead of the cohort mean; per-fold pairs as in the pilot
     predictions with its own code and found no error in the results. Its wording and figure
     findings were applied before the result was recorded. The figure code of `analyze_controls.py`
     changed after it (labels, legend, scope line; no number changes; the CSVs are byte-identical).
+- 2026-10-24 03:41 PDT, sweep run mechanics (no rule changes; no sweep result has been read).
+  - The first cell, `_lk_p7_sweep_t045_k03`, started at 02:30 from commit c2a5f33. At 02:59
+    Leonardo asked in chat to pause. The agent stopped the queue task and the training process,
+    with 13 of 50 units done. On Windows, stopping the task did not end the queue script itself.
+    It took the stop as a failed try and, after its 10-minute wait, resumed the run at 03:09
+    with `--resume`. So the run went on during the pause, from 03:09 to about 03:40, and the
+    agent noticed it only after it had started the new queue below.
+  - At 03:39, after Leonardo said to go on, the agent started a new queue (commit f611d9c; from
+    c2a5f33 only `analyze_controls.py` changed, which `train_gnn.py` does not import). It found
+    27 units done and continues from there. Both queues ran for about one minute; the old queue
+    and its training process were stopped at 03:40. The 27 units were each fitted once by one
+    process. `folds.csv` has 135 rows (27 units x 5 models) and no duplicate rows.
+  - Both queues appended to the same queue log, so some lines near 03:39 were overwritten there,
+    among them the new queue's commit line. The facts above come from the process list (start
+    times, command lines) and from the run's files.
