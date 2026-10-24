@@ -168,7 +168,10 @@ its name to the lists in `tests/conftest.py`.
   a section-4 equivalence result (±0.3 years; so far P1, and the (0.8, 10) cell of the P7 GCN
   sweep at the edge of the margin) supports "no useful graph effect", and only within that run's
   scope (for P1: one GCN at default settings, 10 seeds, one co-methylation graph, ComputAgeBench
-  LSO; for the sweep cell: the same GCN and seeds on the |r| >= 0.8, 10-partner graph).
+  LSO; for the sweep cell: the same GCN and seeds on the |r| >= 0.8, 10-partner graph). The
+  sweep's other cells, (0.45, 3) and (0.45, 30), are inconclusive, so the sweep cannot tell
+  whether P1's reading holds for those graphs; one control with Holm p < 0.05 is not a general
+  graph effect.
 - Pooled MAE and cohort-mean MAE are different scales. Use one scale per statement and name it.
 - Never drop studies or cohorts from the primary analysis. A result without a study (for example
   without GSE147740) is a sensitivity analysis, reported next to the primary one.

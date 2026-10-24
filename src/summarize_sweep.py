@@ -3,9 +3,10 @@
 Every cell of the sweep is one ``train_gnn.py`` run analyzed on its own with
 ``analyze_controls.py --runs <run> --cohort --tag <tag>``. This script only collects those results
 next to P1 (the |r| >= 0.45, 10-partner graph): per cell and control, the cohort-level mean d with
-its 90% and 95% CIs, the Holm p, the cell's reading (section 4 rule, all cohorts), GCN vs
-ElasticNet, and the size of the real and control graphs from the run's ``folds.csv``. It adds no
-test and no correction across cells (the protocol entry says how cells are read).
+its 90% and 95% CIs, the Holm p, the cell's reading (section 4 rule; all cohorts and each
+subset), GCN vs ElasticNet, and the size of the real and control graphs from the run's
+``folds.csv``. It adds no test and no correction across cells (the protocol entry says how cells
+are read).
 
 Outputs: results/sweep<tag>.csv and figures/fig_sweep<tag>.png.
 
@@ -70,11 +71,12 @@ def cell_rows(cell: dict, reference: bool) -> list[dict]:
         check_run(cell, folds, tab)
     size = folds[folds.protocol == "lso"].groupby("model")[["n_edges", "mean_degree", "n_isolated"]].mean()
     v = verdicts(tab)
-    reading = v[(v.model == "gcn") & (v.subset == "all")].verdict
+    v = dict(zip(v[v.model == "gcn"].subset, v[v.model == "gcn"].verdict))
     out = []
     for subset, g in tab[tab.model == "gcn"].groupby("subset"):
         base = {**{k: cell[k] for k in ("threshold", "cap", "run")}, "reference_cell": reference,
-                "subset": subset, "reading_all_cohorts": reading.iloc[0] if len(reading) else "not computed",
+                "subset": subset, "reading_all_cohorts": v.get("all", "not computed"),
+                "reading_subset": v.get(subset, "not computed"),
                 "real_n_edges": size.loc["gcn", "n_edges"], "real_mean_degree": size.loc["gcn", "mean_degree"],
                 "real_n_isolated": size.loc["gcn", "n_isolated"]}
         for _, r in g.iterrows():
@@ -89,33 +91,69 @@ def cell_rows(cell: dict, reference: bool) -> list[dict]:
     return out
 
 
-def make_figure(tab: pd.DataFrame, path, margin: float) -> None:
-    """One panel per control: each cell's mean d with 90% (thick) and 95% (thin) CIs, all cohorts."""
+def make_figure(tab: pd.DataFrame, path, margin: float, tag: str = "") -> None:
+    """One panel per control (no edges first): each cell's mean d with 90% (thick) and 95% (thin) CIs.
+
+    All cohorts. Each row names the cell's graph, size, reading and GCN vs ElasticNet; each bar its
+    Holm p and whether its 90% CI is inside the margin. The sensitivity subset is in the CSV only.
+    """
     import matplotlib.pyplot as plt
+    from matplotlib.lines import Line2D
+    from matplotlib.patches import Patch
 
     import plot_style as ps
 
     ps.apply_style()
     t = tab[tab.subset == "all"]
-    cells = list(dict.fromkeys(zip(t.threshold, t.cap, t.reference_cell)))
-    labels = [f"|r| >= {th:g}, {k} partners" + (" (P1)" if ref else "") for th, k, ref in cells]
-    fig, axes = plt.subplots(1, len(CONTROLS), figsize=(4.2 * len(CONTROLS), 0.55 * len(cells) + 1.6),
-                             sharey=True, squeeze=False)
-    names = {"gcn_rewired": "rewired", "gcn_er": "Erdos-Renyi", "gcn_empty": "no edges"}
-    for ax, ctrl in zip(axes[0], CONTROLS):
-        s = t[t.reference == ctrl].set_index(["threshold", "cap", "reference_cell"]).reindex(cells)
-        y = np.arange(len(cells))
+    key = ["threshold", "cap", "reference_cell"]
+    info = t.drop_duplicates(key).set_index(key)
+    cells = sorted(info.index, key=lambda c: info.loc[c, "real_mean_degree"])     # sparse to dense
+    enet = t[t.reference == "enet"].set_index(key)
+
+    def label(c):
+        th, k, ref = c
+        r = info.loc[c]
+        return (f"|r| >= {th:g}, top {k} partners per CpG" + ("\nP1 = reference cell (not rerun)" if ref else "")
+                + f"\nmean degree {r.real_mean_degree:.1f}; {r.real_n_isolated:.1f} isolated CpGs (mean over folds)"
+                + f"\nreading: {r.reading_all_cohorts}"
+                + f"\nGCN vs ElasticNet: {enet.loc[c, 'mean_diff']:+.2f} years")
+
+    def p_fmt(x):                                     # 3 digits near 0.05, so 0.0496 does not show as 0.05
+        return f"{x:.3f}" if abs(x - 0.05) < 0.005 else f"{x:.2f}"
+
+    def bound(x):                                     # one more digit when 3 digits would show the margin
+        return f"{x:+.4f}" if abs(abs(round(x, 3)) - margin) < 1e-9 else f"{x:+.3f}"
+
+    names = {"gcn_rewired": "rewired (same degrees)", "gcn_er": "Erdos-Renyi (same edge count)",
+             "gcn_empty": "no edges"}
+    order = ("gcn_empty", "gcn_rewired", "gcn_er")    # no edges first: a control can be worse than no graph
+    fig, axes = plt.subplots(1, len(order), figsize=(4.6 * len(order), 1.05 * len(cells) + 2.4),
+                             sharey=True, sharex=True, squeeze=False)
+    y = np.arange(len(cells))
+    for ax, ctrl in zip(axes[0], order):
+        s = t[t.reference == ctrl].set_index(key).reindex(cells)
         ax.axvspan(-margin, margin, color=ps.GRID, alpha=0.6, lw=0)
         ax.axvline(0, color=ps.INK, lw=0.8)
         ax.hlines(y, s.ci95_low, s.ci95_high, color=ps.ORANGE, lw=1)
         ax.hlines(y, s.ci90_low, s.ci90_high, color=ps.ORANGE, lw=3.2)
         ax.plot(s.mean_diff, y, "o", ms=6, color=ps.ORANGE)
-        ax.set_yticks(y, labels, fontsize=8)
-        ax.invert_yaxis()
+        for yi, (_, r) in zip(y, s.iterrows()):
+            ax.text(0.02, yi + 0.34, f"Holm p = {p_fmt(r.p_holm)}; 90% CI {bound(r.ci90_low)} to {bound(r.ci90_high)}: "
+                    f"{'inside' if r.equivalent else 'not inside'} ±{margin:g}", transform=ax.get_yaxis_transform(),
+                    fontsize=6.5, color=ps.INK_2, va="center", bbox=dict(fc=ps.SURFACE, ec="none", pad=0.5))
+        ax.set_yticks(y, [label(c) for c in cells], fontsize=7.5)
+        ax.set_ylim(len(cells) - 0.4, -0.6)
         ax.grid(axis="y", visible=False)
         ax.set_title(f"GCN: real graph vs {names[ctrl]}", fontsize=9)
-        ax.set_xlabel("MAE(control) - MAE(real), years (> 0: real graph helps)", fontsize=8)
-    fig.suptitle(f"Mean over seed x cohort cells, 90% / 95% CI; band: +-{margin:g} years", fontsize=9)
+        ax.set_xlabel("MAE(control) - MAE(real graph), years\n(> 0: the real graph has the lower error)", fontsize=8)
+    handles = [Patch(color=ps.GRID, alpha=0.6, label=f"±{margin:g} years (equivalence margin)"),
+               Line2D([], [], color=ps.ORANGE, lw=3.2, label="90% CI (equivalence test)"),
+               Line2D([], [], color=ps.ORANGE, lw=1, label="95% CI (not Holm-adjusted)")]
+    fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, 0.0), ncol=3, fontsize=7, frameon=False)
+    fig.suptitle("GCN graph-construction sweep (protocol_p1.md section 8): LSO, all cohorts, 10 seeds, cohort-mean "
+                 "MAE, mean over (seed, cohort) pairs\nEach cell is read on its own by the section 4 rule (Holm over "
+                 "its 3 controls; 'the graph helps' needs all 3 with Holm p < 0.05 and d > 0).\nNo correction across "
+                 f"the 3 new cells x 3 controls. Sensitivity without GSE147740: results/sweep{tag}.csv.", fontsize=8.5)
     fig.tight_layout()
     fig.savefig(path, bbox_inches="tight")
     plt.close(fig)
@@ -139,7 +177,7 @@ def main() -> None:
                                        "ci90_high", "p_holm", "reading_all_cohorts", "real_mean_degree",
                                        "real_n_isolated"]]
     print(show.round(3).to_string(index=False))
-    make_figure(tab, FIGURES_DIR / f"fig_sweep{args.tag}.png", args.margin)
+    make_figure(tab, FIGURES_DIR / f"fig_sweep{args.tag}.png", args.margin, args.tag)
 
 
 if __name__ == "__main__":

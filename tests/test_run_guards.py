@@ -102,6 +102,16 @@ def test_summarize_sweep_checks_the_run(monkeypatch, tmp_path):
     assert len(rows) == 8                                    # 2 subsets x (3 controls + ElasticNet)
     with pytest.raises(ValueError, match="is not the cell"):
         summarize_sweep.cell_rows(summarize_sweep.parse_cell("0.45:30:_c:gnn_pilot_c"), False)
+    tab = pd.read_csv(tmp_path / "paired_controls_cohort_c.csv")
+    tab.loc[(tab.subset != "all") & (tab.reference == "gcn_er"), ["ci90_low", "equivalent"]] = [-0.4, False]
+    tab.to_csv(tmp_path / "paired_controls_cohort_c.csv", index=False)
+    rows = pd.DataFrame(summarize_sweep.cell_rows(cell, False))
+    assert set(rows.reading_all_cohorts) == {"no useful graph effect"}     # the reading of all cohorts
+    assert dict(zip(rows.subset, rows.reading_subset)) == {"all": "no useful graph effect",
+                                                           "without GSE147740": "inconclusive"}
+    rows["reference_cell"], rows["real_mean_degree"], rows["real_n_isolated"] = False, 5.0, 3.0
+    summarize_sweep.make_figure(rows, tmp_path / "fig.png", 0.3, "_c")
+    assert (tmp_path / "fig.png").stat().st_size > 0
     write_run(tmp_path, "gnn_pilot_short", units=49)
     cohort_csv(tmp_path, "_short", "gnn_pilot_short")
     with pytest.raises(ValueError, match="not all 50"):

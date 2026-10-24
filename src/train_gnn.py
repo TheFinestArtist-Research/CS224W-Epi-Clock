@@ -130,9 +130,9 @@ ARCH_LABELS = {"enet": "ElasticNet", "lgbm": "LightGBM", "mlp": "MLP", "genet": 
                "senet": "Smoothed EN", "gcn": "GCN",
                "sage": "GraphSAGE", "gin": "GIN", "graphconv": "GraphConv", "gat": "GAT", "pna": "PNA",
                "rgcn": "RGCN"}
-GRAPH_LABELS = {"comethyl": "real graph", "rewired": "rewired", "er": "random ER", "empty": "no edges",
+GRAPH_LABELS = {"comethyl": "real graph", "rewired": "rewired", "er": "Erdos-Renyi", "empty": "no edges",
                 "prior": "gene/STRING", "prior_rewired": "gene/STRING rewired", "typed": "typed edges",
-                "typed_rewired": "typed, rewired", "typed_er": "typed, random ER", "typed_empty": "typed, no edges",
+                "typed_rewired": "typed, rewired", "typed_er": "typed, Erdos-Renyi", "typed_empty": "typed, no edges",
                 "typed_shuffled": "typed, relations shuffled"}
 
 
@@ -201,6 +201,15 @@ def model_label(name: str, sep: str = "\n") -> str:
     text = ("EN + " if residual else "") + ARCH_LABELS[arch]
     spec = name.partition("@")[2]
     return text + (f"{sep}({GRAPH_LABELS[graph]})" if graph else "") + (f"{sep}[{spec}]" if spec else "")
+
+
+def graph_desc(cfg: dict) -> str:
+    """The co-methylation graph settings of a run's config.json, for figure scope lines ('' if absent)."""
+    if "threshold" not in cfg or "max_degree" not in cfg:
+        return ""
+    g = f"co-methylation |r| >= {cfg['threshold']:g}, top {cfg['max_degree']} partners per CpG"
+    typed = any(parse_model(m)[1] == "rgcn" for m in cfg.get("models", []))
+    return f"typed graph ({g}; same gene; STRING)" if typed else f"graph: {g}"
 
 
 def model_seed(name: str, seed: int, fold: int) -> int:
@@ -341,7 +350,7 @@ def fit_lgbm(A_tr, y_tr, A_va, y_va, seed, args):
 
 
 class EvalOutOfMemoryError(RuntimeError):
-    """GPU memory ran out while predicting (``--eval-batch`` changes memory only, not results)."""
+    """GPU memory ran out while predicting (``--eval-batch`` changes memory and float rounding only)."""
 
 
 # Exit codes for queue scripts (protocol_p1.md section 8): what a stopped run needs next.
@@ -727,27 +736,38 @@ def summarize(pred: pd.DataFrame, out) -> pd.DataFrame:
 
 
 def make_figure(out, path, models) -> None:
-    """MAE per model and protocol, and the study-shift gap."""
+    """MAE per model and protocol, and the study-shift gap (only when both protocols ran)."""
+    import re
+    import textwrap
+
     import matplotlib.pyplot as plt
 
     import plot_style as ps
 
     pooled = pd.read_csv(out / "metrics_pooled.csv")
     ref = RESULTS_DIR / "elasticnet" / "metrics_summary.csv"
+    config = out / "config.json"
+    uses_graph = any(parse_model(m)[2] for m in models)
+    gd = graph_desc(json.loads(config.read_text())) if config.exists() and uses_graph else ""
     ps.apply_style()
     models = [m for m in models if m in set(pooled.model)]
-    width = max(12.5, 1.0 * len(models) + 4.5)
-    fig, axes = plt.subplots(1, 2, figsize=(width, 4.6), gridspec_kw={"width_ratios": [1.6, 1], "wspace": 0.28})
     protocols = [p for p in PROTOCOLS if p in set(pooled.protocol)]
+    both = len(protocols) > 1
+    if both:
+        fig, axes = plt.subplots(1, 2, figsize=(max(12.5, 1.0 * len(models) + 4.5), 4.6),
+                                 gridspec_kw={"width_ratios": [1.6, 1], "wspace": 0.28})
+    else:                                               # no empty gap panel; one bar per model
+        fig, ax = plt.subplots(figsize=(max(7.5, 1.3 * len(models) + 2.5), 4.6))
+        axes = [ax]
     n_seeds = pooled.seed.nunique()
     ax = axes[0]
     x = np.arange(len(models))
-    w = 0.36
+    w = 0.36 if both else 0.55
     for k, protocol in enumerate(protocols):
         sub = pooled[pooled.protocol == protocol].groupby("model")["mae"]
         means = np.array([sub.mean().get(m, np.nan) for m in models])
         sds = np.array([sub.std().get(m, 0.0) if n_seeds > 1 else 0.0 for m in models])
-        xx = x + (k - 0.5) * (w + 0.04)
+        xx = x + ((k - 0.5) * (w + 0.04) if both else 0)
         ax.bar(xx, means, width=w, color=ps.PROTOCOL_COLORS[protocol], label=ps.PROTOCOL_LABELS[protocol])
         if n_seeds > 1:
             ax.errorbar(xx, means, yerr=np.nan_to_num(sds), fmt="none", ecolor=ps.INK, elinewidth=1, capsize=2.5)
@@ -759,22 +779,26 @@ def make_figure(out, path, models) -> None:
             v = r.loc[protocol, "mae_mean"]
             ax.axhline(v, color=ps.PROTOCOL_COLORS[protocol], lw=1, ls="--", zorder=0,
                        label=f"ElasticNet, 10k CpGs, nested CV ({protocol}): {v:.2f}")
-    ax.set_xticks(x, [model_label(m) for m in models], fontsize=8)
+    wrap = lambda s: "\n".join(textwrap.fill(re.sub(r",(?=\S)", ", ", part), 15, break_on_hyphens=False,  # noqa: E731
+                                             break_long_words=False) for part in s.split("\n"))
+    ax.set_xticks(x, [wrap(model_label(m)) for m in models], fontsize=8)
     ax.grid(axis="x", visible=False)
     ax.set_ylabel("MAE (years)")
     ax.set_ylim(0, np.nanmax(pooled.mae) * 1.35)
-    ax.set_title(f"Test MAE, same {int(pd.read_csv(out / 'folds.csv').k.iloc[0]):,} CpGs for every model "
-                 f"({n_seeds} seed{'s' if n_seeds != 1 else ''})")
+    ax.set_title(f"{out.name}{'; ' + gd if gd else ''}\nTest MAE, same "
+                 f"{int(pd.read_csv(out / 'folds.csv').k.iloc[0]):,} CpGs for every model: pooled MAE"
+                 + (f", mean and SD over {n_seeds} seeds" if n_seeds > 1 else " (1 seed, no SD)")
+                 + "\n(descriptive; the graph test is the "
+                 "cohort-level test of analyze_controls.py --cohort)", fontsize=9)
     ax.legend(loc="upper left", fontsize=7.5, ncol=2)
-    ps.panel_label(ax, "a")
-
-    ax = axes[1]
-    if len(protocols) < 2:  # the gap needs both protocols
-        ax.set_axis_off()
-        fig.savefig(path)
+    if not both:                                        # the gap needs both protocols
+        fig.savefig(path, bbox_inches="tight")
         plt.close(fig)
         print("wrote", path)
         return
+    ps.panel_label(ax, "a")
+
+    ax = axes[1]
     gap = pooled.pivot_table(index=["model", "seed"], columns="protocol", values="mae").reset_index()
     gap["gap"] = gap["lso"] - gap["random"]
     g = gap.groupby("model")["gap"]
@@ -871,7 +895,9 @@ def main() -> None:
     ap.add_argument("--patience", type=int, default=20)
     ap.add_argument("--batch", type=int, default=128)
     ap.add_argument("--eval-batch", type=int, default=512,
-                    help="samples per forward pass when predicting (memory only; PNA/GAT may need less)")
+                    help="samples per forward pass when predicting, also on validation rows (memory; it can change "
+                         "float rounding, about 1e-5 years, and so in a near tie the early-stopping epoch; "
+                         "PNA/GAT may need less)")
     ap.add_argument("--lr", type=float, default=1e-3)
     ap.add_argument("--weight-decay", type=float, default=1e-4)
     ap.add_argument("--res-lr", type=float, default=1e-4, help="learning rate of correction models")

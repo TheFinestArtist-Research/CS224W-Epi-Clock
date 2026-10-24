@@ -3,7 +3,8 @@
 # Plan: answering the real question (2026-10-14)
 
 > **Status 2026-10-24:** P0-P6 done; P7 done except matched tuning and edge-type ablations; the
-> RGCN with its controls is done and the degree-cap sweep is running (`docs/PROJECT.md` section 7). The dates and status lines below are history.
+> RGCN with its controls and the GCN graph-construction sweep (threshold and degree cap, three
+> graphs) are done (`docs/PROJECT.md` section 7). The dates and status lines below are history.
 > Section 5: items 2-5 are fixed by the protocol; item 6 was decided with D12 on 2026-10-23 and
 > item 7 is open (`docs/PROJECT.md` section 9).
 

@@ -710,3 +710,37 @@ sample-weighted mean instead of the cohort mean; per-fold pairs as in the pilot
   - A verification workflow (wf_250d65fb-bf1, 5 agents) recomputed every number from the
     predictions with its own code and found no error in the results; its wording and disclosure
     findings are applied in the log.
+- 2026-10-24 12:08 PDT, sweep cell 3 and the sweep read (no rule changes; results in
+  `log/2026-10-23_lk_rgcn_controls.md`).
+  - Cell (0.45, 30) ran in one try in the queue started at 03:39 (commit f611d9c), from 06:21:29
+    to 11:44:10, with eval batch 128 as the 00:33 entry fixes. One process and no `--resume`;
+    `train_gnn.py` and the modules it imports did not change during the run. The only `src/`
+    commit during the run (ed24de5, 07:03) changed figure code in `analyze_controls.py`, which
+    `train_gnn.py` does not import. All 50 units have all five models, and every prediction is
+    finite.
+  - What was seen: by the agent's session record, it found the end of cell 3 with a grep of the
+    queue log for the try and DONE lines, so the pooled MAE table above DONE was not on screen.
+    No cell-3 MAE existed before about 06:29, so the 06:22 look (06:46 entry) could not show one.
+    Completeness checks without MAEs at 11:44:30; the analyses were first read at or just after
+    11:44:43. The sweep had ended at 11:44:10, so no read could change it.
+  - Seen before: the ElasticNet predictions are bitwise identical to cells 1-2's and equal P1's
+    to 1.4e-14. The no-edge arm chose the same epochs as in cells 1-2 and P1 in all 50 units, and
+    its predictions differ by at most 1.0e-5 years. Correction to the 00:33 entry: the eval batch
+    is not "memory only". It is also used on the validation rows that choose the epoch, so it
+    changes float rounding; here it changed no chosen epoch.
+  - Reading by the section 4 rule, all cohorts: (0.45, 30) inconclusive (vs rewired d = +0.32,
+    Holm p = 0.029; vs ER 90% CI up to +0.59; vs no edges 90% CI -0.16 to +0.24). Without
+    GSE147740 (sensitivity) also inconclusive.
+  - The sweep, by the 00:33 rule: the condition for "P1's reading holds over these graphs" is not
+    met. The sweep cannot tell for (0.45, 3) and (0.45, 30); (0.8, 10) reads "no useful graph
+    effect" at the edge of the margin. 0 of 3 cells read "helps" or "hurts"; 1 of 9 control tests
+    in 3 cells has Holm p < 0.05, uncorrected ((0.45, 30) vs rewired); it is not a general graph
+    effect.
+  - The design (00:33 entry, 10 seeds) is the agent's and has not been shown to Leonardo. No rule
+    changed after any sweep result.
+  - Verification: wf_d22b2fb5-78f (5 agents) recomputed every number and found no error in the
+    results; its wording and disclosure findings are applied in the log. After the read only
+    figure and label code changed (`train_gnn.py`: "Erdos-Renyi" label, pilot figure layout and
+    scope line, `--eval-batch` help; `summarize_sweep.py`: the sweep figure and a
+    `reading_subset` column; `analyze_controls.py`: a neutral axis label). The control CSVs are
+    byte-identical after re-rendering.

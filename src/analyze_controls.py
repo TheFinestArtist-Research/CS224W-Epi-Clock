@@ -50,7 +50,7 @@ from scipy import stats
 
 from config import FIGURES_DIR, RESULTS_DIR
 from data import study_groups
-from train_gnn import model_label, parse_model
+from train_gnn import graph_desc, model_label, parse_model
 
 DOMINANT_COHORT = "GSE147740"   # 1,024 samples; dominates the LSO error (sensitivity analysis)
 
@@ -284,12 +284,9 @@ def graph_note(runs: list[str]) -> str:
         path = RESULTS_DIR / run / "config.json"
         if not path.exists():
             continue
-        cfg = json.loads(path.read_text())
-        if "threshold" not in cfg or "max_degree" not in cfg:
-            continue
-        g = f"co-methylation |r| >= {cfg['threshold']:g}, top {cfg['max_degree']} partners per CpG"
-        typed = any(parse_model(m)[1] == "rgcn" for m in cfg.get("models", []))
-        notes.append(f"typed graph ({g}; same gene; STRING)" if typed else f"graph: {g}")
+        gd = graph_desc(json.loads(path.read_text()))
+        if gd:
+            notes.append(gd)
     return "; ".join(dict.fromkeys(notes))
 
 
@@ -328,7 +325,7 @@ def make_figure(tab: pd.DataFrame, path, note: str = "") -> None:
         ax.set_yticks(y, labels, fontsize=8)
         ax.invert_yaxis()
         ax.grid(axis="y", visible=False)
-        ax.set_xlabel("MAE(control) - MAE(real graph), years  (> 0: real graph helps)")
+        ax.set_xlabel("MAE(control) - MAE(real graph), years  (> 0: the real graph has the lower error)")
         ax.set_title(f"{ps.PROTOCOL_LABELS[protocol]}: per-fold pairs, a rough guide, not the primary test\n"
                      "(mean and rough 95% t CI over (seed, fold) units;\n"
                      "at right: units where the real graph has the lower MAE)", fontsize=9)
@@ -377,7 +374,7 @@ def make_cohort_figure(tab: pd.DataFrame, path, margin: float, note: str = "") -
     import plot_style as ps
 
     ps.apply_style()
-    panels = [("control", "MAE(control) - MAE(real graph), years  (> 0: real graph helps)",
+    panels = [("control", "MAE(control) - MAE(real graph), years  (> 0: the real graph has the lower error)",
                "Real graph vs control graph"),
               ("vs_enet", "MAE(ElasticNet) - MAE(model), years  (> 0: better than ElasticNet)",
                "Each model vs ElasticNet")]
@@ -387,6 +384,9 @@ def make_cohort_figure(tab: pd.DataFrame, path, margin: float, note: str = "") -
     sec = tab[tab.kind == "control_secondary"]
     secondary = set(zip(sec.model, sec.reference)) | {(r, "enet") for r in sec.reference}
     prim = tab[(tab.kind == "control") & (tab.subset == "all")].set_index(["model", "reference"])
+
+    def p_fmt(x):                                     # 3 digits near 0.05, so 0.0496 does not show as 0.05
+        return f"{x:.3f}" if abs(x - 0.05) < 0.005 else f"{x:.2f}"
 
     def bound(x):                                     # one more digit when 3 digits would show the margin
         return f"{x:+.4f}" if abs(abs(round(x, 3)) - margin) < 1e-9 else f"{x:+.3f}"
@@ -398,7 +398,7 @@ def make_cohort_figure(tab: pd.DataFrame, path, margin: float, note: str = "") -
         if (m, r) not in prim.index:
             return label
         p = prim.loc[(m, r)]
-        return (label + f"\nall cohorts: Holm p = {p.p_holm:.2f}\n90% CI {bound(p.ci90_low)} to "
+        return (label + f"\nall cohorts: Holm p = {p_fmt(p.p_holm)}\n90% CI {bound(p.ci90_low)} to "
                 f"{bound(p.ci90_high)}: {'inside' if p.equivalent else 'not inside'} ±{margin:g}")
 
     fig, axes = plt.subplots(1, 2, figsize=(12, 0.62 * max(len(r) for r in rows.values()) + 1.9), squeeze=False)

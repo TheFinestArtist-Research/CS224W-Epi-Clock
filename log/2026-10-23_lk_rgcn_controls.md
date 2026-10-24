@@ -4,7 +4,7 @@
 - Agent: Claude Code, Opus 5.5
 - Branch: main (Leonardo commits to main directly)
 - Commits: see `git log` for this file
-- Time: 2026-10-23 23:23 PDT to (open; last update 2026-10-24 06:46) (from `date`)
+- Time: 2026-10-23 23:23 PDT to (open; last update 2026-10-24 12:08) (from `date`)
 
 ## What changed
 - Leonardo's decisions (in chat, "그냥 추천대로 갈게"): the P0 protocol is accepted as written;
@@ -42,6 +42,20 @@
   and whether it is inside the margin, the sensitivity reading above the cohort panels, the
   per-fold title says it is not the primary test, and its unit counts sit outside the axes. One
   new test. Protocol section 8, 06:46 entry.
+- After the sweep (figures and labels only; no number changes): `src/train_gnn.py` labels the ER
+  control "Erdos-Renyi" (was "random ER"); its pilot figure names the run and graph, says that
+  the bars are pooled MAE (mean and SD over seeds; descriptive), has one centered bar per model
+  and no empty panel when only LSO ran, and wraps long labels; `graph_desc` gives the graph line
+  for both scripts. The `--eval-batch` help now says it also changes float rounding.
+  `src/summarize_sweep.py`: the sweep figure shows each cell's graph, size, reading and GCN vs
+  ElasticNet, each control's Holm p and 90% CI with inside/not inside the margin, a legend, and
+  the scope and "no correction across cells" in its title, with the no-edge panel first; the CSV
+  gets a `reading_subset` column. The control figures' axis label says "> 0: the real graph has
+  the lower error" (was "real graph helps"). Protocol section 8, 12:08 entry. After a final
+  recheck: labels with settings wrap without breaking words, the pilot figure names a graph only
+  when a model uses one and says "1 seed, no SD" for one seed, Holm p near 0.05 gets 3 digits,
+  and the sweep figure gives the mean isolated count with one decimal. `tests/test_run_guards.py`
+  checks `reading_subset` and draws the sweep figure.
 
 ## Checks
 - `pytest -m "not thirdparty and not needs_data and not gpu"` with CUDA hidden: 271 passed, 42
@@ -77,6 +91,11 @@
 - After the second figure change of `analyze_controls.py` (sweep cells 1-2): the same pytest
   subset with CUDA hidden: 281 passed, 42 deselected (with the new test). The four cell 1-2 CSVs
   are byte-identical before and after.
+- After the figure changes at the end of the sweep: the same pytest subset with CUDA hidden: 281
+  passed, 42 deselected. All nine RGCN and sweep control CSVs are byte-identical before and after
+  re-rendering; `sweep_lk_p7_sweep.csv` gains the `reading_subset` column and its other columns
+  are unchanged. Re-rendered: the control and pilot figures of the RGCN run and of the three
+  sweep cells, and the sweep figure.
 
 ## Runs
 - results/gnn_pilot_lk_p7_rgcn: commit b8ef358, `src/train_gnn.py --protocols lso --seeds 0 1 2
@@ -89,8 +108,8 @@
   pause at 02:59; the agent's stop missed the queue script, which resumed the run at 03:09. The
   agent found and stopped it at 03:40, after it had started a new queue at 03:39 (commit f611d9c)
   when Leonardo said to go on. Details in protocol section 8, 03:41 entry. Cell (0.45, 3) ended
-  at 04:24:15 and cell (0.8, 10) at 06:21:28 (117.1 min, one try); cell (0.45, 30) started at
-  06:21:29 and is running.
+  at 04:24:15 and cell (0.8, 10) at 06:21:28 (117.1 min, one try); cell (0.45, 30) ran from
+  06:21:29 to 11:44:10 (322.6 min, one try).
 
 ## Results
 P7 RGCN with its controls (`results/gnn_pilot_lk_p7_rgcn`; protocol section 8, 23:25 rule and
@@ -162,11 +181,12 @@ RGCN arm chose an epoch of 20 or later in every unit.
   instead of 14). Its wording findings are applied above. Its figure findings led to the
   `analyze_controls.py` figure changes (scope line and reading above the panels; Holm p per
   control; legend below the panels; "sensitivity" on the subset marker; the secondary arm grey in
-  both panels; per-fold title names (seed, fold) units). Not yet changed, because `train_gnn.py`
-  stays as it is while the sweep runs: the "random ER" label (should be "Erdos-Renyi"), and the
-  overlapping labels and empty right half of `fig_gnn_pilot_lk_p7_rgcn.png`.
+  both panels; per-fold title names (seed, fold) units). Deferred until the sweep ended (done
+  after it; see What changed): the "random ER" label (now "Erdos-Renyi"), and the overlapping
+  labels and empty right half of `fig_gnn_pilot_lk_p7_rgcn.png`.
 
-P7 GCN graph-construction sweep, cells 1-2 of 3 (interim; cell 3, (0.45, 30), is running).
+P7 GCN graph-construction sweep, cells 1-2 of 3 (recorded at 06:46 while cell 3 ran; cell 3 and
+the sweep reading follow below).
 Protocol section 8, 00:33 entry (the agent's design, not yet shown to Leonardo) and 06:46 entry.
 A cell (T, K) is the co-methylation graph with |r| >= T on inner-train rows, where each CpG keeps
 at most its K strongest partners before the graph is made undirected, so degrees can exceed K.
@@ -285,8 +305,8 @@ no correction across cells.
     4.45 +- 0.27, ER 4.73 +- 0.45, no edges 4.58 +- 0.71.
 - Both cells: median absolute error, bias and Pearson r per arm, and the per-study and subset
   tables are in `results/gnn_pilot_lk_p7_sweep_{t045_k03,t080_k10}/metrics_*.csv` (section 5).
-- Interim, 2 of 3 cells (a partial grid; the sweep is read when cell 3 is done, with
-  `summarize_sweep.py`):
+- Interim at 06:46, 2 of 3 cells (kept as written; the sweep reading below replaces it; a
+  partial grid; the sweep is read when cell 3 is done, with `summarize_sweep.py`):
   - The (0.8, 10) cell reads "no useful graph effect", by 0.0005 years on the no-edge bound.
     For the (0.45, 3) graph the sweep cannot tell (inconclusive; CIs above).
   - Because one cell is inconclusive, the 00:33 condition for "P1's reading holds over these
@@ -310,19 +330,130 @@ no correction across cells.
   counts and the unit-flip p with its own script). The `analyze_controls.py` figures now name
   the graph, give each control's 90% CI and whether it is inside the margin, show the
   sensitivity reading, mark the per-fold figure as not the primary test and put its unit counts
-  outside the axes; the CSVs are byte-identical. A one-agent recheck of this text
-  (wf_01d6ae20-1a2) found no wrong number, checked the new figure labels against the CSVs, and
-  led to the wording fixes now applied.
-  Deferred until the sweep ends (`train_gnn.py`): `fig_gnn_pilot_*` does not name the run or say
-  what its bars are (pooled MAE, SD over seeds), its bars sit left of their labels, and the
-  "random ER" label.
+  outside the axes; the CSVs are byte-identical. Deferred until the sweep ended (`train_gnn.py`;
+  done after it, see the next block): `fig_gnn_pilot_*` did not name the run or say what its bars
+  are (pooled MAE, SD over seeds), its bars sat left of their labels, and the "random ER" label.
+  A one-agent recheck of this text (wf_01d6ae20-1a2) found no wrong number, checked the new
+  figure labels against the CSVs, and led to the wording fixes now applied.
+
+P7 GCN graph-construction sweep, cell 3 and the sweep reading (recorded 2026-10-24 12:08; protocol
+section 8, 12:08 entry). Same scope, scale and conventions as the cells 1-2 block above.
+
+- Run: (0.45, 30), `results/gnn_pilot_lk_p7_sweep_t045_k30`, one try in the queue started at
+  03:39 (f611d9c), 06:21:29 to 11:44:10 (322.6 min), eval batch 128 as the 00:33 entry fixes. One
+  process and no `--resume`. During the run, `train_gnn.py` and every module it imports were as
+  in c2a5f33 (`train_gnn.py` changed after it; see What changed). The only `src/` commit during
+  the run (ed24de5, 07:03) changed figure code in `analyze_controls.py`, which `train_gnn.py`
+  does not import. 50 units x 5 models, no duplicate rows, all predictions finite, every fold MAE
+  in `folds.csv` equal to the one recomputed from the predictions, real and rewired graphs with
+  the same edge count in every unit, every GCN arm chose an epoch of 11 or later.
+- What was seen: by the agent's session record, it found the end of cell 3 with a grep of the
+  queue log for the try and DONE lines, so the pooled MAE table printed just above DONE was not
+  on screen. Its notes say only that it read the try and DONE lines.
+  No cell-3 MAE existed before about 06:29, so the 06:22 look at the end of cell 2 could not show
+  one. Completeness checks without MAEs at 11:44:30; the analyses were first read at or just after
+  11:44:43, when the cohort CSV was written. The sweep had ended at 11:44:10. File times cannot
+  show reads.
+- Seen before: P1; cells 1-2 (read while cell 3 was queued or running; its settings were fixed at
+  00:33); the seed-0 graph sizes of the 00:33 pass. The `enet` predictions are bitwise identical
+  to cells 1-2's and equal P1's to 1.4e-14. The `gcn_empty` arm chose the same epoch as in cells
+  1-2 and P1 in all 50 units; its predictions differ from theirs by at most 1.0e-5 years (447 of
+  74,180 differ from cells 1-2's) and its validation MAEs by at most 3e-8. The eval batch enters
+  validation as well as prediction, so it changes float rounding, not only memory; here it
+  changed no chosen epoch.
+- Graph sizes (`folds.csv`; min-max over 50 units; 2,000 CpGs): mean degree 48.2-54.2 (real,
+  rewired; mean 50.3) and 48.0-53.9 (ER); isolated CpGs 0-16 (real, rewired; mean 4.8, the same
+  count as P1's graph in every unit) and 0 (ER). 2.8-2.9 times P1's edge count in every unit. By
+  construction P1's graph is a subgraph of this one (same |r| ranking, top 10 within top 30);
+  edge lists are not saved, so this was checked by counts only.
+- Cell (0.45, 30), dense. **Reading: inconclusive**, so the sweep cannot tell for this graph.
+  All cohorts:
+  - vs rewired: d = +0.32 (95% CI +0.08 to +0.57; 90% CI +0.12 to +0.53; Holm p = 0.029);
+  - vs Erdos-Renyi: d = +0.31 (95% CI -0.03 to +0.64; 90% CI +0.02 to +0.59; Holm p = 0.15);
+  - vs no edges: d = +0.04 (95% CI -0.20 to +0.28; 90% CI -0.16 to +0.24; Holm p = 0.73).
+  - gcn has a lower cohort-mean MAE than its rewired control (Holm p = 0.029), but not all three
+    controls have Holm p < 0.05, so "the graph helps" does not hold. The rewired and ER 90% CIs
+    reach +0.53 and +0.59, so "no useful graph effect" does not hold. Only the no-edge control is
+    inside +-0.3.
+  - Without GSE147740 (sensitivity; it does not change the reading): also inconclusive. d =
+    +0.32 vs rewired (Holm p = 0.036), +0.34 vs ER (Holm p = 0.083), +0.07 vs no edges (90% CI
+    -0.13 to +0.27). In this subset the Wilcoxon p vs no edges is 0.029 (anti-conservative; the
+    sign-flip p over units is 0.55).
+  - Also reported, not used to decide (rewired, ER, no edges; all cohorts): cohorts where gcn has
+    the lower error 37, 35 and 25 of 44; sign-flip p over units 0.014, 0.070 and 0.73; Wilcoxon p
+    < 0.001, < 0.001 and 0.064; bootstrap 95% CI over cohorts +0.20 to +0.46, +0.08 to +0.49 and
+    -0.15 to +0.21. The Wilcoxon test and the bootstrap treat cohorts as independent, so they are
+    anti-conservative (section 4); vs ER they exclude 0 while the primary test does not.
+  - How fragile the rewired result is (descriptive, not part of the rule): Holm p stays below
+    0.05 in 43 of 44 cohort leave-outs (the other gives 0.051) and in 46 of 50 unit leave-outs,
+    but only in 5 of 10 seed leave-outs (seed 7 out gives 0.17). Without the two units that add
+    the most to d (s7 f3 and s6 f2; GSE147740 is their whole validation set) d is +0.21 with
+    Holm p = 0.12. The reading stays inconclusive in every leave-out.
+  - Cohort-mean MAE (all cohorts; descriptive): gcn 4.87, no edges 4.91, rewired 5.20, ER 5.18.
+    The rewired and ER arms are 0.28 and 0.26 years above the no-edge arm (post hoc, same
+    two-way SE: 95% CI +0.02 to +0.55 and -0.12 to +0.65; not a protocol test). So 0.28 of the
+    +0.32 d vs rewired is the rewired arm's excess over no edges. Much of the ER excess comes from
+    one unit (s2 f1: ER test MAE 12.24 at a normal validation MAE of 2.58).
+  - Sample-weighted mean d (all cohorts): +0.37 (rewired), +0.14 (ER), -0.01 (no edges).
+  - Per fold (50 units; mean of fold MAEs; a rough guide): d = +0.38 vs rewired (95% t CI -0.05
+    to +0.81; gcn better in 30 of 50), +0.18 vs ER (-0.42 to +0.78; 33 of 50), -0.02 vs no edges
+    (-0.47 to +0.42; 26 of 50).
+  - GCN vs ElasticNet (descriptive; the same-run ElasticNet, the same fits as P1's; cohort-mean
+    MAE, all cohorts): worse by 0.93 years (95% CI 0.62 to 1.23). gcn has the lower error in 2 of
+    44 cohorts, and in 2 of 50 units per fold.
+  - Pooled MAE, mean +- SD over 10 seeds: ElasticNet 3.35 +- 0.12, gcn 4.59 +- 0.58, rewired
+    4.96 +- 0.62, ER 4.73 +- 0.67, no edges 4.58 +- 0.71. Median absolute error, bias, Pearson r
+    and the per-study and subset tables: `results/gnn_pilot_lk_p7_sweep_t045_k30/metrics_*.csv`.
+- The sweep (00:33 rule; `summarize_sweep.py`: `results/sweep_lk_p7_sweep.csv`,
+  `figures/fig_sweep_lk_p7_sweep.png`; Holm within each cell, no correction across cells). The
+  design is the agent's (00:33 entry; 10 seeds, not section 6's 3), and Leonardo has not seen it.
+  - The 00:33 condition for "P1's reading holds over these graphs" is not met. The sweep cannot
+    tell for the sparse (0.45, 3) and the dense (0.45, 30) graphs (inconclusive; CIs above). The
+    (0.8, 10) graph reads "no useful graph effect", by 0.0005 years on the no-edge bound (and is
+    inconclusive without GSE147740). This is not evidence against P1's reading, and it does not
+    show that the graph matters for any of these graphs.
+  - 0 of 3 cells read "the graph helps" or "the graph hurts". 1 of 9 control tests in 3 cells
+    has Holm p < 0.05, uncorrected across cells (all cohorts; also 1 of 9 without GSE147740): in
+    the dense cell gcn has a lower cohort-mean MAE than its rewired control (d = +0.32; Holm p =
+    0.029; seed-sensitive, see above). By the 00:33 rule this is not a general graph effect. In
+    the same cell gcn is within +-0.3 years of no edges (d = +0.04; 90% CI -0.16 to +0.24), and
+    0.28 years of the +0.32 is the rewired arm's excess over no edges.
+  - In all four graphs (with P1) gcn trails the same-run ElasticNet, the same fits in every
+    cell, by 0.93-1.07 years (cohort-mean MAE, all cohorts, 10 seeds; every 95% CI excludes 0).
+  - For the write-up (one GCN at P1's settings, hidden 32 and 2 layers; ComputAgeBench training
+    set, LSO, 44 cohorts; 10 seeds; cohort-mean MAE; the agent's design, pending Leonardo's
+    review): over four co-methylation graphs from one rule (|r| >= 0.45 with 3, 10 or 30
+    partners per CpG, and |r| >= 0.8 with 10), no graph gave the GCN a clearly lower error than
+    the same GCN with no edges (mean d -0.11 to +0.04 years; every 95% CI includes 0; every Holm
+    p 0.73 or more). Against no edges alone, the real graph is within +-0.3 years for three of
+    the four graphs (all but (0.45, 3)). Two graphs, P1's and (0.8, 10), read "no useful graph
+    effect": the real graph is within +-0.3 years of all three controls ((0.8, 10) only just).
+    For (0.45, 3) and (0.45, 30) the test cannot tell. The densest graph was not clearly better
+    than no edges (d = +0.04; 90% CI -0.16 to +0.24). Its rewired and ER controls had higher
+    errors than no edges, by 0.28 and 0.26 years (post hoc, not a protocol test; 95% CI +0.02 to
+    +0.55 and -0.12 to +0.65, so the ER gap is not clear).
+- Files in `results/`: `paired_controls_cohort_lk_p7_sweep_t045_k30.csv` (primary),
+  `paired_controls_lk_p7_sweep_t045_k30.csv` (per fold) and `sweep_lk_p7_sweep.csv` (the sweep).
+  Figures in `figures/`: `fig_graph_controls_cohort_lk_p7_sweep_t045_k30.png`,
+  `fig_graph_controls_lk_p7_sweep_t045_k30.png`, `fig_gnn_pilot_lk_p7_sweep_t045_k30.png` and
+  `fig_sweep_lk_p7_sweep.png`.
+- Verification: workflow wf_d22b2fb5-78f (5 agents: recomputation, integrity, protocol and
+  wording, figures, skeptic). Every cell-3 CSV value and every row of the sweep table matched an
+  independent recomputation (largest gap 8.9e-16), and no agent could change a reading (the
+  skeptic tried 104 leave-outs and a rewiring-artifact check: the rewired graphs keep the degree
+  sequence exactly). Fixed after it: two numbers rounded twice (per-fold d vs no edges, -0.03 ->
+  -0.02; bootstrap low end vs no edges, -0.16 -> -0.15), "ElasticNet equals P1's exactly" (it
+  equals P1's to 1.4e-14), the write-up's "two of four graphs are equivalent to no graph" (three
+  of four are within +-0.3 of no edges; two read "no useful graph effect"), the "does not hold"
+  wording, the fragility and outlier notes, and the disclosures. The agent checked the
+  leave-one-out counts and the post-hoc CIs with its own script. Code changed after the read
+  (figures and labels only; see What changed).
 
 ## Open questions
 - Leonardo: send the TA question (who sends it, and where: Ed, office hours or email).
 
 ## Next steps
-- The sweep: when cell 3 ends, analyze it, run `summarize_sweep.py`, verify, and record the
-  sweep's reading here, in a protocol section 8 entry and in `docs/PROJECT.md` section 7.
-- After the sweep: the `train_gnn.py` figure fixes listed under Results (verification).
-- Show Leonardo the sweep design (00:33 entry; 10 seeds, not section 6's 3), cells 1-2 and the
-  RGCN result.
+- Show Leonardo the sweep design (00:33 entry; 10 seeds, not section 6's 3), the sweep's reading
+  and the RGCN result; ask whether the design and the 10 seeds are OK.
+- Optional later: `summarize_sweep.py` checks only some config keys (threshold, cap, seeds,
+  protocols, models); the other settings were compared by hand (verification).
