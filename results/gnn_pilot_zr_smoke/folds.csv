@@ -1,0 +1,4 @@
+protocol,seed,fold,model,n_train,n_val,k,time_s,prep_s,best_alpha_index,n_nonzero,n_test,test_mae,best_epoch,epochs_run,val_mae,n_edges,mean_degree,n_isolated
+lso,0,0,enet,4876,1027,2000,0.0,30.0,39.0,783.0,1515,4.045723945165669,,,,,,
+lso,0,0,mlp,4876,1027,2000,0.3,30.0,,,1515,6.598974280210706,0.0,3.0,6.433825085171789,,,
+lso,0,0,gcn,4876,1027,2000,5.0,30.0,,,1515,29.227962255902188,-1.0,3.0,27.273870487252484,17898.0,17.898000717163086,1.0

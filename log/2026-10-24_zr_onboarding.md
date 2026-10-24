@@ -94,3 +94,35 @@
 ## Protocol notes
 - No closed files or per-epoch test metric files were opened, searched or loaded.
 - No experiment reading rule was changed; no experimental performance claim was produced.
+
+## Continued (2026-10-24 12:56:18-13:00:17 -07:00): shared data checks and smoke
+
+- User supplied Data path: E:\Google Drive\zr92@stanford.edu streaming\.shortcut-targets-by-id\1sMqAFJDHcczOplIS7zpeoiWbC_I_HNiG\Projects\Data.
+- Verified that it is absolute and contains processed/. Read only Data/README.md for its data inventory and access rules.
+- Set CS224W_DATA only in the commands below; no persistent Windows setting was changed.
+- The sandbox initially denied access to Data; the approved checks ran outside the sandbox.
+- Data and closed paths remained unchanged; no closed folder was listed, searched or opened.
+
+### Checks
+- Exact test command, preceded by setting CS224W_DATA to the supplied path:
+  `& 'E:\Program Files\Python312\python.exe' -B -m pytest -m 'not thirdparty' -q --tb=short`
+- Result: 292 passed, 31 deselected, 0 skipped, 2 warnings in 158.16 seconds.
+- This checkout has 22 more tests than the README's expected 270 passing non-thirdparty tests.
+- Warnings: six duplicate benchmark metadata sample IDs are collapsed by the existing loader; the existing memmap test warns about a non-writable NumPy array passed to torch.from_numpy. No setup errors.
+
+### Smoke run
+- Run by zr using Codex on Windows 11, i9-14900F, 95.8 GiB RAM, RTX 4070 12 GiB, global Python 3.12.9 and torch 2.6.0+cu126.
+- Commit it ran on: 0e75ab8334148402e5d1f6bd9f4c3bb5ceb76898.
+- Recorded launch/end-check window: 2026-10-24 12:59:15-13:00:17 -07:00, from standalone Get-Date commands. Script/config runtime: 0.6 minutes.
+- Exact PowerShell command:
+  `$env:CS224W_DATA = 'E:\Google Drive\zr92@stanford.edu streaming\.shortcut-targets-by-id\1sMqAFJDHcczOplIS7zpeoiWbC_I_HNiG\Projects\Data'; & 'E:\Program Files\Python312\python.exe' -u -B src/train_gnn.py --seeds 0 --folds 0 --protocols lso --models enet mlp gcn --epochs 3 --out-tag _zr_smoke`
+- Completed once, exit 0, device cuda. No --resume, --overwrite or retry.
+- Outputs: results/gnn_pilot_zr_smoke/ (config, predictions, fold table and metric tables) and figures/fig_gnn_pilot_zr_smoke.png.
+- Checked config: seed 0, fold 0, LSO, enet/mlp/gcn, 3 epochs, CUDA, _zr_smoke; expected result files and PNG exist.
+- This is only a one-fold, one-seed, three-epoch execution check. No smoke MAE values are transcribed here or used as research results.
+
+### Remaining items
+- Private GitHub SSH authentication still needs attention; main freshness remains unverified.
+- The user-specified working clone remains in OneDrive. Use a non-synced clone for ongoing work under the team rules.
+- Proposed tasks above remain unclaimed and unstarted.
+- Commit only this log, results/gnn_pilot_zr_smoke/ and figures/fig_gnn_pilot_zr_smoke.png locally. Ask the user before any push.
