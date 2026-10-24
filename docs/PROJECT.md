@@ -218,7 +218,7 @@ Nov 11 to Dec 10 (final):
 | P4 | RelAge-GNN under LSO on the Kaggle data | done and analyzed |
 | P5 | graphage-seq under LSO on the Kaggle data | done and analyzed |
 | P6 | Baselines on the same Kaggle folds and rows | done |
-| P7 | GAT, GIN and GraphSAGE with the four graph arms | done; RGCN, matched tuning, edge-type ablations and the degree-cap sweep not run |
+| P7 | GAT, GIN and GraphSAGE with the four graph arms; RGCN with its controls | GAT, GIN, GraphSAGE done; RGCN controls fixed (protocol section 8, 2026-10-23 23:25), run next; matched tuning, edge-type ablations and the degree-cap sweep not run |
 | P8 | GraphAge- and RelAge-style heads in our pipeline | not run |
 | P9 | AA1/AA2 for the new GNNs, explanations, subset tables | not run |
 | P10 | Optional robustness runs | not run |
@@ -236,7 +236,7 @@ in `AGENTS.md` for every number.
 | Bring `CorrelationGraph` (`src/graphs.py`) up to the PyG PR spec in section 5: Pearson or Spearman, signed or absolute, threshold or top-k, and a `transform()` that returns per-sample `Data` objects sharing one `edge_index`. Start only after a TA agrees on the scope (section 9) | CPU, no data | Synthetic matrices; section 5 | The default arguments give the same `edge_index` and `edge_weight` as now (a test checks it), so P1-P7 do not change; new tests (for example `tests/test_corr_graph.py`) pass in the CI subset; docstrings | 8-10 |
 | Subset figures (error by age group, platform and cell type) and a pipeline diagram (data -> CpG selection -> graph -> model -> LSO evaluation) | CPU, no data | `results/gnn_pilot_p{1,2,7}/metrics_by_{age_group,platform,celltype}.csv`, `src/plot_style.py` | A new script (for example `src/plot_subsets.py`) rebuilds `figures/fig_subsets_*.png` from tracked CSVs only; the diagram is in `figures/`; captions say the scope | 5-6 |
 | `results/INDEX.md` (new): one line per results folder with its P-step (or "pilot" / "exploratory"), the script, the scope and the headline numbers with their MAE scale | CPU, no data | `results/*/config.json`, section 7, `log/`, `LOG.md`, `git log`. In `results/third_party/`, only the files teammates may read (`AGENTS.md`) | Every folder in `results/` is listed once; every number matches the CSV it cites | 3-4 |
-| Final-Colab skeleton in `notebooks/` (new) that rebuilds from public Hugging Face data, for graders who cannot open our Drive folder | CPU (Colab) | `src/download_computage.py` (pinned `config.HF_REVISION`), `src/build_common_cpgs.py`, `requirements-colab.txt`, D12 (section 9) | A fresh Colab runtime with no team Drive access runs download -> common CpGs -> one LSO fold of ElasticNet and GCN; every cell has a comment; no team-internal file or third-party code (see the Data folder's `README.md`) | 6-10 |
+| Final-Colab skeleton in `notebooks/` (new) that rebuilds from public Hugging Face data, for graders who cannot open our Drive folder | CPU (Colab) | `src/download_computage.py` (pinned `config.HF_REVISION`), `src/build_common_cpgs.py`, `requirements-colab.txt`, the D12 decision (section 9) | A fresh Colab runtime with no team Drive access runs download -> common CpGs -> one LSO fold of ElasticNet and GCN; every cell has a comment; no team-internal file or third-party code (see the Data folder's `README.md`) | 6-10 |
 | GenAge/CellAge enrichment on the existing `results/gnn_final/` models: real graph vs its rewired and no-edge controls, a top-N sweep, overlap of top genes across seeds, and a figure. `results/explain/` already holds the top-100 test for the seed-averaged ranking; `src/explain.py` writes there and has no `--out-tag` yet, so add one first | CPU, needs the data | `results/gnn_final/models_s{0,1,2}.pt`, `processed/train_common_*`, `processed/cpg_gene_map.parquet`, `external/genage/`, `external/cellage/` | Outputs in a new folder; the tracked `results/explain/` is unchanged; each test states its universe and top N | 5-6 |
 | Blog outline in `reports/blog/` (new): sections mapped to the five blog grading items (section 3), the planned figures with draft captions, and the PyG code snippets to show | CPU, no data | Section 3, section 7, `figures/`, `src/graphs.py`, `src/gnn_models.py` | The first line is "By <names> as part of the Stanford CS224W course project."; every figure is marked existing or planned; no result is claimed beyond the reading rules | 2-3 |
 
@@ -247,9 +247,22 @@ chat.
 
 | Decision | What is open | Blocks | Needed by |
 |---|---|---|---|
-| RGCN control definition (P7) | How to build the rewired, Erdos-Renyi and no-edge controls for a graph with several edge types | The RGCN runs of P7 (section 6) | not set (milestone Nov 10) |
-| Plan section 5 defaults (`reports/plan/plan_real_question.md`) | Proposed on 2026-10-14 and never closed. Items 2-5 (raw input, seed counts, R1 epoch selection, Kaggle folds) are what the protocol (P0) fixed and the runs used. Item 1 (GraphAge r2) is past: the run finished. Items 6 (Colab and unlicensed code) and 7 (asking the RelAge authors about file order) are open | Item 6: the final Colab | with D12 |
-| D12: public code and data for graders (`reports/plan/github_migration_plan.md`) | A curated public repo plus a public data subset, or a Colab notebook that rebuilds from public Hugging Face data. Some files can never go public (D12 lists them) | The final-Colab task (section 8); the Colab must reproduce every result | Nov 1 |
-| PyG PR: TA contact | Who contacts a TA, and the scope the TA agrees to. No TA contact is recorded (section 5) | The `CorrelationGraph` task (section 8) and the PR draft for the milestone | not set (milestone Nov 10) |
+| Plan section 5, item 7 (`reports/plan/plan_real_question.md`) | Whether to ask the RelAge authors about their file order (default: not needed). Items 1-5 are past or fixed by the protocol; item 6 was decided with D12 (below) | Nothing now | not set |
+| PyG PR: TA contact | Who contacts a TA, and the scope the TA agrees to. No TA contact is recorded (section 5). The same message should ask whether the D12 Colab plan (below) meets "the Colab must reproduce every result" | The `CorrelationGraph` task (section 8) and the PR draft for the milestone | not set (milestone Nov 10) |
 | Lifting the P3-P5 test-blindness rule (`AGENTS.md`) | When every decision that uses the P3-P5 test folds is made | Opening the P3-P5 per-epoch logs and `Data/runs_with_test_metrics/` | planned for about early December |
-| Protocol P0 defaults (`reports/plan/protocol_p1.md`) | Whether Leonardo approves them; lines 5-6 say he has not reviewed them yet. Results are read by the protocol as written (`AGENTS.md`) | The milestone results draft relies on them | not set |
+
+Decided by Leonardo on 2026-10-23:
+- **Protocol P0:** approved as written (`reports/plan/protocol_p1.md`, section 8, 23:25 entry).
+- **RGCN controls (P7):** each relation rewired on its own, each relation replaced by an
+  Erdos-Renyi graph, and no edges, as the three controls of the section 4 test; a
+  relations-shuffled arm is reported as a secondary control (same protocol entry).
+- **D12, public code and data for graders:**
+  - Data: the Colab downloads ComputAgeBench from Hugging Face at the pinned revision and builds
+    the inputs with our scripts. We do not upload data anywhere.
+  - Code: a separate public GitHub repo with only our own code, made near the end after
+    Leonardo's OK. It leaves out everything D12 lists (the third-party patches, the tests with
+    the authors' code, the CC BY-NC source, personal lines).
+  - Heavy runs: the Colab runs a small part live (download, common CpGs, one LSO fold) and loads
+    our saved result tables for the rest. P3-P5 appear only as saved result tables: no
+    third-party code or weights.
+  - Still to check: ask a TA whether this meets "the Colab must reproduce every result".

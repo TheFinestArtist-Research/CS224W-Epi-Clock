@@ -2,8 +2,9 @@
 
 Written 2026-10-15 at about 02:40 PDT (commit 0c7cd0e), before any P1 run started. It fixes the settings and the tests for
 P1 (GCN graph controls with 10 seeds) and the rules that later steps (P2-P6 in
-`plan_real_question.md`) reuse. The settings are the defaults proposed to Leonardo on 2026-10-14;
-he has not reviewed them yet. Any change goes in section 8 with its date and reason. A change
+`plan_real_question.md`) reuse. The settings are the defaults proposed to Leonardo on 2026-10-14.
+On 2026-10-23 he accepted sections 1-7 and the section 8 entries as written, after a summary in
+chat (section 8, 23:25 entry). Any change goes in section 8 with its date and reason. A change
 made after P1 results exist is reported as a change, and the result under the original rule is
 reported too.
 
@@ -480,3 +481,85 @@ sample-weighted mean instead of the cohort mean; per-fold pairs as in the pilot
   - Leonardo has not yet decided when the P3-P5 rule ends. Open decisions on those test folds:
     rerunning the four runs that hit the epoch cap, a shuffled-graph control for P4 and P5, more
     seeds. Anyone who takes part in them should know the above.
+- 2026-10-23 23:25 PDT, Leonardo's approval, and the RGCN controls for P7. Written before the code
+  for the new controls, and before any RGCN run under this protocol. Corrected before its first
+  commit and before the run (see the 23:46 entry).
+  - On 2026-10-23, in chat, Leonardo accepted the plan recommended to him ("그냥 추천대로 갈게",
+    "I'll go with the recommendations"). It had three parts: (1) accept sections 1-7 and the
+    section 8 entries above as written, after a summary of their contents in chat; (2) the RGCN
+    controls below, as proposed to him in chat before this entry; (3) D12 (`docs/PROJECT.md`
+    section 9). Nothing in sections 1-7 or in the entries above changes.
+  - RGCN (`rgcn`) uses the typed graph: three relations over the same selected CpGs, built per
+    outer fold. Relation 0 is the co-methylation graph of section 3 (inner-train rows). Relation 1
+    links CpGs annotated to the same gene on the same chromosome (nearest first). Relation 2 links
+    CpGs whose genes are linked in STRING v12 (score >= 700; highest score first). In relations 1
+    and 2 each CpG keeps at most 10 partners before the graph is made undirected, and they use no
+    methylation data. Every relation stores both directions of each edge.
+  - Arms, with the same model seed (paired initial weights and batch order), as in P1 and P7:
+    - *real*: `rgcn` (the typed graph);
+    - *rewired*: `rgcn_typed_rewired`, each relation rewired on its own with degree-preserving
+      double-edge swaps (10 per edge, seed = graph seed + relation index), so every node keeps
+      its degree in every relation;
+    - *Erdos-Renyi*: `rgcn_typed_er`, each relation replaced by G(n, p) with the same expected
+      number of edges as that relation (seed = graph seed + 1,000,000 x relation index, so no
+      two draws share a seed; relation 0 is the `gcn_er` graph);
+    - *no edges*: `rgcn_typed_empty`, all three relations empty;
+    - *relations shuffled* (secondary): `rgcn_typed_shuffled`, the same CpG pairs as the real
+      graph, but the set of relations of each pair is moved to another pair by a random
+      permutation (seed = graph seed). The pairs, the edge count per relation and the overlap
+      between relations stay the same; only which pair has which relation changes. Relation 0
+      holds most pairs, so by construction most of them keep their set: on seed 0 fold 0
+      (17,898 / 553 / 1,851 pairs in relations 0 / 1 / 2) a relation keeps about 88%, 3% and 9%
+      of its pairs. So this arm mainly tests the same-gene and STRING labels given the same pairs;
+      a small difference does not show that relation types carry no information.
+    The graph seed is the one every control uses (10,000 x seed + fold). Controls are drawn again
+    for each seed and fold. In the rewired and ER arms each relation is drawn on its own, so the
+    real overlap between relations is not kept: there, pairs share a relation only by chance.
+  - Settings and data as in P7: LSO, seeds 0-2, the same outer folds, inner-train and validation
+    rows and CpGs, default settings (hidden 32, 2 layers), epoch chosen on validation rows, and
+    ElasticNet in the same run. One difference: the evaluation batch is the default 512, as in P1
+    and the pilot (P7 used 128). It affects memory only. Run: `src/train_gnn.py --protocols lso
+    --seeds 0 1 2 --models enet rgcn rgcn_typed_rewired rgcn_typed_er rgcn_typed_empty
+    rgcn_typed_shuffled --gpu-mem-fraction 0.62 --out-tag _lk_p7_rgcn`. A stopped run is resumed
+    with `--resume` (a fold is kept only if every arm finished it). The analysis runs only when
+    all 15 (seed, fold) units have all six models; a non-finite prediction stops the run and is
+    recorded here.
+  - Analysis: the section 4 test. The RGCN family is the three pairs `rgcn` vs
+    `rgcn_typed_rewired`, `rgcn_typed_er` and `rgcn_typed_empty`, with Holm over these three. The
+    reading uses all cohorts, by the section 4 rule. The same test without GSE147740 is a
+    sensitivity analysis, as in section 4: it is reported and does not change the reading. The
+    relations-shuffled arm gets the same statistics, but it is descriptive: not in the Holm
+    family and not in the reading. Also as in P7: RGCN vs ElasticNet (cohort level) and pooled MAE
+    per arm. Code: `analyze_controls.py --runs gnn_pilot_lk_p7_rgcn --cohort --tag _lk_p7_rgcn`,
+    and the per-fold version.
+  - Seen before this entry:
+    - The pilot run `results/gnn_pilot_prior/` (seed 0, random and LSO, 2026-10-07) used the same
+      code path, CpGs, typed and rewired graphs, model seeds and batch order as seed 0 here. So
+      this run's seed-0 `rgcn` and `rgcn_typed_rewired` fits repeat those fits and differ only by
+      the GPU nondeterminism of section 3. Their seed-0 results were seen: pooled LSO MAE 4.74 for
+      `rgcn` and 4.39 for `rgcn_typed_rewired` (ElasticNet 3.23), and the per-fold
+      (`results/paired_controls.csv`) and per-study results (`metrics_by_study.csv`). LOG.md
+      session 3 lists RGCN at 8.2 MAE on GSE147740 in LSO fold 1.
+    - Also known: the gene/STRING GCN results (`gnn_pilot_prior`, `gnn_pilot_prior_s12`; LOG.md
+      sessions 3 and 5) and the P1, P2 and P7 control results on the co-methylation graph.
+    - Because seed 0 of the rewired pair was seen, two descriptive checks are added: the rewired
+      comparison on seeds 1-2 only (sensitivity), and the gap between this run's seed-0 `rgcn`
+      and `rgcn_typed_rewired` fits and the pilot's (a rerun-noise check).
+    - No ER, no-edge or shuffled RGCN arm had been run when this entry was written.
+- 2026-10-23 23:46 PDT, before the RGCN run (run mechanics and disclosure; no rule in the 23:25
+  entry changed after it was written, except the fixes listed here).
+  - After the 23:25 entry I wrote the code for the new arms and its tests
+    (`tests/test_typed_controls.py`), then ran two smoke runs on the real data, LSO seed 0 outer
+    fold 0: `--epochs 3` with all six models (out-tag `_lk_p7_rgcn_smoke`) and `--epochs 1` with
+    `rgcn`, `rgcn_typed_er` and `rgcn_typed_shuffled` (`_lk_p7_rgcn_smoke2`, to print the edge
+    count per relation). Their output printed each model's test MAE on that fold and a pooled
+    summary, and I (the agent) saw it. In both runs every RGCN arm kept its untrained state
+    (epoch -1, no validation gain within 1-3 epochs), so all RGCN arms gave the same test MAE: the
+    numbers say nothing about the arms. The ElasticNet number is the seed-0 fold-0 value already
+    in P1 and P7. The smoke outputs were deleted. Fold 0 of seed 0 stays in the run as planned.
+  - A review (wf_3c8bb393-0a9, 3 agents, synthetic data only) found no error in the code. Fixed
+    after it: the ER seeds (graph seed + relation index let a fold's draw repeat a neighboring
+    fold's draw of another relation, nested in node-index space), the pilot disclosure (it wrongly
+    said the pilot had other initial weights), the approval wording, the family and subset
+    wording, the evaluation batch, the run rules, and two missing tests. The figures now mark the
+    secondary arm. `analyze_controls.py` gets `--seeds` for the seeds 1-2 check.

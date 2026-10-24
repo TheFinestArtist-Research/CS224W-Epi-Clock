@@ -53,7 +53,7 @@ Target setup:
 | D9 | The 21 `results/gnn_final*/models_s*.pt` files (67 MB, ignored now) | Allow them into git, because `src/explain.py:112` needs them. Record their sha256 values, and switch `explain.py:125` to `weights_only=True` if the files allow it. |
 | D10 | Personal lines in history (an employer email at `LOG.md:1014`, Gmail draft text) | Do not rewrite history; 47 commit hashes are cited in LOG.md. Teammates already see this text through Drive. Keep the repo private, and leave these lines out of any public copy (D12). |
 | D11 | Merge method | Merge commits only, no squash, so the commit hashes cited in logs stay valid. |
-| D12 | Public code and data for graders | Decide by Nov 1. Options: a curated public repo plus a public data subset, or a Colab notebook that rebuilds from public Hugging Face data. Unlicensed third-party adaptations (`third_party/local_patches.py`, `relage_patches.py`), the test files `tests/test_relage_lso.py` and `tests/test_graphage_lso.py` (their fixtures hold excerpts of the authors' notebook code) and the CC BY-NC probe-reliability source cannot go public. |
+| D12 | Public code and data for graders | Decided by Leonardo on 2026-10-23: see `docs/PROJECT.md` section 9. Options were: a curated public repo plus a public data subset, or a Colab notebook that rebuilds from public Hugging Face data. Unlicensed third-party adaptations (`third_party/local_patches.py`, `relage_patches.py`), the test files `tests/test_relage_lso.py` and `tests/test_graphage_lso.py` (their fixtures hold excerpts of the authors' notebook code) and the CC BY-NC probe-reliability source cannot go public. |
 
 ## 3. Calendar
 

@@ -37,6 +37,11 @@ Model names are ``[enet+]<arch>[_<graph>]``:
          typed      co-methylation, same-gene, and STRING edges as 3 relation
                     types (default for rgcn; other GNNs merge the types)
          typed_rewired  every relation rewired separately (control)
+         typed_er   every relation replaced by an Erdos-Renyi graph with its expected
+                    number of edges (control)
+         typed_empty    no edges in any relation (control)
+         typed_shuffled the same CpG pairs, with the relation labels moved between
+                    pairs (control for the relation types)
   enet+  a correction to ElasticNet (stacking): the model's output layers start
          at zero and it trains on out-of-fold ElasticNet residuals of the
          inner-train rows (5 protocol-matched parts). Validation picks the best
@@ -108,13 +113,15 @@ from enet_gpu import enet_path_multi
 from gene_graph import knowledge_graph
 from gnn_models import CONVS, GNNClock, MLPClock
 from graph_linear import fit_graph_enet, signed_norm_adjacency
-from graphs import CorrelationGraph, graph_stats, random_graph_like, rewire_degree_preserving
+from graphs import CorrelationGraph, graph_stats, random_graph_like, rewire_degree_preserving, shuffle_relations
 from metrics import grouped_metrics
 from splits import make_folds
 
 NO_GRAPH_ARCHS = ("enet", "lgbm", "mlp")
 GRAPH_ARCHS = ("genet", "senet") + CONVS
-GRAPHS = ("comethyl", "rewired", "er", "empty", "prior", "prior_rewired", "typed", "typed_rewired")
+GRAPHS = ("comethyl", "rewired", "er", "empty", "prior", "prior_rewired", "typed", "typed_rewired",
+          "typed_er", "typed_empty", "typed_shuffled")
+TYPED_GRAPHS = tuple(g for g in GRAPHS if g.startswith("typed"))
 DEFAULT_MODELS = ("enet", "mlp", "gcn", "gcn_rewired", "gcn_er", "gcn_empty", "enet+mlp", "enet+gcn")
 PROTOCOLS = ("random", "lso")
 ARCH_LABELS = {"enet": "ElasticNet", "lgbm": "LightGBM", "mlp": "MLP", "genet": "Graph-EN",
@@ -123,14 +130,15 @@ ARCH_LABELS = {"enet": "ElasticNet", "lgbm": "LightGBM", "mlp": "MLP", "genet": 
                "rgcn": "RGCN"}
 GRAPH_LABELS = {"comethyl": "real graph", "rewired": "rewired", "er": "random ER", "empty": "no edges",
                 "prior": "gene/STRING", "prior_rewired": "gene/STRING rewired", "typed": "typed edges",
-                "typed_rewired": "typed, rewired"}
+                "typed_rewired": "typed, rewired", "typed_er": "typed, random ER", "typed_empty": "typed, no edges",
+                "typed_shuffled": "typed, relations shuffled"}
 
 
 # PNA scales its aggregates by log(degree + 1) / mean log(degree + 1) over a degree histogram fixed
 # at construction. Controls use the histogram of the graph they are made from: then all arms have
 # the same constants and differ only in edges, and the empty graph does not give 0 / 0 (NaN).
 PNA_DEG_FROM = {"rewired": "comethyl", "er": "comethyl", "empty": "comethyl", "prior_rewired": "prior",
-                "typed_rewired": "typed"}
+                "typed_rewired": "typed", "typed_er": "typed", "typed_empty": "typed", "typed_shuffled": "typed"}
 
 
 TUNABLE = ("lr", "weight_decay", "dropout", "hidden", "layers", "heads", "epochs", "patience", "batch",
@@ -401,7 +409,7 @@ def build_graphs(kinds: set[str], A_tr, cpg_names: list[str], gseed: int, args) 
         prior = knowledge_graph(cpg_names)[0].to(dev)
         out["prior"] = (prior, None)
         out["prior_rewired"] = (rewire_degree_preserving(prior, n, seed=gseed), None)
-    if kinds & {"typed", "typed_rewired"}:
+    if kinds & set(TYPED_GRAPHS):
         parts = [comethyl] + [knowledge_graph(cpg_names, kinds=(k,))[0].to(dev) for k in ("same_gene", "string")]
 
         def typed(edge_sets):
@@ -412,6 +420,13 @@ def build_graphs(kinds: set[str], A_tr, cpg_names: list[str], gseed: int, args) 
 
         out["typed"] = typed(parts)
         out["typed_rewired"] = typed([rewire_degree_preserving(e, n, seed=gseed + r) for r, e in enumerate(parts)])
+        if "typed_er" in kinds:   # seeds far apart: gseed + r would repeat a neighboring fold's draw
+            out["typed_er"] = typed([random_graph_like(e, n, seed=gseed + 1_000_000 * r) for r, e in enumerate(parts)])
+        if "typed_empty" in kinds:
+            out["typed_empty"] = (torch.empty(2, 0, dtype=torch.long, device=dev),
+                                  torch.empty(0, dtype=torch.long, device=dev))
+        if "typed_shuffled" in kinds:
+            out["typed_shuffled"] = shuffle_relations(*out["typed"], n, len(parts), seed=gseed)
     return out
 
 

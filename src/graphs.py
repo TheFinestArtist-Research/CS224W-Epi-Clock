@@ -10,7 +10,8 @@ training fold and batch samples as node-feature tensors of shape
   rows only (leakage rule). This is also the planned PyG contribution.
 * :func:`rewire_degree_preserving` and :func:`random_graph_like` make control
   graphs with the same degrees or the same expected number of edges, to test whether a
-  GNN gains anything from the real graph structure.
+  GNN gains anything from the real graph structure. :func:`shuffle_relations` keeps the
+  edges of a typed graph and moves the relation labels (RGCN control).
 """
 
 from __future__ import annotations
@@ -86,6 +87,33 @@ def random_graph_like(edge_index: torch.Tensor, num_nodes: int, seed: int = 0) -
     e = erdos_renyi_graph(num_nodes, p)
     torch.random.set_rng_state(state)
     return coalesce(e, num_nodes=num_nodes).to(edge_index.device)
+
+
+def shuffle_relations(edge_index: torch.Tensor, edge_type: torch.Tensor, num_nodes: int,
+                      num_relations: int, seed: int = 0) -> tuple[torch.Tensor, torch.Tensor]:
+    """Keep the CpG pairs of a typed graph but move their relation labels to other pairs.
+
+    Each undirected pair has a set of relations (a pair can be in several). The sets are
+    permuted across the pairs, so the pairs, the edge count per relation and the overlap
+    between relations stay the same; only which pair has which relation changes. The input
+    must store both directions of every edge; so does the output.
+    """
+    dev = edge_index.device
+    keep = edge_index[0] < edge_index[1]
+    pair = edge_index[0, keep] * num_nodes + edge_index[1, keep]
+    uniq, inv = torch.unique(pair, return_inverse=True)
+    mask = torch.zeros(len(uniq), dtype=torch.long, device=dev)
+    for r in range(num_relations):
+        mask[inv[edge_type[keep] == r]] |= 1 << r
+    perm = torch.randperm(len(uniq), generator=torch.Generator().manual_seed(seed)).to(dev)
+    mask = mask[perm]
+    eis, ets = [], []
+    for r in range(num_relations):
+        p = uniq[(mask >> r) & 1 == 1]
+        e = to_undirected(torch.stack([p // num_nodes, p % num_nodes]), num_nodes=num_nodes)
+        eis.append(e)
+        ets.append(torch.full((e.shape[1],), r, dtype=torch.long, device=dev))
+    return torch.cat(eis, dim=1), torch.cat(ets)
 
 
 def graph_stats(edge_index: torch.Tensor, num_nodes: int) -> dict:

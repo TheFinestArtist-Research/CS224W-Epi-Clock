@@ -9,7 +9,9 @@ folds the real graph wins. Every model is also compared with ElasticNet
 (``enet - model``; positive = better than ElasticNet).
 
 Pairs: X_rewired, X_er, X_empty vs X (co-methylation graph); X_prior_rewired vs
-X_prior; X_typed_rewired vs X_typed (rgcn = rgcn_typed).
+X_prior; X_typed_rewired, X_typed_er, X_typed_empty vs X_typed (rgcn = rgcn_typed). X_typed_shuffled
+vs X_typed is a secondary control (kind ``control_secondary``): reported with the same statistics,
+but outside the Holm family and the reading rule (protocol_p1.md section 8, 2026-10-23 23:25).
 
 Cohort-level test (``--cohort``; the primary test of reports/plan/protocol_p1.md section 4).
 Under LSO every cohort (the LSO unit, ``data.study_groups``) is in the test fold once per seed.
@@ -52,7 +54,9 @@ from train_gnn import model_label, parse_model
 DOMINANT_COHORT = "GSE147740"   # 1,024 samples; dominates the LSO error (sensitivity analysis)
 
 CONTROL_OF = {"rewired": "comethyl", "er": "comethyl", "empty": "comethyl", "prior_rewired": "prior",
-              "typed_rewired": "typed"}
+              "typed_rewired": "typed", "typed_er": "typed", "typed_empty": "typed", "typed_shuffled": "typed"}
+SECONDARY_CONTROLS = {"typed_shuffled"}         # reported, but not in the Holm family or the reading
+PRIMARY_KINDS = ("rewired", "er", "empty")      # the three controls of the reading rule (typed_ prefix dropped)
 
 
 def key(name: str) -> tuple:
@@ -61,7 +65,10 @@ def key(name: str) -> tuple:
 
 
 def pairs(models: list[str]) -> list[tuple[str, str, str]]:
-    """(model, reference, kind) pairs present in ``models``; kind is 'control' or 'vs_enet'."""
+    """(model, reference, kind) pairs present in ``models``.
+
+    kind is 'control', 'control_secondary' (``SECONDARY_CONTROLS``) or 'vs_enet'.
+    """
     by_key = {key(m): m for m in models}
     out = []
     for m in models:
@@ -69,16 +76,18 @@ def pairs(models: list[str]) -> list[tuple[str, str, str]]:
         if graph in CONTROL_OF:
             base = by_key.get((residual, arch, CONTROL_OF[graph], spec))
             if base:
-                out.append((base, m, "control"))
+                out.append((base, m, "control_secondary" if graph in SECONDARY_CONTROLS else "control"))
         if m != "enet" and "enet" in models:
             out.append((m, "enet", "vs_enet"))
     return out
 
 
-def paired_table(runs: list[str]) -> pd.DataFrame:
+def paired_table(runs: list[str], seeds: list[int] | None = None) -> pd.DataFrame:
     rows = []
     for run in runs:
         folds = pd.read_csv(RESULTS_DIR / run / "folds.csv")
+        if seeds is not None:
+            folds = folds[folds.seed.isin(seeds)]
         mae = folds.pivot_table(index=["protocol", "seed", "fold"], columns="model", values="test_mae")
         for model, ref, kind in pairs(list(mae.columns)):
             for protocol, g in mae.groupby(level="protocol"):
@@ -93,8 +102,9 @@ def paired_table(runs: list[str]) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def cohort_mae(runs: list[str], merge: bool) -> dict[str, tuple[pd.DataFrame, pd.Series, pd.Series, dict]]:
-    """Per run (or one merged entry ``'+'.join(runs)``), under LSO:
+def cohort_mae(runs: list[str], merge: bool,
+               seeds: list[int] | None = None) -> dict[str, tuple[pd.DataFrame, pd.Series, pd.Series, dict]]:
+    """Per run (or one merged entry ``'+'.join(runs)``), under LSO (only ``seeds`` if given):
 
     * per-seed cohort MAE: rows (seed, cohort), one column per model;
     * the outer fold of each (seed, cohort) (the fitted model pair that scored it);
@@ -103,7 +113,7 @@ def cohort_mae(runs: list[str], merge: bool) -> dict[str, tuple[pd.DataFrame, pd
     out = {}
     for run in runs:
         pred = pd.read_csv(RESULTS_DIR / run / "predictions.csv.gz")
-        pred = pred[pred.protocol == "lso"].copy()
+        pred = pred[(pred.protocol == "lso") & (True if seeds is None else pred.seed.isin(seeds))].copy()
         pred["cohort"] = study_groups(pred)
         pred["err"] = (pred.pred - pred.age).abs()
         per_seed = pred.groupby(["seed", "cohort", "model"]).err.mean().unstack("model")
@@ -202,10 +212,11 @@ def cohort_stats(D: pd.Series, fold: pd.Series, w: pd.Series, margin: float, n_b
             "weighted_mean_diff": float(np.average(dc, weights=w.reindex(dc.index)))}
 
 
-def cohort_table(runs: list[str], merge: bool, extra: list[str], margin: float) -> pd.DataFrame:
+def cohort_table(runs: list[str], merge: bool, extra: list[str], margin: float,
+                 seeds: list[int] | None = None) -> pd.DataFrame:
     """Cohort-level paired tests for every pair of ``pairs`` (+ ``extra`` 'model:reference' pairs)."""
     rows = []
-    for run, (tab, fold, n, seeds) in cohort_mae(runs, merge).items():
+    for run, (tab, fold, n, seeds) in cohort_mae(runs, merge, seeds).items():
         models = list(tab.columns)
         wanted = [tuple(e.split(":", 1)) for e in extra]
         dropped = [f"{m}:{r}" for m, r in wanted if m not in models or r not in models]
@@ -243,10 +254,10 @@ def verdicts(tab: pd.DataFrame) -> pd.DataFrame:
     rows = []
     t = tab[tab.kind == "control"]
     for (run, subset, model), g in t.groupby(["run", "subset", "model"]):
-        kinds = {parse_model(r)[2] for r in g.reference}
-        if not {"rewired", "er", "empty"} <= kinds:
+        kinds = [parse_model(r)[2].removeprefix("typed_") for r in g.reference]
+        if not set(PRIMARY_KINDS) <= set(kinds):
             continue
-        g = g[[parse_model(r)[2] in ("rewired", "er", "empty") for r in g.reference]]
+        g = g[[k in PRIMARY_KINDS for k in kinds]]
         sig = g.p_holm < 0.05
         small = " (smaller than the equivalence margin)" if g.equivalent.all() else ""
         if (sig & (g.mean_diff > 0)).all():
@@ -268,12 +279,13 @@ def make_figure(tab: pd.DataFrame, path) -> None:
     import plot_style as ps
 
     ps.apply_style()
-    t = tab[tab.kind == "control"].copy()
+    t = tab[tab.kind.str.startswith("control")].copy()
     if t.empty:
         return
     t["label"] = [f"{model_label(m, ' ')}  vs  {model_label(r, ' ').split('(')[-1].rstrip(')')}"
                   f"{'' if run == 'gnn_pilot' else '  [' + run.removeprefix('gnn_pilot_') + ']'}"
-                  for m, r, run in zip(t.model, t.reference, t.run)]
+                  f"{'  (secondary)' if kind == 'control_secondary' else ''}"
+                  for m, r, run, kind in zip(t.model, t.reference, t.run, t.kind)]
     labels = list(dict.fromkeys(t.label))
     protocols = [p for p in ("random", "lso") if p in set(t.protocol)]
     fig, axes = plt.subplots(1, len(protocols), figsize=(6 * len(protocols), 0.42 * len(labels) + 1.4),
@@ -315,24 +327,32 @@ def make_cohort_figure(tab: pd.DataFrame, path, margin: float) -> None:
               ("vs_enet", "MAE(ElasticNet) - MAE(model), years  (> 0: better than ElasticNet)",
                "Each model vs ElasticNet")]
     subsets = list(dict.fromkeys(tab.subset))
-    rows = {k: list(dict.fromkeys(zip(tab[tab.kind == k].model, tab[tab.kind == k].reference))) for k, _, _ in panels}
+    of_kind = {k: tab[tab.kind.str.startswith(k)] for k, _, _ in panels}     # 'control' includes the secondary
+    rows = {k: list(dict.fromkeys(zip(t.model, t.reference))) for k, t in of_kind.items()}
     fig, axes = plt.subplots(1, 2, figsize=(12, 0.5 * max(len(r) for r in rows.values()) + 1.6), squeeze=False)
     for ax, (kind, xlabel, title) in zip(axes[0], panels):
-        t = tab[tab.kind == kind]
+        t = of_kind[kind]
         pairs_k = rows[kind]
         if kind == "control":
             ax.axvspan(-margin, margin, color=ps.GRID, alpha=0.6, lw=0, label=f"+-{margin:g} years (equivalence)")
         ax.axvline(0, color=ps.INK, lw=0.8)
+        secondary = set(zip(t[t.kind == "control_secondary"].model, t[t.kind == "control_secondary"].reference))
         for j, subset in enumerate(subsets):
             s = t[t.subset == subset].set_index(["model", "reference"]).reindex(pairs_k)
             y = np.arange(len(pairs_k)) + (0.18 * j if len(subsets) > 1 else 0)
-            color = ps.ORANGE if kind == "control" else ps.BLUE
-            ax.hlines(y, s.ci95_low, s.ci95_high, color=color, lw=1)
-            ax.hlines(y, s.ci90_low, s.ci90_high, color=color, lw=3.2)
-            ax.plot(s.mean_diff, y, "o", ms=6, mfc=color if j == 0 else ps.SURFACE, mec=color, mew=1.4,
+            color = np.array([ps.INK_2 if pr in secondary else ps.ORANGE if kind == "control" else ps.BLUE
+                              for pr in pairs_k], dtype=object)
+            ax.hlines(y, s.ci95_low, s.ci95_high, color=list(color), lw=1)
+            ax.hlines(y, s.ci90_low, s.ci90_high, color=list(color), lw=3.2)
+            for yi, x, c in zip(y, s.mean_diff, color):
+                ax.plot(x, yi, "o", ms=6, mfc=c if j == 0 else ps.SURFACE, mec=c, mew=1.4)
+            base = ps.ORANGE if kind == "control" else ps.BLUE
+            ax.plot([], [], "o", ms=6, mfc=base if j == 0 else ps.SURFACE, mec=base, mew=1.4,
                     label=subset if subset != "all" else "all cohorts")
         ax.set_yticks(np.arange(len(pairs_k)),
-                      [f"{model_label(m, ' ')} vs {model_label(r, ' ')}" for m, r in pairs_k], fontsize=8)
+                      [f"{model_label(m, ' ')} vs {model_label(r, ' ')}"
+                       + ("\n(secondary, not in the reading)" if (m, r) in secondary else "")
+                       for m, r in pairs_k], fontsize=8)
         ax.invert_yaxis()
         ax.grid(axis="y", visible=False)
         ax.set_xlabel(xlabel, fontsize=8)
@@ -352,6 +372,7 @@ def main() -> None:
     ap.add_argument("--extra", nargs="*", default=[], help="--cohort: more 'model:reference' pairs")
     ap.add_argument("--margin", type=float, default=0.3, help="--cohort: equivalence margin in years")
     ap.add_argument("--tag", default="", help="suffix of the output files (both modes)")
+    ap.add_argument("--seeds", nargs="+", type=int, help="use only these seeds (sensitivity checks)")
     args = ap.parse_args()
     runs = [r for r in args.runs if (RESULTS_DIR / r / "folds.csv").exists()]
     missing = sorted(set(args.runs) - set(runs))
@@ -360,7 +381,7 @@ def main() -> None:
     if args.cohort and missing:
         raise SystemExit(f"--cohort needs every run in --runs; no folds.csv for {missing}")
     if args.cohort:
-        tab = cohort_table(runs, args.merge, args.extra, args.margin)
+        tab = cohort_table(runs, args.merge, args.extra, args.margin, args.seeds)
         tab.to_csv(RESULTS_DIR / f"paired_controls_cohort{args.tag}.csv", index=False)
         show = tab[["subset", "kind", "model", "reference", "model_mae_cohort_mean", "ref_mae_cohort_mean",
                     "mean_diff", "se_cluster", "ci95_low", "ci95_high", "p_cluster", "p_holm", "equivalent",
@@ -371,7 +392,7 @@ def main() -> None:
             print(v.to_string(index=False))
         make_cohort_figure(tab, FIGURES_DIR / f"fig_graph_controls_cohort{args.tag}.png", args.margin)
         return
-    tab = paired_table(runs)
+    tab = paired_table(runs, args.seeds)
     tab.to_csv(RESULTS_DIR / f"paired_controls{args.tag}.csv", index=False)
     show = tab[["run", "kind", "model", "reference", "protocol", "n_folds", "model_mae", "ref_mae", "mean_diff",
                 "ci_low", "ci_high", "wins"]]
