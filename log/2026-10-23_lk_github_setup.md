@@ -115,7 +115,9 @@
 
 ## Continued (2026-10-23 16:40-20:33 PDT): final review before inviting teammates
 - Commits so far on main: 923eeb2, 74d370c, ccc59cf, dbc84ad (setup), a157038 (closed folder docs).
-  These went to main directly as a one-time bootstrap; from now on everything goes through PRs.
+  These went to main directly as a one-time bootstrap. The two commits of this section's
+  branch `lk/final-review-fixes` went to main the same way (fast-forward), before any teammate
+  was invited. From now on everything goes through PRs.
 - Smart App Control is off; the full suite then passed (289 tests at that point), and CI passed
   for every push.
 - A 7-agent review (fresh clone as a teammate, rules and leakage, privacy and licensing, Drive

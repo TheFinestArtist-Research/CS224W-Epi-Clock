@@ -406,9 +406,9 @@ Processed data (`processed/` in the data folder):
   example `ac/lightgbm-tuning`, and open a pull request into `main`. Nobody pushes to `main`
   directly. This is a team agreement, not a GitHub setting: a private repo in a free GitHub
   organization has no branch protection, so GitHub would accept such a push. (The setup commits
-  923eeb2..a157038 went to `main` directly once, as a one-time bootstrap.) Another person reviews
-  each PR. We merge with merge commits only (no squash, no rebase), so commit hashes cited in the
-  logs stay valid. To update your branch, merge `origin/main` into it.
+  of 2026-10-23, before any teammate was invited, went to `main` directly once.) Another person
+  reviews each PR. We merge with merge commits only (no squash, no rebase), so commit hashes
+  cited in the logs stay valid. To update your branch, merge `origin/main` into it.
 - **Stage files by name** (`git add src/x.py`), never `git add -A` or `git add .`.
 - **CI** (`.github/workflows/tests.yml`) runs the no-data tests on every push and PR. On a PR it
   also fails if the PR changes one of the six hashed `third_party/` modules, changes or deletes a
