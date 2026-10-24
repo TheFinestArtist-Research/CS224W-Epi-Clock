@@ -289,7 +289,8 @@ linear layers can absorb. The same function is used in graphage-seq.
 
 ## How to rerun
 
-From the repo root (`Agent/`), with `PY=C:/venvs/cs224w/Scripts/python.exe`:
+From the repo root (Leonardo's clone `C:\Users\Leonardo\Documents\CS224W-Epi-Clock`, never the Drive
+`Agent` archive), with `PY=C:/venvs/cs224w/Scripts/python.exe`:
 
 ```
 # clones (outside git; full history for graphage-seq)
@@ -367,7 +368,7 @@ et al. ran the released checkpoint), because the Kaggle order was not recovered.
 Its graph has 4,635,140 edges, not the authors' 4,558,878, so this run trains
 the authors' code on a different (but valid) fold-2 split and graph.
 
-Commands (from `Agent/`; run one at a time; check first that at least 12 GB RAM
+Commands (from the repo root; run one at a time; check first that at least 12 GB RAM
 is free and the GPU has at least 4 GB free):
 
 ```
@@ -804,7 +805,7 @@ resume). Runtime hooks only; the authors' cells are as listed above:
   170-300 s per epoch for `real` (4.7-8.3 h per 100 epochs) and 1-1.5 min for `none`; 10 runs
   (5 folds x real/none) about 33-55 GPU-h unshared.
 
-Commands (from `Agent/`). The runner waits (up to 15 min each, then stops) for 11 GB of free RAM
+Commands (from the repo root). The runner waits (up to 15 min each, then stops) for 11 GB of free RAM
 before it loads the data in cell 77, while the process still holds almost nothing
 (`--need-ram-start`, default `--need-ram` + 4), and again for 7 GB before the graph build in
 cell 190 (`--need-ram`):
@@ -935,7 +936,7 @@ pinned copy, unchanged, on toy inputs written by the test (the copy reads its in
 one run at a time and never next to P3 or P4; about 340 s per `real` epoch (about 6 h per run, 10.6 h
 at the cap), 1-2.5 min per `none` epoch; 10 runs about 35-75 GPU-h.
 
-Commands (from `Agent/`):
+Commands (from the repo root):
 
 ```
 # once, on the GPU (about 3 min, about 10 GB): the init reference
@@ -958,7 +959,8 @@ minutes (3 tries per run).
 ```
 #!/bin/bash
 S="/c/Users/Leonardo/AppData/Local/Temp/claude/G--My-Drive-Education-Stanford-CS224W---Machine-Learning-with-Graphs-Projects-Agent/69d62b77-5614-4c4b-999e-1350c3f6b80d/scratchpad"
-cd "/g/My Drive/Education/Stanford/CS224W - Machine Learning with Graphs/Projects/Agent" || exit 1
+# the clone, never the Drive Agent archive (a read-only archive since 2026-10-23)
+cd "/c/Users/Leonardo/Documents/CS224W-Epi-Clock" || exit 1
 PY=C:/venvs/cs224w/Scripts/python.exe
 OUT=results/third_party/graphage_seq_lso
 export PYTHONUNBUFFERED=1

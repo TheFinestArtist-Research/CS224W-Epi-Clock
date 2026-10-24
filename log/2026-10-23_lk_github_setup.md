@@ -2,17 +2,18 @@
 
 - Author: Taehwan (Leonardo) Kim (lk)
 - Agent: Claude Code, Opus 5.5
-- Branch: lk/team-setup
-- Commits: see `git log origin/main..lk/team-setup`
-- Time: 2026-10-22 to 2026-10-23 15:28 PDT (from `date`)
+- Branches: lk/team-setup, lk/test-metrics-folder, lk/final-review-fixes (all merged into main),
+  lk/agent-archive-stays (last section)
+- Commits: see `git log 1ed3004..main` and the last section's branch
+- Time: 2026-10-22 to 2026-10-23 21:33 PDT (from `date`)
 
 ## What changed
 - The repo is on GitHub: `TheFinestArtist-Research/CS224W-Epi-Clock` (private). `main` was pushed
   at `1ed3004`, the last commit made in the Drive folder.
 - Leonardo's working copy is now `C:\Users\Leonardo\Documents\CS224W-Epi-Clock`. The Drive folder
   `Projects/Agent` is an archive; nobody works there.
-- Two places only: code and small results in git; data, checkpoints and Google Docs in the shared
-  Drive folder `Projects/Data`.
+- Two places only: code and small results in git; data and checkpoints in the shared Drive folder
+  `Projects/Data`, and the team Google Docs in `Projects`.
 - Code: `src/config.py` reads the data folder from `CS224W_DATA` (absolute path; quotes are
   stripped) and has `default_device()` (CUDA if available, else CPU; never MPS;
   `CS224W_REQUIRE_CUDA=1` makes it an error). `train_gnn.py`, `baseline_elasticnet.py`,
@@ -159,3 +160,46 @@
 - Left for Leonardo: Drive sharing roles (teammates are Editors on all of `Projects`), moving the
   `Agent` archive out of `Projects` after this session, the team chat channel and sync, and the
   decisions in `docs/PROJECT.md` section 9.
+
+## Continued (2026-10-23 21:15-21:33 PDT): teammates onboarded; Drive decisions
+- Branch: lk/agent-archive-stays. The GitHub and secret checks below ran shortly before 21:15
+  (the first `date` of this part).
+- This answers the "Left for Leonardo" bullet above. Leonardo's decisions: teammates stay Editors
+  on the whole shared `Projects` folder (no per-folder roles for `Data/team/`), and the `Agent`
+  archive stays in `Projects` (it is not moved out). The team chat is in use. Still open: a
+  weekly sync and `docs/PROJECT.md` section 9.
+- Leonardo sent the GitHub invites and posted the onboarding message and the agent prompt in the
+  team chat. GitHub check (API): both teammates are outside collaborators with Write access and
+  have accepted; forking is off; only merge commits are allowed; no branches, PRs or Issues from
+  teammates yet.
+- A one-time owner check of `Projects` for secret files (kaggle.json, .env, keys, tokens,
+  settings.local.json, CLAUDE.local.md) matched file names only and printed only matches: none.
+  No file content was read. It walked the archive, its closed folder included, by name only, and
+  skipped `runs_with_test_metrics/`. The archive's git remote has no credentials in it.
+- Guards, since teammates can open the archive:
+  - `Projects/.ignore` (new): the three closed patterns at any depth, `Agent/results/third_party/`
+    and `Data/runs_with_test_metrics/third_party_runs/`.
+  - `Agent/.ignore` and `Data/runs_with_test_metrics/.ignore`: `*` plus `!/ARCHIVED.md` or
+    `!/README.md`, so they hide the whole folder, also when a search starts inside it.
+  - `.claude/settings.json` (repo) and `Agent/.claude/settings.json`: Read deny rules with
+    absolute `//**/` paths for the three closed patterns, and (repo only) for `Projects/Agent/`.
+  - `Agent/ARCHIVED.md` and its three pointer files (`CLAUDE.md`, `AGENTS.md`, `README.md`) now
+    say the same thing: closed, stays in `Projects`, read only this file.
+- Tests, on fake copies of the layout in a temporary folder (no real closed file read):
+  - The Grep tool (ripgrep) from `Projects/`, `Agent/`, `Data/` and from inside both closed
+    folders showed only the open files. With a positive glob that cannot match a folder name
+    (`*.csv`), the closed folders stayed hidden; a fake closed-name file outside them showed (the
+    known gap). A glob that matches a folder name (for example `*`) would open the folders.
+  - A fresh headless Claude Code run with the absolute deny rules refused Read on a fake
+    `train_log_*.csv` and on a fake file under `Projects/Agent/` on this Windows machine.
+- Docs: `AGENTS.md` (the archive in the closed list; ownership and edit access; Drive `.ignore`
+  files and their gaps; Drive search box and connectors do not read `.ignore`; scripts that write
+  into the shared Data folder are Leonardo's to run there), `CLAUDE.md` (deny rules), `README.md`
+  (closed list, Drive search), `third_party/README.md` (commands run from the clone, not the
+  archive), the superseded plan's top box, and on Drive the Data folder's `README.md` and
+  `runs_with_test_metrics/README.md` (searches start at `Data/`, never at `Projects/`).
+- A 2-agent check (consistency, and guards and risks) of the first version of these changes found
+  one HIGH item (the closed folder's README said to start searches "at `Data/` or above") and
+  several MEDIUM items; all are fixed above.
+- For Leonardo: the Drive folder also lists a second Google account of Leonardo's as an Editor.
+  Confirm that this account should keep access to the team-internal files.

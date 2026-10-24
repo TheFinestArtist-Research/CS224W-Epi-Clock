@@ -274,7 +274,7 @@ the whole team. Ask Leonardo before any script writes into it.
 4. Check: `python -c "import sys; sys.path.insert(0, 'src'); import config; print(config.DATA_DIR, config.DATA_DIR.exists())"`
 
 If `CS224W_DATA` is not set, the code uses `../Data` next to the repo. That fits only the old
-Drive layout (the archived `Agent` folder next to `Data`), so set the variable.
+Drive layout (the closed `Agent` archive next to `Data`), so set the variable.
 
 The data can also be rebuilt from public sources. `src/download_computage.py` takes files from
 a pinned ComputAgeBench commit (`config.HF_REVISION`), checks each file's SHA-256, resumes
@@ -376,8 +376,9 @@ Processed data (`processed/` in the data folder):
   is honest.
 - Test blindness (full rule: "Test blindness" in `AGENTS.md`). Never open the per-epoch test
   metrics of the P3-P5 LSO runs: `results/third_party/**/train_log_*.csv`, `history_*.json`,
-  queue logs (`q_*.log`), and anything in the Drive folder `Data/runs_with_test_metrics/` except
-  its README.md. In `results/third_party/`, teammates read only `summary_*.json`,
+  queue logs (`q_*.log`), anything in the Drive folder `Data/runs_with_test_metrics/` except its
+  README.md, and anything in the old Drive archive `Projects/Agent/` except its ARCHIVED.md (it
+  has copies of these files). In `results/third_party/`, teammates read only `summary_*.json`,
   `stalled_*.json` and the `analysis/` tables of `graphage_lso/`, `relage_lso/` and
   `graphage_seq_lso/`. Teammates do not run the scripts in `third_party/` (they are Leonardo's;
   some print test metrics).
@@ -388,14 +389,16 @@ Processed data (`processed/` in the data folder):
   within-study split. They are not closed, but never use them for any decision about the LSO
   folds.
 - Search guards are partial. `.ignore` hides the repo files above from plain ripgrep searches,
-  `Data/runs_with_test_metrics/.ignore` hides its `third_party_runs/` from ripgrep, and the
+  `.ignore` files on Drive hide the two closed Drive folders from ripgrep, and the
   deny rules in `.claude/settings.json` cover only Claude Code's Read tool and the simple read
   commands it recognizes. Start searches at the repo root, never inside `results/`. With a glob
   (`rg -g`, the Grep tool's `glob`), `--no-ignore` or `-u`, add
   `-g '!**/train_log_*.csv' -g '!**/history_*.json' -g '!**/q_*.log'` after any positive glob.
   With grep, use base names, after any `--include`:
   `--exclude='train_log_*.csv' --exclude='history_*.json' --exclude='q_*.log'`.
-  Skip `runs_with_test_metrics/` in every search, listing or glob over `Data/`. Never use Claude
+  Start Drive searches at `Data/`, never at `Projects/`, and skip `runs_with_test_metrics/` in
+  every search, listing or glob over `Data/`. Never full-text search the shared folder in Drive's
+  search box or with a Drive connector. Never use Claude
   Code's Glob tool on `results/` or on the Drive folder: it ignores `.ignore`. The exact forms
   are in `AGENTS.md`.
 - Errors are `prediction - true age`; bias is the median signed error.

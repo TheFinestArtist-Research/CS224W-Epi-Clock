@@ -3,11 +3,12 @@
 Status: superseded on 2026-10-23 by a simpler setup that Leonardo chose. Kept for the record.
 
 > **What we did instead (2026-10-23).** Two places only: code and small results in the GitHub
-> repo `TheFinestArtist-Research/CS224W-Epi-Clock`; data, checkpoints and Google Docs in the shared
-> Drive folder `Projects/Data`. Leonardo's working copy is a clone in his Documents folder (not
+> repo `TheFinestArtist-Research/CS224W-Epi-Clock`; data and checkpoints in the shared Drive folder
+> `Projects/Data`, and the team Google Docs in `Projects`. Leonardo's working copy is a clone in his Documents folder (not
 > synced). Each person sets `CS224W_DATA` to the Drive data folder. There is no second data share,
 > no `CS224W_RUNS`, no `C:\dev` or `C:\backup`. See `README.md`, `AGENTS.md` and
-> `log/2026-10-23_lk_github_setup.md`.
+> `log/2026-10-23_lk_github_setup.md`. Teammates stay Editors on all of `Projects` (no D6 change),
+> and the `Agent` archive stays in `Projects` under its name (Phase 7 not done; see `AGENTS.md`).
 
 Original status: draft for Leonardo's decisions, 2026-10-22.
 Sources: five read-only inventories, one drafted plan and two critiques (a risk review and a dry run

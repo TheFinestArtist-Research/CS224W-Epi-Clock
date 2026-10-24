@@ -23,9 +23,10 @@
   - On Drive, search with the Grep tool from the Data folder with
     `glob: "!**/runs_with_test_metrics/third_party_runs/**"` (after any positive glob in the same
     field). `Data/runs_with_test_metrics/.ignore` also hides `third_party_runs/` from the Grep tool.
-  - The deny rules in `.claude/settings.json` block the Read tool on the closed repo files and on
-    `runs_with_test_metrics/third_party_runs/` on any drive. Start Claude Code at the repo root, so
-    that they load and the `/results/...` rules anchor there. They also block `cat`, `head`,
+  - The deny rules in `.claude/settings.json` block the Read tool on the three closed patterns at
+    any path, on `runs_with_test_metrics/third_party_runs/` and on the Drive archive
+    `Projects/Agent/`, on any drive. Start Claude Code at the repo root, so that they load and the
+    `/results/...` rules anchor there. They also block `cat`, `head`,
     `tail` and `sed` in Bash when the command names the file. Claude Code applies them to Grep and
     Glob only as a best effort, and not at all to `grep -r`, `find`, git or scripts. Do not rely
     on them.

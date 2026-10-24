@@ -83,12 +83,13 @@ its name to the lists in `tests/conftest.py`.
 
 ### Test blindness
 - Closed files: `results/third_party/**/train_log_*.csv`, `results/third_party/**/history_*.json`,
-  any queue or watcher log (`q_*.log` and similar), and everything in the Drive folder
-  `Data/runs_with_test_metrics/` except its `README.md`. They hold the per-epoch test MAE of the
-  P3-P5 LSO runs (the Kaggle LSO folds). Never open, search or load them, in any tool, on
-  github.com, or through git. In the Drive folder, do not list anything either: even file names
-  there can give test information away. Leonardo lifts this rule for P3-P5 when every decision
-  that uses those test folds is made (planned for about early December).
+  any queue or watcher log (`q_*.log` and similar), everything in the Drive folder
+  `Data/runs_with_test_metrics/` except its `README.md`, and everything in the old Drive archive
+  `Projects/Agent/` except its `ARCHIVED.md` (it has its own copies of these files). They hold the
+  per-epoch test MAE of the P3-P5 LSO runs (the Kaggle LSO folds). Never open, search or load
+  them, in any tool, on github.com, or through git. In the two Drive folders, do not list anything
+  either: even file names there can give test information away. Leonardo lifts this rule for
+  P3-P5 when every decision that uses those test folds is made (planned for about early December).
 - Files from the finished within-study reproduction of the authors' published results show test
   MAE on the authors' own within-study split: `results/third_party/graphage/`,
   `results/third_party/graphage_seq/`, `figures/fig_graphage_seq_retrain*.png`,
@@ -110,11 +111,21 @@ its name to the lists in `tests/conftest.py`.
     and `git grep` show only "Binary file matches". `git grep -a` (or `--text`) and
     `git show <rev>:<path>` print the content: never use them on closed paths. The GitHub website
     shows them too: never open them there.
-  - `.claude/settings.json` denies Claude Code's Read tool on the closed repo files and on
-    `runs_with_test_metrics/third_party_runs/` (see `CLAUDE.md` for what it does not cover). Codex has
-    no deny rules, so `.ignore` is its only guard.
-  - `Data/runs_with_test_metrics/.ignore` hides `third_party_runs/` from ripgrep, unless `-u` or
-    `--no-ignore` is used. Nothing hides it from `grep`, `find`, `ls` or scripts.
+  - `.claude/settings.json` denies Claude Code's Read tool on the three closed patterns at any
+    path on any drive, on `runs_with_test_metrics/third_party_runs/` and on the `Projects/Agent/`
+    archive (see `CLAUDE.md` for what it does not cover). Codex has no deny rules, so `.ignore` is
+    its only guard.
+  - On Drive, three `.ignore` files hide the closed files from ripgrep. `Projects/.ignore` hides
+    the three patterns at any depth and the two closed folders. `Agent/.ignore` and
+    `Data/runs_with_test_metrics/.ignore` hide everything in their folder except `ARCHIVED.md` or
+    `README.md`, also when a search starts inside it. They do not apply with `-u` or
+    `--no-ignore`, for a path named on the command line, or when a positive glob matches the name
+    of a closed file or folder (for example `-g '*'`). Nothing hides these files from `grep`,
+    `find`, `ls`, PowerShell or scripts.
+  - Drive's search box and Google Drive connectors (in Claude or other tools) do not read
+    `.ignore`, and they can show text snippets from the closed files. Never full-text search the
+    shared Drive folder. With a connector, search only by title, inside an open folder, with
+    content snippets turned off.
 - In the repo, start searches at the repo root. Never start a search inside `results/` without the
   exclusions, and add them to every search that can reach `results/`:
   - ripgrep: `rg PATTERN -g '*.csv' -g '!**/train_log_*.csv' -g '!**/history_*.json' -g '!**/q_*.log'`.
@@ -131,7 +142,7 @@ its name to the lists in `tests/conftest.py`.
     above, and write the Data path as `"$env:CS224W_DATA"`.
 - On Drive, start any search, listing or glob at `Data/` (`"$CS224W_DATA"`). Never start at
   `Projects/` (the old `Agent` archive there has its own copies of the closed repo files) and
-  never inside `runs_with_test_metrics/`. Use one of these full forms:
+  never inside `runs_with_test_metrics/` or `Agent/`. Use one of these full forms:
   - ripgrep: `rg PATTERN -g '*.csv' -g '!**/runs_with_test_metrics/third_party_runs/**' "$CS224W_DATA"`.
     The exclusion comes after any positive `-g`.
   - grep: `grep -r --include='*.csv' --exclude-dir=runs_with_test_metrics PATTERN "$CS224W_DATA"`.
@@ -217,6 +228,10 @@ its name to the lists in `tests/conftest.py`.
 - The Data folder holds about 65 GiB (70 GB). Ask Leonardo before anything that would push it
   over 100 GB.
 - Keep processed files compact: float32, and only the CpGs you need.
+- Scripts that write into the shared Data folder (for example `src/build_common_cpgs.py`,
+  `src/build_bench_matrix.py` and `src/download_*.py`) are Leonardo's to run there. If an error
+  tells you to rebuild a file or to rerun a script with `--force`, stop and ask Leonardo. On Colab
+  or with your own copy of the data (`CS224W_DATA` pointing elsewhere), you may run them.
 - `results/third_party/` belongs to Leonardo. Teammates read only the files listed under "Test
   blindness".
 - Keep virtual environments, pip and Hugging Face caches, and run folders out of git and out of
@@ -224,10 +239,14 @@ its name to the lists in `tests/conftest.py`.
   `Data/runs_with_test_metrics/`.
 - Work in your own clone from GitHub, in a folder that no cloud service syncs. The `Agent` folder
   inside the shared Drive `Projects` folder is an archive of Leonardo's old working copy (see its
-  `ARCHIVED.md`); Leonardo will move it out of `Projects`. Nobody works there; do not edit or
-  search it.
+  `ARCHIVED.md`, the only file there you may read). It stays there, and it holds its own copies
+  of the closed files. Nobody works there; do not open, list, search or edit anything in it.
 
 ### Google Drive and outside sites
+- Leonardo owns the shared `Projects` folder, and Anna and Zhiyun are Editors of all of it. Edit
+  access does not change the rules: treat the folder as read-only, except your own
+  `Data/team/<initials>/` and agreed edits to the team Google Docs (below). The test-blindness
+  rules apply on Drive too.
 - Do not re-share the shared Drive folder or any file in it, and do not move or trash shared files.
 - Do not upload project files (data, checkpoints, the authors' code, the proposal or other drafts)
   to outside sites such as Overleaf, Kaggle, Hugging Face, a public repo or a chat tool.
