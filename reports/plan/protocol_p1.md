@@ -563,3 +563,90 @@ sample-weighted mean instead of the cohort mean; per-fold pairs as in the pilot
     said the pilot had other initial weights), the approval wording, the family and subset
     wording, the evaluation batch, the run rules, and two missing tests. The figures now mark the
     secondary arm. `analyze_controls.py` gets `--seeds` for the seeds 1-2 check.
+- 2026-10-24 00:33 PDT, the graph-construction sweep for the GCN (part of P7). This is the agent's
+  design, written under Leonardo's instruction to continue the research with the recommendations
+  (2026-10-23); it has not been shown to him yet. It replaces an uncommitted draft (23:54) that a
+  review (wf_d6dd410a-3db, 2 agents) found flawed: with 3 seeds a cell reads "inconclusive" even
+  on the P1 graph (119 of the 120 three-seed subsets of P1 do), and most of its 9 cells were near
+  copies of each other. A second review (wf_0f208f54-830, 1 agent) of this entry led to the fixes
+  listed in the 00:50 entry. No sweep run has started. The RGCN run of the 23:25 entry is running,
+  and none of its results has been read.
+  - Question: is P1's reading for the GCN ("no useful graph effect", 10 seeds) specific to the one
+    co-methylation graph we built (|r| >= 0.45, at most 10 partners per CpG)?
+  - A graph-only pass chose the grid. It ran `train_gnn.py`'s own fold preparation (inner-train
+    rows, CpG selection, scaling) with ElasticNet only, whose test MAEs are known from P1, and
+    built candidate graphs for |r| >= 0.3 to 0.8 and caps of 3 to 50 on the 5 LSO folds of seed 0
+    (script `graph_pass.py` in the session scratchpad; no test rows enter a graph). Each CpG keeps
+    its top-K partners before the threshold, and the 2,000 selected CpGs are strongly correlated,
+    so the cap sets the density and the threshold barely matters up to 0.6: at a cap of 10, the
+    |r| >= 0.3 and 0.6 graphs share 99% and 92-93% of their edges with the P1 graph. Only a high
+    threshold removes many edges.
+  - Cells: three new graphs, each far from P1's (Jaccard overlap of edges with the P1 graph on the
+    5 folds; mean degree; isolated CpGs out of 2,000):
+    - (0.45, 3), sparse: overlap 0.30-0.31, mean degree 5.4-5.6, 1-7 isolated;
+    - (0.8, 10), strong correlations only: overlap 0.37-0.59, mean degree 6.7-10.6, 635-969
+      isolated;
+    - (0.45, 30), dense: overlap 0.35, mean degree 49-54, 1-7 isolated.
+    The (0.45, 10) cell is P1 itself; it is not run again. All four graphs come from the same top-K
+    |r| ranking: (0.45, 3) and (0.8, 10) are subgraphs of P1's graph and (0.45, 30) contains it.
+    So the answer covers sparser and denser co-methylation graphs built by this rule, not other
+    ways to build a graph.
+  - Seeds: P1's 10, not the 3 of section 6, because with 3 seeds a cell almost never reaches the
+    equivalence reading (see above). Rough GPU time, from P1's 3.1 GPU-h for its four GCN arms over
+    50 units: 2-3 h each for (0.45, 3) and (0.8, 10), and 6-9 h for (0.45, 30), which has about 3
+    times the edges. The plan lists the degree-cap sweep second in its cut order; it runs now
+    because the GPU is free, and it can be stopped after any cell.
+  - Each cell is one run with P1's GCN arms and settings and P1's 10 seeds: `enet gcn gcn_rewired
+    gcn_er gcn_empty`, LSO, seeds 0-9, the same outer folds, rows and CpGs, hidden 32, 2 layers,
+    epoch chosen on validation rows. The no-edge arm does not depend on the graph (it repeats P1's
+    no-edge fits up to GPU nondeterminism); each run has its own, so that every pair comes from
+    one run. Command for threshold T and cap K: `src/train_gnn.py --protocols lso --seeds 0 1 2 3
+    4 5 6 7 8 9 --threshold T --max-degree K --models enet gcn gcn_rewired gcn_er gcn_empty
+    --gpu-mem-fraction 0.7 --eval-batch E --out-tag _lk_p7_sweep_tTTT_kKK` (for example
+    `_lk_p7_sweep_t045_k03`), with E = 512 as in P1, and 128 in the (0.45, 30) cell (memory only).
+    The sweep starts after the RGCN run ends, so it has the GPU alone.
+  - Run rules, carried out by the queue script `run_p7_sweep.sh` (session scratchpad) with the
+    exit codes of `train_gnn.py`: run order (0.45, 3), (0.8, 10), (0.45, 30). A non-finite test-row
+    prediction of a chosen model stops the run and the queue (exit 3; recorded here). A failed
+    rewiring in any unit makes the cell "not testable" (exit 4), and training out of GPU memory
+    makes it "not run" (exit 5); no training setting changes, and the queue goes on to the next
+    cell. If evaluation runs out of GPU memory (exit 6), the cell resumes with half the
+    `--eval-batch` (memory only; recorded here). Any other stop resumes with `--resume`, up to 6
+    tries. The queue refuses to start if `src/` has uncommitted changes, and logs the commit. A
+    cell is analyzed only when all 50 units have all five models (`summarize_sweep.py` checks this
+    and the cell's settings in its `config.json`); if the sweep is cut, the finished cells are
+    reported as a partial grid.
+  - Analysis per cell: `analyze_controls.py --runs gnn_pilot_lk_p7_sweep_tTTT_kKK --cohort --tag
+    _lk_p7_sweep_tTTT_kKK` (never with `--merge`) and the per-fold version with the same tag: the
+    section 4 test and reading with Holm over the cell's 3 controls, all cohorts; the subset
+    without GSE147740 is a sensitivity analysis. Across cells, `src/summarize_sweep.py` puts each
+    cell's mean d with 90% and 95% CIs, Holm p, reading, GCN vs ElasticNet and graph sizes (real
+    and control arms, from `folds.csv`) next to P1, in one table and one forest plot. There is no
+    correction across the 3 cells x 3 controls.
+  - How the answer is read: P1's reading holds over these graphs if every new cell reads "no useful
+    graph effect", or reads "helps" or "hurts" marked "smaller than the equivalence margin" (all
+    three 90% CIs inside +-0.3 years; such a cell is also reported in its direction). A cell that
+    reads "the graph helps" or "the graph hurts" without that mark is reported as that cell ("n of
+    3 cells, uncorrected"), and a single control with Holm p < 0.05 as "n of 9 control tests in 3
+    cells, uncorrected"; neither is a general graph effect. If a cell reads "inconclusive", we say
+    that the sweep cannot tell for that graph and give its CIs.
+  - Graph notes reported per cell: in the (0.8, 10) cell a third to a half of the CpGs are
+    isolated. The rewired control keeps them isolated, while the ER control connects nearly all of
+    them (about 0-3 of 2,000 stay isolated at that mean degree), so there real vs ER mostly
+    compares "a third to a half of the CpGs without neighbors" with "every CpG has about 7-11
+    neighbors". `summarize_sweep.py` reports each arm's isolated count.
+  - Seen before this entry: P1 (the (0.45, 10) cell, 10 seeds), P2 and P7; the pilot
+    `results/gnn_pilot_thr03/` (|r| >= 0.3, 10 partners, seed 0, the same model seeds; its graph
+    shares about 99% of edges with P1's) with its LSO pooled, per-fold and per-study results and
+    its random-split and Graph-EN results; and the graph sizes of the pass above. No GCN has been
+    run on the three new graphs.
+- 2026-10-24 00:50 PDT, run mechanics and checks (no reading rule changes; no RGCN or sweep result
+  has been read).
+  - `train_gnn.py`: a non-finite test-row prediction of a chosen model now raises (exit code 3),
+    and the exit codes 4 (rewiring failed), 5 (training out of GPU memory) and 6 (evaluation out of
+    GPU memory) let queue scripts follow the run rules. A non-finite validation MAE is not caught:
+    as in P1, such an epoch is never chosen.
+  - `analyze_controls.py` now stops on a non-finite prediction or test MAE instead of dropping it.
+  - The RGCN run (23:25 entry) started at 23:54 from commit b8ef358, before these checks. Its
+    queue (`run_p7_rgcn.sh`) retries any stop with `--resume`; a retry would import the code then
+    committed. The analysis-side check covers the rule that a non-finite prediction stops the run.

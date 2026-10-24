@@ -88,6 +88,8 @@ def paired_table(runs: list[str], seeds: list[int] | None = None) -> pd.DataFram
         folds = pd.read_csv(RESULTS_DIR / run / "folds.csv")
         if seeds is not None:
             folds = folds[folds.seed.isin(seeds)]
+        if not np.isfinite(folds.test_mae).all():     # NaN would be dropped silently below
+            raise ValueError(f"{run}: non-finite test_mae in folds.csv")
         mae = folds.pivot_table(index=["protocol", "seed", "fold"], columns="model", values="test_mae")
         for model, ref, kind in pairs(list(mae.columns)):
             for protocol, g in mae.groupby(level="protocol"):
@@ -114,6 +116,8 @@ def cohort_mae(runs: list[str], merge: bool,
     for run in runs:
         pred = pd.read_csv(RESULTS_DIR / run / "predictions.csv.gz")
         pred = pred[(pred.protocol == "lso") & (True if seeds is None else pred.seed.isin(seeds))].copy()
+        if not np.isfinite(pred.pred).all():           # NaN would be dropped silently by the means below
+            raise ValueError(f"{run}: non-finite predictions in predictions.csv.gz")
         pred["cohort"] = study_groups(pred)
         pred["err"] = (pred.pred - pred.age).abs()
         per_seed = pred.groupby(["seed", "cohort", "model"]).err.mean().unstack("model")

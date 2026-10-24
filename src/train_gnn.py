@@ -97,9 +97,11 @@ import argparse
 import copy
 import json
 import time
+import traceback
 import warnings
 import zlib
 
+import networkx as nx
 import numpy as np
 import pandas as pd
 import torch
@@ -338,10 +340,28 @@ def fit_lgbm(A_tr, y_tr, A_va, y_va, seed, args):
     return (lambda A: model.predict(A.cpu().numpy())), {"best_epoch": int(model.best_iteration_)}
 
 
+class EvalOutOfMemoryError(RuntimeError):
+    """GPU memory ran out while predicting (``--eval-batch`` changes memory only, not results)."""
+
+
+# Exit codes for queue scripts (protocol_p1.md section 8): what a stopped run needs next.
+EXIT_NON_FINITE, EXIT_REWIRING, EXIT_TRAIN_OOM, EXIT_EVAL_OOM = 3, 4, 5, 6
+
+
 def predict_nn(model, A, graph, batch=512):
     model.eval()
-    with torch.no_grad():
-        return torch.cat([model(A[i:i + batch], *graph) for i in range(0, len(A), batch)])
+    try:
+        with torch.no_grad():
+            return torch.cat([model(A[i:i + batch], *graph) for i in range(0, len(A), batch)])
+    except torch.OutOfMemoryError as e:
+        raise EvalOutOfMemoryError(str(e)) from e
+
+
+def check_finite(name: str, preds: dict, seed: int, fold) -> None:
+    """Stop the run if a model's prediction on any target rows is not finite (protocol rule)."""
+    bad = [t for t, v in preds.items() if not np.isfinite(v).all()]
+    if bad:
+        raise FloatingPointError(f"{name}: non-finite predictions on {bad} rows (seed {seed}, fold {fold})")
 
 
 def fit_nn(model, graph, A_tr, y_tr, A_va, age_va, off_tr, off_va, y_sd, args, seed, residual=False):
@@ -593,6 +613,7 @@ def fit_models(X, cpg_names, tr, va, targets, protocol, cohorts, donors, age, se
                 store["models"][name] = {"state_dict": {k: v.cpu() for k, v in model.state_dict().items()},
                                          "settings": {k: getattr(args, k) for k in TUNABLE + tuple(INPUTS)}}
         preds[name] = {t: horvath_inverse(v, ADULT_AGE) for t, v in out.items()}
+        check_finite(name, preds[name], seed, fold)
         info = {**tag, "model": name, "n_train": len(tr), "n_val": len(va), "k": n,
                 "time_s": round(time.time() - t1, 1), "prep_s": round(t_prep, 1), **extra}
         if ei is not None:
@@ -1039,5 +1060,20 @@ def main() -> None:
     print(f"done in {(time.time() - t0) / 60:.1f} min")
 
 
+def run_cli() -> None:
+    """main() with distinct exit codes for the failures a queue must handle differently."""
+    codes = ((FloatingPointError, EXIT_NON_FINITE, "a non-finite prediction"),
+             (nx.NetworkXAlgorithmError, EXIT_REWIRING, "the degree-preserving rewiring failed"),
+             (EvalOutOfMemoryError, EXIT_EVAL_OOM, "GPU memory ran out while predicting"),
+             (torch.OutOfMemoryError, EXIT_TRAIN_OOM, "GPU memory ran out while training"))
+    try:
+        main()
+    except tuple(c for c, _, _ in codes) as e:
+        traceback.print_exc()
+        code, what = next((n, w) for c, n, w in codes if isinstance(e, c))
+        print(f"STOPPED (exit {code}): {what}", flush=True)
+        raise SystemExit(code)
+
+
 if __name__ == "__main__":
-    main()
+    run_cli()
