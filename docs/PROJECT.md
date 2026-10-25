@@ -226,10 +226,11 @@ Nov 11 to Dec 10 (final):
 
 ## 8. Open tasks
 
-As of 2026-10-23. No task has an owner yet. Before you start one, say which in the team chat, so
-two people do not take the same task. All of them run on a laptop CPU (or Colab). Work on a
-branch `<initials>/<topic>`, write new outputs to new folders only, and follow the reading rules
-in `AGENTS.md` for every number.
+As of 2026-10-25. Zhiyun (zr) took the subset figures and the pipeline diagram (team chat,
+2026-10-25; her commits are on the branch `zr`). The other tasks have no owner yet. Before you
+start one, say which in the team chat, so two people do not take the same task. All of them run
+on a laptop CPU (or Colab). Commit to `main` (see "Git" in `AGENTS.md`), write new outputs to new
+folders only, and follow the reading rules in `AGENTS.md` for every number.
 
 | Task | CPU or GPU | Inputs | Done-check | About hours |
 |---|---|---|---|---|

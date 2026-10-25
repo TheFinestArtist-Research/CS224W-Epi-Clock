@@ -1,6 +1,8 @@
 # Plan: moving team work from Google Drive to GitHub
 
 Status: superseded on 2026-10-23 by a simpler setup that Leonardo chose. Kept for the record.
+On 2026-10-25 Leonardo also dropped the PR rule (D2, D8 and the "Branches and PRs" rules below):
+everyone commits to `main`, with a pre-push hook and CI checks (see "Git" in `AGENTS.md`).
 
 > **What we did instead (2026-10-23).** Two places only: code and small results in the GitHub
 > repo `TheFinestArtist-Research/CS224W-Epi-Clock`; data and checkpoints in the shared Drive folder

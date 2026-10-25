@@ -1,13 +1,18 @@
-# CI for every push to any branch, every pull request, and manual runs (Actions tab, "Run workflow").
+# CI for every push (any branch or tag), every pull request, and manual runs ("Run workflow").
 # - tests:  CPU-only unit tests that need no data folder, no GPU and no third-party code.
-#           Pushing a branch is enough to get a test run, before any PR is open.
-# - guards: on pull requests only, block changes that would break the third-party runs,
-#           change or delete per-epoch test-MAE logs, or add large files.
+# - guards: on every push and pull request, .github/guards.sh fails if the new commits change a
+#           hashed third-party module, change or delete a per-epoch test-MAE log, add a file
+#           over 10 MB, or ask GitHub to skip CI. Everyone pushes to main (2026-10-25), so the
+#           same script also runs before each push in the hook .githooks/pre-push; CI is the
+#           second check. Both run the script as it is in the base commit, so a push cannot
+#           weaken its own check. A commit message with [skip ci] skips this whole workflow,
+#           which is why the hook refuses such messages.
 name: tests
 
 on:
   push:
     branches: ["**"]  # every branch, including names with a slash such as ac/lightgbm-tuning
+    tags: ["**"]      # and every tag, so commits reached only through a tag are checked too
   pull_request:
   workflow_dispatch:
 
@@ -37,7 +42,7 @@ jobs:
           python -m pytest -m "not thirdparty and not needs_data and not gpu" -q
 
   guards:
-    if: github.event_name == 'pull_request'
+    if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -49,41 +54,40 @@ jobs:
         # instead of leaving an empty list that passes every check.
         shell: bash
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.event.after }}
         run: |
-          fail=0
-          # Files the PR changes, from where it left main (renames count as delete + add).
-          changed=$(git diff --name-only --no-renames "$BASE_SHA...$HEAD_SHA")
-          # Only the files the PR modifies or deletes (new files are not listed).
-          modified=$(git diff --name-only --no-renames --diff-filter=MD "$BASE_SHA...$HEAD_SHA")
-
-          # 1) The six modules whose SHA-256 the third-party runners check before a run.
-          for f in third_party/run_graphage.py third_party/run_relage.py \
-                   third_party/run_graphage_seq.py third_party/local_patches.py \
-                   third_party/relage_patches.py third_party/run_graphage_seq_lso.py; do
-            if grep -qxF "$f" <<< "$changed"; then
-              echo "::error::$f is a hashed module. Do not change it."
-              fail=1
+          zero=0000000000000000000000000000000000000000
+          if [ "$EVENT" = pull_request ]; then
+            base=$PR_BASE
+            head=$PR_HEAD
+          elif [ "$PUSH_AFTER" = "$zero" ]; then
+            echo "A deleted branch: nothing to check."
+            exit 0
+          elif [ "$PUSH_BEFORE" = "$zero" ]; then
+            # A new branch or tag: check what it adds to main.
+            if ! base=$(git merge-base origin/main "$PUSH_AFTER"); then
+              echo "::error::This new branch or tag shares no history with main."
+              exit 1
             fi
-          done
-
-          # 2) Per-epoch logs of the third-party runs (they hold test MAE). Existing ones must not
-          #    be changed or deleted. Adding new ones is allowed, so Leonardo can commit new runs.
-          #    Only file names are printed, never content.
-          if grep -E '^results/third_party/(.*/)?(train_log_[^/]*\.csv|history_[^/]*\.json)$' <<< "$modified"; then
-            echo "::error::This PR changes or deletes train_log or history files under results/third_party/."
-            fail=1
+            head=$PUSH_AFTER
+          else
+            # The commits this push added. The old tip must be in the new history;
+            # otherwise the push rewrote the branch.
+            base=$PUSH_BEFORE
+            head=$PUSH_AFTER
+            if ! git merge-base --is-ancestor "$base" "$head" 2>/dev/null; then
+              echo "::error::This push rewrote the branch (a force-push), which is not allowed."
+              exit 1
+            fi
           fi
-
-          # 3) No file over 10 MB in any commit of the PR (merge commits keep every commit).
-          big=$(git rev-list --objects "$BASE_SHA..$HEAD_SHA" \
-                | git cat-file --batch-check='%(objecttype) %(objectsize) %(rest)' \
-                | awk '$1 == "blob" && $2 > 10485760')
-          if [ -n "$big" ]; then
-            echo "$big"
-            echo "::error::This PR adds a file over 10 MB. Put data in the shared Data folder instead."
-            fail=1
+          # The guards as they are in the base commit; the pushed copy only if base has none.
+          if git cat-file -e "$base:.github/guards.sh" 2>/dev/null; then
+            git show "$base:.github/guards.sh" > "$RUNNER_TEMP/guards.sh"
+          else
+            cp .github/guards.sh "$RUNNER_TEMP/guards.sh"
           fi
-
-          exit $fail
+          bash "$RUNNER_TEMP/guards.sh" "$base" "$head"
