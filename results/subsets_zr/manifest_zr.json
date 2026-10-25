@@ -1,0 +1,85 @@
+{
+  "sources": [
+    {
+      "path": "results/gnn_pilot_p1/metrics_by_age_group.csv",
+      "sha256": "75a15f2b4be324e8fb6227d077d5f5c48cd4be3a316dc60cca5234069981e204",
+      "rows": 24
+    },
+    {
+      "path": "results/gnn_pilot_p1/metrics_by_platform.csv",
+      "sha256": "c590a9c68bab66b990b6c318597621be48bb9cc7b169239f1d0c2b1186036a0e",
+      "rows": 18
+    },
+    {
+      "path": "results/gnn_pilot_p1/metrics_by_celltype.csv",
+      "sha256": "d2379ee240e674d0c5c9aa04cc65854214ea1813c7dd8b25666ded187787795b",
+      "rows": 78
+    },
+    {
+      "path": "results/gnn_pilot_p2/metrics_by_age_group.csv",
+      "sha256": "1dbc550553a89ca1bbde3ea0dc0168bd7c1fa0e1c601c39693dac5c958cfe38f",
+      "rows": 20
+    },
+    {
+      "path": "results/gnn_pilot_p2/metrics_by_platform.csv",
+      "sha256": "f1a3dbc0cca6e7f79ef7a4d38bb7a0ab3adbea0619b9473bfe3e132f66de4329",
+      "rows": 15
+    },
+    {
+      "path": "results/gnn_pilot_p2/metrics_by_celltype.csv",
+      "sha256": "0bc7b165d7294c518e8476dbc2f46724972fe2d12ec8a314ce0e0dabfaecbc00",
+      "rows": 65
+    },
+    {
+      "path": "results/gnn_pilot_p7/metrics_by_age_group.csv",
+      "sha256": "a2dc242da03905924b8cb5becc5c277a662f770820bf046882365a21be435de7",
+      "rows": 52
+    },
+    {
+      "path": "results/gnn_pilot_p7/metrics_by_platform.csv",
+      "sha256": "7277bc874cb35f026ba4155d2937bb6dface0489925505a7ae30041d91aaf029",
+      "rows": 39
+    },
+    {
+      "path": "results/gnn_pilot_p7/metrics_by_celltype.csv",
+      "sha256": "098b4fcea0b276f0276e233874d11dfa8b2de2371b7329259a88f2e490b5d7e4",
+      "rows": 169
+    }
+  ],
+  "panels": [
+    [
+      "P1",
+      "gcn",
+      "GCN",
+      10
+    ],
+    [
+      "P2",
+      "pna",
+      "PNA",
+      3
+    ],
+    [
+      "P7",
+      "gat",
+      "GAT",
+      3
+    ],
+    [
+      "P7",
+      "gin",
+      "GIN",
+      3
+    ],
+    [
+      "P7",
+      "sage",
+      "GraphSAGE",
+      3
+    ]
+  ],
+  "metric": "subgroup sample-pooled MAE per seed, averaged across seeds",
+  "uncertainty": "not available in inputs; no error bars or inferential claims",
+  "script_sha256": "c9c44ac10a717551d4019e86a878ccecc0d23a1f5c2222027fd0540663877099",
+  "style_sha256": "4f65639033bc3de5d308c2798e43da81fe54865bce790015dc6382e00c9e0295"
+}

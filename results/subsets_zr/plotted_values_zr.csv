@@ -1,0 +1,501 @@
+phase,architecture,seeds,dimension,group,model,arm,mae,source
+P1,GCN,10,age_group,20-40,enet,ElasticNet,3.1562295122158184,results/gnn_pilot_p1/metrics_by_age_group.csv
+P1,GCN,10,age_group,40-60,enet,ElasticNet,2.9754631801460976,results/gnn_pilot_p1/metrics_by_age_group.csv
+P1,GCN,10,age_group,60+,enet,ElasticNet,4.931290362826562,results/gnn_pilot_p1/metrics_by_age_group.csv
+P1,GCN,10,age_group,<20,enet,ElasticNet,1.6208971271611383,results/gnn_pilot_p1/metrics_by_age_group.csv
+P1,GCN,10,age_group,20-40,gcn,Real graph,4.083891099382603,results/gnn_pilot_p1/metrics_by_age_group.csv
+P1,GCN,10,age_group,40-60,gcn,Real graph,4.282409759176593,results/gnn_pilot_p1/metrics_by_age_group.csv
+P1,GCN,10,age_group,60+,gcn,Real graph,6.053120374974936,results/gnn_pilot_p1/metrics_by_age_group.csv
+P1,GCN,10,age_group,<20,gcn,Real graph,2.1401446476406685,results/gnn_pilot_p1/metrics_by_age_group.csv
+P1,GCN,10,age_group,20-40,gcn_rewired,Rewired,4.284038986551382,results/gnn_pilot_p1/metrics_by_age_group.csv
+P1,GCN,10,age_group,40-60,gcn_rewired,Rewired,4.184727901748031,results/gnn_pilot_p1/metrics_by_age_group.csv
+P1,GCN,10,age_group,60+,gcn_rewired,Rewired,6.008942943195116,results/gnn_pilot_p1/metrics_by_age_group.csv
+P1,GCN,10,age_group,<20,gcn_rewired,Rewired,2.374855025528435,results/gnn_pilot_p1/metrics_by_age_group.csv
+P1,GCN,10,age_group,20-40,gcn_er,Erdos-Renyi,4.213763471555008,results/gnn_pilot_p1/metrics_by_age_group.csv
+P1,GCN,10,age_group,40-60,gcn_er,Erdos-Renyi,4.346331158847771,results/gnn_pilot_p1/metrics_by_age_group.csv
+P1,GCN,10,age_group,60+,gcn_er,Erdos-Renyi,6.230202667890671,results/gnn_pilot_p1/metrics_by_age_group.csv
+P1,GCN,10,age_group,<20,gcn_er,Erdos-Renyi,2.432737146916171,results/gnn_pilot_p1/metrics_by_age_group.csv
+P1,GCN,10,age_group,20-40,gcn_empty,No edges,4.291737348163897,results/gnn_pilot_p1/metrics_by_age_group.csv
+P1,GCN,10,age_group,40-60,gcn_empty,No edges,4.496114245524272,results/gnn_pilot_p1/metrics_by_age_group.csv
+P1,GCN,10,age_group,60+,gcn_empty,No edges,6.144812858946979,results/gnn_pilot_p1/metrics_by_age_group.csv
+P1,GCN,10,age_group,<20,gcn_empty,No edges,2.1664967393196783,results/gnn_pilot_p1/metrics_by_age_group.csv
+P1,GCN,10,platform,450K,enet,ElasticNet,3.4787751447500894,results/gnn_pilot_p1/metrics_by_platform.csv
+P1,GCN,10,platform,EPIC,enet,ElasticNet,3.155788663698037,results/gnn_pilot_p1/metrics_by_platform.csv
+P1,GCN,10,platform,EPICv2,enet,ElasticNet,3.6005982143820425,results/gnn_pilot_p1/metrics_by_platform.csv
+P1,GCN,10,platform,450K,gcn,Real graph,4.449506515239081,results/gnn_pilot_p1/metrics_by_platform.csv
+P1,GCN,10,platform,EPIC,gcn,Real graph,4.280787020552728,results/gnn_pilot_p1/metrics_by_platform.csv
+P1,GCN,10,platform,EPICv2,gcn,Real graph,5.30182013432816,results/gnn_pilot_p1/metrics_by_platform.csv
+P1,GCN,10,platform,450K,gcn_rewired,Rewired,4.569273100712886,results/gnn_pilot_p1/metrics_by_platform.csv
+P1,GCN,10,platform,EPIC,gcn_rewired,Rewired,4.1920792725869385,results/gnn_pilot_p1/metrics_by_platform.csv
+P1,GCN,10,platform,EPICv2,gcn_rewired,Rewired,5.521198768554248,results/gnn_pilot_p1/metrics_by_platform.csv
+P1,GCN,10,platform,450K,gcn_er,Erdos-Renyi,4.611324655821876,results/gnn_pilot_p1/metrics_by_platform.csv
+P1,GCN,10,platform,EPIC,gcn_er,Erdos-Renyi,4.360902470804656,results/gnn_pilot_p1/metrics_by_platform.csv
+P1,GCN,10,platform,EPICv2,gcn_er,Erdos-Renyi,5.659528047703125,results/gnn_pilot_p1/metrics_by_platform.csv
+P1,GCN,10,platform,450K,gcn_empty,No edges,4.58773928272584,results/gnn_pilot_p1/metrics_by_platform.csv
+P1,GCN,10,platform,EPIC,gcn_empty,No edges,4.469697096404102,results/gnn_pilot_p1/metrics_by_platform.csv
+P1,GCN,10,platform,EPICv2,gcn_empty,No edges,5.496731932445998,results/gnn_pilot_p1/metrics_by_platform.csv
+P1,GCN,10,celltype,Buffy coat,enet,ElasticNet,3.801087743239217,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,CD14+ Monocytes,enet,ElasticNet,3.1606143344246984,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,CD19+ B cells,enet,ElasticNet,5.1118347339339225,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,CD4+ Naive T cells,enet,ElasticNet,9.508741400730871,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,CD4+ T cells,enet,ElasticNet,6.158261443108723,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,CD56+ NK cells,enet,ElasticNet,3.7644749003306734,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,CD8+ Naive T cells,enet,ElasticNet,12.810044322659571,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,CD8+ T cells,enet,ElasticNet,5.513882853526619,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,Granulocytes,enet,ElasticNet,2.955628088712692,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,Neutrophils,enet,ElasticNet,2.5218587418606115,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,PBL,enet,ElasticNet,1.9127623590572584,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,PBMC,enet,ElasticNet,2.6722229190181404,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,Whole blood,enet,ElasticNet,3.471334974566946,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,Buffy coat,gcn,Real graph,5.088960467881011,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,CD14+ Monocytes,gcn,Real graph,4.550947489015595,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,CD19+ B cells,gcn,Real graph,7.153255932334423,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,CD4+ Naive T cells,gcn,Real graph,5.907383776459314,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,CD4+ T cells,gcn,Real graph,6.771984357708183,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,CD56+ NK cells,gcn,Real graph,5.161747656751411,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,CD8+ Naive T cells,gcn,Real graph,10.21835275338004,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,CD8+ T cells,gcn,Real graph,6.746317042999666,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,Granulocytes,gcn,Real graph,4.199761195464012,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,Neutrophils,gcn,Real graph,3.059105916528533,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,PBL,gcn,Real graph,2.307349595843275,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,PBMC,gcn,Real graph,4.440138974795171,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,Whole blood,gcn,Real graph,4.473337636435336,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,Buffy coat,gcn_rewired,Rewired,5.007422729987482,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,CD14+ Monocytes,gcn_rewired,Rewired,4.469930270353397,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,CD19+ B cells,gcn_rewired,Rewired,6.873647024399624,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,CD4+ Naive T cells,gcn_rewired,Rewired,8.01276453037176,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,CD4+ T cells,gcn_rewired,Rewired,6.948117282077421,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,CD56+ NK cells,gcn_rewired,Rewired,5.366929263953361,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,CD8+ Naive T cells,gcn_rewired,Rewired,13.261343677605137,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,CD8+ T cells,gcn_rewired,Rewired,7.34408949204946,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,Granulocytes,gcn_rewired,Rewired,4.374773523675264,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,Neutrophils,gcn_rewired,Rewired,2.95995306325431,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,PBL,gcn_rewired,Rewired,2.721730524543768,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,PBMC,gcn_rewired,Rewired,3.825287958411368,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,Whole blood,gcn_rewired,Rewired,4.588927176681278,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,Buffy coat,gcn_er,Erdos-Renyi,5.382776849345397,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,CD14+ Monocytes,gcn_er,Erdos-Renyi,4.496610637554308,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,CD19+ B cells,gcn_er,Erdos-Renyi,5.794795988629481,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,CD4+ Naive T cells,gcn_er,Erdos-Renyi,5.938352172286202,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,CD4+ T cells,gcn_er,Erdos-Renyi,7.28950052118473,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,CD56+ NK cells,gcn_er,Erdos-Renyi,5.397339099023932,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,CD8+ Naive T cells,gcn_er,Erdos-Renyi,10.749963276973912,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,CD8+ T cells,gcn_er,Erdos-Renyi,6.962933676154466,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,Granulocytes,gcn_er,Erdos-Renyi,4.440286037512848,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,Neutrophils,gcn_er,Erdos-Renyi,3.325033662669493,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,PBL,gcn_er,Erdos-Renyi,2.702270666813202,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,PBMC,gcn_er,Erdos-Renyi,4.144956648756493,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,Whole blood,gcn_er,Erdos-Renyi,4.660728204484005,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,Buffy coat,gcn_empty,No edges,5.283932066290037,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,CD14+ Monocytes,gcn_empty,No edges,4.588396365489863,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,CD19+ B cells,gcn_empty,No edges,6.846422599574682,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,CD4+ Naive T cells,gcn_empty,No edges,8.612865437703054,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,CD4+ T cells,gcn_empty,No edges,7.036896054743738,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,CD56+ NK cells,gcn_empty,No edges,5.3188256282613136,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,CD8+ Naive T cells,gcn_empty,No edges,10.92307620543004,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,CD8+ T cells,gcn_empty,No edges,7.332846403559157,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,Granulocytes,gcn_empty,No edges,4.109839519408079,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,Neutrophils,gcn_empty,No edges,2.465270339662496,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,PBL,gcn_empty,No edges,2.589993743619197,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,PBMC,gcn_empty,No edges,4.892439373169724,results/gnn_pilot_p1/metrics_by_celltype.csv
+P1,GCN,10,celltype,Whole blood,gcn_empty,No edges,4.529402898571027,results/gnn_pilot_p1/metrics_by_celltype.csv
+P2,PNA,3,age_group,20-40,enet,ElasticNet,3.158249608554455,results/gnn_pilot_p2/metrics_by_age_group.csv
+P2,PNA,3,age_group,40-60,enet,ElasticNet,3.0250726285915497,results/gnn_pilot_p2/metrics_by_age_group.csv
+P2,PNA,3,age_group,60+,enet,ElasticNet,5.1007623319262985,results/gnn_pilot_p2/metrics_by_age_group.csv
+P2,PNA,3,age_group,<20,enet,ElasticNet,1.6721941376541434,results/gnn_pilot_p2/metrics_by_age_group.csv
+P2,PNA,3,age_group,20-40,pna,Real graph,4.509960992450484,results/gnn_pilot_p2/metrics_by_age_group.csv
+P2,PNA,3,age_group,40-60,pna,Real graph,4.48233833496158,results/gnn_pilot_p2/metrics_by_age_group.csv
+P2,PNA,3,age_group,60+,pna,Real graph,6.241331783674528,results/gnn_pilot_p2/metrics_by_age_group.csv
+P2,PNA,3,age_group,<20,pna,Real graph,2.73847896018058,results/gnn_pilot_p2/metrics_by_age_group.csv
+P2,PNA,3,age_group,20-40,pna_rewired,Rewired,4.004945859200336,results/gnn_pilot_p2/metrics_by_age_group.csv
+P2,PNA,3,age_group,40-60,pna_rewired,Rewired,4.396386603561703,results/gnn_pilot_p2/metrics_by_age_group.csv
+P2,PNA,3,age_group,60+,pna_rewired,Rewired,6.262049253365526,results/gnn_pilot_p2/metrics_by_age_group.csv
+P2,PNA,3,age_group,<20,pna_rewired,Rewired,1.844154421250272,results/gnn_pilot_p2/metrics_by_age_group.csv
+P2,PNA,3,age_group,20-40,pna_er,Erdos-Renyi,4.4799394977152565,results/gnn_pilot_p2/metrics_by_age_group.csv
+P2,PNA,3,age_group,40-60,pna_er,Erdos-Renyi,4.77863488537898,results/gnn_pilot_p2/metrics_by_age_group.csv
+P2,PNA,3,age_group,60+,pna_er,Erdos-Renyi,6.067763933801689,results/gnn_pilot_p2/metrics_by_age_group.csv
+P2,PNA,3,age_group,<20,pna_er,Erdos-Renyi,2.120850368697182,results/gnn_pilot_p2/metrics_by_age_group.csv
+P2,PNA,3,age_group,20-40,pna_empty,No edges,3.890335559554477,results/gnn_pilot_p2/metrics_by_age_group.csv
+P2,PNA,3,age_group,40-60,pna_empty,No edges,4.308713220660207,results/gnn_pilot_p2/metrics_by_age_group.csv
+P2,PNA,3,age_group,60+,pna_empty,No edges,5.925537079008777,results/gnn_pilot_p2/metrics_by_age_group.csv
+P2,PNA,3,age_group,<20,pna_empty,No edges,2.15146516301019,results/gnn_pilot_p2/metrics_by_age_group.csv
+P2,PNA,3,platform,450K,enet,ElasticNet,3.4830310203983674,results/gnn_pilot_p2/metrics_by_platform.csv
+P2,PNA,3,platform,EPIC,enet,ElasticNet,3.2876698309372228,results/gnn_pilot_p2/metrics_by_platform.csv
+P2,PNA,3,platform,EPICv2,enet,ElasticNet,3.8457435659550767,results/gnn_pilot_p2/metrics_by_platform.csv
+P2,PNA,3,platform,450K,pna,Real graph,4.490556003169872,results/gnn_pilot_p2/metrics_by_platform.csv
+P2,PNA,3,platform,EPIC,pna,Real graph,4.979676574513257,results/gnn_pilot_p2/metrics_by_platform.csv
+P2,PNA,3,platform,EPICv2,pna,Real graph,5.38983808104395,results/gnn_pilot_p2/metrics_by_platform.csv
+P2,PNA,3,platform,450K,pna_rewired,Rewired,4.552620198049369,results/gnn_pilot_p2/metrics_by_platform.csv
+P2,PNA,3,platform,EPIC,pna_rewired,Rewired,4.284931054943106,results/gnn_pilot_p2/metrics_by_platform.csv
+P2,PNA,3,platform,EPICv2,pna_rewired,Rewired,4.688531740823221,results/gnn_pilot_p2/metrics_by_platform.csv
+P2,PNA,3,platform,450K,pna_er,Erdos-Renyi,4.46862729494769,results/gnn_pilot_p2/metrics_by_platform.csv
+P2,PNA,3,platform,EPIC,pna_er,Erdos-Renyi,5.03231082350829,results/gnn_pilot_p2/metrics_by_platform.csv
+P2,PNA,3,platform,EPICv2,pna_er,Erdos-Renyi,4.733567345314654,results/gnn_pilot_p2/metrics_by_platform.csv
+P2,PNA,3,platform,450K,pna_empty,No edges,4.16246515038764,results/gnn_pilot_p2/metrics_by_platform.csv
+P2,PNA,3,platform,EPIC,pna_empty,No edges,4.511592061448385,results/gnn_pilot_p2/metrics_by_platform.csv
+P2,PNA,3,platform,EPICv2,pna_empty,No edges,5.04798621839119,results/gnn_pilot_p2/metrics_by_platform.csv
+P2,PNA,3,celltype,Buffy coat,enet,ElasticNet,4.108888751630246,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,CD14+ Monocytes,enet,ElasticNet,3.048360206533157,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,CD19+ B cells,enet,ElasticNet,3.7643166256282368,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,CD4+ Naive T cells,enet,ElasticNet,8.929045104671118,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,CD4+ T cells,enet,ElasticNet,6.301130222460897,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,CD56+ NK cells,enet,ElasticNet,3.830276685081863,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,CD8+ Naive T cells,enet,ElasticNet,12.406050049365268,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,CD8+ T cells,enet,ElasticNet,5.407617432339262,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,Granulocytes,enet,ElasticNet,2.6106446564197543,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,Neutrophils,enet,ElasticNet,2.4590138240885056,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,PBL,enet,ElasticNet,2.027606735174679,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,PBMC,enet,ElasticNet,2.8388066831561254,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,Whole blood,enet,ElasticNet,3.50550903809677,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,Buffy coat,pna,Real graph,6.063615408391797,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,CD14+ Monocytes,pna,Real graph,4.88281114904697,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,CD19+ B cells,pna,Real graph,5.423095637958608,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,CD4+ Naive T cells,pna,Real graph,4.382504723390181,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,CD4+ T cells,pna,Real graph,6.625009037078492,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,CD56+ NK cells,pna,Real graph,4.406965482602135,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,CD8+ Naive T cells,pna,Real graph,7.379410139875986,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,CD8+ T cells,pna,Real graph,6.262507402231666,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,Granulocytes,pna,Real graph,5.111713210248287,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,Neutrophils,pna,Real graph,4.194513137793482,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,PBL,pna,Real graph,3.271802806348463,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,PBMC,pna,Real graph,5.460884342446012,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,Whole blood,pna,Real graph,4.547247945316435,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,Buffy coat,pna_rewired,Rewired,4.93281326988692,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,CD14+ Monocytes,pna_rewired,Rewired,4.01971563238891,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,CD19+ B cells,pna_rewired,Rewired,3.937854755807911,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,CD4+ Naive T cells,pna_rewired,Rewired,6.704640423038995,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,CD4+ T cells,pna_rewired,Rewired,5.707181807297197,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,CD56+ NK cells,pna_rewired,Rewired,4.025254165886872,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,CD8+ Naive T cells,pna_rewired,Rewired,11.209993157850343,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,CD8+ T cells,pna_rewired,Rewired,5.574895608882719,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,Granulocytes,pna_rewired,Rewired,3.78587486774838,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,Neutrophils,pna_rewired,Rewired,4.13814836253411,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,PBL,pna_rewired,Rewired,2.1081813134258254,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,PBMC,pna_rewired,Rewired,4.6850469693269945,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,Whole blood,pna_rewired,Rewired,4.576932824541298,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,Buffy coat,pna_er,Erdos-Renyi,5.424064275974175,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,CD14+ Monocytes,pna_er,Erdos-Renyi,4.570791862136044,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,CD19+ B cells,pna_er,Erdos-Renyi,6.218709281731944,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,CD4+ Naive T cells,pna_er,Erdos-Renyi,5.985996285165914,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,CD4+ T cells,pna_er,Erdos-Renyi,6.407029136129464,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,CD56+ NK cells,pna_er,Erdos-Renyi,5.717617620762923,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,CD8+ Naive T cells,pna_er,Erdos-Renyi,10.661807904263602,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,CD8+ T cells,pna_er,Erdos-Renyi,6.3489995138865725,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,Granulocytes,pna_er,Erdos-Renyi,3.9041802246295463,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,Neutrophils,pna_er,Erdos-Renyi,4.624907720064569,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,PBL,pna_er,Erdos-Renyi,2.1125483616555245,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,PBMC,pna_er,Erdos-Renyi,5.96567012186436,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,Whole blood,pna_er,Erdos-Renyi,4.579154779883592,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,Buffy coat,pna_empty,No edges,5.7431089890720175,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,CD14+ Monocytes,pna_empty,No edges,4.355236039623928,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,CD19+ B cells,pna_empty,No edges,3.793629333154,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,CD4+ Naive T cells,pna_empty,No edges,4.5687987784783495,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,CD4+ T cells,pna_empty,No edges,5.351493442183624,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,CD56+ NK cells,pna_empty,No edges,3.89376185321589,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,CD8+ Naive T cells,pna_empty,No edges,6.884678872604759,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,CD8+ T cells,pna_empty,No edges,5.366456769866393,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,Granulocytes,pna_empty,No edges,3.705031326648007,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,Neutrophils,pna_empty,No edges,3.781031582136956,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,PBL,pna_empty,No edges,2.4647018331887875,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,PBMC,pna_empty,No edges,5.155627758376344,results/gnn_pilot_p2/metrics_by_celltype.csv
+P2,PNA,3,celltype,Whole blood,pna_empty,No edges,4.232580412515751,results/gnn_pilot_p2/metrics_by_celltype.csv
+P7,GAT,3,age_group,20-40,enet,ElasticNet,3.158249608554455,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GAT,3,age_group,40-60,enet,ElasticNet,3.0250726285915497,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GAT,3,age_group,60+,enet,ElasticNet,5.1007623319262985,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GAT,3,age_group,<20,enet,ElasticNet,1.6721941376541434,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GAT,3,age_group,20-40,gat,Real graph,4.557455383042316,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GAT,3,age_group,40-60,gat,Real graph,5.2549630653155885,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GAT,3,age_group,60+,gat,Real graph,5.86663463389463,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GAT,3,age_group,<20,gat,Real graph,2.7069700999611768,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GAT,3,age_group,20-40,gat_rewired,Rewired,4.393483322826035,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GAT,3,age_group,40-60,gat_rewired,Rewired,4.788703969673956,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GAT,3,age_group,60+,gat_rewired,Rewired,6.7129129277017965,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GAT,3,age_group,<20,gat_rewired,Rewired,2.3256694979805106,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GAT,3,age_group,20-40,gat_er,Erdos-Renyi,4.63104784907506,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GAT,3,age_group,40-60,gat_er,Erdos-Renyi,5.282764488978548,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GAT,3,age_group,60+,gat_er,Erdos-Renyi,6.180295504914263,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GAT,3,age_group,<20,gat_er,Erdos-Renyi,2.3738809653378827,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GAT,3,age_group,20-40,gat_empty,No edges,4.566638366899504,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GAT,3,age_group,40-60,gat_empty,No edges,4.879495388510667,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GAT,3,age_group,60+,gat_empty,No edges,6.1451964913573365,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GAT,3,age_group,<20,gat_empty,No edges,2.97471860715309,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GIN,3,age_group,20-40,enet,ElasticNet,3.158249608554455,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GIN,3,age_group,40-60,enet,ElasticNet,3.0250726285915497,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GIN,3,age_group,60+,enet,ElasticNet,5.1007623319262985,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GIN,3,age_group,<20,enet,ElasticNet,1.6721941376541434,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GIN,3,age_group,20-40,gin,Real graph,4.167451534589505,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GIN,3,age_group,40-60,gin,Real graph,4.473097854053289,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GIN,3,age_group,60+,gin,Real graph,6.272983905918582,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GIN,3,age_group,<20,gin,Real graph,2.1843948100539428,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GIN,3,age_group,20-40,gin_rewired,Rewired,5.037612196467417,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GIN,3,age_group,40-60,gin_rewired,Rewired,5.720884130697304,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GIN,3,age_group,60+,gin_rewired,Rewired,6.200582282014557,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GIN,3,age_group,<20,gin_rewired,Rewired,2.239550085897084,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GIN,3,age_group,20-40,gin_er,Erdos-Renyi,4.902006448367104,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GIN,3,age_group,40-60,gin_er,Erdos-Renyi,5.1587275360895175,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GIN,3,age_group,60+,gin_er,Erdos-Renyi,5.96173186637722,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GIN,3,age_group,<20,gin_er,Erdos-Renyi,2.4534343349837946,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GIN,3,age_group,20-40,gin_empty,No edges,4.110725243141488,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GIN,3,age_group,40-60,gin_empty,No edges,4.43903963660669,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GIN,3,age_group,60+,gin_empty,No edges,5.617563358213759,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GIN,3,age_group,<20,gin_empty,No edges,1.9600705253401736,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GraphSAGE,3,age_group,20-40,enet,ElasticNet,3.158249608554455,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GraphSAGE,3,age_group,40-60,enet,ElasticNet,3.0250726285915497,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GraphSAGE,3,age_group,60+,enet,ElasticNet,5.1007623319262985,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GraphSAGE,3,age_group,<20,enet,ElasticNet,1.6721941376541434,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GraphSAGE,3,age_group,20-40,sage,Real graph,4.525651391890663,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GraphSAGE,3,age_group,40-60,sage,Real graph,4.962375488170723,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GraphSAGE,3,age_group,60+,sage,Real graph,5.918155361592867,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GraphSAGE,3,age_group,<20,sage,Real graph,2.1799109110719725,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GraphSAGE,3,age_group,20-40,sage_rewired,Rewired,4.054072485564655,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GraphSAGE,3,age_group,40-60,sage_rewired,Rewired,4.380951588852249,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GraphSAGE,3,age_group,60+,sage_rewired,Rewired,5.74006898622255,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GraphSAGE,3,age_group,<20,sage_rewired,Rewired,2.4118661238672248,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GraphSAGE,3,age_group,20-40,sage_er,Erdos-Renyi,4.118999522370202,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GraphSAGE,3,age_group,40-60,sage_er,Erdos-Renyi,4.491661312587882,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GraphSAGE,3,age_group,60+,sage_er,Erdos-Renyi,5.69368539006987,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GraphSAGE,3,age_group,<20,sage_er,Erdos-Renyi,2.5158253690950736,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GraphSAGE,3,age_group,20-40,sage_empty,No edges,4.422083139294471,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GraphSAGE,3,age_group,40-60,sage_empty,No edges,4.741913552069917,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GraphSAGE,3,age_group,60+,sage_empty,No edges,5.817419648896447,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GraphSAGE,3,age_group,<20,sage_empty,No edges,3.027799987467231,results/gnn_pilot_p7/metrics_by_age_group.csv
+P7,GAT,3,platform,450K,enet,ElasticNet,3.4830310203983674,results/gnn_pilot_p7/metrics_by_platform.csv
+P7,GAT,3,platform,EPIC,enet,ElasticNet,3.2876698309372228,results/gnn_pilot_p7/metrics_by_platform.csv
+P7,GAT,3,platform,EPICv2,enet,ElasticNet,3.8457435659550767,results/gnn_pilot_p7/metrics_by_platform.csv
+P7,GAT,3,platform,450K,gat,Real graph,4.869076532716967,results/gnn_pilot_p7/metrics_by_platform.csv
+P7,GAT,3,platform,EPIC,gat,Real graph,5.001870874645567,results/gnn_pilot_p7/metrics_by_platform.csv
+P7,GAT,3,platform,EPICv2,gat,Real graph,4.633084648952865,results/gnn_pilot_p7/metrics_by_platform.csv
+P7,GAT,3,platform,450K,gat_rewired,Rewired,4.7890897380303,results/gnn_pilot_p7/metrics_by_platform.csv
+P7,GAT,3,platform,EPIC,gat_rewired,Rewired,4.7634120048806485,results/gnn_pilot_p7/metrics_by_platform.csv
+P7,GAT,3,platform,EPICv2,gat_rewired,Rewired,6.971597338463898,results/gnn_pilot_p7/metrics_by_platform.csv
+P7,GAT,3,platform,450K,gat_er,Erdos-Renyi,4.428226045763832,results/gnn_pilot_p7/metrics_by_platform.csv
+P7,GAT,3,platform,EPIC,gat_er,Erdos-Renyi,5.625626541725175,results/gnn_pilot_p7/metrics_by_platform.csv
+P7,GAT,3,platform,EPICv2,gat_er,Erdos-Renyi,6.250300467614456,results/gnn_pilot_p7/metrics_by_platform.csv
+P7,GAT,3,platform,450K,gat_empty,No edges,4.664082387278527,results/gnn_pilot_p7/metrics_by_platform.csv
+P7,GAT,3,platform,EPIC,gat_empty,No edges,5.158732045537325,results/gnn_pilot_p7/metrics_by_platform.csv
+P7,GAT,3,platform,EPICv2,gat_empty,No edges,5.145393912194584,results/gnn_pilot_p7/metrics_by_platform.csv
+P7,GIN,3,platform,450K,enet,ElasticNet,3.4830310203983674,results/gnn_pilot_p7/metrics_by_platform.csv
+P7,GIN,3,platform,EPIC,enet,ElasticNet,3.2876698309372228,results/gnn_pilot_p7/metrics_by_platform.csv
+P7,GIN,3,platform,EPICv2,enet,ElasticNet,3.8457435659550767,results/gnn_pilot_p7/metrics_by_platform.csv
+P7,GIN,3,platform,450K,gin,Real graph,4.589382063655936,results/gnn_pilot_p7/metrics_by_platform.csv
+P7,GIN,3,platform,EPIC,gin,Real graph,4.386704516441489,results/gnn_pilot_p7/metrics_by_platform.csv
+P7,GIN,3,platform,EPICv2,gin,Real graph,6.040054466686875,results/gnn_pilot_p7/metrics_by_platform.csv
+P7,GIN,3,platform,450K,gin_rewired,Rewired,4.595286011101062,results/gnn_pilot_p7/metrics_by_platform.csv
+P7,GIN,3,platform,EPIC,gin_rewired,Rewired,6.171450178806858,results/gnn_pilot_p7/metrics_by_platform.csv
+P7,GIN,3,platform,EPICv2,gin_rewired,Rewired,4.967445784918342,results/gnn_pilot_p7/metrics_by_platform.csv
+P7,GIN,3,platform,450K,gin_er,Erdos-Renyi,4.521394096835294,results/gnn_pilot_p7/metrics_by_platform.csv
+P7,GIN,3,platform,EPIC,gin_er,Erdos-Renyi,5.448766686674381,results/gnn_pilot_p7/metrics_by_platform.csv
+P7,GIN,3,platform,EPICv2,gin_er,Erdos-Renyi,6.505757366564236,results/gnn_pilot_p7/metrics_by_platform.csv
+P7,GIN,3,platform,450K,gin_empty,No edges,4.118931884779798,results/gnn_pilot_p7/metrics_by_platform.csv
+P7,GIN,3,platform,EPIC,gin_empty,No edges,4.552646069292927,results/gnn_pilot_p7/metrics_by_platform.csv
+P7,GIN,3,platform,EPICv2,gin_empty,No edges,5.562248962568091,results/gnn_pilot_p7/metrics_by_platform.csv
+P7,GraphSAGE,3,platform,450K,enet,ElasticNet,3.4830310203983674,results/gnn_pilot_p7/metrics_by_platform.csv
+P7,GraphSAGE,3,platform,EPIC,enet,ElasticNet,3.2876698309372228,results/gnn_pilot_p7/metrics_by_platform.csv
+P7,GraphSAGE,3,platform,EPICv2,enet,ElasticNet,3.8457435659550767,results/gnn_pilot_p7/metrics_by_platform.csv
+P7,GraphSAGE,3,platform,450K,sage,Real graph,4.225999567046961,results/gnn_pilot_p7/metrics_by_platform.csv
+P7,GraphSAGE,3,platform,EPIC,sage,Real graph,5.474336997114016,results/gnn_pilot_p7/metrics_by_platform.csv
+P7,GraphSAGE,3,platform,EPICv2,sage,Real graph,4.856724857346472,results/gnn_pilot_p7/metrics_by_platform.csv
+P7,GraphSAGE,3,platform,450K,sage_rewired,Rewired,4.236760266586124,results/gnn_pilot_p7/metrics_by_platform.csv
+P7,GraphSAGE,3,platform,EPIC,sage_rewired,Rewired,4.5335204088174175,results/gnn_pilot_p7/metrics_by_platform.csv
+P7,GraphSAGE,3,platform,EPICv2,sage_rewired,Rewired,5.219829801991222,results/gnn_pilot_p7/metrics_by_platform.csv
+P7,GraphSAGE,3,platform,450K,sage_er,Erdos-Renyi,4.409614854497035,results/gnn_pilot_p7/metrics_by_platform.csv
+P7,GraphSAGE,3,platform,EPIC,sage_er,Erdos-Renyi,4.428157835984055,results/gnn_pilot_p7/metrics_by_platform.csv
+P7,GraphSAGE,3,platform,EPICv2,sage_er,Erdos-Renyi,5.327832359721904,results/gnn_pilot_p7/metrics_by_platform.csv
+P7,GraphSAGE,3,platform,450K,sage_empty,No edges,4.492200889216219,results/gnn_pilot_p7/metrics_by_platform.csv
+P7,GraphSAGE,3,platform,EPIC,sage_empty,No edges,4.952700055721768,results/gnn_pilot_p7/metrics_by_platform.csv
+P7,GraphSAGE,3,platform,EPICv2,sage_empty,No edges,5.501276364730337,results/gnn_pilot_p7/metrics_by_platform.csv
+P7,GAT,3,celltype,Buffy coat,enet,ElasticNet,4.108888751630246,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,CD14+ Monocytes,enet,ElasticNet,3.048360206533157,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,CD19+ B cells,enet,ElasticNet,3.7643166256282368,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,CD4+ Naive T cells,enet,ElasticNet,8.929045104671118,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,CD4+ T cells,enet,ElasticNet,6.301130222460897,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,CD56+ NK cells,enet,ElasticNet,3.830276685081863,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,CD8+ Naive T cells,enet,ElasticNet,12.406050049365268,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,CD8+ T cells,enet,ElasticNet,5.407617432339262,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,Granulocytes,enet,ElasticNet,2.6106446564197543,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,Neutrophils,enet,ElasticNet,2.4590138240885056,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,PBL,enet,ElasticNet,2.027606735174679,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,PBMC,enet,ElasticNet,2.8388066831561254,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,Whole blood,enet,ElasticNet,3.50550903809677,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,Buffy coat,gat,Real graph,6.526965597345511,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,CD14+ Monocytes,gat,Real graph,4.739381737040175,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,CD19+ B cells,gat,Real graph,4.298764689254663,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,CD4+ Naive T cells,gat,Real graph,3.677210742410702,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,CD4+ T cells,gat,Real graph,6.052409381299062,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,CD56+ NK cells,gat,Real graph,4.99143802439236,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,CD8+ Naive T cells,gat,Real graph,6.137517540634423,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,CD8+ T cells,gat,Real graph,5.154432972784377,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,Granulocytes,gat,Real graph,3.7448723894761087,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,Neutrophils,gat,Real graph,4.949712606652128,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,PBL,gat,Real graph,3.614451200274503,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,PBMC,gat,Real graph,6.696231534866463,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,Whole blood,gat,Real graph,4.523659158478352,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,Buffy coat,gat_rewired,Rewired,6.733511181724006,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,CD14+ Monocytes,gat_rewired,Rewired,5.917215588550974,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,CD19+ B cells,gat_rewired,Rewired,9.661019833018342,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,CD4+ Naive T cells,gat_rewired,Rewired,13.43743219148014,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,CD4+ T cells,gat_rewired,Rewired,6.621567319150064,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,CD56+ NK cells,gat_rewired,Rewired,5.187858321268579,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,CD8+ Naive T cells,gat_rewired,Rewired,19.54683571989707,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,CD8+ T cells,gat_rewired,Rewired,6.683434956611677,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,Granulocytes,gat_rewired,Rewired,4.976019116178999,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,Neutrophils,gat_rewired,Rewired,4.877716890691572,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,PBL,gat_rewired,Rewired,2.236037366013353,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,PBMC,gat_rewired,Rewired,4.706950887271805,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,Whole blood,gat_rewired,Rewired,4.877895804182431,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,Buffy coat,gat_er,Erdos-Renyi,5.839020084242349,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,CD14+ Monocytes,gat_er,Erdos-Renyi,6.204909592598455,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,CD19+ B cells,gat_er,Erdos-Renyi,7.122260705242899,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,CD4+ Naive T cells,gat_er,Erdos-Renyi,4.507027847446936,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,CD4+ T cells,gat_er,Erdos-Renyi,6.182835791491523,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,CD56+ NK cells,gat_er,Erdos-Renyi,6.359412010707518,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,CD8+ Naive T cells,gat_er,Erdos-Renyi,7.121356347888842,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,CD8+ T cells,gat_er,Erdos-Renyi,6.013468194747358,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,Granulocytes,gat_er,Erdos-Renyi,4.802131540003955,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,Neutrophils,gat_er,Erdos-Renyi,5.279705318253302,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,PBL,gat_er,Erdos-Renyi,2.9287293836881845,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,PBMC,gat_er,Erdos-Renyi,7.166778733365123,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,Whole blood,gat_er,Erdos-Renyi,4.599005973879698,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,Buffy coat,gat_empty,No edges,5.4535774221977285,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,CD14+ Monocytes,gat_empty,No edges,5.3006701959684825,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,CD19+ B cells,gat_empty,No edges,5.229600015162833,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,CD4+ Naive T cells,gat_empty,No edges,8.451215240543437,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,CD4+ T cells,gat_empty,No edges,7.179694733919054,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,CD56+ NK cells,gat_empty,No edges,4.443102172806664,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,CD8+ Naive T cells,gat_empty,No edges,13.824560037900296,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,CD8+ T cells,gat_empty,No edges,8.66183168251649,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,Granulocytes,gat_empty,No edges,5.38242461809514,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,Neutrophils,gat_empty,No edges,2.9009141307534017,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,PBL,gat_empty,No edges,3.833861639151307,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,PBMC,gat_empty,No edges,6.481537582522045,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GAT,3,celltype,Whole blood,gat_empty,No edges,4.422553376632899,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,Buffy coat,enet,ElasticNet,4.108888751630246,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,CD14+ Monocytes,enet,ElasticNet,3.048360206533157,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,CD19+ B cells,enet,ElasticNet,3.7643166256282368,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,CD4+ Naive T cells,enet,ElasticNet,8.929045104671118,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,CD4+ T cells,enet,ElasticNet,6.301130222460897,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,CD56+ NK cells,enet,ElasticNet,3.830276685081863,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,CD8+ Naive T cells,enet,ElasticNet,12.406050049365268,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,CD8+ T cells,enet,ElasticNet,5.407617432339262,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,Granulocytes,enet,ElasticNet,2.6106446564197543,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,Neutrophils,enet,ElasticNet,2.4590138240885056,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,PBL,enet,ElasticNet,2.027606735174679,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,PBMC,enet,ElasticNet,2.8388066831561254,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,Whole blood,enet,ElasticNet,3.50550903809677,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,Buffy coat,gin,Real graph,6.858928075193382,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,CD14+ Monocytes,gin,Real graph,4.791738415868121,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,CD19+ B cells,gin,Real graph,5.74208046474284,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,CD4+ Naive T cells,gin,Real graph,6.853627965834448,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,CD4+ T cells,gin,Real graph,6.532241105892333,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,CD56+ NK cells,gin,Real graph,4.690227597696961,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,CD8+ Naive T cells,gin,Real graph,11.456742134105868,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,CD8+ T cells,gin,Real graph,6.30886032470633,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,Granulocytes,gin,Real graph,4.278678064145868,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,Neutrophils,gin,Real graph,4.192632874196963,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,PBL,gin,Real graph,2.511582373657333,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,PBMC,gin,Real graph,4.534643796368035,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,Whole blood,gin,Real graph,4.527015422053332,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,Buffy coat,gin_rewired,Rewired,6.621495597535673,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,CD14+ Monocytes,gin_rewired,Rewired,5.224623716204996,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,CD19+ B cells,gin_rewired,Rewired,7.954460238936868,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,CD4+ Naive T cells,gin_rewired,Rewired,7.090731383392321,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,CD4+ T cells,gin_rewired,Rewired,6.039636968954546,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,CD56+ NK cells,gin_rewired,Rewired,4.86387229439272,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,CD8+ Naive T cells,gin_rewired,Rewired,8.600577051527178,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,CD8+ T cells,gin_rewired,Rewired,5.8498351350227376,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,Granulocytes,gin_rewired,Rewired,4.350466819764935,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,Neutrophils,gin_rewired,Rewired,3.492100766767887,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,PBL,gin_rewired,Rewired,2.614112354219395,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,PBMC,gin_rewired,Rewired,8.940536728171127,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,Whole blood,gin_rewired,Rewired,4.570249486818349,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,Buffy coat,gin_er,Erdos-Renyi,4.890842128824462,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,CD14+ Monocytes,gin_er,Erdos-Renyi,5.381170487925734,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,CD19+ B cells,gin_er,Erdos-Renyi,4.2821056494716006,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,CD4+ Naive T cells,gin_er,Erdos-Renyi,5.07489122069396,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,CD4+ T cells,gin_er,Erdos-Renyi,7.160636517685885,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,CD56+ NK cells,gin_er,Erdos-Renyi,5.006635019425736,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,CD8+ Naive T cells,gin_er,Erdos-Renyi,9.26698985719031,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,CD8+ T cells,gin_er,Erdos-Renyi,7.077308139677599,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,Granulocytes,gin_er,Erdos-Renyi,4.30437800214287,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,Neutrophils,gin_er,Erdos-Renyi,5.05010349075185,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,PBL,gin_er,Erdos-Renyi,2.763690668657335,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,PBMC,gin_er,Erdos-Renyi,7.558131112457816,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,Whole blood,gin_er,Erdos-Renyi,4.565512881689289,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,Buffy coat,gin_empty,No edges,5.149883417220394,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,CD14+ Monocytes,gin_empty,No edges,4.424629257768495,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,CD19+ B cells,gin_empty,No edges,4.351089299427522,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,CD4+ Naive T cells,gin_empty,No edges,7.0969181231554215,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,CD4+ T cells,gin_empty,No edges,5.727986332983694,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,CD56+ NK cells,gin_empty,No edges,4.345133757945024,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,CD8+ Naive T cells,gin_empty,No edges,10.183256132189872,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,CD8+ T cells,gin_empty,No edges,5.90749012224335,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,Granulocytes,gin_empty,No edges,3.2445567489278804,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,Neutrophils,gin_empty,No edges,3.038384118028871,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,PBL,gin_empty,No edges,2.332184749685636,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,PBMC,gin_empty,No edges,5.520974030505642,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GIN,3,celltype,Whole blood,gin_empty,No edges,4.183113119920057,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,Buffy coat,enet,ElasticNet,4.108888751630246,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,CD14+ Monocytes,enet,ElasticNet,3.048360206533157,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,CD19+ B cells,enet,ElasticNet,3.7643166256282368,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,CD4+ Naive T cells,enet,ElasticNet,8.929045104671118,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,CD4+ T cells,enet,ElasticNet,6.301130222460897,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,CD56+ NK cells,enet,ElasticNet,3.830276685081863,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,CD8+ Naive T cells,enet,ElasticNet,12.406050049365268,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,CD8+ T cells,enet,ElasticNet,5.407617432339262,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,Granulocytes,enet,ElasticNet,2.6106446564197543,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,Neutrophils,enet,ElasticNet,2.4590138240885056,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,PBL,enet,ElasticNet,2.027606735174679,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,PBMC,enet,ElasticNet,2.8388066831561254,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,Whole blood,enet,ElasticNet,3.50550903809677,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,Buffy coat,sage,Real graph,5.6236931881673335,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,CD14+ Monocytes,sage,Real graph,6.509605517823224,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,CD19+ B cells,sage,Real graph,9.0100028609438,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,CD4+ Naive T cells,sage,Real graph,6.991943339739545,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,CD4+ T cells,sage,Real graph,6.23075702083117,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,CD56+ NK cells,sage,Real graph,6.10973146938342,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,CD8+ Naive T cells,sage,Real graph,9.150667841392073,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,CD8+ T cells,sage,Real graph,5.768005711263665,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,Granulocytes,sage,Real graph,4.911507448393923,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,Neutrophils,sage,Real graph,5.664099974471128,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,PBL,sage,Real graph,2.167007370678476,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,PBMC,sage,Real graph,7.310814324699163,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,Whole blood,sage,Real graph,4.307186647729171,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,Buffy coat,sage_rewired,Rewired,5.334359567833367,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,CD14+ Monocytes,sage_rewired,Rewired,4.744148828470124,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,CD19+ B cells,sage_rewired,Rewired,5.996109427699468,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,CD4+ Naive T cells,sage_rewired,Rewired,6.257628883412933,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,CD4+ T cells,sage_rewired,Rewired,6.7666923020843335,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,CD56+ NK cells,sage_rewired,Rewired,6.401652290588015,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,CD8+ Naive T cells,sage_rewired,Rewired,7.286401442961586,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,CD8+ T cells,sage_rewired,Rewired,6.660810700896742,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,Granulocytes,sage_rewired,Rewired,3.21678720060579,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,Neutrophils,sage_rewired,Rewired,4.701580360277927,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,PBL,sage_rewired,Rewired,3.035839392383424,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,PBMC,sage_rewired,Rewired,5.403486775691874,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,Whole blood,sage_rewired,Rewired,4.123465028222928,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,Buffy coat,sage_er,Erdos-Renyi,5.639380820286426,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,CD14+ Monocytes,sage_er,Erdos-Renyi,4.535057676874166,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,CD19+ B cells,sage_er,Erdos-Renyi,5.117789470391362,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,CD4+ Naive T cells,sage_er,Erdos-Renyi,7.018268155290713,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,CD4+ T cells,sage_er,Erdos-Renyi,7.013540099218351,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,CD56+ NK cells,sage_er,Erdos-Renyi,6.0663374665297125,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,CD8+ Naive T cells,sage_er,Erdos-Renyi,10.820520404622435,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,CD8+ T cells,sage_er,Erdos-Renyi,7.46047849842106,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,Granulocytes,sage_er,Erdos-Renyi,4.196916891620838,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,Neutrophils,sage_er,Erdos-Renyi,5.118686623122893,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,PBL,sage_er,Erdos-Renyi,3.36773926163124,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,PBMC,sage_er,Erdos-Renyi,4.944869696240736,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,Whole blood,sage_er,Erdos-Renyi,4.214908424040707,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,Buffy coat,sage_empty,No edges,5.328566289182239,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,CD14+ Monocytes,sage_empty,No edges,4.5306158667102885,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,CD19+ B cells,sage_empty,No edges,7.974687632601632,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,CD4+ Naive T cells,sage_empty,No edges,8.509374198585936,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,CD4+ T cells,sage_empty,No edges,6.5551668237621135,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,CD56+ NK cells,sage_empty,No edges,7.29565521356966,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,CD8+ Naive T cells,sage_empty,No edges,7.87550360473969,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,CD8+ T cells,sage_empty,No edges,5.707398911952134,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,Granulocytes,sage_empty,No edges,3.410055857976033,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,Neutrophils,sage_empty,No edges,3.6756554332771074,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,PBL,sage_empty,No edges,3.4852483075006155,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,PBMC,sage_empty,No edges,5.934935131389598,results/gnn_pilot_p7/metrics_by_celltype.csv
+P7,GraphSAGE,3,celltype,Whole blood,sage_empty,No edges,4.429930908001395,results/gnn_pilot_p7/metrics_by_celltype.csv

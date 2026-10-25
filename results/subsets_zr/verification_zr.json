@@ -1,0 +1,9 @@
+{
+  "source_tables": 9,
+  "plotted_values_checked": 500,
+  "maximum_absolute_MAE_difference": 1.7763568394002505e-15,
+  "source_hashes_unchanged": true,
+  "run_configs_match_scope": true,
+  "pixel_identical_rebuilt_pngs": 4,
+  "rebuilt_audit_identical": true
+}
