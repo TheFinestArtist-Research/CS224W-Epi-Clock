@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# Pre-push hook: runs .github/guards.sh on the commits a push sends, before they leave this
+# clone, and refuses a push that would rewrite a branch on GitHub (a force-push).
+# Turn it on once per clone, from the repo root:  git config core.hooksPath .githooks
+# Git runs it only when the checked-out commit has this file, so on a branch made before
+# 2026-10-25 merge origin/main first.
+#
+# Git passes one line per ref on stdin: <local ref> <local sha> <remote ref> <remote sha>.
+set -eo pipefail
+
+zero=0000000000000000000000000000000000000000
+root=$(git rev-parse --show-toplevel)
+script=$(mktemp)
+trap 'rm -f "$script"' EXIT
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  if [ "$local_sha" = "$zero" ]; then
+    continue                                    # deleting a branch on GitHub: nothing to check
+  fi
+  if [ "$remote_sha" = "$zero" ]; then
+    # A new branch or tag on GitHub: check what it adds to main.
+    if ! git rev-parse --verify -q origin/main > /dev/null; then
+      echo "pre-push: cannot find origin/main. Run git fetch origin, then push again." >&2
+      exit 1
+    fi
+    if ! base=$(git merge-base origin/main "$local_sha"); then
+      echo "pre-push: $local_ref is not a commit or shares no history with origin/main." >&2
+      exit 1
+    fi
+  else
+    if ! git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
+      echo "pre-push: $remote_ref on GitHub has commits you do not have." >&2
+      echo "Run git pull --no-rebase origin main (or your branch), then push again." >&2
+      exit 1
+    fi
+    if ! git merge-base --is-ancestor "$remote_sha" "$local_sha"; then
+      echo "pre-push: this push would rewrite $remote_ref on GitHub (a force-push). Not allowed." >&2
+      exit 1
+    fi
+    base=$remote_sha
+  fi
+  # Run the guards as they are in the commit the push starts from, so that a push cannot
+  # weaken its own check. Only when that commit has none, use the checked-out copy.
+  if git cat-file -e "$base:.github/guards.sh" 2>/dev/null; then
+    git show "$base:.github/guards.sh" > "$script"
+  elif [ -f "$root/.github/guards.sh" ]; then
+    cp "$root/.github/guards.sh" "$script"
+  else
+    echo "pre-push: .github/guards.sh is missing. Merge origin/main first." >&2
+    exit 1
+  fi
+  echo "pre-push: checking $local_ref -> $remote_ref"
+  bash "$script" "$base" "$local_sha"
+done

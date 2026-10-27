@@ -15,7 +15,7 @@
 
 ## Checklist
 
-- [ ] My branch is named `<initials>/<topic>` (`lk`, `ac`, `zr`), and this PR merges into `main`.
+- [ ] My branch is named `<initials>/<topic>` (`lk`, `ac`, `zr`), and this PR merges into `main`. (PRs are optional: everyone may push to `main`; see "Git" in `AGENTS.md`.)
 - [ ] The six hashed modules are untouched: `third_party/run_graphage.py`, `run_relage.py`, `run_graphage_seq.py`, `local_patches.py`, `relage_patches.py`, `run_graphage_seq_lso.py` (and nothing under `Data/external/code/` changed).
 - [ ] Leakage rules kept: feature selection, imputation, scaling and graph edges are fit on training rows only, and no threshold or hyperparameter is chosen on a test fold.
 - [ ] No per-epoch test MAE was read (`results/third_party/**/train_log_*.csv`, `history_*.json`, `q_*.log`, or anything in the Drive folder `Data/runs_with_test_metrics/` except its `README.md`). If it happened by accident, I say so here.

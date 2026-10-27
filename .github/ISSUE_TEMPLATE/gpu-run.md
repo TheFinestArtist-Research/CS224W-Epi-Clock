@@ -7,16 +7,15 @@ assignees: ''
 ---
 
 <!--
-Fill in every line. Push your branch first. Leonardo says when the run can start: the machine
+Fill in every line. Push your commit first. Leonardo says when the run can start: the machine
 has about 10-13 GB of RAM free for jobs. His agent runs the exact commit
-below, writes log/YYYY-MM-DD_lk_gpu_<issue#>.md, pushes the results folder and the log to a new
-branch lk/gpu-<issue#>, and comments here. You then merge that branch into your own branch.
+below, writes log/YYYY-MM-DD_lk_gpu_<issue#>.md, pushes the results folder and the log to main,
+and comments here. Pull to get them.
 -->
 
 ## Run
 
-- Branch (`<initials>/<topic>`, pushed):
-- Full commit hash (40 characters):
+- Full commit hash (40 characters, pushed):
 - Exact command, with `--out-tag _<initials>_<topic>` (one line, copy-paste ready):
 
 ```

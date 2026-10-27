@@ -11,7 +11,7 @@ Each work session adds one new file here. `LOG.md` in the repo root holds the hi
   in snake_case.
 - One file per session. If a session runs long, add a dated `## Continued (...)` section to the
   same file. A second session on the same day gets its own file with another topic.
-- Commit the log file on the same branch and in the same PR as the work it describes.
+- Commit the log file with the work it describes, in the same push.
 - Write only in your own log files. To correct an older entry, write the correction in your new
   file and point to the old one.
 - Run `date` in its own command and read the output before you write any date or time. Never
@@ -33,7 +33,7 @@ Each work session adds one new file here. `LOG.md` in the repo root holds the hi
 
 - Author: <name> (<initials>)
 - Agent: <Claude Code / Codex / none>, <model if known>
-- Branch: <initials>/<topic>
+- Branch: main (or your branch, if you used one)
 - Commits: <short hashes, or "none yet">
 - Time: <start>-<end> <time zone> (from `date`)
 

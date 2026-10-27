@@ -264,13 +264,34 @@ its name to the lists in `tests/conftest.py`.
   use float32. Load the large `.npy` matrices as memory maps.
 
 ### Git
-- Work on a branch `<initials>/<topic>` (`lk`, `ac`, `zr`) and open a small PR into `main`. Use
-  merge commits only (no squash). Update a branch by merging `origin/main`; do not rebase shared
-  branches. Commit hashes cited in logs must stay valid.
-- Teammates never push to `main`. Leonardo, the repo owner, and his agent commit to `main`
-  directly (his decision, 2026-10-23); CI still runs on each push. Never force-push. This is a
-  team agreement: a private repo in a free GitHub organization has no branch protection. A
-  teammate other than the author reviews each PR; an agent's review helps but is not an approval.
+- Everyone, people and agents, commits to `main` and pushes it (Leonardo's decision, 2026-10-25;
+  it replaces the branch-and-PR rule of 2026-10-23). A branch `<initials>/<topic>` and a PR are
+  optional, for work you want someone to see before it is on `main`.
+- Once per clone, turn on the pre-push hook: `git config core.hooksPath .githooks`. Before each
+  push it runs `.github/guards.sh` on the commits you send. It refuses the push if they change one
+  of the six hashed `third_party/` modules, change or delete an existing `train_log_*.csv`,
+  `history_*.json` or `q_*.log` under `results/third_party/`, add a file over 10 MB, or have a CI
+  skip marker in a commit message (below), and it refuses a force-push. Never skip it
+  (`--no-verify`). CI runs the same checks again on every push.
+- The hook runs only when the checked-out commit has `.githooks/pre-push`. On a branch made before
+  2026-10-25, merge `origin/main` into it before you push.
+- `.github/guards.sh`, `.githooks/pre-push` and `.github/workflows/tests.yml` change only with
+  Leonardo's OK. The hook and CI run the guards as they are in the commit a push starts from, so
+  a push cannot weaken its own check, and a change to the guards applies from the next push.
+- Before you push: run the CI test subset
+  (`python -m pytest -m "not thirdparty and not needs_data and not gpu" -q`), then
+  `git pull --no-rebase origin main`. If the pull stops with a conflict, resolve it, commit the
+  merge and run the tests again (an agent stops and asks its person instead). Then push.
+- Never rebase, squash or amend a pushed commit, and never force-push: commit hashes cited in
+  logs must stay valid. Do not delete a pushed branch to push a rewritten one under the same name.
+  Fix a mistake with a new commit (for example `git revert`). Git history cannot be cleaned
+  without a force-push, so a large file or a changed test log that reaches GitHub stays there;
+  this is why the hook checks before the push. If CI fails on your push, say so in the team chat
+  and fix it with a new commit.
+- Never put `[skip ci]`, `[ci skip]`, `[no ci]`, `[skip actions]`, `[actions skip]` or a
+  `skip-checks: true` line in a commit message: GitHub then skips the whole CI run for that push.
+- Pull before you start and push small commits often, so the others get your work early and
+  conflicts stay small.
 - Stage files by name. Never use `git add -A` or `git add .`. Never commit `desktop.ini`, `.env`
   files or personal files such as `CLAUDE.local.md`.
 
@@ -291,20 +312,22 @@ its name to the lists in `tests/conftest.py`.
 - The scripts' `config.json` holds the arguments, not the commit, the exact command, the author or
   the date. Until the scripts write them, note these in your session log for each run.
 - The frozen inputs `results/splits/`, `results/qc/`, `results/cpg/` and `results/meta/` change
-  only through a PR that Leonardo approves.
+  only with Leonardo's OK in the team chat, before the commit. Say so in the commit message and
+  your log.
+- Commit a run's per-epoch logs under `results/third_party/` only after the run has finished: the
+  guards refuse any later change to them.
 
 ### GPU runs
 - Only Leonardo's machine has a CUDA GPU (16 GB VRAM). Use CPU or Colab for development and
   short runs. Full runs are much slower on a CPU (the ElasticNet baseline takes about 1 h on the
   GPU).
-- For a full GPU run, push your branch and open a GitHub Issue from the template
-  `.github/ISSUE_TEMPLATE/gpu-run.md` (label `gpu-run`). Give the branch, the full commit hash, the
-  exact command with `--out-tag _<initials>_<topic>`, peak RAM and VRAM from a 1-fold smoke run,
-  the expected GPU-hours and the date you need it by.
+- For a full GPU run, push your commit and open a GitHub Issue from the template
+  `.github/ISSUE_TEMPLATE/gpu-run.md` (label `gpu-run`). Give the full commit hash, the exact
+  command with `--out-tag _<initials>_<topic>`, peak RAM and VRAM from a 1-fold smoke run, the
+  expected GPU-hours and the date you need it by.
 - Leonardo says when a run can start. The machine has about 10-13 GB of RAM free for jobs.
 - Leonardo's agent runs that exact commit, writes `log/YYYY-MM-DD_lk_gpu_<issue#>.md`, pushes the
-  results folder and the log to a new branch `lk/gpu-<issue#>`, and comments on the Issue. You
-  then merge that branch into your own branch.
+  results folder and the log to `main`, and comments on the Issue. Pull to get them.
 
 ### Ask a human first
 - Questions go to Leonardo in the team chat.
