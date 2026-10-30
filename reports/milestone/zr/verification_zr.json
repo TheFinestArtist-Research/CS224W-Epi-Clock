@@ -1,0 +1,11 @@
+{
+  "source_commit": "e18514d9a3620bd8386a676ef008e9225b750066",
+  "source_hashes_checked": 31,
+  "csv_records_checked": 123,
+  "links_checked": 135,
+  "report_sha256": "bdc8b14a84be6926e1ea7a15965335ba308f0f5b84b730d1c9d8ad1f178c0c63",
+  "builder_sha256": "0f20a7457ec41cf2a9800d22f73dce89f2814aaeb2dbc6d17e87485b30c68584",
+  "independent_csv_hash_link_checks": "passed",
+  "team_review": "pending Leonardo review",
+  "new_training_runs": 0
+}
