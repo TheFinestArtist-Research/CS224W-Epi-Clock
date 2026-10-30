@@ -1,0 +1,23 @@
+{
+  "source_commit": "7c639d86052bd69cb4ea1ebb2c50230fe6cb703b",
+  "source_sha256": {
+    "docs/PROJECT.md": "7b0041e92b3f982d63d460078df5751cdcd3f94a71282271ed824aafac7812a1",
+    "reports/plan/protocol_p1.md": "e1921328055914bdec0b135ba72892155817d234ada86e81716411496b0ea199",
+    "reports/milestone/zr/results_draft_zr.md": "bdc8b14a84be6926e1ea7a15965335ba308f0f5b84b730d1c9d8ad1f178c0c63",
+    "figures/captions_subsets_zr.md": "aa4af0bb554702fcaa305d6554d9243af2d776ec50fa327faebe0a7bd5c4fdd2",
+    "src/graphs.py": "335872591751f19f2ae77d18da93a625d08a29f23ad2314d684da88cba59b137",
+    "src/gnn_models.py": "316c09f6fa4fe6671404f04d2f6603b83c7a1e8c2e360bfc6d806fb65138e604"
+  },
+  "artifact_sha256": {
+    "outline_zr.md": "23a0cc4b91a426225ae04ba07980c3efae480c61590c1ca5e1a6617415963f85",
+    "snippets_zr.py": "c5d2962583fa6d21ee287bfdf2bffd5e3c6c8d84b29f34eaab6087f01a49ffa1"
+  },
+  "relative_links_checked": 20,
+  "grading_criteria_covered": 5,
+  "required_byline": "passed",
+  "synthetic_cpu_examples": "passed: batch shapes, paired parameters, rewired degrees, symmetric edges, empty graph",
+  "whitespace_and_function_docstrings": "passed",
+  "new_training_runs": 0,
+  "external_bibliography_verification": "pending",
+  "publication_and_team_review": "pending"
+}
