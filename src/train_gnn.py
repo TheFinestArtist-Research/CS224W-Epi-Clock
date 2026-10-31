@@ -1558,7 +1558,7 @@ def run_cli() -> None:
 S5_DROP_SHARED = True     # Q1 (PENDING, recommended): S5 refits leave the shared samples out too
 FOLD_MODELS_COLUMNS = ("fold_seed", "fold", "model")   # --fold-models: one row per model to fit
 FREEZE_FOLD_MODELS_KEY = "fold_models_sha256"   # freeze_F2.json: sha256 (or list) of S5 --fold-models
-FREEZE_REGISTRY_KEY = "registry_sha256"         # freeze_F2.json: sha256 of registry.csv (checked if set)
+FREEZE_REGISTRY_KEY = "registry_sha256"         # freeze_F2.json: sha256 of registry.csv
 # Paths that may differ between the frozen commit and the commit an S5 run starts from (the
 # commit that adds freeze_F2.json): push outputs, logs and documents, never code or inputs.
 S5_ALLOWED_CHANGES = ("results/dev_lk_push/", "log/", "reports/", "docs/")
@@ -1800,7 +1800,8 @@ def push_plan(args, fold_rows: pd.DataFrame | None, shared_sha256: str | None) -
     Units: every (fold seed, fold) of --seeds x --folds, or the rows of --fold-models (which must
     lie inside them). Stops if two models are the same (config_id, arm), or if a ``config_id``
     column of --fold-models differs from the config_id this run computes (other run-level flags
-    than the run that chose it).
+    than the run that chose it). An S5 run needs that column in every row: its refit must be the
+    frozen config, with the same flags and shared list.
     """
     import push_io
 
@@ -1819,6 +1820,10 @@ def push_plan(args, fold_rows: pd.DataFrame | None, shared_sha256: str | None) -
                                  f"--folds {args.folds}")
             units = [u for u in every if u in wanted]
             cid = push_io.config_id(resolved)
+            named = "config_id" in rows.columns and rows.config_id.notna().all()
+            if args.outer_after_f2 and not named:
+                raise SystemExit(f"--fold-models: {name} needs its frozen config_id in every row of an "
+                                 "--outer-after-f2 run, so the S5 refit is checked to be the config chosen at F2")
             if "config_id" in rows.columns and (rows.config_id.dropna() != cid).any():
                 raise SystemExit(f"--fold-models: {name} has config_id {sorted(set(rows.config_id))} there, but "
                                  f"{cid} with this run's flags; refit it with the flags of the run that chose it")
@@ -1890,10 +1895,11 @@ def check_outer_gate(args) -> dict:
 
     Needs results/dev_lk_push/freeze_F2.json and registry.csv, both committed, and a clean tree.
     The --fold-models file must be committed and its sha256 one of the freeze file's
-    ``fold_models_sha256``; registry.csv must match the freeze file's ``registry_sha256`` when it
-    names one. The code must be the frozen code: HEAD is the freeze file's ``commit``, or a later
-    commit that changes only push outputs, logs and documents (``S5_ALLOWED_CHANGES``), such as
-    the commit that adds freeze_F2.json. Returns what config.json records about the gate.
+    ``fold_models_sha256``; registry.csv must match the freeze file's ``registry_sha256`` (F2
+    freezes the registry). The code must be the frozen code: HEAD is the freeze file's
+    ``commit``, or a later commit that changes only push outputs, logs and documents
+    (``S5_ALLOWED_CHANGES``), such as the commit that adds freeze_F2.json. Every --fold-models
+    row names its frozen config_id (:func:`push_plan`). Returns what config.json records.
     """
     import push_io
     from push_shared import sha256_file
@@ -1904,7 +1910,7 @@ def check_outer_gate(args) -> dict:
     if not args.fold_models:
         raise SystemExit("--outer-after-f2 needs --fold-models (the per-fold winners frozen at F2)")
     freeze = json.loads(path.read_text(encoding="utf-8"))
-    missing = [k for k in ("commit", FREEZE_FOLD_MODELS_KEY) if not freeze.get(k)]
+    missing = [k for k in ("commit", FREEZE_FOLD_MODELS_KEY, FREEZE_REGISTRY_KEY) if not freeze.get(k)]
     if missing:
         raise SystemExit(f"{path.name} names no {missing}")
     allowed = freeze[FREEZE_FOLD_MODELS_KEY]
@@ -1916,7 +1922,7 @@ def check_outer_gate(args) -> dict:
     registry = push_io.registry_path()
     if not registry.exists():
         raise SystemExit(f"{registry} does not exist: the registry is committed before F2")
-    if freeze.get(FREEZE_REGISTRY_KEY) and sha256_file(registry) != freeze[FREEZE_REGISTRY_KEY]:
+    if sha256_file(registry) != freeze[FREEZE_REGISTRY_KEY]:
         raise SystemExit(f"{registry.name} differs from the registry frozen at F2 ({FREEZE_REGISTRY_KEY})")
     facts = s5_git_facts(freeze["commit"], [path, registry, Path(args.fold_models)])
     if not facts["clean"]:
@@ -1999,7 +2005,11 @@ def ram_peak_gb() -> float:
 
 
 def free_gpu_memory(device) -> None:
-    """Release the cached GPU memory of a finished or failed fit (nothing to do on the CPU)."""
+    """Release the cached GPU memory of a finished or failed fit (nothing to do on the CPU).
+
+    Call it outside an ``except`` block: until the block ends, the exception's traceback holds
+    the failed fit's tensors, and their memory cannot be released.
+    """
     import gc
 
     gc.collect()
@@ -2007,9 +2017,10 @@ def free_gpu_memory(device) -> None:
         torch.cuda.empty_cache()
 
 
-def push_fit_error(err: BaseException) -> tuple[int, str]:
-    """(exit code, cause) of a failure that ends one fit of a push run (``PUSH_FIT_ERRORS``)."""
-    return next((code, what) for c, code, what in PUSH_FIT_ERRORS if isinstance(err, c))
+def push_fit_error(err: BaseException) -> tuple[int, str, str]:
+    """(exit code, cause, exception name) of a failure that ends one fit of a push run
+    (``PUSH_FIT_ERRORS``). The caller keeps this, not the exception and its traceback."""
+    return next((code, what, type(err).__name__) for c, code, what in PUSH_FIT_ERRORS if isinstance(err, c))
 
 
 def smoke_row(job: PushJob, c: PushConfig, info: dict, prep_s: float, seconds: float, exit_code: int) -> dict:
@@ -2038,12 +2049,15 @@ def print_smoke(tag: str, row: dict) -> None:
           f"{show(row['ram_peak_gb'], '.2f')} GB, exit {row['exit_code']}", flush=True)
 
 
-def record_failure(job: PushJob, unit: tuple, rep: int, c: PushConfig, err: BaseException, n_train: int,
+def record_failure(job: PushJob, unit: tuple, rep: int, c: PushConfig, failure: tuple, n_train: int,
                    seconds: float, prep_s: float | None, gpu: dict | None = None) -> None:
-    """Record a fit that failed (S0 amendment 8): a status row (smoke: an exit code), and go on."""
+    """Record a fit that failed (S0 amendment 8): a status row (smoke: an exit code), and go on.
+
+    ``failure`` is :func:`push_fit_error`'s (exit code, cause, exception name).
+    """
     import push_io
 
-    code, what = push_fit_error(err)
+    code, what, error = failure
     s, f, r = unit
     tag = f"s{s} f{f} r{r} rep{rep} {c.model}"
     if job.kind == "smoke":
@@ -2052,8 +2066,7 @@ def record_failure(job: PushJob, unit: tuple, rep: int, c: PushConfig, err: Base
         push_io.write_smoke(job.out, job.smoke_rows)
         print_smoke(tag, row)
         return
-    info = {"model": c.model, "n_train": n_train, "time_s": round(seconds, 1), "error": type(err).__name__,
-            **(gpu or {})}
+    info = {"model": c.model, "n_train": n_train, "time_s": round(seconds, 1), "error": error, **(gpu or {})}
     if prep_s is not None:
         info["prep_s"] = round(prep_s, 1)
     status = push_io.exit_status(code)
@@ -2069,22 +2082,29 @@ def fit_done(job: PushJob, unit: tuple, rep: int, c: PushConfig) -> bool:
 
 
 def push_fit(job: PushJob, prep: Prep, c: PushConfig, unit: tuple, rep: int, te_ids, n_share: int) -> None:
-    """Fit one (config, arm, rep) on a prepared unit and write it (or its failure)."""
+    """Fit one (config, arm, rep) on a prepared unit and write it (or its failure).
+
+    The GPU cache is emptied before the fit, so its reserved-memory peak is its own and not that
+    of an earlier, larger fit (smoke runs compare these peaks across models).
+    """
     import push_io
 
     s, f, r = unit
     args, tag = job.args, f"s{s} f{f} r{r} rep{rep} {c.model}"
     name = smoke_model_name(c.model, args) if job.kind == "smoke" else c.model
+    free_gpu_memory(args.device)
     t1 = time.time()
+    failure = None
     try:
         preds, info = fit_one(prep, name, args, rep=rep)
     except PUSH_FIT_ERROR_TYPES as e:
-        seconds = time.time() - t1
+        failure = push_fit_error(e)
         gpu = gpu_peak(args.device)                     # the peak up to the failure (fit_one reset it)
-        free_gpu_memory(args.device)
-        record_failure(job, unit, rep, c, e, len(prep.tr), seconds, prep.t_prep, gpu)
-        return
     seconds = time.time() - t1
+    if failure is not None:                             # the exception is gone: its tensors can be freed
+        free_gpu_memory(args.device)
+        record_failure(job, unit, rep, c, failure, len(prep.tr), seconds, prep.t_prep, gpu)
+        return
     if job.kind == "smoke":
         row = smoke_row(job, c, info, prep.t_prep, seconds, 0)
         job.smoke_rows.append(row)
@@ -2149,14 +2169,17 @@ def run_inner(job: PushJob, seed: int, fold: int, age_sealed: np.ndarray) -> Non
             run_args = copy.copy(args)
             run_args.models = [c.model for c in group]  # the graph kinds this preparation builds
             t0 = time.time()
+            failure = None
             try:
                 prep = prepare_fold(job.X, job.cpg_names, tr, va, targets, "lso", job.cohorts, job.donors,
                                     age_sealed, seed, fold, run_args, feats=feats, k=k, rotation=r)
             except PUSH_FIT_ERROR_TYPES as e:          # e.g. a rewiring failure of rep 0's graphs
+                failure = push_fit_error(e)
+            if failure is not None:                     # freed once the exception is gone (free_gpu_memory)
                 seconds = time.time() - t0
                 free_gpu_memory(args.device)
                 for rep, c in todo:
-                    record_failure(job, (seed, fold, r), rep, c, e, len(tr), 0.0, seconds)
+                    record_failure(job, (seed, fold, r), rep, c, failure, len(tr), 0.0, seconds)
                 continue
             for rep, c in todo:
                 push_fit(job, prep, c, (seed, fold, r), rep, te_ids, n_share=len(group) * len(args.reps))

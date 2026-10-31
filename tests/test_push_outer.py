@@ -10,6 +10,8 @@ outer fold and predicts the outer-test rows; it computes, prints and writes no m
   not clean, or with code that differs from the frozen commit, the run stops before any data is
   loaded. A later commit that only adds push outputs, logs or documents (such as freeze_F2.json
   itself) passes. The real git checks run on a small temporary repo;
+* every --fold-models row names its frozen config_id, and the run's flags must give that id
+  (the S5 refit is the config chosen before F2);
 * with a synthetic freeze file, the S5 run's va predictions, rows and config_ids equal those of
   the sealed rotation-0 run, bitwise on the CPU (same seeds, same rows, same shared drop);
 * the outer file holds exactly the outer-test rows and only SampleID, config_id, arm, rep, pred;
@@ -103,6 +105,16 @@ def outer_argv(setup, shared, extra=(), fold_models: bool = True, models=None) -
                    shared=shared, extra=more + list(extra))
 
 
+def frozen_ids(models, shared: Path) -> dict:
+    """{model: config_id} under the flags of ``outer_argv`` (those of the inner runs), as frozen
+    at F2 in the --fold-models file."""
+    import push_io
+    import train_gnn
+
+    args = train_gnn.build_parser().parse_args(st.argv(0, FOLD, models=None, shared=shared))
+    return {m: push_io.config_id(train_gnn.push_settings(m, args, sha(shared))) for m in models}
+
+
 # ---------------------------------------------------------------------------------------------
 # The gate
 
@@ -123,6 +135,13 @@ def freeze_without_commit(s):
     s.freeze.write_text(json.dumps({**json.loads(s.freeze.read_text()), "commit": ""}))
 
 
+def freeze_without_registry_sha(s):
+    """Leave the registry's sha256 out of the freeze file."""
+    freeze = json.loads(s.freeze.read_text())
+    del freeze["registry_sha256"]
+    s.freeze.write_text(json.dumps(freeze))
+
+
 def no_registry(s):
     """Remove registry.csv."""
     s.registry.unlink()
@@ -138,6 +157,7 @@ GATE = {   # case: (change to the F2 files, git facts, argv changes, message)
     "no_fold_models": (None, {}, {"fold_models": False}, "needs --fold-models"),
     "fold_models_not_frozen": (changed_fold_models, {}, {}, "is not a file frozen at F2"),
     "freeze_without_commit": (freeze_without_commit, {}, {}, "names no ['commit']"),
+    "freeze_without_registry_sha": (freeze_without_registry_sha, {}, {}, "names no ['registry_sha256']"),
     "no_registry": (no_registry, {}, {}, "the registry is committed before F2"),
     "registry_not_frozen": (changed_registry, {}, {}, "differs from the registry frozen at F2"),
     "unclean_tree": (None, {"clean": False}, {}, "runs from a clean tree"),
@@ -172,13 +192,30 @@ def test_outer_refuses_without_the_f2_freeze_or_with_a_mismatch(world, shared_li
     assert e.value.env.loads == [] and not (setup.root / "outer").exists()
 
 
-def test_a_config_id_that_differs_from_the_frozen_one_is_refused(world, shared_list, tmp_path):
-    """--fold-models may carry the config_ids chosen before F2; other run flags give other ids."""
+@pytest.mark.parametrize("case", ["other_ids", "no_ids", "one_id_missing", "other_flags"])
+def test_the_s5_refit_must_be_the_frozen_config(world, shared_list, tmp_path, case):
+    """--fold-models of an S5 run names the config_ids chosen before F2, in every row; other ids,
+    a missing id or other run flags (here --epochs) stop the run before any data is loaded."""
     import train_gnn
 
-    setup = s5_setup(tmp_path, ("enet", "mlp"), config_ids={"enet": "0" * 10, "mlp": "1" * 10})
-    with pytest.raises(SystemExit, match="refit it with the flags of the run that chose it") as e:
-        st.run_main(world, tmp_path, outer_argv(setup, shared_list.path), [(train_gnn, "s5_git_facts", git_facts())])
+    ids = frozen_ids(("enet", "mlp"), shared_list.path)
+    extra, message = [], "refit it with the flags of the run that chose it"
+    if case == "other_ids":
+        ids = {"enet": "0" * 10, "mlp": "1" * 10}
+    elif case == "other_flags":
+        extra = ["--epochs", "3"]
+    setup = s5_setup(tmp_path, ("enet", "mlp"), config_ids=None if case == "no_ids" else ids)
+    if case == "one_id_missing":
+        F = pd.read_csv(setup.fold_models, dtype=str)
+        F.loc[F.model == "mlp", "config_id"] = ""
+        F.to_csv(setup.fold_models, index=False, lineterminator="\n")
+        setup.freeze.write_text(json.dumps({**json.loads(setup.freeze.read_text()),
+                                            "fold_models_sha256": [sha(setup.fold_models)]}))
+    if case in ("no_ids", "one_id_missing"):
+        message = "needs its frozen config_id in every row"
+    with pytest.raises(SystemExit, match=message) as e:
+        st.run_main(world, tmp_path, outer_argv(setup, shared_list.path, extra=extra),
+                    [(train_gnn, "s5_git_facts", git_facts())])
     assert e.value.env.loads == []
 
 
@@ -315,7 +352,7 @@ def test_without_the_s5_drop_the_shared_samples_are_back_in_tr_and_va(world, sha
     import train_gnn
 
     monkeypatch.setattr(train_gnn, "S5_DROP_SHARED", False)
-    setup = s5_setup(tmp_path, ("enet",))
+    setup = s5_setup(tmp_path, ("enet",), config_ids=frozen_ids(("enet",), shared_list.path))
     prep = st.Spy(train_gnn.prepare_fold, lambda X, cpg, tr, va, targets, protocol, cohorts, donors, age, *a, **k:
                   (np.array(tr), np.array(va), np.array(age)))
     env = st.run_main(world, tmp_path, outer_argv(setup, shared_list.path, extra=["--reps", "0"]),

@@ -234,6 +234,11 @@ def test_outputs_hold_no_test_rows_or_metrics(spied, world, shared_list, seed, f
             assert not {"test_mae", "n_test"} & set(header)
     fits = push_io.read_fits(out / "inner_fits.csv")
     assert len(fits) == N_FITS and set(fits.status) == {"ok"}
+    # The written va predictions are those of the chosen epoch: for the neural nets, their pooled
+    # MAE is fit_nn's own validation MAE, bit for bit (the CPU check of the S0 spec).
+    nn = fits[fits.val_mae.notna()]
+    assert set(nn.model) == set(st.MODELS) - {"enet"} and len(nn) == 3 * 2 * (len(st.MODELS) - 1)
+    assert (nn.val_mae == nn.val_mae_pooled).all()
     assert fits.val_mae_cohort.notna().all() and set(fits.n_val) == {len(pd.read_csv(out / "rows" / f"{u}.csv"))
                                                                       for u in units}
     cfg = push_io.read_config(out)
@@ -453,7 +458,9 @@ def test_failed_fits_get_a_status_row_and_the_run_goes_on(world, shared_list, tm
             raise torch.OutOfMemoryError("CUDA out of memory in prepare_fold (simulated)")
         return real_prep(*args, **kwargs)
 
-    freed = st.Spy(train_gnn.free_gpu_memory, lambda device: device)
+    # Each call records the exception being handled: a failed fit's tensors can be freed only
+    # after its except block (the traceback holds them), so every call must see None.
+    freed = st.Spy(train_gnn.free_gpu_memory, lambda device: sys.exc_info()[1])
     env = st.run_main(world, tmp_path, st.argv(0, 0, shared=shared_list.path),
                       [(train_gnn, "fit_one", fit), (train_gnn, "prepare_fold", prep),
                        (train_gnn, "free_gpu_memory", freed)])
@@ -469,7 +476,9 @@ def test_failed_fits_get_a_status_row_and_the_run_goes_on(world, shared_list, tm
     bad = F[F.status != "ok"]
     assert bad.val_mae_cohort.isna().all() and set(bad.error) == {"OutOfMemoryError", "FloatingPointError",
                                                                   "NetworkXAlgorithmError", "EvalOutOfMemoryError"}
-    assert len(freed.calls) >= 4 + 1                              # after each failed fit and the failed prep
+    # before each of the 2 x 14 fits, after the 4 failed fits, the failed prep and the 2 good preps
+    assert len(freed.calls) == 2 * 2 * len(st.MODELS) + 4 + 1 + 2
+    assert all(e is None for e in freed.calls)
     pred = pd.read_csv(out / "inner" / "s0_f0_r0.csv.gz", dtype={"config_id": str})
     assert len(pred.groupby(["config_id", "arm", "rep"])) == 2 * len(st.MODELS) - 2   # failed fits have none
     assert not (out / "inner" / "s0_f0_r1.csv.gz").exists() and (out / "rows" / "s0_f0_r1.csv").exists()
@@ -539,7 +548,7 @@ def test_config_ids_hold_only_the_knobs_that_act_on_each_model(monkeypatch):
     assert ids_for(["mlp"], shared="other")["mlp"] != base["mlp"]          # the shared list changes the rows
     assert ids_for(["mlp@lr=0.003"])["mlp@lr=0.003"] == ids_for(["mlp"], ["--lr", "0.003"])["mlp"]
 
-    # Interface note 1: with the readout rank landed, "--rank 4 --models mlp gcn" leaves the MLP's id.
+    # Interface note 1: once the readout rank lands, "--rank 4 --models mlp gcn" keeps the MLP's id.
     monkeypatch.setattr(train_gnn, "PENDING_KNOBS", {})
     ranked = ids_for(("mlp", "gcn"), ["--rank", "4"])
     assert ranked["mlp"] == base["mlp"] and ranked["gcn"] != base["gcn"]
@@ -555,17 +564,19 @@ def test_the_push_crossfit_replaces_the_pilot_call_only_in_push_mode(world, monk
     calls = []
     monkeypatch.setattr(train_gnn, "push_crossfit", lambda *a: calls.append(a) or crossfit_parts(*a))
     cohorts = world["samples"].DatasetID.to_numpy()
-    u = st.unit_rows(world, 0, 0, 1)
+    seed, fold = 1, 2                                   # unequal, so a swap of the two would show
+    u = st.unit_rows(world, seed, fold, 1)
     X = world["X"]
     for push in (False, True):
         args = train_gnn.build_parser().parse_args(["--models", "enet", "--k", "40", "--device", "cpu"]
                                                    + (["--val-only"] if push else []))
         with st.golden_c0.one_thread():
             prep = train_gnn.prepare_fold(X, world["cpgs"], u.tr, u.va, {}, "lso", cohorts, world["donors"],
-                                          world["samples"].Age.to_numpy(), 0, 0, args)
+                                          world["samples"].Age.to_numpy(), seed, fold, args)
         assert len(calls) == int(push)
-        pilot = make_folds("lso", cohorts[u.tr], world["donors"][u.tr], 5, seed=3000)
+        pilot = make_folds("lso", cohorts[u.tr], world["donors"][u.tr], 5, seed=3000 + 1000 * seed + fold)
         assert np.array_equal(prep.crossfit, pilot)
+    assert calls[0][3:] == (seed, fold)
 
 
 # ---------------------------------------------------------------------------------------------
