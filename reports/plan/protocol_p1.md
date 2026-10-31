@@ -846,3 +846,21 @@ sample-weighted mean instead of the cohort mean; per-fold pairs as in the pilot
       wf_0f208f54-830).
     - The exact run rules for (a) and (b) get their own section-8 entry after a code check and
       before any run. No result of (a) or (b) exists yet.
+- 2026-10-31 08:02 PDT, the two open items of the F1a entry, decided by Leonardo. Written before
+  any S0 code, S1-S6 run or new test result. Nothing else in the F1a entry changes.
+  - Approval: in chat, after a summary in Korean of the problem and the recommendation, Leonardo
+    answered "df 추천대로" ("df as recommended").
+  - Primary test (ComputAgeBench). The nested test runs on fold seeds lso_s0 and lso_s1: 10 outer
+    folds (units), df = min(10, 44) - 1 = 9 in the two-way cluster-robust test of section 4.
+    Each outer fold of each fold seed picks its own winner from the grid of the families that
+    pass the S2 gate, on its own inner scores only, and scores its test cohorts once. The S1 and
+    S2 inner screening therefore runs on the inner rotations of both fold seeds, and the S2 gate
+    uses the inner scores of both. Bars, Holm family, the "beats" rule, the 3-model-seed
+    ensembles and the matched ElasticNet and MLP are as in the F1a entry. lso_s1 is never cut.
+  - Graph reading for R\* and H\*: on the same nested runs (10 units), each per-fold winner runs
+    with four arms (real, rewired, ER, empty) and 3 model seeds; H\* uses each fold's own w. The
+    reading is the section 4 rule (as in P1). The per-fold winner is chosen on the real arm's
+    inner scores, which can favor the real graph; the write-up says so. The frozen R\* on
+    lso_s0-s9 stays descriptive.
+  - Cost: about 50-80 more GPU-hours (estimate; S2 and the nested part of S5 double), so S1-S6
+    take about 150-220 GPU-hours. S2 moves to Nov 7-14. Paid cloud is still not used.

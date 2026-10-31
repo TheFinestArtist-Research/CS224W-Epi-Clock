@@ -45,3 +45,15 @@
 ## Protocol notes
 - New protocol entry: "2026-10-31 07:33 PDT, F1a" (Leonardo's OK in chat). No test-related
   numbers were seen by accident.
+
+## Later on 2026-10-31 (08:02 PDT): the two open F1a items
+- Leonardo answered "df 추천대로" ("df as recommended"). New protocol entry (08:02): the primary
+  nested test runs on lso_s0 and lso_s1 (10 units, df 9), and the graph reading for R\* and H\*
+  uses the same nested runs with the section 4 rule. About 50-80 more GPU-hours; S2 moves to
+  Nov 7-14. The plan's sections 3A, 6, 7 and 8 are updated.
+- Leonardo asked for ripgrep: installed with winget (BurntSushi.ripgrep.MSVC 15.2.0, user PATH).
+  The index test then failed on `results/gnn_pilot_lk_p7_rgcn/config.json`: 18 working files
+  had CRLF endings although `.gitattributes` says `eol=lf` (checked out before that rule). They
+  were checked out again; `tests/test_results_index_zr.py` now passes (10 of 10).
+- `origin/zr` has two commits that are not on main (8807361, e34d70a: an exploratory enrichment
+  sweep). Zhiyun merges their own work, so they were not merged here.

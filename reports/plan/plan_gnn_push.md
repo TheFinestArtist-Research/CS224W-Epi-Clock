@@ -73,8 +73,9 @@ What the literature shows (AltumAge, leave-one-dataset-out, pooled MAE):
 
 ### A. ComputAgeBench: 44 cohorts, LSO
 
-**Primary test: fully nested on lso_s0**
-- Each outer fold picks its own winner from the full grid, using only its own inner scores.
+**Primary test: fully nested on lso_s0 and lso_s1** (10 outer folds, df 9; decided 2026-10-31)
+- Each outer fold of each fold seed picks its own winner from the grid of the families that
+  pass the S2 gate, using only its own inner scores.
 - It then scores its own test cohorts once.
 - Every clock is a 3-model-seed ensemble.
 - The matched ElasticNet and the MLP go through the same procedure.
@@ -217,17 +218,17 @@ All GPU work runs on Leonardo's RTX 5070 Ti (decision 6). No paid cloud (decisio
 - A smoke test on the most expensive grid corner.
 
 **S1: matched baselines (Nov 6-7; about 5 GPU-h)**
-- ElasticNet: 24 configs x 15 inner fits.
-- MLP: 24 configs x 15 inner fits.
+- ElasticNet: 24 configs x 15 inner fits, on lso_s0 and on lso_s1.
+- MLP: 24 configs x 15 inner fits, on lso_s0 and on lso_s1.
 - LightGBM: 8 configs, on CPU, optional.
 
-**S2: GNN screening (Nov 7-12; about 40-60 GPU-h, unattended)**
+**S2: GNN screening (Nov 7-14; about 80-120 GPU-h, unattended)**
 - G1: 24 configs. G3 (anchored): 8 configs.
-- Each config gets 15 inner fits.
+- Each config gets 15 inner fits on lso_s0 and 15 on lso_s1. The gate uses both.
 - Gate: a family goes on only if its best inner cohort-mean MAE is within 0.3 years of the
   matched ElasticNet. If none passes, the accuracy push stops. We still run P8 and the controls.
 
-**S3: secondary graph variants (Nov 11-15; about 10 GPU-h)**
+**S3: secondary graph variants (Nov 14-16; about 10 GPU-h)**
 - Each variant runs with its controls.
 - Code the G2 heads (src/g2_heads.py) and the Kaggle loader (src/kaggle_loader.py).
 
@@ -236,9 +237,9 @@ All GPU work runs on Leonardo's RTX 5070 Ti (decision 6). No paid cloud (decisio
 - Pick R\* and w.
 - Record the per-fold winners for the nested test.
 
-**S5: ComputAgeBench final (Nov 21-26; about 25-40 GPU-h)**
-- Nested lso_s0 primary: per-fold winners x 4 arms x 3 seeds, for the GNN, the MLP and the
-  ElasticNet.
+**S5: ComputAgeBench final (Nov 21-26; about 35-60 GPU-h)**
+- Nested lso_s0 and lso_s1 primary: per-fold winners x 4 arms x 3 seeds, for the GNN, the MLP
+  and the ElasticNet. The graph reading for R\* and H\* uses these runs (section 4 rule).
 - Frozen R\* on lso_s0-s9: descriptive.
 - The 10k-CpG ElasticNet on fold seeds 3-9.
 - The --final fits for P9.
@@ -259,7 +260,7 @@ All GPU work runs on Leonardo's RTX 5070 Ti (decision 6). No paid cloud (decisio
 - Anything not done by Nov 6 goes to the exam-week queue. All must finish before S6.
 - Their exact run rules get their own section-8 entry after a code check and before any run.
 
-**Total:** about 100-140 GPU-h (estimate) for S1-S6, on one RTX 5070 Ti, plus the P3-P5
+**Total:** about 150-220 GPU-h (estimate) for S1-S6, on one RTX 5070 Ti, plus the P3-P5
 follow-up runs. S5 and S6 run alone on the GPU.
 
 **If we fall behind, cut in this order:**
@@ -276,8 +277,8 @@ We never cut final seeds or control arms.
 |---|---|
 | Oct 31 | F1a: Leonardo's OK; protocol section 8 entry. |
 | Oct 31-Nov 6 | S0 code and smoke test. F1b. P3-P5 follow-up runs on the GPU. |
-| Nov 6-10 | S1, then S2 (unattended). Milestone from P1-P7 and P3-P6 as they are, plus this plan. |
-| Nov 11-15 | S2 gate. S3. G2 and Kaggle code. Queue S4. |
+| Nov 6-14 | S1, then S2 (unattended). Milestone from P1-P7 and P3-P6 as they are, plus this plan. |
+| Nov 14-15 | S2 gate. S3. G2 and Kaggle code. Queue S4. |
 | Nov 16-18 | Exam week. Queued runs only. |
 | Nov 19-20 | Choose R\* and w. F2. Kaggle dry run. |
 | Nov 21-29 | S5, then S6. |
@@ -318,11 +319,12 @@ Leonardo's words are quoted, with an English gloss.
    - The exact run rules for (a) and (b) get their own section-8 entry after a code check and
      before any run.
 8. Paid cloud: not used.
-9. Open, for Leonardo to decide before F1b and before any S2 result:
-   - The primary test's power. With one fold seed, the two-way cluster-robust test has only 5
-     unit clusters (df 4), the same weakness as P8.
-   - The rule and the run for the graph reading of R\* and H\*. Section 9 reports it, but no rule
-     or run is fixed yet.
+9. The two items left open at F1a. "df 추천대로" ("df as recommended"):
+   - The primary nested test runs on lso_s0 and lso_s1 (10 units, df 9), not lso_s0 alone (df 4).
+     About 50-80 more GPU-h. lso_s1 is never cut.
+   - The graph reading for R\* and H\* uses the same nested runs (four arms, 3 seeds) and the
+     section 4 rule. The per-fold winner is chosen on the real arm, which can favor the real
+     graph; the write-up says so.
 
 ## 9. If we still lose
 
