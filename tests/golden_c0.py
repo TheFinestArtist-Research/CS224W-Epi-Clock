@@ -129,7 +129,7 @@ def toy_world(seed: int = 0) -> dict:
 
 
 def toy_feats(world: dict, seed: int = 1) -> dict:
-    """Synthetic cell proportions (6 columns, a few rows missing) and per-CpG reliability (some NaN)."""
+    """Synthetic cell proportions (6 columns, a few rows NaN) and per-CpG reliability (some NaN)."""
     rng = np.random.default_rng(seed)
     n, p = world["X"].shape
     cov = rng.dirichlet(np.ones(6), size=n)
@@ -257,7 +257,7 @@ def run_main(argv, world: dict, tmp: Path) -> dict:
 
 
 def fold_args(train_gnn, models, extra=()) -> argparse.Namespace:
-    """Parsed default arguments for a run_fold call: toy k and epochs, the CPU, one LightGBM thread."""
+    """Default arguments for run_fold: toy k and epochs, the CPU, one LightGBM thread."""
     return parse_args(train_gnn, ["--models", *models, "--k", "40", "--epochs", "6", "--lgbm-jobs", "1",
                                   "--device", "cpu", *extra])
 
@@ -458,12 +458,12 @@ def load_fixture(path: Path = FIXTURE) -> dict:
 
 
 def exact_here(gold: dict) -> bool:
-    """True on a machine like the one that wrote the fixture: then every array must match bitwise."""
+    """True on a machine like the one that wrote the fixture: then arrays must match bitwise."""
     return gold["fingerprint"] == fingerprint()
 
 
 def same_array(a: np.ndarray, b: np.ndarray, exact: bool) -> bool:
-    """Bitwise equal (NaN equal to NaN, and the sign of zeros counted), or close on another machine."""
+    """Bitwise equal (NaN equals NaN; the sign of zero counts), or close on another machine."""
     if a.shape != b.shape or a.dtype != b.dtype:
         return False
     if a.dtype.kind != "f":

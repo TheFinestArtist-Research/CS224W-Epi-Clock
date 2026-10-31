@@ -81,6 +81,13 @@ continue a stopped run with --resume, or replace the old outputs with --overwrit
 A stopped --final run (no config.json, which is written last) has no fold
 checkpoints: --resume runs it again from the first seed.
 
+GNN push (S0, reports/plan/plan_gnn_push.md): the sealed mode flags (--val-only, --smoke,
+--outer-after-f2, with --rotations, --reps, ...) and the new per-model knobs (--huber,
+--mlp-width, ..., see ``PUSH_KNOBS``) are parsed. Sealed mode lands with component C4; a knob
+in ``PENDING_KNOBS`` stops the run until its component lands. Until the F2 freeze, pilot and
+--final runs refuse every push knob, a per-model k and the push graph kinds
+(:func:`check_pilot_closed`): they score test rows, and development makes no new test result.
+
 Device: ``--device`` defaults to "cuda" when PyTorch sees an NVIDIA GPU, else "cpu"
 (with ``CS224W_REQUIRE_CUDA=1`` a missing GPU stops the run; see ``config.default_device``).
 
@@ -100,6 +107,9 @@ import time
 import traceback
 import warnings
 import zlib
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Callable
 
 import networkx as nx
 import numpy as np
@@ -143,18 +153,130 @@ PNA_DEG_FROM = {"rewired": "comethyl", "er": "comethyl", "empty": "comethyl", "p
                 "typed_rewired": "typed", "typed_er": "typed", "typed_empty": "typed", "typed_shuffled": "typed"}
 
 
-TUNABLE = ("lr", "weight_decay", "dropout", "hidden", "layers", "heads", "epochs", "patience", "batch",
-           "res_lr", "res_weight_decay", "res_patience", "lgbm_rounds")
+TUNABLE = (                  # numeric settings a model name can set with @key=value
+    "lr",
+    "weight_decay",
+    "dropout",
+    "hidden",
+    "layers",
+    "heads",
+    "epochs",
+    "patience",
+    "batch",
+    "res_lr",
+    "res_weight_decay",
+    "res_patience",
+    "lgbm_rounds",
+    "k",                     # per model only in sealed push runs (C4); fit_models refuses it
+    "huber",
+    "cohort_weight",
+    "cosine",
+    "noise",
+    "skip_l1",
+    "skip_wd",
+    "skip_init",
+    "rank",
+    "readout_hidden",
+    "mlp_width",
+    "mlp_depth",
+    "lap_pe",
+    "lgbm_leaves",
+    "lgbm_lr",
+    "lgbm_colsample",
+)
 INPUTS = {"cell": ("0", "1", "skip"), "icc": ("none", "real", "shuffled")}   # per-model input settings (strings)
+
+# Per-model knobs of the GNN push (S0) and their defaults, which give the pilot's behavior.
+# Each is also a run-level flag (--huber, --mlp-width, ...). The S0 component that writes its
+# code is in PENDING_KNOBS until it lands.
+PUSH_KNOBS = {
+    "huber": 0.0,            # Huber delta in target-SD units; 0 = MSE
+    "cohort_weight": 0.0,    # row weight n_cohort^-a; 0 = every row weight 1
+    "cosine": 0,             # 1 = cosine learning-rate schedule
+    "noise": 0.0,            # SD of Gaussian noise added to training inputs; 0 = none
+    "skip_l1": 0.0,          # L1 penalty on the skip weights
+    "skip_wd": -1.0,         # weight decay of the skip; -1 = same as the other weights
+    "skip_init": 0,          # 1 = the skip starts at the in-run ElasticNet
+    "rank": 0,               # rank of a low-rank GNN readout; 0 = full N x H
+    "readout_hidden": 0,     # width of an MLP readout of the GNN; 0 = off
+    "mlp_width": 256,        # first MLP width (see mlp_widths)
+    "mlp_depth": 2,          # MLP hidden layers
+    "lap_pe": 0,             # Laplacian eigenvectors per node; 0 = off
+    "lgbm_leaves": 15,       # LightGBM num_leaves
+    "lgbm_lr": 0.03,         # LightGBM learning_rate
+    "lgbm_colsample": 0.3,   # LightGBM colsample_bytree
+}
+
+# Knobs whose code is not written yet: model_args refuses a non-default value, so no knob is a
+# silent no-op. Each component deletes only its own lines when its code lands.
+PENDING_KNOBS = {
+    "huber": "C5",
+    "cohort_weight": "C5",
+    "cosine": "C5",
+    "noise": "C5",
+    "skip_l1": "C5",
+    "skip_wd": "C5",
+    "skip_init": "C6",
+    "rank": "C6",
+    "readout_hidden": "C6",
+    "mlp_width": "C6",
+    "mlp_depth": "C6",
+    "lap_pe": "C7",
+    "lgbm_leaves": "C13",
+    "lgbm_lr": "C13",
+    "lgbm_colsample": "C13",
+}
+
+# Which models each per-model setting acts on (S0 amendment 6: a setting that does not act on
+# its model is refused, so two configs never differ only in an ignored value).
+#   all: every model; nn: MLP and GNNs, standalone or "enet+"; net: standalone MLP and GNNs
+#   ("enet+" corrections train with the res_* settings, and their skip starts at zero);
+#   res: "enet+" corrections only; gnn: GNN layers; gat: GAT only; mlp: MLP only; lgbm: LightGBM.
+KNOB_SCOPE = {
+    "lr": "net", "weight_decay": "net", "patience": "net",
+    "res_lr": "res", "res_weight_decay": "res", "res_patience": "res",
+    "dropout": "nn", "epochs": "nn", "batch": "nn",
+    "hidden": "gnn", "layers": "gnn", "heads": "gat",
+    "lgbm_rounds": "lgbm", "lgbm_leaves": "lgbm", "lgbm_lr": "lgbm", "lgbm_colsample": "lgbm",
+    "k": "all",
+    "huber": "nn", "cohort_weight": "nn", "cosine": "nn", "noise": "nn", "skip_l1": "nn", "skip_wd": "nn",
+    "skip_init": "net",
+    "rank": "gnn", "readout_hidden": "gnn", "lap_pe": "gnn",
+    "mlp_width": "mlp", "mlp_depth": "mlp",
+}
+
+# Graph kinds of the push's secondary family (signed and age-adjusted graphs; C7 adds them to
+# GRAPHS). Pilot and --final runs refuse them before F2 (check_pilot_closed).
+PUSH_GRAPHS = ("signed", "signed_rewired", "signed_er", "signed_empty", "signed_shuffled",
+               "ageadj", "ageadj_rewired", "ageadj_er", "ageadj_empty")
+
+# Run-level flags of sealed push runs (C4) and their defaults. A pilot run would ignore them,
+# so they need a push mode (check_pilot_closed).
+PUSH_RUN_FLAGS = {"rotations": [0, 1, 2], "reps": [0], "shared_ids": None, "fold_models": None, "family": None,
+                  "stage": None, "label_secondary": False}
+PUSH_STAGES = ("S1", "S2", "S3", "S4", "smoke")
+
+
+def knob_applies(key: str, residual: bool, arch: str) -> bool:
+    """True if the per-model setting ``key`` acts on a model with this arch and residual flag."""
+    nn_arch = arch == "mlp" or arch in CONVS
+    return {"all": True, "nn": nn_arch, "net": nn_arch and not residual, "res": nn_arch and residual,
+            "gnn": arch in CONVS, "gat": arch == "gat", "mlp": arch == "mlp",
+            "lgbm": arch == "lgbm"}[KNOB_SCOPE[key]]
 
 
 def model_args(name: str, args: argparse.Namespace) -> argparse.Namespace:
-    """Copy of ``args`` with the ``@key=value,...`` settings of a model name applied."""
+    """Copy of ``args`` with the ``@key=value,...`` settings of a model name applied.
+
+    Raises ValueError for a setting that does not act on this model (``KNOB_SCOPE``), and
+    NotImplementedError for a push knob whose code has not landed yet (``PENDING_KNOBS``).
+    """
     _, _, spec = name.partition("@")
     out = copy.copy(args)
     for key, choices in INPUTS.items():
         if not hasattr(out, key):
             setattr(out, key, choices[0])
+    explicit = []
     for item in filter(None, spec.split(",")):
         key, _, value = item.partition("=")
         if key in INPUTS:
@@ -164,15 +286,23 @@ def model_args(name: str, args: argparse.Namespace) -> argparse.Namespace:
             continue
         if key not in TUNABLE:
             raise ValueError(f"{name}: {key!r} cannot be set per model; choose from {TUNABLE + tuple(INPUTS)}")
-        setattr(out, key, type(getattr(args, key))(float(value)) if isinstance(getattr(args, key), int)
-                else float(value))
-    _, arch, _ = parse_model(name)
+        current = getattr(args, key) if hasattr(args, key) else PUSH_KNOBS.get(key, 0.0)
+        setattr(out, key, type(current)(float(value)) if isinstance(current, int) else float(value))
+        explicit.append(key)
+    residual, arch, _ = parse_model(name)
     if out.cell != "0" and arch == "genet":
         raise ValueError(f"{name}: genet takes no covariates")
     if out.cell == "skip" and arch not in ("mlp",) + CONVS:
         raise ValueError(f"{name}: cell=skip is for neural nets (linear models and trees use cell=1)")
     if out.icc != "none" and arch in ("lgbm", "mlp", "genet"):
         raise ValueError(f"{name}: icc is defined for enet, senet and GNNs only")
+    for key in explicit:
+        if not knob_applies(key, residual, arch):
+            raise ValueError(f"{name}: {key} does not act on this model (scope {KNOB_SCOPE[key]!r}, see "
+                             "KNOB_SCOPE); \"enet+\" models take res_lr, res_weight_decay and res_patience")
+    for key, component in PENDING_KNOBS.items():
+        if getattr(out, key, PUSH_KNOBS[key]) != PUSH_KNOBS[key]:
+            raise NotImplementedError(f"{name}: {key}={getattr(out, key)} lands with {component}")
     return out
 
 
@@ -212,10 +342,34 @@ def graph_desc(cfg: dict) -> str:
     return f"typed graph ({g}; same gene; STRING)" if typed else f"graph: {g}"
 
 
-def model_seed(name: str, seed: int, fold: int) -> int:
-    """Seed shared by all models with the same arch and residual flag (paired graph controls)."""
+def check_unit(rep: int, rotation: int) -> None:
+    """Stop on a model-seed rep or inner rotation outside 0-9 (the seed formulas below need it)."""
+    if not (0 <= rep <= 9 and 0 <= rotation <= 9):
+        raise ValueError(f"rep {rep} and rotation {rotation} must be in 0-9 (seed blocks would overlap)")
+
+
+def model_seed(name: str, seed: int, fold: int, rep: int = 0, rotation: int = 0) -> int:
+    """Seed shared by all models with the same arch and residual flag (paired graph controls).
+
+    The graph is not part of the seed, so the arms of one model differ only in the graph.
+    ``rep`` (model-seed rep) and ``rotation`` (inner rotation) are for sealed push runs; rep 0 and
+    rotation 0 give the pilot's seed. Per arch the seeds of seeds 0-9, folds 0-4, rotations 0-9
+    and reps 0-9 are all distinct (seed and fold stay below 1,000,000) and below 2^31.
+    """
+    check_unit(rep, rotation)
     residual, arch, _ = parse_model(name)
-    return 100_000 * seed + 100 * fold + zlib.crc32(f"{residual}{arch}".encode()) % 97
+    return (100_000 * seed + 100 * fold + zlib.crc32(f"{residual}{arch}".encode()) % 97
+            + 1_000_000 * rotation + 10_000_000 * rep)
+
+
+def graph_seed(seed: int, fold: int, rep: int = 0, rotation: int = 0) -> int:
+    """Seed of the control graphs (rewired, Erdos-Renyi, ...) of one unit; rep 0, rotation 0: pilot.
+
+    ``build_graphs`` adds up to 2,000,000 for the typed Erdos-Renyi relations, which stays below
+    the next rotation's block (10,000,000), so no unit draws another unit's graph.
+    """
+    check_unit(rep, rotation)
+    return 10_000 * seed + fold + 10_000_000 * rotation + 100_000_000 * rep
 
 
 def alpha_path(A_tr: torch.Tensor, y_tr: np.ndarray, l1_ratio: float = 0.5, n: int = 40) -> np.ndarray:
@@ -373,15 +527,28 @@ def check_finite(name: str, preds: dict, seed: int, fold) -> None:
         raise FloatingPointError(f"{name}: non-finite predictions on {bad} rows (seed {seed}, fold {fold})")
 
 
-def fit_nn(model, graph, A_tr, y_tr, A_va, age_va, off_tr, off_va, y_sd, args, seed, residual=False):
+def row_weights(cohorts_tr: np.ndarray, a: float) -> np.ndarray | None:
+    """Training-row weights n_cohort^-a, mean 1 over the inner-train rows; None for a = 0 (all 1).
+
+    The weighting itself lands with component C5 (the ``cohort_weight`` knob is pending until then).
+    """
+    if a == 0:
+        return None
+    raise NotImplementedError("cohort weights (cohort_weight) land with C5")
+
+
+def fit_nn(model, graph, A_tr, y_tr, A_va, age_va, off_tr, off_va, y_sd, args, seed, residual=False, w_tr=None):
     """AdamW on (target - offset) / y_sd; keep the epoch with the lowest validation MAE (years).
 
     ``graph`` is (edge_index, edge_type), both None for the MLP. ``off_*`` is the
     starting prediction in transformed-age units: the training mean for a
     standalone model, or the ElasticNet prediction for a correction model. The
-    state before any training ("epoch -1") is also a candidate.
+    state before any training ("epoch -1") is also a candidate. ``w_tr``: optional
+    per-row training weights (:func:`row_weights`; used from C5 on).
     Returns a function A, offset -> prediction (transformed age) and info.
     """
+    if w_tr is not None:
+        raise NotImplementedError("row weights in fit_nn land with C5")
     torch.manual_seed(seed)
     dev = A_tr.device
     yt = torch.as_tensor((y_tr - off_tr) / y_sd, dtype=torch.float32, device=dev)
@@ -420,9 +587,11 @@ def fit_nn(model, graph, A_tr, y_tr, A_va, age_va, off_tr, off_va, y_sd, args, s
     return predict, {"best_epoch": best_epoch, "epochs_run": epoch + 1, "val_mae": best}
 
 
-def build_graphs(kinds: set[str], A_tr, cpg_names: list[str], gseed: int, args) -> dict:
+def build_graphs(kinds: set[str], A_tr, cpg_names: list[str], gseed: int, args, y_tr=None) -> dict:
     """Graphs over the selected CpGs, built from inner-train rows and prior knowledge only.
 
+    ``y_tr``: the inner-train targets (transformed age), for the age-adjusted graphs of
+    component C7; unused until then.
     Returns {kind: (edge_index, edge_type or None)} on the device of ``A_tr``.
     """
     n, dev = A_tr.shape[1], A_tr.device
@@ -459,27 +628,117 @@ def build_graphs(kinds: set[str], A_tr, cpg_names: list[str], gseed: int, args) 
     return out
 
 
-def fit_models(X, cpg_names, tr, va, targets, protocol, cohorts, donors, age, seed, fold, args, tag,
-               store: dict | None = None, feats: dict | None = None):
-    """Select CpGs, build graphs, fit every model on ``tr`` (validation ``va``), predict ``targets``.
+def graph_model_options(gkind: str, graphs: dict, n: int, args) -> dict:
+    """Extra GNNClock arguments that depend on the graph arm; none for the pilot's graph kinds.
+
+    Hook for component C7: ``relational=True`` (one conv per edge type) for the signed kinds,
+    and ``pe`` ([n, args.lap_pe] Laplacian encodings of this arm's own graph) when ``lap_pe > 0``.
+    """
+    return {}
+
+
+def mlp_widths(width: int, depth: int) -> tuple[int, ...]:
+    """Hidden widths of an MLP with ``depth`` layers: width, width / 4, ... (at least 8 each).
+
+    ``mlp_widths(256, 2)`` is the pilot MLP's (256, 64). Used by component C6.
+    """
+    return tuple(max(8, width // 4 ** i) for i in range(depth))
+
+
+def build_model(arch: str, n: int, n_extra: int, args, r, graphs: dict, gkind: str | None, enet_start):
+    """The MLP or GNN of one fit, with its initial weights (call ``torch.manual_seed`` first).
 
     Args:
-        targets: {name: callable(cols, mean, center, scale, transform) -> design matrix (torch, on
-            device)} for the rows to predict (outer test fold, or benchmark samples).
-        tag: dict of identifiers copied into every info row (protocol, seed, fold).
-        store: if a dict, it is filled with what is needed to explain the fitted
-            models later: CpG names, imputation and scaling values, graphs,
-            linear coefficients, and neural-net weights (all on the CPU).
-        feats: optional extra inputs. ``cov``: [n_samples, C] raw covariates of the
-            training samples (rows indexed like X), with ``target_cov`` {target: [rows, C]};
-            ``icc``: [n_cpgs] per-probe reliability over all CpGs (NaN = unknown);
-            ``qnorm``: [n_samples, G] per-sample quantile functions (``sample_quantiles``),
-            with ``target_qnorm`` {target: [rows, G]} for targets outside X.
+        arch: "mlp" or a conv of :data:`CONVS`.
+        n: CpGs (graph nodes); n_extra: covariate columns after them.
+        args: the model's settings (:func:`model_args`).
+        r: per-CpG reliability scores, or None.
+        graphs, gkind: the unit's graphs and this model's graph kind (None for the MLP).
+        enet_start: (coef, intercept, y_mean, y_sd) of the in-run ElasticNet, for a skip that
+            starts at the ElasticNet (``skip_init``, component C6).
+    """
+    if arch == "mlp":
+        return MLPClock(n, dropout=args.dropout, num_covariates=n_extra, covariate_shift=args.cell != "skip")
+    deg = None
+    if arch == "pna":   # degree histogram of the graph the control is made from (see PNA_DEG_FROM)
+        ref = graphs[PNA_DEG_FROM.get(gkind, gkind)][0]
+        deg = torch.bincount(degree(ref[1], n, dtype=torch.long))
+    return GNNClock(n, arch, hidden=args.hidden, num_layers=args.layers, dropout=args.dropout,
+                    heads=args.heads, deg=deg, num_covariates=n_extra,
+                    covariate_shift=args.cell != "skip",
+                    reliability=None if r is None else torch.as_tensor(r, dtype=torch.float32),
+                    **graph_model_options(gkind, graphs, n, args))
 
-    Returns:
-        preds {model: {target: predicted age in years}}, info rows (list of dicts).
+
+@dataclass
+class Prep:
+    """What every model of one fit unit shares, built by :func:`prepare_fold` from inner-train rows.
+
+    The unit is (fold seed, fold) in pilot runs, plus an inner rotation in sealed push runs.
+    ``A_*`` are standardized designs (torch, on the device): inner-train, validation and each
+    target. ``fill``, ``center`` and ``scale`` are the imputation and scaling values of the
+    selected CpGs ``cols``. ``y_*`` are transformed ages. ``base`` holds the in-run ElasticNet's
+    predictions (out-of-fold for "tr"). ``Z``: covariates per row set, or None. ``rel``:
+    reliability scores. ``t_prep``: seconds spent up to the ElasticNet fit.
+    """
+
+    A_tr: torch.Tensor
+    A_va: torch.Tensor
+    A_t: dict
+    cols: np.ndarray
+    fill: np.ndarray
+    center: torch.Tensor
+    scale: torch.Tensor
+    y_tr: np.ndarray
+    y_va: np.ndarray
+    y_mean: float
+    y_sd: float
+    crossfit: np.ndarray
+    enet_predict: Callable
+    enet_oof: np.ndarray
+    enet_info: dict
+    base: dict
+    Z: dict | None
+    rel: dict
+    t_prep: float
+    tr: np.ndarray
+    va: np.ndarray
+    cohorts_tr: np.ndarray
+    age_va: np.ndarray
+    cpgs: list
+    seed: int
+    fold: int
+    rotation: int
+    kinds: set
+    args: argparse.Namespace
+    _graphs: dict = field(default_factory=dict, repr=False)
+
+    def graphs(self, rep: int = 0) -> dict:
+        """{kind: (edge_index, edge_type)} for model-seed rep ``rep``, built once and cached.
+
+        The control arms (rewired, Erdos-Renyi, ...) are drawn again for each rep with
+        :func:`graph_seed` (spec question Q4). The real graphs use no seed, so every rep gets the
+        same ones. Rep 0 of rotation 0 gives the pilot's graphs.
+        """
+        if rep not in self._graphs:
+            self._graphs[rep] = build_graphs(self.kinds, self.A_tr, self.cpgs,
+                                             graph_seed(self.seed, self.fold, rep, self.rotation), self.args,
+                                             y_tr=self.y_tr)
+        return self._graphs[rep]
+
+
+def prepare_fold(X, cpg_names, tr, va, targets, protocol, cohorts, donors, age, seed, fold, args,
+                 feats: dict | None = None, store: dict | None = None, k: int | None = None,
+                 rotation: int = 0) -> Prep:
+    """Select CpGs, impute and standardize, build the graphs and fit the in-run ElasticNet.
+
+    Everything comes from the inner-train rows ``tr`` only. Arguments as in :func:`fit_models`,
+    plus ``k`` (CpGs to select; default ``args.k``) and ``rotation`` (the inner rotation of a
+    sealed push run; it enters only the graph and model seeds). With ``store``, the CpGs,
+    scaling values, rep-0 graphs and ElasticNet are saved in it.
     """
     t0 = time.time()
+    k = args.k if k is None else k
     y_tr, y_va = horvath_transform(age[tr], ADULT_AGE), horvath_transform(age[va], ADULT_AGE)
 
     # Features and graphs from inner-train rows only.
@@ -497,7 +756,7 @@ def fit_models(X, cpg_names, tr, va, targets, protocol, cohorts, donors, age, se
     sel_tf = None if part == "values" else tf
     val_tf = None if part == "selection" else tf
     miss, mean, corr = nested_feature_stats(X, tr, y_tr, np.arange(len(tr)) % 2, device=dev, transform=sel_tf)
-    cols = top_k(miss[-1], corr[-1], args.k, args.max_missing)
+    cols = top_k(miss[-1], corr[-1], k, args.max_missing)
     if val_tf is not sel_tf:                            # fill values from the inputs the models see
         mean = nested_feature_stats(X, tr, y_tr, np.arange(len(tr)) % 2, device=dev, transform=val_tf)[1]
     A_tr, c, s = prepare_design(X, tr, cols, mean[cols], device=dev, transform=val_tf)
@@ -507,7 +766,8 @@ def fit_models(X, cpg_names, tr, va, targets, protocol, cohorts, donors, age, se
            for name, make in targets.items()}
     n = len(cols)
     kinds = {parse_model(m)[2] for m in args.models} - {None}
-    graphs = build_graphs(kinds, A_tr, [cpg_names[j] for j in cols], 10_000 * seed + fold, args)
+    cpgs = [cpg_names[j] for j in cols]
+    graphs = build_graphs(kinds, A_tr, cpgs, graph_seed(seed, fold, 0, rotation), args, y_tr=y_tr)
     y_mean, y_sd = float(y_tr.mean()), float(y_tr.std())
 
     # ElasticNet on the same CpGs: a model of its own and the starting point of "enet+" models.
@@ -517,8 +777,8 @@ def fit_models(X, cpg_names, tr, va, targets, protocol, cohorts, donors, age, se
     base = {"tr": enet_oof, "va": enet_predict(A_va), **{t: enet_predict(A) for t, A in A_t.items()}}
     t_prep = time.time() - t0
     if store is not None:
-        store.update(cpgs=[cpg_names[j] for j in cols], fill=mean[cols], center=c.cpu(), scale=s.cpu(),
-                     graphs={k: (e.cpu(), None if t is None else t.cpu()) for k, (e, t) in graphs.items()},
+        store.update(cpgs=cpgs, fill=mean[cols], center=c.cpu(), scale=s.cpu(),
+                     graphs={g: (e.cpu(), None if t is None else t.cpu()) for g, (e, t) in graphs.items()},
                      models={"enet": {"coef": enet_predict.coef_, "intercept": enet_predict.intercept_}},
                      y_mean=y_mean, y_sd=y_sd, args=vars(args))
 
@@ -547,87 +807,147 @@ def fit_models(X, cpg_names, tr, va, targets, protocol, cohorts, donors, age, se
         rel = {"real": pct, "shuffled": np.random.default_rng(7000 + 1000 * seed + fold).permutation(pct)}
         if store is not None:
             store["reliability"] = rel
+    return Prep(A_tr=A_tr, A_va=A_va, A_t=A_t, cols=cols, fill=mean[cols], center=c, scale=s, y_tr=y_tr, y_va=y_va,
+                y_mean=y_mean, y_sd=y_sd, crossfit=crossfit, enet_predict=enet_predict, enet_oof=enet_oof,
+                enet_info=enet_info, base=base, Z=Z, rel=rel, t_prep=t_prep, tr=tr, va=va, cohorts_tr=cohorts[tr],
+                age_va=age[va], cpgs=cpgs, seed=seed, fold=fold, rotation=rotation, kinds=kinds, args=args,
+                _graphs={0: graphs})
 
+
+GPU_PEAK_KEYS = ("gpu_peak_alloc_gb", "gpu_peak_reserved_gb")
+
+
+def gpu_peak(device) -> dict:
+    """Peak GPU memory (GB) since ``reset_peak_memory_stats``, for the info rows (0.0 on a CPU)."""
+    if torch.device(device).type != "cuda":
+        return dict.fromkeys(GPU_PEAK_KEYS, 0.0)
+    return {"gpu_peak_alloc_gb": round(torch.cuda.max_memory_allocated(device) / 1e9, 3),
+            "gpu_peak_reserved_gb": round(torch.cuda.max_memory_reserved(device) / 1e9, 3)}
+
+
+def fit_one(prep: Prep, name: str, run_args, rep: int = 0, store: dict | None = None):
+    """Fit one model on a prepared unit and predict every target.
+
+    Args:
+        prep: from :func:`prepare_fold`.
+        name: model name, ``[enet+]<arch>[_<graph>][@settings]``.
+        run_args: the run's arguments; the model's ``@`` settings are applied on top.
+        rep: model-seed rep of a sealed push run; it shifts the model seed and redraws the
+            control graphs (rep 0 = pilot).
+        store: as in :func:`fit_models`; this adds the model's weights.
+
+    Returns:
+        ({target: predicted age in years}, info). The info has no tag (protocol, seed, fold);
+        :func:`fit_models` adds it. It ends with the GPU peak memory of this fit (0.0 on the CPU).
+    """
+    t1 = time.time()
+    args = model_args(name, run_args)
+    residual, arch, gkind = parse_model(name)
+    graphs = prep.graphs(rep)
+    graph = graphs[gkind] if gkind else (None, None)
+    ei = graph[0]
+    mseed = model_seed(name, prep.seed, prep.fold, rep, prep.rotation)
+    r = prep.rel[args.icc] if args.icc != "none" else None
+    A_tr, A_va, A_t, n, base = prep.A_tr, prep.A_va, prep.A_t, len(prep.cols), prep.base
+    y_tr, y_va = prep.y_tr, prep.y_va
+    if A_tr.device.type == "cuda":
+        torch.cuda.reset_peak_memory_stats(A_tr.device)
+    if args.cell != "0":
+        if prep.Z is None:
+            raise ValueError(f"{name}: cell=1 needs feats['cov']")
+        Dtr, Dva = torch.cat([A_tr, prep.Z["tr"]], dim=1), torch.cat([A_va, prep.Z["va"]], dim=1)
+        Dt = {t: torch.cat([A, prep.Z[t]], dim=1) for t, A in A_t.items()}
+    else:
+        Dtr, Dva, Dt = A_tr, A_va, A_t
+    n_extra = Dtr.shape[1] - n
+    if arch == "enet" and r is None and not n_extra:
+        out, extra = {t: base[t] for t in A_t}, dict(prep.enet_info)
+    elif arch == "enet" and r is None:
+        predict, _, extra = fit_enet(Dtr, y_tr, Dva, y_va, prep.crossfit, args)
+        out = {t: predict(A) for t, A in Dt.items()}
+    elif arch in ("enet", "senet"):
+        if arch == "enet":
+            transforms = reliability_weights(r, args.icc_gammas, n_extra, A_tr.device)
+        else:
+            m = np.ones(n) if r is None else 1.0 - r
+            transforms = neighbor_smoothers(signed_norm_adjacency(ei, n, A_tr), m, args.smooth_lams, Dtr)
+        predict, extra = fit_enet_grid(Dtr, y_tr, Dva, y_va, transforms)
+        out = {t: predict(A) for t, A in Dt.items()}
+        if store is not None:
+            store["models"][name] = {"coef": predict.coef_, "intercept": predict.intercept_}
+    elif arch == "lgbm":
+        predict, extra = fit_lgbm(Dtr, y_tr, Dva, y_va, mseed, args)
+        out = {t: predict(A) for t, A in Dt.items()}
+    elif arch == "genet":
+        S = signed_norm_adjacency(ei, n, A_tr)
+        b = prep.enet_info["best_alpha_index"]          # search alpha near the ElasticNet choice
+        alphas = alpha_path(A_tr, y_tr)[max(0, b - 3):b + 4]
+        predict, extra = fit_graph_enet(A_tr, y_tr, A_va, y_va, S, alphas)
+        out = {t: predict(A) for t, A in A_t.items()}
+        if store is not None:
+            store["models"][name] = {"coef": predict.coef_, "intercept": predict.intercept_}
+    else:
+        torch.manual_seed(mseed)                        # initial weights depend on the seed only
+        enet_start = (prep.enet_predict.coef_, prep.enet_predict.intercept_, prep.y_mean, prep.y_sd)
+        model = build_model(arch, n, n_extra, args, r, graphs, gkind, enet_start).to(A_tr.device)
+        if residual:
+            model.zero_output()
+            off = base
+        else:
+            off = {t: np.full(len(v), prep.y_mean) for t, v in base.items()}
+        predict, extra = fit_nn(model, graph, Dtr, y_tr, Dva, prep.age_va, off["tr"], off["va"], prep.y_sd, args,
+                                seed=mseed, residual=residual,
+                                w_tr=row_weights(prep.cohorts_tr, getattr(args, "cohort_weight", 0.0)))
+        out = {t: predict(A, off[t]) for t, A in Dt.items()}
+        if getattr(model, "reliability", None) is not None:
+            extra["rel_gate"] = [round(float(g), 4) for g in torch.tanh(model.rel_gate.detach())]
+            extra["value_rel_norm"] = round(float(model.value_rel.detach().norm()), 4)
+        if store is not None:
+            store["models"][name] = {"state_dict": {k: v.cpu() for k, v in model.state_dict().items()},
+                                     "settings": {k: getattr(args, k) for k in TUNABLE + tuple(INPUTS)}}
+    preds = {t: horvath_inverse(v, ADULT_AGE) for t, v in out.items()}
+    check_finite(name, preds, prep.seed, prep.fold)
+    info = {"model": name, "n_train": len(prep.tr), "n_val": len(prep.va), "k": n,
+            "time_s": round(time.time() - t1, 1), "prep_s": round(prep.t_prep, 1), **extra}
+    if ei is not None:
+        info.update(graph_stats(ei, n))
+    info.update(gpu_peak(A_tr.device))
+    return preds, info
+
+
+def fit_models(X, cpg_names, tr, va, targets, protocol, cohorts, donors, age, seed, fold, args, tag,
+               store: dict | None = None, feats: dict | None = None):
+    """Select CpGs, build graphs, fit every model on ``tr`` (validation ``va``), predict ``targets``.
+
+    This is :func:`prepare_fold` and then :func:`fit_one` for each model (rep 0, rotation 0), as
+    in the pilot and --final runs.
+
+    Args:
+        targets: {name: callable(cols, mean, center, scale, transform) -> design matrix (torch, on
+            device)} for the rows to predict (outer test fold, or benchmark samples).
+        tag: dict of identifiers copied into every info row (protocol, seed, fold).
+        store: if a dict, it is filled with what is needed to explain the fitted
+            models later: CpG names, imputation and scaling values, graphs,
+            linear coefficients, and neural-net weights (all on the CPU).
+        feats: optional extra inputs. ``cov``: [n_samples, C] raw covariates of the
+            training samples (rows indexed like X), with ``target_cov`` {target: [rows, C]};
+            ``icc``: [n_cpgs] per-probe reliability over all CpGs (NaN = unknown);
+            ``qnorm``: [n_samples, G] per-sample quantile functions (``sample_quantiles``),
+            with ``target_qnorm`` {target: [rows, G]} for targets outside X.
+
+    Returns:
+        preds {model: {target: predicted age in years}}, info rows (list of dicts).
+    """
+    for name in args.models:                            # one CpG set per run here; per-model k is C4's
+        k = getattr(model_args(name, args), "k", args.k)
+        if k != args.k:
+            raise ValueError(f"{name}: a per-model k ({k}) works only in sealed push runs; this run uses --k {args.k}")
+    prep = prepare_fold(X, cpg_names, tr, va, targets, protocol, cohorts, donors, age, seed, fold, args,
+                        feats=feats, store=store)
     preds, infos = {}, []
-    run_args = args
-    for name in run_args.models:
-        t1 = time.time()
-        args = model_args(name, run_args)
-        residual, arch, gkind = parse_model(name)
-        graph = graphs[gkind] if gkind else (None, None)
-        ei = graph[0]
-        mseed = model_seed(name, seed, fold)
-        r = rel[args.icc] if args.icc != "none" else None
-        if args.cell != "0":
-            if Z is None:
-                raise ValueError(f"{name}: cell=1 needs feats['cov']")
-            Dtr, Dva = torch.cat([A_tr, Z["tr"]], dim=1), torch.cat([A_va, Z["va"]], dim=1)
-            Dt = {t: torch.cat([A, Z[t]], dim=1) for t, A in A_t.items()}
-        else:
-            Dtr, Dva, Dt = A_tr, A_va, A_t
-        n_extra = Dtr.shape[1] - n
-        if arch == "enet" and r is None and not n_extra:
-            out, extra = {t: base[t] for t in A_t}, dict(enet_info)
-        elif arch == "enet" and r is None:
-            predict, _, extra = fit_enet(Dtr, y_tr, Dva, y_va, crossfit, args)
-            out = {t: predict(A) for t, A in Dt.items()}
-        elif arch in ("enet", "senet"):
-            if arch == "enet":
-                transforms = reliability_weights(r, args.icc_gammas, n_extra, A_tr.device)
-            else:
-                m = np.ones(n) if r is None else 1.0 - r
-                transforms = neighbor_smoothers(signed_norm_adjacency(ei, n, A_tr), m, args.smooth_lams, Dtr)
-            predict, extra = fit_enet_grid(Dtr, y_tr, Dva, y_va, transforms)
-            out = {t: predict(A) for t, A in Dt.items()}
-            if store is not None:
-                store["models"][name] = {"coef": predict.coef_, "intercept": predict.intercept_}
-        elif arch == "lgbm":
-            predict, extra = fit_lgbm(Dtr, y_tr, Dva, y_va, mseed, args)
-            out = {t: predict(A) for t, A in Dt.items()}
-        elif arch == "genet":
-            S = signed_norm_adjacency(ei, n, A_tr)
-            b = enet_info["best_alpha_index"]               # search alpha near the ElasticNet choice
-            alphas = alpha_path(A_tr, y_tr)[max(0, b - 3):b + 4]
-            predict, extra = fit_graph_enet(A_tr, y_tr, A_va, y_va, S, alphas)
-            out = {t: predict(A) for t, A in A_t.items()}
-            if store is not None:
-                store["models"][name] = {"coef": predict.coef_, "intercept": predict.intercept_}
-        else:
-            torch.manual_seed(mseed)                    # initial weights depend on the seed only
-            if arch == "mlp":
-                model = MLPClock(n, dropout=args.dropout, num_covariates=n_extra,
-                                 covariate_shift=args.cell != "skip")
-            else:
-                deg = None
-                if arch == "pna":   # degree histogram of the graph the control is made from (see PNA_DEG_FROM)
-                    ref = graphs[PNA_DEG_FROM.get(gkind, gkind)][0]
-                    deg = torch.bincount(degree(ref[1], n, dtype=torch.long))
-                model = GNNClock(n, arch, hidden=args.hidden, num_layers=args.layers, dropout=args.dropout,
-                                 heads=args.heads, deg=deg, num_covariates=n_extra,
-                                 covariate_shift=args.cell != "skip",
-                                 reliability=None if r is None else torch.as_tensor(r, dtype=torch.float32))
-            model = model.to(A_tr.device)
-            if residual:
-                model.zero_output()
-                off = base
-            else:
-                off = {k: np.full(len(v), y_mean) for k, v in base.items()}
-            predict, extra = fit_nn(model, graph, Dtr, y_tr, Dva, age[va], off["tr"], off["va"], y_sd, args,
-                                    seed=mseed, residual=residual)
-            out = {t: predict(A, off[t]) for t, A in Dt.items()}
-            if getattr(model, "reliability", None) is not None:
-                extra["rel_gate"] = [round(float(g), 4) for g in torch.tanh(model.rel_gate.detach())]
-                extra["value_rel_norm"] = round(float(model.value_rel.detach().norm()), 4)
-            if store is not None:
-                store["models"][name] = {"state_dict": {k: v.cpu() for k, v in model.state_dict().items()},
-                                         "settings": {k: getattr(args, k) for k in TUNABLE + tuple(INPUTS)}}
-        preds[name] = {t: horvath_inverse(v, ADULT_AGE) for t, v in out.items()}
-        check_finite(name, preds[name], seed, fold)
-        info = {**tag, "model": name, "n_train": len(tr), "n_val": len(va), "k": n,
-                "time_s": round(time.time() - t1, 1), "prep_s": round(t_prep, 1), **extra}
-        if ei is not None:
-            info.update(graph_stats(ei, n))
-        infos.append(info)
+    for name in args.models:
+        preds[name], info = fit_one(prep, name, args, store=store)
+        infos.append({**tag, **info})
     return preds, infos
 
 
@@ -876,7 +1196,70 @@ def check_output_folder(out, fig_path, args) -> None:
                      f"{'final' if args.final else 'pilot'}_<initials>_<topic>/.")
 
 
-def main() -> None:
+def push_mode(args) -> bool:
+    """True for a sealed push run: --val-only, --smoke or --outer-after-f2 (component C4)."""
+    return bool(getattr(args, "val_only", False) or getattr(args, "smoke", False)
+                or getattr(args, "outer_after_f2", False))
+
+
+def freeze_f2_path() -> Path:
+    """The F2 freeze file of the GNN push; until it exists, pilot runs refuse push features."""
+    return RESULTS_DIR / "dev_lk_push" / "freeze_F2.json"
+
+
+def pilot_push_features(args) -> list[str]:
+    """The push features in a run's arguments, as short descriptions (empty if none).
+
+    A push knob with a non-default run-level value, any per-model push knob or ``@k``, or a
+    model on a push graph kind (``PUSH_GRAPHS``).
+    """
+    found = [f"--{key.replace('_', '-')} {getattr(args, key)}" for key, default in PUSH_KNOBS.items()
+             if getattr(args, key, default) != default]
+    for name in getattr(args, "models", []):
+        base, _, spec = name.partition("@")
+        keys = [item.partition("=")[0] for item in filter(None, spec.split(","))]
+        found += [f"{name} ({key})" for key in keys if key == "k" or key in PUSH_KNOBS]
+        graph = base.removeprefix("enet+").partition("_")[2]
+        if graph in PUSH_GRAPHS:
+            found.append(f"{name} (graph {graph})")
+    return found
+
+
+def check_pilot_closed(args) -> None:
+    """Stop a pilot or --final run that uses push features before F2 (S0 amendment 1).
+
+    Pilot runs score the outer test folds, and --final runs predict the benchmark. The F1a
+    entry of protocol_p1.md section 8 allows no new test result during the push's development,
+    so until ``freeze_f2_path()`` exists the push knobs, a per-model k and the push graph kinds run
+    only in a sealed push mode. The push run flags (--rotations, --reps, ...) always need a push
+    mode, because a pilot run would ignore them. Called before any data is loaded.
+    """
+    if push_mode(args):
+        return
+    flags = [f"--{key.replace('_', '-')}" for key, default in PUSH_RUN_FLAGS.items()
+             if getattr(args, key, default) != default]
+    if flags:
+        raise SystemExit(f"{', '.join(flags)}: only for sealed push runs (--val-only, --smoke or --outer-after-f2); "
+                         "a pilot or --final run would ignore them")
+    if freeze_f2_path().exists():
+        return
+    found = pilot_push_features(args)
+    if found:
+        raise SystemExit("pilot and --final runs score test rows, so they are closed for push features until the "
+                         f"F2 freeze ({freeze_f2_path()} does not exist): {', '.join(found)}. "
+                         "Use a sealed push run (--val-only) instead.")
+
+
+def check_run_knobs(args) -> None:
+    """Stop if a non-default run-level push knob acts on none of the run's models (amendment 6)."""
+    parsed = [parse_model(m) for m in args.models]
+    for key, default in PUSH_KNOBS.items():
+        if getattr(args, key, default) != default and not any(knob_applies(key, r, a) for r, a, _ in parsed):
+            raise SystemExit(f"--{key.replace('_', '-')} {getattr(args, key)} acts on none of the models {args.models}")
+
+
+def build_parser() -> argparse.ArgumentParser:
+    """The command-line arguments of train_gnn.py (tests read their defaults from here)."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--protocols", nargs="+", default=list(PROTOCOLS), choices=list(PROTOCOLS))
     ap.add_argument("--seeds", nargs="+", type=int, default=[0, 1, 2])
@@ -943,14 +1326,67 @@ def main() -> None:
                     help="replace the outputs of an earlier run in the output folder (otherwise the run stops). "
                          "Old files that this run does not write again stay, e.g. models_s3.pt after a 3-seed "
                          "--final run; delete the folder first to start clean")
+    # GNN push (S0). Sealed push mode lands with component C4; until then these are parsed only.
+    ap.add_argument("--val-only", action="store_true",
+                    help="sealed push run: inner rotations only, never an outer-test prediction (C4)")
+    ap.add_argument("--smoke", action="store_true", help="sealed push smoke run: time and memory only (C4)")
+    ap.add_argument("--outer-after-f2", action="store_true",
+                    help="the S5 run on the outer test folds; needs results/dev_lk_push/freeze_F2.json (C4)")
+    ap.add_argument("--rotations", nargs="+", type=int, default=list(PUSH_RUN_FLAGS["rotations"]),
+                    help="inner rotations of a push run (rotation r validates on cohort group r)")
+    ap.add_argument("--reps", nargs="+", type=int, default=list(PUSH_RUN_FLAGS["reps"]),
+                    help="model-seed reps of a push run (each also redraws the control graphs)")
+    ap.add_argument("--shared-ids", default=PUSH_RUN_FLAGS["shared_ids"],
+                    help="list of the shared samples left out of every inner fit (push run)")
+    ap.add_argument("--fold-models", default=PUSH_RUN_FLAGS["fold_models"],
+                    help="CSV of the models to fit per fold seed and fold (push run)")
+    ap.add_argument("--family", default=PUSH_RUN_FLAGS["family"], help="config family, e.g. G1 or sec_signed")
+    ap.add_argument("--stage", default=PUSH_RUN_FLAGS["stage"], choices=PUSH_STAGES, help="push stage")
+    ap.add_argument("--label-secondary", action="store_true",
+                    help="allow a non-default graph (threshold, degree cap) in a sec_ family (push run)")
+    # Per-model knobs of the push (also as @key=value); PENDING_KNOBS stop the run until they land.
+    ap.add_argument("--huber", type=float, default=PUSH_KNOBS["huber"],
+                    help="Huber delta in target-SD units; 0 = MSE loss (C5)")
+    ap.add_argument("--cohort-weight", type=float, default=PUSH_KNOBS["cohort_weight"],
+                    help="weight each training row by n_cohort^-a; 0 = equal rows (C5)")
+    ap.add_argument("--cosine", type=int, default=PUSH_KNOBS["cosine"], help="1 = cosine learning-rate schedule (C5)")
+    ap.add_argument("--noise", type=float, default=PUSH_KNOBS["noise"],
+                    help="SD of Gaussian noise on the standardized training inputs; 0 = none (C5)")
+    ap.add_argument("--skip-l1", type=float, default=PUSH_KNOBS["skip_l1"], help="L1 penalty on the skip weights (C5)")
+    ap.add_argument("--skip-wd", type=float, default=PUSH_KNOBS["skip_wd"],
+                    help="weight decay of the skip; -1 = same as the other weights (C5)")
+    ap.add_argument("--skip-init", type=int, default=PUSH_KNOBS["skip_init"],
+                    help="1 = the skip starts at the in-run ElasticNet (C6)")
+    ap.add_argument("--rank", type=int, default=PUSH_KNOBS["rank"],
+                    help="rank of a low-rank GNN readout; 0 = full nodes x hidden (C6)")
+    ap.add_argument("--readout-hidden", type=int, default=PUSH_KNOBS["readout_hidden"],
+                    help="width of an MLP readout of the GNN; 0 = off (C6)")
+    ap.add_argument("--mlp-width", type=int, default=PUSH_KNOBS["mlp_width"],
+                    help="first hidden width of the MLP; later layers are width / 4^i (C6)")
+    ap.add_argument("--mlp-depth", type=int, default=PUSH_KNOBS["mlp_depth"], help="hidden layers of the MLP (C6)")
+    ap.add_argument("--lap-pe", type=int, default=PUSH_KNOBS["lap_pe"],
+                    help="Laplacian eigenvectors per node as GNN inputs; 0 = off (C7)")
+    ap.add_argument("--lgbm-leaves", type=int, default=PUSH_KNOBS["lgbm_leaves"], help="LightGBM num_leaves (C13)")
+    ap.add_argument("--lgbm-lr", type=float, default=PUSH_KNOBS["lgbm_lr"], help="LightGBM learning rate (C13)")
+    ap.add_argument("--lgbm-colsample", type=float, default=PUSH_KNOBS["lgbm_colsample"],
+                    help="LightGBM colsample_bytree (C13)")
+    return ap
+
+
+def main() -> None:
+    ap = build_parser()
     args = ap.parse_args()
     if args.qnorm_part != "both" and args.sample_norm != "quantile":
         ap.error("--qnorm-part needs --sample-norm quantile")
+    check_pilot_closed(args)                            # before any data is loaded (S0 amendment 1)
     for m in args.models:
-        parse_model(m), model_args(m, args)             # fail early on a typo
+        parse_model(m), model_args(m, args)             # fail early on a typo, an ignored or a pending setting
+    check_run_knobs(args)
     if args.gpu_mem_fraction and args.device.startswith("cuda") and torch.cuda.is_available():
         # At the cap the caching allocator frees its unused blocks and retries before it fails.
         torch.cuda.set_per_process_memory_fraction(args.gpu_mem_fraction)
+    if push_mode(args):
+        raise SystemExit("sealed push mode (--val-only, --smoke, --outer-after-f2) lands with component C4")
 
     out = RESULTS_DIR / f"gnn_{'final' if args.final else 'pilot'}{args.out_tag}"
     fig_path = FIGURES_DIR / f"fig_gnn_pilot{args.out_tag}.png"
