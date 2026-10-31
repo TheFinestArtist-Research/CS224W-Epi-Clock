@@ -8,7 +8,7 @@ in src/gnn_models.py). The golden comparison with the code at 035c38c is in test
 * A pending knob stops the run and names its component; a setting that does not act on its
   model is refused (S0 amendment 6).
 * Before F2, pilot and --final runs refuse every push feature before any data is loaded
-  (S0 amendment 1); sealed push mode is not there yet (C4).
+  (S0 amendment 1); the sealed push modes go to main_push (C4).
 * ``Prep.graphs`` redraws the control graphs per rep; ``fit_one`` uses the rep's seeds.
 * The C7 hooks: ``relational`` waits for C7; ``pe`` starts switched off.
 
@@ -308,8 +308,10 @@ def test_push_run_flags_need_a_push_mode(no_data, monkeypatch, tmp_path, argv):
 
 
 @pytest.mark.parametrize("mode", ["--val-only", "--smoke", "--outer-after-f2"])
-def test_sealed_push_mode_is_not_there_before_c4(no_data, monkeypatch, mode):
-    with pytest.raises(SystemExit, match="lands with component C4"):
+def test_sealed_push_modes_go_to_main_push_before_any_data_is_loaded(no_data, monkeypatch, mode):
+    """Since C4 the push modes enter main_push, whose checks stop this argv (no --family) before
+    any data is loaded (tests/test_sealed_mode.py tests the sealed runs themselves)."""
+    with pytest.raises(SystemExit, match="names its config family"):
         run_main(monkeypatch, mode, "--models", "enet", "gcn", "--rotations", "0", "1")
     assert no_data == []
 

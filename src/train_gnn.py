@@ -83,8 +83,8 @@ checkpoints: --resume runs it again from the first seed.
 
 GNN push (S0, reports/plan/plan_gnn_push.md): the sealed mode flags (--val-only, --smoke,
 --outer-after-f2, with --rotations, --reps, ...) and the new per-model knobs (--huber,
---mlp-width, ..., see ``PUSH_KNOBS``) are parsed. Sealed mode lands with component C4; a knob
-in ``PENDING_KNOBS`` stops the run until its component lands. Until the F2 freeze, pilot and
+--mlp-width, ..., see ``PUSH_KNOBS``) are parsed; the sealed runs are :func:`main_push` (C4). A
+knob in ``PENDING_KNOBS`` stops the run until its component lands. Until the F2 freeze, pilot and
 --final runs refuse every push knob, a per-model k and every new graph kind
 (:func:`check_pilot_closed`): they score test rows, and development makes no new test result.
 
@@ -774,7 +774,8 @@ def prepare_fold(X, cpg_names, tr, va, targets, protocol, cohorts, donors, age, 
 
     # ElasticNet on the same CpGs: a model of its own and the starting point of "enet+" models.
     # Correction models train on out-of-fold ElasticNet predictions (protocol-matched parts).
-    crossfit = make_folds(protocol, cohorts[tr], donors[tr], 5, seed=3000 + 1000 * seed + fold)
+    crossfit = (push_crossfit(protocol, cohorts[tr], donors[tr], seed, fold) if push_mode(args)
+                else make_folds(protocol, cohorts[tr], donors[tr], 5, seed=3000 + 1000 * seed + fold))
     enet_predict, enet_oof, enet_info = fit_enet(A_tr, y_tr, A_va, y_va, crossfit, args)
     base = {"tr": enet_oof, "va": enet_predict(A_va), **{t: enet_predict(A) for t, A in A_t.items()}}
     t_prep = time.time() - t0
@@ -1328,7 +1329,7 @@ def build_parser() -> argparse.ArgumentParser:
                     help="replace the outputs of an earlier run in the output folder (otherwise the run stops). "
                          "Old files that this run does not write again stay, e.g. models_s3.pt after a 3-seed "
                          "--final run; delete the folder first to start clean")
-    # GNN push (S0). Sealed push mode lands with component C4; until then these are parsed only.
+    # GNN push (S0): sealed push runs (main_push, component C4).
     ap.add_argument("--val-only", action="store_true",
                     help="sealed push run: inner rotations only, never an outer-test prediction (C4)")
     ap.add_argument("--smoke", action="store_true", help="sealed push smoke run: time and memory only (C4)")
@@ -1391,7 +1392,7 @@ def main() -> None:
         # At the cap the caching allocator frees its unused blocks and retries before it fails.
         torch.cuda.set_per_process_memory_fraction(args.gpu_mem_fraction)
     if push_mode(args):
-        raise SystemExit("sealed push mode (--val-only, --smoke, --outer-after-f2) lands with component C4")
+        return main_push(args)                          # sealed push run (C4): never scores test rows
 
     out = RESULTS_DIR / f"gnn_{'final' if args.final else 'pilot'}{args.out_tag}"
     fig_path = FIGURES_DIR / f"fig_gnn_pilot{args.out_tag}.png"
@@ -1540,6 +1541,705 @@ def run_cli() -> None:
         code, what = next((n, w) for c, n, w in codes if isinstance(e, c))
         print(f"STOPPED (exit {code}): {what}", flush=True)
         raise SystemExit(code)
+
+
+# ---------------------------------------------------------------------------------------------
+# Sealed push runs (S0 component C4; reports/plan/plan_gnn_push.md, protocol_p1.md section 8 F1a)
+#
+# --val-only (stages S1-S4): inner rotations only. The training rows of each outer fold are dealt
+#   into 6 groups of whole cohorts, as in the pilot; rotation r validates on group r and trains on
+#   the other 5, both without the shared samples (push_rotations.py). Every model predicts only
+#   its va rows, and the outer-test ages are NaN in the copy that reaches the fits. The outputs go
+#   to results/dev_lk_push/runs/<tag>/ in push_io's sealed format.
+# --smoke: one unit and rep 0 with every epoch run; smoke/<tag>/smoke.csv with time and memory only.
+# --outer-after-f2 (S5, after F2 only): rotation 0 of the frozen --fold-models, which also predicts
+#   the outer-test rows (outer/<tag>/). No code here computes a metric on outer-test rows.
+
+S5_DROP_SHARED = True     # Q1 (PENDING, recommended): S5 refits leave the shared samples out too
+FOLD_MODELS_COLUMNS = ("fold_seed", "fold", "model")   # --fold-models: one row per model to fit
+FREEZE_FOLD_MODELS_KEY = "fold_models_sha256"   # freeze_F2.json: sha256 (or list) of S5 --fold-models
+FREEZE_REGISTRY_KEY = "registry_sha256"         # freeze_F2.json: sha256 of registry.csv (checked if set)
+# Paths that may differ between the frozen commit and the commit an S5 run starts from (the
+# commit that adds freeze_F2.json): push outputs, logs and documents, never code or inputs.
+S5_ALLOWED_CHANGES = ("results/dev_lk_push/", "log/", "reports/", "docs/")
+# Failures that end one fit, not the run (S0 amendment 8): exit code and cause, as in run_cli.
+PUSH_FIT_ERRORS = ((FloatingPointError, EXIT_NON_FINITE, "a non-finite prediction"),
+                   (nx.NetworkXAlgorithmError, EXIT_REWIRING, "the degree-preserving rewiring failed"),
+                   (EvalOutOfMemoryError, EXIT_EVAL_OOM, "GPU memory ran out while predicting"),
+                   (torch.OutOfMemoryError, EXIT_TRAIN_OOM, "GPU memory ran out while training"))
+PUSH_FIT_ERROR_TYPES = tuple(c for c, _, _ in PUSH_FIT_ERRORS)
+
+
+@dataclass
+class PushConfig:
+    """One planned (config, arm) of a push run.
+
+    ``model`` is the full model name, ``arm`` its graph kind ("none" without a graph), ``k`` its
+    CpG count, ``resolved`` the settings that define the config (:func:`push_settings`),
+    ``config_id`` their hash (push_io), and ``units`` the (fold seed, fold) pairs it runs on.
+    """
+
+    model: str
+    arch: str
+    residual: bool
+    arm: str
+    k: int
+    config_id: str
+    resolved: dict
+    units: list
+
+
+@dataclass
+class PushJob:
+    """What every unit of a push run shares (built by :func:`main_push`, read by :func:`run_inner`).
+
+    ``meta`` holds only the DatasetID and Platform of each sample (indexed by SampleID): ages
+    reach the units only as the sealed copy (outer-test and shared ages NaN). ``writer`` is
+    push_io's InnerWriter (kinds runs and outer); a smoke run collects ``smoke_rows`` instead.
+    ``done``: the fits a resumed run skips.
+    """
+
+    args: argparse.Namespace
+    kind: str
+    out: Path
+    plan: list
+    writer: object
+    done: set
+    smoke_rows: list
+    X: object
+    cpg_names: list
+    meta: pd.DataFrame
+    cohorts: np.ndarray
+    donors: np.ndarray
+    folds: pd.DataFrame
+    feats: dict
+    drop: np.ndarray
+
+
+def push_crossfit(protocol: str, cohorts_tr, donors_tr, seed: int, fold: int) -> np.ndarray:
+    """The in-run ElasticNet's cross-fit parts in a push run (``push_rotations.crossfit_parts``).
+
+    The pilot's parts wherever its balance bound can hold; a wider bound only where one cohort
+    alone is over it (lso_s1 fold 4 rotation 2 with the 413-sample list). Pilot and --final runs
+    keep their own call (prepare_fold).
+    """
+    from push_rotations import crossfit_parts
+
+    return crossfit_parts(protocol, cohorts_tr, donors_tr, seed, fold)
+
+
+def push_kind(args) -> str:
+    """The push folder kind of a run: smoke, outer (S5) or runs (S1-S4)."""
+    return "smoke" if args.smoke else "outer" if args.outer_after_f2 else "runs"
+
+
+def check_push_args(args) -> str:
+    """Check (and complete) the flags of a push run before anything is read or written.
+
+    Refuses --final, --summarize-only, --plot-only and --overwrite; any protocol but LSO; a
+    graph other than the P1 graph (|r| >= 0.45, 10 partners) unless the family is a secondary
+    one (sec_..., with --label-secondary); --outer-after-f2 with --val-only or --smoke. --smoke
+    implies --val-only and keeps one unit (the first fold seed, fold and rotation) and rep 0;
+    --outer-after-f2 fits rotation 0 only. The parser's default --protocols (both) becomes lso.
+    Returns the folder kind (runs, smoke or outer); the --out-tag is checked too.
+    """
+    import push_io
+    from push_grid import FAMILIES, MAX_DEGREE, THRESHOLD
+    from push_rotations import ROTATIONS
+
+    if args.outer_after_f2 and (args.val_only or args.smoke):
+        raise SystemExit("--outer-after-f2 (S5) excludes --val-only and --smoke")
+    for flag in ("final", "summarize_only", "plot_only", "overwrite"):
+        if getattr(args, flag):
+            raise SystemExit(f"--{flag.replace('_', '-')} does not go with a sealed push run (--val-only, --smoke, "
+                             "--outer-after-f2): it writes only its sealed folder, and --resume continues it")
+    if args.smoke:
+        args.val_only = True                            # a smoke run is sealed too
+    if list(args.protocols) == list(PROTOCOLS):         # the parser default (both protocols)
+        args.protocols = ["lso"]
+    if list(args.protocols) != ["lso"]:
+        raise SystemExit(f"--protocols {' '.join(args.protocols)}: push runs are leave-study-out only "
+                         "(--protocols lso)")
+    if args.family not in FAMILIES:
+        raise SystemExit(f"--family {args.family!r}: a push run names its config family, one of {FAMILIES}")
+    secondary = args.family.startswith("sec_")
+    if secondary != bool(args.label_secondary):
+        raise SystemExit(f"--family {args.family} {'needs' if secondary else 'cannot take'} --label-secondary: "
+                         "only the sec_ families are secondary (labeled 'chosen on inner graph effect')")
+    if not secondary and (args.threshold, args.max_degree) != (THRESHOLD, MAX_DEGREE):
+        why = ("decision 4: degree cap 30 is never selectable" if args.max_degree == 30
+               else "the primary graph is fixed at F1a")
+        raise SystemExit(f"--threshold {args.threshold:g} --max-degree {args.max_degree} in the primary family "
+                         f"{args.family}: {why} (|r| >= {THRESHOLD}, {MAX_DEGREE} partners per CpG). Another graph "
+                         "needs a sec_ family and --label-secondary.")
+    if args.smoke:
+        if args.stage not in (None, "smoke"):
+            raise SystemExit(f"--smoke is its own stage, not {args.stage}")
+        args.stage = "smoke"
+        args.seeds, args.folds, args.rotations, args.reps = args.seeds[:1], args.folds[:1], args.rotations[:1], [0]
+    elif args.outer_after_f2:
+        if args.stage is not None:
+            raise SystemExit("--stage names the inner stages S1-S4; an --outer-after-f2 run is S5")
+        if list(args.rotations) == list(PUSH_RUN_FLAGS["rotations"]):
+            args.rotations = [0]                        # S5 refits the rotation-0 split only
+        if list(args.rotations) != [0]:
+            raise SystemExit(f"--outer-after-f2 refits rotation 0 only, not --rotations {args.rotations}")
+    elif args.stage not in ("S1", "S2", "S3", "S4"):
+        raise SystemExit(f"--val-only needs --stage S1, S2, S3 or S4 (got {args.stage})")
+    for flag, values in (("--seeds", args.seeds), ("--folds", args.folds), ("--rotations", args.rotations),
+                         ("--reps", args.reps)):
+        if len(set(values)) != len(values):
+            raise SystemExit(f"{flag} lists a value twice: {values}")
+    if any(r not in ROTATIONS for r in args.rotations):
+        raise SystemExit(f"--rotations {args.rotations}: choose from {ROTATIONS} (groups 3-5 are never validation)")
+    if any(not 0 <= r <= 9 for r in args.reps):
+        raise SystemExit(f"--reps {args.reps}: choose from 0-9 (the seed blocks of model_seed)")
+    if not 0.0 <= args.gpu_mem_fraction <= 1.0:
+        raise SystemExit(f"--gpu-mem-fraction {args.gpu_mem_fraction}: a fraction of the card, 0 (no cap) to 1")
+    kind = push_kind(args)
+    push_io.run_dir(kind, args.out_tag)                 # stops unless the tag is _<initials>_<topic>
+    return kind
+
+
+def read_fold_models(path) -> pd.DataFrame:
+    """The --fold-models table: one row per (fold_seed, fold, model) to fit (S4 winner reps, S5).
+
+    Other columns may follow (for example C10's winners.csv columns); a ``config_id`` column is
+    checked against the run's own config_ids (:func:`push_plan`).
+    """
+    path = Path(path)
+    if not path.is_file():
+        raise SystemExit(f"--fold-models {path}: no such file")
+    F = pd.read_csv(path, dtype={"model": str, "config_id": str})
+    missing = [c for c in FOLD_MODELS_COLUMNS if c not in F.columns]
+    if missing:
+        raise SystemExit(f"--fold-models {path}: missing columns {missing} (needs {list(FOLD_MODELS_COLUMNS)})")
+    F = F.astype({"fold_seed": int, "fold": int})
+    if F.empty or F.duplicated(list(FOLD_MODELS_COLUMNS)).any():
+        raise SystemExit(f"--fold-models {path}: empty, or a (fold_seed, fold, model) row repeats")
+    return F.reset_index(drop=True)
+
+
+def check_push_models(models, family: str) -> None:
+    """Stop on a model a push family may not fit (S0 amendment 15).
+
+    Every family: the archs of push_grid.PRIMARY_ARCHS (GCN, GIN, GraphSAGE, the MLP, the in-run
+    ElasticNet, LightGBM), alone or as "enet+" corrections. A primary family uses only the P1
+    graph and its three controls (comethyl, rewired, er, empty); other graph kinds need a sec_
+    family.
+    """
+    from push_grid import PRIMARY_ARCHS, PRIMARY_GRAPHS
+
+    if len(set(models)) != len(models):
+        raise SystemExit(f"--models lists a model twice: {list(models)}")
+    secondary = family.startswith("sec_")
+    for m in models:
+        _, arch, graph = parse_model(m)
+        if arch not in PRIMARY_ARCHS:
+            raise SystemExit(f"{m}: push runs fit only the archs {[a for a in PRIMARY_ARCHS if a != 'menet']}")
+        if graph is not None and graph not in PRIMARY_GRAPHS and not secondary:
+            raise SystemExit(f"{m}: graph {graph!r} in the primary family {family}, which uses only {PRIMARY_GRAPHS} "
+                             "(amendment 15); other graphs need a sec_ family and --label-secondary")
+
+
+def set_push_models(args, fold_rows: pd.DataFrame | None) -> None:
+    """Fix the run's model list: --models, or the models of --fold-models (then --models must be
+    left at its default or name the same models). Checks every model as ``main`` does."""
+    if fold_rows is not None:
+        listed = list(dict.fromkeys(fold_rows.model))
+        if list(args.models) != list(DEFAULT_MODELS) and set(args.models) != set(listed):
+            raise SystemExit("--models and --fold-models name different models; give --fold-models alone")
+        args.models = listed
+        try:
+            for m in listed:
+                model_args(m, args)
+        except (ValueError, NotImplementedError) as e:
+            raise SystemExit(f"--fold-models: {e}") from None
+        check_run_knobs(args)
+    check_push_models(args.models, args.family)
+
+
+def push_settings(name: str, args, shared_sha256: str | None) -> dict:
+    """The settings that define a model's config, for ``push_io.config_id`` (S0 amendment 5).
+
+    ``model_args(name, args)``: every run-level flag with the model's ``@`` settings applied, then
+    only the settings that act on this model. Knobs outside the model's ``KNOB_SCOPE`` go (an MLP
+    has no hidden size or readout rank, an "enet+" correction no lr), and so do run-level flags
+    that act only on other models or options (LightGBM threads, the reliability exponents of
+    enet@icc, covariate and quantile options that are off, the neural nets' eval batch, --final
+    options). So "--rank 4 --models mlp gcn" gives the MLP the config_id it has without --rank.
+    """
+    import push_io
+
+    residual, arch, _ = parse_model(name)
+    m = dict(vars(model_args(name, args)))
+    for key in KNOB_SCOPE:
+        if not knob_applies(key, residual, arch):
+            m.pop(key, None)
+    gone = {"bench_drop_low_coverage", "smooth_lams"}   # --final only; senet only (not a push arch)
+    if arch != "lgbm":
+        gone.add("lgbm_jobs")
+    if arch not in ("mlp",) + CONVS:
+        gone.add("eval_batch")                          # batches the neural nets' predictions only
+    if m.get("cell", "0") == "0":
+        gone |= {"cell_reference", "cov_clip"}
+    if m.get("icc", "none") == "none" or arch != "enet":
+        gone.add("icc_gammas")
+    if m.get("icc", "none") == "none":
+        gone.add("icc_source")
+    if m.get("sample_norm", "none") == "none":
+        gone.add("qnorm_part")
+    for key in gone:
+        m.pop(key, None)
+    return push_io.resolved_settings(m, arch=arch, residual=residual, shared_sha256=shared_sha256)
+
+
+def push_plan(args, fold_rows: pd.DataFrame | None, shared_sha256: str | None) -> list[PushConfig]:
+    """One :class:`PushConfig` per model of the run, in --models order.
+
+    Units: every (fold seed, fold) of --seeds x --folds, or the rows of --fold-models (which must
+    lie inside them). Stops if two models are the same (config_id, arm), or if a ``config_id``
+    column of --fold-models differs from the config_id this run computes (other run-level flags
+    than the run that chose it).
+    """
+    import push_io
+
+    every = [(s, f) for s in args.seeds for f in args.folds]
+    plan = []
+    for name in args.models:
+        residual, arch, graph = parse_model(name)
+        resolved = push_settings(name, args, shared_sha256)
+        units = every
+        if fold_rows is not None:
+            rows = fold_rows[fold_rows.model == name]
+            wanted = {(int(s), int(f)) for s, f in zip(rows.fold_seed, rows.fold)}
+            outside = sorted(wanted - set(every))
+            if outside:
+                raise SystemExit(f"--fold-models: {name} at (fold seed, fold) {outside}, outside --seeds {args.seeds} "
+                                 f"--folds {args.folds}")
+            units = [u for u in every if u in wanted]
+            cid = push_io.config_id(resolved)
+            if "config_id" in rows.columns and (rows.config_id.dropna() != cid).any():
+                raise SystemExit(f"--fold-models: {name} has config_id {sorted(set(rows.config_id))} there, but "
+                                 f"{cid} with this run's flags; refit it with the flags of the run that chose it")
+        plan.append(PushConfig(model=name, arch=arch, residual=residual, arm=graph or "none", k=int(resolved["k"]),
+                               config_id=push_io.config_id(resolved), resolved=resolved, units=units))
+    seen = {}
+    for c in plan:
+        other = seen.setdefault((c.config_id, c.arm), c.model)
+        if other != c.model:
+            raise SystemExit(f"{other} and {c.model} are the same config and arm (config_id {c.config_id}); "
+                             "list it once")
+    return plan
+
+
+def load_push_shared(args) -> tuple[set, str]:
+    """The shared-sample IDs and the list's sha256: --shared-ids, or push_shared.DEFAULT_LIST.
+
+    The list is checked against its manifest (``push_shared.load_shared_ids``).
+    """
+    import push_shared
+
+    path = Path(args.shared_ids) if args.shared_ids else push_shared.DEFAULT_LIST
+    try:
+        ids = push_shared.load_shared_ids(path)
+    except (FileNotFoundError, ValueError) as e:
+        raise SystemExit(f"shared-sample list: {e}") from None
+    return ids, push_shared.sha256_file(path)
+
+
+def s5_git_facts(frozen_commit: str, paths) -> dict:
+    """What the S5 gate needs from git (the test seam: tests replace this function).
+
+    Returns ``head`` and ``clean`` (``push_io.git_state``), ``frozen`` (the full hash of
+    ``frozen_commit``, or None if this clone does not have it), ``tracked`` ({path: True if
+    committed}), ``ancestor`` (``frozen`` is HEAD or an ancestor of it) and ``changed`` (the paths
+    that differ between ``frozen`` and HEAD, without results/third_party/; None if unknown).
+    """
+    import subprocess
+
+    import push_io
+    from config import AGENT_DIR
+
+    def git(*a):
+        """Run git in the repo; return the completed process (never raises on a git error)."""
+        return subprocess.run(["git", "-C", str(AGENT_DIR), *a], capture_output=True)
+
+    state = push_io.git_state()
+    r = git("rev-parse", "--verify", "--quiet", f"{frozen_commit}^{{commit}}")
+    frozen = r.stdout.decode().strip() if r.returncode == 0 else None
+    tracked = {}
+    for p in paths:
+        try:
+            rel = Path(p).resolve().relative_to(AGENT_DIR.resolve()).as_posix()
+        except ValueError:
+            tracked[str(p)] = False
+            continue
+        tracked[str(p)] = git("ls-files", "--error-unmatch", "--", rel).returncode == 0
+    ancestor = frozen is not None and git("merge-base", "--is-ancestor", frozen, "HEAD").returncode == 0
+    changed = None
+    if frozen is not None:
+        d = git("diff", "--name-only", "--no-renames", frozen, "HEAD", "--", ".", ":(exclude)results/third_party")
+        changed = [x for x in d.stdout.decode().splitlines() if x] if d.returncode == 0 else None
+    return {"head": state["commit"], "clean": state["clean"], "frozen": frozen, "tracked": tracked,
+            "ancestor": ancestor, "changed": changed}
+
+
+def check_outer_gate(args) -> dict:
+    """The F2 gate of an --outer-after-f2 (S5) run; stops unless every check passes.
+
+    Needs results/dev_lk_push/freeze_F2.json and registry.csv, both committed, and a clean tree.
+    The --fold-models file must be committed and its sha256 one of the freeze file's
+    ``fold_models_sha256``; registry.csv must match the freeze file's ``registry_sha256`` when it
+    names one. The code must be the frozen code: HEAD is the freeze file's ``commit``, or a later
+    commit that changes only push outputs, logs and documents (``S5_ALLOWED_CHANGES``), such as
+    the commit that adds freeze_F2.json. Returns what config.json records about the gate.
+    """
+    import push_io
+    from push_shared import sha256_file
+
+    path = push_io.freeze_path()
+    if not path.exists():
+        raise SystemExit(f"--outer-after-f2 (S5) runs only after F2: {path} does not exist")
+    if not args.fold_models:
+        raise SystemExit("--outer-after-f2 needs --fold-models (the per-fold winners frozen at F2)")
+    freeze = json.loads(path.read_text(encoding="utf-8"))
+    missing = [k for k in ("commit", FREEZE_FOLD_MODELS_KEY) if not freeze.get(k)]
+    if missing:
+        raise SystemExit(f"{path.name} names no {missing}")
+    allowed = freeze[FREEZE_FOLD_MODELS_KEY]
+    allowed = [allowed] if isinstance(allowed, str) else list(allowed)
+    sha = sha256_file(args.fold_models)
+    if sha not in allowed:
+        raise SystemExit(f"--fold-models {args.fold_models}: sha256 {sha[:12]}... is not a file frozen at F2 "
+                         f"({FREEZE_FOLD_MODELS_KEY} in {path.name})")
+    registry = push_io.registry_path()
+    if not registry.exists():
+        raise SystemExit(f"{registry} does not exist: the registry is committed before F2")
+    if freeze.get(FREEZE_REGISTRY_KEY) and sha256_file(registry) != freeze[FREEZE_REGISTRY_KEY]:
+        raise SystemExit(f"{registry.name} differs from the registry frozen at F2 ({FREEZE_REGISTRY_KEY})")
+    facts = s5_git_facts(freeze["commit"], [path, registry, Path(args.fold_models)])
+    if not facts["clean"]:
+        raise SystemExit("--outer-after-f2 runs from a clean tree: commit or remove the uncommitted changes first")
+    untracked = [p for p, ok in facts["tracked"].items() if not ok]
+    if untracked:
+        raise SystemExit(f"--outer-after-f2: commit these files first: {untracked}")
+    if facts["frozen"] is None:
+        raise SystemExit(f"the frozen commit {freeze['commit']} is not in this clone")
+    if facts["head"] != facts["frozen"]:
+        if not facts["ancestor"] or facts["changed"] is None:
+            raise SystemExit(f"HEAD {facts['head'][:12]} is not the frozen commit {facts['frozen'][:12]} or a "
+                             "later commit on top of it")
+        code = [p for p in facts["changed"]
+                if not (p.startswith(S5_ALLOWED_CHANGES) or ("/" not in p and p.endswith(".md")))]
+        if code:
+            raise SystemExit(f"files changed since the frozen commit {facts['frozen'][:12]}: {code[:5]}; S5 runs "
+                             "the frozen code and inputs")
+    return {"frozen_commit": facts["frozen"], "freeze_sha256": sha256_file(path), "s5_drop_shared": S5_DROP_SHARED}
+
+
+def push_feats(args, models, samples: pd.DataFrame, cpg_names: list, n_rows: int) -> dict:
+    """The optional inputs of a push run's models (as ``main`` loads them, without the benchmark)."""
+    margs = [model_args(m, args) for m in models]
+    feats = {}
+    if any(a.cell != "0" for a in margs):
+        from cell_composition import load_cell_composition
+
+        feats["cov"] = load_cell_composition("train", args.cell_reference).reindex(samples.index).to_numpy()
+    if any(a.icc != "none" for a in margs):
+        from probe_reliability import load_probe_reliability
+
+        feats["icc"] = load_probe_reliability(cpg_names, source=args.icc_source).to_numpy()
+    if args.sample_norm == "quantile":
+        from sample_quantiles import load_sample_quantiles
+
+        feats["qnorm"] = load_sample_quantiles("train")
+        if len(feats["qnorm"]) != n_rows:
+            raise RuntimeError("sample_quantiles_train.npy does not match the matrix; rerun src/sample_quantiles.py")
+    return feats
+
+
+def rows_design(X, rows, device) -> Callable:
+    """A ``targets`` entry of :func:`prepare_fold`: the standardized design of ``rows`` of X.
+
+    The call of run_fold's test design, for other rows: the va rows of a push run (and, after F2
+    only, the outer-test rows of an S5 run).
+    """
+    rows = np.asarray(rows)
+    return lambda cols, fill, c, s, tf=None: prepare_design(X, rows, cols, fill, c, s, device=device,
+                                                             transform=tf)[0].float()
+
+
+def smoke_model_name(name: str, args) -> str:
+    """The name a smoke run fits: a neural net gets patience = its epochs (res_patience for "enet+"
+    corrections), set last so that it also overrides the model's own ``@patience``; every epoch
+    runs, so the epoch count is not a validation result."""
+    residual, arch, _ = parse_model(name)
+    if arch != "mlp" and arch not in CONVS:
+        return name
+    key = "res_patience" if residual else "patience"
+    return f"{name}{',' if '@' in name else '@'}{key}={model_args(name, args).epochs}"
+
+
+def ram_peak_gb() -> float:
+    """Peak RAM of this process in GB: the peak working set on Windows, else the max RSS."""
+    import sys
+
+    try:
+        import psutil
+    except ImportError:
+        return float("nan")
+    peak = getattr(psutil.Process().memory_info(), "peak_wset", None)
+    if peak is not None:
+        return round(peak / 1e9, 3)
+    import resource
+
+    rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss          # kB on Linux, bytes on macOS
+    return round(rss / (1e9 if sys.platform == "darwin" else 1e6), 3)
+
+
+def free_gpu_memory(device) -> None:
+    """Release the cached GPU memory of a finished or failed fit (nothing to do on the CPU)."""
+    import gc
+
+    gc.collect()
+    if torch.device(device).type == "cuda" and torch.cuda.is_available():
+        torch.cuda.empty_cache()
+
+
+def push_fit_error(err: BaseException) -> tuple[int, str]:
+    """(exit code, cause) of a failure that ends one fit of a push run (``PUSH_FIT_ERRORS``)."""
+    return next((code, what) for c, code, what in PUSH_FIT_ERRORS if isinstance(err, c))
+
+
+def smoke_row(job: PushJob, c: PushConfig, info: dict, prep_s: float, seconds: float, exit_code: int) -> dict:
+    """One smoke.csv row: sizes, time and memory of a fit (push_io.SMOKE_COLUMNS), never a score."""
+    a = model_args(c.model, job.args)
+    gnn, nn_arch = c.arch in CONVS, c.arch == "mlp" or c.arch in CONVS
+    epochs = info.get("epochs_run")
+    return {"model": c.model, "arm": c.arm, "arch": c.arch, "k": info.get("k", c.k),
+            "hidden": a.hidden if gnn else None, "layers": a.layers if gnn else None,
+            "batch": a.batch if nn_arch else None, "eval_batch": a.eval_batch if nn_arch else None,
+            "n_edges": info.get("n_edges"), "mean_degree": info.get("mean_degree"), "prep_s": round(prep_s, 2),
+            "time_s": round(seconds, 2), "epochs_run": epochs,
+            "sec_per_epoch": round(seconds / epochs, 3) if epochs else None,
+            **{key: info.get(key) for key in GPU_PEAK_KEYS}, "ram_peak_gb": ram_peak_gb(), "exit_code": exit_code}
+
+
+def print_smoke(tag: str, row: dict) -> None:
+    """The console line of a smoke fit: the smoke.csv columns only."""
+    def show(v, fmt):
+        """``v`` formatted, or '-' when it is missing."""
+        return "-" if v is None or (isinstance(v, float) and np.isnan(v)) else format(v, fmt)
+
+    print(f"smoke {tag}: k {row['k']}, prep {show(row['prep_s'], '.1f')} s, fit {show(row['time_s'], '.1f')} s, "
+          f"{show(row['epochs_run'], '')} epochs, {show(row['sec_per_epoch'], '.2f')} s/epoch, GPU "
+          f"{show(row['gpu_peak_alloc_gb'], '.2f')}/{show(row['gpu_peak_reserved_gb'], '.2f')} GB, RAM "
+          f"{show(row['ram_peak_gb'], '.2f')} GB, exit {row['exit_code']}", flush=True)
+
+
+def record_failure(job: PushJob, unit: tuple, rep: int, c: PushConfig, err: BaseException, n_train: int,
+                   seconds: float, prep_s: float | None, gpu: dict | None = None) -> None:
+    """Record a fit that failed (S0 amendment 8): a status row (smoke: an exit code), and go on."""
+    import push_io
+
+    code, what = push_fit_error(err)
+    s, f, r = unit
+    tag = f"s{s} f{f} r{r} rep{rep} {c.model}"
+    if job.kind == "smoke":
+        row = smoke_row(job, c, dict(gpu or {}), prep_s or 0.0, seconds, code)
+        job.smoke_rows.append(row)
+        push_io.write_smoke(job.out, job.smoke_rows)
+        print_smoke(tag, row)
+        return
+    info = {"model": c.model, "n_train": n_train, "time_s": round(seconds, 1), "error": type(err).__name__,
+            **(gpu or {})}
+    if prep_s is not None:
+        info["prep_s"] = round(prep_s, 1)
+    status = push_io.exit_status(code)
+    job.writer.write_fit(s, f, r, rep, c.config_id, c.arm, status=status, info=info)
+    print(f"{tag} failed ({status}: {what}); recorded, going on", flush=True)
+
+
+def fit_done(job: PushJob, unit: tuple, rep: int, c: PushConfig) -> bool:
+    """True if a resumed run already has this fit (smoke: a smoke.csv row of the model)."""
+    if job.kind == "smoke":
+        return any(row.get("model") == c.model for row in job.smoke_rows)
+    return (*unit, rep, c.config_id, c.arm) in job.done
+
+
+def push_fit(job: PushJob, prep: Prep, c: PushConfig, unit: tuple, rep: int, te_ids, n_share: int) -> None:
+    """Fit one (config, arm, rep) on a prepared unit and write it (or its failure)."""
+    import push_io
+
+    s, f, r = unit
+    args, tag = job.args, f"s{s} f{f} r{r} rep{rep} {c.model}"
+    name = smoke_model_name(c.model, args) if job.kind == "smoke" else c.model
+    t1 = time.time()
+    try:
+        preds, info = fit_one(prep, name, args, rep=rep)
+    except PUSH_FIT_ERROR_TYPES as e:
+        seconds = time.time() - t1
+        gpu = gpu_peak(args.device)                     # the peak up to the failure (fit_one reset it)
+        free_gpu_memory(args.device)
+        record_failure(job, unit, rep, c, e, len(prep.tr), seconds, prep.t_prep, gpu)
+        return
+    seconds = time.time() - t1
+    if job.kind == "smoke":
+        row = smoke_row(job, c, info, prep.t_prep, seconds, 0)
+        job.smoke_rows.append(row)
+        push_io.write_smoke(job.out, job.smoke_rows)
+        print_smoke(tag, row)
+        return
+    outer = job.kind == "outer"
+    row = job.writer.write_fit(s, f, r, rep, c.config_id, c.arm, pred=preds["va"],
+                               info={**info, "models_sharing_prep": n_share},
+                               outer_pred=pd.Series(preds["te"], index=te_ids) if outer else None)
+    gb = info.get("gpu_peak_reserved_gb", 0.0)
+    if outer:                                           # S5: no score of any kind on the console
+        print(f"{tag}: predictions written (va and outer rows), {info['time_s']:.0f} s, {gb:.1f} GB", flush=True)
+    else:
+        print(f"{tag} inner MAE {row['val_mae_pooled']:.2f} (cohort-mean {row['val_mae_cohort']:.2f}), "
+              f"{info['time_s']:.0f} s, {gb:.1f} GB", flush=True)
+
+
+def run_inner(job: PushJob, seed: int, fold: int, age_sealed: np.ndarray) -> None:
+    """Every planned fit of one outer fold of a push run: rotations x CpG counts x reps x models.
+
+    Rows (``push_rotations``): the pilot's 6 cohort groups of the outer-training rows; rotation r
+    validates on group r and trains on the others, without the shared samples. For each distinct
+    k of the fold's models, :func:`prepare_fold` gets ``targets`` with the va design only ("te"
+    is added in an S5 run, after F2; a smoke run predicts nothing) and the ages ``age_sealed``, in
+    which the outer-test and shared ages are NaN. Then :func:`fit_one` runs per rep and model; it
+    checks that every prediction is finite. The writer gets the va rows (checked against the
+    outer test fold), then each fit. A fit that fails (``PUSH_FIT_ERRORS``) gets a status row.
+    """
+    import push_io
+    from push_rotations import hold_groups, outer_split, rotation_rows
+
+    configs = [c for c in job.plan if (seed, fold) in c.units]
+    if not configs:
+        return
+    args = job.args
+    tr_all, te = outer_split(job.folds[f"lso_s{seed}"].to_numpy(), fold)
+    if not np.isnan(age_sealed[te]).all():
+        raise push_io.SealedError(f"s{seed} f{fold}: outer-test ages reached run_inner")
+    te_ids = job.meta.index[te]
+    hold = hold_groups("lso", job.cohorts, job.donors, tr_all, seed, fold)
+    groups = {}
+    for c in configs:                                   # one preparation per distinct k
+        groups.setdefault(c.k, []).append(c)
+    for r in args.rotations:
+        tr, va = rotation_rows(tr_all, hold, r, job.drop, cohorts=job.cohorts)
+        push_io.assert_no_outer_test_rows(job.meta.index[np.concatenate([tr, va])], te_ids)
+        if job.writer is not None:
+            job.writer.write_rows(seed, fold, r, push_io.rows_frame(job.meta.assign(Age=age_sealed), job.cohorts, va),
+                                  te_ids=te_ids)
+        for k, group in groups.items():
+            todo = [(rep, c) for rep in args.reps for c in group if not fit_done(job, (seed, fold, r), rep, c)]
+            if not todo:
+                continue
+            rows = {} if job.kind == "smoke" else {"va": va}
+            if job.kind == "outer":
+                rows["te"] = te                         # S5 only: F2 is checked (check_outer_gate)
+            targets = {t: rows_design(job.X, idx, args.device) for t, idx in rows.items()}
+            feats = job.feats
+            if feats.get("cov") is not None:
+                feats = {**feats, "target_cov": {t: feats["cov"][idx] for t, idx in rows.items()}}
+            run_args = copy.copy(args)
+            run_args.models = [c.model for c in group]  # the graph kinds this preparation builds
+            t0 = time.time()
+            try:
+                prep = prepare_fold(job.X, job.cpg_names, tr, va, targets, "lso", job.cohorts, job.donors,
+                                    age_sealed, seed, fold, run_args, feats=feats, k=k, rotation=r)
+            except PUSH_FIT_ERROR_TYPES as e:          # e.g. a rewiring failure of rep 0's graphs
+                seconds = time.time() - t0
+                free_gpu_memory(args.device)
+                for rep, c in todo:
+                    record_failure(job, (seed, fold, r), rep, c, e, len(tr), 0.0, seconds)
+                continue
+            for rep, c in todo:
+                push_fit(job, prep, c, (seed, fold, r), rep, te_ids, n_share=len(group) * len(args.reps))
+            del prep
+            free_gpu_memory(args.device)
+
+
+def main_push(args) -> None:
+    """A sealed push run (S0 component C4): --val-only (S1-S4), --smoke, or --outer-after-f2 (S5).
+
+    Called by :func:`main` after its own checks (and the --gpu-mem-fraction cap). Before any data
+    is read: the flags (:func:`check_push_args`), the models and their config_ids
+    (:func:`push_plan`), the shared-sample list and, for S5, the F2 gate (:func:`check_outer_gate`).
+    Then push_io writes config.json (``finished`` false; a resume must have the same args and
+    commit) and configs.csv, the data is loaded as in ``main``, and the units run in --seeds,
+    --folds, --rotations order (:func:`run_inner`). It never calls run_fold, summarize or
+    make_figure and writes nothing outside results/dev_lk_push/<kind>/<tag>/.
+    """
+    import push_io
+    from push_rotations import drop_mask, outer_split
+    from push_shared import sha256_file
+
+    kind = check_push_args(args)
+    fold_rows = read_fold_models(args.fold_models) if args.fold_models else None
+    set_push_models(args, fold_rows)
+    shared_ids, shared_sha = load_push_shared(args)
+    gate = check_outer_gate(args) if kind == "outer" else None
+    plan = push_plan(args, fold_rows, shared_sha)
+    folds = pd.read_csv(RESULTS_DIR / "splits" / "outer_folds.csv", index_col=0)
+    for seed in args.seeds:
+        col = f"lso_s{seed}"
+        if col not in folds.columns:
+            raise SystemExit(f"--seeds {seed}: outer_folds.csv has no column {col}")
+        absent = sorted(set(args.folds) - set(folds[col]))
+        if absent:
+            raise SystemExit(f"--folds {absent}: not outer folds of {col}")
+    out = push_io.run_dir(kind, args.out_tag)
+
+    t0 = time.time()
+    cfg = push_io.start_run(out, args, resume=args.resume, shared_sha256=shared_sha)
+    extra = dict(gate or {})
+    if args.fold_models:
+        extra["fold_models_sha256"] = sha256_file(args.fold_models)
+    if extra:
+        cfg.update(extra)
+        push_io.atomic_write(out / "config.json", (json.dumps(cfg, indent=2) + "\n").encode())
+    writer, done, smoke_rows = None, set(), []
+    if kind == "smoke":
+        if args.resume and (out / "smoke.csv").exists():
+            smoke_rows = pd.read_csv(out / "smoke.csv").to_dict("records")
+    else:
+        writer = push_io.InnerWriter(out)
+        writer.set_configs([{"model": c.model, "arm": c.arm, "resolved": c.resolved, "fold_units": c.units,
+                             "rotations": args.rotations, "reps": args.reps} for c in plan])
+        done = push_io.done_keys(out) if args.resume else set()
+    print(f"sealed push run ({cfg['mode']}), stage {args.stage or 'S5'}, family {args.family}: "
+          f"results/dev_lk_push/{kind}/{out.name}; {len(plan)} configs x arms; fold seeds {args.seeds}, folds "
+          f"{args.folds}, rotations {args.rotations}, reps {args.reps}", flush=True)
+    if args.resume:
+        print(f"resume: {len(done) or len(smoke_rows)} fits already done", flush=True)
+
+    X, cpg_names, samples = load_common_matrix(mmap=True)
+    warnings.filterwarnings("ignore", message="The given NumPy array is not writable", category=UserWarning)
+    cohorts, donors = study_groups(samples), donor_ids(samples)
+    print(f"mapped X {tuple(X.shape)} (CPU; compute on {args.device}) in {time.time() - t0:.0f}s", flush=True)
+    if list(folds.index) != list(samples.index):
+        raise RuntimeError("outer folds and matrix rows differ")
+    drop = drop_mask(samples.index, shared_ids)
+    if kind == "outer" and not S5_DROP_SHARED:
+        drop = np.zeros(len(samples), dtype=bool)
+    age = samples["Age"].to_numpy(dtype=np.float64)
+    job = PushJob(args=args, kind=kind, out=out, plan=plan, writer=writer, done=done, smoke_rows=smoke_rows, X=X,
+                  cpg_names=cpg_names, meta=samples[["DatasetID", "Platform"]].copy(), cohorts=cohorts, donors=donors,
+                  folds=folds, feats=push_feats(args, args.models, samples, cpg_names, len(samples)), drop=drop)
+    for seed in args.seeds:
+        for fold in args.folds:
+            te = outer_split(folds[f"lso_s{seed}"].to_numpy(), fold)[1]
+            age_sealed = age.copy()
+            age_sealed[te] = np.nan                     # outer-test ages never reach a fit
+            age_sealed[drop] = np.nan                   # nor do the ages of the left-out shared samples
+            run_inner(job, seed, fold, age_sealed)
+    push_io.finish_run(out)
+    print(f"done in {(time.time() - t0) / 60:.1f} min", flush=True)
 
 
 if __name__ == "__main__":
