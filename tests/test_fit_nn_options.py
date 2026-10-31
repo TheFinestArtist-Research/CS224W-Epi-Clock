@@ -11,7 +11,8 @@
 * skip_wd: only the skip escapes decay. skip_l1 shrinks the skip weights.
 * xsel (amendment 11): the epoch is chosen on half the va cohorts and scored on the other half;
   hand-computed cases, and fit_nn's value equals the helper on its own per-epoch predictions,
-  with each half stopping after the fit's patience.
+  with each half stopping after the fit's patience. A fit with another rule (LightGBM) can give
+  the losses the halves choose on; the choice is still scored in years.
 
 All tests use synthetic data on the CPU. Run from the repo root::
 
@@ -543,6 +544,18 @@ def test_xsel_needs_two_cohorts_and_matching_rows():
         tg.xsel_cohort_mae(preds[:, :7], age, cohorts)
     with pytest.raises(ValueError, match="per row"):
         tg.xsel_cohort_mae(preds, age, cohorts[:7])
+
+
+def test_xsel_chooses_on_the_given_loss_and_scores_in_years():
+    preds, age, cohorts = hand_case()
+    # loss = -|error|: each half picks its worst candidate by MAE. Half 0 (A, C): -4, -1, -3 ->
+    # candidate 0; half 1 (B, D): -2, -5, -1 -> candidate 1. B and D are scored with candidate 0
+    # (MAE 2 and 2), A and C with candidate 1 (1 and 1), in years: xsel = (1 + 2 + 1 + 2) / 4.
+    loss = -np.abs(preds - age)
+    assert tg.xsel_cohort_mae(preds, age, cohorts, loss=loss) == 1.5
+    assert tg.xsel_cohort_mae(preds, age, cohorts, loss=np.abs(preds - age)) == 4.0   # the default rule
+    with pytest.raises(ValueError, match="losses of shape"):
+        tg.xsel_cohort_mae(preds, age, cohorts, loss=loss[:2])
 
 
 def test_fit_nn_reports_xsel_from_its_own_epochs(monkeypatch):

@@ -8,6 +8,9 @@
 * They act only on LightGBM (S0 amendment 6): any other model refuses them, and a run-level
   value needs an lgbm model in the run.
 * Before F2 a pilot run still refuses them (amendment 1); after F2 it takes them.
+* In push runs ``fit_lgbm`` also reports val_mae_cohort_xsel (amendment 11) from its own rounds
+  (no extra fit), chosen by LightGBM's own early-stopping rule (``lgbm_round``); pilot and --final
+  runs get the info of 035c38c.
 
 All tests use synthetic data on the CPU. Run from the repo root::
 
@@ -115,6 +118,39 @@ def test_fit_lgbm_passes_the_knobs_to_lightgbm(lgbm_spy):
     tg.fit_lgbm(A_tr, y_tr, A_va, y_va, 7, tg.model_args("lgbm@lgbm_leaves=5,lgbm_lr=0.2,lgbm_colsample=0.5", base))
     assert lgbm_spy[-1] == lgbm_call(7, rounds=60, lgbm_leaves=5, lgbm_lr=0.2, lgbm_colsample=0.5)
     assert type(lgbm_spy[-1]["num_leaves"]) is int
+
+
+def test_lgbm_round_is_lightgbms_early_stopping_rule(monkeypatch):
+    assert tg.lgbm_round([3.0, 2.0, 2.0, 1.5]) == 3 and tg.lgbm_round([3.0, 2.0, 2.0]) == 1   # ties: the first
+    monkeypatch.setattr(tg, "LGBM_EARLY_STOP", 2)
+    assert tg.lgbm_round([5.0, 4.0, 4.5, 4.6, 1.0]) == 1         # 2 rounds without a gain end the scan
+    monkeypatch.setattr(tg, "LGBM_EARLY_STOP", 3)
+    assert tg.lgbm_round([5.0, 4.0, 4.5, 4.6, 1.0]) == 4
+
+
+def test_fit_lgbm_reports_xsel_only_in_push_runs(monkeypatch):
+    """S0 amendment 11: with the va cohorts (push runs) fit_lgbm reports val_mae_cohort_xsel from
+    its own rounds (the sums of its first trees), chosen by its own rule (l2 on the transformed
+    age); without them (pilot and --final runs) its info is that of commit 035c38c."""
+    from data import horvath_inverse
+
+    A_tr, y_tr, A_va, y_va = toy_fit_inputs()
+    run_args = tg.build_parser().parse_args(["--device", "cpu", "--lgbm-jobs", "1"])
+    args = tg.model_args("lgbm@lgbm_rounds=200", run_args)
+    age_va, cohorts_va = horvath_inverse(y_va, tg.ADULT_AGE), np.repeat(["a", "b", "c"], [12, 10, 8])
+    predict, info = tg.fit_lgbm(A_tr, y_tr, A_va, y_va, 3, args)
+    assert list(info) == ["best_epoch"]
+    calls, real = [], tg.xsel_cohort_mae
+    monkeypatch.setattr(tg, "xsel_cohort_mae", lambda *a, **k: (calls.append((a, k)), real(*a, **k))[1])
+    predict_x, info_x = tg.fit_lgbm(A_tr, y_tr, A_va, y_va, 3, args, age_va=age_va, cohorts_va=cohorts_va)
+    assert np.array_equal(predict_x(A_va), predict(A_va)) and info_x["best_epoch"] == info["best_epoch"]
+    ((rounds, age, cohorts), kw), = calls
+    assert age is age_va and cohorts is cohorts_va and kw["pick"] is tg.lgbm_round
+    assert rounds.shape == (info["best_epoch"], len(y_va))          # LightGBM keeps the trees up to its pick
+    assert np.allclose(rounds[-1], horvath_inverse(predict(A_va), tg.ADULT_AGE), rtol=0, atol=1e-9)
+    assert tg.lgbm_round(kw["loss"].mean(axis=1)) == info["best_epoch"] - 1      # its own rule, on all rows
+    xsel = info_x["val_mae_cohort_xsel"]
+    assert np.isfinite(xsel) and xsel == real(rounds, age, cohorts, **kw)
 
 
 @pytest.mark.parametrize("key, bad", [("lgbm_leaves", 1), ("lgbm_lr", 0.0), ("lgbm_colsample", 1.5)])

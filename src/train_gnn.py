@@ -536,13 +536,38 @@ def neighbor_smoothers(S: torch.Tensor, m: np.ndarray, lams, A_tr: torch.Tensor)
     return out
 
 
-def fit_lgbm(A_tr, y_tr, A_va, y_va, seed, args):
+LGBM_EARLY_STOP = 100    # fit_lgbm stops after this many rounds without a lower validation l2
+
+
+def lgbm_round(l2) -> int:
+    """fit_lgbm's rule on the validation l2 of each boosting round (index 0 = round 1).
+
+    The first round with the lowest l2; the scan stops after ``LGBM_EARLY_STOP`` rounds without
+    a strictly lower value, as LightGBM's early stopping does. Returns the index of the round.
+    """
+    best, pick = l2[0], 0
+    for i in range(1, len(l2)):
+        if l2[i] < best:
+            best, pick = l2[i], i
+        elif i - pick >= LGBM_EARLY_STOP:
+            break
+    return pick
+
+
+def fit_lgbm(A_tr, y_tr, A_va, y_va, seed, args, age_va=None, cohorts_va=None):
     """LightGBM on the same CpGs; the boosting round with the lowest validation MSE.
 
     ``args.lgbm_leaves``, ``args.lgbm_lr`` and ``args.lgbm_colsample`` set num_leaves,
     learning_rate and colsample_bytree. Their defaults (15, 0.03, 0.3) are the pilot's values.
     LightGBM refuses a value out of range (leaves < 2, rate <= 0, a fraction outside (0, 1]) when
     the fit starts.
+
+    With ``cohorts_va`` (push runs) the info also has ``val_mae_cohort_xsel`` (S0 amendment 11):
+    on each half of the va cohorts the round is chosen by this fit's rule (:func:`lgbm_round` on
+    the l2 of the transformed age), and the other half is scored in years (``age_va``). The
+    prediction after each round is the sum of the first trees, so no extra fit is needed. After
+    early stopping LightGBM keeps only the trees up to the chosen round, so a half chooses among
+    those rounds.
     """
     import lightgbm as lgb
 
@@ -551,8 +576,15 @@ def fit_lgbm(A_tr, y_tr, A_va, y_va, seed, args):
                               colsample_bytree=args.lgbm_colsample, reg_lambda=1.0, random_state=seed,
                               n_jobs=args.lgbm_jobs, verbose=-1)
     model.fit(A_tr.cpu().numpy(), y_tr, eval_X=(A_va.cpu().numpy(),), eval_y=(y_va,),
-              callbacks=[lgb.early_stopping(100, verbose=False)])
-    return (lambda A: model.predict(A.cpu().numpy())), {"best_epoch": int(model.best_iteration_)}
+              callbacks=[lgb.early_stopping(LGBM_EARLY_STOP, verbose=False)])
+    info = {"best_epoch": int(model.best_iteration_)}
+    if cohorts_va is not None:
+        booster, X_va = model.booster_, A_va.cpu().numpy()
+        rounds = np.cumsum([booster.predict(X_va, start_iteration=i, num_iteration=1)
+                            for i in range(booster.current_iteration())], axis=0)   # [rounds, va rows]
+        info["val_mae_cohort_xsel"] = xsel_cohort_mae(horvath_inverse(rounds, ADULT_AGE), age_va, cohorts_va,
+                                                      pick=lgbm_round, loss=(rounds - np.asarray(y_va)) ** 2)
+    return (lambda A: model.predict(A.cpu().numpy())), info
 
 
 class EvalOutOfMemoryError(RuntimeError):
@@ -690,7 +722,7 @@ def cohort_halves(cohorts) -> np.ndarray:
     return half[inv.reshape(-1)]
 
 
-def xsel_cohort_mae(preds, age, cohorts, pick: Callable = pick_candidate) -> float:
+def xsel_cohort_mae(preds, age, cohorts, pick: Callable = pick_candidate, loss=None) -> float:
     """Cohort-mean MAE (years) when the candidate is chosen on the other half of the cohorts.
 
     S0 amendment 11: the standard inner score chooses the epoch (or alpha) on the same va rows
@@ -707,6 +739,9 @@ def xsel_cohort_mae(preds, age, cohorts, pick: Callable = pick_candidate) -> flo
         pick: the selection rule on a vector of pooled MAEs (default :func:`pick_candidate`
             without patience; fit_nn passes its own patience, and the matched ElasticNet can
             pass an argmin).
+        loss: optional [candidates, rows] losses; ``pick`` then gets their mean over the half's
+            rows instead of the pooled MAE in years (fit_lgbm: the squared error on the
+            transformed age, its own rule). The chosen candidate is still scored in years.
 
     Returns NaN with fewer than two cohorts.
     """
@@ -714,14 +749,18 @@ def xsel_cohort_mae(preds, age, cohorts, pick: Callable = pick_candidate) -> flo
     cohorts = np.asarray(cohorts).astype(str)
     if preds.shape[1] != len(age) or len(cohorts) != len(age):
         raise ValueError(f"xsel: {preds.shape[1]} predictions, {len(age)} ages and {len(cohorts)} cohorts per row")
+    choose = None if loss is None else np.atleast_2d(np.asarray(loss, dtype=np.float64))
+    if choose is not None and choose.shape != preds.shape:
+        raise ValueError(f"xsel: losses of shape {choose.shape} for predictions of shape {preds.shape}")
     half = cohort_halves(cohorts)
     if len(age) == 0 or half.max() == 0:
         return float("nan")
     err = np.abs(preds - age)
+    choose = err if choose is None else choose
     out = np.empty(len(age))
     for h in (0, 1):
         on = half == h
-        out[~on] = err[pick(err[:, on].mean(axis=1)), ~on]
+        out[~on] = err[pick(choose[:, on].mean(axis=1)), ~on]
     return float(pd.Series(out).groupby(cohorts).mean().mean())
 
 
@@ -1213,7 +1252,8 @@ def fit_one(prep: Prep, name: str, run_args, rep: int = 0, store: dict | None = 
         if store is not None:
             store["models"][name] = {"coef": predict.coef_, "intercept": predict.intercept_}
     elif arch == "lgbm":
-        predict, extra = fit_lgbm(Dtr, y_tr, Dva, y_va, mseed, args)
+        predict, extra = fit_lgbm(Dtr, y_tr, Dva, y_va, mseed, args, age_va=prep.age_va,
+                                  cohorts_va=prep.cohorts_va if push_mode(run_args) else None)   # xsel: push only
         out = {t: predict(A) for t, A in Dt.items()}
     elif arch == "genet":
         S = signed_norm_adjacency(ei, n, A_tr)
