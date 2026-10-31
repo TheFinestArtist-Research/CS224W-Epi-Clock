@@ -1,4 +1,4 @@
-"""Tests for the LightGBM knobs of the GNN push (S0 component C13, ``fit_lgbm`` in src/train_gnn.py).
+"""Tests for the LightGBM knobs of the GNN push (S0 component C13: ``fit_lgbm`` in train_gnn.py).
 
 * ``lgbm_leaves``, ``lgbm_lr`` and ``lgbm_colsample`` have landed: they are no longer pending,
   and ``fit_lgbm`` passes them to LightGBM as num_leaves, learning_rate and colsample_bytree.

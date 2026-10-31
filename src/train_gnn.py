@@ -494,12 +494,13 @@ def fit_lgbm(A_tr, y_tr, A_va, y_va, seed, args):
 
     ``args.lgbm_leaves``, ``args.lgbm_lr`` and ``args.lgbm_colsample`` set num_leaves,
     learning_rate and colsample_bytree. Their defaults (15, 0.03, 0.3) are the pilot's values.
-    LightGBM itself refuses values out of range (leaves < 2, rate <= 0, a fraction outside (0, 1]).
+    LightGBM refuses a value out of range (leaves < 2, rate <= 0, a fraction outside (0, 1]) when
+    the fit starts.
     """
     import lightgbm as lgb
 
-    model = lgb.LGBMRegressor(n_estimators=args.lgbm_rounds, learning_rate=args.lgbm_lr, num_leaves=args.lgbm_leaves,
-                              min_child_samples=20, subsample=0.8, subsample_freq=1,
+    model = lgb.LGBMRegressor(n_estimators=args.lgbm_rounds, learning_rate=args.lgbm_lr,
+                              num_leaves=args.lgbm_leaves, min_child_samples=20, subsample=0.8, subsample_freq=1,
                               colsample_bytree=args.lgbm_colsample, reg_lambda=1.0, random_state=seed,
                               n_jobs=args.lgbm_jobs, verbose=-1)
     model.fit(A_tr.cpu().numpy(), y_tr, eval_X=(A_va.cpu().numpy(),), eval_y=(y_va,),
