@@ -148,12 +148,13 @@ def config_settings(settings: dict, args) -> dict:
 def read_grid(path: Path, allow_provisional: bool) -> list[str]:
     """Model names of an enet grid file, checked against its manifest (``push_grid.load_grid``).
 
-    A PROVISIONAL grid (before F1b) is refused unless ``allow_provisional`` (smoke runs).
+    A PROVISIONAL grid (before F1b) is refused unless ``allow_provisional`` (smoke runs), and so is
+    a grid file that its folder's manifest.json does not list or that is missing.
     """
     path = Path(path)
     try:
         grid = push_grid.load_grid(path.stem, path.parent, allow_provisional=allow_provisional)
-    except RuntimeError as e:
+    except (RuntimeError, KeyError, OSError, ValueError) as e:
         raise SystemExit(f"--grid {path}: {e}") from None
     bad = grid[(grid.family != FAMILY) | (grid.arch != ARCH)]
     if len(bad):
@@ -458,15 +459,17 @@ def unit_line(s: int, f: int, r: int, model: str) -> str:
 
 
 def run_unit(X, samples, cohorts, donors, folds, drop, s: int, f: int, r: int, configs: list[dict], args,
-             writer=None, done=frozenset(), smoke_rows: list | None = None) -> None:
+             writer=None, done=frozenset(), smoke: SmokeLog | None = None) -> None:
     """Fit every config of one unit (fold seed s, outer fold f, rotation r) and write each fit.
 
     ``configs``: the configs planned at (s, f); fits in ``done`` are skipped. The outer test rows
     ``te`` never reach a reader before F2: the ages go through a sealed copy (NaN on te and on the
     shared rows), and only the tr and va rows are read from X. With a writer of kind outer (S5),
-    the te rows are predicted after the fit, never scored. With ``smoke_rows`` (smoke mode), time
-    and memory rows are collected and nothing is written per fit. The GPU peak of a fit is the
-    peak since the start of its unit (screen, designs and fits so far): the memory the unit needs.
+    the te rows are predicted after the fit, never scored. With ``smoke`` (smoke mode), each fit
+    adds a time and memory row to smoke.csv and nothing else is written. The GPU peak of a fit is
+    the peak since the start of its unit (screen, designs and fits so far): the memory the unit
+    needs. A failed step frees memory after its ``except`` block, when the traceback no longer
+    holds the step's tensors.
     """
     outer = writer is not None and writer.kind == "outer"
     if outer and not S5_DROP_SHARED:
@@ -492,15 +495,18 @@ def run_unit(X, samples, cohorts, donors, folds, drop, s: int, f: int, r: int, c
     y_tr = horvath_transform(age_sealed[tr], ADULT_AGE)
     age_va, cohorts_va = age_sealed[va], np.asarray(cohorts)[va]
     ks = sorted({c["settings"]["k"] for c in todo})
+    failed = None                                                 # (exit code, error name) of a failed step
     try:
         cols_of, fill = screen(X, tr, y_tr, ks, args.max_missing, dev)
     except Exception as e:                                        # the screen of the unit failed
         code = failure_code(e)
         if code is None:
             raise
+        failed = (code, type(e).__name__)
+    if failed is not None:
         free_memory(dev)
         for c in todo:
-            record_failure(writer, smoke_rows, s, f, r, c, code, e, len(tr), {})
+            record_failure(writer, smoke, s, f, r, c, *failed, len(tr), {})
         return
     screen_s = time.time() - t0
     for k in ks:
@@ -512,9 +518,12 @@ def run_unit(X, samples, cohorts, donors, folds, drop, s: int, f: int, r: int, c
             code = failure_code(e)
             if code is None:
                 raise
+            failed = (code, type(e).__name__)
+        if failed is not None:
             free_memory(dev)
             for c in group:
-                record_failure(writer, smoke_rows, s, f, r, c, code, e, len(tr), {"k": len(cols)})
+                record_failure(writer, smoke, s, f, r, c, *failed, len(tr), {"k": len(cols)})
+            failed = None
             continue
         A_tr, A_va = A[0], A[1]
         prep_s = screen_s / len(ks) + (time.time() - t1)          # this k's share of the unit preparation
@@ -531,33 +540,35 @@ def run_unit(X, samples, cohorts, donors, folds, drop, s: int, f: int, r: int, c
                 code = failure_code(e)
                 if code is None:
                     raise
+                failed = (code, type(e).__name__)
+            if failed is not None:
                 free_memory(dev)
-                record_failure(writer, smoke_rows, s, f, r, c, code, e, len(tr), cost)
+                record_failure(writer, smoke, s, f, r, c, *failed, len(tr), cost)
+                failed = None
                 continue
             info = {"n_train": len(tr), **cost, **fit["info"], **gpu_peak(dev)}
-            if smoke_rows is not None:
-                row = smoke_row(c, info, exit_code=0)
-                smoke_rows.append(row)
-                print(smoke_line(s, f, r, row), flush=True)
+            if smoke is not None:
+                smoke.add(s, f, r, smoke_row(c, info, exit_code=0))
                 continue
             row = writer.write_fit(s, f, r, REP, c["config_id"], ARM, pred=pred, info=info, outer_pred=outer_pred)
             print(fit_line(s, f, r, c["model"], row, outer), flush=True)
         del A, A_tr, A_va
 
 
-def record_failure(writer, smoke_rows, s, f, r, c: dict, code: int, e: BaseException, n_train: int,
+def record_failure(writer, smoke: SmokeLog | None, s, f, r, c: dict, code: int, error: str, n_train: int,
                    cost: dict) -> None:
-    """Write the status row of a failed fit (amendment 8), or its smoke row, and say so."""
+    """Write the status row of a failed fit (amendment 8), or its smoke row, and say so.
+
+    ``error`` is the name of the exception's class (the exception itself is not kept, so the
+    failed step's tensors can be freed).
+    """
     status = STATUS_OF[code]
-    if smoke_rows is not None:
-        row = smoke_row(c, {**cost}, exit_code=code)
-        smoke_rows.append(row)
-        print(smoke_line(s, f, r, row), flush=True)
+    if smoke is not None:
+        smoke.add(s, f, r, smoke_row(c, {**cost}, exit_code=code))
         return
-    info = {"n_train": n_train, **cost, "error": type(e).__name__}
+    info = {"n_train": n_train, **cost, "error": error}
     writer.write_fit(s, f, r, REP, c["config_id"], ARM, status=status, info=info)
-    print(f"{unit_line(s, f, r, c['model'])} failed ({status}: {type(e).__name__}), recorded; going on",
-          flush=True)
+    print(f"{unit_line(s, f, r, c['model'])} failed ({status}: {error}), recorded; going on", flush=True)
 
 
 def fit_line(s, f, r, model: str, row: dict, outer: bool) -> str:
@@ -584,6 +595,20 @@ def smoke_line(s, f, r, row: dict) -> str:
     return f"smoke {unit_line(s, f, r, row['model'])} " + ", ".join(
         f"{k} {row[k]}" for k in ("k", "prep_s", "time_s", "gpu_peak_reserved_gb", "ram_peak_gb", "exit_code")
         if k in row)
+
+
+class SmokeLog:
+    """The rows of a smoke run. smoke.csv is rewritten after every fit (``push_io.write_smoke``),
+    so a crash keeps the rows of the fits that finished."""
+
+    def __init__(self, out):
+        self.out, self.rows = Path(out), []
+
+    def add(self, s, f, r, row: dict) -> None:
+        """Keep one smoke row, write smoke.csv with every row so far, and print the row."""
+        self.rows.append(row)
+        push_io.write_smoke(self.out, self.rows)
+        print(smoke_line(s, f, r, row), flush=True)
 
 
 def plan_units(args) -> list[tuple[int, int, int]]:
@@ -690,7 +715,7 @@ def main(argv: list[str] | None = None) -> None:
 
     writer, done, smoke = None, frozenset(), None
     if kind == "smoke":
-        smoke = []
+        smoke = SmokeLog(out)
     else:
         writer = push_io.InnerWriter(out)
         all_units = sorted({(s, f) for s, f, _ in units})
@@ -704,9 +729,7 @@ def main(argv: list[str] | None = None) -> None:
         here = [c for c in configs if c["units"] is None or (s, f) in c["units"]]
         if here:
             run_unit(X, samples, cohorts, donors, folds, drop, s, f, r, here, args, writer=writer, done=done,
-                     smoke_rows=smoke)
-            if smoke is not None:
-                push_io.write_smoke(out, smoke)
+                     smoke=smoke)
         free_memory(args.device)
     push_io.finish_run(out)
     print(f"done in {(time.time() - t0) / 60:.1f} min", flush=True)

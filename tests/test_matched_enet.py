@@ -437,9 +437,18 @@ def test_poisoned_test_and_shared_rows_change_nothing(env, s, f):
     assert len(a["fits"]) == 12 and set(a["fits"].status) == {"ok"}
 
 
+def _free_spy(monkeypatch) -> list:
+    """Replace free_memory with a spy. It records whether it was called outside an ``except``
+    block: inside one, the traceback still holds the failed step's tensors."""
+    freed = []
+    monkeypatch.setattr(me, "free_memory", lambda device: freed.append(sys.exc_info()[1] is None))
+    return freed
+
+
 def test_failed_fits_are_recorded_and_the_run_goes_on(env, monkeypatch, capsys):
     """Amendment 8: an out-of-memory fit gets exit_5, a non-finite one exit_3; the others are
-    written, the run finishes, and a resume does not refit the failed ones."""
+    written, memory is freed after each failure, the run finishes, and a resume does not refit
+    the failed ones."""
     real = me.enet_path_multi
     calls = {"n": 0}
 
@@ -454,9 +463,8 @@ def test_failed_fits_are_recorded_and_the_run_goes_on(env, monkeypatch, capsys):
                 return (out[0] * np.nan,) + out[1:]
         return out
 
-    freed = []
     monkeypatch.setattr(me, "enet_path_multi", flaky)
-    monkeypatch.setattr(me, "free_memory", lambda device: freed.append(device))
+    freed = _free_spy(monkeypatch)
     out_txt, _ = run(env, argv(env), capsys)
     out = env.root / "runs" / TAG.lstrip("_")
     fits = push_io.read_fits(out / "inner_fits.csv")
@@ -471,13 +479,52 @@ def test_failed_fits_are_recorded_and_the_run_goes_on(env, monkeypatch, capsys):
         P = pred_table(out / "inner" / f"{push_io.unit_name(0, 0, r)}.csv.gz")
         assert oom not in set(P.config_id)
         assert (nan in set(P.config_id)) == (r != 0)
-    assert push_io.read_config(out)["finished"] and len(freed) >= 4
+    assert push_io.read_config(out)["finished"]
+    assert len(freed) == 4 + 3 and all(freed)                       # each failure, then each unit
     assert out_txt.count("failed (exit_5") == 3 and out_txt.count("failed (exit_3") == 1
     monkeypatch.setattr(me, "enet_path_multi", real)
     run(env, argv(env, "--resume"))
     assert len(push_io.read_fits(out / "inner_fits.csv")) == 12           # failed fits are not refit
     reg = push_registry.collect(env.root)
     assert sorted(reg.status.value_counts().items()) == [("exit_3", 1), ("exit_5", 3), ("ok", 8)]
+
+
+def test_a_failed_screen_or_design_is_recorded_for_its_configs(env, monkeypatch, capsys):
+    """Amendment 8 before the fits: an out-of-memory screen gives exit_5 to every config of its
+    unit, an out-of-memory design to every config of its k; the other fits run, and memory is
+    freed after each failure, outside the except block."""
+    real_screen, real_design = me.screen, me.design
+    calls = {"screen": 0}
+
+    def screen(*a, **kw):
+        """Out of memory in the first unit's screen."""
+        calls["screen"] += 1
+        if calls["screen"] == 1:
+            raise torch.OutOfMemoryError("CUDA out of memory (simulated)")
+        return real_screen(*a, **kw)
+
+    def design(X, rows_fit, cols, *a, **kw):
+        """Out of memory in every k-40 design."""
+        if len(cols) == 40:
+            raise torch.OutOfMemoryError("CUDA out of memory (simulated)")
+        return real_design(X, rows_fit, cols, *a, **kw)
+
+    monkeypatch.setattr(me, "screen", screen)
+    monkeypatch.setattr(me, "design", design)
+    freed = _free_spy(monkeypatch)
+    out_txt, _ = run(env, argv(env), capsys)
+    out = env.root / "runs" / TAG.lstrip("_")
+    fits = push_io.read_fits(out / "inner_fits.csv")
+    assert len(fits) == 12 and push_io.read_config(out)["finished"]
+    ok = (fits.rotation != 0) & (fits.k == 20)
+    assert (fits.status[ok] == "ok").all() and (fits.status[~ok] == "exit_5").all()
+    assert set(fits.error.dropna()) == {"OutOfMemoryError"} and fits.error[~ok].notna().all()
+    assert not (out / "inner" / f"{push_io.unit_name(0, 0, 0)}.csv.gz").exists()
+    for r in (1, 2):
+        P = pred_table(out / "inner" / f"{push_io.unit_name(0, 0, r)}.csv.gz")
+        assert set(P.config_id) == set(fits.config_id[ok & (fits.rotation == r)])
+    assert len(freed) == 3 + 3 and all(freed)                       # screen r0, design r1 and r2, each unit
+    assert out_txt.count("failed (exit_5: OutOfMemoryError)") == 8
 
 
 def test_resume_equals_an_uninterrupted_run(env, monkeypatch):
@@ -534,6 +581,28 @@ def test_smoke_writes_time_and_memory_only(env, capsys):
         assert any(re.fullmatch(p, line) for p in ALLOWED_LINES), line
     reg = push_registry.collect(env.root)
     assert set(reg.status) == {"smoke"} and "val_mae_pooled" not in reg.dropna(axis=1, how="all").columns
+
+
+def test_smoke_keeps_the_rows_of_the_fits_before_a_crash(env, monkeypatch):
+    """smoke.csv is written after every fit (push_io.write_smoke), so a crash in the third fit
+    keeps the rows of the first two."""
+    grid = write_grid(env.tmp / "grids_draft", GRID, provisional=True)
+    real = me.fit_config
+    calls = {"n": 0}
+
+    def crash_at_3(*a, **kw):
+        """Simulate a crash in the third fit."""
+        calls["n"] += 1
+        if calls["n"] == 3:
+            raise KeyboardInterrupt("simulated crash")
+        return real(*a, **kw)
+
+    monkeypatch.setattr(me, "fit_config", crash_at_3)
+    with pytest.raises(KeyboardInterrupt):
+        run(env, ["--smoke", "--grid", str(grid), "--out-tag", "_xx_smoke", "--shared-ids", str(env.shared),
+                  "--device", "cpu"])
+    S = pd.read_csv(env.root / "smoke" / "xx_smoke" / "smoke.csv")
+    assert S.model.tolist() == [model(k, l1) for k, l1 in GRID[:2]] and set(S.exit_code) == {0}
 
 
 # ---------------------------------------------------------------------------------------------
@@ -598,6 +667,23 @@ def test_bad_model_names_are_refused(env, monkeypatch, models, match):
         run(env, argv(env, grid=False) + ["--grid", str(other)])
 
 
+@pytest.mark.parametrize("problem", ["no_manifest", "not_listed", "changed"])
+def test_a_grid_that_its_manifest_does_not_vouch_for_is_refused(env, monkeypatch, problem):
+    """--grid stops (SystemExit, before any data is loaded or any file is written) when the
+    folder has no manifest.json, the manifest does not list the file, or the file changed."""
+    monkeypatch.setattr(me, "load_common_matrix", _never_load)
+    grid = write_grid(env.tmp / "grids_bad", GRID)
+    if problem == "no_manifest":
+        (grid.parent / "manifest.json").unlink()
+    elif problem == "not_listed":
+        grid = grid.rename(grid.with_name("enet_v2.csv"))
+    else:
+        grid.write_text(grid.read_text() + "\n")
+    with pytest.raises(SystemExit, match="--grid"):
+        run(env, argv(env, grid=False) + ["--grid", str(grid)])
+    assert not (env.root / "runs").exists()
+
+
 def test_default_shared_list_is_the_committed_one():
     """Without --shared-ids the run reads push_shared's default list (C1), checked by its manifest."""
     import push_shared
@@ -619,6 +705,21 @@ def test_gpu_mem_fraction_caps_only_a_cuda_run(monkeypatch):
     assert calls == [0.4375]
     assert me.failure_code(torch.OutOfMemoryError("x")) == 5 and me.failure_code(me.NonFinitePrediction()) == 3
     assert me.failure_code(ValueError()) is None and me.ram_peak_gb() > 0
+
+
+def test_main_sets_the_gpu_memory_cap_before_loading_data(env, monkeypatch):
+    """Amendment 9: main passes --gpu-mem-fraction to the cap before the matrix is loaded."""
+    events, real_load = [], me.load_common_matrix
+
+    def load(*a, **kw):
+        """Record the data load, then load the toy matrix."""
+        events.append("load")
+        return real_load(*a, **kw)
+
+    monkeypatch.setattr(me, "apply_gpu_mem_fraction", lambda a: events.append(("cap", a.gpu_mem_fraction)) or False)
+    monkeypatch.setattr(me, "load_common_matrix", load)
+    run(env, argv(env, "--gpu-mem-fraction", "0.4375", "--rotations", "0", grid=False) + ["--models", model(20, 0.5)])
+    assert events == [("cap", 0.4375), "load"]
 
 
 def winners(env, out: Path, units) -> Path:
