@@ -10,7 +10,8 @@ in src/gnn_models.py). The golden comparison with the code at 035c38c is in test
 * Before F2, pilot and --final runs refuse every push feature before any data is loaded
   (S0 amendment 1); the sealed push modes go to main_push (C4).
 * ``Prep.graphs`` redraws the control graphs per rep; ``fit_one`` uses the rep's seeds.
-* The C7 hooks: ``relational`` waits for C7; ``pe`` starts switched off.
+* The C7 hooks: the pilot's graph kinds get no extra model options; ``relational`` is off by
+  default; ``pe`` starts switched off (the C7 layers and graphs: test_push_graphs.py).
 
 All tests use synthetic data on the CPU. Run from the repo root::
 
@@ -409,16 +410,15 @@ def test_build_model_builds_the_pilot_model(arch, gkind):
 
 
 def test_graph_model_options_add_nothing_for_the_pilot_graphs():
-    for kind in tg.GRAPHS:
+    for kind in tg.PILOT_GRAPHS:
         assert tg.graph_model_options(kind, {}, 10, toy_args(["gcn"])) == {}
 
 
-def test_relational_layers_wait_for_c7():
-    with pytest.raises(NotImplementedError, match="C7"):
-        make_conv("gin", 8, relational=True)
-    with pytest.raises(NotImplementedError, match="C7"):
-        GNNClock(10, "gcn", hidden=8, relational=True)
-    assert GNNClock(10, "gcn", hidden=8).relational is False
+def test_relational_layers_are_off_by_default():
+    model = GNNClock(10, "gin", hidden=8)
+    assert model.relational is False
+    assert all(type(m).__name__ != "RelConv" for m in model.modules())
+    assert type(model.convs[0]) is type(make_conv("gin", 8))                 # one plain conv per layer
 
 
 @pytest.mark.parametrize("conv", ["gcn", "gin", "sage", "gat", "pna"])

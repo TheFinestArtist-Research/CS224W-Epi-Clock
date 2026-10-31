@@ -12,6 +12,9 @@ Pairs: X_rewired, X_er, X_empty vs X (co-methylation graph); X_prior_rewired vs
 X_prior; X_typed_rewired, X_typed_er, X_typed_empty vs X_typed (rgcn = rgcn_typed). X_typed_shuffled
 vs X_typed is a secondary control (kind ``control_secondary``): reported with the same statistics,
 but outside the Holm family and the reading rule (protocol_p1.md section 8, 2026-10-23 23:25).
+The push's secondary graphs (S0 C7) pair the same way: X_signed_rewired, X_signed_er,
+X_signed_empty vs X_signed (X_signed_shuffled: secondary), and X_ageadj_rewired, X_ageadj_er,
+X_ageadj_empty vs X_ageadj.
 
 Cohort-level test (``--cohort``; the primary test of reports/plan/protocol_p1.md section 4).
 Under LSO every cohort (the LSO unit, ``data.study_groups``) is in the test fold once per seed.
@@ -55,9 +58,12 @@ from train_gnn import graph_desc, model_label, parse_model
 DOMINANT_COHORT = "GSE147740"   # 1,024 samples; dominates the LSO error (sensitivity analysis)
 
 CONTROL_OF = {"rewired": "comethyl", "er": "comethyl", "empty": "comethyl", "prior_rewired": "prior",
-              "typed_rewired": "typed", "typed_er": "typed", "typed_empty": "typed", "typed_shuffled": "typed"}
-SECONDARY_CONTROLS = {"typed_shuffled"}         # reported, but not in the Holm family or the reading
-PRIMARY_KINDS = ("rewired", "er", "empty")      # the three controls of the reading rule (typed_ prefix dropped)
+              "typed_rewired": "typed", "typed_er": "typed", "typed_empty": "typed", "typed_shuffled": "typed",
+              "signed_rewired": "signed", "signed_er": "signed", "signed_empty": "signed",
+              "signed_shuffled": "signed", "ageadj_rewired": "ageadj", "ageadj_er": "ageadj",
+              "ageadj_empty": "ageadj"}
+SECONDARY_CONTROLS = {"typed_shuffled", "signed_shuffled"}   # reported, but not in the Holm family or the reading
+PRIMARY_KINDS = ("rewired", "er", "empty")      # the three controls of the reading rule (family prefix dropped)
 
 
 def key(name: str) -> tuple:
@@ -259,7 +265,8 @@ def verdicts(tab: pd.DataFrame) -> pd.DataFrame:
     rows = []
     t = tab[tab.kind == "control"]
     for (run, subset, model), g in t.groupby(["run", "subset", "model"]):
-        kinds = [parse_model(r)[2].removeprefix("typed_") for r in g.reference]
+        kinds = [parse_model(r)[2].removeprefix("typed_").removeprefix("signed_").removeprefix("ageadj_")
+                 for r in g.reference]
         if not set(PRIMARY_KINDS) <= set(kinds):
             continue
         g = g[[k in PRIMARY_KINDS for k in kinds]]

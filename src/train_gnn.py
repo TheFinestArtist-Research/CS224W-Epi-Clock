@@ -42,6 +42,16 @@ Model names are ``[enet+]<arch>[_<graph>]``:
          typed_empty    no edges in any relation (control)
          typed_shuffled the same CpG pairs, with the relation labels moved between
                     pairs (control for the relation types)
+         GNN push, secondary family (sealed push runs only until the F2 freeze):
+         signed     the co-methylation graph as 2 relations, r > 0 and r < 0; every GNN
+                    layer has one conv per relation (relational layers; not for genet,
+                    senet or rgcn)
+         signed_rewired, signed_er, signed_empty  every relation rewired, replaced by an
+                    Erdos-Renyi graph, or emptied, as for typed (controls)
+         signed_shuffled  the same CpG pairs with their signs moved between pairs (control)
+         ageadj     co-methylation of what age does not explain: |r| >= threshold between
+                    the residuals of an OLS fit of each CpG on inner-train age
+         ageadj_rewired, ageadj_er, ageadj_empty  its controls, as for the real graph
   enet+  a correction to ElasticNet (stacking): the model's output layers start
          at zero and it trains on out-of-fold ElasticNet residuals of the
          inner-train rows (5 protocol-matched parts). Validation picks the best
@@ -125,15 +135,24 @@ from enet_gpu import enet_path_multi
 from gene_graph import knowledge_graph
 from gnn_models import CONVS, GNNClock, MLPClock
 from graph_linear import fit_graph_enet, signed_norm_adjacency
-from graphs import CorrelationGraph, graph_stats, random_graph_like, rewire_degree_preserving, shuffle_relations
+from graphs import (CorrelationGraph, age_adjusted_graph, graph_stats, laplacian_pe, random_graph_like,
+                    rewire_degree_preserving, shuffle_relations, signed_relations, stack_relations)
 from metrics import grouped_metrics
 from splits import make_folds
 
 NO_GRAPH_ARCHS = ("enet", "lgbm", "mlp")
 GRAPH_ARCHS = ("genet", "senet") + CONVS
 GRAPHS = ("comethyl", "rewired", "er", "empty", "prior", "prior_rewired", "typed", "typed_rewired",
-          "typed_er", "typed_empty", "typed_shuffled")
+          "typed_er", "typed_empty", "typed_shuffled",
+          "signed", "signed_rewired", "signed_er", "signed_empty", "signed_shuffled",   # C7, secondary family
+          "ageadj", "ageadj_rewired", "ageadj_er", "ageadj_empty")
 TYPED_GRAPHS = tuple(g for g in GRAPHS if g.startswith("typed"))
+SIGNED_GRAPHS = tuple(g for g in GRAPHS if g.startswith("signed"))   # relational layers, 2 relations
+AGEADJ_GRAPHS = tuple(g for g in GRAPHS if g.startswith("ageadj"))   # need the inner-train ages
+# Signed graphs need one conv per sign. genet and senet already use the sign of r
+# (signed_norm_adjacency), so a signed graph would give the same fit as the plain one; rgcn has
+# relation weights of its own, so it takes no relational layers (make_conv refuses it).
+RELATIONAL_ARCHS = tuple(c for c in CONVS if c != "rgcn")
 DEFAULT_MODELS = ("enet", "mlp", "gcn", "gcn_rewired", "gcn_er", "gcn_empty", "enet+mlp", "enet+gcn")
 PROTOCOLS = ("random", "lso")
 ARCH_LABELS = {"enet": "ElasticNet", "lgbm": "LightGBM", "mlp": "MLP", "genet": "Graph-EN",
@@ -143,14 +162,46 @@ ARCH_LABELS = {"enet": "ElasticNet", "lgbm": "LightGBM", "mlp": "MLP", "genet": 
 GRAPH_LABELS = {"comethyl": "real graph", "rewired": "rewired", "er": "Erdos-Renyi", "empty": "no edges",
                 "prior": "gene/STRING", "prior_rewired": "gene/STRING rewired", "typed": "typed edges",
                 "typed_rewired": "typed, rewired", "typed_er": "typed, Erdos-Renyi", "typed_empty": "typed, no edges",
-                "typed_shuffled": "typed, relations shuffled"}
+                "typed_shuffled": "typed, relations shuffled",
+                "signed": "signed (r > 0, r < 0)", "signed_rewired": "signed, rewired",
+                "signed_er": "signed, Erdos-Renyi", "signed_empty": "signed, no edges",
+                "signed_shuffled": "signed, signs shuffled", "ageadj": "age-adjusted",
+                "ageadj_rewired": "age-adjusted, rewired", "ageadj_er": "age-adjusted, Erdos-Renyi",
+                "ageadj_empty": "age-adjusted, no edges"}
 
 
 # PNA scales its aggregates by log(degree + 1) / mean log(degree + 1) over a degree histogram fixed
 # at construction. Controls use the histogram of the graph they are made from: then all arms have
 # the same constants and differ only in edges, and the empty graph does not give 0 / 0 (NaN).
 PNA_DEG_FROM = {"rewired": "comethyl", "er": "comethyl", "empty": "comethyl", "prior_rewired": "prior",
-                "typed_rewired": "typed", "typed_er": "typed", "typed_empty": "typed", "typed_shuffled": "typed"}
+                "typed_rewired": "typed", "typed_er": "typed", "typed_empty": "typed", "typed_shuffled": "typed",
+                "signed_rewired": "signed", "signed_er": "signed", "signed_empty": "signed",
+                "signed_shuffled": "signed", "ageadj_rewired": "ageadj", "ageadj_er": "ageadj",
+                "ageadj_empty": "ageadj"}
+
+# Seed offsets of the control graphs of the push's graph kinds (C7), added to the unit's graph_seed;
+# relation r of a signed control adds 1_000_000 * r more. Each kind and relation has its own block
+# of 1,000,000, away from the pilot's offsets (0-2, and 1,000,000 x r for typed_er) and below the
+# next rotation's block (10,000,000): no control reuses the draw of another kind or unit (S0
+# critique finding 22; with one seed, a signed_er relation would be a subset or superset of the er
+# graph, since erdos_renyi_graph thresholds the same uniform draws).
+C7_SEED_OFFSETS = {"signed_rewired": 3_000_000, "signed_er": 5_000_000, "signed_shuffled": 7_000_000,
+                   "ageadj_rewired": 8_000_000, "ageadj_er": 9_000_000}
+
+
+def c7_control_seeds(gseed: int) -> dict:
+    """{(kind, relation): seed} of the C7 control graphs of a unit with graph seed ``gseed``.
+
+    Relation is 0 or 1 for the signed rewired and Erdos-Renyi graphs (one draw per sign), and
+    None for the draws of a whole graph (signed_shuffled, ageadj_rewired, ageadj_er).
+    """
+    out = {}
+    for kind, offset in C7_SEED_OFFSETS.items():
+        if kind in ("signed_rewired", "signed_er"):
+            out.update({(kind, r): gseed + offset + 1_000_000 * r for r in (0, 1)})
+        else:
+            out[(kind, None)] = gseed + offset
+    return out
 
 
 TUNABLE = (                  # numeric settings a model name can set with @key=value
@@ -210,7 +261,6 @@ PUSH_KNOBS = {
 # Knobs whose code is not written yet: model_args refuses a non-default value, so no knob is a
 # silent no-op. Each component deletes only its own lines when its code lands.
 PENDING_KNOBS = {
-    "lap_pe": "C7",
     "lgbm_leaves": "C13",
     "lgbm_lr": "C13",
     "lgbm_colsample": "C13",
@@ -310,6 +360,8 @@ def parse_model(name: str) -> tuple[bool, str, str | None]:
         graph = graph or ("typed" if arch == "rgcn" else "comethyl")
         if graph not in GRAPHS:
             raise ValueError(f"{name}: unknown graph {graph!r}; choose from {GRAPHS}")
+        if graph in SIGNED_GRAPHS and arch not in RELATIONAL_ARCHS:
+            raise ValueError(f"{name}: signed graphs are for GNNs with one conv per sign {RELATIONAL_ARCHS}")
     else:
         raise ValueError(f"{name}: unknown model {arch!r}; choose from {NO_GRAPH_ARCHS + GRAPH_ARCHS}")
     if residual and arch not in ("mlp",) + CONVS:
@@ -357,8 +409,9 @@ def model_seed(name: str, seed: int, fold: int, rep: int = 0, rotation: int = 0)
 def graph_seed(seed: int, fold: int, rep: int = 0, rotation: int = 0) -> int:
     """Seed of the control graphs (rewired, Erdos-Renyi, ...) of one unit; rep 0, rotation 0: pilot.
 
-    ``build_graphs`` adds up to 2,000,000 for the typed Erdos-Renyi relations, which stays below
-    the next rotation's block (10,000,000), so no unit draws another unit's graph.
+    ``build_graphs`` adds up to 2,000,000 for the typed Erdos-Renyi relations and up to 9,000,000
+    for the push's graph kinds (``C7_SEED_OFFSETS``), which stays below the next rotation's block
+    (10,000,000), so no unit draws another unit's graph.
     """
     check_unit(rep, rotation)
     return 10_000 * seed + fold + 10_000_000 * rotation + 100_000_000 * rep
@@ -766,12 +819,16 @@ def fit_nn(model, graph, A_tr, y_tr, A_va, age_va, off_tr, off_va, y_sd, args, s
 def build_graphs(kinds: set[str], A_tr, cpg_names: list[str], gseed: int, args, y_tr=None) -> dict:
     """Graphs over the selected CpGs, built from inner-train rows and prior knowledge only.
 
-    ``y_tr``: the inner-train targets (transformed age), for the age-adjusted graphs of
-    component C7; unused until then.
-    Returns {kind: (edge_index, edge_type or None)} on the device of ``A_tr``.
+    ``y_tr``: the inner-train targets (transformed age), needed by the age-adjusted graphs
+    (``AGEADJ_GRAPHS``); never validation or test ages. The real graphs use no seed; the controls
+    use ``gseed`` (the pilot's kinds) or ``c7_control_seeds(gseed)`` (the push's kinds), so a new
+    ``gseed`` (fold, rotation, rep) draws them again (P1 rule).
+    Returns {kind: (edge_index, edge_type or None)} on the device of ``A_tr``; the signed kinds
+    have edge types 0 (r > 0) and 1 (r < 0).
     """
     n, dev = A_tr.shape[1], A_tr.device
-    comethyl = CorrelationGraph(args.threshold, args.max_degree).fit(A_tr).edge_index_
+    cg = CorrelationGraph(args.threshold, args.max_degree).fit(A_tr)
+    comethyl = cg.edge_index_
     out = {"comethyl": (comethyl, None)}
     if "rewired" in kinds:
         out["rewired"] = (rewire_degree_preserving(comethyl, n, seed=gseed), None)
@@ -785,32 +842,80 @@ def build_graphs(kinds: set[str], A_tr, cpg_names: list[str], gseed: int, args, 
         out["prior_rewired"] = (rewire_degree_preserving(prior, n, seed=gseed), None)
     if kinds & set(TYPED_GRAPHS):
         parts = [comethyl] + [knowledge_graph(cpg_names, kinds=(k,))[0].to(dev) for k in ("same_gene", "string")]
-
-        def typed(edge_sets):
-            ei = torch.cat(edge_sets, dim=1)
-            et = torch.cat([torch.full((e.shape[1],), r, dtype=torch.long, device=dev)
-                            for r, e in enumerate(edge_sets)])
-            return ei, et
-
-        out["typed"] = typed(parts)
-        out["typed_rewired"] = typed([rewire_degree_preserving(e, n, seed=gseed + r) for r, e in enumerate(parts)])
+        out["typed"] = stack_relations(parts)
+        out["typed_rewired"] = stack_relations([rewire_degree_preserving(e, n, seed=gseed + r)
+                                                for r, e in enumerate(parts)])
         if "typed_er" in kinds:   # seeds far apart: gseed + r would repeat a neighboring fold's draw
-            out["typed_er"] = typed([random_graph_like(e, n, seed=gseed + 1_000_000 * r) for r, e in enumerate(parts)])
+            out["typed_er"] = stack_relations([random_graph_like(e, n, seed=gseed + 1_000_000 * r)
+                                               for r, e in enumerate(parts)])
         if "typed_empty" in kinds:
             out["typed_empty"] = (torch.empty(2, 0, dtype=torch.long, device=dev),
                                   torch.empty(0, dtype=torch.long, device=dev))
         if "typed_shuffled" in kinds:
             out["typed_shuffled"] = shuffle_relations(*out["typed"], n, len(parts), seed=gseed)
+    if kinds & set(SIGNED_GRAPHS):            # one relation per sign of r; controls per relation
+        seeds, signs = c7_control_seeds(gseed), signed_relations(cg)
+        out["signed"] = stack_relations(signs)
+        if "signed_rewired" in kinds:
+            out["signed_rewired"] = stack_relations([rewire_degree_preserving(e, n, seed=seeds["signed_rewired", r])
+                                                     for r, e in enumerate(signs)])
+        if "signed_er" in kinds:
+            out["signed_er"] = stack_relations([random_graph_like(e, n, seed=seeds["signed_er", r])
+                                                for r, e in enumerate(signs)])
+        if "signed_empty" in kinds:
+            out["signed_empty"] = (torch.empty(2, 0, dtype=torch.long, device=dev),
+                                   torch.empty(0, dtype=torch.long, device=dev))
+        if "signed_shuffled" in kinds:
+            out["signed_shuffled"] = shuffle_relations(*out["signed"], n, len(signs),
+                                                       seed=seeds["signed_shuffled", None])
+    if kinds & set(AGEADJ_GRAPHS):            # residuals of an OLS fit on inner-train age
+        if y_tr is None:
+            raise ValueError(f"{sorted(kinds & set(AGEADJ_GRAPHS))}: the age-adjusted graphs need y_tr "
+                             "(the inner-train ages)")
+        seeds = c7_control_seeds(gseed)
+        ageadj = age_adjusted_graph(A_tr, y_tr, args.threshold, args.max_degree).edge_index_
+        out["ageadj"] = (ageadj, None)
+        if "ageadj_rewired" in kinds:
+            out["ageadj_rewired"] = (rewire_degree_preserving(ageadj, n, seed=seeds["ageadj_rewired", None]), None)
+        if "ageadj_er" in kinds:
+            out["ageadj_er"] = (random_graph_like(ageadj, n, seed=seeds["ageadj_er", None]), None)
+        if "ageadj_empty" in kinds:
+            out["ageadj_empty"] = (torch.empty(2, 0, dtype=torch.long, device=dev), None)
     return out
 
 
-def graph_model_options(gkind: str, graphs: dict, n: int, args) -> dict:
-    """Extra GNNClock arguments that depend on the graph arm; none for the pilot's graph kinds.
+_PE_CACHE: dict = {}   # (edges sha1, n, d) -> Laplacian encodings; the arms of a unit repeat across configs
 
-    Hook for component C7: ``relational=True`` (one conv per edge type) for the signed kinds,
-    and ``pe`` ([n, args.lap_pe] Laplacian encodings of this arm's own graph) when ``lap_pe > 0``.
+
+def node_encodings(edge_index: torch.Tensor, n: int, d: int) -> torch.Tensor:
+    """``graphs.laplacian_pe`` of one graph, cached by the graph's content (at most 16 graphs).
+
+    Returns a copy, so a model's ``pe`` buffer never shares memory with the cache.
     """
-    return {}
+    import hashlib
+
+    key = (hashlib.sha1(edge_index.detach().cpu().numpy().tobytes()).hexdigest(), tuple(edge_index.shape), n, d)
+    if key not in _PE_CACHE:
+        if len(_PE_CACHE) >= 16:
+            _PE_CACHE.pop(next(iter(_PE_CACHE)))                      # drop the oldest
+        _PE_CACHE[key] = laplacian_pe(edge_index, n, d)
+    return _PE_CACHE[key].clone()
+
+
+def graph_model_options(gkind: str, graphs: dict, n: int, args) -> dict:
+    """Extra GNNClock arguments that depend on the graph arm; none for the pilot's kinds at lap_pe 0.
+
+    Component C7: ``relational=True`` with 2 relations (one conv per sign of r) for the signed
+    kinds, and ``pe`` ([n, args.lap_pe] Laplacian encodings of this arm's own graph, so every
+    control arm gets its own; zeros for an arm without edges) when ``lap_pe > 0``.
+    """
+    out = {}
+    if gkind in SIGNED_GRAPHS:
+        out.update(relational=True, num_relations=2)
+    d = getattr(args, "lap_pe", 0)
+    if d > 0:
+        out["pe"] = node_encodings(graphs[gkind][0], n, d)
+    return out
 
 
 def mlp_widths(width: int, depth: int) -> tuple[int, ...]:
