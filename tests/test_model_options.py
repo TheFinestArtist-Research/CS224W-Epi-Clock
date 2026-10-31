@@ -413,13 +413,13 @@ def test_main_refuses_a_bad_value_before_any_data_is_loaded(monkeypatch, tmp_pat
 def test_tracked_bundles_rebuild_in_explain():
     paths = sorted(RESULTS_DIR.glob("gnn_final*/models_s*.pt"))
     assert len(paths) >= 21
-    rebuilt = 0
+    rebuilt_old = 0                                                  # models of bundles without the C6 keys
     for path in paths:
         b = tg.load_bundle(path)
         for name, m in b["models"].items():
             if "state_dict" not in m:
                 continue
-            assert not {"mlp_width", "mlp_depth", "rank", "readout_hidden"} & set(m["settings"])   # older bundles
+            old = not {"mlp_width", "mlp_depth", "rank", "readout_hidden"} & set(m["settings"])
             model, graph = explain.rebuild_model(b, name)               # strict load_state_dict
             state = model.state_dict()
             assert state.keys() == m["state_dict"].keys(), (path, name)
@@ -427,8 +427,8 @@ def test_tracked_bundles_rebuild_in_explain():
             x = torch.randn(2, len(b["cpgs"]), generator=torch.Generator().manual_seed(0))
             with torch.no_grad():
                 assert model.eval()(x, *graph).shape == (2,)
-            rebuilt += 1
-    assert rebuilt >= 30
+            rebuilt_old += old
+    assert rebuilt_old >= 30                                         # the pilot values of explain.py
 
 
 def test_explain_refuses_models_it_cannot_rebuild(monkeypatch):
@@ -445,6 +445,9 @@ def test_explain_refuses_models_it_cannot_rebuild(monkeypatch):
         explain.rebuild_model(bundle, "gcn")
     bundle["models"]["gcn"]["state_dict"] = GNNClock(n, "gcn", hidden=4).state_dict()
     explain.rebuild_model(bundle, "gcn")                             # a plain GCN rebuilds
+    torch.manual_seed(0)                                             # a run-level --lap-pe: the MLP ignores it
+    bundle["models"]["mlp"] = {"state_dict": MLPClock(n).state_dict(), "settings": {**settings, "lap_pe": 2}}
+    assert isinstance(explain.rebuild_model(bundle, "mlp")[0], MLPClock)
     monkeypatch.setattr(explain, "parse_model", lambda name: (False, "gcn", "signed_rewired"))   # a C7 kind
     with pytest.raises(NotImplementedError, match="relational"):
         explain.rebuild_model(bundle, "gcn")

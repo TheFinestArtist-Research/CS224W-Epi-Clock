@@ -67,8 +67,9 @@ def rebuild_model(bundle: dict, name: str):
     The model is built from its saved settings. Bundles written before the GNN push have no
     mlp_width, mlp_depth, rank or readout_hidden; those take the pilot's values (256, 2, 0, 0).
     Covariate and reliability inputs are not rebuilt (loading such weights fails).
-    Models with Laplacian node encodings (lap_pe) or relational convs (signed graphs) cannot be
-    rebuilt yet: they raise NotImplementedError.
+    GNNs with Laplacian node encodings (lap_pe) or relational convs (signed graphs) cannot be
+    rebuilt yet: they raise NotImplementedError. The MLP ignores lap_pe (a run-level --lap-pe
+    still lands in its settings), so it is rebuilt as usual.
 
     Returns:
         (model, graph): graph is (edge_index, edge_type) of the model's graph kind, or (None, None)
@@ -77,7 +78,7 @@ def rebuild_model(bundle: dict, name: str):
     m = bundle["models"][name]
     st, state = m["settings"], m["state_dict"]
     _, arch, gkind = parse_model(name)
-    if st.get("lap_pe", 0) or "pe" in state or (gkind or "").startswith("signed"):
+    if arch != "mlp" and (st.get("lap_pe", 0) or "pe" in state or (gkind or "").startswith("signed")):
         raise NotImplementedError(f"{name}: explain.py does not rebuild models with Laplacian node encodings "
                                   "(lap_pe) or relational convs (signed graphs)")
     n = len(bundle["cpgs"])
