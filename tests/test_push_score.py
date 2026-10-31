@@ -11,7 +11,10 @@ The scoring runs once, after F2. These tests run it only on synthetic worlds wit
 * it refuses to run (before it reads any outer-test prediction) without the freeze file, with a
   changed frozen file, an S5 run from another commit or tree, changed scoring code, or an
   earlier scoring; every outer-test row must be scored;
-* every output names the MAE scale and the ElasticNet version.
+* the inputs are checked: the selection files, the S5 fits (status ok, outer predictions, all
+  reps), each winner's k and arch, and the 10k-CpG ElasticNet files (folds, ages, one version);
+* every output names the MAE scale and the ElasticNet version (and the anchor of an anchored GNN
+  or MLP); the manifest lists the S5 run folders that were not scored.
 
 A world: 12 cohorts (one is GSE147740) with folds lso_s0-s9, the C10 files (winners.csv,
 blend_w.csv), a registry and freeze_F2.json, and S5 runs written with push_io's InnerWriter (kind
@@ -60,7 +63,8 @@ def config(arch, family, **kw):
     return {"arch": arch, "family": family, "resolved": res, "config_id": push_io.config_id(res)}
 
 
-CONFIGS = {"A": config("gcn", "G1"), "B": config("gin", "G3", skip_init=1), "M": config("mlp", "mlp", mlp_width=128),
+CONFIGS = {"A": config("gcn", "G1"), "B": config("gin", "G3", skip_init=1),
+           "M": config("mlp", "mlp", mlp_width=128, skip_init=1),           # an anchored MLP (amendment 2)
            "E": config("menet", "enet", l1_ratio=0.5, max_iter=2000)}
 ARM_MODEL = {"comethyl": "", "rewired": "_rewired", "er": "_er", "empty": "_empty"}
 
@@ -387,6 +391,12 @@ def test_ensembles_average_predictions_and_each_fold_uses_its_own_w(helps):
                 h = pred.loc[s].loc[[(i, f"Hstar_{arm}") for i in te]].to_numpy()
                 r = pred.loc[s].loc[[(i, f"Rstar_{arm}") for i in te]].to_numpy()
                 assert h == pytest.approx(w_gnn(s, f) * r + (1 - w_gnn(s, f)) * menet, abs=1e-9)
+            # H_MLP uses the MLP's own w of the fold (never the GNN's; they differ in every fold).
+            mlp = pred.loc[s].loc[[(i, "mlp") for i in te]].to_numpy()
+            hmlp = pred.loc[s].loc[[(i, "Hmlp") for i in te]].to_numpy()
+            assert mlp == pytest.approx(planted_pred(S, eff, "mlp", s, te), abs=2e-5)
+            assert w_mlp(s, f) != w_gnn(s, f)
+            assert hmlp == pytest.approx(w_mlp(s, f) * mlp + (1 - w_mlp(s, f)) * menet, abs=1e-9)
     assert len(ws) > 2
     # The cohort MAE of R* is that of the averaged prediction (planted 1.0 +- 0.2), not the mean of
     # the reps' errors (about (2 + 1 + 4) / 3 years).
@@ -402,7 +412,11 @@ def test_winners_and_anchoring_are_reported(helps):
     assert len(U) == 30 and len(g) == 10
     assert g.anchored.to_numpy().tolist() == [gnn_winner(s, f) == "B" for s, f in zip(g.fold_seed, g.fold)]
     desc = helps.tables["primary"].query("clock == 'Rstar'").clock_desc.iloc[0]
-    assert "5 of 10 per-fold winners ElasticNet-anchored" in desc
+    assert "5 of 10 per-fold winners ElasticNet-anchored" in desc and ps.ANCHOR in desc
+    # The MLP winner (skip_init = 1) is anchored too; the matched ElasticNet never is.
+    assert U[U.clock == "mlp"].anchored.all() and not U[U.clock == "enet"].anchored.any()
+    desc = helps.tables["descriptive"].query("clock == 'mlp'").clock_desc.iloc[0]
+    assert desc.startswith("MLP: ElasticNet-anchored MLP") and ps.ANCHOR in desc
 
 
 def test_frozen_rstar_is_descriptive_on_the_seeds_both_have(helps):
@@ -436,7 +450,8 @@ def test_outputs_name_the_mae_scale_and_the_enet_version(helps):
     assert set(zip(D.clock, D.reference)) == {(c, b) for b in ps.BARS for c in ps.REPORTED_CLOCKS if c != b} | {
         ("Hstar", "Hmlp")}
     M = json.loads((out / "manifest.json").read_text())
-    assert M["frozen_commit"] == COMMIT and set(M["enet_versions"]) == {"enet10k", "menet"}
+    assert M["frozen_commit"] == COMMIT and set(M["enet_versions"]) == {"enet10k", "menet", "anchor"}
+    assert M["outer_runs_not_scored"] == []
     assert M["enet_versions"]["menet"].endswith(f"refit in S5 run {RUNS[2]})")     # the run of its winners
     assert M["mae_scales"]["tests"] == ps.SCALE_COHORT
     assert any(k.endswith("freeze_F2.json") for k in M["inputs_sha256"])
@@ -447,8 +462,10 @@ def test_outputs_name_the_mae_scale_and_the_enet_version(helps):
 def test_cli_scores_once_and_is_deterministic(helps, tmp_path, monkeypatch, capsys):
     push = copy_world(helps, tmp_path, monkeypatch)
     monkeypatch.setattr(ps, "load_samples", lambda: helps.samples)
-    ps.main(["--runs", *RUNS])
+    ps.main(["--runs", *RUNS])                                 # the frozen-R* run is not scored here
     printed = capsys.readouterr().out
+    unscored = json.loads((push / "score" / "manifest.json").read_text())["outer_runs_not_scored"]
+    assert [Path(u).name for u in unscored] == [FROZEN_RUN.lstrip("_")]
     assert "Primary test" in printed and ps.SCALE_COHORT in printed and "10k-CpG ElasticNet" in printed
     a, b = pd.read_csv(push / "score" / "primary.csv"), pd.read_csv(helps.out / "primary.csv")
     for col in ("mean_diff", "se_cluster", "p_cluster", "p_holm", "clock_pooled_mae", "bar_pooled_mae", "beats"):
@@ -590,6 +607,99 @@ def test_a_secondary_family_config_is_never_scored_as_a_primary_clock(tmp_path, 
     patch_seams(monkeypatch, tmp_path / "w" / "results")
     with pytest.raises(SystemExit, match="in a family of"):
         ps.score(RUNS, samples=S)
+
+
+def test_anchored_names_every_elasticnet_start():
+    def rows(family, residual=False, skip_init=0):
+        return pd.DataFrame([{"family": family, "residual": residual,
+                              "settings": json.dumps({"skip_init": float(skip_init)})}])
+
+    assert ps.anchored(rows("G3")) and ps.anchored(rows("G1", residual=True)) and ps.anchored(rows("G1", skip_init=1))
+    assert ps.anchored(rows("mlp", skip_init=1)) and ps.anchored(rows("mlp", residual=True))
+    assert not ps.anchored(rows("G1")) and not ps.anchored(rows("mlp"))
+
+
+SELECTION_FAULTS = {
+    "two winners": ("winners.csv", lambda T: pd.concat([T, T.iloc[:1]]), "two winners"),
+    "a missing winner": ("winners.csv", lambda T: T.iloc[1:], "has no"),
+    "a missing column": ("winners.csv", lambda T: T.drop(columns="k"), "lacks the columns"),
+    "a missing w": ("blend_w.csv", lambda T: T.iloc[1:], "has no"),
+    "a w above 1": ("blend_w.csv", lambda T: T.assign(w=T.w + 1.0), "outside"),
+}
+
+
+@pytest.mark.parametrize("case", list(SELECTION_FAULTS))
+def test_the_selection_files_are_checked(helps, tmp_path, monkeypatch, case):
+    push = copy_world(helps, tmp_path, monkeypatch)
+    name, change, message = SELECTION_FAULTS[case]
+    path = push / "selection" / name
+    change(pd.read_csv(path, dtype={"config_id": str})).to_csv(path, index=False, lineterminator="\n")
+    with pytest.raises(SystemExit, match=message):
+        ps.read_selection()
+
+
+def enet_file(folder: Path, E: pd.DataFrame, **cfg) -> Path:
+    """A 10k-CpG ElasticNet predictions file with its config.json (top_k 10,000 plus ``cfg``)."""
+    folder.mkdir(parents=True)
+    E.to_csv(folder / "predictions.csv.gz", index=False)
+    (folder / "config.json").write_text(json.dumps({"top_k": 10000, "seeds": [0, 1, 2], **cfg}))
+    return folder / "predictions.csv.gz"
+
+
+# (change of the predictions, extra config.json keys, also pass the unchanged file, message)
+ENET_FAULTS = {
+    "folds differ": (lambda E: E.assign(fold=np.where(E.seed == 0, (E.fold + 1) % 5, E.fold)), {}, False,
+                     "folds differ"),
+    "ages differ": (lambda E: E.assign(age=E.age + 1.0), {}, False, "ages differ"),
+    "a sample missing": (lambda E: E.iloc[1:], {}, False, "do not cover"),
+    "a quick run": (lambda E: E, {"quick": True}, False, "quick"),
+    "another version": (lambda E: E, {"l1_ratio": 0.9}, True, "fit settings"),
+    "files disagree": (lambda E: E.assign(pred=E.pred + 1.0), {}, True, "disagree"),
+}
+
+
+@pytest.mark.parametrize("case", list(ENET_FAULTS))
+def test_the_10k_cpg_elasticnet_files_are_checked(helps, tmp_path, monkeypatch, case):
+    push = copy_world(helps, tmp_path, monkeypatch)
+    change, cfg, with_base, message = ENET_FAULTS[case]
+    base = push.parent / "elasticnet" / "predictions.csv.gz"
+    other = enet_file(tmp_path / "other", change(pd.read_csv(base, dtype={"SampleID": str})), **cfg)
+    with pytest.raises(SystemExit, match=message):
+        ps.load_enet10k([base, other] if with_base else [other], ps.NESTED_SEEDS, helps.samples)
+
+
+def test_s5_fits_need_their_outer_predictions_and_all_reps(helps, tmp_path, monkeypatch):
+    push = copy_world(helps, tmp_path, monkeypatch)
+    run = push / "outer" / RUNS[1].lstrip("_")                 # the MLP: reps 0-2
+    path = run / "outer_s0_f0.csv.gz"
+    P = pd.read_csv(path, dtype=str, keep_default_na=False)
+    P[P.rep != "2"].to_csv(path, index=False, lineterminator="\n")
+    with pytest.raises(SystemExit, match="ok row but no outer predictions"):
+        ps.score(RUNS, samples=helps.samples)
+    # The fit is recorded as failed after all (its last inner_fits.csv row): it is left out, and
+    # the 3-rep ensemble of that unit is short.
+    fits = run / "inner_fits.csv"
+    F = pd.read_csv(fits, dtype=str, keep_default_na=False)
+    failed = F[(F.fold_seed == "0") & (F.fold == "0") & (F.rep == "2")].assign(status="exit_5")
+    assert len(failed) == 1
+    pd.concat([F, failed]).to_csv(fits, index=False, lineterminator="\n")
+    with pytest.raises(ValueError, match="lack some of reps"):
+        ps.score(RUNS, samples=helps.samples)
+    assert not (push / "score").exists()
+
+
+def test_a_winner_must_match_its_s5_refit(helps, tmp_path, monkeypatch):
+    copy_world(helps, tmp_path, monkeypatch)
+    winners, blend = ps.read_selection()
+    outer = ps.load_outer([ps.as_run_dir(r) for r in RUNS])
+    S = helps.samples
+    ps.clock_predictions(outer, winners, blend, S)                     # the untouched inputs pass
+    other_k = {**winners, (0, 0, "mlp"): {**winners[(0, 0, "mlp")], "k": 5000}}
+    with pytest.raises(SystemExit, match="k differs"):
+        ps.clock_predictions(outer, other_k, blend, S)
+    gnn = (outer.config_id == winners[(0, 0, "gnn")]["config_id"]).to_numpy()
+    with pytest.raises(SystemExit, match="has arch"):
+        ps.clock_predictions(outer.assign(arch=np.where(gnn, "lgbm", outer.arch)), winners, blend, S)
     assert not (tmp_path / "w" / "results" / "dev_lk_push" / "score").exists()
 
 

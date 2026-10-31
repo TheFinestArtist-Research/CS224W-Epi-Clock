@@ -50,9 +50,11 @@ Inputs from C10 (results/dev_lk_push/selection/):
                ``BLEND_CLOCKS`` (gnn for H*, mlp for H_MLP), 0 <= w <= 1
 
 Outputs (results/dev_lk_push/score/): primary.csv, descriptive.csv, graph.csv, cohort_mae.csv,
-pooled_mae.csv, winners_used.csv (with the family and anchoring of each GNN winner),
+pooled_mae.csv, winners_used.csv (with the family and anchoring of each GNN and MLP winner),
 clock_predictions.csv.gz, frozen_rstar.csv (with --frozen-run) and manifest.json (inputs and
-their sha256, the frozen commit, scales and ElasticNet versions).
+their sha256, the frozen commit, scales and ElasticNet versions, and the S5 run folders under
+outer/ that were not scored). The scoring always writes them: there is no dry run, so the test
+folds are scored once.
 
 The S5 refit of a winner must have the winner's run-level config_id (the same resolved knobs and
 run-level flags, so also the same --eval-batch); a refit under another id is not found, and the
@@ -91,6 +93,10 @@ REPS = (0, 1, 2)                   # every clock is a 3-model-seed ensemble
 ALPHA = 0.05                       # Holm p below this, with d > 0 and a lower pooled MAE: "beats"
 MARGIN = 0.3                       # equivalence margin in years (section 4; the graph reading)
 ENET10K_TOP_K = 10000
+# config.json keys that change a 10k-CpG ElasticNet fit. Every file of the bar (the pilot's lso
+# seeds 0-2, the S5 seeds 3-9) must agree on them, so the bar is one ElasticNet version.
+ENET10K_SAME = ("top_k", "max_missing", "l1_ratio", "n_alphas", "eps", "tol", "max_iter", "inner_folds", "n_folds",
+                "nested_screening")
 REAL_ARM = "comethyl"
 CONTROLS = ac.PRIMARY_KINDS        # rewired, er, empty: the three controls of the reading rule
 GNN_ARMS = (REAL_ARM,) + CONTROLS
@@ -115,6 +121,9 @@ SUBSET_ALL = "all"
 SUBSET_SENS = f"without {ac.DOMINANT_COHORT}"     # sensitivity analysis, never decides
 GRAPH_NOTE = ("the GNN winner was chosen on the real arm's inner scores, which can favor the real graph "
               "(protocol_p1.md section 8, 2026-10-31 08:02)")
+# The ElasticNet inside an anchored clock (skip_init = 1 or an enet+ residual; spec C6 note).
+ANCHOR = ("anchor: the in-run ElasticNet of each fit (train_gnn.fit_enet on that fit's CpGs and training rows), "
+          "not the matched ElasticNet")
 
 # The modules whose code the scoring runs; they must equal the frozen commit's.
 SCORING_CODE = ("src/push_score.py", "src/push_io.py", "src/analyze_controls.py", "src/push_grid.py",
@@ -441,17 +450,28 @@ def load_enet10k(paths, seeds, samples: pd.DataFrame) -> pd.DataFrame:
     """The 10k-CpG ElasticNet bar: lso predictions of the fold ``seeds`` (all lso seeds if None).
 
     Each file is a baseline_elasticnet.py predictions.csv.gz whose config.json (next to it) has
-    top_k 10,000. Only SampleID, protocol, seed, fold, pred and age are read. A (seed, SampleID)
-    in two files must have the same prediction. Every seed kept must cover every sample, with the
-    folds of results/splits/outer_folds.csv and the ages of the sample table.
+    top_k 10,000 and no --quick, and all files agree on the fit settings ``ENET10K_SAME`` (one
+    ElasticNet version). Only SampleID, protocol, seed, fold, pred and age are read. A (seed,
+    SampleID) in two files must have the same prediction. Every seed kept must cover every
+    sample, with the folds of results/splits/outer_folds.csv and the ages of the sample table.
     Returns fold_seed, fold, SampleID, clock "enet10k", arm "none", pred.
     """
-    parts = []
-    for p in map(Path, paths):
+    paths = [Path(p) for p in paths]
+    settings = {}
+    for p in paths:
         cfg_path = p.parent / "config.json"
-        top_k = json.loads(cfg_path.read_text(encoding="utf-8")).get("top_k") if cfg_path.exists() else None
-        if top_k != ENET10K_TOP_K:
-            raise SystemExit(f"{p}: not the 10k-CpG ElasticNet (config.json top_k {top_k})")
+        cfg = json.loads(cfg_path.read_text(encoding="utf-8")) if cfg_path.exists() else {}
+        if cfg.get("top_k") != ENET10K_TOP_K:
+            raise SystemExit(f"{p}: not the 10k-CpG ElasticNet (config.json top_k {cfg.get('top_k')})")
+        if cfg.get("quick"):
+            raise SystemExit(f"{p}: a --quick run of the ElasticNet (fold 0 only)")
+        settings[p] = {k: cfg.get(k) for k in ENET10K_SAME}
+    first = settings[paths[0]] if paths else None
+    if any(s != first for s in settings.values()):
+        raise SystemExit("the 10k-CpG ElasticNet files differ in their fit settings (config.json "
+                         f"{list(ENET10K_SAME)}): they are not one ElasticNet version")
+    parts = []
+    for p in paths:
         E = pd.read_csv(p, usecols=["SampleID", "protocol", "seed", "fold", "pred", "age"], dtype={"SampleID": str})
         parts.append(E[E.protocol == "lso"].drop(columns="protocol"))
     E = pd.concat(parts, ignore_index=True)
@@ -506,8 +526,8 @@ def _clock_rows(ens: pd.DataFrame, s: int, f: int, cid: str, clock: str, arm: st
 
 
 def anchored(rows: pd.DataFrame) -> bool:
-    """True for an ElasticNet-anchored GNN: family G3, an enet+ residual or the skip that starts at
-    the ElasticNet weights (F1a wording)."""
+    """True for an ElasticNet-anchored GNN or MLP: family G3, an enet+ residual or the skip that
+    starts at the ElasticNet weights (F1a wording; the MLP mirrors G3, amendment 2)."""
     r = rows.iloc[0]
     settings = json.loads(r.settings) if isinstance(r.settings, str) else {}
     return bool(r.family == "G3" or str(r.residual) == "True" or float(settings.get("skip_init", 0)) == 1)
@@ -543,7 +563,7 @@ def clock_predictions(outer: pd.DataFrame, winners: dict, blend: dict, samples: 
                     raise SystemExit(f"the {c} winner {cid[c]} at fold seed {s}, fold {f}: k differs from winners.csv")
                 used.append({"fold_seed": s, "fold": f, "clock": c, "config_id": cid[c],
                              "model": winners[(s, f, c)]["model"], "family": info.family.iloc[0],
-                             "arch": info.arch.iloc[0], "anchored": anchored(info) if c == "gnn" else False,
+                             "arch": info.arch.iloc[0], "anchored": anchored(info) if c in ("gnn", "mlp") else False,
                              "w": blend.get((s, f, c), np.nan)})
             R = {arm: _clock_rows(ens, s, f, cid["gnn"], "gnn", arm, te) for arm in GNN_ARMS}
             M = _clock_rows(ens, s, f, cid["mlp"], "mlp", NO_ARM, te)
@@ -632,7 +652,8 @@ def primary_table(pred: pd.DataFrame, samples: pd.DataFrame, desc: dict, version
                              "pooled_scale": SCALE_POOLED, "clock_pooled_mae": float(pooled[clock].mean()),
                              "bar_pooled_mae": float(pooled[bar].mean()),
                              "fold_seeds": " ".join(str(int(s)) for s in pooled.index)})
-        p_holm = ac.holm(np.array([r["p_cluster"] for r in rows]))      # the Holm family: these 4 pairs
+        # The Holm family: these 4 pairs.
+        p_holm = ac.holm(np.array([r["p_cluster"] for r in rows]))
         for r, ph in zip(rows, p_holm):
             r["p_holm"] = float(ph)
             r["beats"] = beats(ph, r["mean_diff"], r["clock_pooled_mae"], r["bar_pooled_mae"])
@@ -676,7 +697,8 @@ def graph_table(pred: pd.DataFrame, samples: pd.DataFrame, clocks, desc: dict, v
                              "enet_version": enet_of([clock], versions),
                              "mae_scale": SCALE_COHORT, "real_mae_cohort_mean": st.pop("model_mae_cohort_mean"),
                              "control_mae_cohort_mean": st.pop("ref_mae_cohort_mean"), **st})
-            p_holm = ac.holm(np.array([r["p_cluster"] for r in rows]))  # the Holm family: the 3 controls
+            # The Holm family: the 3 controls of this clock.
+            p_holm = ac.holm(np.array([r["p_cluster"] for r in rows]))
             for r, ph in zip(rows, p_holm):
                 r["p_holm"] = float(ph)
             out += rows
@@ -726,7 +748,8 @@ def frozen_table(outer: pd.DataFrame, freeze: dict, samples: pd.DataFrame, enet_
                 rows.append(pd.DataFrame({"fold_seed": s, "fold": f, "SampleID": te, "clock": FROZEN, "arm": arm,
                                           "series": series_name(FROZEN, arm), "pred": p.to_numpy()}))
     pred = pd.concat(rows + [bar[bar.fold_seed.isin(seeds)].assign(series="enet10k")], ignore_index=True)
-    desc = {FROZEN: "frozen R* (one config chosen on inner scores pooled across folds), 3-model-seed ensemble"}
+    desc = {FROZEN: "frozen R* (one config chosen on inner scores pooled across folds"
+                    + (f"; ElasticNet-anchored GNN, {ANCHOR}" if anchored(g) else "") + "), 3-model-seed ensemble"}
     out = []
     for subset, p in subsets(pred, samples):
         mae, fold, n, pooled = cell_mae(p, samples)
@@ -750,19 +773,26 @@ def frozen_table(outer: pd.DataFrame, freeze: dict, samples: pd.DataFrame, enet_
 # Main
 
 
+def anchor_kind(winners_used: pd.DataFrame, clock: str, name: str) -> str:
+    """``name`` with its F1a anchoring label: "ElasticNet-anchored GNN" when every per-fold winner
+    of ``clock`` is anchored, the count when only some are, and the anchor's ElasticNet version."""
+    g = winners_used[winners_used.clock == clock]
+    n_anch = int(g.anchored.sum())
+    if n_anch == 0:
+        return name
+    if n_anch == len(g):
+        kind = f"ElasticNet-anchored {name}"
+    else:
+        kind = f"{name} ({n_anch} of {len(g)} per-fold winners ElasticNet-anchored)"
+    return f"{kind} ({ANCHOR})"
+
+
 def describe(winners_used: pd.DataFrame, versions: dict) -> dict:
     """One description per clock (``clock_desc``), with the F1a names (R* anchored or not)."""
-    g = winners_used[winners_used.clock == "gnn"]
-    n_anch = int(g.anchored.sum())
-    if n_anch == len(g):
-        kind = "ElasticNet-anchored GNN"
-    elif n_anch == 0:
-        kind = "GNN"
-    else:
-        kind = f"GNN ({n_anch} of {len(g)} per-fold winners ElasticNet-anchored)"
-    return {"Rstar": f"R*: {kind}, per-fold winner on the real graph arm, 3-model-seed ensemble",
+    return {"Rstar": f"R*: {anchor_kind(winners_used, 'gnn', 'GNN')}, per-fold winner on the real graph arm, "
+                     "3-model-seed ensemble",
             "Hstar": "H*: GNN-ElasticNet blend, w x R* + (1 - w) x matched ElasticNet in years, w of each outer fold",
-            "mlp": "MLP: per-fold winner, 3-model-seed ensemble",
+            "mlp": f"MLP: {anchor_kind(winners_used, 'mlp', 'MLP')}, per-fold winner, 3-model-seed ensemble",
             "Hmlp": "H_MLP: MLP-ElasticNet blend, w x MLP + (1 - w) x matched ElasticNet in years, w of each fold",
             "menet": versions["menet"], "enet10k": versions["enet10k"]}
 
@@ -772,11 +802,15 @@ def _csv_bytes(df: pd.DataFrame) -> bytes:
     return df.to_csv(index=False, lineterminator="\n").encode()
 
 
-def score(runs, frozen_run=None, enet10k=None, samples: pd.DataFrame | None = None, write: bool = True) -> dict:
+def score(runs, frozen_run=None, enet10k=None, samples: pd.DataFrame | None = None) -> dict:
     """The one scoring after F2. ``runs``: the S5 run folders (or --out-tags) of the nested winners;
     ``frozen_run``: the S5 run of the frozen R* on lso_s0-s9 (optional, descriptive);
     ``enet10k``: the 10k-CpG ElasticNet prediction files (default results/elasticnet/);
-    ``samples``: the sample table (default ``load_samples()``). Returns the tables by name."""
+    ``samples``: the sample table (default ``load_samples()``). Returns the tables by name.
+
+    It always writes results/dev_lk_push/score/ before it prints, so a second call is refused by
+    the gate: there is no way to compute the test result without recording it.
+    """
     run_dirs = [as_run_dir(r) for r in runs]
     frozen_dir = as_run_dir(frozen_run) if frozen_run else None
     enet_paths = [Path(p) for p in (enet10k or [default_enet10k()])]
@@ -807,8 +841,7 @@ def score(runs, frozen_run=None, enet10k=None, samples: pd.DataFrame | None = No
         enet_version=lambda d: d.series.map(lambda x: enet_of([x], versions)))
     if frozen_dir is not None:
         tables["frozen_rstar"] = frozen_table(load_outer([frozen_dir]), freeze, samples, enet_paths, versions)
-    if write:
-        write_outputs(tables, freeze, run_dirs, frozen_dir, enet_paths, versions)
+    write_outputs(tables, freeze, run_dirs, frozen_dir, enet_paths, versions)
     report(tables)
     return tables
 
@@ -834,23 +867,29 @@ def write_outputs(tables: dict, freeze: dict, run_dirs, frozen_dir, enet_paths, 
     files["clock_predictions.csv.gz"] = hashlib.sha256(data).hexdigest()
     inputs = {rel(p): sha256_file(p) for p in [push_io.freeze_path()] + [push_io.push_root() / n for n in FREEZE_HASHED]
               + list(enet_paths)}
-    for d in run_dirs + ([frozen_dir] if frozen_dir else []):
+    scored = run_dirs + ([frozen_dir] if frozen_dir else [])
+    for d in scored:
         for p in sorted(d.rglob("*")):
             if p.is_file():
                 inputs[rel(p)] = sha256_file(p)
+    # Disclosure: every other S5 run folder (a retry under a new --out-tag, a stopped run, ...).
+    outer_root, used, unscored = push_io.push_root() / "outer", {Path(d).resolve() for d in scored}, []
+    if outer_root.exists():
+        unscored = sorted(rel(p) for p in outer_root.iterdir() if p.is_dir() and p.resolve() not in used)
     manifest = {"scored_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                 "frozen_commit": freeze["commit"], "git": push_io.git_state(),
                 "rule": "protocol_p1.md section 8, F1a (2026-10-31 07:33) and the 08:02 entry",
                 "nested_fold_seeds": list(NESTED_SEEDS), "reps": list(REPS), "alpha": ALPHA, "margin": MARGIN,
                 "mae_scales": {"tests": SCALE_COHORT, "beats_pooled": SCALE_POOLED, "cells": SCALE_CELL},
-                "enet_versions": versions, "runs": [rel(d) for d in run_dirs],
-                "frozen_run": rel(frozen_dir) if frozen_dir else None, "inputs_sha256": inputs, "outputs_sha256": files}
+                "enet_versions": {**versions, "anchor": ANCHOR}, "runs": [rel(d) for d in run_dirs],
+                "frozen_run": rel(frozen_dir) if frozen_dir else None, "outer_runs_not_scored": unscored,
+                "inputs_sha256": inputs, "outputs_sha256": files}
     push_io.atomic_write(out / "manifest.json", (json.dumps(manifest, indent=2) + "\n").encode())
     return out
 
 
 def report(tables: dict) -> None:
-    """Print the primary test and the graph readings, with their MAE scale and ElasticNet version."""
+    """Print the primary test and the graph readings, with the MAE scale and ElasticNet version."""
     P = tables["primary"]
     print(f"Primary test (nested lso_s0 + lso_s1, {EXPECTED_UNITS} units, df {EXPECTED_DF}); scale: {SCALE_COHORT}; "
           f"d = MAE(bar) - MAE(clock); Holm over the 4 pairs; pooled scale: {SCALE_POOLED}")
