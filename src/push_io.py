@@ -35,9 +35,11 @@ Guards. Every write is atomic (temp file, then ``os.replace``). Per fit the orde
 file of the unit, then the predictions, then the inner_fits.csv row, so a fit listed there always
 has its predictions (``done_keys`` is the resume key). No column may be named like a test metric
 (``check_columns``), no written SampleID may be in the outer test fold
-(``assert_no_outer_test_rows``), and every SampleID written for a unit is one of its va rows.
-``check_push_folder`` refuses any folder outside results/dev_lk_push/ and a folder that holds an
-earlier run unless --resume; ``start_run`` refuses a resume with other args or another commit.
+(``assert_no_outer_test_rows``; the test fold is given by SampleID, so the check cannot compare
+IDs with row positions), and every SampleID written for a unit is one of its va rows.
+``check_push_folder`` refuses any folder outside results/dev_lk_push/, a folder that holds an
+earlier run unless --resume, and kind outer while results/dev_lk_push/freeze_F2.json is absent;
+``start_run`` refuses a resume with other args or another commit.
 
 Readers for the inner selection (C10): ``load_inner`` (a long table joined with rows/),
 ``inner_scores`` (cohort-mean and pooled MAE in years per fold seed, fold, config, arm and rep)
@@ -71,11 +73,13 @@ MODES = {"runs": "val_only", "smoke": "smoke", "outer": "outer_after_f2"}
 TAG_RE = re.compile(r"^_[a-z]{2}_[a-z0-9_]+$")       # AGENTS.md "Results": _<initials>_<topic>
 UNIT_RE = re.compile(r"^s(\d+)_f(\d+)_r(\d+)$")
 OUTER_RE = re.compile(r"^outer_s(\d+)_f(\d+)\.csv\.gz$")
+TMP_RE = re.compile(r"^\..+\.\d+\.tmp$")              # atomic_write's temp files
 
 # Column names that would hold a test metric. ``check_columns`` also refuses any name with the
-# word "test" in it (test_mae, n_test, "Test MAE", test1), but not words like "latest".
+# word "test", "te" (train_gnn's key of the outer test rows) or "outer" in it (test_mae, n_test,
+# "Test MAE", test1, mae_te, outer_mae), but not words like "latest" or "rate".
 FORBIDDEN_COLUMNS = frozenset({"test_mae", "n_test"})
-_TEST_WORD = re.compile(r"(?i)(^|[^a-z])test([^a-z]|$)")
+_TEST_WORD = re.compile(r"(?i)(^|[^a-z])(test|te|outer)([^a-z]|$)")
 
 ROWS_COLUMNS = ("SampleID", "cohort", "DatasetID", "Platform", "age")
 PRED_COLUMNS = ("SampleID", "config_id", "arm", "rep", "pred")
@@ -130,11 +134,13 @@ SMOKE_OPTIONAL = ("config_id", "arm")
 # Deterministic fits: their "3-seed ensemble" is rep 0 alone (Q6; the matched ElasticNet).
 DETERMINISTIC_ARCHS = ("menet",)
 
-# Keys that never enter config_id: which fits run (not how), labels and modes, run control,
-# hardware and memory only, a path (the shared list enters through its sha256), and the
-# identifiers of one fit or arm. Everything else that ``resolved_settings`` gets is hashed.
+# Keys that never enter config_id: which fits run (not how; push runs are LSO only, and
+# matched_enet's --fold-seeds and --grid name units and a grid file whose row values enter on
+# their own), labels and modes, run control, hardware and memory only, a path (the shared list
+# enters through its sha256), and the identifiers of one fit or arm. Everything else that
+# ``resolved_settings`` gets is hashed.
 ID_EXCLUDED = frozenset({
-    "models", "seeds", "folds", "rotations", "reps", "fold_models",
+    "models", "protocols", "seeds", "fold_seeds", "folds", "rotations", "reps", "fold_models", "grid",
     "family", "stage", "out_tag", "label_secondary", "val_only", "smoke", "outer_after_f2",
     "resume", "overwrite", "plot_only", "summarize_only", "final",
     "device", "gpu_mem_fraction",
@@ -221,33 +227,69 @@ def check_columns(columns) -> None:
                           "before F2")
 
 
-def _id_set(ids) -> set[str]:
-    """The IDs as a set of strings (row positions and SampleIDs alike).
-
-    A guard prefers a false alarm to a missed overlap, so both sides become strings.
-    """
+def _id_values(ids) -> list:
+    """The IDs as a plain list (numpy and pandas values become Python ones)."""
     if ids is None:
-        return set()
-    return {str(x) for x in (ids.tolist() if hasattr(ids, "tolist") else list(ids))}
+        return []
+    return ids.tolist() if hasattr(ids, "tolist") else list(ids)
+
+
+def _id_kind(values: list) -> str | None:
+    """'id' if every value is a string (SampleIDs), 'position' if every value is an integer
+    (row positions), 'mixed' otherwise, and None for no values."""
+    if not values:
+        return None
+    if all(isinstance(x, str) for x in values):
+        return "id"
+    if all(isinstance(x, (int, np.integer)) and not isinstance(x, (bool, np.bool_)) for x in values):
+        return "position"
+    return "mixed"
+
+
+def _id_set(ids) -> set[str]:
+    """The IDs as a set of strings (row positions and SampleIDs alike)."""
+    return {str(x) for x in _id_values(ids)}
 
 
 def assert_no_outer_test_rows(ids, te_ids) -> None:
-    """Stop with SealedError if any of ``ids`` is in the outer test fold ``te_ids``."""
-    both = _id_set(ids) & _id_set(te_ids)
+    """Stop with SealedError if any of ``ids`` is in the outer test fold ``te_ids``.
+
+    Both must be SampleIDs or both row positions: SampleIDs compared with positions never
+    overlap, so the check would pass without checking anything.
+    """
+    a, b = _id_values(ids), _id_values(te_ids)
+    kinds = {_id_kind(a), _id_kind(b)} - {None}
+    if len(kinds) > 1 or "mixed" in kinds:
+        raise SealedError(f"assert_no_outer_test_rows compares {' with '.join(sorted(kinds))}: give both as "
+                          "SampleIDs or both as row positions")
+    both = {str(x) for x in a} & {str(x) for x in b}
     if both:
         raise SealedError(f"{len(both)} outer-test row(s) would be used or written, e.g. {sorted(both)[:3]}")
+
+
+def require_freeze(kind: str) -> None:
+    """Stop for kind outer (S5: outer-test predictions) unless the F2 freeze file exists.
+
+    This only checks that F2 has happened; the S5 path (C4, C8) also checks the commit and the
+    sha256s named in the freeze file.
+    """
+    if kind == "outer" and not freeze_path().exists():
+        raise SystemExit(f"push runs of kind outer (S5, --outer-after-f2) write outer-test predictions and run "
+                         f"only after F2; {freeze_path()} does not exist")
 
 
 def check_push_folder(out, resume: bool) -> str:
     """Stop unless ``out`` is a push run folder that this run may write. Returns its kind.
 
-    Refused: any folder outside results/dev_lk_push/<runs|smoke|outer>/<tag>/; a folder that
-    holds files of an earlier run, unless ``resume``; and with ``resume``, files without a
+    Refused: any folder outside results/dev_lk_push/<runs|smoke|outer>/<tag>/; kind outer (S5
+    writes outer-test predictions) while results/dev_lk_push/freeze_F2.json is absent; a folder
+    that holds files of an earlier run, unless ``resume``; and with ``resume``, files without a
     config.json (not a push run that can be continued). With ``resume``, ``start_run`` then
     checks that the args and the commit are the same.
     """
     out = Path(out)
     kind, tag = locate(out)
+    require_freeze(kind)
     if out.exists() and not out.is_dir():
         raise SystemExit(f"{out} exists and is not a folder")
     files = sorted(p for p in out.rglob("*") if p.is_file()) if out.exists() else []
@@ -342,9 +384,13 @@ def compact_settings(model: str, resolved: dict) -> str:
 
 
 def git_state(repo=None) -> dict:
-    """The commit of ``repo`` (default: this clone), whether its tracked files are unchanged
-    (``clean``; untracked files such as new run outputs do not count), and the sha256 of
-    ``git diff HEAD`` (the same for every clean tree; it changes when uncommitted code changes).
+    """The commit of ``repo`` (default: this clone), whether the tree matches it (``clean``), and
+    ``diff_sha256``, which changes when uncommitted code changes.
+
+    ``clean``: no tracked file is changed and src/ has no untracked file (new code a run could
+    import). Other untracked files, such as new run outputs, do not count. ``diff_sha256``: the
+    sha256 of ``git diff HEAD`` without results/third_party/, plus the paths and bytes of the
+    untracked src/ files; it is the same for every clean tree.
 
     Tests replace this function with monkeypatch (the test seam), so they need no git.
     """
@@ -361,10 +407,15 @@ def git_state(repo=None) -> dict:
 
     commit = git("rev-parse", "HEAD").decode().strip()
     changed = git("status", "--porcelain", "--untracked-files=no").decode().strip()
-    # Text diff only: files marked -diff (the closed per-epoch logs) show as one "Binary files
-    # differ" line, so their content is never read. The diff is hashed, never printed.
-    diff = git("diff", "HEAD", "--no-ext-diff", "--no-textconv")
-    return {"commit": commit, "clean": not changed, "diff_sha256": hashlib.sha256(diff).hexdigest()}
+    new_code = sorted(p for p in git("ls-files", "--others", "--exclude-standard", "-z", "--", "src")
+                      .decode().split("\0") if p)
+    # The diff leaves out results/third_party/, the folder of the closed per-epoch logs (they are
+    # also marked -diff), so no closed content enters it. It is hashed, never printed.
+    h = hashlib.sha256(git("diff", "HEAD", "--no-ext-diff", "--no-textconv", "--", ".",
+                           ":(exclude)results/third_party"))
+    for p in new_code:
+        h.update(b"\0" + p.encode() + b"\0" + (repo / p).read_bytes())
+    return {"commit": commit, "clean": not changed and not new_code, "diff_sha256": h.hexdigest()}
 
 
 def _utc_now() -> str:
@@ -610,13 +661,15 @@ class InnerWriter:
         self.kind, self.tag = locate(self.out)
         if self.kind not in ("runs", "outer"):
             raise SystemExit(f"InnerWriter writes kind runs or outer, not {self.kind}")
+        require_freeze(self.kind)
         if not (self.out / "config.json").exists():
             raise RuntimeError(f"{self.out}: no config.json; call start_run first")
         cfg = read_config(self.out)
         self.stage, self.family, self.commit = cfg.get("stage"), cfg.get("family"), cfg.get("commit")
         self.run_tag = cfg.get("run_tag", self.tag)
         for p in self.out.rglob(".*.tmp"):           # left by a run killed inside atomic_write
-            p.unlink()
+            if TMP_RE.match(p.name):
+                p.unlink()
         self.configs: dict[tuple[str, str], dict] = {}
         self._rows: dict[str, pd.DataFrame] = {}
         self._te: dict[str, set] = {}
@@ -659,12 +712,15 @@ class InnerWriter:
     def write_rows(self, fold_seed: int, fold: int, rotation: int, rows: pd.DataFrame, te_ids) -> None:
         """Write rows/s{S}_f{F}_r{R}.csv (the va rows of a unit) before any fit of the unit.
 
-        ``te_ids`` are the SampleIDs of the outer test fold: no va row may be one of them. On
-        resume the file must be the same.
+        ``te_ids`` are the SampleIDs of the outer test fold (not row positions, and never empty):
+        no va row may be one of them. On resume the file must be the same.
         """
         unit = unit_name(fold_seed, fold, rotation)
         if self.kind == "outer" and int(rotation) != 0:
             raise ValueError("an outer (S5) run fits rotation 0 only")
+        if _id_kind(_id_values(te_ids)) != "id":
+            raise SealedError(f"rows of {unit}: te_ids must be the SampleIDs (strings) of the outer test fold, "
+                              "not row positions or nothing")
         if "SampleID" not in rows.columns and rows.index.name == "SampleID":
             rows = rows.reset_index()
         missing = [c for c in ROWS_COLUMNS if c not in rows.columns]
@@ -719,10 +775,11 @@ class InnerWriter:
         info = dict(info or {})
         check_columns(info)
         rows = self._unit_rows(unit)
+        settings = json.loads(cfg["settings"])
         row = {"stage": self.stage, "run_tag": self.run_tag, "commit": self.commit, "family": cfg["family"],
                "config_id": cfg["config_id"], "arm": cfg["arm"], "model": cfg["model"], "arch": cfg["arch"],
                "residual": cfg["residual"], "k": cfg["k"], "threshold": cfg["threshold"],
-               "max_degree": cfg["max_degree"], "settings": compact_settings(cfg["model"], json.loads(cfg["settings"])),
+               "max_degree": cfg["max_degree"], "settings": compact_settings(cfg["model"], settings),
                "fold_seed": s, "fold": f, "rotation": r, "rep": rep, "status": status}
         if rows is not None:
             row.update(n_val=len(rows), n_val_cohorts=int(rows.cohort.nunique()))
@@ -749,6 +806,8 @@ class InnerWriter:
         if row.get("gpu_min") is None and row.get("time_s") is not None and row.get("prep_s") is not None:
             share = row.get("models_sharing_prep") or 1
             row["gpu_min"] = (float(row["time_s"]) + float(row["prep_s"]) / float(share)) / 60
+        if row.get("eval_batch") is None and settings.get("eval_batch") is not None:
+            row["eval_batch"] = int(settings["eval_batch"])     # the run's --eval-batch (a cost column)
         _, old = _read_csv_rows(self.out / "inner_fits.csv")
         row["attempts"] = 1 + sum(fit_key(o) == key for o in old)
         row["finished_at"] = _utc_now()
@@ -936,6 +995,8 @@ def load_inner(run_dirs) -> pd.DataFrame:
         ok = {k for k, v in last.items() if v == "ok"}
         found = set()
         for path in sorted((d / "inner").glob("*")):
+            if TMP_RE.match(path.name):
+                continue                    # an unfinished atomic write of a killed run: never data
             m = UNIT_RE.match(path.name.removesuffix(".csv.gz")) if path.name.endswith(".csv.gz") else None
             if m is None:
                 raise SealedError(f"{path}: not an inner unit file")

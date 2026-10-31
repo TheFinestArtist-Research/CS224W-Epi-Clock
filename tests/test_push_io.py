@@ -2,7 +2,8 @@
 src/push_registry.py; S0 component C3).
 
 * Paths and guards: run folders only under results/dev_lk_push/<runs|smoke|outer>/<tag>/; a folder
-  with an earlier run needs --resume; no test-like column; no outer-test SampleID.
+  with an earlier run needs --resume; kind outer only after F2 (the freeze file); no test-like
+  column; no outer-test SampleID, and the test fold is given by SampleID, never by row position.
 * config_id: the hash of every resolved knob and run-level flag that changes a fit (amendment 5).
   The four arms, the reps and the labels of a config share it; a run-level flag changes it.
 * config.json is written at the start with ``finished`` false; a resume with other args, another
@@ -189,7 +190,8 @@ def test_config_id_changes_with_a_run_level_flag_but_not_with_labels():
     for flag, value in [("stage", "S4"), ("family", "G3"), ("out_tag", "_lk_b"), ("reps", [1, 2]),
                         ("rotations", [0]), ("seeds", [1]), ("folds", [3]), ("models", ["gcn_er"]),
                         ("resume", True), ("device", "cpu"), ("gpu_mem_fraction", 0.4), ("val_only", False),
-                        ("outer_after_f2", True), ("shared_ids", "y.csv")]:
+                        ("outer_after_f2", True), ("shared_ids", "y.csv"), ("protocols", ["random", "lso"]),
+                        ("fold_seeds", [1]), ("grid", "results/dev_lk_push/grids/enet.csv")]:
         assert cid(**{flag: value}) == base, flag                          # a label, the plan or memory
     assert push_io.config_id(push_io.resolved_settings(ns, arch="gcn", residual=True, shared_sha256="abc")) != base
     assert push_io.config_id(push_io.resolved_settings(ns, arch="gin", residual=False, shared_sha256="abc")) != base
@@ -223,6 +225,11 @@ def test_check_push_folder(push, tmp_path):
         push_io.check_push_folder(out, resume=False)
     (out / "config.json").write_text("{}")
     assert push_io.check_push_folder(out, resume=True) == "runs"
+    s5 = push_io.run_dir("outer", "_xx_s5")                                   # S5 runs only after F2
+    with pytest.raises(SystemExit, match="only after F2"):
+        push_io.check_push_folder(s5, resume=False)
+    push_io.freeze_path().write_text("{}")
+    assert push_io.check_push_folder(s5, resume=False) == "outer"
 
 
 def test_config_json_is_written_at_the_start_and_finished_at_the_end(push):
@@ -282,6 +289,7 @@ def test_write_read_resume_round_trip(push):
     assert len(fits) == 2 * 2 * 2 * 3 and set(fits.status) == {"ok"} and set(fits.attempts) == {1}
     assert set(fits.run_tag) == {TAG} and set(fits.commit) == {"a" * 40} and set(fits.stage) == {"S1"}
     assert fits.gpu_min.iloc[0] == pytest.approx((6.0 + 3.0 / 3) / 60)
+    assert set(fits.eval_batch) == {512}                                       # the run's --eval-batch
     assert json.loads(fits[fits.arm == "none"].settings.iloc[0]) == {"lr": 0.003}
     assert set(fits.n_val) == {4} and set(fits.n_val_cohorts) == {2}
 
@@ -375,10 +383,14 @@ def test_failed_fits_get_a_status_row(push):
 
 
 def test_forbidden_columns_raise(push):
-    for cols in (["test_mae"], ["n_test"], ["Test MAE"], ["mae_test"], ["test"]):
+    for cols in (["test_mae"], ["n_test"], ["Test MAE"], ["mae_test"], ["test"], ["mae_te"], ["n_te"],
+                 ["TE_MAE"], ["outer_mae"]):
         with pytest.raises(push_io.SealedError):
             push_io.check_columns(["val_mae", *cols])
-    push_io.check_columns(["val_mae_pooled", "latest_epoch", "n_val"])           # not a test word
+    push_io.check_columns(["val_mae_pooled", "latest_epoch", "n_val", "rate", "outermost"])   # not a test word
+    push_io.check_columns(push_io.FIT_COLUMNS + push_io.ROWS_COLUMNS + push_io.PRED_COLUMNS + push_io.CONFIG_COLUMNS
+                          + push_io.SMOKE_COLUMNS + push_io.SMOKE_OPTIONAL + push_registry.REGISTRY_COLUMNS
+                          + ("k_used", "best_alpha_index", "best_option", "rel_gate", "value_rel_norm"))
     out = push_io.run_dir("runs", TAG)
     push_io.start_run(out, run_args(), resume=False, shared_sha256="abc")
     w = push_io.InnerWriter(out)
@@ -399,13 +411,20 @@ def test_outer_test_ids_raise(push):
         push_io.assert_no_outer_test_rows(["a", "b"], ["b", "c"])
     with pytest.raises(push_io.SealedError):
         push_io.assert_no_outer_test_rows(np.array([3, 4]), np.array([4]))      # row positions too
+    with pytest.raises(push_io.SealedError, match="id with position"):           # never IDs vs positions
+        push_io.assert_no_outer_test_rows(["3", "4"], np.array([7, 8]))
     out = push_io.run_dir("runs", TAG)
     push_io.start_run(out, run_args(), resume=False, shared_sha256="abc")
     w = push_io.InnerWriter(out)
     rows = toy_rows(0, 0, 0)
     with pytest.raises(push_io.SealedError, match="outer-test"):
         w.write_rows(0, 0, 0, rows, te_ids=toy_te(0, 0) + [rows.SampleID[2]])
+    for vacuous in (np.array([5, 6, 7]), []):                                    # positions, or nothing
+        with pytest.raises(push_io.SealedError, match="te_ids must be the SampleIDs"):
+            w.write_rows(0, 0, 0, rows, te_ids=vacuous)
     assert not (out / "rows").exists()
+    w.write_rows(0, 0, 0, rows, te_ids=pd.Index(toy_te(0, 0), name="SampleID"))  # an Index of SampleIDs
+    assert (out / "rows" / "s0_f0_r0.csv").exists()
 
 
 def test_predictions_must_be_exactly_the_va_rows_of_a_planned_fit(push):
@@ -519,6 +538,11 @@ def test_load_inner_refuses_other_folders_and_duplicate_fits(push, tmp_path):
         push_io.load_inner([tmp_path / "results" / "gnn_pilot_xx"])
     with pytest.raises(SystemExit):
         push_io.load_inner([push_io.run_dir("smoke", "_xx_a")])
+    (a / "inner" / ".s0_f0_r0.csv.gz.4321.tmp").write_bytes(b"half a file")    # left by a killed run
+    pd.testing.assert_frame_equal(push_io.load_inner([a]), P[P.run_tag == "_xx_a"].reset_index(drop=True))
+    assert push_io.unexpected_files(a) == ["inner/.s0_f0_r0.csv.gz.4321.tmp"]
+    push_io.InnerWriter(a)                                                     # a resume removes it
+    assert push_io.unexpected_files(a) == []
     (a / "inner" / "predictions.csv.gz").write_bytes(b"")
     with pytest.raises(push_io.SealedError, match="not an inner unit file"):
         push_io.load_inner([a])
@@ -528,6 +552,11 @@ def test_load_inner_refuses_other_folders_and_duplicate_fits(push, tmp_path):
 def test_outer_run_writes_outer_predictions_of_the_test_rows_only(push):
     out = push_io.run_dir("outer", "_xx_s5")
     args = run_args(out_tag="_xx_s5", folds=[0], rotations=[0], reps=[0])
+    with pytest.raises(SystemExit, match="only after F2"):                    # before F2: nothing written
+        push_io.start_run(out, args, resume=False, shared_sha256="abc")
+    assert not out.exists()
+    push.root.mkdir(parents=True)
+    push_io.freeze_path().write_text("{}")                                    # a synthetic F2
     push_io.start_run(out, args, resume=False, shared_sha256="abc")
     assert push_io.read_config(out)["mode"] == "outer_after_f2"
     w = push_io.InnerWriter(out)
@@ -551,6 +580,9 @@ def test_outer_run_writes_outer_predictions_of_the_test_rows_only(push):
     (out / "outer_s0_f0.csv.gz").unlink()
     assert push_io.done_keys(out) == set()                                    # no outer file: not done
     assert push_io.unexpected_files(out) == []
+    push_io.freeze_path().unlink()
+    with pytest.raises(SystemExit, match="only after F2"):                    # the writer checks too
+        push_io.InnerWriter(out)
 
 
 def test_smoke_csv_takes_time_and_memory_columns_only(push):
@@ -577,11 +609,25 @@ def test_git_state_reads_the_commit_and_the_clean_flag(tmp_path):
 
     git("init", "-q")
     (tmp_path / "a.txt").write_text("a\n")
-    git("add", "a.txt")
+    (tmp_path / "results" / "third_party" / "x").mkdir(parents=True)
+    (tmp_path / "results" / "third_party" / "x" / "notes.txt").write_text("n\n")
+    git("add", "a.txt", "results")
     git("commit", "-q", "-m", "start")
     s = push_io.git_state(tmp_path)
     assert len(s["commit"]) == 40 and s["clean"] is True
     (tmp_path / "new_output.csv").write_text("x\n")                          # untracked: still clean
+    assert push_io.git_state(tmp_path) == s
+    (tmp_path / "results" / "third_party" / "x" / "notes.txt").write_text("m\n")
+    t = push_io.git_state(tmp_path)                                         # not in the diff hash
+    assert t["clean"] is False and t["diff_sha256"] == s["diff_sha256"]
+    git("checkout", "--", "results")
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "push_new.py").write_text("X = 1\n")                 # untracked new code
+    t = push_io.git_state(tmp_path)
+    assert t["clean"] is False and t["diff_sha256"] != s["diff_sha256"]
+    (tmp_path / "src" / "push_new.py").write_text("X = 2\n")
+    assert push_io.git_state(tmp_path)["diff_sha256"] != t["diff_sha256"]
+    (tmp_path / "src" / "push_new.py").unlink()
     assert push_io.git_state(tmp_path) == s
     (tmp_path / "a.txt").write_text("b\n")
     t = push_io.git_state(tmp_path)
@@ -638,6 +684,16 @@ def test_collect_marks_a_crashed_unit_exit_5_and_later_units_not_run(push, monke
     assert failed.attempts.iloc[0] == 2 and np.isnan(failed.val_mae_cohort.iloc[0])
     never = reg[reg.run_tag == "_xx_never"]
     assert never[["model", "status", "attempts"]].values.tolist() == [["gin", "exit_other", 1]]
+
+
+def test_unit_order_follows_the_run_args():
+    """The registry finds the unit a crashed job stopped in by the run's own visiting order."""
+    units = {(0, 0, 0), (1, 0, 0), (0, 2, 1), (0, 2, 0)}
+    args = {"seeds": [1, 0], "folds": [0, 2], "rotations": [0, 1]}
+    assert push_registry.unit_order({"args": args}, units) == [(1, 0, 0), (0, 0, 0), (0, 2, 0), (0, 2, 1)]
+    enet = {"fold_seeds": [1, 0], "folds": [2, 0]}                            # matched_enet's flag name
+    assert push_registry.unit_order({"args": enet}, units) == [(1, 0, 0), (0, 2, 0), (0, 2, 1), (0, 0, 0)]
+    assert push_registry.unit_order({}, units) == sorted(units)               # numeric order otherwise
 
 
 def test_collect_records_a_job_that_stopped_before_its_plan_and_a_running_attempt(push):

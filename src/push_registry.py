@@ -115,15 +115,17 @@ def plan_keys(configs: pd.DataFrame) -> list[tuple]:
 
 
 def unit_order(cfg: dict, units) -> list[tuple]:
-    """Units (fold seed, fold, rotation) in the order a run visits them (its --seeds, --folds and
-    --rotations order; numeric order for values not listed)."""
+    """Units (fold seed, fold, rotation) in the order a run visits them (its --seeds, or
+    matched_enet's --fold-seeds, --folds and --rotations order; numeric order for values not
+    listed)."""
     args = cfg.get("args", {})
+    seeds = args.get("seeds", args.get("fold_seeds"))
 
     def pos(values, x):
         values = list(values or [])
         return (values.index(x), x) if x in values else (len(values), x)
 
-    return sorted(units, key=lambda u: (pos(args.get("seeds"), u[0]), pos(args.get("folds"), u[1]),
+    return sorted(units, key=lambda u: (pos(seeds, u[0]), pos(args.get("folds"), u[1]),
                                         pos(args.get("rotations"), u[2])))
 
 
