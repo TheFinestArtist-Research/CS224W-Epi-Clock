@@ -1,0 +1,1034 @@
+"""Sealed output format, guards and readers of the GNN push (S0 component C3).
+
+The push (reports/plan/plan_gnn_push.md; protocol_p1.md section 8, the F1a entry) tunes every
+clock on inner validation rows only. Its runs write only under results/dev_lk_push/<kind>/<tag>/,
+where the folder name is the --out-tag without its leading "_":
+
+  kind   runs    S1-S4 runs (``train_gnn.py --val-only``, ``matched_enet.py``)
+         smoke   time and memory only (``--smoke``): config.json and smoke.csv
+         outer   S5 runs after F2 (``--outer-after-f2``)
+
+A run folder of kind runs holds exactly these files (kind outer adds the outer_* files):
+
+  config.json                  args, mode, git commit, clean-tree flag, shared-list sha256,
+                               start and end time; written at the start, ``finished`` at the end
+  configs.csv                  one row per (config_id, arm): model, family, arch, residual, k,
+                               threshold, max_degree, settings (JSON), and the planned units
+  inner/s{S}_f{F}_r{R}.csv.gz  SampleID, config_id, arm, rep, pred (years, "%.5f")
+  rows/s{S}_f{F}_r{R}.csv      SampleID, cohort, DatasetID, Platform, age (the va rows)
+  inner_fits.csv               one row per fit: FIT_COLUMNS, then any extra info columns
+  outer_s{S}_f{F}.csv.gz       kind outer only: SampleID, config_id, arm, rep, pred
+
+S is the fold seed (lso_s<S>), F the outer fold and R the inner rotation. "cohort" is the merged
+cohort label (``data.study_groups``, the LSO unit), not the DatasetID.
+
+config_id. One config is one model recipe: every resolved knob and every run-level flag that
+changes a fit (``resolved_settings``), hashed by ``config_id``. The graph kind is not in it, so
+the four arms of one config (real, rewired, ER, empty) share a config_id; ``arm`` names the
+graph kind ("none" for the MLP, ElasticNet and LightGBM). Labels and plan flags (stage, family,
+--out-tag, --reps, --seeds, ...) are not in it either, so the S4 reps and the S5 refit of a config
+have the config_id of its S1-S3 fit. A new flag is in the hash unless it is listed in
+``ID_EXCLUDED``: a flag that does not change a fit then only splits a config in two, which is
+safe; leaving out a flag that does change it would merge two different fits.
+
+Guards. Every write is atomic (temp file, then ``os.replace``). Per fit the order is: the rows
+file of the unit, then the predictions, then the inner_fits.csv row, so a fit listed there always
+has its predictions (``done_keys`` is the resume key). No column may be named like a test metric
+(``check_columns``), no written SampleID may be in the outer test fold
+(``assert_no_outer_test_rows``), and every SampleID written for a unit is one of its va rows.
+``check_push_folder`` refuses any folder outside results/dev_lk_push/ and a folder that holds an
+earlier run unless --resume; ``start_run`` refuses a resume with other args or another commit.
+
+Readers for the inner selection (C10): ``load_inner`` (a long table joined with rows/),
+``inner_scores`` (cohort-mean and pooled MAE in years per fold seed, fold, config, arm and rep)
+and ``ensemble`` (the mean of the predictions in years over the model-seed reps).
+
+Nothing here computes, prints or writes a metric on outer-test rows.
+"""
+
+from __future__ import annotations
+
+import csv
+import gzip
+import hashlib
+import io
+import json
+import math
+import os
+import re
+import subprocess
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from config import AGENT_DIR, RESULTS_DIR
+
+KINDS = ("runs", "smoke", "outer")
+MODES = {"runs": "val_only", "smoke": "smoke", "outer": "outer_after_f2"}
+TAG_RE = re.compile(r"^_[a-z]{2}_[a-z0-9_]+$")       # AGENTS.md "Results": _<initials>_<topic>
+UNIT_RE = re.compile(r"^s(\d+)_f(\d+)_r(\d+)$")
+OUTER_RE = re.compile(r"^outer_s(\d+)_f(\d+)\.csv\.gz$")
+
+# Column names that would hold a test metric. ``check_columns`` also refuses any name with the
+# word "test" in it (test_mae, n_test, "Test MAE", test1), but not words like "latest".
+FORBIDDEN_COLUMNS = frozenset({"test_mae", "n_test"})
+_TEST_WORD = re.compile(r"(?i)(^|[^a-z])test([^a-z]|$)")
+
+ROWS_COLUMNS = ("SampleID", "cohort", "DatasetID", "Platform", "age")
+PRED_COLUMNS = ("SampleID", "config_id", "arm", "rep", "pred")
+CONFIG_COLUMNS = ("config_id", "arm", "model", "family", "arch", "residual", "k", "threshold", "max_degree",
+                  "settings", "fold_units", "rotations", "reps")
+# One fit; the resume key.
+KEY_COLUMNS = ("fold_seed", "fold", "rotation", "rep", "config_id", "arm")
+
+# inner_fits.csv and registry.csv, one row per fit (s0_spec.md section 4). Extra info columns
+# (for example ``val_mae`` or ``rel_gate`` from train_gnn) follow, in name order.
+FIT_COLUMNS = (
+    # run
+    "stage", "run_tag", "commit", "family",
+    # config
+    "config_id", "arm", "model", "arch", "residual", "k", "threshold", "max_degree", "settings",
+    # unit
+    "fold_seed", "fold", "rotation", "rep",
+    # outcome
+    "status", "attempts",
+    # rows
+    "n_train", "n_val", "n_val_cohorts",
+    # inner score, years, this rotation only (xsel: amendment 11, filled by the fitting code)
+    "val_mae_pooled", "val_mae_cohort", "val_mae_cohort_xsel",
+    # fit (best epoch or boosting round; alpha for the matched ElasticNet)
+    "best_epoch", "epochs_run", "alpha", "alpha_index", "at_grid_edge", "converged", "n_nonzero",
+    # graph
+    "n_edges", "mean_degree", "n_isolated",
+    # cost: gpu_min = (time_s + prep_s / models_sharing_prep) / 60
+    "time_s", "prep_s", "models_sharing_prep", "gpu_min", "gpu_peak_alloc_gb", "gpu_peak_reserved_gb",
+    "eval_batch",
+    # time (UTC, from the writer)
+    "finished_at",
+)
+# Columns the writer fills itself. A caller's info may repeat them only with the same value.
+_OWNED = ("stage", "run_tag", "commit", "family", "config_id", "arm", "model", "arch", "residual", "k",
+          "threshold", "max_degree", "settings", "fold_seed", "fold", "rotation", "rep", "status", "attempts",
+          "n_val", "n_val_cohorts", "val_mae_pooled", "val_mae_cohort", "finished_at")
+_STRING_COLUMNS = ("SampleID", "config_id", "arm", "model", "family", "arch", "stage", "run_tag", "commit",
+                   "settings", "status", "cohort", "DatasetID", "Platform", "finished_at")
+
+# Fit outcomes (amendment 8: in push mode a failed fit gets a row with its status, and the run goes
+# on). The registry adds not_run (a planned fit that never ran) and smoke (a smoke-test row).
+FIT_STATUSES = ("ok", "exit_3", "exit_4", "exit_5", "exit_6", "exit_other")
+STATUSES = FIT_STATUSES + ("not_run", "smoke")
+
+# smoke.csv: time and memory only (C4). config_id and arm are allowed too (they hold no score).
+SMOKE_COLUMNS = ("model", "arch", "k", "hidden", "layers", "batch", "eval_batch", "n_edges", "mean_degree",
+                 "prep_s", "time_s", "epochs_run", "sec_per_epoch", "gpu_peak_alloc_gb", "gpu_peak_reserved_gb",
+                 "ram_peak_gb", "exit_code")
+SMOKE_OPTIONAL = ("config_id", "arm")
+
+# Deterministic fits: their "3-seed ensemble" is rep 0 alone (Q6; the matched ElasticNet).
+DETERMINISTIC_ARCHS = ("menet",)
+
+# Keys that never enter config_id: which fits run (not how), labels and modes, run control,
+# hardware and memory only, a path (the shared list enters through its sha256), and the
+# identifiers of one fit or arm. Everything else that ``resolved_settings`` gets is hashed.
+ID_EXCLUDED = frozenset({
+    "models", "seeds", "folds", "rotations", "reps", "fold_models",
+    "family", "stage", "out_tag", "label_secondary", "val_only", "smoke", "outer_after_f2",
+    "resume", "overwrite", "plot_only", "summarize_only", "final",
+    "device", "gpu_mem_fraction",
+    "shared_ids",
+    "model", "arm", "graph", "fold_seed", "fold", "rotation", "rep", "seed", "config_id",
+})
+ID_REQUIRED = ("arch", "residual", "k")
+
+
+class SealedError(AssertionError):
+    """A sealed-mode guard failed (a test-like column, an outer-test row, or a row mix-up)."""
+
+
+def exit_status(code: int) -> str:
+    """The status of an exit code: 0 -> ok; 3-6 (train_gnn's EXIT_* codes) -> exit_<code>;
+    any other code -> exit_other."""
+    code = int(code)
+    if code == 0:
+        return "ok"
+    return f"exit_{code}" if code in (3, 4, 5, 6) else "exit_other"
+
+
+# ---------------------------------------------------------------------------------------------
+# Paths
+
+
+def push_root() -> Path:
+    """results/dev_lk_push/ (read at call time, so tests can move ``RESULTS_DIR``)."""
+    return RESULTS_DIR / "dev_lk_push"
+
+
+def freeze_path() -> Path:
+    """results/dev_lk_push/freeze_F2.json: written at F2; the S5 path and push_score need it."""
+    return push_root() / "freeze_F2.json"
+
+
+def registry_path() -> Path:
+    """results/dev_lk_push/registry.csv, written only by ``push_registry.py collect``."""
+    return push_root() / "registry.csv"
+
+
+def check_tag(tag: str) -> str:
+    """Return ``tag`` if it has the form _<initials>_<topic> (lower case), else stop."""
+    if not isinstance(tag, str) or not TAG_RE.match(tag):
+        raise SystemExit(f"--out-tag {tag!r} must look like _<initials>_<topic> (lower-case letters, digits and "
+                         "_), e.g. _lk_s1_enet")
+    return tag
+
+
+def run_dir(kind: str, tag: str) -> Path:
+    """results/dev_lk_push/<kind>/<tag without its leading _>/ for kind runs, smoke or outer."""
+    if kind not in KINDS:
+        raise SystemExit(f"unknown push folder kind {kind!r}; choose from {KINDS}")
+    return push_root() / kind / check_tag(tag).lstrip("_")
+
+
+def unit_name(fold_seed: int, fold: int, rotation: int) -> str:
+    """'s0_f1_r2': the file stem of one inner unit (fold seed, outer fold, rotation)."""
+    return f"s{int(fold_seed)}_f{int(fold)}_r{int(rotation)}"
+
+
+def locate(out) -> tuple[str, str]:
+    """(kind, tag) of a push run folder; stop if it is not results/dev_lk_push/<kind>/<name>/."""
+    out, root = Path(out), push_root()
+    try:
+        rel = out.resolve().relative_to(root.resolve())
+    except ValueError:
+        raise SystemExit(f"{out} is outside {root}: push runs write and read only under "
+                         "results/dev_lk_push/<runs|smoke|outer>/<tag>/") from None
+    if len(rel.parts) != 2 or rel.parts[0] not in KINDS:
+        raise SystemExit(f"{out} is not a push run folder: expected results/dev_lk_push/<runs|smoke|outer>/<tag>/")
+    return rel.parts[0], check_tag("_" + rel.parts[1])
+
+
+# ---------------------------------------------------------------------------------------------
+# Guards
+
+
+def check_columns(columns) -> None:
+    """Stop with SealedError if a column name could hold a test metric."""
+    bad = [c for c in columns if str(c) in FORBIDDEN_COLUMNS or _TEST_WORD.search(str(c))]
+    if bad:
+        raise SealedError(f"sealed outputs cannot have the column(s) {bad}: no test metric is computed or written "
+                          "before F2")
+
+
+def _id_set(ids) -> set[str]:
+    """The IDs as a set of strings (row positions and SampleIDs alike).
+
+    A guard prefers a false alarm to a missed overlap, so both sides become strings.
+    """
+    if ids is None:
+        return set()
+    return {str(x) for x in (ids.tolist() if hasattr(ids, "tolist") else list(ids))}
+
+
+def assert_no_outer_test_rows(ids, te_ids) -> None:
+    """Stop with SealedError if any of ``ids`` is in the outer test fold ``te_ids``."""
+    both = _id_set(ids) & _id_set(te_ids)
+    if both:
+        raise SealedError(f"{len(both)} outer-test row(s) would be used or written, e.g. {sorted(both)[:3]}")
+
+
+def check_push_folder(out, resume: bool) -> str:
+    """Stop unless ``out`` is a push run folder that this run may write. Returns its kind.
+
+    Refused: any folder outside results/dev_lk_push/<runs|smoke|outer>/<tag>/; a folder that
+    holds files of an earlier run, unless ``resume``; and with ``resume``, files without a
+    config.json (not a push run that can be continued). With ``resume``, ``start_run`` then
+    checks that the args and the commit are the same.
+    """
+    out = Path(out)
+    kind, tag = locate(out)
+    if out.exists() and not out.is_dir():
+        raise SystemExit(f"{out} exists and is not a folder")
+    files = sorted(p for p in out.rglob("*") if p.is_file()) if out.exists() else []
+    if not files:
+        return kind
+    names = ", ".join(p.relative_to(out).as_posix() for p in files[:3]) + (", ..." if len(files) > 3 else "")
+    where = f"results/dev_lk_push/{kind}/{out.name}"
+    if not resume:
+        raise SystemExit(f"{where} already holds outputs of an earlier run ({names}). Add --resume to continue it "
+                         "with the same args and commit, or pick a new --out-tag.")
+    if not (out / "config.json").exists():
+        raise SystemExit(f"{where} holds files ({names}) but no config.json, so it is not a push run that "
+                         "--resume can continue. Pick a new --out-tag.")
+    return kind
+
+
+# ---------------------------------------------------------------------------------------------
+# config_id
+
+
+def _canon(v):
+    """A JSON-ready canonical copy of a settings value: every number becomes a float.
+
+    So 150 and 150.0 hash alike, and numpy scalars equal Python ones. A NaN or an unknown
+    type stops, because it would hash to something that cannot be compared or read back.
+    """
+    if v is None or isinstance(v, str):
+        return v
+    if isinstance(v, (bool, np.bool_)):
+        return bool(v)
+    if isinstance(v, (int, float, np.integer, np.floating)):
+        x = float(v)
+        if not math.isfinite(x):
+            raise ValueError(f"settings value {v!r} is not finite")
+        return x
+    if isinstance(v, Path):
+        return v.as_posix()
+    if isinstance(v, (list, tuple)):
+        return [_canon(x) for x in v]
+    if isinstance(v, dict):
+        return {str(k): _canon(x) for k, x in v.items()}
+    raise TypeError(f"settings value {v!r} of type {type(v).__name__} cannot enter config_id")
+
+
+def canonical_json(resolved: dict) -> str:
+    """The canonical JSON text of a settings dict (sorted keys, numbers as floats, no spaces)."""
+    return json.dumps(_canon(dict(resolved)), sort_keys=True, separators=(",", ":"), allow_nan=False)
+
+
+def config_id(resolved: dict) -> str:
+    """The first 10 hex digits of sha1 over the canonical JSON of a config's resolved settings.
+
+    ``resolved`` holds every knob after ``model_args`` and every run-level flag that changes a
+    fit, plus ``arch`` and ``residual`` (see ``resolved_settings``). It must not hold the graph
+    kind or any unit, label or plan key (``ID_EXCLUDED``): the four arms of a config, its reps
+    and its S5 refit share one config_id.
+    """
+    bad = sorted(set(resolved) & ID_EXCLUDED)
+    if bad:
+        raise ValueError(f"config_id: {bad} name a fit, an arm, a label or the plan, not a config; leave them out "
+                         "(resolved_settings does)")
+    missing = [k for k in ID_REQUIRED if k not in resolved]
+    if missing:
+        raise ValueError(f"config_id: the resolved settings need {missing}")
+    return hashlib.sha1(canonical_json(resolved).encode()).hexdigest()[:10]
+
+
+def resolved_settings(margs, *, arch: str, residual: bool, shared_sha256: str | None) -> dict:
+    """The settings that define a config, for ``config_id``.
+
+    ``margs`` is the Namespace (or dict) of one model after ``train_gnn.model_args``: run-level
+    flags with the model's ``@key=value`` settings applied. Every key is kept except
+    ``ID_EXCLUDED``. ``arch`` and ``residual`` come from the model name (its graph kind is the
+    arm, not part of the config). ``shared_sha256`` is the sha256 of the shared-sample list
+    (None for no drop): the list changes the training and va rows, its path does not.
+    """
+    values = dict(margs) if isinstance(margs, dict) else dict(vars(margs))
+    out = {k: v for k, v in values.items() if k not in ID_EXCLUDED}
+    out.update(arch=str(arch), residual=bool(residual), shared_sha256=shared_sha256)
+    return out
+
+
+def compact_settings(model: str, resolved: dict) -> str:
+    """JSON of the model's own ``@key=value`` settings, with their resolved values (fit rows)."""
+    raw = dict(item.partition("=")[::2] for item in model.partition("@")[2].split(",") if item)
+    return json.dumps(_canon({k: resolved.get(k, v) for k, v in raw.items()}), sort_keys=True,
+                      separators=(",", ":"))
+
+
+# ---------------------------------------------------------------------------------------------
+# Git state and config.json
+
+
+def git_state(repo=None) -> dict:
+    """The commit of ``repo`` (default: this clone), whether its tracked files are unchanged
+    (``clean``; untracked files such as new run outputs do not count), and the sha256 of
+    ``git diff HEAD`` (the same for every clean tree; it changes when uncommitted code changes).
+
+    Tests replace this function with monkeypatch (the test seam), so they need no git.
+    """
+    repo = Path(repo or AGENT_DIR)
+
+    def git(*args) -> bytes:
+        try:
+            r = subprocess.run(["git", "-C", str(repo), *args], capture_output=True)
+        except FileNotFoundError:
+            raise SystemExit("git not found: push runs record their commit in config.json") from None
+        if r.returncode != 0:
+            raise SystemExit(f"git {' '.join(args)} failed in {repo}: {r.stderr.decode(errors='replace').strip()}")
+        return r.stdout
+
+    commit = git("rev-parse", "HEAD").decode().strip()
+    changed = git("status", "--porcelain", "--untracked-files=no").decode().strip()
+    # Text diff only: files marked -diff (the closed per-epoch logs) show as one "Binary files
+    # differ" line, so their content is never read. The diff is hashed, never printed.
+    diff = git("diff", "HEAD", "--no-ext-diff", "--no-textconv")
+    return {"commit": commit, "clean": not changed, "diff_sha256": hashlib.sha256(diff).hexdigest()}
+
+
+def _utc_now() -> str:
+    """The time now, UTC, e.g. '2026-10-31T15:04:05Z'."""
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _jsonable(obj):
+    """A JSON round trip of ``obj`` (tuples become lists, Paths strings, numpy scalars numbers)."""
+    def default(o):
+        if isinstance(o, Path):
+            return o.as_posix()
+        if isinstance(o, (np.integer, np.floating, np.bool_)):
+            return o.item()
+        if isinstance(o, np.ndarray):
+            return o.tolist()
+        raise TypeError(f"{o!r} of type {type(o).__name__} cannot go into config.json")
+
+    return json.loads(json.dumps(obj, default=default))
+
+
+def read_config(out) -> dict:
+    """config.json of a push run folder."""
+    return json.loads((Path(out) / "config.json").read_text(encoding="utf-8"))
+
+
+def start_run(out, args, *, resume: bool, shared_sha256: str | None, mode: str | None = None) -> dict:
+    """Check the folder and write config.json at the start of a run, with ``finished`` false.
+
+    ``args`` is the run's Namespace or dict (all flags). With ``resume`` and an earlier
+    config.json, the run continues only if every arg except ``resume`` is the same, and the
+    commit, the uncommitted code (``diff_sha256``) and the shared list are the same; the resume
+    is recorded. A changed eval batch or other flag is a new config: give it a new --out-tag.
+    Returns the config dict.
+    """
+    out = Path(out)
+    kind = check_push_folder(out, resume)
+    args = _jsonable(dict(args) if isinstance(args, dict) else dict(vars(args)))
+    state = git_state()
+    path, now = out / "config.json", _utc_now()
+    if resume and path.exists():
+        cfg = read_config(out)
+        old = {k: v for k, v in cfg["args"].items() if k != "resume"}
+        new = {k: v for k, v in args.items() if k != "resume"}
+        diff = sorted(k for k in set(old) | set(new) if old.get(k, "<missing>") != new.get(k, "<missing>"))
+        if diff:
+            raise SystemExit(f"--resume: this run's args differ from the stopped run's config.json in {diff}. "
+                             "Resume with the same args, or start a new run with a new --out-tag.")
+        if (cfg["commit"], cfg.get("diff_sha256")) != (state["commit"], state["diff_sha256"]):
+            raise SystemExit(f"--resume: the code differs from the stopped run's (commit {cfg['commit']}, "
+                             f"now {state['commit']}; or uncommitted changes differ). Resume from the same "
+                             "commit, or start a new run with a new --out-tag.")
+        if cfg.get("shared_sha256") != shared_sha256:
+            raise SystemExit("--resume: the shared-sample list differs from the stopped run's")
+        cfg["resumes"] = cfg.get("resumes", []) + [{"at": now, "clean": state["clean"]}]
+        cfg.update(finished=False, finished_at=None)
+    else:
+        cfg = {"kind": kind, "mode": mode or MODES[kind], "run_tag": "_" + out.name, "stage": args.get("stage"),
+               "family": args.get("family"), "commit": state["commit"], "clean": state["clean"],
+               "diff_sha256": state["diff_sha256"], "shared_sha256": shared_sha256, "started_at": now,
+               "finished_at": None, "finished": False, "resumes": [], "args": args}
+    out.mkdir(parents=True, exist_ok=True)
+    _write_json(path, cfg)
+    return cfg
+
+
+def finish_run(out) -> dict:
+    """Set ``finished`` and the end time in config.json (the last write of a run)."""
+    cfg = read_config(out)
+    cfg.update(finished=True, finished_at=_utc_now())
+    _write_json(Path(out) / "config.json", cfg)
+    return cfg
+
+
+# ---------------------------------------------------------------------------------------------
+# Low-level writing
+
+
+def atomic_write(path: Path, data: bytes) -> None:
+    """Write ``data`` to a temp file next to ``path``, then move it into place in one step.
+
+    A reader sees the old file or the new one, never half of one. On Windows a virus scanner
+    can hold a new file for a moment, so a refused move is retried a few times.
+    """
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    with open(tmp, "wb") as fh:
+        fh.write(data)
+        fh.flush()
+        os.fsync(fh.fileno())
+    for attempt in range(10):
+        try:
+            os.replace(tmp, path)
+            return
+        except PermissionError:
+            if attempt == 9:
+                raise
+            time.sleep(0.1 * (attempt + 1))
+
+
+def _write_json(path: Path, obj) -> None:
+    """Atomic JSON write with "\\n" line ends."""
+    atomic_write(path, (json.dumps(obj, indent=2) + "\n").encode())
+
+
+def _fmt(v) -> str:
+    """One CSV cell: '' for None or NaN, repr for floats (exact round trip), JSON for lists."""
+    if v is None:
+        return ""
+    if isinstance(v, (bool, np.bool_)):
+        return str(bool(v))
+    if isinstance(v, (int, np.integer)):
+        return str(int(v))
+    if isinstance(v, (float, np.floating)):
+        return "" if math.isnan(v) else repr(float(v))
+    if isinstance(v, str):
+        return v
+    if isinstance(v, (dict, list, tuple)):
+        return json.dumps(_jsonable(v), sort_keys=True, separators=(",", ":"))
+    if hasattr(v, "tolist"):                       # numpy arrays, torch tensors
+        return _fmt(v.tolist())
+    raise TypeError(f"cannot write {v!r} of type {type(v).__name__} into a CSV cell")
+
+
+def _csv_text(header, rows) -> str:
+    """CSV text ("\\n" line ends) of ``rows`` (dicts of cells that are already strings)."""
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\n")
+    w.writerow(header)
+    for r in rows:
+        w.writerow([r.get(c, "") for c in header])
+    return buf.getvalue()
+
+
+def _read_csv_rows(path: Path) -> tuple[list[str], list[dict]]:
+    """Header and rows (dicts of strings) of a CSV file written here; ([], []) if it is missing."""
+    if not Path(path).exists():
+        return [], []
+    with open(path, newline="", encoding="utf-8") as fh:
+        reader = csv.reader(fh)
+        header = next(reader, [])
+        return header, [dict(zip(header, row)) for row in reader]
+
+
+def _append_csv_row(path: Path, row: dict, columns) -> None:
+    """Append one row to a CSV with fixed leading ``columns`` and extra columns in name order.
+
+    Earlier rows keep their exact text. The whole file is rewritten atomically, so a crash
+    leaves the old file or the new one.
+    """
+    header, rows = _read_csv_rows(path)
+    extras = sorted((set(header) | set(row)) - set(columns))
+    header = list(columns) + extras
+    rows.append({k: _fmt(v) for k, v in row.items()})
+    atomic_write(path, _csv_text(header, rows).encode())
+
+
+def _gzip_bytes(text: str) -> bytes:
+    """gzip with mtime 0, so equal text gives equal bytes (resumed and uninterrupted runs match)."""
+    return gzip.compress(text.encode(), mtime=0)
+
+
+def _read_pred_text(path: Path) -> pd.DataFrame:
+    """A predictions file as strings (rewriting keeps earlier rows byte for byte)."""
+    if not Path(path).exists():
+        return pd.DataFrame(columns=list(PRED_COLUMNS), dtype=str)
+    return pd.read_csv(path, dtype=str, keep_default_na=False)
+
+
+def _update_pred_file(path: Path, block: pd.DataFrame, cid: str, arm: str, rep: int) -> None:
+    """Put the predictions of one fit into a unit file, replacing any earlier block of that fit.
+
+    An earlier block can only be left by an interrupted fit (no inner_fits.csv row). Blocks are
+    kept in (config_id, arm, rep) order, so the file does not depend on the order of the fits.
+    """
+    old = _read_pred_text(path)
+    old = old[~((old.config_id == cid) & (old.arm == arm) & (old.rep == str(int(rep))))]
+    new = pd.DataFrame({"SampleID": block.SampleID.astype(str).to_numpy(), "config_id": cid, "arm": arm,
+                        "rep": str(int(rep)), "pred": [f"{x:.5f}" for x in block.pred]})
+    both = pd.concat([old, new], ignore_index=True) if len(old) else new
+    order = both.assign(_rep=both.rep.astype(int)).sort_values(["config_id", "arm", "_rep"], kind="stable").index
+    both = both.loc[order, list(PRED_COLUMNS)]
+    atomic_write(path, _gzip_bytes(both.to_csv(index=False, lineterminator="\n")))
+
+
+def read_fits(path: Path) -> pd.DataFrame:
+    """inner_fits.csv (or registry.csv) with the ID and label columns as strings."""
+    if not Path(path).exists():
+        return pd.DataFrame(columns=list(FIT_COLUMNS))
+    header = pd.read_csv(path, nrows=0).columns
+    return pd.read_csv(path, dtype={c: str for c in _STRING_COLUMNS if c in header}, keep_default_na=True)
+
+
+def fit_key(row) -> tuple:
+    """The KEY_COLUMNS tuple of a row (ints for the unit, strings for config_id and arm)."""
+    return (int(row["fold_seed"]), int(row["fold"]), int(row["rotation"]), int(row["rep"]), str(row["config_id"]),
+            str(row["arm"]))
+
+
+def cohort_mean_mae(err, cohort) -> float:
+    """The mean over cohorts of each cohort's mean absolute error (inner score, years)."""
+    return float(pd.Series(np.asarray(err, dtype=np.float64)).groupby(np.asarray(cohort)).mean().mean())
+
+
+def rows_frame(samples: pd.DataFrame, cohorts, idx) -> pd.DataFrame:
+    """The rows/ table of the rows ``idx`` (positions in ``samples``, the matrix rows).
+
+    ``samples`` is indexed by SampleID with DatasetID, Platform and Age; ``cohorts`` is
+    ``data.study_groups(samples)``. train_gnn and matched_enet both use this, so their rows match.
+    """
+    idx = np.asarray(idx)
+    return pd.DataFrame({"SampleID": samples.index[idx].astype(str), "cohort": np.asarray(cohorts)[idx].astype(str),
+                         "DatasetID": samples["DatasetID"].to_numpy()[idx].astype(str),
+                         "Platform": samples["Platform"].to_numpy()[idx].astype(str),
+                         "age": samples["Age"].to_numpy(dtype=np.float64)[idx]})
+
+
+# ---------------------------------------------------------------------------------------------
+# Writer
+
+
+class InnerWriter:
+    """Writes the sealed outputs of one push run folder (kind runs or outer).
+
+    Use, after ``start_run``::
+
+        w = InnerWriter(out)
+        ids = w.set_configs([{"model": m, "arm": arm, "resolved": res, "fold_units": [(0, 0), ...],
+                              "rotations": [0, 1, 2], "reps": [0]}, ...])
+        done = done_keys(out)                                # with --resume
+        w.write_rows(s, f, r, rows_frame(samples, cohorts, va), te_ids=samples.index[te])
+        w.write_fit(s, f, r, rep, cid, arm, pred=va_pred_years, info=info)       # status "ok"
+        w.write_fit(s, f, r, rep, cid, arm, status="exit_5", info={...})         # a failed fit
+        finish_run(out)
+
+    It computes the inner scores itself (pooled and cohort-mean MAE in years on the unit's va
+    rows), so every component scores the same way.
+    """
+
+    def __init__(self, out):
+        self.out = Path(out)
+        self.kind, self.tag = locate(self.out)
+        if self.kind not in ("runs", "outer"):
+            raise SystemExit(f"InnerWriter writes kind runs or outer, not {self.kind}")
+        if not (self.out / "config.json").exists():
+            raise RuntimeError(f"{self.out}: no config.json; call start_run first")
+        cfg = read_config(self.out)
+        self.stage, self.family, self.commit = cfg.get("stage"), cfg.get("family"), cfg.get("commit")
+        self.run_tag = cfg.get("run_tag", self.tag)
+        for p in self.out.rglob(".*.tmp"):           # left by a run killed inside atomic_write
+            p.unlink()
+        self.configs: dict[tuple[str, str], dict] = {}
+        self._rows: dict[str, pd.DataFrame] = {}
+        self._te: dict[str, set] = {}
+
+    # -- configs -------------------------------------------------------------------------------
+
+    def set_configs(self, configs: list[dict]) -> list[str]:
+        """Write configs.csv once, before any fit; on resume it must be the same. Returns the ids.
+
+        Each dict: ``model`` (full name), ``arm`` (graph kind, "none" without a graph),
+        ``resolved`` (``resolved_settings``), the plan ``fold_units`` [(fold seed, fold), ...],
+        ``rotations`` and ``reps``, and optionally ``family`` (default: the run's).
+        """
+        rows = []
+        for c in configs:
+            res = c["resolved"]
+            rows.append({"config_id": config_id(res), "arm": str(c["arm"]), "model": str(c["model"]),
+                         "family": c.get("family", self.family), "arch": res["arch"], "residual": bool(res["residual"]),
+                         "k": int(res["k"]), "threshold": res.get("threshold"), "max_degree": res.get("max_degree"),
+                         "settings": canonical_json(res),
+                         "fold_units": [[int(s), int(f)] for s, f in c["fold_units"]],
+                         "rotations": [int(r) for r in c["rotations"]], "reps": [int(r) for r in c["reps"]]})
+        keys = [(r["config_id"], r["arm"]) for r in rows]
+        if len(set(keys)) != len(keys):
+            raise ValueError("set_configs: a (config_id, arm) pair is listed twice (the same model twice?)")
+        if self.kind == "outer" and any(r["rotations"] != [0] for r in rows):
+            raise ValueError("an outer (S5) run fits rotation 0 only")
+        text = _csv_text(CONFIG_COLUMNS, [{k: _fmt(v) for k, v in r.items()} for r in rows])
+        path = self.out / "configs.csv"
+        if path.exists() and path.read_text(encoding="utf-8") != text:
+            raise SystemExit(f"{path}: the planned configs differ from the stopped run's; resume with the same "
+                             "models and plan, or start a new run")
+        if not path.exists():
+            atomic_write(path, text.encode())
+        self.configs = {k: r for k, r in zip(keys, rows)}
+        return [r["config_id"] for r in rows]
+
+    # -- rows ----------------------------------------------------------------------------------
+
+    def write_rows(self, fold_seed: int, fold: int, rotation: int, rows: pd.DataFrame, te_ids) -> None:
+        """Write rows/s{S}_f{F}_r{R}.csv (the va rows of a unit) before any fit of the unit.
+
+        ``te_ids`` are the SampleIDs of the outer test fold: no va row may be one of them. On
+        resume the file must be the same.
+        """
+        unit = unit_name(fold_seed, fold, rotation)
+        if self.kind == "outer" and int(rotation) != 0:
+            raise ValueError("an outer (S5) run fits rotation 0 only")
+        if "SampleID" not in rows.columns and rows.index.name == "SampleID":
+            rows = rows.reset_index()
+        missing = [c for c in ROWS_COLUMNS if c not in rows.columns]
+        if missing:
+            raise ValueError(f"rows of {unit}: missing columns {missing}")
+        rows = rows.loc[:, list(ROWS_COLUMNS)].reset_index(drop=True)
+        rows = rows.astype({"SampleID": str, "cohort": str, "DatasetID": str, "Platform": str})
+        rows["age"] = rows["age"].astype(np.float64)
+        if rows.empty or rows.SampleID.duplicated().any() or not np.isfinite(rows.age).all():
+            raise ValueError(f"rows of {unit}: empty, duplicated SampleIDs or non-finite ages")
+        assert_no_outer_test_rows(rows.SampleID, te_ids)
+        text = _csv_text(ROWS_COLUMNS, [{k: _fmt(v) for k, v in r.items()} for r in rows.to_dict("records")])
+        path = self.out / "rows" / f"{unit}.csv"
+        if path.exists() and path.read_text(encoding="utf-8") != text:
+            raise SealedError(f"{path}: the va rows differ from the stopped run's")
+        if not path.exists():
+            atomic_write(path, text.encode())
+        self._rows[unit] = rows
+        self._te[unit] = _id_set(te_ids)
+
+    def _unit_rows(self, unit: str) -> pd.DataFrame | None:
+        """The va rows of a unit (from memory, else from its rows/ file), or None."""
+        if unit not in self._rows:
+            path = self.out / "rows" / f"{unit}.csv"
+            if not path.exists():
+                return None
+            self._rows[unit] = pd.read_csv(path, dtype={c: str for c in ROWS_COLUMNS if c != "age"})
+        return self._rows[unit]
+
+    # -- fits ----------------------------------------------------------------------------------
+
+    def write_fit(self, fold_seed: int, fold: int, rotation: int, rep: int, config_id: str, arm: str,
+                  pred=None, info: dict | None = None, status: str = "ok", outer_pred=None) -> dict:
+        """Write one fit: its va predictions (years), then its inner_fits.csv row. Returns the row.
+
+        ``pred``: the va predictions in years, as an array in the order of the unit's rows/ file
+        or a Series indexed by SampleID with exactly those rows. ``status`` "ok" needs ``pred``;
+        a failed fit (exit_3 ... exit_other) has none. ``info``: the fit's other columns
+        (``FIT_COLUMNS`` and any extras); keys the writer fills itself must agree if given.
+        ``outer_pred`` (kind outer only, required there): a Series of outer-test predictions in
+        years, indexed by exactly the unit's ``te_ids``.
+        """
+        s, f, r, rep = int(fold_seed), int(fold), int(rotation), int(rep)
+        unit, key = unit_name(s, f, r), (s, f, r, rep, str(config_id), str(arm))
+        cfg = self.configs.get((str(config_id), str(arm)))
+        if cfg is None:
+            raise ValueError(f"({config_id}, {arm}) is not in configs.csv; call set_configs first")
+        if [s, f] not in cfg["fold_units"] or r not in cfg["rotations"] or rep not in cfg["reps"]:
+            raise ValueError(f"{cfg['model']} at {unit} rep {rep} is not in the run's plan (configs.csv)")
+        if status not in FIT_STATUSES:
+            raise ValueError(f"status {status!r}: choose from {FIT_STATUSES}")
+        info = dict(info or {})
+        check_columns(info)
+        rows = self._unit_rows(unit)
+        row = {"stage": self.stage, "run_tag": self.run_tag, "commit": self.commit, "family": cfg["family"],
+               "config_id": cfg["config_id"], "arm": cfg["arm"], "model": cfg["model"], "arch": cfg["arch"],
+               "residual": cfg["residual"], "k": cfg["k"], "threshold": cfg["threshold"],
+               "max_degree": cfg["max_degree"], "settings": compact_settings(cfg["model"], json.loads(cfg["settings"])),
+               "fold_seed": s, "fold": f, "rotation": r, "rep": rep, "status": status}
+        if rows is not None:
+            row.update(n_val=len(rows), n_val_cohorts=int(rows.cohort.nunique()))
+        outer_block = None
+        if status == "ok":
+            if rows is None:
+                raise RuntimeError(f"{unit}: write_rows comes before the first fit of a unit")
+            p = self._align(pred, rows, unit)
+            err = np.abs(p - rows.age.to_numpy(dtype=np.float64))
+            row.update(val_mae_pooled=float(err.mean()), val_mae_cohort=cohort_mean_mae(err, rows.cohort))
+            if self.kind == "outer":
+                outer_block = self._outer_block(outer_pred, unit)
+            elif outer_pred is not None:
+                raise SealedError("outer predictions are written only by an outer (S5) run, after F2")
+        elif pred is not None or outer_pred is not None:
+            raise ValueError(f"a fit with status {status} has no predictions")
+        if info.get("k") is not None and int(info["k"]) != int(cfg["k"]):
+            # Fewer CpGs than k passed the missing-value screen: keep the number used.
+            info["k_used"] = int(info.pop("k"))
+        self._check_owned(info, row)
+        for k in _OWNED:
+            info.pop(k, None)
+        row.update(info)
+        if row.get("gpu_min") is None and row.get("time_s") is not None and row.get("prep_s") is not None:
+            share = row.get("models_sharing_prep") or 1
+            row["gpu_min"] = (float(row["time_s"]) + float(row["prep_s"]) / float(share)) / 60
+        _, old = _read_csv_rows(self.out / "inner_fits.csv")
+        row["attempts"] = 1 + sum(fit_key(o) == key for o in old)
+        row["finished_at"] = _utc_now()
+        check_columns(row)
+        # The order is the guarantee: predictions first, the fits row last.
+        if status == "ok":
+            block = pd.DataFrame({"SampleID": rows.SampleID, "pred": p})
+            _update_pred_file(self.out / "inner" / f"{unit}.csv.gz", block, key[4], key[5], rep)
+            if outer_block is not None:
+                _update_pred_file(self.out / f"outer_s{s}_f{f}.csv.gz", outer_block, key[4], key[5], rep)
+        _append_csv_row(self.out / "inner_fits.csv", row, FIT_COLUMNS)
+        return row
+
+    @staticmethod
+    def _align(pred, rows: pd.DataFrame, unit: str) -> np.ndarray:
+        """``pred`` as a float array in the order of the unit's va rows; stop on any mismatch."""
+        if pred is None:
+            raise ValueError(f"{unit}: a fit with status ok needs its va predictions")
+        if isinstance(pred, pd.Series) and not isinstance(pred.index, pd.RangeIndex):
+            ids = pred.index.astype(str)
+            if ids.duplicated().any() or set(ids) != set(rows.SampleID):
+                extra = sorted(set(ids) - set(rows.SampleID))
+                raise SealedError(f"{unit}: the predictions are not exactly the unit's va rows "
+                                  f"({len(extra)} other SampleIDs, e.g. {extra[:3]})")
+            p = pd.Series(pred.to_numpy(dtype=np.float64), index=ids).loc[rows.SampleID].to_numpy()
+        else:
+            p = np.asarray(pred, dtype=np.float64).reshape(-1)
+            if len(p) != len(rows):
+                raise SealedError(f"{unit}: {len(p)} predictions for {len(rows)} va rows")
+        if not np.isfinite(p).all():
+            raise ValueError(f"{unit}: non-finite predictions (record the fit as exit_3)")
+        return p
+
+    @staticmethod
+    def _check_owned(info: dict, row: dict) -> None:
+        """Stop if ``info`` repeats a column the writer fills with another value."""
+        for k in _OWNED:
+            a, b = info.get(k), row.get(k)
+            if a is None or (isinstance(a, (float, np.floating)) and math.isnan(a)):
+                continue
+            if b is None:
+                raise ValueError(f"info[{k!r}]: the writer fills this column itself")
+            if isinstance(a, (float, np.floating)) or isinstance(b, float):
+                same = math.isclose(float(a), float(b), rel_tol=1e-9, abs_tol=1e-12)
+            else:
+                same = str(a) == str(b)
+            if not same:
+                raise ValueError(f"info[{k!r}] = {a!r}, but the writer has {b!r}")
+
+    def _outer_block(self, outer_pred, unit: str) -> pd.DataFrame:
+        """Kind outer (after F2): the checked outer-test predictions of one fit (no metric)."""
+        if not isinstance(outer_pred, pd.Series):
+            raise ValueError("an outer (S5) fit needs outer_pred: a Series indexed by the outer-test SampleIDs")
+        ids = outer_pred.index.astype(str)
+        te = self._te.get(unit)
+        if te is None:
+            raise RuntimeError(f"{unit}: write_rows (with te_ids) comes before the first fit")
+        if ids.duplicated().any() or set(ids) != te:
+            raise SealedError(f"{unit}: the outer predictions are not exactly the outer-test rows")
+        p = outer_pred.to_numpy(dtype=np.float64)
+        if not np.isfinite(p).all():
+            raise ValueError(f"{unit}: non-finite outer predictions")
+        return pd.DataFrame({"SampleID": ids, "pred": p})
+
+
+def write_smoke(out, rows: list[dict]) -> None:
+    """Write smoke/<tag>/smoke.csv: time and memory columns only (``SMOKE_COLUMNS``).
+
+    Any other column (a score, a prediction) stops the write. Call it after each smoke fit with
+    all rows so far, so a crash keeps the finished ones.
+    """
+    kind, _ = locate(out)
+    if kind != "smoke":
+        raise SystemExit("smoke.csv is written only under results/dev_lk_push/smoke/<tag>/")
+    allowed = SMOKE_COLUMNS + SMOKE_OPTIONAL
+    bad = sorted({k for r in rows for k in r} - set(allowed))
+    if bad:
+        raise SealedError(f"smoke.csv takes only time and memory columns; not {bad}")
+    header = [c for c in allowed if c in SMOKE_COLUMNS or any(c in r for r in rows)]
+    atomic_write(Path(out) / "smoke.csv", _csv_text(header, [{k: _fmt(v) for k, v in r.items()} for r in rows])
+                  .encode())
+
+
+def unexpected_files(out) -> list[str]:
+    """Files in a push run folder that are not in the sealed format of its kind (should be [])."""
+    out = Path(out)
+    kind, _ = locate(out)
+    bad = []
+    for p in sorted(out.rglob("*")):
+        if not p.is_file():
+            continue
+        rel = p.relative_to(out).as_posix()
+        parts = rel.split("/")
+        if kind == "smoke":
+            ok = rel in ("config.json", "smoke.csv")
+        else:
+            ok = (rel in ("config.json", "configs.csv", "inner_fits.csv")
+                  or (len(parts) == 2 and parts[0] == "inner" and parts[1].endswith(".csv.gz")
+                      and UNIT_RE.match(parts[1][:-len(".csv.gz")]) is not None)
+                  or (len(parts) == 2 and parts[0] == "rows" and parts[1].endswith(".csv")
+                      and UNIT_RE.match(parts[1][:-len(".csv")]) is not None)
+                  or (kind == "outer" and len(parts) == 1 and OUTER_RE.match(rel) is not None))
+        if not ok:
+            bad.append(rel)
+    return bad
+
+
+# ---------------------------------------------------------------------------------------------
+# Resume and readers
+
+
+def _pred_keys(path: Path, s: int, f: int, r: int | None) -> set:
+    """KEY_COLUMNS tuples (or (s, f, rep, config_id, arm) for an outer file) present in a file."""
+    P = _read_pred_text(path)[["config_id", "arm", "rep"]].drop_duplicates()
+    if r is None:
+        return {(s, f, int(rep), cid, arm) for cid, arm, rep in P.itertuples(index=False)}
+    return {(s, f, r, int(rep), cid, arm) for cid, arm, rep in P.itertuples(index=False)}
+
+
+def done_keys(out, retry_failed: bool = False) -> set[tuple]:
+    """The fits a resumed run skips: (fold_seed, fold, rotation, rep, config_id, arm) tuples.
+
+    A fit is done when its last inner_fits.csv row has status ok and its predictions are in the
+    unit file (and, for kind outer, in the outer file). A fit that stopped before its fits row is
+    not done. A fit recorded as failed (exit_*) counts as done too, unless ``retry_failed``.
+    """
+    out = Path(out)
+    kind, _ = locate(out)
+    fits = read_fits(out / "inner_fits.csv")
+    if fits.empty:
+        return set()
+    last = {}
+    for row in fits.to_dict("records"):
+        last[fit_key(row)] = row["status"]
+    have, outer = set(), set()
+    for path in (out / "inner").glob("*.csv.gz"):
+        m = UNIT_RE.match(path.name[:-len(".csv.gz")])
+        if m:
+            have |= _pred_keys(path, *map(int, m.groups()))
+    if kind == "outer":
+        for path in out.glob("outer_s*_f*.csv.gz"):
+            m = OUTER_RE.match(path.name)
+            if m:
+                outer |= _pred_keys(path, *map(int, m.groups()), None)
+    done = set()
+    for key, status in last.items():
+        if status == "ok":
+            if key in have and (kind != "outer" or (key[0], key[1], key[3], key[4], key[5]) in outer):
+                done.add(key)
+        elif not retry_failed:
+            done.add(key)
+    return done
+
+
+def read_configs(out) -> pd.DataFrame:
+    """configs.csv of a run; stops if a config_id is not the hash of its stored settings."""
+    path = Path(out) / "configs.csv"
+    C = pd.read_csv(path, dtype={c: str for c in ("config_id", "arm", "model", "family", "arch", "settings")})
+    for cid, settings in zip(C.config_id, C.settings):
+        if config_id(json.loads(settings)) != cid:
+            raise SealedError(f"{path}: config_id {cid} is not the hash of its settings")
+    return C
+
+
+def load_inner(run_dirs) -> pd.DataFrame:
+    """Inner va predictions of push runs as one long table, joined with rows/ and configs.csv.
+
+    Columns: run_tag, fold_seed, fold, rotation, SampleID, config_id, arm, rep, pred (years),
+    cohort, DatasetID, Platform, age, model, family, arch, residual, k. Only fits whose last
+    inner_fits.csv row has status ok are kept. Reads only inner/ and rows/ (never outer_* or
+    predictions*); refuses folders outside results/dev_lk_push/<runs|outer>/. Stops if two runs
+    hold the same fit or different va rows for one unit.
+    """
+    parts, unit_rows = [], {}
+    for d in run_dirs:
+        d = Path(d)
+        kind, _ = locate(d)
+        if kind not in ("runs", "outer"):
+            raise SystemExit(f"{d}: load_inner reads runs (and the va part of outer runs) only")
+        cfg, C = read_config(d), read_configs(d)
+        fits = read_fits(d / "inner_fits.csv")
+        last = {}
+        for row in fits.to_dict("records"):
+            last[fit_key(row)] = row["status"]
+        ok = {k for k, v in last.items() if v == "ok"}
+        found = set()
+        for path in sorted((d / "inner").glob("*")):
+            m = UNIT_RE.match(path.name.removesuffix(".csv.gz")) if path.name.endswith(".csv.gz") else None
+            if m is None:
+                raise SealedError(f"{path}: not an inner unit file")
+            s, f, r = map(int, m.groups())
+            P = pd.read_csv(path, dtype={"SampleID": str, "config_id": str, "arm": str})
+            keys = list(zip([s] * len(P), [f] * len(P), [r] * len(P), P.rep.astype(int), P.config_id, P.arm))
+            P = P[[k in ok for k in keys]]
+            found |= {k for k in set(keys) if k in ok}
+            R = pd.read_csv(d / "rows" / f"{path.name.removesuffix('.csv.gz')}.csv",
+                            dtype={c: str for c in ROWS_COLUMNS if c != "age"})
+            prev = unit_rows.setdefault((s, f, r), R)
+            if not prev.equals(R):
+                raise SealedError(f"unit {unit_name(s, f, r)}: the va rows differ between runs")
+            P = P.merge(R, on="SampleID", how="left", validate="many_to_one")
+            if P.age.isna().any():
+                raise SealedError(f"{path}: predictions for rows that are not in the unit's va rows")
+            parts.append(P.assign(run_tag=cfg.get("run_tag", "_" + d.name), fold_seed=s, fold=f, rotation=r)
+                         .merge(C[["config_id", "arm", "model", "family", "arch", "residual", "k"]],
+                                on=["config_id", "arm"], how="left", validate="many_to_one"))
+        if ok - found:
+            raise SealedError(f"{d}: {len(ok - found)} fit(s) have an ok row but no predictions")
+    cols = ["run_tag", "fold_seed", "fold", "rotation", "SampleID", "config_id", "arm", "rep", "pred", "cohort",
+            "DatasetID", "Platform", "age", "model", "family", "arch", "residual", "k"]
+    if not parts:
+        return pd.DataFrame(columns=cols)
+    out = pd.concat(parts, ignore_index=True)[cols]
+    dup = out.duplicated(["fold_seed", "fold", "rotation", "config_id", "arm", "rep", "SampleID"])
+    if dup.any():
+        d = out[dup].iloc[0]
+        raise SealedError(f"two runs hold the same fit: config {d.config_id} arm {d.arm} rep {d.rep} at "
+                          f"{unit_name(d.fold_seed, d.fold, d.rotation)}")
+    return out
+
+
+def ensemble(pred: pd.DataFrame, reps, deterministic=DETERMINISTIC_ARCHS, drop_incomplete: bool = False):
+    """The model-seed ensemble: the mean of the predictions in years over ``reps`` (Q5).
+
+    It averages predictions, not errors. Every (fold seed, fold, rotation, config, arm) needs all
+    ``reps`` for every one of its va rows; an incomplete one stops (or is left out with
+    ``drop_incomplete``). A deterministic fit (arch in ``deterministic``, the matched ElasticNet)
+    needs rep 0 only: its ensemble is that fit (Q6). Returns the table without ``rep`` and with
+    ``n_reps``.
+    """
+    reps = sorted({int(r) for r in reps})
+    unit = ["fold_seed", "fold", "rotation", "config_id", "arm"]
+    if not np.isfinite(pred.pred.to_numpy(dtype=np.float64)).all():
+        raise ValueError("ensemble: non-finite predictions")
+    det = pred.arch.isin(deterministic).to_numpy() if "arch" in pred.columns else np.zeros(len(pred), bool)
+    rep = pred.rep.astype(int).to_numpy()
+    D, N = pred[det & (rep == 0)], pred[~det & np.isin(rep, reps)]
+    # Units with too few reps: a non-deterministic unit missing a rep on any row, or a
+    # deterministic unit without rep 0.
+    n = N.groupby(unit + ["SampleID"], sort=False).rep.nunique()
+    short = set(n[n < len(reps)].index.droplevel("SampleID"))
+    have_d = set(map(tuple, D[unit].drop_duplicates().itertuples(index=False)))
+    short |= set(map(tuple, pred[det][unit].drop_duplicates().itertuples(index=False))) - have_d
+    short |= set(map(tuple, pred[~det][unit].drop_duplicates().itertuples(index=False))) - set(
+        map(tuple, N[unit].drop_duplicates().itertuples(index=False)))
+    if short and not drop_incomplete:
+        raise ValueError(f"ensemble: {len(short)} unit(s) lack some of reps {reps}, e.g. {sorted(short)[:3]}")
+    mean = N.groupby(unit + ["SampleID"], sort=False).pred.mean().rename("pred").reset_index()
+    first = N.drop_duplicates(unit + ["SampleID"]).drop(columns=["pred", "rep"] + (["run_tag"] if "run_tag" in N
+                                                                                    else []))
+    Nm = first.merge(mean, on=unit + ["SampleID"], how="left", validate="one_to_one").assign(n_reps=len(reps))
+    Dm = D.drop(columns=["rep"] + (["run_tag"] if "run_tag" in D else [])).assign(n_reps=1)
+    out = pd.concat([x for x in (Nm, Dm) if len(x)], ignore_index=True) if len(Nm) or len(Dm) else Nm
+    if short:
+        keep = [tuple(k) not in short for k in out[unit].itertuples(index=False)]
+        out = out[keep].reset_index(drop=True)
+    return out
+
+
+def inner_scores(pred: pd.DataFrame) -> pd.DataFrame:
+    """Inner scores per (fold seed, fold, config_id, arm[, rep]) over all its rotations together.
+
+    val_mae_cohort: the mean over cohorts of each cohort's mean absolute error, in years (each
+    cohort is in exactly one rotation; this stops otherwise). val_mae_pooled: the mean absolute
+    error over all va rows. Also n_val, n_cohorts and n_rotations (C10 needs all 3 rotations of a
+    unit before a config can be a candidate there). Works on ``load_inner`` and on ``ensemble``
+    output (no rep column).
+    """
+    keys = ["fold_seed", "fold", "config_id", "arm"] + (["rep"] if "rep" in pred.columns else [])
+    p = pred.assign(err=(pred.pred.astype(np.float64) - pred.age.astype(np.float64)).abs())
+    if not np.isfinite(p.err).all():
+        raise ValueError("inner_scores: non-finite predictions or ages")
+    if (p.groupby(keys + ["cohort"]).rotation.nunique() > 1).any():
+        raise ValueError("inner_scores: a cohort is in more than one rotation of a unit")
+    per_cohort = p.groupby(keys + ["cohort"]).err.mean()
+    g = p.groupby(keys)
+    out = pd.DataFrame({"val_mae_cohort": per_cohort.groupby(level=keys).mean(), "val_mae_pooled": g.err.mean(),
+                        "n_val": g.size(), "n_cohorts": per_cohort.groupby(level=keys).size(),
+                        "n_rotations": g.rotation.nunique()})
+    carry = [c for c in ("model", "family", "arch", "k") if c in p.columns]
+    if carry:
+        out = out.join(g[carry].first())
+    return out.reset_index()
