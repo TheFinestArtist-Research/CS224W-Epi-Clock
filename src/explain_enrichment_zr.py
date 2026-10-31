@@ -174,22 +174,22 @@ def main():
     axes[0].legend(fontsize=8)
     fig.suptitle('Saved final-fit GCN attributions; seeds 0-2; exploratory analysis',fontsize=11)
     out.mkdir()
-    enrichment.to_csv(out/'enrichment_zr.csv',index=False)
-    summary.to_csv(out/'seed_summary_zr.csv',index=False)
-    pd.DataFrame(gene_rows).to_csv(out/'gene_rankings_zr.csv.gz',index=False)
-    stability.to_csv(out/'seed_overlap_zr.csv',index=False)
-    pd.DataFrame(between).to_csv(out/'arm_overlap_zr.csv',index=False)
+    enrichment.to_csv(out/'enrichment_zr.csv',index=False, lineterminator='\n')
+    summary.to_csv(out/'seed_summary_zr.csv',index=False, lineterminator='\n')
+    pd.DataFrame(gene_rows).to_csv(out/'gene_rankings_zr.csv.gz',index=False, lineterminator='\n')
+    stability.to_csv(out/'seed_overlap_zr.csv',index=False, lineterminator='\n')
+    pd.DataFrame(between).to_csv(out/'arm_overlap_zr.csv',index=False, lineterminator='\n')
     for path in figures:
         fig.savefig(path,dpi=180)
     plt.close(fig)
     # SVG backends can emit trailing whitespace; normalize only this new artifact.
-    svg=figures[1]; svg.write_text('\n'.join(line.rstrip() for line in svg.read_text(encoding='utf-8').splitlines())+'\n',encoding='utf-8')
+    svg=figures[1]; svg.write_text('\n'.join(line.rstrip() for line in svg.read_text(encoding='utf-8', newline='\n').splitlines())+'\n',encoding='utf-8', newline='\n')
     after={str(p.relative_to(root)):sha(p) for p in fixed}
     assert before==after,'Original explanations changed'
     manifest=dict(source_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip(),models=MODELS,seeds=SEEDS,top_n=TOPS,bh_family=120,source_hashes=before,checkpoint_hashes=checkpoints,data_hashes={str(p.relative_to(PROCESSED_DIR.parent)):sha(p) for p in required},script_sha256=sha(Path(__file__)),top100_cache_checks=cache_checks,original_outputs_unchanged=True,scope='Cached final-fit attribution extension, not LSO performance; current checkpoint CpG sets match but original attribution command and checkpoint identity are unverified.',command=f'py -3.11 -B src/explain_enrichment_zr.py --out-tag {args.out_tag}')
-    (out/'manifest_zr.json').write_text(json.dumps(manifest,indent=2)+'\n',encoding='utf-8')
+    (out/'manifest_zr.json').write_text(json.dumps(manifest,indent=2)+'\n',encoding='utf-8', newline='\n')
     print(f'Completed {len(enrichment)} enrichment rows, {len(stability)} seed-overlap rows, {len(between)} arm-overlap rows. Original explanations unchanged.')
-    print(enrichment[enrichment.scope=='aggregate'][['model','gene_set','top_requested','hits','fold_enrichment','p','q_bh_all_120']].to_string(index=False))
+    print(enrichment[enrichment.scope=='aggregate'][['model','gene_set','top_requested','hits','fold_enrichment','p','q_bh_all_120']].to_string(index=False, lineterminator='\n'))
 
 
 if __name__=='__main__':

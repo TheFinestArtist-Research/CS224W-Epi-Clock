@@ -38,3 +38,11 @@ Independent checks used exact math.comb upper tails, not scipy, for every one of
 Results: for final-fit GCN real/rewired/no-edge arms, seeds 0-2, all five top-N cutoffs and both sets, minimum raw enrichment p = 0.0937666223 and all q = 1.000. No enrichment detected under this analysis; no claim of equivalence, model superiority or biological absence. Aggregate top-100 universe is 2,904 mapped genes (32 GenAge, 99 CellAge). Top-100 seed-pair mean +/- sample SD Jaccard: real 0.163 +/- 0.031, rewired 0.118 +/- 0.023, no edges 0.152 +/- 0.010, from seed_overlap_zr.csv. These are dependent pair summaries, not confidence intervals or predictive metrics.
 
 No new training, LSO test evaluation, integrated-gradient recomputation, closed-file read, shared-Drive write, original experiment overwrite, remote push or publication. Team review and the cached-attribution provenance limitation remain outstanding. Full CI will be run after the new result directory is committed so Git-tree coverage checks see the folder.
+
+## Final checks
+
+Full no-data CI subset: 322 passed, 42 deselected, 2 warnings, 8 subtests passed in 273.90 seconds (4m33s), exit 0. Warnings were the known torch.jit.script deprecation and non-writable NumPy tensor warning in the existing memmap test. The test data path was a new empty TEMP/zr_enrichment_ci_* folder, not the shared Data folder.
+
+A committed-byte check caught Windows CSV line-ending normalization. The new writer and task text artifacts now use LF; no scientific value changed. The index source hash was refreshed, and the manifest retains both the original generation-script hash and the final writer hash with a post-run note. After that change, the focused enrichment/index suite passed 18 tests and 8 subtests in 1.75 seconds. The full suite completed successfully with the corrected index present. Future Linux checkout bytes now match the audited CSV hash.
+
+Results-index validation: 61 directories, 19 root CSVs, 271 citations and 104 source hashes; all checks passed. The report's relative links and implementation hash also passed. Local implementation/results commit: 8807361; a follow-up commit records the portability fix and these checks. No push.

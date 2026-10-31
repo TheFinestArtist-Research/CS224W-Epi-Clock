@@ -33,7 +33,7 @@
     "external\\genage\\human_genes.zip": "cd4b1d63c9a3fb9574da8453487ad528622b2ae70b6afcde0c8b372b08c52c7b",
     "external\\cellage\\cellAge.zip": "943506acb3715a8d507459d69bc9a64c3e7863c809c62457171de03dc0062845"
   },
-  "script_sha256": "dfc171ee212c834287fa8035914e90e41d1ce51d396dd51f3ddba63822641596",
+  "script_sha256": "dbf50e3a2ee98adff8a0a91e7126491c96170d819852f943bd87af3a5fbdb53f",
   "top100_cache_checks": [
     {
       "model": "gcn",
@@ -68,5 +68,7 @@
   ],
   "original_outputs_unchanged": true,
   "scope": "Cached final-fit attribution extension, not LSO performance; current checkpoint CpG sets match but original attribution command and checkpoint identity are unverified.",
-  "command": "py -3.11 -B src/explain_enrichment_zr.py --out-tag _zr_enrichment"
+  "command": "py -3.11 -B src/explain_enrichment_zr.py --out-tag _zr_enrichment",
+  "generation_script_sha256": "dfc171ee212c834287fa8035914e90e41d1ce51d396dd51f3ddba63822641596",
+  "postrun_change": "Text output line endings standardized to LF for Git/Linux portability; values unchanged."
 }
