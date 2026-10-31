@@ -193,14 +193,29 @@ def test_cli_stops_on_unexpected_counts(toy_files, tmp_path, monkeypatch):
 
 
 def test_default_output_paths():
-    """The expanded list is the default; --no-expand-donors writes a separate file."""
+    """The expanded list is the default, and the list the push reads; --no-expand-donors writes a
+    separate file."""
     args = ps.build_parser().parse_args([])
     assert args.expand_donors is True and ps.EXPAND_DONORS is True
     assert args.kaggle == ps.KAGGLE_PREDICTIONS and args.out is None
     assert ps.build_parser().parse_args(["--no-expand-donors"]).expand_donors is False
-    assert ps.DEFAULT_LIST.name == "shared_kaggle_cab_train.csv"
-    assert ps.DEFAULT_LIST.parent == ps.DIRECT_LIST.parent == ps.RESULTS_DIR / "dev_lk_push"
-    assert ps.manifest_path(ps.DEFAULT_LIST).name == "shared_kaggle_cab_train.json"
+    assert ps.DEFAULT_LIST == ps.EXPANDED_LIST
+    assert ps.EXPANDED_LIST.name == "shared_kaggle_cab_train.csv"
+    assert ps.EXPANDED_LIST.parent == ps.DIRECT_LIST.parent == ps.RESULTS_DIR / "dev_lk_push"
+    assert ps.manifest_path(ps.EXPANDED_LIST).name == "shared_kaggle_cab_train.json"
+
+
+def test_cli_without_out_writes_the_list_of_its_mode(toy_files, tmp_path, monkeypatch):
+    """Without --out, the expanded list goes to EXPANDED_LIST and the 369-only list to
+    DIRECT_LIST (both pointed at a temporary folder here)."""
+    monkeypatch.setattr(ps, "EXPANDED_LIST", tmp_path / "out" / "expanded.csv")
+    monkeypatch.setattr(ps, "DIRECT_LIST", tmp_path / "out" / "direct.csv")
+    inputs = argv_for(toy_files, tmp_path)[:-2]          # without "--out <path>"
+    ps.main(inputs)
+    assert ps.load_shared_ids(ps.EXPANDED_LIST) == {"GSM1", "GSM2", "GSM3", "GSM4"}
+    assert not ps.DIRECT_LIST.exists()
+    ps.main(inputs + ["--no-expand-donors"])
+    assert ps.load_shared_ids(ps.DIRECT_LIST) == {"GSM1", "GSM2", "GSM3"}
 
 
 def test_load_shared_ids_checks_the_manifest(toy_files, tmp_path):
@@ -222,11 +237,17 @@ def test_load_shared_ids_checks_the_manifest(toy_files, tmp_path):
 
 
 def spy_read_csv(monkeypatch) -> list[dict]:
-    """Replace pd.read_csv with a spy that records each call's file, usecols and columns."""
+    """Replace pd.read_csv with a spy that records each call's file, usecols and columns.
+
+    A call on a Kaggle predictions file that does not name exactly sample and dataset fails before
+    the file is read, so a broken reader never loads the pred column of the tracked file here.
+    """
     calls = []
     real = pd.read_csv
 
     def spy(path, *args, **kwargs):
+        if Path(path).name == "predictions_cv.csv.gz":
+            assert args == () and kwargs.get("usecols") == ["sample", "dataset"], "pred could be read"
         frame = real(path, *args, **kwargs)
         calls.append({"name": Path(path).name, "args": args, "usecols": kwargs.get("usecols"),
                       "columns": list(frame.columns) + [frame.index.name]})
@@ -277,11 +298,11 @@ def test_tracked_inputs_with_the_donor_expansion_give_413():
 def test_committed_list_equals_a_fresh_build():
     """The committed list is byte-equal to a build from the tracked inputs, has the frozen
     sha256, and its manifest names the list and the current inputs' sha256."""
-    data = ps.DEFAULT_LIST.read_bytes()
+    data = ps.EXPANDED_LIST.read_bytes()
     assert hashlib.sha256(data).hexdigest() == COMMITTED_SHA256
     fresh = ps.build_list(ps.read_kaggle_ids(), ps.read_outer(), ps.read_donor_groups(), expand_donors=True)
     assert data == ps.list_bytes(fresh)
-    manifest = json.loads(ps.manifest_path(ps.DEFAULT_LIST).read_text(encoding="utf-8"))
+    manifest = json.loads(ps.manifest_path(ps.EXPANDED_LIST).read_text(encoding="utf-8"))
     assert manifest["list_sha256"] == COMMITTED_SHA256
     assert (manifest["n"], manifest["n_kaggle"], manifest["n_donor"], manifest["expand_donors"]) == (413, 369, 44, True)
     assert manifest["list"] == "results/dev_lk_push/shared_kaggle_cab_train.csv"
@@ -290,5 +311,5 @@ def test_committed_list_equals_a_fresh_build():
     assert {item["path"] for item in manifest["inputs"]} == tracked
     for item in manifest["inputs"]:
         assert item["sha256"] == ps.sha256_file(ps.AGENT_DIR / item["path"])
-    ids = ps.load_shared_ids(ps.DEFAULT_LIST)
+    ids = ps.load_shared_ids(ps.EXPANDED_LIST)
     assert len(ids) == 413

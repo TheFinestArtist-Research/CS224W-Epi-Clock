@@ -16,7 +16,8 @@ How the list is made:
   every other ComputAgeBench training sample whose donor group (``results/qc/donor_groups.csv``)
   holds a shared sample. These are the same people. That adds 44 GSE116378 samples (the same
   donors as 44 shared GSE77445 samples), 413 in all. ``--no-expand-donors`` keeps the 369 only and
-  writes ``shared_kaggle_cab_train_direct.csv`` instead.
+  writes ``shared_kaggle_cab_train_direct.csv`` instead. ``DEFAULT_LIST``, the list the push
+  reads (C4 ``--shared-ids``, C8), follows ``EXPAND_DONORS``, so one constant switches both.
 
 The Kaggle predictions file also holds the P6 test predictions (already seen). This script reads
 only its ``sample`` and ``dataset`` columns and never the ``pred`` column.
@@ -46,9 +47,10 @@ import pandas as pd
 from config import AGENT_DIR, RESULTS_DIR
 
 SHARED_DIR = RESULTS_DIR / "dev_lk_push"
-DEFAULT_LIST = SHARED_DIR / "shared_kaggle_cab_train.csv"          # with the donor expansion (413)
+EXPANDED_LIST = SHARED_DIR / "shared_kaggle_cab_train.csv"         # with the donor expansion (413)
 DIRECT_LIST = SHARED_DIR / "shared_kaggle_cab_train_direct.csv"    # GSM matches only (369)
 EXPAND_DONORS = True   # Q2 of the S0 spec (recommended answer, pending Leonardo's OK)
+DEFAULT_LIST = EXPANDED_LIST if EXPAND_DONORS else DIRECT_LIST    # the list the push reads
 
 KAGGLE_PREDICTIONS = RESULTS_DIR / "graphage_split" / "predictions_cv.csv.gz"
 KAGGLE_COLUMNS = ["sample", "dataset"]          # never "pred": it holds seen P6 test predictions
@@ -301,7 +303,7 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--expand-donors", action=argparse.BooleanOptionalAction, default=EXPAND_DONORS,
                     help="also list the other samples of the shared samples' donor groups (Q2; default on)")
     ap.add_argument("--out", type=Path, default=None,
-                    help=f"output list (default {repo_relative(DEFAULT_LIST)}, or "
+                    help=f"output list (default {repo_relative(EXPANDED_LIST)}, or "
                          f"{repo_relative(DIRECT_LIST)} with --no-expand-donors)")
     return ap
 
@@ -310,7 +312,7 @@ def main(argv: list[str] | None = None) -> None:
     """Build the shared list from the input files, check its counts, and save it with a manifest."""
     argv = list(sys.argv[1:] if argv is None else argv)
     args = build_parser().parse_args(argv)
-    out = args.out or (DEFAULT_LIST if args.expand_donors else DIRECT_LIST)
+    out = args.out or (EXPANDED_LIST if args.expand_donors else DIRECT_LIST)
     table = build_list(read_kaggle_ids(args.kaggle), read_outer(args.folds), read_donor_groups(args.donor_groups),
                        expand_donors=args.expand_donors)
     try:

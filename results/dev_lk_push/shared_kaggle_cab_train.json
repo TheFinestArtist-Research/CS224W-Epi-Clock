@@ -77,7 +77,7 @@
  ],
  "script": {
   "path": "src/push_shared.py",
-  "sha256": "80ba0072b0af15ec37ec2b4e4c457cfa2c54a89c574dd15d34a8349144f8d804"
+  "sha256": "f69cc32bf3f3bfea102c71b4366c1a54ab6541538bd89665a5ece25704c9522f"
  },
  "command": "python src/push_shared.py"
 }
