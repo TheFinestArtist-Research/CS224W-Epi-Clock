@@ -8,13 +8,15 @@ node encodings (C7b). All synthetic, on the CPU.
   Erdos-Renyi control keeps the expected edge count, and the shuffled control keeps the pairs.
 * The controls draw from their own seeds: no global RNG; drawn again per fold, rotation and rep
   (the P1 rule); never the seed of another kind or unit.
-* Relational layers (one conv per sign) give [B] outputs on every arm, also without edges. Typed
-  graphs on static convs still merge their relations.
+* Relational layers (one conv per sign) give [B] outputs on every arm, also without edges, and
+  split each new graph again. Typed graphs on static convs still merge their relations. A "va"
+  target (sealed runs) is predicted with the fit's own validation MAE.
 * Every kind has a label, a PNA source and its analysis pairs. The names are those of the config
   grids (push_grid.ARMS, S0 amendment 15). Pilot runs still refuse the new kinds before F2
   (amendment 1).
 * Laplacian encodings: eigenvectors under the sign rule, zero rows for isolated nodes, zeros for
-  a graph without edges, and each arm from its own graph.
+  a graph without edges, and each arm from its own graph. They draw no random numbers and leave
+  the initial weights and output as without them.
 
 The pilot's kinds with default settings are covered by tests/test_golden_c0.py (bitwise).
 
@@ -89,9 +91,16 @@ def all_new_graphs(gseed: int = GSEED, seed: int = 0) -> dict:
     return tg.build_graphs(set(NEW_KINDS), A, NAMES, gseed, ARGS, y_tr=y)
 
 
+def np_state() -> tuple:
+    """The global numpy random state, comparable with ==: the key array as bytes and the position
+    (one draw moves only the position until the 624 keys are used up)."""
+    _, keys, pos, has_gauss, gauss = np.random.get_state()
+    return keys.tobytes(), pos, has_gauss, gauss
+
+
 def rng_states() -> tuple:
     """The global torch, numpy and Python random states."""
-    return torch.random.get_rng_state(), np.random.get_state()[1].copy(), random.getstate()
+    return torch.random.get_rng_state(), np_state(), random.getstate()
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -247,7 +256,7 @@ def test_the_new_controls_draw_from_their_own_seeds():
     before = rng_states()
     g = all_new_graphs()
     after = rng_states()
-    assert torch.equal(before[0], after[0]) and np.array_equal(before[1], after[1]) and before[2] == after[2]
+    assert torch.equal(before[0], after[0]) and before[1:] == after[1:]
     seeds = tg.c7_control_seeds(GSEED)
     A, y = toy_matrix()
     signs = signed_relations(CorrelationGraph(0.45, 10).fit(A))
@@ -316,6 +325,22 @@ def test_relconv_sums_one_conv_per_relation(conv):
         make_conv("rgcn", 8, relational=True)
     model = GNNClock(N, "sage", hidden=8, num_layers=2, relational=True, num_relations=2)
     assert {k for k in model.state_dict() if k.startswith("convs.1.convs.1.")}
+
+
+def test_relconv_splits_a_new_graph_again():
+    """The split cache follows the graph: signed and signed_shuffled have the same edge count and
+    differ only in which pair has which sign (SAGE: no normalization cache of its own)."""
+    g = all_new_graphs()
+    assert g["signed"][0].shape == g["signed_shuffled"][0].shape
+    torch.manual_seed(0)
+    rc = make_conv("sage", 8, num_relations=2, relational=True)
+    x = torch.randn(3, N, 8, generator=torch.Generator().manual_seed(1))
+    outs = {}
+    for kind in ("signed", "signed_shuffled", "signed"):
+        ei, et = g[kind]
+        outs[kind] = rc(x, ei, et)
+        assert torch.equal(outs[kind], rc.convs[0](x, ei[:, et == 0]) + rc.convs[1](x, ei[:, et == 1])), kind
+    assert not torch.allclose(outs["signed"], outs["signed_shuffled"])
 
 
 @pytest.mark.parametrize("conv", tg.RELATIONAL_ARCHS)
@@ -393,18 +418,22 @@ def test_fit_one_runs_every_new_kind(prep0):
     assert not any(".convs." in k for k in store["models"]["gcn_ageadj"]["state_dict"])
 
 
-def test_fit_one_predicts_finite_ages_on_the_new_kinds(world):
-    tr, va, te = unit_rows(world)
+def test_fit_one_predicts_the_validation_rows_it_was_scored_on(world):
+    """A "va" target, as in sealed push runs: finite ages whose pooled MAE is exactly the fit's own
+    validation MAE, so training, early stopping and prediction all use the same graph arm."""
+    tr, va, _ = unit_rows(world)
     X = world["X"]
-    targets = {"te": lambda cols, fill, c, s, tf=None: tg.prepare_design(X, te, cols, fill, c, s, device="cpu")[0]
+    targets = {"va": lambda cols, fill, c, s, tf=None: tg.prepare_design(X, va, cols, fill, c, s, device="cpu")[0]
                .float()}
-    models = ["gcn_signed", "gin_signed_rewired", "sage_ageadj", "gcn_ageadj_er"]
+    models = ["gcn_signed", "gin_signed_rewired", "sage_signed_shuffled", "sage_ageadj", "gcn_ageadj_er",
+              "gin@lap_pe=3"]
     age = world["samples"]["Age"].to_numpy(dtype=np.float64)
     prep = tg.prepare_fold(X, world["cpgs"], tr, va, targets, "lso", world["cohorts"], world["donors"], age, 0, 0,
                            toy_args(models))
     for name in models:
-        preds, _ = tg.fit_one(prep, name, prep.args)
-        assert preds["te"].shape == (len(te),) and np.isfinite(preds["te"]).all(), name
+        preds, info = tg.fit_one(prep, name, prep.args)
+        assert preds["va"].shape == (len(va),) and np.isfinite(preds["va"]).all(), name
+        assert float(np.mean(np.abs(preds["va"] - age[va]))) == info["val_mae"], name
 
 
 # ---------------------------------------------------------------- names, labels, analysis
@@ -514,6 +543,7 @@ def test_each_arm_gets_the_encodings_of_its_own_graph(prep0, monkeypatch):
     models = ["gcn@lap_pe=4", "gcn_rewired@lap_pe=4", "gcn_empty@lap_pe=4", "gin_signed@lap_pe=4",
               "gin_signed_er@lap_pe=4", "sage_ageadj@lap_pe=4"]
     assert "lap_pe" not in tg.PENDING_KNOBS
+    monkeypatch.setattr(tg, "_PE_CACHE", {})                                 # no entries of other tests
     prep = prep0
     store = {"models": {}}
     pes = {}
@@ -538,3 +568,28 @@ def test_each_arm_gets_the_encodings_of_its_own_graph(prep0, monkeypatch):
     assert torch.equal(tg.node_encodings(ei, 40, 4), pes["comethyl"])
     tg.node_encodings(ei, 40, 3)
     assert len(calls) == 1                                                   # another d: computed
+
+
+@pytest.mark.parametrize("name", ["gcn", "gin_signed", "sage_ageadj_er"])
+def test_laplacian_encodings_draw_no_random_numbers_and_start_switched_off(prep0, monkeypatch, name):
+    """With lap_pe, the model has the same initial weights and output as without it (pe_proj starts
+    at zero), and computing the encodings draws from no global RNG."""
+    monkeypatch.setattr(tg, "_PE_CACHE", {})                                 # computed here, not cached
+    _, arch, kind = tg.parse_model(name)
+    graphs, x = prep0.graphs(0), prep0.A_va[:4]
+    models, after = [], []
+    for spec in ("", "@lap_pe=4"):
+        torch.manual_seed(5)
+        np_before = np_state()
+        model = tg.build_model(arch, 40, 0, tg.model_args(name + spec, prep0.args), None, graphs, kind, None)
+        after.append(torch.random.get_rng_state())
+        assert np_state() == np_before, spec
+        with torch.no_grad():
+            model.readout.normal_(generator=torch.Generator().manual_seed(2))   # let the node states count
+        models.append(model.eval())
+    plain, with_pe = models
+    assert torch.equal(after[0], after[1])
+    extra = set(with_pe.state_dict()) - set(plain.state_dict())
+    assert extra == {"pe", "pe_proj"} and with_pe.pe.abs().sum() > 0 and not with_pe.pe_proj.any()
+    assert all(torch.equal(v, with_pe.state_dict()[k]) for k, v in plain.state_dict().items())
+    assert torch.equal(plain(x, *graphs[kind]), with_pe(x, *graphs[kind]))

@@ -40,11 +40,16 @@ class RelConv(nn.Module):
         self._split: dict = {}
 
     def split(self, edge_index: torch.Tensor, edge_type: torch.Tensor) -> list[torch.Tensor]:
-        """The edge index of each relation, cached for the latest (edge_index, edge_type)."""
+        """The edge index of each relation, cached for the latest (edge_index, edge_type).
+
+        The cache also holds the two input tensors, so their memory (and data pointer) cannot be
+        reused by another graph while the split is cached.
+        """
         key = (edge_index.data_ptr(), edge_index.shape[1], edge_type.data_ptr(), edge_index.device)
         if key not in self._split:
-            self._split = {key: [edge_index[:, edge_type == r] for r in range(len(self.convs))]}
-        return self._split[key]
+            parts = [edge_index[:, edge_type == r] for r in range(len(self.convs))]
+            self._split = {key: (parts, edge_index, edge_type)}
+        return self._split[key][0]
 
     def forward(self, x: torch.Tensor, edge_index: torch.Tensor, edge_type: torch.Tensor | None) -> torch.Tensor:
         """x: node states ([B, N, H] or [B * N, H]); edge_type: the relation of every edge."""

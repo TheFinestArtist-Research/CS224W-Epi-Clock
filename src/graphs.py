@@ -188,7 +188,8 @@ def laplacian_pe(edge_index: torch.Tensor, num_nodes: int, d: int, tol: float = 
     rule does not make them unique: such columns are a deterministic but arbitrary basis of their
     eigenspace.
 
-    Cost: O(n^2) memory and up to O(n^3) time for the n nodes with edges (seconds at 2,000).
+    Cost: up to O(n^3) time for the n nodes with edges (seconds at 2,000) and two dense n x n
+    float64 arrays (about 400 MB at 5,000).
     """
     from scipy.linalg import eigh
     from scipy.sparse import coo_matrix
@@ -202,11 +203,14 @@ def laplacian_pe(edge_index: torch.Tensor, num_nodes: int, d: int, tol: float = 
         local = np.searchsorted(nodes, ei)
         m = len(nodes)
         A = np.zeros((m, m))
-        A[local[0], local[1]] = 1.0
-        A = np.maximum(A, A.T)                                       # undirected; repeated edges count once
+        A[local[0], local[1]] = A[local[1], local[0]] = 1.0          # undirected; repeated edges count once
         inv = 1.0 / np.sqrt(A.sum(axis=1))
-        L = np.eye(m) - inv[:, None] * A * inv[None, :]
         n_zero = connected_components(coo_matrix(A), directed=False)[0]   # zero eigenvalues: components
+        L = A                                                        # in place: no second n x n array
+        L *= inv[:, None]
+        L *= inv[None, :]
+        np.subtract(0.0, L, out=L)
+        L[np.diag_indices(m)] += 1.0                                 # I - D^-1/2 A D^-1/2 (zero diagonal in A)
         vals, vecs = eigh(L, subset_by_index=[0, min(m, n_zero + d) - 1])
         V = vecs[:, np.flatnonzero(vals > tol)[:d]]
         mag = np.abs(V)

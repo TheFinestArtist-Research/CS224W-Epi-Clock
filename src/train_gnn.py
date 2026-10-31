@@ -150,7 +150,8 @@ TYPED_GRAPHS = tuple(g for g in GRAPHS if g.startswith("typed"))
 SIGNED_GRAPHS = tuple(g for g in GRAPHS if g.startswith("signed"))   # relational layers, 2 relations
 AGEADJ_GRAPHS = tuple(g for g in GRAPHS if g.startswith("ageadj"))   # need the inner-train ages
 # Signed graphs need one conv per sign. genet and senet already use the sign of r
-# (signed_norm_adjacency), and rgcn has its own relation weights: a signed graph would add nothing.
+# (signed_norm_adjacency), so a signed graph would give the same fit as the plain one; rgcn has
+# relation weights of its own, so it takes no relational layers (make_conv refuses it).
 RELATIONAL_ARCHS = tuple(c for c in CONVS if c != "rgcn")
 DEFAULT_MODELS = ("enet", "mlp", "gcn", "gcn_rewired", "gcn_er", "gcn_empty", "enet+mlp", "enet+gcn")
 PROTOCOLS = ("random", "lso")
@@ -666,17 +667,12 @@ def build_graphs(kinds: set[str], A_tr, cpg_names: list[str], gseed: int, args, 
         out["prior_rewired"] = (rewire_degree_preserving(prior, n, seed=gseed), None)
     if kinds & set(TYPED_GRAPHS):
         parts = [comethyl] + [knowledge_graph(cpg_names, kinds=(k,))[0].to(dev) for k in ("same_gene", "string")]
-
-        def typed(edge_sets):
-            ei = torch.cat(edge_sets, dim=1)
-            et = torch.cat([torch.full((e.shape[1],), r, dtype=torch.long, device=dev)
-                            for r, e in enumerate(edge_sets)])
-            return ei, et
-
-        out["typed"] = typed(parts)
-        out["typed_rewired"] = typed([rewire_degree_preserving(e, n, seed=gseed + r) for r, e in enumerate(parts)])
+        out["typed"] = stack_relations(parts)
+        out["typed_rewired"] = stack_relations([rewire_degree_preserving(e, n, seed=gseed + r)
+                                                for r, e in enumerate(parts)])
         if "typed_er" in kinds:   # seeds far apart: gseed + r would repeat a neighboring fold's draw
-            out["typed_er"] = typed([random_graph_like(e, n, seed=gseed + 1_000_000 * r) for r, e in enumerate(parts)])
+            out["typed_er"] = stack_relations([random_graph_like(e, n, seed=gseed + 1_000_000 * r)
+                                               for r, e in enumerate(parts)])
         if "typed_empty" in kinds:
             out["typed_empty"] = (torch.empty(2, 0, dtype=torch.long, device=dev),
                                   torch.empty(0, dtype=torch.long, device=dev))
@@ -732,7 +728,7 @@ def node_encodings(edge_index: torch.Tensor, n: int, d: int) -> torch.Tensor:
 
 
 def graph_model_options(gkind: str, graphs: dict, n: int, args) -> dict:
-    """Extra GNNClock arguments that depend on the graph arm; none for the pilot's graph kinds.
+    """Extra GNNClock arguments that depend on the graph arm; none for the pilot's kinds at lap_pe 0.
 
     Component C7: ``relational=True`` with 2 relations (one conv per sign of r) for the signed
     kinds, and ``pe`` ([n, args.lap_pe] Laplacian encodings of this arm's own graph, so every
