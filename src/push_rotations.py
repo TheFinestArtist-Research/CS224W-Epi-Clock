@@ -7,9 +7,10 @@ rotations over the same groups: in rotation r, group r is the inner validation s
 other 5 groups are the inner training set (tr). Rotation 0 is the pilot's split. Groups 3-5 are
 never validation.
 
-The shared samples (ComputAgeBench training samples that are also in the Kaggle data; the list
-comes from push_shared.py) are left out of tr and va in every rotation. The groups are formed
-before they are dropped, so the drop moves no sample to another group.
+The shared samples (ComputAgeBench training samples that are also in the Kaggle data and, with
+push_shared.py --expand-donors, the other samples of their donors; the list comes from
+push_shared.py) are left out of tr and va in every rotation. The groups are formed before they
+are dropped, so the drop moves no sample to another group.
 
 "Cohort" means the merged cohort label of ``data.study_groups``: studies that share people form
 one cohort (44 cohorts from 46 DatasetIDs on ComputAgeBench, the ``cohort`` column of
@@ -81,7 +82,7 @@ def hold_groups(protocol: str, cohorts, donors, tr_all, seed: int, fold: int) ->
     return make_folds(protocol, cohorts, donors, N_HOLD_GROUPS, seed=2000 + 1000 * seed + fold)
 
 
-def rotation_rows(tr_all, hold, r: int, drop, cohorts=None) -> tuple[np.ndarray, np.ndarray]:
+def rotation_rows(tr_all, hold, r: int, drop, cohorts) -> tuple[np.ndarray, np.ndarray]:
     """Inner training and validation rows of rotation r, without the shared samples.
 
     va is group r and tr the other 5 groups of ``hold``; then every row with ``drop[row]`` is
@@ -94,9 +95,9 @@ def rotation_rows(tr_all, hold, r: int, drop, cohorts=None) -> tuple[np.ndarray,
         r: the rotation, one of ROTATIONS.
         drop: boolean mask over all rows of X (``drop_mask``); True marks a shared sample. Pass an
             all-False mask for no drop.
-        cohorts: merged cohort label per sample, for all rows of X. When given, tr must keep at
-            least MIN_TRAIN_COHORTS cohorts, so the cross-fit can make its 5 cohort groups.
-            Sealed runs (train_gnn.py push mode, matched_enet.py) pass it.
+        cohorts: merged cohort label per sample, for all rows of X. tr must keep at least
+            MIN_TRAIN_COHORTS cohorts, so the cross-fit can make its 5 cohort groups. It is a
+            required argument, so no caller can skip this check.
 
     Returns:
         (tr, va): sorted row indices into X. They are disjoint, hold no shared sample, and
@@ -104,8 +105,7 @@ def rotation_rows(tr_all, hold, r: int, drop, cohorts=None) -> tuple[np.ndarray,
 
     Raises:
         ValueError: for a rotation outside ROTATIONS, a ``drop`` that is not a boolean mask over
-            the rows, an empty va, or (with ``cohorts``) fewer than MIN_TRAIN_COHORTS cohorts in
-            tr.
+            the rows, an empty va, or fewer than MIN_TRAIN_COHORTS cohorts in tr.
     """
     tr_all, hold, drop = np.asarray(tr_all), np.asarray(hold), np.asarray(drop)
     if r not in ROTATIONS:
@@ -120,14 +120,13 @@ def rotation_rows(tr_all, hold, r: int, drop, cohorts=None) -> tuple[np.ndarray,
     tr, va = tr[~drop[tr]], va[~drop[va]]
     if len(va) == 0:
         raise ValueError(f"rotation {r}: no validation rows are left after the drop")
-    if cohorts is not None:
-        cohorts = np.asarray(cohorts)
-        if len(cohorts) != len(drop):
-            raise ValueError(f"cohorts has {len(cohorts)} entries, drop has {len(drop)}")
-        n_cohorts = len(set(cohorts[tr].tolist()))
-        if n_cohorts < MIN_TRAIN_COHORTS:
-            raise ValueError(f"rotation {r}: tr has {n_cohorts} cohorts after the drop; "
-                             f"the cross-fit needs at least {MIN_TRAIN_COHORTS}")
+    cohorts = np.asarray(cohorts)
+    if len(cohorts) != len(drop):
+        raise ValueError(f"cohorts has {len(cohorts)} entries, drop has {len(drop)}")
+    n_cohorts = len(set(cohorts[tr].tolist()))
+    if n_cohorts < MIN_TRAIN_COHORTS:
+        raise ValueError(f"rotation {r}: tr has {n_cohorts} cohorts after the drop; "
+                         f"the cross-fit needs at least {MIN_TRAIN_COHORTS}")
     return tr, va
 
 

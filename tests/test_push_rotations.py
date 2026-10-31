@@ -290,25 +290,28 @@ def test_tracked_cohort_labels_are_the_merged_cohorts():
 
 
 def test_rotation_rows_refuses_bad_input():
-    """Groups 3-5, index arrays as masks, short masks, an empty va and too few tr cohorts."""
+    """Groups 3-5, index arrays as masks, short masks, an empty va and too few tr cohorts; and
+    the cohort labels are required, so the tr cohort check cannot be skipped."""
     tr_all = np.arange(14)
     hold = np.repeat(np.arange(6), [3, 3, 2, 2, 2, 2])
     cohorts = np.array([f"C{i}" for i in range(14)], dtype=object)
     zero = np.zeros(14, bool)
     assert rotation_rows(tr_all, hold, 2, zero, cohorts=cohorts)[1].tolist() == [6, 7]
+    with pytest.raises(TypeError, match="cohorts"):
+        rotation_rows(tr_all, hold, 0, zero)                    # the spec's 4-argument call
     for r in (3, 5, -1):
         with pytest.raises(ValueError, match="groups 3-5 are never validation"):
-            rotation_rows(tr_all, hold, r, zero)
+            rotation_rows(tr_all, hold, r, zero, cohorts)
     with pytest.raises(ValueError, match="boolean mask"):
-        rotation_rows(tr_all, hold, 0, np.flatnonzero(cohorts == "C0"))    # indices, not a mask
+        rotation_rows(tr_all, hold, 0, np.flatnonzero(cohorts == "C0"), cohorts)  # not a mask
     with pytest.raises(ValueError, match="drop covers 10 rows"):
-        rotation_rows(tr_all, hold, 0, np.zeros(10, bool))
+        rotation_rows(tr_all, hold, 0, np.zeros(10, bool), cohorts)
     with pytest.raises(ValueError, match="hold has 13 entries"):
-        rotation_rows(tr_all, hold[:-1], 0, zero)
+        rotation_rows(tr_all, hold[:-1], 0, zero, cohorts)
     group1 = zero.copy()
     group1[[3, 4, 5]] = True
     with pytest.raises(ValueError, match="no validation rows"):
-        rotation_rows(tr_all, hold, 1, group1)
+        rotation_rows(tr_all, hold, 1, group1, cohorts)
     few = zero.copy()
     few[8:] = True                              # tr of rotation 0 keeps 5 rows in 5 cohorts
     assert len(rotation_rows(tr_all, hold, 0, few, cohorts=cohorts)[0]) == MIN_TRAIN_COHORTS
@@ -342,7 +345,8 @@ def tracked_folds() -> pd.DataFrame:
 def test_every_unit_of_the_tracked_folds_keeps_rows_after_a_superset_drop():
     """Dropping every sample of every study the shared list touches still leaves each unit a va and
     at least 5 tr cohorts: fold seeds 0-9 (S5 runs the frozen R* on all ten), folds 0-4,
-    rotations 0-2. A smaller drop only removes fewer rows, so the real list passes too."""
+    rotations 0-2. A smaller drop only removes fewer rows, so the real list passes these checks
+    too. The cross-fit's size balance is a different check (next test)."""
     folds = tracked_folds()
     cohorts, donors = folds.cohort.to_numpy(), folds.donor.to_numpy()
     superset = folds.DatasetID.isin(SHARED_STUDIES).to_numpy()
