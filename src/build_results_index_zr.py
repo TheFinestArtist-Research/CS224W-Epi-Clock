@@ -26,6 +26,8 @@ CLOSED = ("train_log_*.csv", "history_*.json", "*.log")
 LSO = ("graphage_lso", "relage_lso", "graphage_seq_lso")
 ANCHORS = {"enet", "mlp", "gcn", "genet", "lgbm", "pna", "gat", "gin", "sage", "rgcn", "gcn_prior", "genet_prior", "senet"}
 SUPPORT = {
+    "explain_zr_enrichment": ("P9 precursor / exploratory explanation extension", "src/explain_enrichment_zr.py",
+        "Cached final-fit GCN real/rewired/empty attributions; seeds 0-2; per-seed and aggregate top-N sweep and ranking stability. Not LSO performance; historical attribution checkpoint identity unverified.", "enrichment_zr.csv"),
     "cell_composition": ("exploratory inputs", "src/cell_composition.py",
         "Blood-cell reference coverage and composition checks; not a new clock run.", "coverage.csv"),
     "clock_consistency": ("exploratory analysis", "src/clock_consistency.py",

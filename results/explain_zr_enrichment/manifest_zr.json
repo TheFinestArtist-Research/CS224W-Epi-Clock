@@ -1,0 +1,72 @@
+{
+  "source_commit": "193ec1fc4e460224562a23627f6d9db856c40427",
+  "models": [
+    "gcn",
+    "gcn_rewired",
+    "gcn_empty"
+  ],
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "top_n": [
+    25,
+    50,
+    100,
+    200,
+    500
+  ],
+  "bh_family": 120,
+  "source_hashes": {
+    "results\\explain\\cpg_importance.csv.gz": "1e4c7c9160bb83cfd6e7d1e6930f8e9eb14cfc56cd50efc60a935912eb678d7e",
+    "results\\explain\\gene_importance.csv.gz": "e54238529e946864c32a399e634a48168e65d3399f183da5f8bb4675eca1f3aa",
+    "results\\explain\\gene_enrichment.csv": "a0812a6488861426cb6cd3872d97e69a4f4b9eb4cc9796a5ea629c3e5c74c973"
+  },
+  "checkpoint_hashes": {
+    "results\\gnn_final\\models_s0.pt": "179693750f8bc13dd4c167acf3d17e78aee7eacde3e4f5ad2a3eb56b509f97a9",
+    "results\\gnn_final\\models_s1.pt": "c8855b6f47faf4ab7935f62ca2fd068b25c792d5e4871fba00c8b2439b4f299f",
+    "results\\gnn_final\\models_s2.pt": "9619f498390ec87280f168f67a84a30ce41479bf0f559604583774982b033ecd"
+  },
+  "data_hashes": {
+    "processed\\cpg_gene_map.parquet": "a00d1a8af1545f26ed413f69951a27f7175e97a8a322b6d92f52f149b8206a2c",
+    "external\\genage\\human_genes.zip": "cd4b1d63c9a3fb9574da8453487ad528622b2ae70b6afcde0c8b372b08c52c7b",
+    "external\\cellage\\cellAge.zip": "943506acb3715a8d507459d69bc9a64c3e7863c809c62457171de03dc0062845"
+  },
+  "script_sha256": "dfc171ee212c834287fa8035914e90e41d1ce51d396dd51f3ddba63822641596",
+  "top100_cache_checks": [
+    {
+      "model": "gcn",
+      "gene_set": "genage",
+      "passed": true
+    },
+    {
+      "model": "gcn",
+      "gene_set": "cellage",
+      "passed": true
+    },
+    {
+      "model": "gcn_rewired",
+      "gene_set": "genage",
+      "passed": true
+    },
+    {
+      "model": "gcn_rewired",
+      "gene_set": "cellage",
+      "passed": true
+    },
+    {
+      "model": "gcn_empty",
+      "gene_set": "genage",
+      "passed": true
+    },
+    {
+      "model": "gcn_empty",
+      "gene_set": "cellage",
+      "passed": true
+    }
+  ],
+  "original_outputs_unchanged": true,
+  "scope": "Cached final-fit attribution extension, not LSO performance; current checkpoint CpG sets match but original attribution command and checkpoint identity are unverified.",
+  "command": "py -3.11 -B src/explain_enrichment_zr.py --out-tag _zr_enrichment"
+}

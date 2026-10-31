@@ -1,5 +1,5 @@
 {
-  "source_commit": "63840b45eb0d0d725a2d26f135b8d9fecb7c379b",
+  "source_commit": "193ec1fc4e460224562a23627f6d9db856c40427",
   "entries": [
     {
       "folder": "results/benchmark",
@@ -63,6 +63,14 @@
       "generator": "src/explain.py",
       "scope": "Existing seed-averaged gene ranking, top-N enrichment; not completion of the pending P9 control/sweep task.",
       "headline": "16 table records, not an MAE. [gene_enrichment.csv](explain/gene_enrichment.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/explain_zr_enrichment",
+      "step": "P9 precursor / exploratory explanation extension",
+      "generator": "src/explain_enrichment_zr.py",
+      "scope": "Cached final-fit GCN real/rewired/empty attributions; seeds 0-2; per-seed and aggregate top-N sweep and ranking stability. Not LSO performance; historical attribution checkpoint identity unverified.",
+      "headline": "120 table records, not an MAE. [enrichment_zr.csv](explain_zr_enrichment/enrichment_zr.csv)",
       "evidence": []
     },
     {
@@ -682,7 +690,8 @@
     "results/sweep_lk_p7_sweep.csv": "f764114f13d0519d2ca7a2a48abf4080e3124f542f063ceeaba2fd70ef9c970d",
     "results/third_party/graphage_lso/analysis/metrics.csv": "e003bc9689570770a324ac5fdebd45e9ee091242229db1ea5d222639cc2f5bef",
     "results/third_party/graphage_seq_lso/analysis/metrics.csv": "58b4179ffe7ff1e50bbcac4fdeeb987dfddf7f9663231134b3a04b491d4a4740",
-    "results/third_party/relage_lso/analysis/metrics.csv": "8ab0efd0d39f7fcba1a0776e3f61f45309daf4c0f8a245cb9512dad17abf6050"
+    "results/third_party/relage_lso/analysis/metrics.csv": "8ab0efd0d39f7fcba1a0776e3f61f45309daf4c0f8a245cb9512dad17abf6050",
+    "results/explain_zr_enrichment/enrichment_zr.csv": "c6248c6ef3ab27e3770146ab36883a476a8f767a50d36e789276e5ed8ceb9ed7"
   },
   "claims": [
     {
@@ -2774,6 +2783,12 @@
       "source": "results/sweep_lk_p7_sweep.csv",
       "value": 32,
       "display": "32"
+    },
+    {
+      "kind": "count",
+      "source": "results/explain_zr_enrichment/enrichment_zr.csv",
+      "value": 120,
+      "display": "120"
     }
   ]
 }
