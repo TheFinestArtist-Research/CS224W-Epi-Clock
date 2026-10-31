@@ -260,11 +260,7 @@ PUSH_KNOBS = {
 
 # Knobs whose code is not written yet: model_args refuses a non-default value, so no knob is a
 # silent no-op. Each component deletes only its own lines when its code lands.
-PENDING_KNOBS = {
-    "lgbm_leaves": "C13",
-    "lgbm_lr": "C13",
-    "lgbm_colsample": "C13",
-}
+PENDING_KNOBS: dict[str, str] = {}   # empty since C5-C7 and C13 landed
 
 # Which models each per-model setting acts on (S0 amendment 6: a setting that does not act on
 # its model is refused, so two configs never differ only in an ignored value).
@@ -537,12 +533,19 @@ def neighbor_smoothers(S: torch.Tensor, m: np.ndarray, lams, A_tr: torch.Tensor)
 
 
 def fit_lgbm(A_tr, y_tr, A_va, y_va, seed, args):
-    """LightGBM on the same CpGs; the boosting round with the lowest validation MSE."""
+    """LightGBM on the same CpGs; the boosting round with the lowest validation MSE.
+
+    ``args.lgbm_leaves``, ``args.lgbm_lr`` and ``args.lgbm_colsample`` set num_leaves,
+    learning_rate and colsample_bytree. Their defaults (15, 0.03, 0.3) are the pilot's values.
+    LightGBM refuses a value out of range (leaves < 2, rate <= 0, a fraction outside (0, 1]) when
+    the fit starts.
+    """
     import lightgbm as lgb
 
-    model = lgb.LGBMRegressor(n_estimators=args.lgbm_rounds, learning_rate=0.03, num_leaves=15,
-                              min_child_samples=20, subsample=0.8, subsample_freq=1, colsample_bytree=0.3,
-                              reg_lambda=1.0, random_state=seed, n_jobs=args.lgbm_jobs, verbose=-1)
+    model = lgb.LGBMRegressor(n_estimators=args.lgbm_rounds, learning_rate=args.lgbm_lr,
+                              num_leaves=args.lgbm_leaves, min_child_samples=20, subsample=0.8, subsample_freq=1,
+                              colsample_bytree=args.lgbm_colsample, reg_lambda=1.0, random_state=seed,
+                              n_jobs=args.lgbm_jobs, verbose=-1)
     model.fit(A_tr.cpu().numpy(), y_tr, eval_X=(A_va.cpu().numpy(),), eval_y=(y_va,),
               callbacks=[lgb.early_stopping(100, verbose=False)])
     return (lambda A: model.predict(A.cpu().numpy())), {"best_epoch": int(model.best_iteration_)}
