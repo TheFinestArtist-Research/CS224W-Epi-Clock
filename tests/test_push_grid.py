@@ -99,7 +99,8 @@ def test_grid_is_deterministic_and_leaves_the_global_rng_alone():
     first, second = pg.render(pg.build_grids()), pg.render(pg.build_grids())
     assert first == second
     after = np.random.get_state()
-    assert after[0] == np_state[0] and np.array_equal(after[1], np_state[1]) and after[2:] == np_state[2:]
+    assert after[0] == np_state[0] and np.array_equal(after[1], np_state[1])
+    assert after[2:] == np_state[2:]
     assert random.getstate() == py_state
 
 
@@ -139,15 +140,16 @@ def test_rows_are_distinct(frames):
         assert df.model.is_unique, family
         assert len({json.dumps(s, sort_keys=True) for s in df.settings}) == len(df), family
     mlp = frames["mlp"]
-    assert len({(r, json.dumps(s, sort_keys=True)) for r, s in zip(mlp.residual, mlp.settings)}) == 24
+    mlp_rows = {(r, json.dumps(s, sort_keys=True)) for r, s in zip(mlp.residual, mlp.settings)}
+    assert len(mlp_rows) == 24
 
 
 def test_arch_and_unconditional_knobs_are_balanced_in_g1(frames):
     g1 = frames["G1"]
     columns = {"arch": list(g1.arch),
                "readout": [(s["rank"], s["readout_hidden"]) for s in g1.settings]}
-    for key in ("k", "hidden", "layers", "dropout", "batch", "huber", "cohort_weight", "cosine", "noise",
-                "skip_l1", "skip_wd"):
+    for key in ("k", "hidden", "layers", "dropout", "batch", "huber", "cohort_weight", "cosine",
+                "noise", "skip_l1", "skip_wd"):
         columns[key] = [s[key] for s in g1.settings]
     levels = {**{key: R[key].values for key in columns if key in R},
               "arch": pg.GNN_ARCHS, "readout": tuple(pg.READOUTS.values())}
@@ -223,7 +225,8 @@ def test_secondary_families_repeat_the_first_g1_row_of_each_arch(frames):
     for family, graph in (("sec_signed", "signed"), ("sec_ageadj", "ageadj")):
         df = frames[family]
         assert list(df.arch) == ["gcn", "gin", "sage"]
-        assert set(df.clock) == {"secondary"} and set(df.graph) == {graph} and set(df.arms) == {arms[family]}
+        assert set(df.clock) == {"secondary"} and set(df.graph) == {graph}
+        assert set(df.arms) == {arms[family]}
         assert (df.threshold == 0.45).all() and (df.max_degree == 10).all()
         for row in df.itertuples():
             source = first[row.arch]
@@ -269,7 +272,8 @@ def test_anchored_rows_and_only_knobs_that_act(frames):
     res = [s for s, r in zip(frames["G3"].settings, frames["G3"].residual) if r]
     for key in ("res_lr", "res_weight_decay"):                 # drawn, not left at the default
         assert len({s[key] for s in res}) > 1, key
-    assert set().union(*map(set, frames["enet"].settings)) == {"k", "l1_ratio", "max_iter", "n_alphas"}
+    assert set().union(*map(set, frames["enet"].settings)) == {
+        "k", "l1_ratio", "max_iter", "n_alphas"}
     assert set().union(*map(set, frames["lgbm"].settings)) == {
         "k", "lgbm_leaves", "lgbm_lr", "lgbm_colsample", "lgbm_rounds"}
 
@@ -293,10 +297,12 @@ def test_model_names_round_trip_and_leave_out_defaults(frames):
     for family, df in frames.items():
         knob_columns = [c for c in df.columns if c in pg.KNOB_ORDER and c != "k"]
         for row in df.itertuples():
-            assert pg.resolved_settings(row.model, row.arch, row.residual) == row.settings, row.model
+            resolved = pg.resolved_settings(row.model, row.arch, row.residual)
+            assert resolved == row.settings, row.model
             given = pg.parse_settings(row.model)
             assert given["k"] == row.k == row.settings["k"]
-            assert all(v != pg.DEFAULTS[key] for key, v in given.items() if key != "k" and key in pg.DEFAULTS)
+            assert all(v != pg.DEFAULTS[key] for key, v in given.items()
+                       if key != "k" and key in pg.DEFAULTS)
             for col in knob_columns:
                 value = getattr(row, col)
                 if col in row.settings:
@@ -398,38 +404,62 @@ def test_writer_files_manifest_and_reader_guards(written, tmp_path, monkeypatch)
     assert (copy_dir / "mlp.csv").read_bytes() != (written / "mlp.csv").read_bytes()
 
 
-def test_reader_keeps_digit_only_ids_as_strings(tmp_path):
+def test_reader_keeps_digit_only_ids_as_strings(tmp_path, monkeypatch):
+    sha1_id = pg.config_id
+
+    def digit_id(cfg):
+        """A digit-only id with a leading zero: pandas would read it as an int without dtype."""
+        return "0" + str(int(sha1_id(cfg), 16) % 10**9).zfill(9)
+
+    monkeypatch.setattr(pg, "config_id", digit_id)
     grids = pg.build_grids()
     out = tmp_path / "g"
     pg.write_grids(out, grids)
-    df = pg.load_grid("enet", out, allow_provisional=True)
-    assert df.config_id.map(type).eq(str).all() and df.mirror_of.map(type).eq(str).all()
-    assert list(df.config_id) == [pg.config_id(c) for c in grids["enet"]]
+    for family in ("enet", "mlp"):
+        df = pg.load_grid(family, out, allow_provisional=True)
+        assert df.config_id.map(type).eq(str).all() and df.mirror_of.map(type).eq(str).all()
+        assert list(df.config_id) == [digit_id(c) for c in grids[family]]
+        assert list(df.mirror_of) == [c.mirror_of for c in grids[family]]
+    assert all(m.startswith("0") and m.isdigit() for m in df.mirror_of)
 
 
-def test_check_grids_refuses_a_broken_grid():
+def test_check_grids_refuses_a_broken_grid(tmp_path):
     grids = pg.build_grids()
 
-    def broken(change):
-        """Apply ``change`` to a copy of the grids and expect check_grids to refuse it."""
+    def broken(change, match):
+        """Apply ``change`` to a copy of the grids; check_grids must refuse it with ``match``."""
         g = copy.deepcopy(grids)
         change(g)
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match=match):
             pg.check_grids(g)
+        return g
 
-    broken(lambda g: setattr(g["G1"][0], "max_degree", 30))          # degree cap 30 is never primary
-    broken(lambda g: setattr(g["G3"][0], "threshold", 0.3))
-    broken(lambda g: setattr(g["G1"][0], "graph", "prior"))
-    broken(lambda g: setattr(g["G1"][0], "arch", "gat"))
-    broken(lambda g: g["G1"][0].settings.update(mlp_width=512))       # a knob that does not act
-    broken(lambda g: g["mlp"][0].settings.update(lr=0.123))           # not the mirror any more
-    broken(lambda g: g["enet"].pop())                                 # 23 ElasticNet configs
-    broken(lambda g: g["G3"].append(copy.deepcopy(g["G3"][0])))
-    broken(lambda g: setattr(g["sec_signed"][0], "graph", "comethyl"))
-    cos = next(c for c in grids["G1"] if c.settings["cosine"] == 1)
-    i = grids["G1"].index(cos)
-    broken(lambda g: g["G1"][i].settings.update(patience=7))
+    primary = "a primary family uses"
+    broken(lambda g: setattr(g["G1"][0], "max_degree", 30), primary)   # cap 30 is never primary
+    broken(lambda g: setattr(g["G3"][0], "threshold", 0.3), primary)
+    broken(lambda g: setattr(g["mlp"][0], "max_degree", 30), primary)
+    broken(lambda g: setattr(g["G1"][0], "graph", "signed"), "graph signed in a primary family")
+    broken(lambda g: setattr(g["G1"][0], "arch", "gat"), "arch gat in a primary family")
+    broken(lambda g: setattr(g["G1"][0], "graph", "prior"), "unknown graph 'prior'")
+    broken(lambda g: g["G1"][0].settings.update(mlp_width=512), "knobs")   # does not act on a GNN
+    broken(lambda g: g["mlp"][0].settings.update(lr=0.123), "not the mirror")
+    broken(lambda g: g["enet"].pop(), "enet: 23 rows")
+    broken(lambda g: g["G3"].append(copy.deepcopy(g["G3"][0])), "G3: 9 rows")
+    broken(lambda g: setattr(g["sec_signed"][0], "graph", "comethyl"), "graph of SEC_GRAPHS")
+    broken(lambda g: setattr(g["sec_ageadj"][0], "max_degree", 30), "graph of SEC_GRAPHS")
+    broken(lambda g: setattr(g["sec_signed"][0], "arch", "mlp"), "arch mlp in a secondary")
+    broken(lambda g: g["sec_ageadj"][1].settings.update(dropout=0.123), "not a copy of the G1 row")
+    i = next(i for i, c in enumerate(grids["G1"]) if c.settings["cosine"] == 1)
+    broken(lambda g: g["G1"][i].settings.update(patience=7), "cosine needs patience = epochs")
+    broken(lambda g: g["G1"][i].settings.update(patience=60, epochs=60), "cosine epochs outside")
+    j = next(i for i, c in enumerate(grids["G1"]) if c.settings["cosine"] == 0)
+    broken(lambda g: g["G1"][j].settings.update(epochs=80), "epochs without cosine")
     pg.check_grids(grids)                                             # the original still passes
+
+    bad = broken(lambda g: g["G1"][0].settings.update(mlp_width=512), "knobs")
+    with pytest.raises(ValueError, match="knobs"):                  # the writer checks given grids
+        pg.write_grids(tmp_path / "bad", bad)
+    assert not (tmp_path / "bad").exists()
 
 
 def test_cli_writes_once_and_reports_counts(tmp_path, capsys):

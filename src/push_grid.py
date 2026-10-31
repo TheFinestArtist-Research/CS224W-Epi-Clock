@@ -183,8 +183,8 @@ NN_RANGES = {   # G1 and G3 draw these; MLP and secondary rows copy them from th
                     "2 as in GCN (Kipf and Welling 2017); 3 = smoke-test maximum; "
                     "MLP depth = layers"),
     "readout": Range(("full", "rank16", "mlp64"), "all",
-                     "spec C6: full N x H readout, rank-16 readout (rank = 16) or MLP readout of "
-                     "width 64 (readout_hidden = 64, the smoke-test value)"),
+                     "spec C6 readouts: full N x H, low rank (rank = 16, a round power of 2) or "
+                     "an MLP readout of width 64 (readout_hidden = 64, the smoke-test value)"),
     "lap_pe": Range((0,), "all",
                     "off: C7b is optional and first in the cut order; F1b adds a level only if "
                     "C7b has landed"),
@@ -449,34 +449,42 @@ def check_grids(grids: dict[str, list[Config]]) -> None:
     """Stop (ValueError) if a grid breaks a rule of the module docstring.
 
     Checked: the family sizes and 24 configs per clock type; the primary graph, arms and archs;
-    the ``sec_`` prefix; only applicable knobs; distinct rows and config_ids; the MLP mirror
-    rule; the cosine rule. ``build_grids`` calls it, so a changed range table cannot write a
-    grid that breaks these rules.
+    the ``sec_`` prefix and the graph of ``SEC_GRAPHS``; only applicable knobs; distinct rows
+    and config_ids; the MLP mirror rule; secondary rows are copies of G1 rows; the cosine rule.
+    ``build_grids`` and ``write_grids`` call it, so a changed range table or a hand-made grid
+    cannot be written when it breaks these rules.
     """
     _require(set(grids) == set(FAMILIES), f"families {sorted(grids)}")
     per_clock = {}
     for family, cfgs in grids.items():
         _require(len(cfgs) == FAMILY_SIZE[family], f"{family}: {len(cfgs)} rows")
         per_clock[CLOCK_OF[family]] = per_clock.get(CLOCK_OF[family], 0) + len(cfgs)
+        for c in cfgs:
+            _require(c.graph in ARMS, f"{family}: unknown graph {c.graph!r}")
         _require(len({model_name(c) for c in cfgs}) == len(cfgs), f"{family}: repeated rows")
         for c in cfgs:
             name = model_name(c)
             _require(c.family == family, f"{name}: family {c.family} in grid {family}")
-            _require(tuple(c.settings) == applicable_knobs(c.arch, c.residual), f"{name}: knobs")
-            if family in PRIMARY_FAMILIES:
+            if family in PRIMARY_FAMILIES:   # the graph rules first, before the arch is used
                 _require((c.threshold, c.max_degree) == (THRESHOLD, MAX_DEGREE),
                          f"{name}: a primary family uses |r| >= {THRESHOLD}, {MAX_DEGREE} partners")
                 _require(c.arch in PRIMARY_ARCHS, f"{name}: arch {c.arch} in a primary family")
                 _require(set(ARMS[c.graph]) <= set(PRIMARY_GRAPHS) | {"none"},
                          f"{name}: graph {c.graph} in a primary family")
             else:
-                _require(family.startswith("sec_") and c.graph not in ("comethyl", "none"),
-                         f"{name}: a secondary family needs the sec_ prefix and its own graph")
+                _require(family.startswith("sec_")
+                         and (c.graph, c.threshold, c.max_degree) == SEC_GRAPHS[family],
+                         f"{name}: a {family} row needs the graph of SEC_GRAPHS, "
+                         f"{SEC_GRAPHS[family]}")
+                _require(c.arch in GNN_ARCHS, f"{name}: arch {c.arch} in a secondary family")
+            _require(tuple(c.settings) == applicable_knobs(c.arch, c.residual), f"{name}: knobs")
             if c.arch in GNN_ARCHS + ("mlp",):
                 s = c.settings
                 patience = s["res_patience" if c.residual else "patience"]
                 if s["cosine"] == 1:
                     _require(patience == s["epochs"], f"{name}: cosine needs patience = epochs")
+                    _require(s["epochs"] in NN_RANGES["epochs"].values,
+                             f"{name}: cosine epochs outside {NN_RANGES['epochs'].values}")
                 else:
                     _require(s["epochs"] == DEFAULTS["epochs"], f"{name}: epochs without cosine")
     for clock in NESTED_CLOCKS:
@@ -491,6 +499,13 @@ def check_grids(grids: dict[str, list[Config]]) -> None:
         expected = mlp_mirror(gnn[c.mirror_of])
         _require((c.residual, c.settings) == (expected.residual, expected.settings),
                  f"{model_name(c)}: not the mirror of {c.mirror_of}")
+    g1 = {config_id(c): c for c in grids["G1"]}
+    for family in SECONDARY_FAMILIES:
+        for c in grids[family]:
+            source = g1.get(c.mirror_of)
+            _require(source is not None and (c.arch, c.residual, c.settings)
+                     == (source.arch, source.residual, source.settings),
+                     f"{model_name(c)}: not a copy of the G1 row {c.mirror_of!r}")
 
 
 def grid_frame(cfgs: list[Config]) -> pd.DataFrame:
@@ -562,9 +577,14 @@ def write_grids(out: Path, grids: dict[str, list[Config]] | None = None,
 
     Returns False (and writes nothing) when ``out`` already holds this exact grid. Stops
     (SystemExit) when it holds a different one, unless ``replace``; then the files of the old
-    manifest that the new grid does not have are removed.
+    manifest that the new grid does not have are removed. Given ``grids`` must pass
+    ``check_grids`` (ValueError otherwise, before anything is written).
     """
-    files = render(build_grids() if grids is None else grids)
+    if grids is None:
+        grids = build_grids()
+    else:
+        check_grids(grids)
+    files = render(grids)
     manifest = {"provisional": PROVISIONAL, "grid_seed": GRID_SEED,
                 "script_sha256": _sha256(Path(__file__).read_bytes()),
                 "files": {name: _sha256(data) for name, data in files.items()},
