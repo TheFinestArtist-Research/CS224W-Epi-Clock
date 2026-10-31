@@ -6,17 +6,21 @@ and C10b, with amendments 4, 8, 11, 15 and 16 and interface point 2).
 * Gate: it passes at 0.30 and fails at 0.31, pooled and per fold unit; gate.csv holds both.
 * Winners follow the tie rule (cohort-mean, then pooled MAE, then config_id) on the real arm.
 * Complete configs only (amendment 8): a missing fit keeps a config out of the pooled gate and the
-  shortlist, and out of the candidates of its own fold unit only.
+  shortlist, and out of the candidates and the per-unit gate of its own fold unit only.
+* The frozen R* waits until every shortlisted GNN config has its 3-rep ensemble (or a failed
+  fit).
 * Per-unit gate (amendment 4): other fold units' predictions change neither the winner nor w of
   a fold unit, except through the go/no-go; with the pooled gate they can.
 * w is the grid argmin with the tie rule, and the clock and ElasticNet rows must be the same.
 * sec_ configs are never selected and never merged with the G1 row whose config_id they share.
 * Primary families: the parsed arch, graph kind and graph rules are checked (amendment 15).
 * xsel is reported only, unless SELECTION_SCORE says otherwise (amendment 11).
-* C10b: the inner graph effect of sec_ configs equals hand values, and the pick rule.
+* C10b: the inner graph effect of sec_ configs equals hand values, and the pick rule (the
+  family's own graph and every one of its controls).
 * End to end, on runs written with push_io's InnerWriter and collected into a registry: the
-  outputs, the guards on the inputs (folders, file names, columns, a stale registry), the
-  --replace guard and the F2 freeze.
+  outputs, the guards on the inputs (folders, file names, columns, a stale registry, scores
+  that differ from the registry, reps under another family), the --replace guard and the F2
+  freeze.
 
 All synthetic, on the CPU, in a temporary results folder (``push_io.RESULTS_DIR`` is moved), with
 ``git_state`` replaced. Run from the repo root::
@@ -274,6 +278,24 @@ def test_per_unit_gate_fails_at_one_fold_unit_only():
     assert (W2[W2.clock == "gnn"].status == "ok").all()
 
 
+def test_per_unit_gate_uses_only_configs_complete_at_the_fold_unit():
+    """Amendment 8 in the per-unit gate. ElasticNet E2 and G1 B have a very low score at one fold
+    unit, but a missing fit there: neither counts at that fold unit. At (0, 0) G1 A (4.2) passes
+    against E1 (4.0); at (1, 1) A (4.5) fails, whatever B's partial score."""
+    E2 = Cfg("enet", "e000000002", "none", ENET_MODEL, "menet", const(5.0, at={(0, 0): 3.0}), threshold=np.nan,
+             max_degree=np.nan, skip={(0, 0, 2, 0)})
+    A = gnn("G1", "a000000001", const(4.2, at={(1, 1): 4.5}))
+    B = gnn("G1", "b000000001", const(5.0, at={(1, 1): 3.9}), skip={(1, 1, 0, 0)})
+    out = select([enet(L=4.0), E2, A, B])
+    G = out["gate.csv"]
+    g00 = row(G, gate="per_unit", family="G1", fold_seed=0, fold=0)
+    assert g00.passes and g00.enet_config_id == "e000000001" and g00.enet_score == pytest.approx(4.0)
+    g11 = row(G, gate="per_unit", family="G1", fold_seed=1, fold=1)
+    assert not g11.passes and g11.best_config_id == "a000000001" and g11.n_configs == 1
+    W = out["winners.csv"].set_index(["fold_seed", "fold", "clock"])
+    assert W.loc[(0, 0, "enet"), "config_id"] == "e000000001" and W.loc[(1, 1, "gnn"), "status"] == "no_candidate"
+
+
 def test_winners_follow_the_tie_break_rule():
     """At (0, 0) A and B tie on the cohort-mean MAE (4.0) and B has the lower pooled MAE (3.9 vs
     3.95); elsewhere they tie on both, so the lower config_id wins. The errors and ages are exact
@@ -374,7 +396,8 @@ def test_other_fold_units_change_neither_the_winner_nor_w_under_the_per_unit_gat
 
 
 def test_a_stopped_push_has_no_gnn_candidate_even_where_a_unit_passes():
-    """The pooled gate is the go/no-go: G1 fails it, so its per-unit pass at (0, 0) gives no winner."""
+    """The pooled gate is the go/no-go: G1 fails it, so its pass at fold unit (0, 0) gives no
+    winner."""
     A = gnn("G1", "a000000001", const(4.6, at={(0, 0): 4.1}))
     out = select([enet(L=4.0), A, mlp("m000000001", 4.5)])
     assert not out["frozen_rstar.json"]["push_go"] and out["frozen_rstar.json"]["status"] == "push_stopped"
@@ -464,6 +487,30 @@ def test_blends_and_the_frozen_rstar_use_the_3rep_ensemble():
     fw = min(ps.W_GRID, key=lambda w: (abs(w * 12.4 / 3 - (1 - w) * 4.1) + abs(-w * 11.8 / 3 + (1 - w) * 3.9)) / 2)
     assert fr["w"] == fw and fr["w_val_mae_cohort"] == pytest.approx(
         (abs(fw * 12.4 / 3 - (1 - fw) * 4.1) + abs(-fw * 11.8 / 3 + (1 - fw) * 3.9)) / 2)
+    assert [c["ensemble"] for c in fr["rstar_candidates"]] == ["complete", "complete"]
+
+
+def test_frozen_rstar_waits_for_every_shortlisted_config():
+    """A has its reps 1-2 everywhere; B (shortlisted) has them on 9 fold units only. While B's
+    last reps are still to run, R* is not chosen from A alone (needs_reps). If one of them failed
+    instead, B cannot be complete (amendment 8) and R* is A."""
+    A = gnn("G1", "a000000001", 4.2, reps=(0, 1, 2))
+    B_pending = gnn("G1", "b000000001", 4.3, reps=(0, 1, 2))
+    world = [enet(L=4.0, sign=-1.0), A, B_pending, mlp("m000000001", 4.5)]
+    P, fits = pure_world(world)
+    gone = (P.config_id == "b000000001") & (P.rep > 0) & (P.fold_seed == 1) & (P.fold == 4)
+    P, fits = P[~gone], fits[~((fits.config_id == "b000000001") & (fits.rep > 0) & (fits.fold_seed == 1)
+                               & (fits.fold == 4))]
+    out = ps.selection(fits, ps.cohort_errors(P), lambda keys: P[ps.in_keys(P, ps.CONFIG + ["arm"], keys)])
+    fr = out["frozen_rstar.json"]
+    assert fr["status"] == "needs_reps" and fr["rstar"] is None and fr["w"] is None
+    assert [(c["config_id"], c["ensemble"]) for c in fr["rstar_candidates"]] == [("a000000001", "complete"),
+                                                                                 ("b000000001", "pending")]
+    assert "shortlisted GNN configs by 3-rep ensemble: complete 1, pending 1" in "\n".join(ps.summary_lines(out))
+    B_failed = gnn("G1", "b000000001", 4.3, reps=(0, 1, 2), skip={(1, 4, 0, 2)})
+    fr = select([enet(L=4.0, sign=-1.0), A, B_failed, mlp("m000000001", 4.5)])["frozen_rstar.json"]
+    assert fr["status"] == "ok" and fr["rstar"]["config_id"] == "a000000001"
+    assert [c["ensemble"] for c in fr["rstar_candidates"]] == ["complete", "failed"]
 
 
 # ---------------------------------------------------------------------------------------------
@@ -472,12 +519,12 @@ def test_blends_and_the_frozen_rstar_use_the_3rep_ensemble():
 
 def test_sec_configs_are_never_selected_and_never_merged_with_their_g1_row():
     """sec_signed S copies G1 A, so it has A's config_id (interface point 2). Its arms are the best
-    of all, including a plain comethyl reference arm: nothing of S may reach a primary clock, and
-    A's scores must not change."""
+    of all, including a plain comethyl reference arm with reps 0-2 like A's: nothing of S may
+    reach a primary clock, and A's scores, 3-rep ensemble and R* must not change."""
     cid = "a000000001"
-    A = gnn("G1", cid, 4.2)
+    A = gnn("G1", cid, 4.2, reps=(0, 1, 2))
     sec = [gnn("sec_signed", cid, 3.0, arm="signed"), gnn("sec_signed", cid, 3.5, arm="signed_rewired"),
-           gnn("sec_signed", cid, 3.1, arm="comethyl")]
+           gnn("sec_signed", cid, 3.1, arm="comethyl", reps=(0, 1, 2))]
     base = select([enet(L=4.0), A, mlp("m000000001", 4.5)])
     out = select([enet(L=4.0), A, mlp("m000000001", 4.5)] + sec)
     C = out["scores_config.csv"]
@@ -485,9 +532,14 @@ def test_sec_configs_are_never_selected_and_never_merged_with_their_g1_row():
     s1 = row(C, family="sec_signed", config_id=cid, arm="comethyl", reps="0")
     assert g1.val_mae_cohort == pytest.approx(4.2) and s1.val_mae_cohort == pytest.approx(3.1)
     assert s1.clock == "secondary" and g1.clock == "gnn"
-    for name in ("winners.csv", "shortlist.csv", "gate.csv"):
+    assert row(C, family="G1", config_id=cid, arm="comethyl", reps=ps.ENSEMBLE).val_mae_cohort == pytest.approx(4.2)
+    assert row(C, family="sec_signed", config_id=cid, arm="comethyl", reps=ps.ENSEMBLE).val_mae_cohort == \
+        pytest.approx(3.1)
+    for name in ("winners.csv", "shortlist.csv", "gate.csv", "blend_w.csv"):
         a, b = base[name], out[name]
         pd.testing.assert_frame_equal(a.reset_index(drop=True), b.reset_index(drop=True))
+    assert out["frozen_rstar.json"] == base["frozen_rstar.json"]
+    assert out["frozen_rstar.json"]["rstar"]["val_mae_cohort"] == pytest.approx(4.2)
     assert not out["winners.csv"].family.fillna("").str.startswith("sec_").any()
     U = out["scores_unit.csv"]
     pd.testing.assert_frame_equal(base["scores_unit.csv"].reset_index(drop=True),
@@ -525,41 +577,57 @@ def test_primary_families_check_the_parsed_model():
     assert table(mlp("m000000001", 4.0, threshold=np.nan, max_degree=np.nan)).clock.tolist()[1] == "mlp"
 
 
-def test_parse_model_name_and_split_arm():
-    """Model names and arms as train_gnn and push_grid write them."""
+def test_parse_model_name():
+    """Model names as train_gnn and push_grid write them."""
     assert ps.parse_model_name("enet+gin_rewired@k=5000") == (True, "gin", "rewired")
     assert ps.parse_model_name("gcn_signed_er@k=1") == (False, "gcn", "signed_er")
     assert ps.parse_model_name("sage") == (False, "sage", "comethyl")
     assert ps.parse_model_name(ENET_MODEL) == (False, "menet", "none")
+    assert ps.parse_model_name("enet+mlp@k=1000") == (True, "mlp", "none")
     assert ps.parse_model_name("mlp_rewired") == (False, "mlp", "rewired")
-    assert ps.split_arm("rewired") == ("comethyl", "rewired")
-    assert ps.split_arm("signed_shuffled") == ("signed", "shuffled")
-    assert ps.split_arm("ageadj") == ("ageadj", None) and ps.split_arm("none") == ("none", None)
 
 
 def test_secondary_graph_effect_and_pick():
-    """S: signed 4.0, rewired 4.3, er 4.2 -> effect 0.2. T: ageadj 4.5, controls 4.9, 4.9 and
-    4.85 -> effect 0.35 (picked). U would have 0.5 but lacks a control fit: no effect."""
+    """S: signed 4.0, controls 4.3, 4.2 (4.4 at one unit), 4.5 and 4.6 -> effect 0.22. T: ageadj
+    4.5, controls 4.9, 4.9 and 4.85 -> effect 0.35 (picked). U would have 0.5 but lacks a control
+    fit. V would have 1.0 but never ran its empty control, and its comethyl and rewired arms
+    (d 2.0) are not its family's graph: no effect for U and V."""
     s = [gnn("sec_signed", "s000000001", 4.0, arm="signed"),
          gnn("sec_signed", "s000000001", 4.3, arm="signed_rewired"),
-         gnn("sec_signed", "s000000001", const(4.2, at={(1, 1): 4.4}), arm="signed_er")]
+         gnn("sec_signed", "s000000001", const(4.2, at={(1, 1): 4.4}), arm="signed_er"),
+         gnn("sec_signed", "s000000001", 4.5, arm="signed_empty"),
+         gnn("sec_signed", "s000000001", 4.6, arm="signed_shuffled")]
     t = [gnn("sec_ageadj", "t000000001", 4.5, arm="ageadj"),
          gnn("sec_ageadj", "t000000001", 4.9, arm="ageadj_rewired"),
          gnn("sec_ageadj", "t000000001", 4.9, arm="ageadj_er"),
          gnn("sec_ageadj", "t000000001", 4.85, arm="ageadj_empty")]
     u = [gnn("sec_ageadj", "u000000001", 4.0, arm="ageadj"),
-         gnn("sec_ageadj", "u000000001", 4.5, arm="ageadj_rewired", skip={(0, 0, 0, 0)})]
-    out = select([enet(L=4.0), gnn("G1", "a000000001", 4.1)] + s + t + u)
+         gnn("sec_ageadj", "u000000001", 4.5, arm="ageadj_rewired", skip={(0, 0, 0, 0)}),
+         gnn("sec_ageadj", "u000000001", 4.5, arm="ageadj_er"),
+         gnn("sec_ageadj", "u000000001", 4.5, arm="ageadj_empty")]
+    v = [gnn("sec_ageadj", "v000000001", 4.0, arm="ageadj"),
+         gnn("sec_ageadj", "v000000001", 5.0, arm="ageadj_rewired"),
+         gnn("sec_ageadj", "v000000001", 5.0, arm="ageadj_er"),
+         gnn("sec_ageadj", "v000000001", 3.0, arm="comethyl"),
+         gnn("sec_ageadj", "v000000001", 5.0, arm="rewired")]
+    out = select([enet(L=4.0), gnn("G1", "a000000001", 4.1)] + s + t + u + v)
     G = out["graph_effect_sec.csv"]
     er = row(G, config_id="s000000001", control_arm="signed_er")
     assert er.n_units == 10 and er.d_mean == pytest.approx(0.2 + 0.2 / 10)
     assert er.d_min == pytest.approx(0.2) and er.d_max == pytest.approx(0.4)
     assert er.real_arm == "signed" and er.real_score == pytest.approx(4.0)
     assert row(G, config_id="s000000001", control_arm="signed_rewired").d_mean == pytest.approx(0.3)
+    assert G[G.config_id == "s000000001"].control_arm.tolist() == ["signed_rewired", "signed_er", "signed_empty",
+                                                                   "signed_shuffled"]
     assert np.allclose(G[G.config_id == "s000000001"].effect, 0.22)
     assert np.allclose(G[G.config_id == "t000000001"].effect, 0.35)
     assert row(G, config_id="t000000001", control_arm="ageadj_empty").d_mean == pytest.approx(0.35)
-    assert G[G.config_id == "u000000001"].effect.isna().all() and row(G, config_id="u000000001").n_units == 9
+    assert G[G.config_id == "u000000001"].effect.isna().all()
+    assert row(G, config_id="u000000001", control_arm="ageadj_rewired").n_units == 9
+    assert G[G.config_id == "v000000001"].effect.isna().all()
+    assert set(G[G.config_id == "v000000001"].control_arm) == {"ageadj_rewired", "ageadj_er", "ageadj_empty"}
+    assert row(G, config_id="v000000001", control_arm="ageadj_empty").n_units == 0
+    assert set(G.real_arm) == {"signed", "ageadj"}
     assert set(G[G.picked].config_id) == {"t000000001"}
     sec = out["frozen_rstar.json"]["secondary"]
     assert sec["config_id"] == "t000000001" and sec["label"] == "chosen on inner graph effect"
@@ -672,7 +740,8 @@ def build_world():
     ids |= write_run("_xx_s3_signed", "sec_signed", [
         {"name": f"S_{arm}", "model": f"gcn_{arm}@k=1000", "arm": arm, "arch": "gcn", "residual": False,
          "settings": a_settings(), "level": lv(L), "units": all_units, "reps": [0]}
-        for arm, L in (("signed", 4.0), ("signed_rewired", 4.3), ("signed_er", 4.25))], stage="S3")
+        for arm, L in (("signed", 4.0), ("signed_rewired", 4.3), ("signed_er", 4.25), ("signed_empty", 4.4),
+                       ("signed_shuffled", 4.5))], stage="S3")
     not02 = [u for u in all_units if u != (0, 2)]
     ids |= {k + "_s4": v for k, v in write_run("_xx_s4_reps", "G1", [
         {"name": "A", "model": "gcn@k=1000", "arm": "comethyl", "arch": "gcn", "residual": False,
@@ -788,7 +857,8 @@ def test_end_to_end_selection(push, capsys):
                                     "_xx_s4_reps"]
     assert fr["outputs"]["winners.csv"] == ps._sha256((out / "winners.csv").read_bytes())
     E = read["graph_effect_sec.csv"]
-    assert set(E.control_arm) == {"signed_rewired", "signed_er"} and E.picked.all()
+    assert set(E.control_arm) == {"signed_rewired", "signed_er", "signed_empty", "signed_shuffled"}
+    assert E.picked.all() and (E.n_units == 10).all()
     # The secondary family never reaches a primary clock, though it shares A's config_id.
     for name in ("winners.csv", "shortlist.csv"):
         assert not read[name].family.fillna("").str.startswith("sec_").any()
@@ -874,8 +944,27 @@ def test_registry_guards(push):
     reg.write_text(R.to_csv(index=False, lineterminator="\n"))
     with pytest.raises(SystemExit, match="unknown kind"):
         ps.main([])
+    # One fit's score in the registry differs from its predictions.
+    R2 = pd.read_csv(io_text(text), dtype=str, keep_default_na=False)
+    i = R2.index[(R2.run_tag == "_xx_s2_g3") & (R2.status == "ok")][0]
+    R2.loc[i, "val_mae_cohort"] = repr(float(R2.loc[i, "val_mae_cohort"]) + 0.01)
+    reg.write_text(R2.to_csv(index=False, lineterminator="\n"))
+    with pytest.raises(push_io.SealedError, match="score differently"):
+        ps.main([])
     reg.unlink()
     with pytest.raises(SystemExit, match="collect"):
+        ps.main([])
+
+
+def test_reps_under_another_family_stop(push):
+    """An S4 run that writes reps 1-2 of the G3 config C under the label G1: they would never join
+    C's rep 0, so the selection stops."""
+    a = a_settings()
+    write_run("_xx_s4_wrong", "G1", [
+        {"name": "C", "model": "enet+gcn@k=1000", "arm": "comethyl", "arch": "gcn", "residual": True,
+         "settings": a, "level": lv(4.6), "units": [(0, 0)], "reps": [1, 2]}], stage="S4")
+    push_registry.write_registry(push_registry.collect())
+    with pytest.raises(SystemExit, match="no rep 0 under the same family"):
         ps.main([])
 
 
@@ -886,7 +975,8 @@ def io_text(text: str):
 
 
 def test_two_runs_with_the_same_ok_fit_stop(push):
-    """C3's rule: one fit has one source. A copy of the G3 run under another tag repeats its fits."""
+    """C3's rule: one fit has one source. A copy of the G3 run under another tag repeats its
+    fits."""
     root, _ = push
     copy = root / "runs" / "xx_s2_g3copy"
     shutil.copytree(root / "runs" / "xx_s2_g3", copy)

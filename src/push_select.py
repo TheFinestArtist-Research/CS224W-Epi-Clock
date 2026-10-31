@@ -60,15 +60,20 @@ Steps (spec section 5 with amendments 4, 8, 11, 15 and 16):
    its 3-rep ensemble. w is the argmin over {0, 0.05, ..., 1} of the unit score; ties go to the w
    closer to 0.5, then to the smaller w. Without reps 1-2 the row has status needs_reps.
 6. Frozen R*: the best across-fold score of the 3-rep ensemble among the shortlisted GNN
-   configs (ties as above). Frozen w: one w for all 30 fits, the argmin of the across-fold score
+   configs (ties as above). It waits (status needs_reps) while a shortlisted GNN config has
+   neither a complete 3-rep ensemble nor a failed rep 1-2 fit; a config with a failed fit is
+   left out (amendment 8). Frozen w: one w for all 30 fits, the argmin of the across-fold score
    of R* blended with the frozen matched ElasticNet (the complete enet config with the best
    across-fold score). Both are descriptive (they run on lso_s0-s9 in S5).
 7. C10b, the secondary family (F1a: "chosen on inner graph effect"; this rule is fixed before
-   S3). Per sec_ config and control arm: d(s, f) = unit score of the control minus unit score of
-   the real arm, rep 0, so d > 0 means the real graph has the lower inner MAE (the sign of
-   section 4). The config's graph effect is the smallest mean d over its controls (the real graph
-   must beat every control). The reported variant is the complete sec_ config (all its arms on
-   all 30 fits) with the largest graph effect; ties: the lower real-arm across-fold score, then
+   S3). The real arm of a sec_ config is its family's graph (signed or ageadj) and its controls
+   are the other arms of that graph in ``push_grid.ARMS``, the same for every config of the
+   family; other arms are not used. Per control: d(s, f) = unit score of the control minus unit
+   score of the real arm, rep 0, so d > 0 means the real graph has the lower inner MAE (the sign
+   of section 4). The config's graph effect is the smallest mean d over its controls (the real
+   graph must beat every control). It is defined only when the real arm and every control are
+   complete on all 30 fits, so a variant cannot gain by skipping a control. The reported variant
+   is the config with the largest graph effect; ties: the lower real-arm across-fold score, then
    the family, then the config_id.
 
 The standard score decides every choice (amendment 11, PENDING). ``val_mae_cohort_xsel`` (the
@@ -81,12 +86,13 @@ and empty, an arch outside gcn, gin, sage, mlp, enet, menet and lgbm (amendment 
 model name, not only the family label), a max_degree other than 10 or a threshold other than
 0.45. A primary-family row that breaks these rules stops the script (a guard failed upstream).
 
-Guards. It reads only registry.csv, the header line of each CSV in the runs that the registry
-lists, and, through ``push_io.load_inner``, their inner/ and rows/ files. It refuses any run
-folder outside
-results/dev_lk_push/runs/, any file named predictions*.csv.gz or outer_* in a run folder, any
-file that is not in the sealed format, and any column that could hold an outer-test metric
-(``push_io.check_columns``). The registry's ok fits must be exactly the fits with predictions.
+Guards. It reads only registry.csv and, of each run that the registry lists, the header line of
+each CSV and, through ``push_io.load_inner``, config.json, configs.csv, inner_fits.csv and the
+inner/ and rows/ files. It refuses any run folder outside results/dev_lk_push/runs/, any file
+named predictions*.csv.gz or outer_* in a run folder, any file that is not in the sealed format,
+and any column that could hold an outer-test metric (``push_io.check_columns``). The registry's
+ok fits must be exactly the fits with predictions, with the same scores, and reps 1-2 of a
+config must be under the family of its rep 0.
 Nothing here computes, prints or writes a metric on outer-test rows. Once
 results/dev_lk_push/freeze_F2.json exists it writes nothing, and it does not change gate.csv,
 shortlist.csv or winners.csv without ``--replace``.
@@ -136,7 +142,6 @@ CLOCK_ARCHS = {"gnn": push_grid.GNN_ARCHS, "mlp": ("mlp",), "enet": ("menet",), 
 REAL_ARM = {"gnn": "comethyl", "mlp": "none", "enet": "none", "lgbm": "none"}
 NESTED_CLOCKS = push_grid.NESTED_CLOCKS         # ("gnn", "mlp", "enet")
 BLENDS = {"H_star": "gnn", "H_MLP": "mlp"}
-CONTROLS = ("rewired", "er", "empty", "shuffled")
 NO_GRAPH_ARCHS = ("enet", "menet", "mlp", "lgbm")
 P1_GRAPH = (push_grid.THRESHOLD, push_grid.MAX_DEGREE)    # |r| >= 0.45, at most 10 partners
 
@@ -233,17 +238,6 @@ def parse_model_name(name: str) -> tuple[bool, str, str]:
     return residual, arch, graph or ("typed" if arch == "rgcn" else "comethyl")
 
 
-def split_arm(arm: str) -> tuple[str, str | None]:
-    """(real graph kind, control) of an arm: 'rewired' -> ('comethyl', 'rewired'),
-    'signed_er' -> ('signed', 'er'), 'signed' -> ('signed', None), 'none' -> ('none', None)."""
-    if arm in CONTROLS:
-        return "comethyl", arm
-    for c in CONTROLS:
-        if arm.endswith("_" + c):
-            return arm[:-len(c) - 1], c
-    return arm, None
-
-
 def clock_of(family: str, arch: str) -> str:
     """The clock type of a config: gnn, mlp, enet, lgbm or secondary by its family, or "other"
     when its arch is not one of that clock's (an in-run reference model in a run of the family)."""
@@ -309,6 +303,19 @@ def fit_status(fits: pd.DataFrame) -> pd.DataFrame:
     first = first.assign(outcome=first._rank.map({0: "ok", 1: "failed", 2: "not_run"}))
     keep = FIT + ["outcome", "val_mae_cohort", "val_mae_pooled", "val_mae_cohort_xsel"]
     return first[keep].reset_index(drop=True)
+
+
+def check_rep_labels(fits: pd.DataFrame) -> None:
+    """Stop if a config arm has fits of reps 1-2 but no rep-0 fit under the same family.
+
+    S4 adds reps 1-2 to configs whose rep 0 ran in S1-S3. Everything here keys on (family,
+    config_id), so reps written under another --family would never join their rep 0, and the
+    3-rep ensemble of that config would be missing without a word.
+    """
+    orphans = sorted(_keys(fits[fits.rep != 0], CONFIG + ["arm"]) - _keys(fits[fits.rep == 0], CONFIG + ["arm"]))
+    if orphans:
+        raise SystemExit(f"{len(orphans)} config arm(s) have reps 1-2 but no rep 0 under the same family, e.g. "
+                         f"{orphans[0]}: an S4 run must give each config its own family (one job per family)")
 
 
 # ---------------------------------------------------------------------------------------------
@@ -665,66 +672,53 @@ def secondary_effects(units: pd.DataFrame, cfg: pd.DataFrame, configs: pd.DataFr
                       fold_units=FOLD_UNITS) -> pd.DataFrame:
     """graph_effect_sec.csv: the inner graph effect of every sec_ config (C10b, rep 0).
 
-    Per control arm: d(s, f) = unit score of the control - unit score of the real arm, over the
-    fold units where both are complete; d_mean, d_sd, d_min, d_max and n_units. A config's
-    ``effect`` is its smallest d_mean over its controls, defined when every arm is complete on
-    every fold unit. The picked config (``picked``) has the largest effect; ties: the lower
-    real-arm across-fold score, then the family, then the config_id.
+    The real arm of a config is its family's graph (``push_grid.SEC_GRAPHS``) and its controls
+    are the other arms of that graph in ``push_grid.ARMS``; there is one row per control, also
+    for a control that never ran (n_units 0). Per control: d(s, f) = unit score of the control -
+    unit score of the real arm, over the fold units where both are complete; d_mean, d_sd, d_min,
+    d_max and n_units. A config's ``effect`` is its smallest d_mean, defined only when the real
+    arm and every control are complete on every fold unit. The picked config (``picked``) has the
+    largest effect; ties: the lower real-arm across-fold score, then the family, then the
+    config_id.
     """
     col = score_column(score)
     want = set(fold_units)
-    sec = configs[configs.family.str.startswith("sec_")]
+    sec = configs[configs.family.isin(push_grid.SECONDARY_FAMILIES)]
     cols = ["family", "config_id", "model", "real_arm", "control_arm", "n_units", "d_mean", "d_sd", "d_min",
             "d_max", "real_score", "control_score", "effect", "rank", "picked"]
     if sec.empty:
         return pd.DataFrame(columns=cols)
-    u = units[(units.reps == "0") & units.family.str.startswith("sec_")]
+    u = units[(units.reps == "0") & units.family.isin(push_grid.SECONDARY_FAMILIES) & units.complete]
     u = u[in_keys(u, ["fold_seed", "fold"], want)]
-    c0 = cfg[(cfg.reps == "0")].set_index(CONFIG + ["arm"])
+    by_arm = {key: g.set_index(["fold_seed", "fold"])[col] for key, g in u.groupby(CONFIG + ["arm"], sort=True)}
+    c0 = cfg[cfg.reps == "0"].set_index(CONFIG + ["arm"])[col]
+    none = pd.Series(dtype=np.float64, index=pd.MultiIndex.from_tuples([], names=["fold_seed", "fold"]))
     rows = []
     for (family, cid), arms in sec.groupby(CONFIG, sort=True):
-        by_real = {}
-        for arm in arms.arm:
-            base, control = split_arm(arm)
-            by_real.setdefault(base, {})[control] = arm
-        for base, group in sorted(by_real.items()):
-            real = group.get(None)
-            if real is None:
-                continue
-            ru = u[(u.family == family) & (u.config_id == cid) & (u.arm == real) & u.complete].set_index(
-                ["fold_seed", "fold"])[col]
-            model = arms.set_index("arm").model[real]
-            rscore = c0[col].get((family, cid, real), np.nan)
-            for control in sorted(k for k in group if k is not None):
-                arm = group[control]
-                cu = u[(u.family == family) & (u.config_id == cid) & (u.arm == arm) & u.complete].set_index(
-                    ["fold_seed", "fold"])[col]
-                d = (cu - ru).dropna()
-                rows.append({"family": family, "config_id": cid, "model": model, "real_arm": real,
-                             "control_arm": arm, "n_units": len(d),
-                             "d_mean": float(d.mean()) if len(d) else np.nan,
-                             "d_sd": float(d.std(ddof=1)) if len(d) > 1 else np.nan,
-                             "d_min": float(d.min()) if len(d) else np.nan,
-                             "d_max": float(d.max()) if len(d) else np.nan, "real_score": rscore,
-                             "control_score": c0[col].get((family, cid, arm), np.nan)})
+        real, *controls = push_grid.ARMS[push_grid.SEC_GRAPHS[family][0]]
+        ru = by_arm.get((family, cid, real), none)
+        for arm in controls:
+            d = (by_arm.get((family, cid, arm), none) - ru).dropna()
+            rows.append({"family": family, "config_id": cid, "model": arms.set_index("arm").model.get(real),
+                         "real_arm": real, "control_arm": arm, "n_units": len(d),
+                         "d_mean": float(d.mean()) if len(d) else np.nan,
+                         "d_sd": float(d.std(ddof=1)) if len(d) > 1 else np.nan,
+                         "d_min": float(d.min()) if len(d) else np.nan,
+                         "d_max": float(d.max()) if len(d) else np.nan,
+                         "real_score": c0.get((family, cid, real), np.nan),
+                         "control_score": c0.get((family, cid, arm), np.nan)})
     G = pd.DataFrame(rows, columns=cols[:12])
-    if G.empty:
-        return pd.DataFrame(columns=cols)
-    full = G.groupby(["family", "config_id", "real_arm"]).apply(
-        lambda g: bool((g.n_units == len(want)).all() and np.isfinite(g.real_score).all()
-                       and np.isfinite(g.control_score).all()), include_groups=False).rename("_full")
-    eff = G.groupby(["family", "config_id", "real_arm"]).d_mean.min().rename("effect")
-    E = pd.concat([eff, full], axis=1).reset_index()
+    full = (G.n_units == len(want)) & np.isfinite(G.real_score.astype(float)) & np.isfinite(
+        G.control_score.astype(float))
+    E = G.assign(_full=full).groupby(CONFIG, sort=True).agg(
+        effect=("d_mean", "min"), _full=("_full", "all"), real_score=("real_score", "first")).reset_index()
     E["effect"] = E.effect.where(E._full)
-    real = G.drop_duplicates(["family", "config_id", "real_arm"])[["family", "config_id", "real_arm", "real_score"]]
-    E = E.merge(real, on=["family", "config_id", "real_arm"])
-    order = E[E.effect.notna()].assign(_neg=-E.effect).sort_values(
+    # assign with a function: a Series assigned to an empty frame would bring its rows along.
+    order = E[E.effect.notna()].assign(_neg=lambda f: -f.effect).sort_values(
         ["_neg", "real_score", "family", "config_id"], kind="mergesort")
     E["rank"] = pd.Series(np.arange(1, len(order) + 1), index=order.index).reindex(E.index).astype("Int64")
-    E["picked"] = E["rank"] == 1
-    G = G.merge(E[["family", "config_id", "real_arm", "effect", "rank", "picked"]],
-                on=["family", "config_id", "real_arm"], how="left")
-    G["picked"] = G.picked.fillna(False).astype(bool)
+    E["picked"] = (E["rank"] == 1).fillna(False).astype(bool)
+    G = G.merge(E[CONFIG + ["effect", "rank", "picked"]], on=CONFIG, how="left")
     return G[cols]
 
 
@@ -732,15 +726,35 @@ def secondary_effects(units: pd.DataFrame, cfg: pd.DataFrame, configs: pd.DataFr
 # The whole selection
 
 
-def frozen_record(shortlist: pd.DataFrame, cfg: pd.DataFrame, configs: pd.DataFrame, ens_pred: pd.DataFrame,
-                  rep0_pred: pd.DataFrame, go: bool, score: str | None = None, fold_units=FOLD_UNITS) -> dict:
+def rstar_candidates(shortlist: pd.DataFrame, cfg: pd.DataFrame, configs: pd.DataFrame, status: pd.DataFrame,
+                     fold_units=FOLD_UNITS) -> list[dict]:
+    """The shortlisted GNN configs with the state of their 3-rep ensemble on the fold units:
+    complete, failed (a rep 1-2 fit failed, so it cannot be complete; amendment 8) or pending
+    (reps still to run)."""
+    ens = real_rows(cfg, configs, "gnn", ENSEMBLE)
+    done = _keys(ens[ens.complete], CONFIG)
+    st = status[(status.rep != 0) & (status.arm == REAL_ARM["gnn"]) & (status.outcome == "failed")]
+    failed = _keys(st[in_keys(st, ["fold_seed", "fold"], set(fold_units))], CONFIG)
+    out = []
+    for c in shortlist[shortlist.clock == "gnn"].itertuples(index=False):
+        key = (str(c.family), str(c.config_id))
+        state = "complete" if key in done else "failed" if key in failed else "pending"
+        out.append({"family": c.family, "config_id": c.config_id, "model": c.model, "ensemble": state})
+    return out
+
+
+def frozen_record(shortlist: pd.DataFrame, cfg: pd.DataFrame, configs: pd.DataFrame, status: pd.DataFrame,
+                  ens_pred: pd.DataFrame, rep0_pred: pd.DataFrame, go: bool, score: str | None = None,
+                  fold_units=FOLD_UNITS) -> dict:
     """The frozen R* (the best 3-rep ensemble across-fold score among the shortlisted GNN
     configs), the frozen matched ElasticNet (the complete enet config with the best across-fold
     score, rep 0) and the frozen w (one w on all 30 fits), with a status: ok, push_stopped,
-    no_shortlist, no_enet or needs_reps."""
+    no_shortlist, no_enet or needs_reps. R* waits (needs_reps) while a shortlisted GNN config is
+    pending (``rstar_candidates``) or none is complete, so it is never the best of a part of the
+    shortlist."""
     col = score_column(score)
     out = {"status": None, "rstar": None, "frozen_enet": None, "w": None, "w_val_mae_cohort": None,
-           "w_val_mae_pooled": None}
+           "w_val_mae_pooled": None, "rstar_candidates": []}
     en = real_rows(cfg, configs, "enet")
     ebest = ranked(en[en.complete], col)
     if ebest.empty:
@@ -754,10 +768,11 @@ def frozen_record(shortlist: pd.DataFrame, cfg: pd.DataFrame, configs: pd.DataFr
     gnn = shortlist[shortlist.clock == "gnn"]
     if gnn.empty:
         return {**out, "status": "no_shortlist"}
+    out["rstar_candidates"] = cands = rstar_candidates(shortlist, cfg, configs, status, fold_units)
     ens = real_rows(cfg, configs, "gnn", ENSEMBLE)
     ens = ens.merge(gnn[["family", "config_id"]], on=CONFIG)
     best = ranked(ens[ens.complete], "val_mae_cohort")
-    if best.empty:
+    if best.empty or any(c["ensemble"] == "pending" for c in cands):
         return {**out, "status": "needs_reps"}
     r = best.iloc[0]
     out["rstar"] = {"family": r.family, "config_id": r.config_id, "arm": r.arm, "model": r.model,
@@ -783,6 +798,7 @@ def selection(fits: pd.DataFrame, E: pd.DataFrame, load: Callable[[set], pd.Data
     nested_gate, col = nested_gate or NESTED_GATE, score_column(score)
     configs = config_table(fits)
     status = fit_status(fits)
+    check_rep_labels(fits)
     units = unit_scores(E, status[status.outcome == "ok"])
     cfg = config_scores(units, fold_units)
     gate = gate_table(units, cfg, configs, nested_gate, score, fold_units)
@@ -805,7 +821,7 @@ def selection(fits: pd.DataFrame, E: pd.DataFrame, load: Callable[[set], pd.Data
         units = pd.concat([units, ens_units], ignore_index=True)
         cfg = pd.concat([cfg, config_scores(ens_units, fold_units)], ignore_index=True)
     blend = blend_table(win, ens_pred, pred)
-    frozen = frozen_record(short, cfg, configs, ens_pred, pred, go, score, fold_units)
+    frozen = frozen_record(short, cfg, configs, status, ens_pred, pred, go, score, fold_units)
     sec = secondary_effects(units, cfg, configs, score, fold_units)
     picked = sec[sec.picked].iloc[0] if len(sec) and sec.picked.any() else None
     frozen.update(nested_gate=nested_gate, selection_score=score or SELECTION_SCORE, gate_margin=GATE_MARGIN,
@@ -998,8 +1014,8 @@ def summary_lines(outputs: dict) -> list[str]:
     scores only)."""
     G, W, B = outputs["gate.csv"], outputs["winners.csv"], outputs["blend_w.csv"]
     fr = outputs["frozen_rstar.json"]
-    lines = [f"inner selection: {SELECTION_SCORE} inner cohort-mean MAE (years) on inner validation rows; nested "
-             f"gate {fr['nested_gate']}"]
+    lines = [f"inner selection: {fr['selection_score']} inner cohort-mean MAE (years) on inner validation rows; "
+             f"nested gate {fr['nested_gate']}"]
     for g in G[G.gate == "pooled"].itertuples(index=False):
         lines.append(f"  pooled gate {g.family}: best {g.best_score:.3f} vs matched ElasticNet {g.enet_score:.3f} "
                      f"+ {GATE_MARGIN:.2f} -> {'pass' if g.passes else 'fail'} ({g.decides})")
@@ -1015,6 +1031,9 @@ def summary_lines(outputs: dict) -> list[str]:
         lines.append(f"  blends: {', '.join(f'{k} {v}' for k, v in B.status.value_counts().sort_index().items())}")
     r = fr.get("rstar")
     lines.append(f"frozen R*: {fr['status']}" + (f", {r['model']} ({r['family']}), w {fr['w']:.2f}" if r else ""))
+    if fr["rstar_candidates"]:
+        states = pd.Series([c["ensemble"] for c in fr["rstar_candidates"]]).value_counts().sort_index()
+        lines.append("  shortlisted GNN configs by 3-rep ensemble: " + ", ".join(f"{k} {v}" for k, v in states.items()))
     s = fr.get("secondary")
     lines.append("secondary pick: " + (f"{s['model']} ({s['family']}), graph effect {s['effect']:+.3f}" if s
                                        else "none"))
