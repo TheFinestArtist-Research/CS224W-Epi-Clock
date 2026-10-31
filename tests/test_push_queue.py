@@ -1,0 +1,644 @@
+"""Tests for the queue of the GNN push (src/push_queue.py; S0 component C12).
+
+Every job here is a fake runner: a small script saved as src/train_gnn.py and src/matched_enet.py
+in a temporary worktree. It records its arguments and exits with a planned code, so no training
+runs and the GPU is never touched. The worktree check, the scan for other GPU jobs and the RAM
+reading are replaced in most tests (this machine may run real GPU jobs while the tests run); the
+tests of those gates use fake values (psutil monkeypatched) or only processes the test started.
+
+* Retries: exit 5 is retried 3 times with --resume; exits 2, 3 and 4 are not retried; a smoke
+  run is not retried on an out-of-memory stop; exit 6 halves the eval batch under a new --out-tag.
+* Gates: the RAM gate waits; another GPU job blocks every start, but the queue's own lanes do
+  not; the worktree must be detached, clean and at --commit (real git).
+* Refusals: non-sealed argv, outer runs before F2, flags the queue sets, abbreviations, taken
+  run folders, a second queue, a changed job, a resume at another commit.
+* Records: exits.csv feeds ``push_registry``; a restarted queue continues; outputs are copied
+  into the clone; job output stays in the logs folder.
+
+Run from the repo root::
+
+    python -m pytest tests/test_push_queue.py -q
+"""
+
+import csv
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+from types import SimpleNamespace
+
+import psutil
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+import push_queue as pq  # noqa: E402
+import push_registry  # noqa: E402
+
+COMMIT = "c" * 40
+
+# The fake job. Each call writes calls/<tag>.started at its start and one record file at its end
+# (calls/<tag>__<n>.json), and exits with the n-th planned code of its --out-tag (FAKE_PLAN:
+# {tag: [code or {"code", "sleep", "until", "stop"}]}; "until": wait, at most 30 s, until the job
+# with that tag has started).
+FAKE_RUNNER = '''"""Fake push job (tests/test_push_queue.py)."""
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+argv = sys.argv[1:]
+tag = argv[argv.index("--out-tag") + 1]
+calls = Path(os.environ["FAKE_CALLS"])
+n = len(list(calls.glob(tag + "__*.json")))
+steps = json.loads(Path(os.environ["FAKE_PLAN"]).read_text()).get(tag, [0])
+step = steps[min(n, len(steps) - 1)]
+step = step if isinstance(step, dict) else {"code": step}
+t0 = time.time()
+kind = "smoke" if "--smoke" in argv else "outer" if "--outer-after-f2" in argv else "runs"
+out = Path("results/dev_lk_push") / kind / tag.lstrip("_")
+out.mkdir(parents=True, exist_ok=True)
+(out / "config.json").write_text(json.dumps({"calls": n + 1}) + "\\n")
+(calls / f"{tag}.started").write_text("")
+print("fake job output", tag, flush=True)
+time.sleep(step.get("sleep", 0))
+while step.get("until") and not (calls / f"{step['until']}.started").exists() and time.time() < t0 + 30:
+    time.sleep(0.02)
+if step.get("stop"):
+    Path(os.environ["FAKE_STOP"]).write_text("")
+rec = {"script": Path(sys.argv[0]).name, "tag": tag, "argv": argv, "start": t0, "end": time.time()}
+(calls / f"{tag}__{n + 1}.json").write_text(json.dumps(rec))
+sys.exit(step.get("code", 0))
+'''
+
+
+def argv(tag, *extra, script="src/train_gnn.py", sealed=("--val-only",)):
+    """A job argv: the script, a sealed flag, one model, the extra args and --out-tag."""
+    return [script, *sealed, "--models", "gcn", *extra, "--out-tag", tag]
+
+
+@pytest.fixture
+def world(tmp_path, monkeypatch):
+    """A fake worktree with the fake runner, a logs folder, and the gates replaced (all pass)."""
+    wt = tmp_path / "wt"
+    (wt / "src").mkdir(parents=True)
+    (wt / "results").mkdir()
+    for name in ("train_gnn.py", "matched_enet.py"):
+        (wt / "src" / name).write_text(FAKE_RUNNER)
+    calls = tmp_path / "calls"
+    calls.mkdir()
+    logs = tmp_path / "logs"
+    monkeypatch.setenv("FAKE_CALLS", str(calls))
+    monkeypatch.setenv("FAKE_PLAN", str(tmp_path / "plan.json"))
+    monkeypatch.setenv("FAKE_STOP", str(logs / "STOP"))
+    monkeypatch.setattr(pq, "check_worktree", lambda worktree, commit: COMMIT)
+    monkeypatch.setattr(pq, "other_queues", lambda: [])
+    monkeypatch.setattr(pq, "foreign_gpu_jobs", lambda own_roots=(), patterns=(): [])
+    monkeypatch.setattr(pq, "free_ram_gb", lambda: 64.0)
+    monkeypatch.setattr(pq, "freeze_tracked", lambda worktree: False)
+    return SimpleNamespace(tmp=tmp_path, wt=wt, calls=calls, logs=logs, root=wt / "results" / "dev_lk_push")
+
+
+def write_jobs(path: Path, jobs) -> Path:
+    """A jobs file from (job_id, lane, argv) tuples."""
+    with open(path, "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh, lineterminator="\n")
+        w.writerow(["job_id", "lane", "argv"])
+        for job_id, lane, a in jobs:
+            w.writerow([job_id, lane, json.dumps(a)])
+    return path
+
+
+def make_queue(world, jobs, plan=None, name="q1", **kw):
+    """A queue over ``jobs`` with the fake ``plan``, polling fast and with no start gap."""
+    (world.tmp / "plan.json").write_text(json.dumps(plan or {}))
+    path = write_jobs(world.tmp / f"{name}.csv", jobs)
+    kw = {"poll": 0.02, "start_gap": 0, "python": sys.executable, **kw}
+    return pq.Queue(path, world.wt, COMMIT, world.logs, **kw)
+
+
+def calls(world, tag=None):
+    """The fake runner's records, in start order (only ``tag``'s if given)."""
+    recs = [json.loads(p.read_text()) for p in world.calls.glob("*.json")]
+    return sorted((r for r in recs if tag is None or r["tag"] == tag), key=lambda r: r["start"])
+
+
+def exits(world, name="q1"):
+    """The queue's exits.csv rows (strings)."""
+    return pq.read_exits_rows(world.root / "queue" / name / "exits.csv")
+
+
+def count(a, flag):
+    """How often ``flag`` occurs in an argv."""
+    return sum(t == flag for t in a)
+
+
+# ---------------------------------------------------------------------------------------------
+# Retries
+
+
+def test_exit_5_is_retried_three_times_with_resume(world, capsys):
+    q = make_queue(world, [("j1", "A", argv("_xx_a")), ("j2", "A", argv("_xx_c"))], {"_xx_a": [5], "_xx_c": [0]})
+    assert q.run() == 0
+    runs = calls(world, "_xx_a")
+    assert len(runs) == 1 + pq.MAX_RETRIES == 4
+    assert [count(r["argv"], "--resume") for r in runs] == [0, 1, 1, 1]
+    for r in runs:                                                      # amendment 9: the queue passes it
+        assert count(r["argv"], "--gpu-mem-fraction") == 1 and pq.get_opt(r["argv"], "--gpu-mem-fraction") == "0.75"
+    later = calls(world, "_xx_c")
+    assert len(later) == 1 and later[0]["start"] > runs[-1]["end"]     # the lane goes on after the last try
+    rows = exits(world)
+    assert [(r["job_id"], r["attempt"], r["exit_code"]) for r in rows] == [
+        ("j1", "1", "5"), ("j1", "2", "5"), ("j1", "3", "5"), ("j1", "4", "5"), ("j2", "1", "0")]
+    assert rows[0]["reason"] == "first attempt" and "--resume (retry 1 of 3)" in rows[1]["reason"]
+    assert "3 retries used" in rows[3]["decision"] and rows[4]["decision"] == "done"
+    assert all(r["commit"] == COMMIT and r["lane"] == "A" and r["end"] for r in rows)
+    assert list(rows[0]) == list(pq.EXITS_FILE_COLUMNS)
+    # Job output goes to the logs folder, never to the queue's console.
+    assert "fake job output _xx_a" in (world.logs / "stdout_j1_4.txt").read_text()
+    assert [r["stdout"] for r in rows[:2]] == ["stdout_j1_1.txt", "stdout_j1_2.txt"]
+    out = capsys.readouterr().out
+    assert "fake job output" not in out and "exit 5" in out
+    E = push_registry.read_exits(world.root)                           # the registry reads this file
+    assert E.folder.tolist() == ["xx_a"] * 4 + ["xx_c"] and E.kind.unique().tolist() == ["runs"]
+
+
+@pytest.mark.parametrize("code", [2, 3, 4])
+def test_exits_2_3_and_4_are_not_retried(world, code):
+    q = make_queue(world, [("j1", "A", argv("_xx_a"))], {"_xx_a": [code, 0]})
+    assert q.run() == 0
+    assert len(calls(world)) == 1
+    row, = exits(world)
+    assert row["exit_code"] == str(code) and row["decision"].startswith(f"no retry: exit {code}")
+
+
+@pytest.mark.parametrize("code", [5, 6])
+def test_a_smoke_run_is_not_retried_after_running_out_of_memory(world, code):
+    q = make_queue(world, [("j1", "A", argv("_xx_s", "--eval-batch", "128", sealed=("--smoke",)))], {"_xx_s": [code]})
+    assert q.run() == 0
+    assert len(calls(world)) == 1 and "smoke run" in exits(world)[0]["decision"]
+    assert push_registry.read_exits(world.root).kind.tolist() == ["smoke"]
+
+
+def test_another_exit_code_is_retried_with_resume(world):
+    q = make_queue(world, [("j1", "A", argv("_xx_a"))], {"_xx_a": [1, 0]})
+    assert q.run() == 0
+    assert [count(r["argv"], "--resume") for r in calls(world)] == [0, 1]
+    assert [r["exit_code"] for r in exits(world)] == ["1", "0"]
+
+
+def test_exit_6_halves_the_eval_batch_under_a_new_out_tag(world):
+    jobs = [("j1", "A", argv("_xx_b", "--eval-batch", "128")),
+            ("j2", "A", argv("_xx_d")),                                        # default eval batch 512
+            ("j3", "A", ["src/matched_enet.py", "--family", "enet", "--out-tag", "_xx_e"])]
+    plan = {"_xx_b": [6], "_xx_b_eb64": [5, 0], "_xx_d": [6], "_xx_d_eb256": [0], "_xx_e": [6, 0]}
+    assert make_queue(world, jobs, plan).run() == 0
+    b = calls(world, "_xx_b") + calls(world, "_xx_b_eb64")
+    assert [pq.get_opt(r["argv"], "--eval-batch") for r in b] == ["128", "64", "64"]
+    assert [count(r["argv"], "--eval-batch") for r in b] == [1, 1, 1]
+    assert [count(r["argv"], "--resume") for r in b] == [0, 1, 1]
+    assert [pq.get_opt(r["argv"], "--out-tag") for r in b] == ["_xx_b", "_xx_b_eb64", "_xx_b_eb64"]
+    d = calls(world, "_xx_d_eb256")
+    assert len(d) == 1 and pq.get_opt(d[0]["argv"], "--eval-batch") == "256"
+    e = calls(world, "_xx_e")                                    # no eval batch: a plain --resume retry
+    assert len(e) == 2 and not any("--eval-batch" in r["argv"] for r in e) and count(e[1]["argv"], "--resume") == 1
+    rows = [r for r in exits(world) if r["job_id"] == "j1"]
+    assert [(r["out_tag"], r["eval_batch"], r["exit_code"]) for r in rows] == [
+        ("_xx_b", "128", "6"), ("_xx_b_eb64", "64", "5"), ("_xx_b_eb64", "64", "0")]
+    assert "eval batch 128 -> 64, new --out-tag _xx_b_eb64" in rows[1]["reason"]
+    assert exits(world)[-1]["eval_batch"] == ""                                 # matched_enet
+    # The registry sees the stopped run and its retry as two run folders (C3 refuses a resume with
+    # another eval batch, and the eval batch is part of config_id).
+    reg = push_registry.collect(world.root).set_index("run_tag")
+    assert reg.loc["_xx_b", "status"] == "exit_6" and reg.loc["_xx_b_eb64", "status"] == "ok"
+    assert reg.loc["_xx_b_eb64", "attempts"] == 2
+
+
+def test_retry_decision_rules():
+    a = argv("_xx_a", "--eval-batch", "2")
+    assert pq.retry_decision("train_gnn", a, 0, 0)[:2] == (False, "done")
+    assert pq.retry_decision("train_gnn", a, 5, 3)[0] is False
+    retry, why, nxt = pq.retry_decision("train_gnn", a, None, 0)
+    assert retry and "unknown" in why and nxt == a + ["--resume"]
+    retry, _, nxt = pq.retry_decision("train_gnn", a + ["--resume"], 6, 1)
+    assert retry and nxt.count("--resume") == 1 and pq.get_opt(nxt, "--eval-batch") == "1"
+    assert pq.get_opt(nxt, "--out-tag") == "_xx_a_eb1"
+    assert pq.retry_decision("train_gnn", nxt, 6, 2)[0] is False                  # eval batch 1
+    assert pq.retry_decision("train_gnn", a, 6, 0, taken=frozenset({"xx_a_eb1"}))[0] is False
+    assert pq.eval_retry_tag("_lk_s2_g1_eb128", 64) == "_lk_s2_g1_eb64"
+    with pytest.raises(SystemExit):
+        pq.eval_retry_tag("_LK_x", 64)
+
+
+def test_the_flags_and_the_default_eval_batch_are_train_gnns():
+    import train_gnn
+    ap = train_gnn.build_parser()
+    assert ap.parse_args([]).eval_batch == pq.DEFAULT_EVAL_BATCH
+    flags = set(ap._option_string_actions)
+    assert set(pq.GUARDED_FLAGS) <= flags
+    # No real flag is refused as an abbreviation of a guarded one.
+    assert not [(f, g) for f in flags - set(pq.GUARDED_FLAGS) for g in pq.GUARDED_FLAGS if g.startswith(f)]
+
+
+# ---------------------------------------------------------------------------------------------
+# Gates
+
+
+def test_the_ram_gate_waits(world, monkeypatch, capsys):
+    monkeypatch.setattr(pq, "free_ram_gb", REAL_FREE_RAM)
+    reads, values = [], [4, 8, 20]
+
+    def virtual_memory():
+        """psutil.virtual_memory with 4, 8, then 20 GiB available."""
+        reads.append(1)
+        return SimpleNamespace(available=values[min(len(reads), 3) - 1] * 2 ** 30)
+
+    monkeypatch.setattr(pq.psutil, "virtual_memory", virtual_memory)
+    starts, sleeps = [], []
+    real_start = pq.Queue.start
+
+    def start(self, *a, **k):
+        """Record how many RAM readings came before each start."""
+        starts.append(len(reads))
+        return real_start(self, *a, **k)
+
+    monkeypatch.setattr(pq.Queue, "start", start)
+    q = make_queue(world, [("j1", "A", argv("_xx_a"))], sleep=lambda s: (sleeps.append(s), time.sleep(0.01)))
+    assert q.run() == 0
+    assert starts == [3] and len(calls(world)) == 1 and len(sleeps) >= 2
+    out = capsys.readouterr().out
+    assert out.count("waiting: free RAM") == 1 and "free RAM 4.0 GiB < 12 GiB" in out   # printed once
+
+
+def test_the_real_ram_reading_uses_psutil():
+    assert 0 < pq.free_ram_gb() <= psutil.virtual_memory().total / 2 ** 30
+
+
+def test_another_gpu_job_blocks_every_start(world, monkeypatch, capsys):
+    seen = []
+
+    def foreign(own_roots=(), patterns=()):
+        """A P10 runner that is alive for the first two checks."""
+        seen.append(list(own_roots))
+        return [(4242, "python third_party/run_relage.py --lso-fold 0 --arm rewired")] if len(seen) <= 2 else []
+
+    monkeypatch.setattr(pq, "foreign_gpu_jobs", foreign)
+    starts = []
+    real_start = pq.Queue.start
+
+    def start(self, *a, **k):
+        """Record how many GPU-job checks came before each start."""
+        starts.append(len(seen))
+        return real_start(self, *a, **k)
+
+    monkeypatch.setattr(pq.Queue, "start", start)
+    q = make_queue(world, [("j1", "A", argv("_xx_a"))], wait_for=["run_p10"])
+    assert q.run() == 0
+    assert starts == [3]
+    assert "waiting: another GPU job is alive: pid 4242" in capsys.readouterr().out
+
+
+def own_process_table(real=pq.process_table):
+    """A process table limited to this test process and its descendants (never real GPU jobs)."""
+    def table(all_cmdlines=False):
+        mine = {os.getpid()} | {p.pid for p in psutil.Process().children(recursive=True)}
+        return [row for row in real(all_cmdlines) if row[0] in mine]
+    return table
+
+
+def dummy(*tokens, seconds=60.0):
+    """A python process that sleeps, with ``tokens`` on its command line."""
+    return subprocess.Popen([sys.executable, "-c", f"import time; time.sleep({seconds})", *tokens])
+
+
+def test_two_lanes_run_together_and_never_wait_for_their_own_jobs(world, monkeypatch):
+    monkeypatch.setattr(pq, "foreign_gpu_jobs", REAL_FOREIGN)
+    monkeypatch.setattr(pq, "process_table", own_process_table())
+    jobs = [("jA", "A", argv("_xx_a")), ("jB", "B", argv("_xx_c"))]
+    q = make_queue(world, jobs, {"_xx_a": [{"code": 0, "until": "_xx_c"}], "_xx_c": [0]})
+    assert q.run() == 0
+    a, = calls(world, "_xx_a")
+    b, = calls(world, "_xx_c")
+    assert b["start"] < a["end"] < a["start"] + 25     # B started while A (a train_gnn.py) was alive
+    assert pq.get_opt(a["argv"], "--gpu-mem-fraction") == "0.4375"         # 7/16 with two lanes
+
+
+def test_a_gpu_job_started_outside_the_queue_blocks_it(world, monkeypatch, capsys):
+    monkeypatch.setattr(pq, "foreign_gpu_jobs", REAL_FOREIGN)
+    monkeypatch.setattr(pq, "process_table", own_process_table())
+    other, ended = dummy("third_party/run_cap200.py", "relage_lso"), []
+
+    def sleep(seconds):
+        """The queue's first wait ends the stand-in GPU job (with its child process)."""
+        if not ended:
+            pq.kill_tree(other.pid)
+            other.wait()
+            ended.append(time.time())
+        time.sleep(0.01)
+
+    try:
+        assert make_queue(world, [("j1", "A", argv("_xx_a"))], sleep=sleep).run() == 0
+        assert ended and calls(world)[0]["start"] > ended[0]
+        assert "waiting: another GPU job is alive" in capsys.readouterr().out
+    finally:
+        pq.kill_tree(other.pid)
+
+
+def tree(proc) -> set:
+    """The pid of a started process and of its children (a venv's python.exe starts a child)."""
+    return {proc.pid} | {c.pid for c in psutil.Process(proc.pid).children(recursive=True)}
+
+
+def test_the_process_scan_finds_gpu_jobs_and_other_queues():
+    gpu, queue = dummy("third_party/run_relage.py"), dummy("src/push_queue.py")
+    try:
+        deadline = time.time() + 20
+        while time.time() < deadline:                    # until both stand-ins show their command lines
+            gpu_found = tree(gpu) & {p for p, _ in REAL_FOREIGN()}
+            queue_found = tree(queue) & {p for p, _ in REAL_OTHER_QUEUES()}
+            if gpu_found and queue_found:
+                break
+            time.sleep(0.05)
+        assert gpu_found, "the run_relage.py stand-in was not found"
+        assert queue_found, "the push_queue.py stand-in was not found"
+        assert not tree(gpu) & {p for p, _ in REAL_FOREIGN(own_roots=[gpu.pid])}   # a lane's own job
+        assert not tree(queue) & {p for p, _ in REAL_FOREIGN()}                    # a queue is no GPU job
+    finally:
+        for p in (gpu, queue):
+            pq.kill_tree(p.pid)
+            p.wait()
+
+
+def test_what_counts_as_a_gpu_job():
+    assert pq.is_gpu_job("python.exe", ["python", "src\\train_gnn.py", "--val-only"])
+    assert pq.is_gpu_job("python3.11", ["python3", "/x/third_party/run_graphage_seq_lso.py", "--lso-fold", "1"])
+    assert pq.is_gpu_job("python.exe", ["python", "third_party/run_cap200.py", "relage_lso"])
+    assert not pq.is_gpu_job("python.exe", ["python", "-m", "pytest", "tests/test_run_cap200.py"])
+    assert not pq.is_gpu_job("notepad.exe", ["notepad", "src/train_gnn.py"])         # not python
+    assert pq.is_gpu_job("bash.exe", ["bash", "run_p10_lane_a.sh"], patterns=["run_p10"])
+    assert not pq.runs_script("python.exe", ["python", "src/push_queue.py"], pq.GPU_JOB_SCRIPTS)
+    assert pq.is_gpu_job("python.exe", None)                 # unreadable: it could be a GPU job
+    assert not pq.is_gpu_job("chrome.exe", None)
+
+
+@pytest.mark.skipif(shutil.which("git") is None, reason="needs git")
+def test_the_worktree_must_be_detached_clean_and_at_the_commit(tmp_path, world, monkeypatch):
+    def git(cwd, *args):
+        """git with a throwaway identity (a scratch repo, not this one)."""
+        r = subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false",
+                            *args], cwd=cwd, check=True, capture_output=True, text=True)
+        return r.stdout.strip()
+
+    repo = tmp_path / "repo"
+    (repo / "src").mkdir(parents=True)
+    (repo / "src" / "train_gnn.py").write_text(FAKE_RUNNER)
+    (repo / "results").mkdir()
+    (repo / "results" / "keep.txt").write_text("k\n")
+    git(repo, "init", "-q")
+    git(repo, "add", "src", "results")
+    git(repo, "commit", "-q", "-m", "one")
+    first = git(repo, "rev-parse", "HEAD")
+    (repo / "src" / "other.py").write_text("x = 1\n")
+    git(repo, "add", "src/other.py")
+    git(repo, "commit", "-q", "-m", "two")
+    second = git(repo, "rev-parse", "HEAD")
+    wt = tmp_path / "wt_push"
+    git(repo, "worktree", "add", "-q", "--detach", str(wt), first)
+
+    check = REAL_CHECK_WORKTREE
+    assert check(wt, first) == first and check(wt, first[:10]) == first
+    with pytest.raises(SystemExit, match="not at --commit"):
+        check(wt, second)
+    with pytest.raises(SystemExit, match="not a commit"):
+        check(wt, "0" * 40)
+    with pytest.raises(SystemExit, match="branch"):
+        check(repo, second)                                          # the main clone has a branch
+    (wt / "results" / "dev_lk_push").mkdir(parents=True)
+    (wt / "results" / "dev_lk_push" / "new.csv").write_text("x\n")
+    assert check(wt, first) == first                                 # run outputs do not count
+    (wt / "src" / "push_new.py").write_text("y = 1\n")
+    with pytest.raises(SystemExit, match="not clean"):
+        check(wt, first)
+    (wt / "src" / "push_new.py").unlink()
+    (wt / "src" / "train_gnn.py").write_text("changed\n")
+    with pytest.raises(SystemExit, match="not clean"):
+        check(wt, first)
+    git(wt, "checkout", "--", "src/train_gnn.py")
+    assert REAL_FREEZE_TRACKED(wt) is False
+
+    # A queue with a commit mismatch stops before any job runs.
+    monkeypatch.setattr(pq, "check_worktree", REAL_CHECK_WORKTREE)
+    (world.tmp / "plan.json").write_text("{}")
+    jobs = write_jobs(world.tmp / "q1.csv", [("j1", "A", argv("_xx_a"))])
+    with pytest.raises(SystemExit, match="not at --commit"):
+        pq.Queue(jobs, wt, second, world.logs, poll=0.02, start_gap=0).run()
+    assert calls(world) == []
+    assert pq.Queue(jobs, wt, first, world.logs, poll=0.02, start_gap=0, python=sys.executable).run() == 0
+    assert len(calls(world)) == 1
+
+
+def test_a_worktree_that_changes_during_the_queue_stops_it(world, monkeypatch):
+    seen = []
+
+    def check(worktree, commit):
+        """The worktree is fine for the first two checks (the start and job j1), then moves."""
+        seen.append(commit)
+        if len(seen) > 2:
+            raise SystemExit("worktree moved")
+        return COMMIT
+
+    monkeypatch.setattr(pq, "check_worktree", check)
+    q = make_queue(world, [("j1", "A", argv("_xx_a")), ("j2", "A", argv("_xx_c"))])
+    assert q.run() == 1
+    assert [r["tag"] for r in calls(world)] == ["_xx_a"]
+
+
+def test_ctrl_c_ends_the_running_job_and_records_it(world):
+    def sleep(seconds):
+        """Ctrl+C while the job runs."""
+        raise KeyboardInterrupt
+
+    q = make_queue(world, [("j1", "A", argv("_xx_a"))], {"_xx_a": [{"code": 0, "sleep": 30}]}, sleep=sleep)
+    t0 = time.time()
+    with pytest.raises(KeyboardInterrupt):
+        q.run()
+    assert time.time() - t0 < 20 and calls(world) == []                  # the job was ended early
+    row, = exits(world)
+    assert row["exit_code"] not in ("", "0") and row["end"]
+    assert row["decision"].endswith("not started: queue stopped by Ctrl+C")
+
+
+# ---------------------------------------------------------------------------------------------
+# Refusals
+
+
+@pytest.mark.parametrize("bad, match", [
+    (argv("_xx_a", sealed=()), "must be sealed"),
+    (argv("_xx_a", "--final"), "score or replace"),
+    (argv("_xx_a", "--overwrite"), "score or replace"),
+    (argv("_xx_a", "--resume"), "adds them"),
+    (argv("_xx_a", "--gpu-mem-fraction", "0.5"), "adds them"),
+    (argv("_xx_a", "--gpu-mem-fraction=0.5"), "adds them"),
+    (argv("_xx_a", sealed=("--outer",)), "abbreviation"),
+    (argv("_xx_a", sealed=("--val",)), "abbreviation"),
+    (argv("_xx_a", sealed=("--outer-after-f2",)), "--allow-outer"),
+    (argv("_xx_a", sealed=("--outer-after-f2", "--val-only")), "excludes"),
+    (argv("_xx_a", script="src/matched_enet.py", sealed=("--outer-after-f2",)), "--allow-outer"),
+    (argv("_xx_a", script="src/baseline_elasticnet.py"), "runs only"),
+    (["src/train_gnn.py", "--val-only", "--models", "gcn"], "--out-tag"),
+    (argv("lk_x"), "must look like"),
+    (argv("_xx_a", "--eval-batch", "0"), "positive"),
+    ("src/train_gnn.py --val-only", "JSON list"),
+])
+def test_refused_argv(bad, match):
+    with pytest.raises(SystemExit, match=match):
+        pq.check_argv(bad)
+
+
+def test_outer_runs_need_allow_outer_and_the_committed_freeze_file(world, monkeypatch):
+    outer = argv("_xx_o", sealed=("--outer-after-f2",))
+    with pytest.raises(SystemExit, match="freeze_F2"):
+        pq.check_argv(outer, allow_outer=True, freeze_ok=False)
+    assert pq.check_argv(outer, allow_outer=True, freeze_ok=True) == "train_gnn"
+    assert pq.check_argv(["src/matched_enet.py", "--out-tag", "_xx_m"]) == "matched_enet"   # always sealed
+    with pytest.raises(SystemExit, match="job j1: .*--allow-outer"):
+        make_queue(world, [("j1", "A", outer)]).run()
+    with pytest.raises(SystemExit, match="freeze_F2"):
+        make_queue(world, [("j1", "A", outer)], allow_outer=True).run()
+    monkeypatch.setattr(pq, "freeze_tracked", lambda worktree: True)
+    assert make_queue(world, [("j1", "A", outer)], allow_outer=True).run() == 0
+    assert calls(world)[0]["argv"][0] == "--outer-after-f2"                 # the args after the script
+
+
+def test_jobs_file_refusals(world, monkeypatch):
+    a = argv("_xx_a")
+    with pytest.raises(SystemExit, match="listed twice"):
+        make_queue(world, [("j1", "A", a), ("j1", "A", argv("_xx_c"))])
+    with pytest.raises(SystemExit, match="same --out-tag"):
+        make_queue(world, [("j1", "A", a), ("j2", "B", a)]).run()
+    with pytest.raises(SystemExit, match="one or two"):
+        make_queue(world, [("j1", "A", a), ("j2", "B", argv("_xx_c")), ("j3", "C", argv("_xx_d"))])
+    with pytest.raises(SystemExit, match="job_id"):
+        make_queue(world, [("j 1", "A", a)])
+    with pytest.raises(SystemExit, match=r"\(0, 1\]"):
+        make_queue(world, [("j1", "A", a)], gpu_mem_fraction=0)
+    make_queue(world, [("j1", "A", a)])                                # writes q1.csv
+    with pytest.raises(SystemExit, match="inside"):
+        pq.Queue(world.tmp / "q1.csv", world.wt, COMMIT, world.wt / "logs").run()
+    world.logs.mkdir()
+    (world.logs / "STOP").write_text("")
+    with pytest.raises(SystemExit, match="STOP"):
+        make_queue(world, [("j1", "A", a)]).run()
+    (world.logs / "STOP").unlink()
+    monkeypatch.setattr(pq, "other_queues", lambda: [(77, "python src/push_queue.py --jobs x.csv")])
+    with pytest.raises(SystemExit, match="another push queue"):
+        make_queue(world, [("j1", "A", a)]).run()
+    monkeypatch.setattr(pq, "other_queues", lambda: [])
+    (world.root / "runs" / "xx_a").mkdir(parents=True)                # a folder this queue never wrote
+    with pytest.raises(SystemExit, match="never ran the job"):
+        make_queue(world, [("j1", "A", a)]).run()
+    assert calls(world) == []
+
+
+# ---------------------------------------------------------------------------------------------
+# Restarts, the clone and the CLI
+
+
+def test_a_stopped_queue_continues_with_resume_and_keeps_each_jobs_fraction(world):
+    jobs = [("j1", "A", argv("_xx_a")), ("j2", "A", argv("_xx_c"))]
+    plan = {"_xx_a": [{"code": 5, "stop": True}, 0], "_xx_c": [0]}
+    assert make_queue(world, jobs, plan).run() == 0                      # the job creates STOP
+    rows = exits(world)
+    assert len(rows) == 1 and rows[0]["decision"].endswith("not started: STOP file")
+    (world.logs / "STOP").unlink()
+    assert make_queue(world, jobs, plan, gpu_mem_fraction=0.5).run() == 0
+    rows = exits(world)
+    assert [(r["job_id"], r["attempt"], r["exit_code"]) for r in rows] == [("j1", "1", "5"), ("j1", "2", "0"),
+                                                                           ("j2", "1", "0")]
+    a = calls(world, "_xx_a")
+    assert count(a[1]["argv"], "--resume") == 1
+    assert [pq.get_opt(r["argv"], "--gpu-mem-fraction") for r in a] == ["0.75", "0.75"]   # a resume keeps it
+    assert pq.get_opt(calls(world, "_xx_c")[0]["argv"], "--gpu-mem-fraction") == "0.5"
+    assert make_queue(world, jobs, plan).run() == 0                      # all done: nothing runs again
+    assert len(calls(world)) == 3
+    changed = [("j1", "A", argv("_xx_a", "--epochs", "80")), jobs[1]]
+    with pytest.raises(SystemExit, match="changed after it started"):
+        make_queue(world, changed, plan).run()
+
+
+def test_a_resume_at_another_commit_is_refused(world):
+    jobs = [("j1", "A", argv("_xx_a"))]
+    plan = {"_xx_a": [{"code": 5, "stop": True}, 0]}
+    assert make_queue(world, jobs, plan).run() == 0
+    (world.logs / "STOP").unlink()
+    rows = exits(world)
+    rows[0]["commit"] = "d" * 40                                        # the attempt ran at another commit
+    pq.write_exits_rows(world.root / "queue" / "q1" / "exits.csv", rows)
+    with pytest.raises(SystemExit, match="a resume needs that commit"):
+        make_queue(world, jobs, plan).run()
+    assert len(calls(world)) == 1
+
+
+def test_an_attempt_without_an_exit_code_is_resumed(world):
+    jobs = [("j1", "A", argv("_xx_a"))]
+    assert make_queue(world, jobs, {"_xx_a": [1, 0]}, gpu_mem_fraction=0.6).run() == 0
+    rows = exits(world)[:1]
+    rows[0].update(end="", exit_code="", decision="")                   # as if the queue died during it
+    pq.write_exits_rows(world.root / "queue" / "q1" / "exits.csv", rows)
+    assert make_queue(world, jobs, {"_xx_a": [1, 0]}).run() == 0
+    rows = exits(world)
+    assert [r["exit_code"] for r in rows] == ["", "0"] and "exit code unknown" in rows[1]["reason"]
+    assert push_registry.job_outcome(push_registry.read_exits(world.root))[:3] == ("ok", 2, 0)
+
+
+def test_outputs_are_copied_into_the_clone(world):
+    clone = world.tmp / "clone"
+    (clone / "results").mkdir(parents=True)
+    q = make_queue(world, [("j1", "A", argv("_xx_a")), ("j2", "B", argv("_xx_c", sealed=("--smoke",)))],
+                   {"_xx_a": [5, 0]}, clone=clone)
+    assert q.run() == 0
+    for rel in ("results/dev_lk_push/runs/xx_a/config.json", "results/dev_lk_push/smoke/xx_c/config.json",
+                "results/dev_lk_push/queue/q1/exits.csv", "results/dev_lk_push/queue/q1/jobs.csv"):
+        assert (clone / rel).read_bytes() == (world.wt / rel).read_bytes()
+    assert json.loads((clone / "results/dev_lk_push/runs/xx_a/config.json").read_text()) == {"calls": 2}
+    # A run folder that exists only in the clone is someone else's: refused.
+    (clone / "results" / "dev_lk_push" / "runs" / "xx_new").mkdir()
+    with pytest.raises(SystemExit, match="never ran the job"):
+        make_queue(world, [("j9", "A", argv("_xx_new"))], name="q2", clone=clone).run()
+    with pytest.raises(SystemExit, match="separate"):
+        make_queue(world, [("j9", "A", argv("_xx_new2"))], name="q3", clone=world.wt).run()
+
+
+def test_dry_run_and_cli_write_nothing(world, capsys):
+    (world.tmp / "plan.json").write_text("{}")
+    jobs = write_jobs(world.tmp / "q1.csv", [("j1", "A", argv("_xx_a"))])
+    assert pq.main(["--jobs", str(jobs), "--worktree", str(world.wt), "--commit", COMMIT, "--logs", str(world.logs),
+                    "--dry-run"]) == 0
+    out = capsys.readouterr().out
+    assert "j1 (lane A): first attempt: src/train_gnn.py --val-only" in out and "--gpu-mem-fraction 0.75" in out
+    assert not world.logs.exists() and not world.root.exists() and calls(world) == []
+    assert pq.main(["--jobs", str(jobs), "--worktree", str(world.wt), "--commit", COMMIT, "--logs", str(world.logs),
+                    "--poll", "0.02", "--start-gap", "0", "--python", sys.executable]) == 0
+    assert len(calls(world)) == 1
+
+
+def test_option_helpers():
+    a = ["src/train_gnn.py", "--eval-batch=256", "--out-tag", "_xx_a", "--resume"]
+    assert pq.get_opt(a, "--eval-batch") == "256" and pq.get_opt(a, "--k") is None
+    assert pq.set_opt(a, "--eval-batch", 128) == ["src/train_gnn.py", "--out-tag", "_xx_a", "--resume",
+                                                  "--eval-batch", "128"]
+    assert pq.with_resume(a).count("--resume") == 1
+    assert pq.drop_opt(a, "--out-tag") == ["src/train_gnn.py", "--eval-batch=256", "--resume"]
+    assert pq.rel_run_dir(argv("_xx_s", sealed=("--smoke",))) == "results/dev_lk_push/smoke/xx_s"
+
+
+# The real functions, kept before the ``world`` fixture replaces them in a test.
+REAL_FOREIGN = pq.foreign_gpu_jobs
+REAL_OTHER_QUEUES = pq.other_queues
+REAL_CHECK_WORKTREE = pq.check_worktree
+REAL_FREEZE_TRACKED = pq.freeze_tracked
+REAL_FREE_RAM = pq.free_ram_gb
