@@ -864,3 +864,54 @@ sample-weighted mean instead of the cohort mean; per-fold pairs as in the pilot
     lso_s0-s9 stays descriptive.
   - Cost: about 50-80 more GPU-hours (estimate; S2 and the nested part of S5 double), so S1-S6
     take about 150-220 GPU-hours. S2 moves to Nov 7-14. Paid cloud is still not used.
+- 2026-10-31 08:53 PDT, P10 run rules: a rewired arm for P4 and P5, and cap-200 reruns of the
+  four capped runs (item 7 (a) and (b) of the F1a entry). Written after a code check, two smoke
+  runs that measured only time and memory (07:45-07:49, fold 0 rewired; their console logs stay
+  closed and only the timing line was read), and the P10 code (4c75d1f, reviewed by
+  wf_6a173b37-331). No P10 protocol run has started.
+  - (b) Rewired arms, run first. `third_party/run_relage.py --arm rewired` and
+    `third_party/run_graphage_seq_lso.py --arm rewired`, outer folds 0-4, one run each: 10 runs.
+    - Everything else is as in their real arms: the seed-0 outer folds, the validation rows
+      (study group 2 of 5), the Spartan order, the blocked graph builder, the model seeds and
+      initial weights (init checks), the PNA degree constants of the real graph, cap 100,
+      patience 20, the P4 fit rule with the stored stall window (W = 40), and the P5 stall rule.
+    - Rewiring as the runners already do it, unchanged since P4 and P5: RelAge rewires each
+      relation on its own (degree-preserving double-edge swaps, 10 per edge, seed 0, attribute
+      rows permuted); graphage-seq uses P3's double-edge swap.
+  - (a) Cap-200 reruns. P4 fold 0 none, P4 fold 1 real, P5 fold 0 real and P5 fold 4 none, from
+    epoch 1 under the tag `_cap200`, with cap 200. Every other setting is as above.
+    - They run only through `third_party/run_cap200.py`, which accepts only these four runs. The
+      six hashed modules do not change. In its own process it sets the cap to 200, reports a
+      chosen epoch of 190 or later as possibly capped, and gives the authors' training loop 201
+      epochs, so that the cap stop ends the run as it does at cap 100. The released loops have
+      200 epochs (RelAge) and 150 (graphage-seq), and `num_epochs` only sets the loop range. So
+      a P5 rerun may train past the authors' own 150 epochs; this is part of "cap 200".
+    - They are new runs, not resumed: the old run folders are in the closed archive. GPU training
+      is not bit-reproducible here, so the first 100 epochs need not repeat the original run.
+      A rerun whose chosen epoch is 190 or later is reported as possibly capped; there is no
+      further rerun.
+  - Mechanics. The queue runs from a detached git worktree at the commit that adds this entry,
+    so later code work in the clone cannot change a running job. Two lanes, one run at a time
+    each: lane A runs P4 rewired folds 0-4, then P4 fold 0 none and fold 1 real at cap 200, then
+    P5 fold 4 none at cap 200; lane B runs P5 rewired folds 0-4, then P5 fold 0 real at cap 200.
+    Each run waits for 12 GB of free RAM. A crash is resumed with `--resume`, at most 3 tries. A
+    stalled run is recorded as not trained and is not rerun. Smoke timing alone on the GPU: P4
+    about 2.0 min per epoch (3.3 h at cap 100), P5 about 3.6 min (6.0 h), about 7 GB of RAM each.
+  - Closed files. The new run folders go to a new runs root (`third_party_runs_p10` in the
+    session scratchpad). It holds per-epoch test numbers and is closed like
+    `Data/runs_with_test_metrics/`; so are the queue logs in it. The agent reads only exit codes,
+    which files exist, and the analysis outputs once a part is complete.
+  - Readings.
+    - (b): `src/analyze_third_party_lso.py --run relage_lso_p10` and `--run
+      graphage_seq_lso_p10` (outputs in `analysis_p10/`). The P10 reading is real vs rewired by
+      the P3-P5 rule (the 95% CI over the 5 outer folds excludes 0 and the pooled-MAE gap is over
+      0.35 years). The other pairs are as in P3. The P4 and P5 primary readings (`analysis/`) do
+      not change.
+    - (a): `--run relage_lso` and `--run graphage_seq_lso` with `--arm-tag F:ARM=_cap200` for
+      their reruns and `--out-suffix cap200` (outputs in `analysis_cap200/`): the P4 and P5
+      comparisons with the reruns swapped in, labeled as a sensitivity analysis, next to a table
+      of each original run and its rerun (chosen epoch, validation MAE, test MAE).
+    - P8 pass marks: for RelAge-GNN and graphage-seq, the comparator's pooled MAE is the lower of
+      the original real arm and the version with the real-arm rerun swapped in (P4 fold 1, P5
+      fold 0); the pass mark is that value minus 0.35. If a rerun stalls or fails, the original
+      stands. The GraphAge and P6 ElasticNet marks do not change.

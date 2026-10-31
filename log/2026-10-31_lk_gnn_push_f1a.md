@@ -57,3 +57,15 @@
   were checked out again; `tests/test_results_index_zr.py` now passes (10 of 10).
 - `origin/zr` has two commits that are not on main (8807361, e34d70a: an exploratory enrichment
   sweep). Zhiyun merges their own work, so they were not merged here.
+
+## Later on 2026-10-31 (07:45-08:53 PDT): P10 code and run rules
+- Smoke runs (fold 0, rewired; timing only): P4 about 2.0 min per epoch, P5 about 3.6 min; about
+  7 GB of RAM each. Their console logs stay in the closed runs root.
+- P10 code (4c75d1f), from a workflow in a worktree (wf_6a173b37-331: implement, two reviews,
+  fix): `third_party/run_cap200.py` for the cap-200 reruns, which leaves the six hashed modules
+  as they are; the analysis keys `relage_lso_p10` and `graphage_seq_lso_p10`; `--arm-tag` with
+  `--out-suffix`. 330 tests pass in the CI subset.
+- The reviews found that a first version edited two hashed modules; it was moved into the new
+  script before anything reached main. They also found that the authors' loops end before a cap
+  of 200 (RelAge 200 epochs, graphage-seq 150); the script gives the loop 201 epochs.
+- New protocol entry: "P10 run rules" (08:53). The queue starts after this commit.
