@@ -8,6 +8,8 @@ data/
 *.h5
 *.hdf5
 *.feather
+# Exception: small synthetic test fixtures (toy data made by the tests' own code, no real data).
+!tests/fixtures/**/*.npz
 
 # Model checkpoints
 *.pt
