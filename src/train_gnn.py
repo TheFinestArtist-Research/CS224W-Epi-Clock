@@ -85,7 +85,7 @@ GNN push (S0, reports/plan/plan_gnn_push.md): the sealed mode flags (--val-only,
 --outer-after-f2, with --rotations, --reps, ...) and the new per-model knobs (--huber,
 --mlp-width, ..., see ``PUSH_KNOBS``) are parsed. Sealed mode lands with component C4; a knob
 in ``PENDING_KNOBS`` stops the run until its component lands. Until the F2 freeze, pilot and
---final runs refuse every push knob, a per-model k and the push graph kinds
+--final runs refuse every push knob, a per-model k and every new graph kind
 (:func:`check_pilot_closed`): they score test rows, and development makes no new test result.
 
 Device: ``--device`` defaults to "cuda" when PyTorch sees an NVIDIA GPU, else "cpu"
@@ -245,10 +245,11 @@ KNOB_SCOPE = {
     "mlp_width": "mlp", "mlp_depth": "mlp",
 }
 
-# Graph kinds of the push's secondary family (signed and age-adjusted graphs; C7 adds them to
-# GRAPHS). Pilot and --final runs refuse them before F2 (check_pilot_closed).
-PUSH_GRAPHS = ("signed", "signed_rewired", "signed_er", "signed_empty", "signed_shuffled",
-               "ageadj", "ageadj_rewired", "ageadj_er", "ageadj_empty")
+# The pilot's graph kinds (GRAPHS at commit 035c38c). Keep this list as it is: the push's new
+# kinds (signed and age-adjusted graphs, C7) go into GRAPHS only. Pilot and --final runs refuse
+# every other kind before F2, whatever its name (check_pilot_closed).
+PILOT_GRAPHS = ("comethyl", "rewired", "er", "empty", "prior", "prior_rewired", "typed", "typed_rewired",
+                "typed_er", "typed_empty", "typed_shuffled")
 
 # Run-level flags of sealed push runs (C4) and their defaults. A pilot run would ignore them,
 # so they need a push mode (check_pilot_closed).
@@ -679,7 +680,8 @@ class Prep:
     target. ``fill``, ``center`` and ``scale`` are the imputation and scaling values of the
     selected CpGs ``cols``. ``y_*`` are transformed ages. ``base`` holds the in-run ElasticNet's
     predictions (out-of-fold for "tr"). ``Z``: covariates per row set, or None. ``rel``:
-    reliability scores. ``t_prep``: seconds spent up to the ElasticNet fit.
+    reliability scores. ``t_prep``: seconds for the CpG screen, the designs, the rep-0 graphs and
+    the ElasticNet fit.
     """
 
     A_tr: torch.Tensor
@@ -1211,7 +1213,7 @@ def pilot_push_features(args) -> list[str]:
     """The push features in a run's arguments, as short descriptions (empty if none).
 
     A push knob with a non-default run-level value, any per-model push knob or ``@k``, or a
-    model on a push graph kind (``PUSH_GRAPHS``).
+    model on a graph kind the pilot did not have (not in ``PILOT_GRAPHS``).
     """
     found = [f"--{key.replace('_', '-')} {getattr(args, key)}" for key, default in PUSH_KNOBS.items()
              if getattr(args, key, default) != default]
@@ -1220,8 +1222,8 @@ def pilot_push_features(args) -> list[str]:
         keys = [item.partition("=")[0] for item in filter(None, spec.split(","))]
         found += [f"{name} ({key})" for key in keys if key == "k" or key in PUSH_KNOBS]
         graph = base.removeprefix("enet+").partition("_")[2]
-        if graph in PUSH_GRAPHS:
-            found.append(f"{name} (graph {graph})")
+        if graph and graph not in PILOT_GRAPHS:
+            found.append(f"{name} (graph {graph}, not a pilot graph kind)")
     return found
 
 
@@ -1230,7 +1232,7 @@ def check_pilot_closed(args) -> None:
 
     Pilot runs score the outer test folds, and --final runs predict the benchmark. The F1a
     entry of protocol_p1.md section 8 allows no new test result during the push's development,
-    so until ``freeze_f2_path()`` exists the push knobs, a per-model k and the push graph kinds run
+    so until ``freeze_f2_path()`` exists the push knobs, a per-model k and the new graph kinds run
     only in a sealed push mode. The push run flags (--rotations, --reps, ...) always need a push
     mode, because a pilot run would ignore them. Called before any data is loaded.
     """
@@ -1380,7 +1382,10 @@ def main() -> None:
         ap.error("--qnorm-part needs --sample-norm quantile")
     check_pilot_closed(args)                            # before any data is loaded (S0 amendment 1)
     for m in args.models:
-        parse_model(m), model_args(m, args)             # fail early on a typo, an ignored or a pending setting
+        parse_model(m)
+        k = model_args(m, args).k                       # fail early on a typo, an ignored or a pending setting
+        if k != args.k and not push_mode(args):         # fit_models would refuse it after the data load
+            raise SystemExit(f"{m}: a per-model k works only in sealed push runs; this run uses --k {args.k}")
     check_run_knobs(args)
     if args.gpu_mem_fraction and args.device.startswith("cuda") and torch.cuda.is_available():
         # At the cap the caching allocator frees its unused blocks and retries before it fails.

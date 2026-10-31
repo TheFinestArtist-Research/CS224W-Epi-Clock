@@ -35,6 +35,10 @@ from gnn_models import CONVS, GNNClock, MLPClock, make_conv
 from splits import make_folds
 
 MODELS = ("enet", "mlp", "gcn", "gcn_rewired", "gcn_er", "gcn_empty", "enet+mlp", "genet")
+TUNABLE_035C38C = ("lr", "weight_decay", "dropout", "hidden", "layers", "heads", "epochs", "patience", "batch",
+                   "res_lr", "res_weight_decay", "res_patience", "lgbm_rounds")
+GRAPHS_035C38C = ("comethyl", "rewired", "er", "empty", "prior", "prior_rewired", "typed", "typed_rewired",
+                  "typed_er", "typed_empty", "typed_shuffled")
 
 
 # ---------------------------------------------------------------- toy fixtures
@@ -177,6 +181,9 @@ def test_every_per_model_key_has_a_typed_default_and_a_scope():
     for key in tg.TUNABLE:
         assert type(defaults[key]) in (int, float), key
     assert set(tg.KNOB_SCOPE) == set(tg.TUNABLE)
+    # Every per-model key the pilot did not have is k or a push knob, so the pilot guard sees it.
+    assert set(tg.TUNABLE) - set(TUNABLE_035C38C) == set(tg.PUSH_KNOBS) | {"k"}
+    assert tg.PILOT_GRAPHS == GRAPHS_035C38C and set(tg.PILOT_GRAPHS) <= set(tg.GRAPHS)
     assert set(tg.PUSH_KNOBS) <= set(tg.TUNABLE) and set(tg.PENDING_KNOBS) <= set(tg.PUSH_KNOBS)
     for key, default in tg.PUSH_KNOBS.items():
         assert defaults[key] == default and type(defaults[key]) is type(default), key
@@ -226,7 +233,7 @@ def test_settings_that_act_on_their_model_are_accepted(name):
 def test_every_tracked_pilot_model_name_is_still_accepted():
     args = tg.build_parser().parse_args(["--device", "cpu"])
     names = set()
-    for path in sorted(RESULTS_DIR.glob("gnn_*/config.json")):        # tracked run configs only
+    for path in sorted(RESULTS_DIR.glob("gnn_*/config.json")):        # run configs (in CI: the tracked ones)
         names |= set(json.loads(path.read_text()).get("models", []))
     assert len(names) > 20
     for name in sorted(names):
@@ -256,6 +263,7 @@ def no_data(monkeypatch, tmp_path):
     calls = []
 
     def load(*args, **kwargs):
+        """Record the call and stop the run."""
         calls.append(1)
         raise DataLoad()
 
@@ -282,7 +290,7 @@ def freeze(tmp_path):
     ("--models", "mlp@huber=0.5"), ("--huber", "0.5", "--models", "mlp"), ("--models", "enet", "gcn@k=500"),
     ("--models", "mlp@mlp_width=128"), ("--models", "gcn@rank=4"), ("--lgbm-leaves", "31", "--models", "lgbm"),
     ("--models", "gcn_signed"), ("--models", "enet+gcn_ageadj_er"), ("--final", "--models", "mlp@noise=0.1"),
-    ("--final", "--models", "gcn_signed_rewired"),
+    ("--final", "--models", "gcn_signed_rewired"), ("--models", "enet", "gin_anynewkind@lr=1e-3"),
 ], ids=lambda a: " ".join(a))
 def test_push_features_stop_a_pilot_run_before_any_data_is_loaded(no_data, monkeypatch, argv):
     with pytest.raises(SystemExit, match="closed for push features until the F2 freeze"):
@@ -310,9 +318,11 @@ def test_after_f2_the_pilot_takes_push_features_once_their_code_exists(no_data, 
     freeze(tmp_path)
     with pytest.raises(NotImplementedError, match="lands with C5"):  # passes the guard, but C5 is not there yet
         run_main(monkeypatch, "--models", "mlp@huber=0.5")
+    with pytest.raises(SystemExit, match="per-model k works only in sealed push runs"):
+        run_main(monkeypatch, "--models", "enet", "gcn@k=500")      # fit_models would refuse it after the load
     assert no_data == []
-    with pytest.raises(DataLoad):                                     # a per-model k passes the guard
-        run_main(monkeypatch, "--models", "enet", "gcn@k=500")
+    with pytest.raises(DataLoad):                                     # a per-model k equal to --k passes the guard
+        run_main(monkeypatch, "--models", "enet", "gcn@k=500", "--k", "500")
     assert no_data == [1]
 
 

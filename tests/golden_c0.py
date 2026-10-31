@@ -177,11 +177,12 @@ def parse_args(train_gnn, argv) -> argparse.Namespace:
         return train_gnn.build_parser().parse_args(list(argv))
 
     class Parsed(Exception):
-        pass
+        """Carries the parsed arguments out of ``main``."""
 
     original = argparse.ArgumentParser.parse_args
 
     def stop(self, args=None, namespace=None):
+        """Parse ``argv`` and stop ``main`` there."""
         raise Parsed(original(self, list(argv), namespace))
 
     with patched([(argparse.ArgumentParser, "parse_args", stop)]):
