@@ -11,7 +11,8 @@ For each fold seed s (outer folds lso_s<s>), outer fold f and inner rotation r:
    cohorts, as in the pilot; group r is the inner validation set (va), the other 5 groups the
    inner training set (tr). The shared samples (``push_shared``, C1) are dropped from both after
    the groups are formed. The ages reach the fits only through a sealed copy, in which the outer
-   test fold and the shared samples are NaN.
+   test fold and the shared samples are NaN: ``main`` passes ``run_unit`` that copy and the
+   samples' DatasetID and Platform, never the sample table with its ages.
 2. CpG screen, once per unit for every k: ``nested_feature_stats`` on the tr rows (two halves),
    then ``top_k`` per k. This is exactly train_gnn's screen (``prepare_fold``).
 3. Design per k: ``prepare_design`` on tr (imputation and scaling values from tr), then on va.
@@ -21,9 +22,10 @@ For each fold seed s (outer folds lso_s<s>), outer fold f and inner rotation r:
    rule; ties go to the larger alpha). ``ALPHA_RULE = "mse"`` gives fit_enet's rule (va MSE in
    transformed age) instead. No cohort cross-fit is needed: nothing is predicted out of fold.
 6. ``val_mae_cohort_xsel`` (amendment 11; disclosure only, PENDING): the va cohorts are split
-   into two halves of whole cohorts; alpha is chosen on one half and scored on the other, then
-   swapped. It is the mean over all va cohorts of each cohort's MAE at the alpha chosen on the
-   other half. It needs no extra fit (the va predictions of every alpha are kept in memory).
+   into the two halves of whole cohorts that the networks use (``train_gnn.cohort_halves``);
+   alpha is chosen on one half and scored on the other, then swapped. It is the mean over all va
+   cohorts of each cohort's MAE at the alpha chosen on the other half. It needs no extra fit (the
+   va predictions of every alpha are kept in memory).
 
 The fit is deterministic, so a config has rep 0 only; its "3-seed ensemble" is the fit itself
 (spec Q6; ``push_io.ensemble`` takes rep 0 alone for arch ``menet``).
@@ -43,8 +45,9 @@ Modes:
   (push_io's format), ``--fold-models`` (winners.csv, or another file frozen at F2), the frozen
   code by the S5 commit rule with a clean tree, and the freeze file, registry.csv and the
   --fold-models file tracked in git (``f2_gate``). Rotation 0 only.
-  The shared samples stay out of tr and va (Q1, ``S5_DROP_SHARED``), so each S5 fit is the inner
-  rotation-0 fit; it also predicts the outer test fold (outer_s<S>_f<F>.csv.gz). No metric.
+  The shared samples stay out of tr and va (Q1, ``push_rotations.S5_DROP_SHARED``, the switch
+  train_gnn reads too; config.json records it), so each S5 fit is the inner rotation-0 fit; it
+  also predicts the outer test fold (outer_s<S>_f<F>.csv.gz). No metric.
 
 Configs come from the grid (``--grid``, push_grid.py's enet.csv, checked against its manifest),
 from ``--models`` (``menet@k=...,l1_ratio=...,max_iter=...,n_alphas=...``), or from
@@ -65,6 +68,7 @@ from __future__ import annotations
 
 import argparse
 import gc
+import json
 import subprocess
 import sys
 import time
@@ -78,14 +82,16 @@ import torch
 
 import push_grid
 import push_io
+import push_rotations
 from baseline_elasticnet import nested_feature_stats, prepare_design, top_k
 from build_common_cpgs import load_common_matrix
 from config import ADULT_AGE, AGENT_DIR, RESULTS_DIR, default_device
 from data import donor_ids, horvath_inverse, horvath_transform, study_groups
 from enet_gpu import enet_path_multi
-from push_rotations import ROTATIONS, drop_mask, hold_groups, outer_split, rotation_rows
+from push_rotations import ROTATIONS, drop_mask, hold_groups, outer_split, rotation_rows, s5_drop
 from push_shared import DEFAULT_LIST, load_shared_ids, sha256_file
 from train_gnn import EXIT_NON_FINITE, EXIT_TRAIN_OOM, alpha_path, gpu_peak
+from train_gnn import cohort_halves as nn_cohort_halves
 
 ARCH, ARM, FAMILY, REP = "menet", "none", "enet", 0
 GRID_KNOBS = push_grid.ENET_KNOBS          # ("k", "l1_ratio", "max_iter", "n_alphas"), each per config
@@ -93,7 +99,6 @@ PROTOCOL = "lso"                            # push runs are leave-study-out only
 TOL = 1e-4                                  # duality-gap tolerance, as train_gnn.fit_enet
 ALPHA_RULES = ("mae", "mse")
 ALPHA_RULE = "mae"     # amendment 11: pooled va MAE in years; "mse" = fit_enet's va MSE (transformed age)
-S5_DROP_SHARED = True  # Q1 (PENDING, recommended yes): S5 keeps the shared samples out of tr and va
 STAGES = ("S1", "S2", "S3", "S4", "S5", "smoke")
 FOLD_MODEL_COLUMNS = ("fold_seed", "fold", "model")
 # The freeze file's format and the S5 commit rule are push_io's (read_freeze, check_s5_code).
@@ -179,7 +184,10 @@ def load_configs(args) -> list[dict]:
     """The run's configs: model (canonical name), settings, resolved settings, config_id and units.
 
     ``units`` is None (every unit of the run) or, with --fold-models, the (fold seed, fold) pairs
-    the config is listed for, among the run's fold seeds and folds.
+    the config is listed for, among the run's fold seeds and folds. A ``config_id`` given in
+    --fold-models must be the one this run computes; an S5 run (--outer-after-f2) needs it in
+    every menet row, so its refit is checked to be the config chosen at F2 (the same settings,
+    shared list and screen), as in train_gnn's ``push_plan``.
     """
     def checked(name) -> dict:
         """parse_menet, with a refusal instead of a ValueError."""
@@ -198,7 +206,11 @@ def load_configs(args) -> list[dict]:
                 raise SystemExit(f"--fold-models: {name} is listed twice for fold seed {unit[0]} fold {unit[1]}")
             units_of[name].append(unit)
             given = row.get("config_id")
-            if isinstance(given, str) and given and given != push_io.config_id(config_settings(settings, args)):
+            named = isinstance(given, str) and bool(given)
+            if getattr(args, "outer_after_f2", False) and not named:
+                raise SystemExit(f"--fold-models: {name} needs its frozen config_id in every row of an "
+                                 "--outer-after-f2 run, so the S5 refit is checked to be the config chosen at F2")
+            if named and given != push_io.config_id(config_settings(settings, args)):
                 raise SystemExit(f"--fold-models: {name} has config_id {given}, but this run gives it another one "
                                  "(other settings, shared list or code)")
         names = list(units_of)
@@ -284,18 +296,14 @@ def pick(loss: np.ndarray) -> int:
 def cohort_halves(cohorts) -> np.ndarray | None:
     """Half (0 or 1) of each va row, by whole cohorts; None with fewer than 2 cohorts.
 
-    Cohorts are taken largest first (ties by name), and each goes to the half with fewer rows so
-    far (ties to half 0). It depends only on the cohort labels, so every model gets the same halves.
+    The networks' halves (``train_gnn.cohort_halves``: cohorts by size, largest first, dealt to
+    half 0 and half 1 in turn), so the matched ElasticNet, the MLP and the GNN get the same halves
+    of the same va rows (amendment 11: the same rule and metric).
     """
-    names, inv, sizes = np.unique(np.asarray(cohorts).astype(str), return_inverse=True, return_counts=True)
-    if len(names) < 2:
+    cohorts = np.asarray(cohorts).astype(str)
+    if len(np.unique(cohorts)) < 2:
         return None
-    load, half = [0, 0], np.empty(len(names), dtype=np.int64)
-    for i in sorted(range(len(names)), key=lambda i: (-sizes[i], names[i])):
-        h = 0 if load[0] <= load[1] else 1
-        half[i] = h
-        load[h] += sizes[i]
-    return half[inv]
+    return nn_cohort_halves(cohorts)
 
 
 def xsel_cohort_mae(pred_t, y_t, pred_y: np.ndarray, age: np.ndarray, cohorts, rule: str) -> float:
@@ -456,37 +464,45 @@ def unit_line(s: int, f: int, r: int, model: str) -> str:
     return f"s{s} f{f} r{r} rep{REP} {model}"
 
 
-def run_unit(X, samples, cohorts, donors, folds, drop, s: int, f: int, r: int, configs: list[dict], args,
+def sealed_ages(age, folds, s: int, f: int, drop) -> np.ndarray:
+    """A copy of the ages in which the outer test fold of (s, f) and the dropped shared samples
+    are NaN: the only ages ``run_unit`` gets (critique 23)."""
+    out = np.asarray(age, dtype=np.float64).copy()
+    out[outer_split(folds[f"{PROTOCOL}_s{s}"].to_numpy(), f)[1]] = np.nan   # no outer-test age is passed on
+    out[np.asarray(drop, dtype=bool)] = np.nan                             # nor a dropped shared sample's
+    return out
+
+
+def run_unit(X, meta, age_sealed, cohorts, donors, folds, drop, s: int, f: int, r: int, configs: list[dict], args,
              writer=None, done=frozenset(), smoke: SmokeLog | None = None) -> None:
     """Fit every config of one unit (fold seed s, outer fold f, rotation r) and write each fit.
 
+    ``meta``: the DatasetID and Platform of each sample (indexed by SampleID), without ages.
+    ``age_sealed``: the ages of :func:`sealed_ages` for (s, f), NaN on the outer test fold and
+    on the shared rows ``drop`` (no drop in S5 when ``push_rotations.S5_DROP_SHARED`` is off).
     ``configs``: the configs planned at (s, f); fits in ``done`` are skipped. The outer test rows
-    ``te`` never reach a reader before F2: the ages go through a sealed copy (NaN on te and on the
-    shared rows), and only the tr and va rows are read from X. With a writer of kind outer (S5),
-    the te rows are predicted after the fit, never scored. With ``smoke`` (smoke mode), each fit
-    adds a time and memory row to smoke.csv and nothing else is written. The GPU peak of a fit is
-    the peak since the start of its unit (screen, designs and fits so far): the memory the unit
-    needs. A failed step frees memory after its ``except`` block, when the traceback no longer
-    holds the step's tensors.
+    ``te`` never reach a reader before F2: only the tr and va rows are read from X. With a writer
+    of kind outer (S5), the te rows are predicted after the fit, never scored. With ``smoke``
+    (smoke mode), each fit adds a time and memory row to smoke.csv and nothing else is written.
+    The GPU peak of a fit is the peak since the start of its unit (screen, designs and fits so
+    far): the memory the unit needs. A failed step frees memory after its ``except`` block, when
+    the traceback no longer holds the step's tensors.
     """
     outer = writer is not None and writer.kind == "outer"
-    if outer and not S5_DROP_SHARED:
-        drop = np.zeros_like(drop)                                # Q1 answered "no": S5 keeps the shared rows
     tr_all, te = outer_split(folds[f"{PROTOCOL}_s{s}"].to_numpy(), f)
+    if not np.isnan(age_sealed[te]).all():
+        raise push_io.SealedError(f"unit s{s} f{f} r{r}: outer-test ages reached run_unit")
     hold = hold_groups(PROTOCOL, cohorts, donors, tr_all, s, f)
     tr, va = rotation_rows(tr_all, hold, r, drop, cohorts=cohorts)
-    ids, te_ids = samples.index, samples.index[te]
+    ids, te_ids = meta.index, meta.index[te]
     push_io.assert_no_outer_test_rows(ids[np.concatenate([tr, va])], te_ids)
-    age_sealed = samples["Age"].to_numpy(dtype=np.float64).copy()
-    age_sealed[te] = np.nan                                       # no outer-test age is passed on
-    age_sealed[drop] = np.nan                                     # nor a dropped shared sample's
     if not (np.isfinite(age_sealed[tr]).all() and np.isfinite(age_sealed[va]).all()):
         raise push_io.SealedError(f"unit s{s} f{f} r{r}: a tr or va row is an outer-test or shared row")
     todo = [c for c in configs if (s, f, r, REP, c["config_id"], ARM) not in done]
     if not todo:
         return
     if writer is not None:
-        writer.write_rows(s, f, r, push_io.rows_frame(samples.assign(Age=age_sealed), cohorts, va), te_ids=te_ids)
+        writer.write_rows(s, f, r, push_io.rows_frame(meta.assign(Age=age_sealed), cohorts, va), te_ids=te_ids)
     dev = args.device
     reset_gpu_peak(dev)
     t0 = time.time()
@@ -694,7 +710,10 @@ def main(argv: list[str] | None = None) -> None:
         units = units[:1]
     out = push_io.run_dir(kind, args.out_tag)
     run_args = {k: v for k, v in vars(args).items() if k != "shared_sha256"}
-    push_io.start_run(out, run_args, resume=args.resume, shared_sha256=args.shared_sha256)
+    cfg = push_io.start_run(out, run_args, resume=args.resume, shared_sha256=args.shared_sha256)
+    if kind == "outer":                                 # the S5 shared drop, as train_gnn records it
+        cfg["s5_drop_shared"] = bool(push_rotations.S5_DROP_SHARED)
+        push_io.atomic_write(out / "config.json", (json.dumps(cfg, indent=2) + "\n").encode())
     capped = apply_gpu_mem_fraction(args)
 
     t0 = time.time()
@@ -706,6 +725,10 @@ def main(argv: list[str] | None = None) -> None:
     if list(folds.index) != list(samples.index):
         raise SystemExit("outer folds and matrix rows differ")
     drop = drop_mask(samples.index, shared)
+    if kind == "outer":
+        drop = s5_drop(drop)                            # Q1: push_rotations.S5_DROP_SHARED
+    meta = samples[["DatasetID", "Platform"]].copy()    # run_unit gets ages only as a sealed copy
+    age = samples["Age"].to_numpy(dtype=np.float64)
     print(f"matched_enet: mapped X {tuple(X.shape)} (CPU; compute on {args.device}"
           f"{f', GPU memory cap {args.gpu_mem_fraction:g}' if capped else ''}) in {time.time() - t0:.0f}s; "
           f"{len(configs)} configs, {len(units)} units, {int(drop.sum())} shared samples left out -> "
@@ -726,8 +749,8 @@ def main(argv: list[str] | None = None) -> None:
     for s, f, r in units:
         here = [c for c in configs if c["units"] is None or (s, f) in c["units"]]
         if here:
-            run_unit(X, samples, cohorts, donors, folds, drop, s, f, r, here, args, writer=writer, done=done,
-                     smoke=smoke)
+            run_unit(X, meta, sealed_ages(age, folds, s, f, drop), cohorts, donors, folds, drop, s, f, r, here, args,
+                     writer=writer, done=done, smoke=smoke)
         free_memory(args.device)
     push_io.finish_run(out)
     print(f"done in {(time.time() - t0) / 60:.1f} min", flush=True)

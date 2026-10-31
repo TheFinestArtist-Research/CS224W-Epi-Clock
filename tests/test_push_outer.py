@@ -12,12 +12,14 @@ outer fold and predicts the outer-test rows; it computes, prints and writes no m
   loaded. A later commit that only adds push outputs, logs or documents (such as freeze_F2.json
   itself) passes (push_io's S5 commit rule). The real git checks run on a small temporary repo;
 * every --fold-models row names its frozen config_id, and the run's flags must give that id
-  (the S5 refit is the config chosen before F2);
+  (the S5 refit is the config chosen before F2); a neural net's refit predicts with the eval
+  batch of its selected rotation-0 fit (registry.csv), which a resume may have lowered;
 * with a synthetic freeze file, the S5 run's va predictions, rows and config_ids equal those of
   the sealed rotation-0 run, bitwise on the CPU (same seeds, same rows, same shared drop);
 * the outer file holds exactly the outer-test rows and only SampleID, config_id, arm, rep, pred;
   no column is test-like, and the console shows no score at all;
-* with S5_DROP_SHARED off (Q1's other answer), the shared samples are back in tr and va.
+* with push_rotations.S5_DROP_SHARED off (Q1's other answer, the one switch of train_gnn and
+  matched_enet), the shared samples are back in tr and va.
 
 Run from the repo root (CUDA hidden)::
 
@@ -240,6 +242,36 @@ def test_the_s5_refit_must_be_the_frozen_config(world, shared_list, tmp_path, ca
     assert e.value.env.loads == []
 
 
+def test_the_s5_refit_keeps_the_eval_batch_of_its_inner_fit(world, shared_list, tmp_path):
+    """The eval batch is not in config_id (a resume after an exit 6 may halve it), but it can
+    change the chosen epoch: an S5 refit must predict with the eval batch of the selected inner
+    fit it repeats (the ok rotation-0 fits in the frozen registry.csv), or stop before any data
+    is loaded. Fits without an inner one (here rep 1) and other families are not checked."""
+    import train_gnn
+
+    ids = frozen_ids(("enet", "mlp"), shared_list.path)
+    setup = s5_setup(tmp_path, ("enet", "mlp"), config_ids=ids)
+    rows = [("G1", ids["mlp"], 0, 0, "ok", 256), ("G1", ids["mlp"], 1, 0, "ok", 512),     # rotation 1: not refit
+            ("G1", ids["mlp"], 0, 0, "exit_6", 512), ("sec_signed", ids["mlp"], 0, 0, "ok", 128)]
+    reg = pd.DataFrame([{"kind": "runs", "family": fam, "config_id": cid, "arm": "none", "fold_seed": 0, "fold": FOLD,
+                         "rotation": r, "rep": rep, "status": status, "eval_batch": eb}
+                        for fam, cid, r, rep, status, eb in rows])
+    reg.to_csv(setup.registry, index=False, lineterminator="\n")
+    refreeze(setup)
+    with pytest.raises(SystemExit, match=r"eval batch of the inner fit it repeats.*--eval-batch 512.*"
+                                         r"mlp s0 f2 rep0 at 256") as e:
+        st.run_main(world, tmp_path, outer_argv(setup, shared_list.path), [(train_gnn, "s5_git_facts", git_facts())])
+    assert e.value.env.loads == [] and not (setup.root / "outer").exists()
+    import push_io
+
+    args = train_gnn.build_parser().parse_args(outer_argv(setup, shared_list.path, extra=["--eval-batch", "256"]))
+    train_gnn.check_push_args(args)
+    plan = train_gnn.push_plan(args, train_gnn.read_fold_models(args.fold_models), sha(shared_list.path))
+    with st.at_results(tmp_path / "results"):
+        assert push_io.registry_path() == setup.registry
+        train_gnn.check_s5_eval_batch(args, plan)                     # the inner fit's eval batch: it passes
+
+
 def test_the_gate_passes_a_later_commit_that_adds_only_outputs_logs_and_docs(tmp_path, monkeypatch):
     """HEAD may be a later commit when it changes only push outputs, logs and documents."""
     import push_io
@@ -368,10 +400,12 @@ def test_outer_va_predictions_equal_the_sealed_rotation0_run(world, shared_list,
 
 
 def test_without_the_s5_drop_the_shared_samples_are_back_in_tr_and_va(world, shared_list, tmp_path, monkeypatch):
-    """Q1's other answer is one constant away (S5_DROP_SHARED); the outer-test ages stay NaN."""
+    """Q1's other answer is one constant away (push_rotations.S5_DROP_SHARED); the outer-test ages
+    stay NaN."""
+    import push_rotations
     import train_gnn
 
-    monkeypatch.setattr(train_gnn, "S5_DROP_SHARED", False)
+    monkeypatch.setattr(push_rotations, "S5_DROP_SHARED", False)
     setup = s5_setup(tmp_path, ("enet",), config_ids=frozen_ids(("enet",), shared_list.path))
     prep = st.Spy(train_gnn.prepare_fold, lambda X, cpg, tr, va, targets, protocol, cohorts, donors, age, *a, **k:
                   (np.array(tr), np.array(va), np.array(age)))

@@ -291,6 +291,8 @@ PILOT_GRAPHS = ("comethyl", "rewired", "er", "empty", "prior", "prior_rewired", 
 PUSH_RUN_FLAGS = {"rotations": [0, 1, 2], "reps": [0], "shared_ids": None, "fold_models": None, "family": None,
                   "stage": None, "label_secondary": False}
 PUSH_STAGES = ("S1", "S2", "S3", "S4", "smoke")
+PILOT_SEEDS = (0, 1, 2)    # --seeds default: the pilot's fold seeds
+INNER_SEEDS = (0, 1)       # S1-S4 run on lso_s0 and lso_s1, the fold seeds of the nested test (08:02)
 
 
 def knob_applies(key: str, residual: bool, arch: str) -> bool:
@@ -930,6 +932,46 @@ def build_graphs(kinds: set[str], A_tr, cpg_names: list[str], gseed: int, args, 
     return out
 
 
+class GraphFailure:
+    """A graph kind whose build failed in a push run (the degree-preserving rewiring of a control).
+
+    It keeps the error's type and text, not the exception (its traceback would hold the build's
+    tensors). :func:`fit_one` raises it again for a model that needs this kind, so only those
+    fits fail (exit_4) and the other arms and the models without a graph run.
+    """
+
+    def __init__(self, error: BaseException):
+        self.kind, self.text = type(error), str(error)
+
+    def throw(self, name: str):
+        """Raise the build's error for the model ``name``."""
+        raise self.kind(f"{name}: its graph could not be built ({self.text})")
+
+
+def build_graphs_each(kinds: set[str], A_tr, cpg_names: list[str], gseed: int, args, y_tr=None) -> dict:
+    """:func:`build_graphs` for a push run, where a failed control fails only its own fits.
+
+    All kinds are built in one call first (the graphs of ``build_graphs``). If the rewiring of
+    one fails (``nx.NetworkXAlgorithmError``), each kind is built again on its own call; every
+    kind keeps its own seed, so the graphs that do build are the same. A kind that fails again
+    maps to a :class:`GraphFailure`.
+    """
+    try:
+        return build_graphs(kinds, A_tr, cpg_names, gseed, args, y_tr=y_tr)
+    except nx.NetworkXAlgorithmError:
+        pass
+    out = {}
+    for kind in sorted(kinds):
+        try:
+            got = build_graphs({kind}, A_tr, cpg_names, gseed, args, y_tr=y_tr)
+        except nx.NetworkXAlgorithmError as e:
+            out[kind] = GraphFailure(e)
+            continue
+        for k, v in got.items():
+            out.setdefault(k, v)
+    return out
+
+
 _PE_CACHE: dict = {}   # (edges sha1, n, d) -> Laplacian encodings; the arms of a unit repeat across configs
 
 
@@ -1093,12 +1135,14 @@ class Prep:
 
         The control arms (rewired, Erdos-Renyi, ...) are drawn again for each rep with
         :func:`graph_seed` (spec question Q4). The real graphs use no seed, so every rep gets the
-        same ones. Rep 0 of rotation 0 gives the pilot's graphs.
+        same ones. Rep 0 of rotation 0 gives the pilot's graphs. In a push run a kind whose build
+        fails is cached as a :class:`GraphFailure` (:func:`build_graphs_each`), so it is not
+        rebuilt for every model and fails only the fits that need it.
         """
         if rep not in self._graphs:
-            self._graphs[rep] = build_graphs(self.kinds, self.A_tr, self.cpgs,
-                                             graph_seed(self.seed, self.fold, rep, self.rotation), self.args,
-                                             y_tr=self.y_tr)
+            build = build_graphs_each if push_mode(self.args) else build_graphs
+            gseed = graph_seed(self.seed, self.fold, rep, self.rotation)
+            self._graphs[rep] = build(self.kinds, self.A_tr, self.cpgs, gseed, self.args, y_tr=self.y_tr)
         return self._graphs[rep]
 
 
@@ -1142,7 +1186,8 @@ def prepare_fold(X, cpg_names, tr, va, targets, protocol, cohorts, donors, age, 
     n = len(cols)
     kinds = {parse_model(m)[2] for m in args.models} - {None}
     cpgs = [cpg_names[j] for j in cols]
-    graphs = build_graphs(kinds, A_tr, cpgs, graph_seed(seed, fold, 0, rotation), args, y_tr=y_tr)
+    build = build_graphs_each if push_mode(args) else build_graphs     # push: a failed control fails its fits only
+    graphs = build(kinds, A_tr, cpgs, graph_seed(seed, fold, 0, rotation), args, y_tr=y_tr)
     y_mean, y_sd = float(y_tr.mean()), float(y_tr.std())
 
     # ElasticNet on the same CpGs: a model of its own and the starting point of "enet+" models.
@@ -1219,7 +1264,10 @@ def fit_one(prep: Prep, name: str, run_args, rep: int = 0, store: dict | None = 
     t1 = time.time()
     args = model_args(name, run_args)
     residual, arch, gkind = parse_model(name)
-    graphs = prep.graphs(rep)
+    graphs = prep.graphs(rep) if gkind else {}         # a model without a graph needs none of them
+    for kind in {gkind, PNA_DEG_FROM.get(gkind, gkind) if arch == "pna" else gkind} - {None}:
+        if isinstance(graphs.get(kind), GraphFailure):  # push runs: a control whose rewiring failed
+            graphs[kind].throw(name)
     graph = graphs[gkind] if gkind else (None, None)
     ei = graph[0]
     mseed = model_seed(name, prep.seed, prep.fold, rep, prep.rotation)
@@ -1581,8 +1629,44 @@ def push_mode(args) -> bool:
 
 
 def freeze_f2_path() -> Path:
-    """The F2 freeze file of the GNN push; until it exists, pilot runs refuse push features."""
+    """The F2 freeze file of the GNN push; until F2 (:func:`f2_problem`), pilot runs refuse push
+    features."""
     return RESULTS_DIR / "dev_lk_push" / "freeze_F2.json"
+
+
+def freeze_committed(path: Path) -> bool:
+    """True if git tracks ``path`` in this clone and it has no uncommitted change (a test seam)."""
+    import subprocess
+
+    from config import AGENT_DIR
+
+    try:
+        rel = Path(path).resolve().relative_to(AGENT_DIR.resolve()).as_posix()
+        tracked = subprocess.run(["git", "-C", str(AGENT_DIR), "ls-files", "--error-unmatch", "--", rel],
+                                 capture_output=True)
+        changed = subprocess.run(["git", "-C", str(AGENT_DIR), "diff", "--quiet", "HEAD", "--", rel],
+                                 capture_output=True)
+    except (ValueError, FileNotFoundError):
+        return False
+    return tracked.returncode == 0 and changed.returncode == 0
+
+
+def f2_problem() -> str | None:
+    """None once F2 has happened, else why not: freeze_F2.json must exist, pass
+    ``push_io.read_freeze`` (its format, and every file it hashes unchanged) and be committed, as
+    the S5 gates ask. A placeholder or a hand-written file does not open the pilot paths."""
+    import push_io
+
+    path = freeze_f2_path()
+    if not path.exists():
+        return f"{path} does not exist"
+    try:
+        push_io.read_freeze(path.parent)
+    except SystemExit as e:
+        return str(e)
+    if not freeze_committed(path):
+        return f"{path} is not committed"
+    return None
 
 
 def pilot_push_features(args) -> list[str]:
@@ -1608,9 +1692,10 @@ def check_pilot_closed(args) -> None:
 
     Pilot runs score the outer test folds, and --final runs predict the benchmark. The F1a
     entry of protocol_p1.md section 8 allows no new test result during the push's development,
-    so until ``freeze_f2_path()`` exists the push knobs, a per-model k and the new graph kinds run
-    only in a sealed push mode. The push run flags (--rotations, --reps, ...) always need a push
-    mode, because a pilot run would ignore them. Called before any data is loaded.
+    so until F2 (:func:`f2_problem`: a valid, committed freeze file) the push knobs, a per-model k
+    and the new graph kinds run only in a sealed push mode. The push run flags (--rotations,
+    --reps, ...) always need a push mode, because a pilot run would ignore them. Called before
+    any data is loaded.
     """
     if push_mode(args):
         return
@@ -1619,13 +1704,13 @@ def check_pilot_closed(args) -> None:
     if flags:
         raise SystemExit(f"{', '.join(flags)}: only for sealed push runs (--val-only, --smoke or --outer-after-f2); "
                          "a pilot or --final run would ignore them")
-    if freeze_f2_path().exists():
-        return
     found = pilot_push_features(args)
-    if found:
+    if not found:
+        return
+    why = f2_problem()
+    if why is not None:
         raise SystemExit("pilot and --final runs score test rows, so they are closed for push features until the "
-                         f"F2 freeze ({freeze_f2_path()} does not exist): {', '.join(found)}. "
-                         "Use a sealed push run (--val-only) instead.")
+                         f"F2 freeze ({why}): {', '.join(found)}. Use a sealed push run (--val-only) instead.")
 
 
 def check_run_knobs(args) -> None:
@@ -1640,7 +1725,8 @@ def build_parser() -> argparse.ArgumentParser:
     """The command-line arguments of train_gnn.py (tests read their defaults from here)."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--protocols", nargs="+", default=list(PROTOCOLS), choices=list(PROTOCOLS))
-    ap.add_argument("--seeds", nargs="+", type=int, default=[0, 1, 2])
+    ap.add_argument("--seeds", nargs="+", type=int, default=list(PILOT_SEEDS),
+                    help="fold seeds (lso_s<S>); push runs S1-S4 default to 0 1, the nested test's")
     ap.add_argument("--folds", nargs="+", type=int, default=[0, 1, 2, 3, 4])
     ap.add_argument("--models", nargs="+", default=list(DEFAULT_MODELS), help="see the model names above")
     ap.add_argument("--final", action="store_true", help="train on all samples, predict the benchmark")
@@ -1931,7 +2017,8 @@ def run_cli() -> None:
 # --outer-after-f2 (S5, after F2 only): rotation 0 of the frozen --fold-models, which also predicts
 #   the outer-test rows (outer/<tag>/). No code here computes a metric on outer-test rows.
 
-S5_DROP_SHARED = True     # Q1 (PENDING, recommended): S5 refits leave the shared samples out too
+# Q1 (S5 refits leave the shared samples out too) is push_rotations.S5_DROP_SHARED, the one switch
+# of train_gnn and matched_enet.
 FOLD_MODELS_COLUMNS = ("fold_seed", "fold", "model")   # --fold-models: one row per model to fit
 # The freeze file's format and the S5 commit rule are push_io's (read_freeze, s5_code_problems).
 # Failures that end one fit, not the run (S0 amendment 8): exit code and cause, as in run_cli.
@@ -2012,7 +2099,9 @@ def check_push_args(args) -> str:
     graph other than the P1 graph (|r| >= 0.45, 10 partners) unless the family is a secondary
     one (sec_..., with --label-secondary); --outer-after-f2 with --val-only or --smoke. --smoke
     implies --val-only and keeps one unit (the first fold seed, fold and rotation) and rep 0;
-    --outer-after-f2 fits rotation 0 only. The parser's default --protocols (both) becomes lso.
+    --outer-after-f2 fits rotation 0 only. The parser's default --protocols (both) becomes lso,
+    and in S1-S4 its default --seeds (0 1 2, also when given so) becomes 0 1: the inner screening
+    runs on the fold seeds of the nested test (08:02 entry), never on lso_s2.
     Returns the folder kind (runs, smoke or outer); the --out-tag is checked too.
     """
     import push_io
@@ -2058,6 +2147,8 @@ def check_push_args(args) -> str:
             raise SystemExit(f"--outer-after-f2 refits rotation 0 only, not --rotations {args.rotations}")
     elif args.stage not in ("S1", "S2", "S3", "S4"):
         raise SystemExit(f"--val-only needs --stage S1, S2, S3 or S4 (got {args.stage})")
+    elif list(args.seeds) == list(PILOT_SEEDS):
+        args.seeds = list(INNER_SEEDS)                  # the nested test's fold seeds, as matched_enet
     for flag, values in (("--seeds", args.seeds), ("--folds", args.folds), ("--rotations", args.rotations),
                          ("--reps", args.reps)):
         if len(set(values)) != len(values):
@@ -2266,9 +2357,10 @@ def check_outer_gate(args) -> dict:
     frozen code by the S5 commit rule (``push_io.s5_code_problems``): HEAD is the frozen commit,
     or a later commit that changes only push outputs, logs and documents, such as the commit that
     adds freeze_F2.json. Every --fold-models row names its frozen config_id (:func:`push_plan`).
-    Returns what config.json records.
+    Returns what config.json records, with the S5 shared drop (``push_rotations.S5_DROP_SHARED``).
     """
     import push_io
+    import push_rotations
 
     path = push_io.freeze_path()
     if not path.exists():
@@ -2289,7 +2381,40 @@ def check_outer_gate(args) -> dict:
     if problems:
         raise SystemExit("--outer-after-f2: " + "; ".join(problems))
     return {"frozen_commit": facts["frozen"], "freeze_sha256": push_io.sha256_file(path),
-            "s5_drop_shared": S5_DROP_SHARED}
+            "s5_drop_shared": bool(push_rotations.S5_DROP_SHARED)}
+
+
+def check_s5_eval_batch(args, plan: list) -> None:
+    """Stop unless each S5 refit of a neural net predicts with the eval batch of the inner fit it
+    repeats (spec section 7; S0 critique 23).
+
+    The eval batch is a resource setting outside config_id (``push_io.ID_EXCLUDED``), so the
+    queue's exit-6 retry can lower it within a config. It can change float rounding and so, in a
+    near tie, the chosen epoch: an S5 refit at another eval batch might not be the selected inner
+    fit. For each planned (config, arm) of the run's family, at each of its (fold seed, fold)
+    units and the run's reps, the ok rotation-0 fits of registry.csv (frozen at F2) must have this
+    run's --eval-batch. Fits without an inner one (the control arms' reps 1-2) are not checked.
+    """
+    import push_io
+
+    nn = {(c.config_id, c.arm): c for c in plan if c.arch == "mlp" or c.arch in CONVS}
+    reg = push_io.read_fits(push_io.registry_path())
+    if not nn or reg.empty or "eval_batch" not in reg.columns:
+        return
+    num = {k: pd.to_numeric(reg[k], errors="coerce").to_numpy() for k in ("fold_seed", "fold", "rotation", "rep",
+                                                                           "eval_batch")}
+    keep = (reg.status == "ok").to_numpy() & (reg.family.astype(str) == str(args.family)).to_numpy()
+    bad = []
+    for i in np.flatnonzero(keep & (num["rotation"] == 0) & np.isfinite(num["eval_batch"])):
+        c = nn.get((str(reg.config_id.iloc[i]), str(reg.arm.iloc[i])))
+        unit, rep = (int(num["fold_seed"][i]), int(num["fold"][i])), int(num["rep"][i])
+        if c is not None and unit in c.units and rep in args.reps and int(num["eval_batch"][i]) != args.eval_batch:
+            bad.append(f"{c.model} s{unit[0]} f{unit[1]} rep{rep} at {int(num['eval_batch'][i])}")
+    if bad:
+        raise SystemExit(f"--outer-after-f2: an S5 refit predicts with the eval batch of the inner fit it repeats (it "
+                         f"can change the chosen epoch), but this run has --eval-batch {args.eval_batch} and the inner "
+                         f"fits {bad[:3]}{' ...' if len(bad) > 3 else ''}; refit them in an S5 run with their "
+                         "eval batch")
 
 
 def push_feats(args, models, samples: pd.DataFrame, cpg_names: list, n_rows: int) -> dict:
@@ -2555,9 +2680,15 @@ def main_push(args) -> None:
     commit) and configs.csv, the data is loaded as in ``main``, and the units run in --seeds,
     --folds, --rotations order (:func:`run_inner`). It never calls run_fold, summarize or
     make_figure and writes nothing outside results/dev_lk_push/<kind>/<tag>/.
+
+    A fit that runs out of GPU memory while predicting gets status exit_6, and the run goes on
+    (amendment 8). After every other fit, the run ends with exit 6 while such a fit can still be
+    refit with a smaller eval batch: the queue then resumes it with half the eval batch, and a
+    resume (kind runs) refits the exit_6 fits recorded at a larger eval batch
+    (``push_io.done_keys``). Other failed fits stay recorded and are not refit.
     """
     import push_io
-    from push_rotations import drop_mask, outer_split
+    from push_rotations import drop_mask, outer_split, s5_drop
     from push_shared import sha256_file
 
     kind = check_push_args(args)
@@ -2566,6 +2697,8 @@ def main_push(args) -> None:
     shared_ids, shared_sha = load_push_shared(args)
     gate = check_outer_gate(args) if kind == "outer" else None
     plan = push_plan(args, fold_rows, shared_sha)
+    if kind == "outer":
+        check_s5_eval_batch(args, plan)
     folds = pd.read_csv(RESULTS_DIR / "splits" / "outer_folds.csv", index_col=0)
     for seed in args.seeds:
         col = f"lso_s{seed}"
@@ -2592,7 +2725,8 @@ def main_push(args) -> None:
         writer = push_io.InnerWriter(out)
         writer.set_configs([{"model": c.model, "arm": c.arm, "resolved": c.resolved, "fold_units": c.units,
                              "rotations": args.rotations, "reps": args.reps} for c in plan])
-        done = push_io.done_keys(out) if args.resume else set()
+        retry = args.eval_batch if kind == "runs" else None   # S5 keeps its eval batch (F2 froze it)
+        done = push_io.done_keys(out, retry_eval_batch=retry) if args.resume else set()
     print(f"sealed push run ({cfg['mode']}), stage {args.stage or 'S5'}, family {args.family}: "
           f"results/dev_lk_push/{kind}/{out.name}; {len(plan)} configs x arms; fold seeds {args.seeds}, folds "
           f"{args.folds}, rotations {args.rotations}, reps {args.reps}", flush=True)
@@ -2606,8 +2740,8 @@ def main_push(args) -> None:
     if list(folds.index) != list(samples.index):
         raise RuntimeError("outer folds and matrix rows differ")
     drop = drop_mask(samples.index, shared_ids)
-    if kind == "outer" and not S5_DROP_SHARED:
-        drop = np.zeros(len(samples), dtype=bool)
+    if kind == "outer":
+        drop = s5_drop(drop)                            # Q1: push_rotations.S5_DROP_SHARED
     age = samples["Age"].to_numpy(dtype=np.float64)
     job = PushJob(args=args, kind=kind, out=out, plan=plan, writer=writer, done=done, smoke_rows=smoke_rows, X=X,
                   cpg_names=cpg_names, meta=samples[["DatasetID", "Platform"]].copy(), cohorts=cohorts, donors=donors,
@@ -2621,6 +2755,11 @@ def main_push(args) -> None:
             run_inner(job, seed, fold, age_sealed)
     push_io.finish_run(out)
     print(f"done in {(time.time() - t0) / 60:.1f} min", flush=True)
+    oom = push_io.eval_oom_keys(out, args.eval_batch) if kind != "smoke" else set()
+    if oom:
+        print(f"STOPPED (exit {EXIT_EVAL_OOM}): {len(oom)} fits ran out of GPU memory while predicting at eval batch "
+              f"{args.eval_batch}; a --resume with a smaller --eval-batch refits them", flush=True)
+        raise SystemExit(EXIT_EVAL_OOM)
 
 
 if __name__ == "__main__":

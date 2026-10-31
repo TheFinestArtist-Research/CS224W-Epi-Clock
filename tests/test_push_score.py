@@ -143,8 +143,9 @@ def write_run(tag, run_family, plan, reps, S, effects):
     """An S5 run (kind outer) written by push_io's writer. ``plan``: [(config key, arm, series,
     [(s, f), ...])]."""
     out = push_io.run_dir("outer", tag)
-    push_io.start_run(out, {"stage": "S5", "family": run_family, "out_tag": tag, "outer_after_f2": True},
-                      resume=False, shared_sha256="abc")
+    cfg = push_io.start_run(out, {"stage": "S5", "family": run_family, "out_tag": tag, "outer_after_f2": True},
+                            resume=False, shared_sha256="abc")
+    (out / "config.json").write_text(json.dumps({**cfg, "s5_drop_shared": True}))   # as train_gnn records it
     w = push_io.InnerWriter(out)
     entries = []
     for key, arm, series, units in plan:
@@ -467,6 +468,16 @@ def test_outputs_name_the_mae_scale_and_the_enet_version(helps):
     assert any(k.endswith("freeze_F2.json") for k in M["inputs_sha256"])
     G = pd.read_csv(out / "graph.csv")
     assert (G.note == ps.GRAPH_NOTE).all()                       # winners chosen on the real arm (08:02)
+    # R* (5 of 10 winners anchored) and the MLP name the anchor's ElasticNet, never "no ElasticNet".
+    assert M["anchored_clocks"] == ["Rstar", "Hstar", "mlp", "Hmlp"]
+    assert (G.enet_version[G.clock == "Rstar"] == ps.ANCHOR).all() and ps.NO_ENET not in set(G.enet_version)
+    assert all(ps.ANCHOR in v for v in P.enet_version[P.clock.isin(["Rstar", "Hstar"])])
+    assert all(ps.ANCHOR in v for v in D.enet_version[D.clock.isin(["mlp", "Hmlp"])])
+    assert all(ps.ANCHOR not in v for v in D.enet_version[D.clock == "menet"])
+    assert set(U.enet_version[U.clock == "gnn"]) == {ps.ANCHOR, ps.NO_ENET} and (U.enet_version[U.clock == "mlp"]
+                                                                                == ps.ANCHOR).all()
+    F = pd.read_csv(out / "frozen_rstar.csv")                    # the frozen R* (config A, G1) is not anchored
+    assert all(ps.ANCHOR not in v for v in F.enet_version) and ps.NO_ENET in set(F.enet_version)
 
 
 def test_cli_scores_once_and_is_deterministic(helps, tmp_path, monkeypatch, capsys):
@@ -567,6 +578,10 @@ REFUSALS = {
     "resumed from a changed tree": (lambda push, mp: edit_config(push, RUNS[2], resumes=[{"clean": False}]),
                                     "uncommitted changes"),
     "run not finished": (lambda push, mp: edit_config(push, RUNS[2], finished=False), "did not finish"),
+    "runs with another shared drop": (lambda push, mp: edit_config(push, RUNS[2], s5_drop_shared=False),
+                                      "differ in s5_drop_shared"),
+    "run without its shared drop": (lambda push, mp: edit_config(push, RUNS[1], s5_drop_shared=None),
+                                    "do not record s5_drop_shared"),
     "extra file in a run": (lambda push, mp: (push / "outer" / RUNS[0].lstrip("_") / "predictions.csv.gz")
                             .write_bytes(b""), "outside the sealed S5 format"),
     "scoring code changed": (lambda push, mp: mp.setattr(
@@ -592,6 +607,44 @@ def test_refuses_before_reading_any_outer_prediction(helps, tmp_path, monkeypatc
         ps.score(RUNS, samples=helps.samples)
     assert read == []
     assert not (push / "score").exists() or case == "already scored"
+
+
+def test_a_failure_while_writing_leaves_no_partial_scoring(helps, tmp_path, monkeypatch):
+    """The scoring is written all or nothing: git and the input hashes come before the first write,
+    and the files go to a staging folder that becomes score/ at the end. A failure on the way
+    leaves no score/ (which would block the one scoring for good), and the next call scores."""
+    push = copy_world(helps, tmp_path, monkeypatch)
+
+    def no_git(repo=None):
+        """git fails (push_io.git_state stops the run)."""
+        raise SystemExit("git rev-parse HEAD failed")
+
+    monkeypatch.setattr(push_io, "git_state", no_git)
+    with pytest.raises(SystemExit, match="git rev-parse HEAD failed"):
+        ps.score(RUNS, samples=helps.samples)
+    assert not (push / "score").exists()
+    monkeypatch.setattr(push_io, "git_state", lambda repo=None: dict(FAKE_GIT))
+    real, calls = push_io.atomic_write, []
+
+    def disk_full(path, data):
+        """The third write fails."""
+        calls.append(path)
+        if len(calls) == 3:
+            raise OSError("disk full")
+        real(path, data)
+
+    monkeypatch.setattr(push_io, "atomic_write", disk_full)
+    with pytest.raises(OSError, match="disk full"):
+        ps.score(RUNS, samples=helps.samples)
+    assert not (push / "score").exists() and ps.staging_dir().exists()
+    monkeypatch.setattr(push_io, "atomic_write", real)
+    (push / "score").mkdir()                                     # an empty folder holds no scoring
+    tables = ps.score(RUNS, samples=helps.samples)
+    assert not ps.staging_dir().exists() and set(tables) >= {"primary", "graph"}
+    M = json.loads((push / "score" / "manifest.json").read_text())
+    assert set(M["outputs_sha256"]) == {p.name for p in (push / "score").iterdir()} - {"manifest.json"}
+    with pytest.raises(SystemExit, match="scored once"):
+        ps.score(RUNS, samples=helps.samples)
 
 
 def test_s5_runs_may_come_from_a_later_commit_that_changes_only_push_outputs(helps, tmp_path, monkeypatch):

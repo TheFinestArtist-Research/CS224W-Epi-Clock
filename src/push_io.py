@@ -312,14 +312,15 @@ def check_push_folder(out, resume: bool) -> str:
     writes outer-test predictions) while results/dev_lk_push/freeze_F2.json is absent; a folder
     that holds files of an earlier run, unless ``resume``; and with ``resume``, files without a
     config.json (not a push run that can be continued). With ``resume``, ``start_run`` then
-    checks that the args and the commit are the same.
+    checks that the args and the commit are the same. The temp files of an unfinished atomic
+    write (``TMP_RE``, left by a run killed inside one) do not count: they are never data.
     """
     out = Path(out)
     kind, tag = locate(out)
     require_freeze(kind)
     if out.exists() and not out.is_dir():
         raise SystemExit(f"{out} exists and is not a folder")
-    files = sorted(p for p in out.rglob("*") if p.is_file()) if out.exists() else []
+    files = sorted(p for p in out.rglob("*") if p.is_file() and not TMP_RE.match(p.name)) if out.exists() else []
     if not files:
         return kind
     names = ", ".join(p.relative_to(out).as_posix() for p in files[:3]) + (", ..." if len(files) > 3 else "")
@@ -1151,21 +1152,42 @@ def _pred_keys(path: Path, s: int, f: int, r: int | None) -> set:
     return {(s, f, r, int(rep), cid, arm) for cid, arm, rep in P.itertuples(index=False)}
 
 
-def done_keys(out, retry_failed: bool = False) -> set[tuple]:
+def _last_rows(out) -> dict:
+    """{fit key: its last inner_fits.csv row} of a run folder."""
+    last = {}
+    for row in read_fits(Path(out) / "inner_fits.csv").to_dict("records"):
+        last[fit_key(row)] = row
+    return last
+
+
+def _eval_batch(row) -> float:
+    """The eval batch of a fit row, or NaN."""
+    v = pd.to_numeric(pd.Series([row.get("eval_batch")]), errors="coerce").iloc[0]
+    return float(v)
+
+
+def eval_oom_keys(out, eval_batch: int) -> set[tuple]:
+    """The fits whose last row is exit_6 (the GPU ran out of memory while predicting) at an eval
+    batch of at least ``eval_batch``: a resume with a smaller eval batch can still refit them
+    (``done_keys`` with ``retry_eval_batch``). A row without an eval batch is not one of them."""
+    return {k for k, row in _last_rows(out).items() if row["status"] == "exit_6" and _eval_batch(row) >= eval_batch}
+
+
+def done_keys(out, retry_failed: bool = False, retry_eval_batch: int | None = None) -> set[tuple]:
     """The fits a resumed run skips: (fold_seed, fold, rotation, rep, config_id, arm) tuples.
 
     A fit is done when its last inner_fits.csv row has status ok and its predictions are in the
     unit file (and, for kind outer, in the outer file). A fit that stopped before its fits row is
-    not done. A fit recorded as failed (exit_*) counts as done too, unless ``retry_failed``.
+    not done. A fit recorded as failed (exit_*) counts as done too, unless ``retry_failed``, or
+    unless it is an exit_6 fit (out of GPU memory while predicting) recorded at an eval batch
+    larger than ``retry_eval_batch``: a resume with that smaller eval batch fits it again.
     """
     out = Path(out)
     kind, _ = locate(out)
-    fits = read_fits(out / "inner_fits.csv")
-    if fits.empty:
+    rows = _last_rows(out)
+    if not rows:
         return set()
-    last = {}
-    for row in fits.to_dict("records"):
-        last[fit_key(row)] = row["status"]
+    last = {k: row["status"] for k, row in rows.items()}
     have, outer = set(), set()
     for path in (out / "inner").glob("*.csv.gz"):
         m = UNIT_RE.match(path.name[:-len(".csv.gz")])
@@ -1181,7 +1203,11 @@ def done_keys(out, retry_failed: bool = False) -> set[tuple]:
         if status == "ok":
             if key in have and (kind != "outer" or (key[0], key[1], key[3], key[4], key[5]) in outer):
                 done.add(key)
-        elif not retry_failed:
+        elif retry_failed:
+            continue
+        elif status == "exit_6" and retry_eval_batch is not None and _eval_batch(rows[key]) > retry_eval_batch:
+            continue
+        else:
             done.add(key)
     return done
 

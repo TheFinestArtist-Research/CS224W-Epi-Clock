@@ -44,6 +44,7 @@ import matched_enet as me  # noqa: E402
 import push_grid  # noqa: E402
 import push_io  # noqa: E402
 import push_registry  # noqa: E402
+import push_rotations  # noqa: E402
 from data import horvath_inverse, horvath_transform  # noqa: E402
 from push_rotations import ROTATIONS, drop_mask, hold_groups, outer_split, rotation_rows  # noqa: E402
 
@@ -249,7 +250,7 @@ def test_alpha_rule_and_xsel_by_hand():
 
     cohorts = np.array(["a"] * 5 + ["b"] * 3 + ["c"] * 3 + ["d"])
     half = me.cohort_halves(cohorts)
-    want = {"a": 0, "b": 1, "c": 1, "d": 0}       # largest first, to the lighter half (ties: half 0)
+    want = {"a": 0, "b": 1, "c": 0, "d": 1}       # by size, largest first (ties by name), dealt in turn
     assert half.tolist() == [want[c] for c in cohorts]
     assert me.cohort_halves(np.array(["a", "a"])) is None
 
@@ -266,6 +267,20 @@ def test_alpha_rule_and_xsel_by_hand():
             hand.append(np.abs(pred[rows, chosen] - age[rows]).mean())
     assert me.xsel_cohort_mae(t, y, pred, age, cohorts, "mae") == pytest.approx(np.mean(hand), abs=1e-12)
     assert np.isnan(me.xsel_cohort_mae(t, y, pred, age, np.array(["a"] * len(age)), "mae"))
+
+
+def test_the_xsel_halves_are_the_networks_halves():
+    """Amendment 11 (the same rule and metric): the matched ElasticNet splits the va cohorts into
+    the same halves as the MLP and the GNN (train_gnn.cohort_halves), whatever the row order."""
+    import train_gnn
+
+    rng = np.random.default_rng(3)
+    for sizes in ({"A": 10, "B": 9, "C": 8, "D": 2}, {"A": 100, "B": 60, "C": 50, "D": 10},
+                  {f"c{i}": int(n) for i, n in enumerate(rng.integers(1, 40, 9))}):
+        cohorts = rng.permutation(np.repeat(list(sizes), list(sizes.values())))
+        assert np.array_equal(me.cohort_halves(cohorts), train_gnn.cohort_halves(cohorts)), sizes
+    half = me.cohort_halves(np.repeat(["A", "B", "C", "D"], [10, 9, 8, 2]))
+    assert half.tolist() == [0] * 10 + [1] * 9 + [0] * 8 + [1] * 2      # before: A 0, B 1, C 1, D 0
 
 
 def test_model_names_and_config_ids(env):
@@ -414,6 +429,31 @@ def test_no_test_or_shared_row_reaches_a_reader(env, monkeypatch, s, f):
     n_tr = {len(tr) for tr, _, _ in units}
     assert all(n in n_tr and m == n and masks == (n, 1) for n, m, masks in seen.solve)
     assert set(seen.alpha) <= n_tr
+
+
+def test_run_unit_gets_the_ages_only_as_a_sealed_copy(env, monkeypatch):
+    """Critique 23 (as in train_gnn): run_unit gets the samples' DatasetID and Platform and a
+    sealed copy of the ages (NaN on the outer test fold and the shared rows), never the sample
+    table with its ages."""
+    seen, real = [], me.run_unit
+
+    def spy(X, meta, age, cohorts, donors, folds, drop, s, f, *a, **k):
+        """Record what run_unit gets, then run it."""
+        seen.append((list(meta.columns), age.copy(), s, f))
+        return real(X, meta, age, cohorts, donors, folds, drop, s, f, *a, **k)
+
+    monkeypatch.setattr(me, "run_unit", spy)
+    run(env, argv(env, "--rotations", "0", "1", seeds=("1",), folds=("3",)))
+    world = env.world
+    shared = drop_mask(world["samples"].index, shared_ids(world))
+    assert len(seen) == 2
+    for cols, age, s, f in seen:
+        _, _, te = unit_rows(world, s, f, 0)
+        assert cols == ["DatasetID", "Platform"]
+        assert np.isnan(age[te]).all() and np.isnan(age[shared]).all()
+        rest = np.ones(len(age), bool)
+        rest[te], rest[shared] = False, False
+        assert np.array_equal(age[rest], world["samples"]["Age"].to_numpy()[rest])
 
 
 @pytest.mark.parametrize("s,f", [(0, 0), (1, 3)])
@@ -792,6 +832,33 @@ def test_s5_gate_refuses(env, monkeypatch, problem):
     assert not (env.root / "outer").exists()
 
 
+def test_an_s5_run_needs_the_frozen_config_id_of_every_menet_row(env):
+    """An S5 refit is checked against the config_id frozen at F2, so a --fold-models row without
+    one is refused: another shared list or --max-missing would otherwise pass unseen. Inner runs
+    (S4 reps) may leave the column out."""
+    fm = env.tmp / "fm.csv"
+    name = model(20, 0.5)
+    pd.DataFrame({"fold_seed": [0], "fold": [0], "model": [name]}).to_csv(fm, index=False)
+
+    def configs(*extra, sha="a" * 64):
+        """load_configs of an argv with --fold-models fm (after check_args)."""
+        args = me.build_parser().parse_args(["--fold-models", str(fm), "--fold-seeds", "0", "--folds", "0",
+                                             "--out-tag", "_xx_t", *extra])
+        me.check_args(args)
+        args.shared_sha256 = sha
+        return me.load_configs(args)
+
+    with pytest.raises(SystemExit, match="needs its frozen config_id"):
+        configs("--outer-after-f2")
+    cid = configs("--stage", "S4")[0]["config_id"]                    # an inner run: no column needed
+    pd.DataFrame({"fold_seed": [0], "fold": [0], "model": [name], "config_id": [cid]}).to_csv(fm, index=False)
+    assert configs("--outer-after-f2")[0]["config_id"] == cid
+    with pytest.raises(SystemExit, match="has config_id"):
+        configs("--outer-after-f2", sha="b" * 64)                    # another shared list
+    with pytest.raises(SystemExit, match="has config_id"):
+        configs("--outer-after-f2", "--max-missing", "0.2")
+
+
 def test_s5_gate_takes_a_later_commit_that_changes_only_push_outputs(env, monkeypatch):
     """freeze_F2.json is committed after F2, so S5 runs at a later commit: the shared S5 commit
     rule (push_io) accepts one that changes only push outputs, logs and documents, not one that
@@ -831,6 +898,7 @@ def test_s5_refit_equals_the_sealed_rotation0_fit(env, monkeypatch, capsys):
     fits = push_io.read_fits(s5 / "inner_fits.csv")
     assert len(fits) == 2 and set(fits.rotation) == {0} and set(fits.status) == {"ok"}
     assert push_io.read_config(s5)["mode"] == "outer_after_f2" and push_io.read_config(s5)["stage"] == "S5"
+    assert push_io.read_config(s5)["s5_drop_shared"] is True                  # recorded, as train_gnn does
     world = env.world
     for (s, f), w in zip([(0, 0), (0, 3)], W.itertuples()):
         unit = push_io.unit_name(s, f, 0)
@@ -856,6 +924,39 @@ def test_s5_refit_equals_the_sealed_rotation0_fit(env, monkeypatch, capsys):
     with pytest.raises(SystemExit, match="config_id"):
         run(env, ["--outer-after-f2", "--fold-seeds", "0", "--folds", "0", "--fold-models", str(wfile),
                   "--out-tag", "_xx_s5b", "--shared-ids", str(env.shared), "--device", "cpu"])
+
+
+def test_s5_without_the_shared_drop(env, monkeypatch):
+    """Q1's other answer is one constant away: push_rotations.S5_DROP_SHARED, the switch train_gnn
+    reads too. Off, the S5 fit trains and validates with the shared samples, config.json records
+    it, and run_unit still gets the ages only as a sealed copy (outer-test ages NaN)."""
+    run(env, argv(env, "--rotations", "0", tag="_xx_s1"))
+    wfile = winners(env, env.root / "runs" / "xx_s1", [(0, 0)])
+    freeze(env, wfile)
+    monkeypatch.setattr(me, "git_tracked", lambda paths: [True] * len(paths))
+    monkeypatch.setattr(push_rotations, "S5_DROP_SHARED", False)
+    seen, real = [], me.run_unit
+
+    def spy(X, meta, age, *a, **k):
+        """Record what run_unit gets, then run it."""
+        seen.append((list(meta.columns), age.copy(), np.asarray(a[3]).copy()))
+        return real(X, meta, age, *a, **k)
+
+    monkeypatch.setattr(me, "run_unit", spy)
+    run(env, ["--outer-after-f2", "--fold-seeds", "0", "--folds", "0", "--fold-models", str(wfile), "--out-tag",
+              "_xx_s5", "--shared-ids", str(env.shared), "--device", "cpu"])
+    s5 = env.root / "outer" / "xx_s5"
+    assert push_io.read_config(s5)["s5_drop_shared"] is False
+    world = env.world
+    tr_all, te = outer_split(world["folds"]["lso_s0"].to_numpy(), 0)
+    hold = hold_groups("lso", world["cohorts"], world["donors"], tr_all, 0, 0)
+    tr, va = rotation_rows(tr_all, hold, 0, np.zeros(len(world["samples"]), bool), cohorts=world["cohorts"])
+    rows = pd.read_csv(s5 / "rows" / "s0_f0_r0.csv", dtype={"SampleID": str})
+    assert rows.SampleID.tolist() == world["samples"].index[va].tolist()
+    assert drop_mask(world["samples"].index, shared_ids(world))[np.concatenate([tr, va])].any()
+    (cols, age, drop), = seen
+    assert cols == ["DatasetID", "Platform"] and not drop.any()
+    assert np.isnan(age[te]).all() and np.isfinite(age[np.concatenate([tr, va])]).all()
 
 
 # ---------------------------------------------------------------------------------------------

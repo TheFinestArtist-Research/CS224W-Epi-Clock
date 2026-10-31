@@ -16,7 +16,9 @@ predictions of the runs it lists, and writes results/dev_lk_push/selection/:
 
 Scale. Every score is an inner cohort-mean MAE in years: the mean over cohorts of each cohort's
 mean absolute error, on inner validation (va) rows. The pooled MAE (the mean over va rows) is kept
-for ties and for the record. "Cohort" is the merged cohort label (``data.study_groups``).
+for ties and for the record. "Cohort" is the merged cohort label (``data.study_groups``). Every CSV
+names the scale (``mae_scale``) and the ElasticNet version of its comparison (``enet_version``),
+F1a's wording rule.
 
 Terms.
 - A config is a (family, config_id) pair. push_io's config_id leaves out the graph kind, so a
@@ -44,21 +46,22 @@ Steps (spec section 5 with amendments 4, 8, 11, 15 and 16):
    matched ElasticNet's best unit score at (s, f) + 0.30. The pooled gate of the GNN families (G1,
    G3) is the go/no-go of the push (go if one passes) and decides the shortlist. ``NESTED_GATE``
    decides the candidates of the per-fold GNN winner (PENDING, recommended "per_unit": then a
-   fold's candidates use only that fold's own inner scores). The per-unit gate only prunes: where
-   the push goes but no GNN family passes at (s, f), ``NESTED_GATE_EMPTY`` decides (PENDING,
-   recommended "all_families": every GNN family is a candidate there, ungated, and the fold unit
-   is flagged ``gate_fallback`` in gate.csv, winners.csv and frozen_rstar.json; "no_winner":
-   the fold unit has no GNN winner). gate.csv holds both gates. MLP and LightGBM gate rows are
-   reported only: the MLP is the comparator clock and always goes on, so it needs no fallback;
-   LightGBM is not a clock of the nested test.
+   fold's candidates use only that fold's own inner scores). Where the push goes but no GNN family
+   passes at (s, f), ``NESTED_GATE_EMPTY`` decides. It is not one of the written rules, so the
+   default follows amendment 4 as written ("no_winner": no family is a candidate there, the fold
+   unit has no GNN winner, and F2 cannot be frozen until Leonardo decides). "all_families" (every
+   GNN family is a candidate there, ungated, flagged ``gate_fallback`` in gate.csv, winners.csv and
+   frozen_rstar.json) is one constant away and needs a section-8 entry first. gate.csv holds both
+   gates. MLP and LightGBM gate rows are reported only: the MLP is the comparator clock and always
+   goes on, so it needs no fallback; LightGBM is not a clock of the nested test.
 3. Shortlist (S4): the top 3 complete configs by across-fold score of each GNN family that
    passes the pooled gate, and of the MLP. S4 runs their reps 1-2 on all 30 fits.
 4. Per-fold winners (the nested test): for each (s, f) and clock, the argmin of the rep-0 unit
    score among the configs complete at (s, f), on the real arm. GNN: the gcn, gin and sage
-   configs of G1 and G3 whose family passes ``NESTED_GATE`` there (or of both, by the fallback
-   above), and only if the push goes; MLP: the mlp family; matched ElasticNet: the enet family
-   (arch menet). Ties: the lower pooled MAE, then the config_id. A fold with no candidate gets
-   status no_candidate. S4 runs reps 1-2 of each winner on its own (s, f).
+   configs of G1 and G3 whose family passes ``NESTED_GATE`` there (or of both, with the fallback
+   option above), and only if the push goes; MLP: the mlp family; matched ElasticNet: the enet
+   family (arch menet). Ties: the lower pooled MAE, then the config_id. A fold with no candidate
+   gets status no_candidate. S4 runs reps 1-2 of each winner on its own (s, f).
 5. w per (s, f) for H* (GNN winner) and H_MLP (MLP winner): H(w) = w x clock + (1 - w) x the
    matched ElasticNet winner of (s, f), in years, on identical va rows (checked); the clock is
    its 3-rep ensemble. w is the argmin over {0, 0.05, ..., 1} of the unit score; ties go to the w
@@ -78,7 +81,15 @@ Steps (spec section 5 with amendments 4, 8, 11, 15 and 16):
    graph must beat every control). It is defined only when the real arm and every control are
    complete on all 30 fits, so a variant cannot gain by skipping a control. The reported variant
    is the config with the largest graph effect; ties: the lower real-arm across-fold score, then
-   the family, then the config_id.
+   the family, then the config_id. Only configs on their family's graph (``push_grid.SEC_GRAPHS``:
+   |r| >= 0.45, 10 partners) can be picked: degree cap 30 is never selectable (F1a), so a labeled
+   secondary run with another graph is reported (``selectable`` False), never ranked.
+
+Budget (amendment 2, F1a's matched budget). Every clock type of the nested test has the same number
+of planned configs (``push_grid.CONFIGS_PER_CLOCK``, 24): the distinct (family, config_id) of its
+real arm in the registry, whatever their outcome. Another count stops the selection, so a stray
+config (a rerun with another run-level flag gets a new config_id) cannot enlarge one clock's
+candidates. Failed fits stay allowed through the completeness rule (amendment 8).
 
 The standard score decides every choice (amendment 11, PENDING). ``val_mae_cohort_xsel`` (the
 epoch or alpha chosen on half the va cohorts and scored on the other half) is reported only. With
@@ -104,7 +115,9 @@ shortlist.csv or winners.csv without ``--replace``.
 F2 (once, after the selection, the registry and the code are committed): ``--freeze`` writes
 results/dev_lk_push/freeze_F2.json in push_io's format (``push_io.write_freeze``): the commit,
 the sha256 of registry.csv, winners.csv, blend_w.csv, frozen_rstar.json and the S5 --fold-models
-files (``--fold-models``, besides winners.csv), the frozen R* and w.
+files (``--fold-models``, besides winners.csv), the frozen R* and w. It refuses a selection that
+push_score could not score (``freeze_problems``): R* and w must be frozen (status ok), and every
+fold unit needs an ok winner of each clock and an ok w of each blend.
 
 Run from the repo root (after ``python src/push_registry.py collect``)::
 
@@ -132,9 +145,11 @@ from push_rotations import ROTATIONS
 # PENDING decisions (Leonardo); each other option is one constant away (s0_amendments.md).
 NESTED_GATE = "per_unit"        # amendment 4: "per_unit" (recommended) or "pooled"
 SELECTION_SCORE = "standard"    # amendment 11: "standard" (recommended) or "xsel"
-# No GNN family passes the per-unit gate at (s, f) while the push goes: "all_families"
-# (recommended: every GNN family is a candidate there, flagged gate_fallback) or "no_winner".
-NESTED_GATE_EMPTY = "all_families"
+# No GNN family passes the per-unit gate at (s, f) while the push goes. Not a written rule (it needs
+# Leonardo's decision in a section-8 entry): "no_winner" follows amendment 4 as written (no GNN
+# winner there, so F2 waits); "all_families" makes every GNN family a candidate there, flagged
+# gate_fallback.
+NESTED_GATE_EMPTY = "no_winner"
 NESTED_GATES = ("per_unit", "pooled")
 NESTED_GATE_EMPTIES = ("all_families", "no_winner")
 SELECTION_SCORES = {"standard": "val_mae_cohort", "xsel": "val_mae_cohort_xsel"}
@@ -151,6 +166,13 @@ SHORTLIST_SIZE = 3
 W_GRID = tuple(round(0.05 * i, 2) for i in range(21))
 
 GATED_FAMILIES = ("G1", "G3")   # the GNN families
+# Planned configs per clock type of the nested test (amendment 2). None: push_grid.CONFIGS_PER_CLOCK
+# (read at call time) for each of NESTED_CLOCKS.
+BUDGET: dict | None = None
+# The wording of every output (F1a): the MAE scale and the ElasticNet version of each comparison.
+MAE_SCALE = "inner cohort-mean MAE, years, on inner validation rows (val_mae_pooled: pooled MAE, years)"
+ENET_VERSION = "matched ElasticNet (src/matched_enet.py, family enet, arch menet)"
+NO_ENET = "none (no ElasticNet in this comparison)"
 CLOCK_ARCHS = {"gnn": push_grid.GNN_ARCHS, "mlp": ("mlp",), "enet": ("menet",), "lgbm": ("lgbm",),
                "secondary": push_grid.GNN_ARCHS}
 REAL_ARM = {"gnn": "comethyl", "mlp": "none", "enet": "none", "lgbm": "none"}
@@ -715,15 +737,17 @@ def secondary_effects(units: pd.DataFrame, cfg: pd.DataFrame, configs: pd.DataFr
     for a control that never ran (n_units 0). Per control: d(s, f) = unit score of the control -
     unit score of the real arm, over the fold units where both are complete; d_mean, d_sd, d_min,
     d_max and n_units. A config's ``effect`` is its smallest d_mean, defined only when the real
-    arm and every control are complete on every fold unit. The picked config (``picked``) has the
-    largest effect; ties: the lower real-arm across-fold score, then the family, then the
-    config_id.
+    arm and every control are complete on every fold unit. ``threshold`` and ``max_degree`` are
+    the real arm's graph; ``selectable`` is True only on the family's graph of
+    ``push_grid.SEC_GRAPHS`` (F1a: degree cap 30 is never selectable, only a labeled arm). The
+    picked config (``picked``) has the largest effect among the selectable ones; ties: the lower
+    real-arm across-fold score, then the family, then the config_id.
     """
     col = score_column(score)
     want = set(fold_units)
     sec = configs[configs.family.isin(push_grid.SECONDARY_FAMILIES)]
-    cols = ["family", "config_id", "model", "real_arm", "control_arm", "n_units", "d_mean", "d_sd", "d_min",
-            "d_max", "real_score", "control_score", "effect", "rank", "picked"]
+    cols = ["family", "config_id", "model", "threshold", "max_degree", "selectable", "real_arm", "control_arm",
+            "n_units", "d_mean", "d_sd", "d_min", "d_max", "real_score", "control_score", "effect", "rank", "picked"]
     if sec.empty:
         return pd.DataFrame(columns=cols)
     u = units[(units.reps == "0") & units.family.isin(push_grid.SECONDARY_FAMILIES) & units.complete]
@@ -733,11 +757,16 @@ def secondary_effects(units: pd.DataFrame, cfg: pd.DataFrame, configs: pd.DataFr
     none = pd.Series(dtype=np.float64, index=pd.MultiIndex.from_tuples([], names=["fold_seed", "fold"]))
     rows = []
     for (family, cid), arms in sec.groupby(CONFIG, sort=True):
-        real, *controls = push_grid.ARMS[push_grid.SEC_GRAPHS[family][0]]
+        graph, threshold, max_degree = push_grid.SEC_GRAPHS[family]
+        real, *controls = push_grid.ARMS[graph]
         ru = by_arm.get((family, cid, real), none)
+        a = arms.set_index("arm")
+        g = a.loc[real] if real in a.index else a.iloc[0]          # the graph of the run, from any arm
+        on_graph = _close(g.threshold, threshold) and _close(g.max_degree, max_degree)
         for arm in controls:
             d = (by_arm.get((family, cid, arm), none) - ru).dropna()
-            rows.append({"family": family, "config_id": cid, "model": arms.set_index("arm").model.get(real),
+            rows.append({"family": family, "config_id": cid, "model": a.model.get(real), "threshold": g.threshold,
+                         "max_degree": g.max_degree, "selectable": bool(on_graph),
                          "real_arm": real, "control_arm": arm, "n_units": len(d),
                          "d_mean": float(d.mean()) if len(d) else np.nan,
                          "d_sd": float(d.std(ddof=1)) if len(d) > 1 else np.nan,
@@ -745,14 +774,15 @@ def secondary_effects(units: pd.DataFrame, cfg: pd.DataFrame, configs: pd.DataFr
                          "d_max": float(d.max()) if len(d) else np.nan,
                          "real_score": c0.get((family, cid, real), np.nan),
                          "control_score": c0.get((family, cid, arm), np.nan)})
-    G = pd.DataFrame(rows, columns=cols[:12])
+    G = pd.DataFrame(rows, columns=cols[:15])
     full = (G.n_units == len(want)) & np.isfinite(G.real_score.astype(float)) & np.isfinite(
         G.control_score.astype(float))
     E = G.assign(_full=full).groupby(CONFIG, sort=True).agg(
-        effect=("d_mean", "min"), _full=("_full", "all"), real_score=("real_score", "first")).reset_index()
+        effect=("d_mean", "min"), _full=("_full", "all"), real_score=("real_score", "first"),
+        selectable=("selectable", "all")).reset_index()
     E["effect"] = E.effect.where(E._full)
     # assign with a function: a Series assigned to an empty frame would bring its rows along.
-    order = E[E.effect.notna()].assign(_neg=lambda f: -f.effect).sort_values(
+    order = E[E.effect.notna() & E.selectable].assign(_neg=lambda f: -f.effect).sort_values(
         ["_neg", "real_score", "family", "config_id"], kind="mergesort")
     E["rank"] = pd.Series(np.arange(1, len(order) + 1), index=order.index).reindex(E.index).astype("Int64")
     E["picked"] = (E["rank"] == 1).fillna(False).astype(bool)
@@ -830,15 +860,21 @@ def frozen_record(shortlist: pd.DataFrame, cfg: pd.DataFrame, configs: pd.DataFr
 
 def selection(fits: pd.DataFrame, E: pd.DataFrame, load: Callable[[set], pd.DataFrame],
               nested_gate: str | None = None, score: str | None = None, fold_units=FOLD_UNITS,
-              nested_gate_empty: str | None = None) -> dict:
+              nested_gate_empty: str | None = None, budget: dict | bool | None = None) -> dict:
     """Every output table from the registry fits, the cohort errors of pass 1 and a loader of
     predictions (pass 2: ``load(keys)`` returns the load_inner rows of the (family, config_id,
-    arm) keys). Returns {file name: DataFrame or dict}."""
+    arm) keys). ``budget``: {clock: planned configs} (default ``BUDGET``, see
+    :func:`check_budget`); False skips the check (tests of the other rules on small worlds).
+    Returns {file name: DataFrame or dict}."""
     nested_gate, col = nested_gate or NESTED_GATE, score_column(score)
     empty = nested_gate_empty or NESTED_GATE_EMPTY
     configs = config_table(fits)
     status = fit_status(fits)
     check_rep_labels(fits)
+    if budget is False:
+        planned = planned_counts(configs)
+    else:
+        planned = check_budget(configs, budget if isinstance(budget, dict) else None)
     units = unit_scores(E, status[status.outcome == "ok"])
     cfg = config_scores(units, fold_units)
     gate = gate_table(units, cfg, configs, nested_gate, score, fold_units, empty)
@@ -868,16 +904,67 @@ def selection(fits: pd.DataFrame, E: pd.DataFrame, load: Callable[[set], pd.Data
     frozen.update(nested_gate=nested_gate, nested_gate_empty=empty, selection_score=score or SELECTION_SCORE,
                   gate_margin=GATE_MARGIN, push_go=go, fold_units=[list(u) for u in fold_units],
                   gate_fallback_units=[[int(s), int(f)] for s, f in zip(fallback.fold_seed, fallback.fold)],
-                  complete_configs=complete_counts(cfg, configs),
+                  planned_configs=planned, complete_configs=complete_counts(cfg, configs),
                   passing_families_pooled=sorted(set(gate[(gate.gate == "pooled") & gate.passes
                                                           & gate.family.isin(GATED_FAMILIES)].family)),
                   secondary=None if picked is None else {
                       "family": picked.family, "config_id": picked.config_id, "model": picked.model,
+                      "threshold": float(picked.threshold), "max_degree": int(picked.max_degree),
                       "real_arm": picked.real_arm, "effect": float(picked.effect),
                       "label": "chosen on inner graph effect"})
-    return {"scores_unit.csv": _with_info(units, configs), "scores_config.csv": _config_out(cfg, configs, status),
-            "gate.csv": gate, "shortlist.csv": short, "winners.csv": win, "blend_w.csv": blend,
-            "graph_effect_sec.csv": sec, "frozen_rstar.json": frozen}
+    return label_outputs({"scores_unit.csv": _with_info(units, configs),
+                          "scores_config.csv": _config_out(cfg, configs, status), "gate.csv": gate,
+                          "shortlist.csv": short, "winners.csv": win, "blend_w.csv": blend,
+                          "graph_effect_sec.csv": sec, "frozen_rstar.json": frozen})
+
+
+def _enet_named(config_ids) -> list[str]:
+    """The ElasticNet version of rows that compare with the matched ElasticNet config of
+    ``config_ids`` (``NO_ENET`` where there is none)."""
+    return [f"{ENET_VERSION}, config {c}" if isinstance(c, str) and c else NO_ENET for c in config_ids]
+
+
+def label_outputs(outputs: dict) -> dict:
+    """Every CSV with ``mae_scale`` and ``enet_version`` columns (F1a: name the MAE scale and the
+    ElasticNet version in every comparison). gate.csv and blend_w.csv compare with the matched
+    ElasticNet config of each row; the other tables name it on the matched ElasticNet's own rows
+    (clock enet) and say "none" elsewhere (they compare configs of one clock, or graph arms)."""
+    out = dict(outputs)
+    for name, frame in outputs.items():
+        if not name.endswith(".csv"):
+            continue
+        if name in ("gate.csv", "blend_w.csv"):
+            enet = _enet_named(frame.enet_config_id)
+        elif "clock" in frame.columns:
+            enet = _enet_named([c if k == "enet" else None for c, k in zip(frame.config_id, frame.clock)])
+        else:
+            enet = [NO_ENET] * len(frame)
+        out[name] = frame.assign(mae_scale=MAE_SCALE, enet_version=enet)
+    return out
+
+
+def planned_counts(configs: pd.DataFrame) -> dict:
+    """The planned configs of each nested clock type: the distinct (family, config_id) of its real
+    arm in the registry (``config_table``), whatever their outcome (ok, failed or not run)."""
+    return {clock: len(_keys(configs[(configs.clock == clock) & (configs.arm == REAL_ARM[clock])], CONFIG))
+            for clock in NESTED_CLOCKS}
+
+
+def check_budget(configs: pd.DataFrame, budget: dict | None = None) -> dict:
+    """Stop unless every clock type of the nested test has its planned number of configs
+    (amendment 2; F1a's matched budget: "the same number of configs"). ``budget``: {clock:
+    count}; default ``BUDGET``, else ``push_grid.CONFIGS_PER_CLOCK`` (24) for each clock. A stray
+    config (an extra job, or a rerun with another run-level flag, which gets a new config_id)
+    would otherwise enlarge one clock's candidates. Returns the counts."""
+    want = budget or BUDGET or dict.fromkeys(NESTED_CLOCKS, push_grid.CONFIGS_PER_CLOCK)
+    counts = planned_counts(configs)
+    off = {c: (n, want[c]) for c, n in counts.items() if n != want[c]}
+    if off:
+        raise SystemExit("the matched budget gives each clock type of the nested test the same planned configs; "
+                         + ", ".join(f"{c}: {n} in the registry, not {w}" for c, (n, w) in off.items())
+                         + ". Remove the stray run from results/dev_lk_push/runs/ (and collect again), or finish "
+                         "the missing jobs")
+    return counts
 
 
 def complete_counts(cfg: pd.DataFrame, configs: pd.DataFrame) -> dict:
@@ -1077,22 +1164,49 @@ def freeze(fold_models=()) -> dict:
                if not (out / n).exists() or _sha256((out / n).read_bytes()) != d]
     if changed:
         raise SystemExit(f"{changed} changed after this script wrote them: rerun python src/push_select.py")
+    problems = freeze_problems(record, out)
+    if problems:
+        raise SystemExit("F2 fixes R*, w and the per-fold winners, and happens once; this selection cannot be "
+                         "scored yet: " + "; ".join(problems))
     return push_io.write_freeze(state["commit"], fold_models)
+
+
+def freeze_problems(record: dict, out: Path) -> list[str]:
+    """Why the selection in ``out`` cannot be frozen at F2 (empty: it can).
+
+    F1a: F2 fixes R*, w and the commit. So frozen_rstar.json needs status ok (a pending R*, a
+    stopped push or no shortlist is not frozen), and, as push_score needs to score the nested
+    test, winners.csv a row with status ok for every fold unit and clock (gnn, mlp, enet), and
+    blend_w.csv one for every fold unit and blend (H*, H_MLP).
+    """
+    problems = []
+    if record.get("status") != "ok":
+        problems.append(f"frozen_rstar.json has status {record.get('status')!r}, not ok (no frozen R* and w)")
+    W = pd.read_csv(out / "winners.csv", dtype={"clock": str, "status": str})
+    B = pd.read_csv(out / "blend_w.csv", dtype={"clock": str, "status": str})
+    for name, T, want in (("winners.csv", W, NESTED_CLOCKS), ("blend_w.csv", B, tuple(BLENDS.values()))):
+        ok = {(int(s), int(f), c) for s, f, c, st in zip(T.fold_seed, T.fold, T.clock, T.status) if st == "ok"}
+        missing = [(s, f, c) for s, f in FOLD_UNITS for c in want if (s, f, c) not in ok]
+        if missing:
+            problems.append(f"{name}: no row with status ok for {len(missing)} (fold seed, fold, clock), e.g. "
+                            f"{missing[:3]}")
+    return problems
 
 
 def summary_lines(outputs: dict) -> list[str]:
     """Short console lines: the gates, the push decision, counts and the frozen picks (inner
-    scores only)."""
+    scores only). Every score says "inner" on its own line, so a line cut from the console
+    cannot be read as a test result."""
     G, W, B = outputs["gate.csv"], outputs["winners.csv"], outputs["blend_w.csv"]
     fr = outputs["frozen_rstar.json"]
     lines = [f"inner selection: {fr['selection_score']} inner cohort-mean MAE (years) on inner validation rows; "
              f"nested gate {fr['nested_gate']}"]
     for g in G[G.gate == "pooled"].itertuples(index=False):
-        lines.append(f"  pooled gate {g.family}: best {g.best_score:.3f} vs matched ElasticNet {g.enet_score:.3f} "
-                     f"+ {GATE_MARGIN:.2f} -> {'pass' if g.passes else 'fail'} ({g.decides})")
+        lines.append(f"  pooled gate {g.family}: best inner {g.best_score:.3f} vs matched ElasticNet inner "
+                     f"{g.enet_score:.3f} + {GATE_MARGIN:.2f} -> {'pass' if g.passes else 'fail'} ({g.decides})")
     for family, g in G[G.gate == "per_unit"].groupby("family", sort=False):
-        lines.append(f"  per-unit gate {family}: passes at {int(g.passes.sum())} of {len(g)} fold units "
-                     f"({g.decides.iloc[0]})")
+        lines.append(f"  per-unit gate {family} (inner scores of each fold unit): passes at {int(g.passes.sum())} of "
+                     f"{len(g)} fold units ({g.decides.iloc[0]})")
     lines.append(f"push: {'go' if fr['push_go'] else 'stop'}")
     if fr.get("gate_fallback_units"):
         units = ", ".join(f"s{s} f{f}" for s, f in fr["gate_fallback_units"])
@@ -1110,8 +1224,8 @@ def summary_lines(outputs: dict) -> list[str]:
         states = pd.Series([c["ensemble"] for c in fr["rstar_candidates"]]).value_counts().sort_index()
         lines.append("  shortlisted GNN configs by 3-rep ensemble: " + ", ".join(f"{k} {v}" for k, v in states.items()))
     s = fr.get("secondary")
-    lines.append("secondary pick: " + (f"{s['model']} ({s['family']}), graph effect {s['effect']:+.3f}" if s
-                                       else "none"))
+    lines.append("secondary pick (chosen on inner graph effect): " + (
+        f"{s['model']} ({s['family']}), inner graph effect {s['effect']:+.3f}" if s else "none"))
     return lines
 
 

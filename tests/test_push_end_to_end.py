@@ -16,9 +16,10 @@ synthetic, everything runs on the CPU, and every path is in a temporary folder:
 4. C3 and C10: ``push_registry.py collect`` and ``push_select.py``: the gate (with the real
    0.30 margin, G1 fails and the ElasticNet-anchored G3 passes, so the push goes), the nested
    candidates and the winners, checked by hand from scores_unit.csv and gate.csv. S4 runs reps
-   1-2 of each per-fold winner on its own fold unit (--fold-models); the registry and the
-   selection are written again (the winners stay), and every fold unit gets its w, checked by
-   hand from the inner predictions.
+   1-2 of each per-fold winner on its own fold unit (--fold-models), then those of each
+   shortlisted GNN config on its other fold units; the registry and the selection are written
+   again (the winners stay), every fold unit gets its w, checked by hand from the inner
+   predictions, and the frozen R* and its w are chosen.
 5. F2: the S5 --fold-models files (each GNN winner with its four arms, each MLP winner), then
    ``push_select.py --freeze`` writes freeze_F2.json through push_io's writer.
 6. C4 and C8 S5 runs (--outer-after-f2) of the frozen winners.
@@ -34,11 +35,11 @@ of its unit's outer test fold, that the rotation-0 va predictions of every S5 ru
 the inner runs (bitwise on the CPU), that every fit row has val_mae_cohort_xsel (finite where va
 has two cohorts), and that the grid has the same number of configs per clock type.
 
-Toy settings: the S4 reps of the shortlist (for the frozen R*) are not run, so
-frozen_rstar.json waits for them (status needs_reps) and the freeze has no frozen R*, as when F2
-would come before they end. Garbage collection after each fit and fsync are skipped (speed only;
-they change no output). Git is replaced by its test seams (``push_io.git_state``,
-``train_gnn.s5_git_facts``, ``matched_enet.git_tracked``, ``push_score``'s
+Toy settings: the S4 reps of the shortlisted MLP configs are not run (the frozen R* needs only
+the GNN shortlist; F2 needs R*, w and every per-fold winner and blend, and refuses less).
+Garbage collection after each fit and fsync are skipped (speed only; they change no output).
+Git is replaced by its test seams (``push_io.git_state``, ``train_gnn.s5_git_facts``,
+``matched_enet.git_tracked``, ``push_score``'s
 ``code_changed_since`` and ``uncommitted``, ``push_queue``'s worktree checks).
 
 Run from the repo root (CUDA hidden)::
@@ -534,13 +535,33 @@ def test_push_end_to_end(toy, monkeypatch):
              "2", "--fold-models", str(path), *COMMON, *toy.shared, "--out-tag", f"_xx_s4_{family.lower()}"])
     select()
     assert pd.read_csv(sel / "winners.csv", dtype={"config_id": str}).equals(W)     # rep 0 chose them
+    assert json.loads((sel / "frozen_rstar.json").read_text())["status"] == "needs_reps"
+    # S4 of the shortlist: reps 1-2 of each shortlisted GNN config on the fold units where it did
+    # not win (where it won, the run above has them; one fit has one source), so R* can be chosen.
+    S = pd.read_csv(sel / "shortlist.csv", dtype={"config_id": str})
+    rows = []
+    for c in S[S.clock == "gnn"].itertuples():
+        won = set(zip(W.fold_seed[W.config_id == c.config_id], W.fold[W.config_id == c.config_id]))
+        rows += [{"family": c.family, "fold_seed": s, "fold": f, "clock": "gnn", "model": c.model,
+                  "config_id": c.config_id} for s in map(int, SEEDS) for f in map(int, FOLDS) if (s, f) not in won]
+    assert rows
+    for family, F in pd.DataFrame(rows).groupby("family", sort=True):
+        path = toy.tmp / "s4" / f"s4short_{family.lower()}.csv"
+        F.drop(columns="family").to_csv(path, index=False, lineterminator="\n")
+        job(toy, f"s4short_{family.lower()}", "train_gnn",
+            ["--val-only", "--stage", "S4", "--family", family, *UNITS, "--rotations", "0", "1", "2", "--reps", "1",
+             "2", "--fold-models", str(path), *COMMON, *toy.shared, "--out-tag", f"_xx_s4short_{family.lower()}"])
+    select()
+    assert pd.read_csv(sel / "winners.csv", dtype={"config_id": str}).equals(W)
     inner_runs = sorted((root / "runs").iterdir())
     I = inner_table(inner_runs)
     key = ["fold_seed", "fold", "rotation", "config_id", "arm", "rep", "SampleID"]
     assert not I.duplicated(key).any()
     check_blend(sel, I, runs["s1_enet"] / "rows")
     fr = json.loads((sel / "frozen_rstar.json").read_text())
-    assert fr["push_go"] and fr["status"] == "needs_reps" and fr["complete_configs"] == {"gnn": 5, "mlp": 5, "enet": 5}
+    assert fr["push_go"] and fr["status"] == "ok" and fr["complete_configs"] == {"gnn": 5, "mlp": 5, "enet": 5}
+    assert fr["planned_configs"] == {"gnn": 5, "mlp": 5, "enet": 5} and fr["rstar"]["config_id"] in set(S.config_id)
+    assert {c["ensemble"] for c in fr["rstar_candidates"]} == {"complete"} and 0.0 <= fr["w"] <= 1.0
     reg = push_io.read_fits(root / "registry.csv")
     assert set(reg.status) == {"ok"} and set(reg.kind) == {"runs"} and set(reg.run_tag) == {"_" + d.name
                                                                                        for d in inner_runs}
@@ -551,7 +572,7 @@ def test_push_end_to_end(toy, monkeypatch):
     assert check_sealed(root, toy.world) > 100
     quiet(push_select.main, ["--freeze", "--fold-models", *map(str, s5.values())])
     freeze = push_io.read_freeze()
-    assert freeze["commit"] == COMMIT and freeze["frozen_rstar"] is None
+    assert freeze["commit"] == COMMIT and freeze["frozen_rstar"] == fr["rstar"] and freeze["frozen_w"] == fr["w"]
     assert freeze["fold_models"] == ["selection/winners.csv"] + [f"selection/{p.name}" for p in s5.values()]
 
     # 6. S5 runs of the frozen winners (C4 and C8); no score on the console.

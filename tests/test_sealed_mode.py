@@ -17,8 +17,11 @@ test result is made before F2. These tests run ``train_gnn.main()`` on the golde
 5. Rotation 0 has the pilot's rows (run_fold, train_gnn.py) less the shared samples.
 6. A run that stops (a crash inside a unit) and is resumed equals an uninterrupted run.
 7. --smoke writes time and memory only (smoke.csv), with every epoch run.
-Also: failed fits get a status row and the run goes on (amendment 8); --gpu-mem-fraction is
-applied in push mode (amendment 9); config_ids hold only the knobs that act on each model
+Also: failed fits get a status row and the run goes on (amendment 8); a fit that ran out of GPU
+memory while predicting ends the run with exit 6 after every other fit, and a resume with a smaller
+eval batch refits it (the queue's exit-6 retry); a control whose rewiring fails fails only its own
+fits; S1-S4 default to the fold seeds lso_s0 and lso_s1; --gpu-mem-fraction is applied in push
+mode (amendment 9); config_ids hold only the knobs that act on each model
 (amendment 5, interface note 1) and never the eval batch, so a resume with half the eval batch
 continues the same configs; the fit rows carry the eval batch and the xsel score; the push
 cross-fit replaces the pilot's only in push mode; each distinct per-model k gets its own
@@ -497,9 +500,12 @@ def test_failed_fits_get_a_status_row_and_the_run_goes_on(world, shared_list, tm
     # Each call records the exception being handled: a failed fit's tensors can be freed only
     # after its except block (the traceback holds them), so every call must see None.
     freed = st.Spy(train_gnn.free_gpu_memory, lambda device: sys.exc_info()[1])
-    env = st.run_main(world, tmp_path, st.argv(0, 0, shared=shared_list.path),
-                      [(train_gnn, "fit_one", fit), (train_gnn, "prepare_fold", prep),
-                       (train_gnn, "free_gpu_memory", freed)])
+    with pytest.raises(SystemExit) as e:                              # the eval OOM: exit 6 at the end
+        st.run_main(world, tmp_path, st.argv(0, 0, shared=shared_list.path),
+                    [(train_gnn, "fit_one", fit), (train_gnn, "prepare_fold", prep),
+                     (train_gnn, "free_gpu_memory", freed)])
+    assert e.value.code == train_gnn.EXIT_EVAL_OOM
+    env, stdout = e.value.env, e.value.captured[0]
     out = st.run_folder(env)
     F = push_io.read_fits(out / "inner_fits.csv")
     assert len(F) == N_FITS and push_io.read_config(out)["finished"] is True
@@ -518,9 +524,98 @@ def test_failed_fits_get_a_status_row_and_the_run_goes_on(world, shared_list, tm
     pred = pd.read_csv(out / "inner" / "s0_f0_r0.csv.gz", dtype={"config_id": str})
     assert len(pred.groupby(["config_id", "arm", "rep"])) == 2 * len(st.MODELS) - 2   # failed fits have none
     assert not (out / "inner" / "s0_f0_r1.csv.gz").exists() and (out / "rows" / "s0_f0_r1.csv").exists()
-    assert st.check_lines(env.stdout, ("start", "mapped", "fit", "failed", "done")) == []
+    assert st.check_lines(stdout, ("start", "mapped", "fit", "failed", "done", "eval_oom")) == []
     with st.at_results(env.results):
-        assert len(push_io.done_keys(out)) == N_FITS               # a resume would not refit them
+        assert len(push_io.done_keys(out)) == N_FITS               # a resume would not refit them,
+        assert push_io.done_keys(out, retry_eval_batch=256) == push_io.done_keys(out) - {   # but the eval OOM
+            k for k, s in zip(map(push_io.fit_key, F.to_dict("records")), F.status) if s == "exit_6"}
+
+
+def test_an_eval_oom_fit_is_refit_by_a_resume_with_a_smaller_eval_batch(world, shared_list, tmp_path):
+    """Robustness review: a fit that runs out of GPU memory while predicting gets exit_6, the run
+    goes on and then ends with exit 6, so push_queue resumes it with half the eval batch; that
+    resume refits only the exit_6 fit, which is then ok (C10 needs all 30 fits of a config)."""
+    import push_io
+    import push_queue
+    import train_gnn
+
+    real = train_gnn.fit_one
+
+    def eval_oom(prep, name, run_args, rep=0, store=None):
+        """The GCN at rotation 0 runs out of GPU memory while predicting at eval batch 512."""
+        if name == "gcn" and prep.rotation == 0 and run_args.eval_batch == 512:
+            raise train_gnn.EvalOutOfMemoryError("CUDA out of memory while predicting (simulated)")
+        return real(prep, name, run_args, rep=rep, store=store)
+
+    args = st.argv(0, 0, models=("mlp", "gcn", "gcn_rewired"), rotations=(0,), reps=(0,), shared=shared_list.path)
+    with pytest.raises(SystemExit) as e:
+        st.run_main(world, tmp_path, args, [(train_gnn, "fit_one", eval_oom)])
+    assert e.value.code == 6 and st.check_lines(e.value.captured[0], ("start", "mapped", "fit", "failed", "done",
+                                                                       "eval_oom")) == []
+    out = tmp_path / "results" / "dev_lk_push" / "runs" / "xx_t"
+    F = push_io.read_fits(out / "inner_fits.csv")
+    assert list(zip(F.model, F.status)) == [("mlp", "ok"), ("gcn", "exit_6"), ("gcn_rewired", "ok")]
+    assert push_io.read_config(out)["finished"] is True
+    retry, _, nxt = push_queue.retry_decision("train_gnn", ["src/train_gnn.py", *args], e.value.code, 0)
+    assert retry and push_queue.get_opt(nxt, "--eval-batch") == "256" and "--resume" in nxt
+    fits = st.Spy(eval_oom, lambda prep, name, run_args, rep=0, store=None: name)
+    env = st.run_main(world, tmp_path, nxt[1:], [(train_gnn, "fit_one", fits)])
+    assert fits.calls == ["gcn"]                                       # only the failed fit
+    F = push_io.read_fits(out / "inner_fits.csv")
+    assert list(zip(F.model, F.status, F.eval_batch)) == [("mlp", "ok", 512), ("gcn", "exit_6", 512),
+                                                          ("gcn_rewired", "ok", 512), ("gcn", "ok", 256)]
+    assert st.check_lines(env.stdout, ("start", "resume", "mapped", "fit", "done")) == []
+    with st.at_results(env.results):
+        assert len(push_io.done_keys(out)) == 3 and push_io.eval_oom_keys(out, 256) == set()
+        assert len(push_io.load_inner([out])) == 3 * len(pd.read_csv(out / "rows" / "s0_f0_r0.csv"))
+
+
+def test_a_failed_control_graph_fails_only_its_own_fits(world, shared_list, tmp_path):
+    """Robustness review: when the degree-preserving rewiring of rep 1's control fails, only the
+    rewired arm's rep-1 fit fails (exit_4); the real arm, the other controls, the MLP, the
+    ElasticNet and the enet+ correction of rep 1 run, and the failed build is not repeated for
+    each model."""
+    import push_io
+    import train_gnn
+
+    rep0 = {train_gnn.graph_seed(0, 0, 0, r) for r in range(3)}
+    real, seeds = train_gnn.rewire_degree_preserving, []
+
+    def rewire(edge_index, n, seed=0, *a, **k):
+        """The rewiring fails for every graph seed but rep 0's."""
+        seeds.append(seed)
+        if seed not in rep0:
+            raise nx.NetworkXAlgorithmError("Maximum number of swap attempts exceeded (simulated)")
+        return real(edge_index, n, seed, *a, **k)
+
+    env = st.run_main(world, tmp_path, st.argv(0, 0, rotations=(0,), reps=(0, 1), shared=shared_list.path, tag="_xx_b"),
+                      [(train_gnn, "rewire_degree_preserving", rewire)])
+    F = push_io.read_fits(st.run_folder(env, tag="_xx_b") / "inner_fits.csv")
+    status = {(m, int(r)): s for m, r, s in zip(F.model, F.rep, F.status)}
+    want = {(m, r): "ok" for m in st.MODELS for r in (0, 1)}
+    want[("gcn_rewired", 1)] = "exit_4"
+    assert status == want
+    assert F[F.status == "exit_4"].error.tolist() == ["NetworkXAlgorithmError"]
+    assert len(seeds) == 3                                             # rep 0; rep 1 all kinds, then alone
+    assert st.check_lines(env.stdout, ("start", "mapped", "fit", "failed", "done")) == []
+
+
+def test_s1_to_s4_default_to_the_fold_seeds_of_the_nested_test():
+    """The 08:02 entry: S1-S4 run on lso_s0 and lso_s1 (as matched_enet's --fold-seeds). The parser
+    default (0 1 2) becomes 0 1 in S1-S4; other seeds, smoke and S5 runs keep theirs."""
+    import train_gnn
+
+    def seeds(*argv):
+        """The fold seeds of a push run after check_push_args."""
+        args = train_gnn.build_parser().parse_args([*argv, "--family", "G1", "--out-tag", "_xx_t"])
+        train_gnn.check_push_args(args)
+        return args.seeds
+
+    assert seeds("--val-only", "--stage", "S2") == [0, 1] == list(train_gnn.INNER_SEEDS)
+    assert seeds("--val-only", "--stage", "S4", "--seeds", "1") == [1]
+    assert seeds("--smoke") == [0]
+    assert seeds("--outer-after-f2", "--seeds", "0", "1", "2", "3") == [0, 1, 2, 3]       # the frozen R*: lso_s0-s9
+    assert train_gnn.build_parser().parse_args([]).seeds == [0, 1, 2]                    # pilot runs keep theirs
 
 
 def test_gpu_mem_fraction_is_applied_in_push_mode(world, shared_list, tmp_path, monkeypatch):

@@ -12,7 +12,9 @@ This is the only push script that computes a metric on outer-test rows. It refus
 * every S5 run folder given (kind outer, ``--outer-after-f2``) was made from a clean tree at a
   commit that passes the S5 commit rule (``push_io.check_s5_code``: the frozen commit, or a later
   commit that changes only push outputs, logs and documents, such as the one that adds
-  freeze_F2.json), finished, and holds only the sealed files of its kind;
+  freeze_F2.json), finished, and holds only the sealed files of its kind; all of them record the
+  same S5 shared drop (``s5_drop_shared``: push_rotations.S5_DROP_SHARED, Q1), so every clock is
+  refit on the same rows;
 * the scoring code (``SCORING_CODE``) is the code of the frozen commit, HEAD descends from that
   commit, and the freeze file and the files it hashes are committed unchanged
   (``code_changed_since``, ``uncommitted``; the test seam);
@@ -77,7 +79,10 @@ import argparse
 import gzip
 import hashlib
 import json
+import os
+import shutil
 import subprocess
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -187,16 +192,30 @@ def sha256_file(path) -> str:
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def series_clock(name) -> str:
+    """The clock of an output series: ``FROZEN`` for the frozen R* and its arms, else the part
+    before the first "_" (Rstar_rewired -> Rstar)."""
+    name = str(name)
+    return FROZEN if name == FROZEN or name.startswith(FROZEN + "_") else name.split("_")[0]
+
+
 def enet_of(series, versions: dict) -> str:
-    """The ElasticNet versions that enter the given series (a bar, the matched ElasticNet, or a
-    blend with it), or ``NO_ENET``."""
+    """The ElasticNet versions that enter the given series (a bar, the matched ElasticNet, a blend
+    with it, or the anchor of an ElasticNet-anchored clock), or ``NO_ENET``.
+
+    ``versions["anchored"]`` lists the clocks (Rstar, Hstar, mlp, Hmlp, Rstar_frozen) whose
+    predictions hold an anchor (``ANCHOR``: the in-run ElasticNet of an enet+ residual or of
+    skip_init = 1), so an anchored R* is never labeled "no ElasticNet" (F1a wording).
+    """
     found = []
     for name in series:
-        clock = str(name).split("_")[0]
+        clock = series_clock(name)
         if clock == "enet10k":
             found.append(versions["enet10k"])
         elif clock in ("menet", "Hstar", "Hmlp"):
             found.append(versions["menet"])
+        if clock in versions.get("anchored", ()):
+            found.append(ANCHOR)
     return "; ".join(dict.fromkeys(found)) or NO_ENET
 
 
@@ -313,8 +332,15 @@ def frozen_files(freeze: dict) -> list[Path]:
 def check_gate(run_dirs, need_frozen: bool = False) -> dict:
     """The F2 gate: every check of the module docstring. Returns the freeze dict, or stops."""
     freeze = read_freeze(need_frozen)
+    drops = {}
     for d in run_dirs:
-        check_s5_run(d, freeze["commit"])
+        drops[rel(d)] = check_s5_run(d, freeze["commit"]).get("s5_drop_shared")
+    missing = [d for d, v in drops.items() if not isinstance(v, bool)]
+    if missing:
+        raise SystemExit(f"S5 runs {missing} do not record s5_drop_shared (the S5 shared drop, Q1)")
+    if len(set(drops.values())) > 1:
+        raise SystemExit(f"the S5 runs differ in s5_drop_shared ({drops}): their clocks were refit on different "
+                         "rows (push_rotations.S5_DROP_SHARED, Q1)")
     problems = code_changed_since(freeze["commit"], SCORING_CODE) + uncommitted(frozen_files(freeze))
     if problems:
         raise SystemExit("push_score runs only with the frozen code and committed F2 files:\n  "
@@ -756,12 +782,13 @@ def frozen_table(outer: pd.DataFrame, freeze: dict, samples: pd.DataFrame, enet_
     pred = pd.concat(rows + [bar[bar.fold_seed.isin(seeds)].assign(series="enet10k")], ignore_index=True)
     desc = {FROZEN: "frozen R* (one config chosen on inner scores pooled across folds"
                     + (f"; ElasticNet-anchored GNN, {ANCHOR}" if anchored(g) else "") + "), 3-model-seed ensemble"}
+    versions = {**versions, "anchored": [FROZEN] if anchored(g) else []}     # its own anchor, not the nested R*'s
     out = []
     for subset, p in subsets(pred, samples):
         mae, fold, n, pooled = cell_mae(p, samples)
         st = paired(mae, fold, n, FROZEN, "enet10k")
         out.append({"subset": subset, "kind": "vs_bar", "clock": FROZEN, "clock_desc": desc[FROZEN],
-                    "reference": "enet10k", "enet_version": enet_of(["enet10k"], versions),
+                    "reference": "enet10k", "enet_version": enet_of(["enet10k", FROZEN], versions),
                     "mae_scale": SCALE_COHORT,
                     "clock_mae_cohort_mean": st.pop("model_mae_cohort_mean"),
                     "reference_mae_cohort_mean": st.pop("ref_mae_cohort_mean"), **st,
@@ -833,15 +860,18 @@ def score(runs, frozen_run=None, enet10k=None, samples: pd.DataFrame | None = No
     versions = {"enet10k": f"10k-CpG ElasticNet (src/baseline_elasticnet.py, top {ENET10K_TOP_K:,} CpGs; "
                            f"{', '.join(rel(p) for p in enet_paths)})",
                 "menet": "matched ElasticNet (src/matched_enet.py; per-fold winner of its grid on inner scores, "
-                         f"refit in S5 run {', '.join(enet_runs)})"}
+                         f"refit in S5 run {', '.join(enet_runs)})",
+                # clocks with an ElasticNet-anchored per-fold winner (some or all): they name ANCHOR
+                "anchored": [c for c, k in (("Rstar", "gnn"), ("Hstar", "gnn"), ("mlp", "mlp"), ("Hmlp", "mlp"))
+                             if used[used.clock == k].anchored.any()]}
     desc = describe(used, versions)
     tables = {"primary": primary_table(pred, samples, desc, versions),
               "descriptive": descriptive_table(pred, samples, desc, versions),
               "graph": graph_table(pred, samples, GRAPH_CLOCKS, desc, versions)}
     tables["cohort_mae"], tables["pooled_mae"] = cohort_mae_table(pred, samples, versions)
     tables["winners_used"] = used.assign(mae_scale="none (no MAE in this table)",
-                                         enet_version=[versions["menet"] if c == "enet" else NO_ENET
-                                                       for c in used.clock])
+                                         enet_version=[versions["menet"] if c == "enet" else ANCHOR if a else NO_ENET
+                                                       for c, a in zip(used.clock, used.anchored)])
     tables["clock_predictions"] = pred.merge(samples[["age", "cohort"]], left_on="SampleID", right_index=True).assign(
         mae_scale=f"none (predictions in {SCALE_PRED}, no MAE)",
         enet_version=lambda d: d.series.map(lambda x: enet_of([x], versions)))
@@ -852,25 +882,48 @@ def score(runs, frozen_run=None, enet10k=None, samples: pd.DataFrame | None = No
     return tables
 
 
+def staging_dir() -> Path:
+    """results/dev_lk_push/.score_staging/: where ``write_outputs`` writes before the rename."""
+    return push_io.push_root() / ".score_staging"
+
+
+def _rename_dir(src: Path, dst: Path) -> None:
+    """Rename the folder ``src`` to ``dst`` in one step (retried a few times: on Windows a virus
+    scanner can hold a new file for a moment)."""
+    for attempt in range(10):
+        try:
+            os.replace(src, dst)
+            return
+        except PermissionError:
+            if attempt == 9:
+                raise
+            time.sleep(0.1 * (attempt + 1))
+
+
 def write_outputs(tables: dict, freeze: dict, run_dirs, frozen_dir, enet_paths, versions: dict) -> Path:
-    """Write the tables and manifest.json into results/dev_lk_push/score/ (atomic writes)."""
+    """Write the tables and manifest.json into results/dev_lk_push/score/, all or nothing.
+
+    Everything the manifest needs (the input hashes, ``push_io.git_state``, the S5 folders not
+    scored) is computed before the first write. The files go into ``staging_dir()``, which is
+    renamed to score/ at the end. A failure or a kill on the way leaves no partial score/ (it
+    would block the one scoring for good: ``check_gate``), only the staging folder, which the
+    next call removes.
+    """
     out = score_dir()
     names = {"primary": "primary.csv", "descriptive": "descriptive.csv", "graph": "graph.csv",
              "cohort_mae": "cohort_mae.csv", "pooled_mae": "pooled_mae.csv", "winners_used": "winners_used.csv",
              "frozen_rstar": "frozen_rstar.csv"}
-    files = {}
+    data = {}
     for key, name in names.items():
         if key not in tables:
             continue
         if not {"mae_scale", "enet_version"} <= set(tables[key].columns):
             raise ValueError(f"{name}: every output names the MAE scale and the ElasticNet version")
-        data = _csv_bytes(tables[key])
-        push_io.atomic_write(out / name, data)
-        files[name] = hashlib.sha256(data).hexdigest()
+        data[name] = _csv_bytes(tables[key])
     # gzip with mtime 0: the same table gives the same bytes
-    data = gzip.compress(tables["clock_predictions"].to_csv(index=False, lineterminator="\n").encode(), mtime=0)
-    push_io.atomic_write(out / "clock_predictions.csv.gz", data)
-    files["clock_predictions.csv.gz"] = hashlib.sha256(data).hexdigest()
+    data["clock_predictions.csv.gz"] = gzip.compress(
+        tables["clock_predictions"].to_csv(index=False, lineterminator="\n").encode(), mtime=0)
+    files = {name: hashlib.sha256(d).hexdigest() for name, d in data.items()}
     inputs = {rel(p): sha256_file(p) for p in frozen_files(freeze) + list(enet_paths)}
     scored = run_dirs + ([frozen_dir] if frozen_dir else [])
     for d in scored:
@@ -887,10 +940,21 @@ def write_outputs(tables: dict, freeze: dict, run_dirs, frozen_dir, enet_paths, 
                 "rule": "protocol_p1.md section 8, F1a (2026-10-31 07:33) and the 08:02 entry",
                 "nested_fold_seeds": list(NESTED_SEEDS), "reps": list(REPS), "alpha": ALPHA, "margin": MARGIN,
                 "mae_scales": {"tests": SCALE_COHORT, "beats_pooled": SCALE_POOLED, "cells": SCALE_CELL},
-                "enet_versions": {**versions, "anchor": ANCHOR}, "runs": [rel(d) for d in run_dirs],
+                "enet_versions": {"enet10k": versions["enet10k"], "menet": versions["menet"], "anchor": ANCHOR},
+                "anchored_clocks": versions["anchored"], "runs": [rel(d) for d in run_dirs],
                 "frozen_run": rel(frozen_dir) if frozen_dir else None, "outer_runs_not_scored": unscored,
                 "inputs_sha256": inputs, "outputs_sha256": files}
-    push_io.atomic_write(out / "manifest.json", (json.dumps(manifest, indent=2) + "\n").encode())
+    data["manifest.json"] = (json.dumps(manifest, indent=2) + "\n").encode()
+    stage = staging_dir()
+    if stage.exists():                                  # left by a call that failed or was killed
+        shutil.rmtree(stage)
+    for name, d in data.items():
+        push_io.atomic_write(stage / name, d)
+    if out.exists():                                    # check_gate: no file in it, so nothing is lost
+        if any(p.is_file() for p in out.rglob("*")):
+            raise SystemExit(f"{out} already holds a scoring: the test folds are scored once")
+        shutil.rmtree(out)
+    _rename_dir(stage, out)
     return out
 
 

@@ -389,9 +389,9 @@ def test_main_refuses_a_bad_value_before_any_data_is_loaded(monkeypatch, tmp_pat
     monkeypatch.setattr(tg, "load_common_matrix", load)
     monkeypatch.setattr(tg, "RESULTS_DIR", tmp_path / "results")
     monkeypatch.setattr(tg, "FIGURES_DIR", tmp_path / "figures")
-    freeze = tmp_path / "results" / "dev_lk_push" / "freeze_F2.json"   # after F2 the pilot takes the knobs
-    freeze.parent.mkdir(parents=True)
-    freeze.write_text("{}")
+    import freeze_toy
+
+    freeze_toy.pilot_f2(tmp_path / "results", monkeypatch)              # after F2 the pilot takes the knobs
 
     def run(*models):
         """train_gnn.main() with these models (on the CPU, with a test tag)."""

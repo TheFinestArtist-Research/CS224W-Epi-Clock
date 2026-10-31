@@ -41,3 +41,12 @@ def write_freeze(root: Path, commit: str, fold_models=(), **record) -> dict:
     write_inputs(root, **record)
     (Path(root) / "freeze_F2.json").unlink(missing_ok=True)
     return push_io.write_freeze(commit, fold_models, root=root)
+
+
+def pilot_f2(results: Path, monkeypatch) -> dict:
+    """F2 as train_gnn's pilot guard sees it: a valid freeze under ``results``/dev_lk_push, with
+    git's check that it is committed replaced (the test seam ``train_gnn.freeze_committed``)."""
+    import train_gnn
+
+    monkeypatch.setattr(train_gnn, "freeze_committed", lambda path: True)
+    return write_freeze(Path(results) / "dev_lk_push", "a" * 40)

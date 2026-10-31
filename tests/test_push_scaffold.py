@@ -293,11 +293,11 @@ def run_main(monkeypatch, *argv):
     tg.main()
 
 
-def freeze(tmp_path):
-    """Create the F2 freeze file under the patched results folder."""
-    path = tmp_path / "results" / "dev_lk_push" / "freeze_F2.json"
-    path.parent.mkdir(parents=True)
-    path.write_text("{}")
+def freeze(tmp_path, monkeypatch):
+    """F2 under the patched results folder: a freeze in push_io's format, taken as committed."""
+    import freeze_toy
+
+    freeze_toy.pilot_f2(tmp_path / "results", monkeypatch)
 
 
 @pytest.mark.parametrize("argv", [
@@ -315,7 +315,7 @@ def test_push_features_stop_a_pilot_run_before_any_data_is_loaded(no_data, monke
 @pytest.mark.parametrize("argv", [("--rotations", "1"), ("--reps", "0", "1"), ("--family", "G1"), ("--stage", "S2"),
                                   ("--shared-ids", "x.csv"), ("--fold-models", "y.csv"), ("--label-secondary",)])
 def test_push_run_flags_need_a_push_mode(no_data, monkeypatch, tmp_path, argv):
-    freeze(tmp_path)                                                  # also after F2
+    freeze(tmp_path, monkeypatch)                                     # also after F2
     with pytest.raises(SystemExit, match="only for sealed push runs"):
         run_main(monkeypatch, *argv)
     assert no_data == []
@@ -331,7 +331,7 @@ def test_sealed_push_modes_go_to_main_push_before_any_data_is_loaded(no_data, mo
 
 
 def test_after_f2_the_pilot_takes_push_features_once_their_code_exists(no_data, monkeypatch, tmp_path):
-    freeze(tmp_path)
+    freeze(tmp_path, monkeypatch)
     with pytest.raises(DataLoad):                                     # C5 has landed: huber passes every check
         run_main(monkeypatch, "--models", "mlp@huber=0.5")
     assert no_data == [1]
@@ -342,6 +342,28 @@ def test_after_f2_the_pilot_takes_push_features_once_their_code_exists(no_data, 
     with pytest.raises(DataLoad):                                     # a per-model k equal to --k passes the guard
         run_main(monkeypatch, "--models", "enet", "gcn@k=500", "--k", "500")
     assert no_data == [1]
+
+
+@pytest.mark.parametrize("case", ["placeholder", "not json", "a frozen file changed", "not committed"])
+@pytest.mark.parametrize("argv", [("--models", "mlp@huber=1"), ("--final", "--models", "gcn_signed"),
+                                  ("--huber", "1", "--models", "mlp")], ids=" ".join)
+def test_only_a_valid_committed_freeze_opens_the_pilot_paths(no_data, monkeypatch, tmp_path, case, argv):
+    """A freeze file that push_io.read_freeze refuses, or one that is not committed, keeps pilot
+    and --final runs closed for push features, as the S5 gates are."""
+    freeze(tmp_path, monkeypatch)
+    root = tmp_path / "results" / "dev_lk_push"
+    if case == "placeholder":
+        (root / "freeze_F2.json").write_text("{}")
+    elif case == "not json":
+        (root / "freeze_F2.json").write_text("{")
+    elif case == "a frozen file changed":
+        with open(root / "selection" / "winners.csv", "a") as fh:
+            fh.write("0,0,gnn,x,gcn,1,False,ok\n")
+    else:
+        monkeypatch.setattr(tg, "freeze_committed", lambda path: False)
+    with pytest.raises(SystemExit, match="closed for push features until the F2 freeze"):
+        run_main(monkeypatch, *argv)
+    assert no_data == []
 
 
 def test_a_plain_pilot_run_passes_every_check(no_data, monkeypatch):

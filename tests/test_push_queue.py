@@ -7,11 +7,15 @@ reading are replaced in most tests (this machine may run real GPU jobs while the
 tests of those gates use fake values (psutil monkeypatched) or only processes the test started.
 
 * Retries: exit 5 is retried 3 times with --resume; exits 2, 3 and 4 are not retried; a smoke
-  run is not retried on an out-of-memory stop; exit 6 resumes the same run folder with half the
-  eval batch (a resource setting, not part of config_id), but not in an S5 run (a smaller eval
-  batch could change the frozen predictions).
+  run is not retried on an out-of-memory stop, a matched_enet smoke run not at all (it has no
+  --resume); exit 6 resumes the same run folder with half the eval batch (a resource setting,
+  not part of config_id), but not in an S5 run (a smaller eval batch could change the frozen
+  predictions). Only attempts that failed on their own without progress use a retry: Ctrl+C, a
+  STOP-file pause, an unknown end (a reboot) and a crash after new fit rows do not; a cap on all
+  attempts still ends a crash loop.
 * Gates: the RAM gate waits; the start gap spaces two starts; another GPU job (also a P10 lane's
-  queue script between two runs) blocks every start, but the queue's own lanes do not, and a
+  queue script between two runs, or any python process nvidia-smi lists with a CUDA context)
+  blocks every start, but the queue's own lanes do not, and a
   reused parent pid does not make a foreign job the queue's own; the worktree must be detached,
   clean and at --commit (real git), and the freeze file counts only when committed, in push_io's
   format with its files unchanged, and with the worktree at the frozen commit or a later commit
@@ -76,6 +80,12 @@ print("fake job output", tag, flush=True)
 time.sleep(step.get("sleep", 0))
 while step.get("until") and not (calls / f"{step['until']}.started").exists() and time.time() < t0 + 30:
     time.sleep(0.02)
+if step.get("fits"):                         # new rows in inner_fits.csv: the attempt made progress
+    fits = out / "inner_fits.csv"
+    if not fits.exists():
+        fits.write_text("status\\n")
+    with open(fits, "a") as fh:
+        fh.write("ok\\n" * step["fits"])
 if step.get("stop"):
     Path(os.environ["FAKE_STOP"]).write_text("")
 rec = {"script": Path(sys.argv[0]).name, "tag": tag, "argv": argv, "start": t0, "end": time.time()}
@@ -106,6 +116,7 @@ def world(tmp_path, monkeypatch):
     monkeypatch.setattr(pq, "check_worktree", lambda worktree, commit: COMMIT)
     monkeypatch.setattr(pq, "other_queues", lambda: [])
     monkeypatch.setattr(pq, "foreign_gpu_jobs", lambda own_roots=(), patterns=(): [])
+    monkeypatch.setattr(pq, "gpu_compute_pids", lambda: set())         # this machine's GPU jobs never count
     monkeypatch.setattr(pq, "free_ram_gb", lambda: 64.0)
     monkeypatch.setattr(pq, "freeze_tracked", lambda worktree: False)
     return SimpleNamespace(tmp=tmp_path, wt=wt, calls=calls, logs=logs, root=wt / "results" / "dev_lk_push")
@@ -244,6 +255,74 @@ def test_retry_decision_rules():
     retry, _, nxt = pq.retry_decision("train_gnn", outer, 5, 0)
     assert retry and nxt == outer + ["--resume"]
     assert pq.retry_decision("matched_enet", ["src/matched_enet.py", "--outer-after-f2", "--out-tag", "_xx_m"], 6, 0)[0]
+    # A matched_enet smoke run has no --resume: never retried (train_gnn's smoke run is, on 1).
+    m_smoke = ["src/matched_enet.py", "--smoke", "--out-tag", "_xx_m"]
+    for code in (1, None):
+        retry, why, _ = pq.retry_decision("matched_enet", m_smoke, code, 0)
+        assert not retry and "has no --resume" in why
+    assert pq.retry_decision("train_gnn", argv("_xx_s", sealed=("--smoke",)), 1, 0)[0]
+    # Only attempts that failed on their own without progress spend a retry; attempts are capped.
+    retry, why, _ = pq.retry_decision("train_gnn", a, 15, 3, free="ended by the STOP file", attempts=8)
+    assert retry and "no retry used: ended by the STOP file" in why
+    assert pq.retry_decision("train_gnn", a, 1, 3, attempts=8)[:2] == (False, "no retry: 3 retries used")
+    assert pq.retry_decision("train_gnn", a, 1, 0, free="x", attempts=pq.MAX_ATTEMPTS)[:2] == (
+        False, f"no retry: {pq.MAX_ATTEMPTS} attempts made")
+    row = {"exit_code": "1", "ended_by": "", "fits_before": "4", "fits_after": "4"}
+    assert pq.free_reason(row) == "" and pq.free_reason({**row, "fits_after": "6"}).endswith("(2 new fit rows)")
+    assert pq.free_reason({**row, "exit_code": ""}).startswith("its end is unknown")
+    assert pq.free_reason({**row, "ended_by": "Ctrl+C"}) == "ended by Ctrl+C"
+    assert pq.free_reason({"exit_code": "1"}) == ""                     # an older exits.csv row: it counts
+    assert pq.retries_spent([row, {**row, "ended_by": "Ctrl+C"}, {**row, "fits_after": "9"}, row]) == 2
+
+
+def test_a_job_that_makes_progress_is_retried_beyond_three_crashes(world):
+    """Crashes after new fit rows use no retry (a long S2 job that crashes now and then goes on);
+    crashes without progress do, and a fourth one ends the job."""
+    plan = {"_xx_a": [{"code": 1, "fits": 2}] * 5 + [0], "_xx_c": [{"code": 1, "fits": 1}, 1, 1, 1, 1, 0]}
+    assert make_queue(world, [("j1", "A", argv("_xx_a")), ("j2", "A", argv("_xx_c"))], plan).run() == 0
+    rows = [r for r in exits(world) if r["job_id"] == "j1"]
+    assert [r["exit_code"] for r in rows] == ["1"] * 5 + ["0"]
+    assert [(r["fits_before"], r["fits_after"]) for r in rows] == [(str(2 * i), str(2 * i + 2)) for i in range(5)] + [
+        ("10", "10")]
+    assert all("no retry used: it made progress (2 new fit rows)" in r["decision"] for r in rows[:5])
+    rows = [r for r in exits(world) if r["job_id"] == "j2"]
+    assert [r["exit_code"] for r in rows] == ["1"] * 5                     # 1 with progress, then 3 retries
+    assert rows[-1]["decision"] == "no retry: 3 retries used" and "retry 3 of 3" in rows[-1]["reason"]
+
+
+def test_pauses_and_reboots_use_no_retry(world):
+    """A job paused twice (Ctrl+C, the STOP file and an ended python), stopped by a reboot (no exit
+    code) and crashed once after progress still has its 3 retries."""
+    first = argv("_xx_a") + ["--gpu-mem-fraction", "0.75"]
+    then = pq.with_resume(first)
+    prior = [(first, "3221225786", "Ctrl+C", 0, 0), (then, "15", "the STOP file", 0, 0), (then, "", "", 0, ""),
+             (then, "1", "", 0, 5)]
+    rows = [{"job_id": "j1", "attempt": i + 1, "start": f"2026-11-0{i + 1}T00:00:00Z", "end": "" if code == "" else "x",
+             "exit_code": code, "argv": json.dumps(a), "lane": "A", "commit": COMMIT, "out_tag": "_xx_a",
+             "eval_batch": 512, "reason": "", "decision": "", "stdout": "", "fits_before": b, "fits_after": f,
+             "ended_by": e} for i, (a, code, e, b, f) in enumerate(prior)]
+    (world.root / "queue" / "q1").mkdir(parents=True)
+    pq.write_exits_rows(world.root / "queue" / "q1" / "exits.csv", rows)
+    assert make_queue(world, [("j1", "A", argv("_xx_a"))], {"_xx_a": [1]}).run() == 0
+    E = exits(world)
+    assert [r["exit_code"] for r in E] == ["3221225786", "15", "", "1", "1", "1", "1", "1"]
+    assert "no retry used: it made progress (5 new fit rows)" in E[4]["reason"]
+    assert ["retry 1 of 3" in E[5]["reason"], "retry 2 of 3" in E[6]["reason"], "retry 3 of 3" in E[7]["reason"]] == [
+        True] * 3
+    assert E[-1]["decision"] == "no retry: 3 retries used"
+
+
+def test_an_attempt_ended_by_the_stop_file_uses_no_retry(world):
+    """The STOP file pauses the queue; the attempt that ends while it exists (the user ends its
+    python) is recorded as ended by it, and the queue started again resumes it as a free retry."""
+    jobs = [("j1", "A", argv("_xx_a"))]
+    assert make_queue(world, jobs, {"_xx_a": [{"code": 15, "stop": True}, 0]}).run() == 0
+    row, = exits(world)
+    assert row["ended_by"] == "the STOP file" and row["decision"].endswith("not started: STOP file")
+    (world.logs / "STOP").unlink()
+    assert make_queue(world, jobs, {"_xx_a": [{"code": 15, "stop": True}, 0]}).run() == 0
+    rows = exits(world)
+    assert [r["exit_code"] for r in rows] == ["15", "0"] and "no retry used: ended by the STOP file" in rows[1]["reason"]
 
 
 def test_the_flags_and_the_default_eval_batch_are_train_gnns():
@@ -388,7 +467,8 @@ def tree(proc) -> set:
     return {proc.pid} | {c.pid for c in psutil.Process(proc.pid).children(recursive=True)}
 
 
-def test_the_process_scan_finds_gpu_jobs_and_other_queues():
+def test_the_process_scan_finds_gpu_jobs_and_other_queues(monkeypatch):
+    monkeypatch.setattr(pq, "gpu_compute_pids", lambda: set())         # this machine's GPU jobs never count
     gpu, queue = dummy("third_party/run_relage.py"), dummy("src/push_queue.py")
     try:
         deadline = time.time() + 20
@@ -452,10 +532,18 @@ def test_the_scan_sees_queue_scripts_and_not_a_reused_parent_pid(monkeypatch):
         FakeProcess(702, 1, "python.exe", psutil.AccessDenied(702), 10.0),
         FakeProcess(703, 1, "chrome.exe", psutil.AccessDenied(703), 10.0),
         FakeProcess(704, 1, "python.exe", psutil.NoSuchProcess(704), 10.0),             # ended during the scan
+        # Another project's GPU script (its name is in no list), and a browser with a CUDA context.
+        FakeProcess(800, 1, "python.exe", ["python", "C:/Sleep-Detector-Lab/train.py"], 10.0),
+        FakeProcess(801, 1, "chrome.exe", ["chrome"], 10.0),
     ]
     monkeypatch.setattr(pq.psutil, "process_iter", lambda attrs=None: iter(procs))
+    monkeypatch.setattr(pq, "gpu_compute_pids", lambda: set())
     assert {p for p, _ in pq.foreign_gpu_jobs(own_roots=[500])} == {600, 700, 702}
     assert {p for p, _ in pq.foreign_gpu_jobs()} == {500, 501, 600, 700, 702}
+    # nvidia-smi lists the processes with a CUDA context: a foreign python one blocks too.
+    monkeypatch.setattr(pq, "gpu_compute_pids", lambda: {501, 800, 801, 999})
+    jobs = dict(pq.foreign_gpu_jobs(own_roots=[500]))
+    assert set(jobs) == {600, 700, 702, 800} and jobs[800].endswith("(holds the GPU: nvidia-smi)")
     assert pq.other_queues() == []                                       # the queue itself
 
 

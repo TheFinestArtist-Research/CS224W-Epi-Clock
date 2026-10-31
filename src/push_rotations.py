@@ -56,6 +56,11 @@ CROSSFIT_TOL = 1e-9        # relative slack of a widened bound (float rounding o
 # that no cross-fit within the bound exists: "widen" the bound just enough for that cohort to be
 # a part on its own (recommended; PENDING Leonardo's OK), or "error" (the unit cannot run).
 CROSSFIT_INFEASIBLE = "widen"
+# Q1 (PENDING, recommended yes): S5 refits (--outer-after-f2) leave the shared samples out of tr
+# and va too, so each S5 fit is the inner rotation-0 fit. The one switch for train_gnn and
+# matched_enet (``s5_drop``); both record it in their S5 config.json, and push_score stops if
+# the S5 runs differ in it.
+S5_DROP_SHARED = True
 
 
 def outer_split(fold_col, fold: int) -> tuple[np.ndarray, np.ndarray]:
@@ -144,6 +149,13 @@ def rotation_rows(tr_all, hold, r: int, drop, cohorts) -> tuple[np.ndarray, np.n
         raise ValueError(f"rotation {r}: tr has {n_cohorts} cohorts after the drop; "
                          f"the cross-fit needs at least {MIN_TRAIN_COHORTS}")
     return tr, va
+
+
+def s5_drop(drop) -> np.ndarray:
+    """The drop mask of an S5 run: ``drop`` itself, or no drop when ``S5_DROP_SHARED`` is False
+    (read at call time, so one constant switches every S5 script)."""
+    drop = np.asarray(drop, dtype=bool)
+    return drop if S5_DROP_SHARED else np.zeros_like(drop)
 
 
 def drop_mask(sample_ids, shared) -> np.ndarray:

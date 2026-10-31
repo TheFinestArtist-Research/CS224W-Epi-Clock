@@ -60,6 +60,8 @@ LINE_PATTERNS = {
     "failed": r"s\d+ f\d+ r\d+ rep\d+ \S+ failed \(exit_[3-6]: [a-zA-Z -]+\); recorded, going on",
     "resume": r"resume: \d+ fits already done",
     "done": r"done in \d+\.\d min",
+    "eval_oom": r"STOPPED \(exit 6\): \d+ fits ran out of GPU memory while predicting at eval batch \d+; a --resume "
+                r"with a smaller --eval-batch refits them",
 }
 DENY = re.compile(r"(?i)test[ _]mae|n_test|test fold")
 

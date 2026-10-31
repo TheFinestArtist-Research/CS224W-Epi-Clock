@@ -272,9 +272,9 @@ def test_a_pilot_run_takes_the_lgbm_knobs_only_after_f2(no_data, monkeypatch, tm
     with pytest.raises(SystemExit, match="closed for push features until the F2 freeze"):
         run_main(monkeypatch, *argv)
     assert no_data == []
-    freeze = tmp_path / "results" / "dev_lk_push" / "freeze_F2.json"
-    freeze.parent.mkdir(parents=True)
-    freeze.write_text("{}")
+    import freeze_toy
+
+    freeze_toy.pilot_f2(tmp_path / "results", monkeypatch)
     with pytest.raises(DataLoad):                                     # no pending knob stops it any more
         run_main(monkeypatch, *argv)
     assert no_data == [1]

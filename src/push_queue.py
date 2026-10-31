@@ -41,8 +41,9 @@ Before each start (every attempt) the queue waits until
   run_cap200.py, other push jobs, ...), a python process whose command line cannot be read
   (it could be one), a shell running a queue script of GPU jobs (``run_queue*.sh``, such as
   the P10 lanes' run_queue_p10.sh, which has no python job alive between two of its runs), or
-  a process matching a ``--wait-for`` pattern. The jobs of this queue's own lanes do not
-  count, so two lanes can run together;
+  a process matching a ``--wait-for`` pattern, or a python process that holds a CUDA context
+  (``nvidia-smi --query-compute-apps``: a GPU script of another project, whatever its name).
+  The jobs of this queue's own lanes do not count, so two lanes can run together;
 * at least ``--min-free-gb`` (default 12) GiB of RAM are free (psutil, available memory);
 * ``--start-gap`` seconds have passed since its last start, so the RAM check sees the memory of
   the job started just before.
@@ -51,15 +52,21 @@ Every argv gets ``--gpu-mem-fraction`` (amendment 9; default 12/16 of the card f
 7/16 for two), so a config that does not fit stops with an out-of-memory error instead of
 spilling into system RAM. A job keeps its fraction on every retry (a resume needs the same args).
 
-Exit codes (train_gnn.py's EXIT_* codes) and retries, at most ``MAX_RETRIES`` = 3 per job. In
-push mode a fit that fails is recorded inside the run, which goes on (amendment 8), so these
-are the codes of a whole process:
+Exit codes (train_gnn.py's EXIT_* codes) and retries. In push mode a fit that fails is recorded
+inside the run, which goes on (amendment 8), so these are the codes of a whole process; a
+train_gnn push run whose fits ran out of GPU memory while predicting ends with exit 6 after
+every other fit, so the retry below refits them. A job gets ``MAX_RETRIES`` = 3 retries for
+attempts that failed on their own without progress (no new fit row in the run folder). An
+attempt the queue ended (Ctrl+C, or a STOP file while it ran: a pause), one whose end is unknown
+(a reboot or a killed queue) and one that crashed after progress use no retry, so a long job
+survives pauses; ``MAX_ATTEMPTS`` caps all attempts of a job, so a crash loop still ends:
 
 * 0: done.
 * 3 (non-finite prediction), 4 (rewiring failed): no retry. 2 (a command-line error) neither,
   since it would only fail again.
 * 5 (training out of GPU memory): retry with ``--resume``. In a smoke run (time and memory only)
-  an out-of-memory stop is the result, so smoke runs are not retried on 5 or 6.
+  an out-of-memory stop is the result, so smoke runs are not retried on 5 or 6. A matched_enet
+  smoke run has no --resume, so it is not retried at all (run it again under a new --out-tag).
 * 6 (evaluation out of GPU memory): retry with ``--resume`` and half the eval batch (train_gnn
   only), in the same run folder. The eval batch is a resource setting, not part of config_id, so
   the resumed run keeps its configs and finished fits (C3 lets a resume change only it); the new
@@ -73,7 +80,8 @@ Records:
 
 * ``results/dev_lk_push/queue/<name>/exits.csv`` in the worktree: one row per attempt
   (job_id, attempt, start, end, exit_code, argv, then lane, commit, out_tag, eval_batch, reason,
-  decision, stdout). The row is written at the start with an empty exit code and completed at
+  decision, stdout, and fits_before, fits_after and ended_by, which decide whether the attempt
+  used a retry). The row is written at the start with an empty exit code and completed at
   the end. ``push_registry.py collect`` reads it. ``jobs.csv`` next to it is a copy of the jobs
   file. A queue started again with the same name continues from exits.csv: finished jobs are
   skipped and a stopped job is resumed.
@@ -135,7 +143,8 @@ GPU_QUEUE_SCRIPT_RE = re.compile(r"^run_queue.*\.sh$", re.IGNORECASE)
 SHELLS = ("bash", "sh", "dash", "zsh")
 QUEUE_SCRIPT = "push_queue.py"
 
-MAX_RETRIES = 3                      # retries per job after its first attempt
+MAX_RETRIES = 3                      # retries per job for attempts that failed without progress
+MAX_ATTEMPTS = 30                    # all attempts of a job, whatever ended them
 NO_RETRY_CODES = (2, 3, 4)           # command-line error, non-finite prediction, rewiring failed
 OOM_CODES = (5, 6)                   # training and evaluation out of GPU memory
 EVAL_OOM = 6
@@ -155,7 +164,7 @@ GUARDED_FLAGS = SEALED_FLAGS + REFUSED_FLAGS + QUEUE_FLAGS + ("--out-tag", "--ev
 JOB_ID_RE = re.compile(r"^[A-Za-z0-9_.-]+$")
 NAME_RE = re.compile(r"^[a-z0-9_]+$")
 EXITS_FILE_COLUMNS = push_registry.EXITS_COLUMNS + ("lane", "commit", "out_tag", "eval_batch", "reason", "decision",
-                                                    "stdout")
+                                                    "stdout", "fits_before", "fits_after", "ended_by")
 JOBS_COLUMNS = ("job_id", "lane", "argv")
 
 
@@ -322,12 +331,55 @@ def read_jobs(path) -> list[Job]:
     return jobs
 
 
-def retry_decision(script: str, argv: list[str], code: int | None,
-                   retries_used: int) -> tuple[bool, str, list[str] | None]:
+def fit_rows(worktree, argv: list[str]) -> int:
+    """The fit rows a job's run folder holds so far: the data rows of its inner_fits.csv
+    (smoke.csv for a smoke run), 0 without the file. More rows after an attempt is progress."""
+    path = Path(worktree) / rel_run_dir(argv) / ("smoke.csv" if is_smoke(argv) else "inner_fits.csv")
+    if not path.is_file():
+        return 0
+    with open(path, "rb") as fh:
+        return max(0, sum(1 for line in fh if line.strip()) - 1)
+
+
+def free_reason(row: dict) -> str:
+    """Why an attempt (an exits.csv row) used no retry, or "" when it used one.
+
+    An attempt uses a retry when it ended on its own (its exit code is known, and neither Ctrl+C
+    nor the STOP file ended it) with a failure and without progress (no new fit row). A row of an
+    older exits.csv without the progress columns uses one.
+    """
+    def text(key) -> str:
+        """The row's value as stripped text ("" when missing; 0 stays "0")."""
+        v = row.get(key)
+        return "" if v is None else str(v).strip()
+
+    code = text("exit_code")
+    if not code:
+        return "its end is unknown (the queue stopped during it)"
+    if int(float(code)) == 0:
+        return "it succeeded"
+    if text("ended_by"):
+        return f"ended by {text('ended_by')}"
+    before, after = text("fits_before"), text("fits_after")
+    if before and after and int(after) > int(before):
+        return f"it made progress ({int(after) - int(before)} new fit rows)"
+    return ""
+
+
+def retries_spent(rows) -> int:
+    """How many of these exits.csv rows used a retry (``free_reason`` is "")."""
+    return sum(1 for r in rows if not free_reason(r))
+
+
+def retry_decision(script: str, argv: list[str], code: int | None, retries_used: int, free: str = "",
+                   attempts: int = 1) -> tuple[bool, str, list[str] | None]:
     """Whether an attempt that ended with ``code`` is retried: (retry, reason, next argv).
 
     ``argv`` is the argv the attempt ran with (with the queue's flags); ``code`` is None when
-    the queue stopped during the attempt. Every retry resumes the same run folder.
+    the queue stopped during the attempt. ``retries_used``: the job's earlier attempts that used
+    a retry; ``free``: why this attempt uses none (``free_reason``; "" when it uses one);
+    ``attempts``: all attempts of the job so far, this one included. Every retry resumes the
+    same run folder.
     """
     if code == 0:
         return False, "done", None
@@ -336,15 +388,20 @@ def retry_decision(script: str, argv: list[str], code: int | None,
         return False, f"no retry: exit {code} ({what}) is not retried", None
     if code in OOM_CODES and is_smoke(argv):
         return False, f"no retry: exit {code} (out of GPU memory) is the result of a smoke run", None
+    if script == "matched_enet" and is_smoke(argv):
+        return False, (f"no retry: exit {'unknown' if code is None else code}: a matched_enet smoke run has no "
+                       "--resume (run it again under a new --out-tag)"), None
     if code == EVAL_OOM and script == "train_gnn" and is_outer(argv):
         # A smaller eval batch can change the rounding and so the chosen epoch: the refit would
         # no longer give the predictions frozen at F2. A resume as it is would run out of memory
         # again.
         return False, "no retry: exit 6 in an S5 run (a smaller eval batch could change the frozen predictions)", None
-    if retries_used >= MAX_RETRIES:
+    if attempts >= MAX_ATTEMPTS:
+        return False, f"no retry: {MAX_ATTEMPTS} attempts made", None
+    if not free and retries_used >= MAX_RETRIES:
         return False, f"no retry: {MAX_RETRIES} retries used", None
     nxt = with_resume(argv)
-    n = f"retry {retries_used + 1} of {MAX_RETRIES}"
+    n = f"retry {retries_used + 1} of {MAX_RETRIES}" if not free else f"no retry used: {free}"
     if code == EVAL_OOM and script == "train_gnn":
         eb = eval_batch_of(script, argv)
         if eb // 2 < 1:
@@ -470,12 +527,30 @@ def _short(cmdline: list[str] | None, width: int = 160) -> str:
     return s if len(s) <= width else s[:width - 3] + "..."
 
 
+def gpu_compute_pids() -> set[int]:
+    """The pids of the processes that hold a CUDA context (``nvidia-smi --query-compute-apps``);
+    an empty set without nvidia-smi or when it fails. A test seam."""
+    try:
+        r = subprocess.run(["nvidia-smi", "--query-compute-apps=pid", "--format=csv,noheader,nounits"],
+                           capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return set()
+    return {int(t) for t in r.stdout.split() if t.strip().isdigit()} if r.returncode == 0 else set()
+
+
 def foreign_gpu_jobs(own_roots=(), patterns=()) -> list[tuple[int, str]]:
-    """(pid, command line) of every live GPU job that this queue did not start."""
+    """(pid, command line) of every live GPU job that this queue did not start: a process that
+    ``is_gpu_job`` names, or a python process that nvidia-smi lists with a CUDA context (a GPU
+    script of another project, whatever its name)."""
     table = process_table(all_cmdlines=bool(patterns))
     own = own_pids(table, own_roots)
-    return [(pid, _short(cmd)) for pid, _, name, cmd, _ in table
+    jobs = [(pid, _short(cmd)) for pid, _, name, cmd, _ in table
             if pid not in own and is_gpu_job(name, cmd, patterns)]
+    seen, info = {pid for pid, _ in jobs}, {pid: (name, cmd) for pid, _, name, cmd, _ in table}
+    for pid in sorted(gpu_compute_pids() - own - seen):
+        if pid in info and is_python(info[pid][0]):
+            jobs.append((pid, f"{_short(info[pid][1])} (holds the GPU: nvidia-smi)"))
+    return jobs
 
 
 def other_queues() -> list[tuple[int, str]]:
@@ -767,7 +842,8 @@ class Queue:
             return job.argv + ["--gpu-mem-fraction", f"{self.fraction:g}"], "first attempt"
         last = job.rows[-1]
         code = int(float(last["exit_code"])) if str(last.get("exit_code", "")).strip() else None
-        retry, reason, argv = retry_decision(job.script, json.loads(last["argv"]), code, len(job.rows) - 1)
+        retry, reason, argv = retry_decision(job.script, json.loads(last["argv"]), code, retries_spent(job.rows[:-1]),
+                                             free_reason(last), len(job.rows))
         return (argv, reason) if retry else None
 
     def next_job(self, lane: str) -> tuple[Job, list[str], str] | None:
@@ -820,7 +896,8 @@ class Queue:
         row = {"job_id": job.job_id, "attempt": number, "start": _utc_now(), "end": "", "exit_code": "",
                "argv": json.dumps(argv), "lane": lane, "commit": self.full_commit,
                "out_tag": get_opt(argv, "--out-tag"), "eval_batch": eval_batch_of(job.script, argv),
-               "reason": reason, "decision": "", "stdout": log_path.name}
+               "reason": reason, "decision": "", "stdout": log_path.name,
+               "fits_before": fit_rows(self.worktree, argv), "fits_after": "", "ended_by": ""}
         job.rows.append(row)
         self.rows.append(row)
         self.save()
@@ -838,10 +915,17 @@ class Queue:
         return Attempt(job, row, argv, proc, log, self.clock())
 
     def finish(self, lane: str, att: Attempt, code: int | None, note: str = "") -> None:
-        """Record the end of an attempt, decide its retry and copy its outputs."""
+        """Record the end of an attempt, decide its retry and copy its outputs.
+
+        ``note``: why the queue ended it (Ctrl+C). An attempt that ends while the STOP file exists
+        counts as ended by it (a pause: the user ends the job's python after creating STOP).
+        """
         att.log.close()
-        att.row.update(end=_utc_now(), exit_code="" if code is None else int(code))
-        retry, decision, _ = retry_decision(att.job.script, att.argv, code, len(att.job.rows) - 1)
+        ended = "Ctrl+C" if note else "the STOP file" if self.stop_path.exists() else ""
+        att.row.update(end=_utc_now(), exit_code="" if code is None else int(code),
+                       fits_after=fit_rows(self.worktree, att.argv), ended_by=ended)
+        retry, decision, _ = retry_decision(att.job.script, att.argv, code, retries_spent(att.job.rows[:-1]),
+                                            free_reason(att.row), len(att.job.rows))
         if retry and (note or self.stop_path.exists() or self.fatal):
             decision = f"{decision}; not started: {note or ('STOP file' if self.stop_path.exists() else 'stopped')}"
         att.row["decision"] = decision

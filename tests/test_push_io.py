@@ -238,6 +238,23 @@ def test_check_push_folder(push, tmp_path):
     assert push_io.check_push_folder(s5, resume=False) == "outer"
 
 
+@pytest.mark.parametrize("resume", [False, True])
+def test_a_run_killed_inside_its_first_write_can_start_again(push, resume):
+    """A run killed inside start_run's first atomic write leaves only a temp file: it holds no
+    data, so the folder counts as empty (the queue's --resume retry can start the run)."""
+    out = push_io.run_dir("runs", TAG)
+    out.mkdir(parents=True)
+    (out / ".config.json.4242.tmp").write_text('{"half')
+    assert push_io.check_push_folder(out, resume=resume) == "runs"
+    cfg = push_io.start_run(out, run_args(resume=resume), resume=resume, shared_sha256="abc")
+    assert cfg["finished"] is False and cfg["resumes"] == [] and push_io.read_config(out) == cfg
+    (out / "rows").mkdir()
+    (out / "rows" / ".s0_f0_r0.csv.77.tmp").write_text("x")
+    assert push_io.check_push_folder(out, resume=True) == "runs"
+    with pytest.raises(SystemExit, match=r"already holds outputs of an earlier run \(config.json\)"):
+        push_io.check_push_folder(out, resume=False)
+
+
 def test_config_json_is_written_at_the_start_and_finished_at_the_end(push):
     out = push_io.run_dir("runs", TAG)
     cfg = push_io.start_run(out, Namespace(**run_args()), resume=False, shared_sha256="abc")
