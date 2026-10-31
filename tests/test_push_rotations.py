@@ -12,7 +12,10 @@ What they show:
 - no shared row and no outer-test row is in tr or va (by row index and by SampleID);
 - with X and age of the shared rows poisoned (noise, 999), the readers give bitwise-equal outputs
   on the rows of this module, but not on the rows before the drop (so the test can tell);
-- "cohort" is the merged cohort label (44 cohorts from 46 studies), not the DatasetID.
+- "cohort" is the merged cohort label (44 cohorts from 46 studies), not the DatasetID;
+- the push cross-fit of the in-run ElasticNet (``crossfit_parts``, S0 component C4) equals the
+  pilot's call in every unit where its 1.25 bound can hold (all 150 units of fold seeds 0-9, with
+  the 413 and the 369 list), and widens the bound only where one cohort alone is over it.
 """
 
 import sys
@@ -28,8 +31,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from baseline_elasticnet import nested_feature_stats, prepare_design, top_k  # noqa: E402
 from config import RESULTS_DIR  # noqa: E402
 from data import horvath_transform, study_groups  # noqa: E402
-from push_rotations import (MIN_TRAIN_COHORTS, N_HOLD_GROUPS, ROTATIONS,  # noqa: E402
-                            drop_mask, hold_groups, outer_split, rotation_rows)
+from push_rotations import (CROSSFIT_MAX_RATIO, CROSSFIT_PARTS, MIN_TRAIN_COHORTS,  # noqa: E402
+                            N_HOLD_GROUPS, ROTATIONS, crossfit_max_ratio, crossfit_parts, drop_mask,
+                            hold_groups, outer_split, rotation_rows)
 from splits import make_folds  # noqa: E402
 
 UNITS = [(s, f) for s in (0, 1) for f in range(5)]      # (fold seed, outer fold), as in S1-S4
@@ -361,15 +365,32 @@ def test_every_unit_of_the_tracked_folds_keeps_rows_after_a_superset_drop():
                 assert not superset[np.concatenate([tr, va])].any()
 
 
+def check_parts(parts: np.ndarray, groups: np.ndarray, ratio: float) -> None:
+    """A valid cross-fit: parts 0-4 all used, every group (cohort) whole in one part, and the
+    largest part within ``ratio`` x the mean part."""
+    assert set(parts.tolist()) == set(range(CROSSFIT_PARTS))
+    assert (pd.Series(parts).groupby(groups).nunique() == 1).all()
+    load = np.bincount(parts, minlength=CROSSFIT_PARTS)
+    assert load.max() <= ratio * len(parts) / CROSSFIT_PARTS
+
+
+def committed_lists() -> dict:
+    """The committed shared list (413: with the donor expansion) and its 369 GSM matches."""
+    table = pd.read_csv(SHARED_LIST, usecols=["SampleID", "via"], dtype=str)
+    return {"413": set(table.SampleID), "369": set(table.SampleID[table.via == "kaggle"])}
+
+
 @pytest.mark.skipif(not SHARED_LIST.exists(),
                     reason="the shared list (push_shared.py, C1) is not committed yet")
 def test_push_units_with_the_committed_shared_list():
     """The units with the real list (the 30 S1-S4 units, and rotation 0 of fold seeds 2-9 for S5):
-    rows as above, and the in-run ElasticNet's cross-fit (train_gnn.py:515) finds its 5 groups.
+    rows as above, and the in-run ElasticNet's push cross-fit (``crossfit_parts``, the call of
+    train_gnn.prepare_fold in push runs) finds its 5 parts.
 
-    Checked by hand on 2026-10-31 with lists rebuilt like push_shared.py: the 369 list passes. The
-    413 list (Q2) fails at lso_s1 fold 4 rotation 2: GSE147740 (1,024 samples) is more than 1.25
-    times the mean cross-fit group (4,075 / 5), so group_folds has no valid split there.
+    The pilot's call (make_folds, largest part at most 1.25 x the mean) has no valid split at one
+    unit of the 413 list (Q2): lso_s1 fold 4 rotation 2, where GSE147740 (1,024 samples) is more
+    than 1.25 times the mean part (4,075 / 5 = 815; bound 1,018.75). The push widens the bound
+    there only, so that GSE147740 is a part on its own; every other unit keeps the pilot's parts.
     """
     folds = tracked_folds()
     cohorts, donors = folds.cohort.to_numpy(), folds.donor.to_numpy()
@@ -378,16 +399,84 @@ def test_push_units_with_the_committed_shared_list():
     drop = drop_mask(folds.index, shared)
     units = [(s, f, r) for s, f in UNITS for r in ROTATIONS]
     units += [(s, f, 0) for s in range(2, 10) for f in range(5)]
-    no_crossfit = []
+    widened = []
     for s, f, r in units:
         tr_all, te = outer_split(folds[f"lso_s{s}"].to_numpy(), f)
         hold = hold_groups("lso", cohorts, donors, tr_all, s, f)
         tr, va = rotation_rows(tr_all, hold, r, drop, cohorts=cohorts)
         assert not set(folds.index[np.concatenate([tr, va])]) & shared
-        try:
-            make_folds("lso", cohorts[tr], donors[tr], 5, seed=3000 + 1000 * s + f)
-        except RuntimeError:
-            largest = pd.Series(cohorts[tr]).value_counts()
-            no_crossfit.append(f"lso_s{s} f{f} r{r}: {largest.index[0]} {largest.iloc[0]} "
-                               f"of {len(tr)} tr rows")
-    assert not no_crossfit, f"{len(shared)} shared IDs; no balanced cross-fit at {no_crossfit}"
+        parts = crossfit_parts("lso", cohorts[tr], donors[tr], s, f)
+        ratio = crossfit_max_ratio(cohorts[tr])
+        check_parts(parts, cohorts[tr], ratio)
+        if ratio != CROSSFIT_MAX_RATIO:
+            big = pd.Series(cohorts[tr]).value_counts()
+            alone = cohorts[tr][parts == parts[cohorts[tr] == big.index[0]][0]]
+            assert set(alone) == {big.index[0]}
+            widened.append(f"lso_s{s} f{f} r{r}: {big.index[0]} {big.iloc[0]} of {len(tr)} tr rows")
+    expected = ["lso_s1 f4 r2: GSE147740 1024 of 4075 tr rows"] if len(shared) == 413 else []
+    assert widened == expected
+
+
+@pytest.mark.skipif(not SHARED_LIST.exists(),
+                    reason="the shared list (push_shared.py, C1) is not committed yet")
+@pytest.mark.parametrize("which", ["413", "369"])
+def test_push_crossfit_keeps_the_pilot_parts_wherever_the_bound_can_hold(which):
+    """All 150 units (fold seeds 0-9, folds 0-4, rotations 0-2), with the 413 list and with its
+    369 GSM matches: wherever the largest cohort fits under 1.25 x the mean part, the push
+    cross-fit equals the pilot's make_folds call bit for bit. Only lso_s1 fold 4 rotation 2 of the
+    413 list needs the wider bound, and its parts are valid."""
+    folds = tracked_folds()
+    cohorts, donors = folds.cohort.to_numpy(), folds.donor.to_numpy()
+    shared = committed_lists()[which]
+    assert len(shared) == int(which)
+    drop = drop_mask(folds.index, shared)
+    widened, n = [], 0
+    for s in range(10):
+        for f in range(5):
+            tr_all, te = outer_split(folds[f"lso_s{s}"].to_numpy(), f)
+            hold = hold_groups("lso", cohorts, donors, tr_all, s, f)
+            for r in ROTATIONS:
+                tr, va = rotation_rows(tr_all, hold, r, drop, cohorts=cohorts)
+                parts = crossfit_parts("lso", cohorts[tr], donors[tr], s, f)
+                ratio = crossfit_max_ratio(cohorts[tr])
+                check_parts(parts, cohorts[tr], ratio)
+                if ratio == CROSSFIT_MAX_RATIO:
+                    pilot = make_folds("lso", cohorts[tr], donors[tr], 5, seed=3000 + 1000 * s + f)
+                    assert parts.dtype == pilot.dtype and np.array_equal(parts, pilot), (s, f, r)
+                else:
+                    widened.append((s, f, r))
+                n += 1
+    assert n == 150
+    assert widened == ([(1, 4, 2)] if which == "413" else [])
+
+
+def test_crossfit_bound_is_widened_only_when_one_cohort_alone_is_over_it(monkeypatch):
+    """Toy cohorts, 5 parts of mean 20 (bound 25): a cohort of 25 keeps the pilot's bound and call;
+    a cohort of 26 widens it to 26 / 20 (plus a float tolerance) and gets a part of its own. With
+    CROSSFIT_INFEASIBLE = "error" (the other option) the unit stops instead."""
+    import push_rotations
+
+    small = [8, 8, 8, 8, 8, 7, 7, 7, 7, 7]                         # 75 rows in 10 cohorts
+    at_bound = np.repeat([f"C{i}" for i in range(11)], [25] + small)
+    over = np.repeat([f"C{i}" for i in range(11)], [26] + small[:-1] + [6])
+    donors = np.arange(100).astype(str)
+    assert len(at_bound) == len(over) == 100
+    assert crossfit_max_ratio(at_bound) == CROSSFIT_MAX_RATIO
+    assert np.array_equal(crossfit_parts("lso", at_bound, donors, 1, 2),
+                          make_folds("lso", at_bound, donors, 5, seed=3000 + 1000 + 2))
+    ratio = crossfit_max_ratio(over)
+    assert 26 / 20 < ratio <= 26 / 20 * (1 + 2e-9)
+    parts = crossfit_parts("lso", over, donors, 1, 2)
+    check_parts(parts, over, ratio)
+    assert set(over[parts == parts[0]]) == {"C0"}                  # the large cohort alone
+    with pytest.raises(RuntimeError, match="no fold assignment"):
+        make_folds("lso", over, donors, 5, seed=3000 + 1000 + 2)    # the pilot's call has no split
+    with pytest.raises(ValueError, match="C0 alone has 26 of 100 rows"):
+        crossfit_max_ratio(over, infeasible="error")
+    with pytest.raises(ValueError, match="choose 'widen' or 'error'"):
+        crossfit_max_ratio(over, infeasible="shrink")
+    monkeypatch.setattr(push_rotations, "CROSSFIT_INFEASIBLE", "error")
+    with pytest.raises(ValueError, match="no cross-fit within max_ratio 1.25"):
+        crossfit_parts("lso", over, donors, 1, 2)
+    assert np.array_equal(crossfit_parts("lso", at_bound, donors, 1, 2),
+                          make_folds("lso", at_bound, donors, 5, seed=3000 + 1000 + 2))
