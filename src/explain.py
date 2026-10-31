@@ -32,6 +32,7 @@ import numpy as np
 import pandas as pd
 import torch
 from scipy import stats
+from torch_geometric.utils import degree
 
 from baseline_elasticnet import prepare_design
 from build_bench_matrix import gather_columns
@@ -39,7 +40,7 @@ from build_common_cpgs import load_common_matrix
 from config import RESULTS_DIR
 from gene_graph import aging_gene_sets, cpg_gene_map
 from gnn_models import GNNClock, MLPClock
-from train_gnn import load_bundle, parse_model
+from train_gnn import PNA_DEG_FROM, load_bundle, mlp_widths, parse_model
 
 OUT = RESULTS_DIR / "explain"
 
@@ -60,27 +61,55 @@ def integrated_gradients(model, A: torch.Tensor, graph, steps: int = 64, batch: 
     return (total / len(A)).cpu()
 
 
+def rebuild_model(bundle: dict, name: str):
+    """The fitted MLP or GNN ``name`` of a bundle, with its saved weights (on the CPU).
+
+    The model is built from its saved settings. Bundles written before the GNN push have no
+    mlp_width, mlp_depth, rank or readout_hidden; those take the pilot's values (256, 2, 0, 0).
+    Covariate and reliability inputs are not rebuilt (loading such weights fails).
+    Models with Laplacian node encodings (lap_pe) or relational convs (signed graphs) cannot be
+    rebuilt yet: they raise NotImplementedError.
+
+    Returns:
+        (model, graph): graph is (edge_index, edge_type) of the model's graph kind, or (None, None)
+        for the MLP.
+    """
+    m = bundle["models"][name]
+    st, state = m["settings"], m["state_dict"]
+    _, arch, gkind = parse_model(name)
+    if st.get("lap_pe", 0) or "pe" in state or (gkind or "").startswith("signed"):
+        raise NotImplementedError(f"{name}: explain.py does not rebuild models with Laplacian node encodings "
+                                  "(lap_pe) or relational convs (signed graphs)")
+    n = len(bundle["cpgs"])
+    if arch == "mlp":
+        model = MLPClock(n, hidden=mlp_widths(st.get("mlp_width", 256), st.get("mlp_depth", 2)),
+                         dropout=st["dropout"])
+        graph = (None, None)
+    else:
+        graph = bundle["graphs"][gkind]
+        deg = None
+        if arch == "pna":   # as train_gnn.build_model
+            ref = bundle["graphs"][PNA_DEG_FROM.get(gkind, gkind)][0]
+            deg = torch.bincount(degree(ref[1], n, dtype=torch.long))
+        model = GNNClock(n, arch, hidden=st["hidden"], num_layers=st["layers"], dropout=st["dropout"],
+                         heads=st["heads"], deg=deg, readout_rank=st.get("rank", 0),
+                         readout_hidden=st.get("readout_hidden", 0))
+    model.load_state_dict(state)
+    return model, graph
+
+
 def cpg_importance(bundle: dict, A_tr: torch.Tensor, n_ig: int) -> dict[str, np.ndarray]:
     """{model name: importance per CpG of the bundle}."""
     out = {}
-    n = len(bundle["cpgs"])
     for name, m in bundle["models"].items():
         if "coef" in m:
             out[name] = m["coef"].abs().numpy()
             continue
-        residual, arch, gkind = parse_model(name)
+        residual, arch, _ = parse_model(name)
         if residual or arch == "pna":
             continue
-        st = m["settings"]
-        if arch == "mlp":
-            model = MLPClock(n, dropout=st["dropout"])
-            graph = (None, None)
-        else:
-            model = GNNClock(n, arch, hidden=st["hidden"], num_layers=st["layers"], dropout=st["dropout"],
-                             heads=st["heads"])
-            e, t = bundle["graphs"][gkind]
-            graph = (e.to(A_tr.device), None if t is None else t.to(A_tr.device))
-        model.load_state_dict(m["state_dict"])
+        model, (e, t) = rebuild_model(bundle, name)
+        graph = (None, None) if e is None else (e.to(A_tr.device), None if t is None else t.to(A_tr.device))
         model.to(A_tr.device)
         rows = torch.randperm(len(A_tr), generator=torch.Generator().manual_seed(0))[:n_ig]
         out[name] = integrated_gradients(model, A_tr[rows.to(A_tr.device)], graph).numpy()

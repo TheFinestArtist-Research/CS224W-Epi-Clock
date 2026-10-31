@@ -216,11 +216,6 @@ PENDING_KNOBS = {
     "noise": "C5",
     "skip_l1": "C5",
     "skip_wd": "C5",
-    "skip_init": "C6",
-    "rank": "C6",
-    "readout_hidden": "C6",
-    "mlp_width": "C6",
-    "mlp_depth": "C6",
     "lap_pe": "C7",
     "lgbm_leaves": "C13",
     "lgbm_lr": "C13",
@@ -304,6 +299,7 @@ def model_args(name: str, args: argparse.Namespace) -> argparse.Namespace:
     for key, component in PENDING_KNOBS.items():
         if getattr(out, key, PUSH_KNOBS[key]) != PUSH_KNOBS[key]:
             raise NotImplementedError(f"{name}: {key}={getattr(out, key)} lands with {component}")
+    check_model_options(name, out, residual, arch)
     return out
 
 
@@ -646,8 +642,44 @@ def mlp_widths(width: int, depth: int) -> tuple[int, ...]:
     return tuple(max(8, width // 4 ** i) for i in range(depth))
 
 
+def model_option(args, key: str):
+    """The value of a C6 model knob in ``args``, or its default when ``args`` lacks it."""
+    return getattr(args, key, PUSH_KNOBS[key])
+
+
+def check_model_options(name: str, args, residual: bool, arch: str) -> None:
+    """Stop on a value of a C6 model knob that the model cannot be built with (ValueError).
+
+    Checks only the knobs that act on this model (``knob_applies``): a run-level knob that does not
+    act on it is ignored by it. ``skip_init`` is 0 or 1; ``rank`` and ``readout_hidden`` are >= 0,
+    and at most one of them is > 0; ``mlp_depth`` is >= 1 and ``mlp_width`` >= 8 (``mlp_widths``
+    makes every layer at least 8 wide, so a smaller width would silently become 8).
+    """
+    def value(key):
+        """The knob's value if it acts on this model, else its default."""
+        return model_option(args, key) if knob_applies(key, residual, arch) else PUSH_KNOBS[key]
+
+    problems = []
+    if value("skip_init") not in (0, 1):
+        problems.append(f"skip_init {value('skip_init')} (0 or 1)")
+    rank, readout_hidden = value("rank"), value("readout_hidden")
+    if rank < 0 or readout_hidden < 0 or (rank and readout_hidden):
+        problems.append(f"rank {rank} and readout_hidden {readout_hidden} (each >= 0, at most one > 0)")
+    if value("mlp_depth") < 1 or value("mlp_width") < 8:
+        problems.append(f"mlp_width {value('mlp_width')} (>= 8) and mlp_depth {value('mlp_depth')} (>= 1)")
+    if problems:
+        raise ValueError(f"{name}: cannot build the model with {'; '.join(problems)}")
+
+
 def build_model(arch: str, n: int, n_extra: int, args, r, graphs: dict, gkind: str | None, enet_start):
     """The MLP or GNN of one fit, with its initial weights (call ``torch.manual_seed`` first).
+
+    The C6 knobs: the MLP has the hidden widths ``mlp_widths(mlp_width, mlp_depth)``; a GNN has
+    the readout of ``rank`` (low rank) or ``readout_hidden`` (MLP readout), or the full one; with
+    ``skip_init = 1`` the skip starts at the in-run ElasticNet (``start_skip``), so the model then
+    starts as that ElasticNet. At their defaults the knobs give the pilot's models, with the same
+    initial weights. An "enet+" correction does not take ``skip_init`` (``KNOB_SCOPE``): when it
+    comes from the run level, :func:`fit_one` sets the correction's output to 0 after this anyway.
 
     Args:
         arch: "mlp" or a conv of :data:`CONVS`.
@@ -656,19 +688,29 @@ def build_model(arch: str, n: int, n_extra: int, args, r, graphs: dict, gkind: s
         r: per-CpG reliability scores, or None.
         graphs, gkind: the unit's graphs and this model's graph kind (None for the MLP).
         enet_start: (coef, intercept, y_mean, y_sd) of the in-run ElasticNet, for a skip that
-            starts at the ElasticNet (``skip_init``, component C6).
+            starts at the ElasticNet (``skip_init``). Its coefficients cover the n CpGs only;
+            covariate weights start at 0 as always. Only needed with ``skip_init = 1``.
     """
     if arch == "mlp":
-        return MLPClock(n, dropout=args.dropout, num_covariates=n_extra, covariate_shift=args.cell != "skip")
-    deg = None
-    if arch == "pna":   # degree histogram of the graph the control is made from (see PNA_DEG_FROM)
-        ref = graphs[PNA_DEG_FROM.get(gkind, gkind)][0]
-        deg = torch.bincount(degree(ref[1], n, dtype=torch.long))
-    return GNNClock(n, arch, hidden=args.hidden, num_layers=args.layers, dropout=args.dropout,
-                    heads=args.heads, deg=deg, num_covariates=n_extra,
-                    covariate_shift=args.cell != "skip",
-                    reliability=None if r is None else torch.as_tensor(r, dtype=torch.float32),
-                    **graph_model_options(gkind, graphs, n, args))
+        model = MLPClock(n, hidden=mlp_widths(model_option(args, "mlp_width"), model_option(args, "mlp_depth")),
+                         dropout=args.dropout, num_covariates=n_extra, covariate_shift=args.cell != "skip")
+    else:
+        deg = None
+        if arch == "pna":   # degree histogram of the graph the control is made from (see PNA_DEG_FROM)
+            ref = graphs[PNA_DEG_FROM.get(gkind, gkind)][0]
+            deg = torch.bincount(degree(ref[1], n, dtype=torch.long))
+        model = GNNClock(n, arch, hidden=args.hidden, num_layers=args.layers, dropout=args.dropout,
+                         heads=args.heads, deg=deg, num_covariates=n_extra,
+                         covariate_shift=args.cell != "skip",
+                         reliability=None if r is None else torch.as_tensor(r, dtype=torch.float32),
+                         readout_rank=model_option(args, "rank"),
+                         readout_hidden=model_option(args, "readout_hidden"),
+                         **graph_model_options(gkind, graphs, n, args))
+    if model_option(args, "skip_init"):
+        if enet_start is None:
+            raise ValueError("skip_init = 1 needs the in-run ElasticNet (enet_start)")
+        model.start_skip(*enet_start)
+    return model
 
 
 @dataclass

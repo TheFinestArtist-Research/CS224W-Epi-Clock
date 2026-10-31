@@ -93,13 +93,27 @@ class GNNClock(nn.Module):
         pe: optional [num_nodes, d] fixed node encodings (Laplacian eigenvectors, component
             C7). ``pe @ pe_proj`` is added to every node's initial state; ``pe_proj`` starts at
             zero and is created last, so the model starts as the same model without them.
+        readout_rank: if > 0, the node-specific readout is low rank: ``U @ V`` with U
+            [num_nodes, rank] random (SD 0.1) and V [rank, hidden] zero (component C6). U must be
+            random: with both factors at zero neither would get a gradient.
+        readout_hidden: if > 0, an MLP readout of this width (component C6): each node's state is
+            projected to one number, ``s = (h * R).sum(-1)`` with R [num_nodes, hidden] random
+            (SD 0.1), then Linear(num_nodes, m), ReLU, Linear(m, 1) with the last layer zero.
+            Use at most one of ``readout_rank`` and ``readout_hidden``. Either one replaces the
+            full readout (there is then no ``readout`` parameter). Their parts are created last,
+            so every other parameter gets the same initial values as in the model without them,
+            and the readout gives 0 at initialization, as the full readout does.
     """
 
     def __init__(self, num_nodes: int, conv: str = "gcn", hidden: int = 32, num_layers: int = 2,
                  dropout: float = 0.2, heads: int = 4, num_relations: int = 3, deg: torch.Tensor | None = None,
                  reliability: torch.Tensor | None = None, num_covariates: int = 0, covariate_shift: bool = True,
-                 relational: bool = False, pe: torch.Tensor | None = None):
+                 relational: bool = False, pe: torch.Tensor | None = None, readout_rank: int = 0,
+                 readout_hidden: int = 0):
         super().__init__()
+        if readout_rank < 0 or readout_hidden < 0 or (readout_rank and readout_hidden):
+            raise ValueError(f"readout_rank {readout_rank}, readout_hidden {readout_hidden}: each must be >= 0, "
+                             "and at most one of them > 0")
         self.kind = conv
         self.num_nodes = num_nodes
         self.value_proj = nn.Parameter(torch.randn(hidden) * 0.1)
@@ -108,7 +122,11 @@ class GNNClock(nn.Module):
         self.convs = nn.ModuleList(make_conv(conv, hidden, heads, num_relations, deg, relational)
                                    for _ in range(num_layers))
         self.norms = nn.ModuleList(nn.LayerNorm(hidden) for _ in range(num_layers))
-        self.readout = nn.Parameter(torch.zeros(num_nodes, hidden))
+        self.readout_rank, self.readout_hidden = readout_rank, readout_hidden
+        if readout_rank or readout_hidden:   # replaced by the readout parts created at the end
+            self.register_parameter("readout", None)
+        else:
+            self.readout = nn.Parameter(torch.zeros(num_nodes, hidden))
         self.skip = nn.Linear(num_nodes, 1)
         self.dropout = nn.Dropout(dropout)
         self._batched: dict = {}
@@ -126,12 +144,43 @@ class GNNClock(nn.Module):
         self.register_buffer("pe", None if pe is None else torch.as_tensor(pe, dtype=torch.float32))
         if pe is not None:
             self.pe_proj = nn.Parameter(torch.zeros(self.pe.shape[1], hidden))
+        # Low-rank or MLP readout: last, because these parts draw random numbers.
+        if readout_rank:
+            self.readout_u = nn.Parameter(torch.randn(num_nodes, readout_rank) * 0.1)
+            self.readout_v = nn.Parameter(torch.zeros(readout_rank, hidden))
+        if readout_hidden:
+            self.readout_proj = nn.Parameter(torch.randn(num_nodes, hidden) * 0.1)
+            self.readout_mlp = nn.Sequential(nn.Linear(num_nodes, readout_hidden), nn.ReLU(),
+                                             nn.Linear(readout_hidden, 1))
+            nn.init.zeros_(self.readout_mlp[-1].weight)
+            nn.init.zeros_(self.readout_mlp[-1].bias)
+
+    def _zero_readout(self) -> None:
+        """Set the readout's output to 0 (the full readout, V, or the readout MLP's last layer)."""
+        if self.readout is not None:
+            nn.init.zeros_(self.readout)
+        if self.readout_rank:
+            nn.init.zeros_(self.readout_v)
+        if self.readout_hidden:
+            nn.init.zeros_(self.readout_mlp[-1].weight)
+            nn.init.zeros_(self.readout_mlp[-1].bias)
 
     def zero_output(self) -> "GNNClock":
         """Start with output 0 (used when the model learns a correction to another clock)."""
-        nn.init.zeros_(self.readout)
+        self._zero_readout()
         nn.init.zeros_(self.skip.weight)
         nn.init.zeros_(self.skip.bias)
+        return self
+
+    def start_skip(self, w, b, y_mean: float = 0.0, y_sd: float = 1.0) -> "GNNClock":
+        """Start as the linear clock ``x @ w + b`` (component C6, ``skip_init``).
+
+        The training code predicts ``y_mean + y_sd * model(x)``, so the skip is set to
+        ``w / y_sd`` and ``(b - y_mean) / y_sd``, and the readout to 0 (it starts there anyway).
+        Covariate weights stay at 0. See :func:`set_linear_skip`.
+        """
+        set_linear_skip(self.skip, w, b, y_mean, y_sd)
+        self._zero_readout()
         return self
 
     def _disjoint(self, edge_index, edge_type, B: int, N: int):
@@ -170,8 +219,15 @@ class GNNClock(nn.Module):
             if self.reliability is not None:
                 update = update * (1 + torch.tanh(self.rel_gate[layer]) * (1 - 2 * self.reliability))[None, :, None]
             h = h + update
-        out = (h * self.readout).sum(dim=(1, 2)) + self.skip(x).squeeze(-1)
+        out = self._read(h) + self.skip(x).squeeze(-1)
         return out + z @ self.cov_skip if self.num_covariates else out
+
+    def _read(self, h: torch.Tensor) -> torch.Tensor:
+        """Readout of the final node states h [B, N, H] -> [B] (full, low-rank or MLP)."""
+        if self.readout_hidden:
+            return self.readout_mlp((h * self.readout_proj).sum(dim=-1)).squeeze(-1)
+        readout = self.readout_u @ self.readout_v if self.readout_rank else self.readout
+        return (h * readout).sum(dim=(1, 2))
 
 
 class GCNClock(GNNClock):
@@ -182,7 +238,12 @@ class GCNClock(GNNClock):
 
 
 class MLPClock(nn.Module):
-    """Two-hidden-layer MLP on the same CpG values, plus the same linear skip.
+    """MLP on the same CpG values, plus the same linear skip.
+
+    ``hidden``: the widths of the hidden layers, one or more (default: the pilot's two, 256 and
+    64). Each hidden layer is Linear, ReLU, Dropout; then Linear(last width, 1). With two widths
+    the layers are ``net.0``, ``net.3`` and ``net.6`` and draw their initial weights in the same
+    order as the pilot's MLP, so saved models still load.
 
     ``num_covariates``: extra per-sample inputs after the CpG values (e.g. cell
     proportions). As in :class:`GNNClock` their weights are created last and start
@@ -191,14 +252,18 @@ class MLPClock(nn.Module):
     linear skip.
     """
 
-    def __init__(self, num_inputs: int, hidden: tuple[int, int] = (256, 64), dropout: float = 0.2,
+    def __init__(self, num_inputs: int, hidden: tuple[int, ...] = (256, 64), dropout: float = 0.2,
                  num_covariates: int = 0, covariate_shift: bool = True):
         super().__init__()
+        hidden = tuple(int(h) for h in hidden)
+        if not hidden or min(hidden) < 1:
+            raise ValueError(f"hidden widths {hidden}: give at least one width, each >= 1")
         self.num_inputs = num_inputs
-        self.net = nn.Sequential(
-            nn.Linear(num_inputs, hidden[0]), nn.ReLU(), nn.Dropout(dropout),
-            nn.Linear(hidden[0], hidden[1]), nn.ReLU(), nn.Dropout(dropout),
-            nn.Linear(hidden[1], 1))
+        layers, width = [], num_inputs
+        for h in hidden:
+            layers += [nn.Linear(width, h), nn.ReLU(), nn.Dropout(dropout)]
+            width = h
+        self.net = nn.Sequential(*layers, nn.Linear(width, 1))
         self.skip = nn.Linear(num_inputs, 1)
         self.num_covariates = num_covariates
         if num_covariates:
@@ -212,6 +277,17 @@ class MLPClock(nn.Module):
             nn.init.zeros_(layer.bias)
         return self
 
+    def start_skip(self, w, b, y_mean: float = 0.0, y_sd: float = 1.0) -> "MLPClock":
+        """Start as the linear clock ``x @ w + b`` (component C6, ``skip_init``).
+
+        As :meth:`GNNClock.start_skip`: the skip is set from (w, b) and the last layer of the MLP
+        is set to 0, so the nonlinear part adds nothing at first. Covariate weights stay at 0.
+        """
+        set_linear_skip(self.skip, w, b, y_mean, y_sd)
+        nn.init.zeros_(self.net[-1].weight)
+        nn.init.zeros_(self.net[-1].bias)
+        return self
+
     def forward(self, x: torch.Tensor, edge_index: torch.Tensor | None = None,
                 edge_type: torch.Tensor | None = None) -> torch.Tensor:
         if not self.num_covariates:
@@ -221,3 +297,18 @@ class MLPClock(nn.Module):
         if self.cov_in is not None:
             h = h + z @ self.cov_in
         return self.net[1:](h).squeeze(-1) + self.skip(x).squeeze(-1) + z @ self.cov_skip
+
+
+def set_linear_skip(skip: nn.Linear, w, b, y_mean: float = 0.0, y_sd: float = 1.0) -> None:
+    """Set a model's skip so that ``y_mean + y_sd * skip(x)`` equals ``x @ w + b``.
+
+    ``w`` ([num_inputs], e.g. the coefficients of the run's ElasticNet) and ``b`` are in target
+    units; the networks are trained on (target - y_mean) / y_sd. Computed in float64, then stored
+    in the skip's dtype.
+    """
+    w = torch.as_tensor(w, dtype=torch.float64).reshape(-1)
+    if w.numel() != skip.in_features:
+        raise ValueError(f"{w.numel()} coefficients for a skip over {skip.in_features} inputs")
+    with torch.no_grad():
+        skip.weight.copy_((w / y_sd).reshape(1, -1))
+        skip.bias.fill_((float(b) - y_mean) / y_sd)
