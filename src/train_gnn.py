@@ -527,6 +527,7 @@ def check_finite(name: str, preds: dict, seed: int, fold) -> None:
 # every option (the matched budget, plan section 4). Each option's default gives the pilot's
 # training exactly (tests/test_golden_c0.py).
 MIN_GAIN = 1e-4     # years: a later epoch must beat the best so far by more than this
+NN_OPTIONS = ("huber", "cohort_weight", "cosine", "noise", "skip_l1", "skip_wd")
 
 
 def check_nn_options(name: str, args, residual: bool, arch: str) -> None:
@@ -540,8 +541,7 @@ def check_nn_options(name: str, args, residual: bool, arch: str) -> None:
     """
     if not (arch == "mlp" or arch in CONVS):
         return
-    value = {key: getattr(args, key, PUSH_KNOBS[key]) for key in ("huber", "cohort_weight", "cosine", "noise",
-                                                                  "skip_l1", "skip_wd")}
+    value = {key: getattr(args, key, PUSH_KNOBS[key]) for key in NN_OPTIONS}
     bad = [f"{key}={value[key]} (must be >= 0)" for key in ("huber", "cohort_weight", "noise", "skip_l1")
            if not value[key] >= 0]
     if value["cosine"] not in (0, 1):
@@ -601,16 +601,22 @@ def nn_param_groups(model, skip_wd: float):
             {"params": skip, "weight_decay": float(skip_wd)}]
 
 
-def pick_candidate(maes) -> int:
+def pick_candidate(maes, patience: int | None = None) -> int:
     """fit_nn's epoch rule on validation MAEs in candidate order (index 0 = before training).
 
     A candidate replaces the best so far only if its MAE is lower by more than ``MIN_GAIN``.
-    Returns the index of the chosen candidate (the epoch plus 1 in fit_nn).
+    With ``patience``, the search stops after that many candidates in a row without a gain, as
+    fit_nn's early stopping does; later candidates are not looked at. Returns the index of the
+    chosen candidate (the epoch plus 1 in fit_nn).
     """
-    best, pick = maes[0], 0
+    best, pick, wait = maes[0], 0, 0
     for i in range(1, len(maes)):
         if maes[i] < best - MIN_GAIN:
-            best, pick = maes[i], i
+            best, pick, wait = maes[i], i, 0
+        else:
+            wait += 1
+            if patience is not None and wait >= patience:
+                break
     return pick
 
 
@@ -642,8 +648,9 @@ def xsel_cohort_mae(preds, age, cohorts, pick: Callable = pick_candidate) -> flo
         preds: [candidates, rows] predictions in years, in candidate order (fit_nn: before
             training, then epoch 0, 1, ...).
         age: [rows] ages in years; cohorts: [rows] cohort labels.
-        pick: the selection rule on a vector of pooled MAEs (default fit_nn's
-            :func:`pick_candidate`; the matched ElasticNet can pass an argmin).
+        pick: the selection rule on a vector of pooled MAEs (default :func:`pick_candidate`
+            without patience; fit_nn passes its own patience, and the matched ElasticNet can
+            pass an argmin).
 
     Returns NaN with fewer than two cohorts.
     """
@@ -683,7 +690,8 @@ def fit_nn(model, graph, A_tr, y_tr, A_va, age_va, off_tr, off_va, y_sd, args, s
       skip_l1        L1 penalty on the skip weights, added to the loss
       skip_wd        weight decay of the skip (:func:`nn_param_groups`); -1 = as the others
     ``cohorts_va``: the cohort label of each validation row. With it, the info also holds
-    ``val_mae_cohort_xsel`` (:func:`xsel_cohort_mae`); pilot runs do not pass it.
+    ``val_mae_cohort_xsel`` (:func:`xsel_cohort_mae`: on each half of the va cohorts, this
+    epoch rule with the same patience); pilot runs do not pass it.
 
     Returns a function A, offset -> prediction (transformed age) and info.
     """
@@ -706,7 +714,7 @@ def fit_nn(model, graph, A_tr, y_tr, A_va, age_va, off_tr, off_va, y_sd, args, s
     if noise > 0:
         gen = torch.Generator(device=dev)
         gen.manual_seed(seed + 1)
-        n_cpg = A_tr.shape[1] - getattr(model, "num_covariates", 0)
+        n_cpg = A_tr.shape[1] - model.num_covariates
     w = None if w_tr is None else torch.as_tensor(w_tr, dtype=torch.float32, device=dev)
     if w is not None and len(w) != n:
         raise ValueError(f"fit_nn: {len(w)} row weights for {n} training rows")
@@ -753,8 +761,9 @@ def fit_nn(model, graph, A_tr, y_tr, A_va, age_va, off_tr, off_va, y_sd, args, s
     model.load_state_dict(best_state)
     predict = lambda A, off: off + predict_nn(model, A, graph, args.eval_batch).cpu().numpy() * y_sd  # noqa: E731
     info = {"best_epoch": best_epoch, "epochs_run": epoch + 1, "val_mae": best}
-    if path is not None:
-        info["val_mae_cohort_xsel"] = xsel_cohort_mae(np.stack(path), age_va, cohorts_va)
+    if path is not None:                                # each half also stops after `patience` epochs
+        info["val_mae_cohort_xsel"] = xsel_cohort_mae(np.stack(path), age_va, cohorts_va,
+                                                      pick=lambda m: pick_candidate(m, patience))
     return predict, info
 
 

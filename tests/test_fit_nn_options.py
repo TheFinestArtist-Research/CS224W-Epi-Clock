@@ -10,7 +10,8 @@
   push run refuses cosine with a patience below the epochs.
 * skip_wd: only the skip escapes decay. skip_l1 shrinks the skip weights.
 * xsel (amendment 11): the epoch is chosen on half the va cohorts and scored on the other half;
-  hand-computed cases, and fit_nn's value equals the helper on its own per-epoch predictions.
+  hand-computed cases, and fit_nn's value equals the helper on its own per-epoch predictions,
+  with each half stopping after the fit's patience.
 
 All tests use synthetic data on the CPU. Run from the repo root::
 
@@ -397,18 +398,19 @@ def snapshots(model):
     return seen
 
 
-@pytest.mark.parametrize("arch, residual", [("mlp", False), ("gcn", False), ("mlp", True)])
-def test_skip_wd_gives_the_skip_its_own_group(spies, arch, residual):
+@pytest.mark.parametrize("arch, residual, skip_wd", [("mlp", False, 0.0), ("gcn", False, 0.0), ("mlp", True, 0.0),
+                                                     ("gcn", False, 0.2)])
+def test_skip_wd_gives_the_skip_its_own_group(spies, arch, residual, skip_wd):
     d = toy()
     model = make_model(d, arch)
     if residual:
         model.zero_output()
-    args = fit_args(skip_wd=0.0, weight_decay=0.05, res_weight_decay=0.03)
+    args = fit_args(skip_wd=skip_wd, weight_decay=0.05, res_weight_decay=0.03)
     run(d, args, arch, model=model, residual=residual)
     (opt,) = spies["adamw"]
     rest, skip = opt.param_groups
     assert [id(p) for p in skip["params"]] == [id(model.skip.weight), id(model.skip.bias)]
-    assert skip["weight_decay"] == 0.0 and rest["weight_decay"] == (0.03 if residual else 0.05)
+    assert skip["weight_decay"] == skip_wd and rest["weight_decay"] == (0.03 if residual else 0.05)
     names = {id(p): k for k, p in model.named_parameters()}
     assert sorted(names[id(p)] for p in rest["params"] + skip["params"]) == sorted(names.values())
     assert rest["lr"] == skip["lr"] == (args.res_lr if residual else args.lr)
@@ -483,6 +485,10 @@ def test_pick_candidate_is_fit_nns_rule():
     assert tg.pick_candidate([1.0, 0.99995]) == 0                     # a gain of 1e-4 or less does not count
     assert tg.pick_candidate([3.0, 2.0, 2.5, 1.9]) == 3
     assert tg.pick_candidate([2.0]) == 0
+    # With patience, the search stops like fit_nn's early stopping: 2 epochs without a gain end it.
+    maes = [5.0, 4.0, 4.5, 4.6, 1.0]
+    assert tg.pick_candidate(maes, patience=2) == 1
+    assert tg.pick_candidate(maes, patience=3) == tg.pick_candidate(maes) == 4
 
 
 def hand_case():
@@ -506,6 +512,17 @@ def test_xsel_hand_computation():
     best = tg.pick_candidate(full)
     assert best == 2 and push_io.cohort_mean_mae(np.abs(preds[best] - age), cohorts) == 2.0
     assert tg.xsel_cohort_mae(preds, age, cohorts, pick=lambda m: int(np.argmin(m))) == 4.0   # an argmin rule
+
+
+def test_xsel_halves_stop_with_the_patience_of_the_fit():
+    # Cohort A (2 rows) is half 0 and B (1 row) half 1; ages 0, so predictions are errors.
+    err = np.array([[5, 4, 4.5, 4.6, 1], [-5, -4, -4.5, -4.6, -1], [3, 2, 2, 2, 7]], dtype=np.float64).T
+    age, cohorts = np.zeros(3), np.array(["A", "A", "B"])
+    # Half A: pooled MAE 5, 4, 4.5, 4.6, 1. With patience 2 it stops at candidate 3 and keeps 1,
+    # so B is scored with candidate 1 (2). Without patience it keeps candidate 4 (B: 7). Half B
+    # keeps candidate 1 either way (A: 4).
+    assert tg.xsel_cohort_mae(err, age, cohorts, pick=lambda m: tg.pick_candidate(m, 2)) == (4 + 2) / 2
+    assert tg.xsel_cohort_mae(err, age, cohorts) == (4 + 7) / 2
 
 
 def test_xsel_equals_the_standard_score_when_one_candidate_is_best_everywhere():
@@ -532,18 +549,35 @@ def test_fit_nn_reports_xsel_from_its_own_epochs(monkeypatch):
     d = toy()
     calls = []
     real = tg.xsel_cohort_mae
-    monkeypatch.setattr(tg, "xsel_cohort_mae", lambda *a, **k: (calls.append(a), real(*a, **k))[1])
+    monkeypatch.setattr(tg, "xsel_cohort_mae", lambda *a, **k: (calls.append((a, k)), real(*a, **k))[1])
     _, pred, info = run(d, fit_args(epochs=12, patience=3), cohorts=True)
-    (path, age, cohorts), = calls
+    ((path, age, cohorts), kw), = calls
     assert path.shape == (info["epochs_run"] + 1, len(d["age_va"]))  # before training, then every epoch run
     assert age is d["age_va"] and cohorts is d["cohorts_va"]
     pooled = [float(np.mean(np.abs(p - d["age_va"]))) for p in path]
-    assert tg.pick_candidate(pooled) == info["best_epoch"] + 1 and pooled[info["best_epoch"] + 1] == info["val_mae"]
+    assert tg.pick_candidate(pooled, 3) == info["best_epoch"] + 1 and pooled[info["best_epoch"] + 1] == info["val_mae"]
     assert np.allclose(pred, path[info["best_epoch"] + 1], rtol=0, atol=1e-9)   # the kept epoch
-    assert info["val_mae_cohort_xsel"] == real(path, d["age_va"], d["cohorts_va"])
-    assert np.isfinite(info["val_mae_cohort_xsel"])
+    maes = [5.0, 4.0, 4.5, 4.6, 4.7, 1.0]
+    assert kw["pick"](maes) == tg.pick_candidate(maes, 3) == 1        # each half stops with patience 3
+    want = real(path, d["age_va"], d["cohorts_va"], pick=lambda m: tg.pick_candidate(m, 3))
+    assert info["val_mae_cohort_xsel"] == want and np.isfinite(want)
     _, _, plain = run(d, fit_args(epochs=12, patience=3))
     assert "val_mae_cohort_xsel" not in plain and len(calls) == 1     # only with the va cohorts
+
+
+@pytest.mark.parametrize("knobs, residual, kept", [({"patience": 2}, False, 1), ({"res_patience": 2}, True, 1),
+                                                    ({"patience": 2, "cosine": 1}, False, 5)])
+def test_fit_nn_xsel_uses_the_patience_the_fit_used(monkeypatch, knobs, residual, kept):
+    d = toy()
+    picks = []
+    real = tg.xsel_cohort_mae
+    monkeypatch.setattr(tg, "xsel_cohort_mae", lambda *a, **k: (picks.append(k["pick"]), real(*a, **k))[1])
+    model = make_model(d)
+    if residual:
+        model.zero_output()
+    run(d, fit_args(epochs=6, **knobs), model=model, cohorts=True, residual=residual)
+    # patience 2 (res_patience for enet+) stops after 2 epochs without a gain; cosine runs every epoch.
+    assert picks[0]([5.0, 4.0, 4.5, 4.6, 4.7, 1.0]) == kept
 
 
 def test_fit_nn_xsel_with_no_learning_is_the_standard_cohort_score():
