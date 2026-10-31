@@ -5,11 +5,12 @@ An S5 run refits the per-fold winners frozen at F2 (--fold-models) on the rotati
 outer fold and predicts the outer-test rows; it computes, prints and writes no metric of them
 (push_score.py, C11, scores them once). These tests (toy world, CPU; tests/sealed_toy.py) check:
 
-* the gate: without results/dev_lk_push/freeze_F2.json, with a --fold-models file whose sha256
-  is not frozen, without (or with another) registry.csv, with uncommitted files or a tree that is
-  not clean, or with code that differs from the frozen commit, the run stops before any data is
+* the gate: without results/dev_lk_push/freeze_F2.json (push_io's format, written here with
+  ``push_io.write_freeze``), with a --fold-models file that is not frozen or a frozen file that
+  changed, without (or with another) registry.csv, with uncommitted files or a tree that is not
+  clean, or with code that differs from the frozen commit, the run stops before any data is
   loaded. A later commit that only adds push outputs, logs or documents (such as freeze_F2.json
-  itself) passes. The real git checks run on a small temporary repo;
+  itself) passes (push_io's S5 commit rule). The real git checks run on a small temporary repo;
 * every --fold-models row names its frozen config_id, and the run's flags must give that id
   (the S5 refit is the config chosen before F2);
 * with a synthetic freeze file, the S5 run's va predictions, rows and config_ids equal those of
@@ -39,6 +40,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+import freeze_toy  # noqa: E402
 import sealed_toy as st  # noqa: E402
 
 pytestmark = pytest.mark.filterwarnings("ignore:The given NumPy array is not writable",
@@ -67,9 +69,9 @@ def sha(path: Path) -> str:
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def s5_setup(tmp: Path, models, config_ids: dict | None = None, commit: str = COMMIT) -> SimpleNamespace:
+def s5_setup(tmp: Path, models, config_ids: dict | None = None, commit: str | None = COMMIT) -> SimpleNamespace:
     """Files of F2 in tmp/results/dev_lk_push: the --fold-models file (models at lso_s0 fold FOLD),
-    registry.csv and freeze_F2.json naming the commit and both sha256s."""
+    registry.csv and, unless ``commit`` is None, freeze_F2.json for ``commit`` (``refreeze``)."""
     root = tmp / "results" / "dev_lk_push"
     (root / "selection").mkdir(parents=True, exist_ok=True)
     rows = pd.DataFrame({"fold_seed": 0, "fold": FOLD, "clock": "gnn", "model": list(models)})
@@ -79,10 +81,15 @@ def s5_setup(tmp: Path, models, config_ids: dict | None = None, commit: str = CO
     rows.to_csv(fm, index=False, lineterminator="\n")
     registry = root / "registry.csv"
     registry.write_text("kind,config_id,status\nruns,0123456789,ok\n")
-    freeze = root / "freeze_F2.json"
-    freeze.write_text(json.dumps({"commit": commit, "fold_models_sha256": [sha(fm)],
-                                  "registry_sha256": sha(registry)}))
-    return SimpleNamespace(root=root, fold_models=fm, registry=registry, freeze=freeze)
+    s = SimpleNamespace(root=root, fold_models=fm, registry=registry, freeze=root / "freeze_F2.json")
+    if commit is not None:
+        refreeze(s, commit)
+    return s
+
+
+def refreeze(s: SimpleNamespace, commit: str = COMMIT) -> dict:
+    """(Re)write freeze_F2.json for ``commit`` with the --fold-models file (push_io's writer)."""
+    return freeze_toy.write_freeze(s.root, commit, [s.fold_models])
 
 
 def git_facts(head: str = COMMIT, clean: bool = True, frozen: str | None = "same", untracked=(),
@@ -124,8 +131,15 @@ def no_freeze(s):
     s.freeze.unlink()
 
 
+def other_fold_models(s):
+    """Give the run another --fold-models file: the frozen one with one more row."""
+    other = s.root / "selection" / "fold_models_other.csv"
+    other.write_text(s.fold_models.read_text() + f"0,{FOLD},gnn,gcn_er\n")
+    s.fold_models = other
+
+
 def changed_fold_models(s):
-    """Add a row to --fold-models after the freeze."""
+    """Add a row to the frozen --fold-models file after the freeze."""
     with open(s.fold_models, "a") as fh:
         fh.write(f"0,{FOLD},gnn,gcn_er\n")
 
@@ -138,8 +152,14 @@ def freeze_without_commit(s):
 def freeze_without_registry_sha(s):
     """Leave the registry's sha256 out of the freeze file."""
     freeze = json.loads(s.freeze.read_text())
-    del freeze["registry_sha256"]
+    del freeze["sha256"]["registry.csv"]
     s.freeze.write_text(json.dumps(freeze))
+
+
+def freeze_in_another_format(s):
+    """A freeze file with the key names of an earlier draft (no format, sha256 or fold_models)."""
+    s.freeze.write_text(json.dumps({"commit": COMMIT, "fold_models_sha256": [sha(s.fold_models)],
+                                    "registry_sha256": sha(s.registry)}))
 
 
 def no_registry(s):
@@ -155,11 +175,13 @@ def changed_registry(s):
 GATE = {   # case: (change to the F2 files, git facts, argv changes, message)
     "no_freeze": (no_freeze, {}, {}, "runs only after F2"),
     "no_fold_models": (None, {}, {"fold_models": False}, "needs --fold-models"),
-    "fold_models_not_frozen": (changed_fold_models, {}, {}, "is not a file frozen at F2"),
-    "freeze_without_commit": (freeze_without_commit, {}, {}, "names no ['commit']"),
-    "freeze_without_registry_sha": (freeze_without_registry_sha, {}, {}, "names no ['registry_sha256']"),
-    "no_registry": (no_registry, {}, {}, "the registry is committed before F2"),
-    "registry_not_frozen": (changed_registry, {}, {}, "differs from the registry frozen at F2"),
+    "fold_models_not_frozen": (other_fold_models, {}, {}, "is not a file frozen at F2"),
+    "fold_models_changed": (changed_fold_models, {}, {}, "fold_models_s5.csv differs from the file frozen at F2"),
+    "freeze_without_commit": (freeze_without_commit, {}, {}, "'commit' is not a 40-hex commit"),
+    "freeze_without_registry_sha": (freeze_without_registry_sha, {}, {}, "no sha256 of ['registry.csv']"),
+    "freeze_in_another_format": (freeze_in_another_format, {}, {}, "is not a valid F2 freeze file"),
+    "no_registry": (no_registry, {}, {}, "registry.csv is missing; it was frozen at F2"),
+    "registry_not_frozen": (changed_registry, {}, {}, "registry.csv differs from the file frozen at F2"),
     "unclean_tree": (None, {"clean": False}, {}, "runs from a clean tree"),
     "freeze_not_committed": (None, {"untracked": ("freeze_F2.json",)}, {}, "commit these files first"),
     "fold_models_not_committed": (None, {"untracked": ("fold_models_s5.csv",)}, {}, "commit these files first"),
@@ -209,8 +231,7 @@ def test_the_s5_refit_must_be_the_frozen_config(world, shared_list, tmp_path, ca
         F = pd.read_csv(setup.fold_models, dtype=str)
         F.loc[F.model == "mlp", "config_id"] = ""
         F.to_csv(setup.fold_models, index=False, lineterminator="\n")
-        setup.freeze.write_text(json.dumps({**json.loads(setup.freeze.read_text()),
-                                            "fold_models_sha256": [sha(setup.fold_models)]}))
+        refreeze(setup)
     if case in ("no_ids", "one_id_missing"):
         message = "needs its frozen config_id in every row"
     with pytest.raises(SystemExit, match=message) as e:
@@ -257,13 +278,12 @@ def test_the_gate_reads_a_real_git_history(tmp_path, monkeypatch):
     git(repo, "init", "-q", "-b", "main")
     (repo / "src").mkdir()
     (repo / "src" / "x.py").write_text("x = 1\n")
-    setup = s5_setup(repo, ("enet",), commit="later")
-    setup.freeze.unlink()
-    git(repo, "add", "src/x.py", "results/dev_lk_push/registry.csv", "results/dev_lk_push/selection/fold_models_s5.csv")
+    setup = s5_setup(repo, ("enet",), commit=None)
+    freeze_toy.write_inputs(setup.root)                              # the selection files of C10
+    git(repo, "add", "src/x.py", "results/dev_lk_push")
     git(repo, "commit", "-q", "-m", "frozen code")
     frozen = git(repo, "rev-parse", "HEAD")
-    setup.freeze.write_text(json.dumps({"commit": frozen[:12], "fold_models_sha256": sha(setup.fold_models),
-                                        "registry_sha256": sha(setup.registry)}))
+    refreeze(setup, frozen)
     (repo / "log").mkdir()
     (repo / "log" / "f2.md").write_text("F2\n")
     git(repo, "add", "results/dev_lk_push/freeze_F2.json", "log/f2.md")

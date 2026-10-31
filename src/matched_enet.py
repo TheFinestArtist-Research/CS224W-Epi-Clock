@@ -39,9 +39,10 @@ Modes:
 - ``--smoke``: time and memory only (kind smoke). One unit (the first fold seed, fold and
   rotation); smoke.csv gets the allowlist columns of ``push_io.SMOKE_COLUMNS``. No prediction and
   no score is written or printed. A PROVISIONAL grid is allowed only here.
-- ``--outer-after-f2`` (S5): runs only after F2. It needs results/dev_lk_push/freeze_F2.json,
-  ``--fold-models`` (winners.csv, whose sha256 the freeze file names), the frozen commit with a
-  clean tree, and the freeze file and registry.csv tracked in git (``f2_gate``). Rotation 0 only.
+- ``--outer-after-f2`` (S5): runs only after F2. It needs results/dev_lk_push/freeze_F2.json
+  (push_io's format), ``--fold-models`` (winners.csv, or another file frozen at F2), the frozen
+  code by the S5 commit rule with a clean tree, and the freeze file, registry.csv and the
+  --fold-models file tracked in git (``f2_gate``). Rotation 0 only.
   The shared samples stay out of tr and va (Q1, ``S5_DROP_SHARED``), so each S5 fit is the inner
   rotation-0 fit; it also predicts the outer test fold (outer_s<S>_f<F>.csv.gz). No metric.
 
@@ -64,7 +65,6 @@ from __future__ import annotations
 
 import argparse
 import gc
-import json
 import subprocess
 import sys
 import time
@@ -96,8 +96,7 @@ ALPHA_RULE = "mae"     # amendment 11: pooled va MAE in years; "mse" = fit_enet'
 S5_DROP_SHARED = True  # Q1 (PENDING, recommended yes): S5 keeps the shared samples out of tr and va
 STAGES = ("S1", "S2", "S3", "S4", "S5", "smoke")
 FOLD_MODEL_COLUMNS = ("fold_seed", "fold", "model")
-# Keys of results/dev_lk_push/freeze_F2.json that the S5 gate reads (written by C10 at F2).
-FREEZE_COMMIT, FREEZE_FOLD_MODELS, FREEZE_REGISTRY = "commit", "winners_sha256", "registry_sha256"
+# The freeze file's format and the S5 commit rule are push_io's (read_freeze, check_s5_code).
 STATUS_OF = {EXIT_TRAIN_OOM: "exit_5", EXIT_NON_FINITE: "exit_3"}
 
 
@@ -420,32 +419,31 @@ def git_tracked(paths) -> list[bool]:
 def f2_gate(fold_models) -> dict:
     """Stop unless an S5 run (--outer-after-f2) may start; returns the freeze file's content.
 
-    Needed: results/dev_lk_push/freeze_F2.json; the frozen commit checked out with a clean tree;
-    the sha256 of the --fold-models file equal to the freeze file's ``winners_sha256``; the
-    freeze file and registry.csv tracked in git (and registry.csv equal to the frozen sha256 when
-    the freeze file names one).
+    Needed: results/dev_lk_push/freeze_F2.json in push_io's format with every file it hashes
+    unchanged (``push_io.read_freeze``); code that passes the S5 commit rule
+    (``push_io.check_s5_code``: the frozen commit, or a later one that changes only push outputs,
+    logs and documents) with a clean tree; a --fold-models file frozen at F2 (winners.csv or
+    another file of the freeze file's ``fold_models``); the freeze file, registry.csv and the
+    --fold-models file tracked in git.
     """
     path = push_io.freeze_path()
     if not path.exists():
         raise SystemExit(f"--outer-after-f2 runs only after F2: {path} does not exist")
     if fold_models is None:
         raise SystemExit("--outer-after-f2 needs --fold-models (the frozen winners.csv)")
-    freeze = json.loads(path.read_text(encoding="utf-8"))
+    freeze = push_io.read_freeze()
     state = push_io.git_state()
-    frozen = str(freeze.get(FREEZE_COMMIT, ""))
-    if len(frozen) < 7 or not state["commit"].startswith(frozen):
-        raise SystemExit(f"--outer-after-f2: the code is at commit {state['commit']}, not the frozen {frozen!r}")
+    try:
+        push_io.check_s5_code(freeze["commit"], state["commit"])
+    except SystemExit as e:
+        raise SystemExit(f"--outer-after-f2: the code is not the frozen code ({e})") from None
     if not state["clean"]:
         raise SystemExit("--outer-after-f2: the working tree has uncommitted changes; run from the frozen commit")
-    if sha256_file(fold_models) != freeze.get(FREEZE_FOLD_MODELS):
-        raise SystemExit(f"--outer-after-f2: {fold_models} is not the frozen winners file (its sha256 differs from "
-                         f"{FREEZE_FOLD_MODELS} in {path.name})")
+    push_io.check_frozen_fold_models(freeze, fold_models)
     registry = push_io.registry_path()
-    if not all(git_tracked([path, registry])):
-        raise SystemExit(f"--outer-after-f2: {path.name} and {registry.name} must be committed before S5")
-    if freeze.get(FREEZE_REGISTRY) is not None and (not registry.exists()
-                                                    or sha256_file(registry) != freeze[FREEZE_REGISTRY]):
-        raise SystemExit(f"--outer-after-f2: {registry.name} differs from the frozen one")
+    if not all(git_tracked([path, registry, Path(fold_models)])):
+        raise SystemExit(f"--outer-after-f2: {path.name}, {registry.name} and the --fold-models file must be "
+                         "committed before S5")
     return freeze
 
 

@@ -44,17 +44,21 @@ Steps (spec section 5 with amendments 4, 8, 11, 15 and 16):
    matched ElasticNet's best unit score at (s, f) + 0.30. The pooled gate of the GNN families (G1,
    G3) is the go/no-go of the push (go if one passes) and decides the shortlist. ``NESTED_GATE``
    decides the candidates of the per-fold GNN winner (PENDING, recommended "per_unit": then a
-   fold's candidates use only that fold's own inner scores). gate.csv holds both. MLP and
-   LightGBM gate rows are reported only: the MLP is the comparator clock and always goes on;
+   fold's candidates use only that fold's own inner scores). The per-unit gate only prunes: where
+   the push goes but no GNN family passes at (s, f), ``NESTED_GATE_EMPTY`` decides (PENDING,
+   recommended "all_families": every GNN family is a candidate there, ungated, and the fold unit
+   is flagged ``gate_fallback`` in gate.csv, winners.csv and frozen_rstar.json; "no_winner":
+   the fold unit has no GNN winner). gate.csv holds both gates. MLP and LightGBM gate rows are
+   reported only: the MLP is the comparator clock and always goes on, so it needs no fallback;
    LightGBM is not a clock of the nested test.
 3. Shortlist (S4): the top 3 complete configs by across-fold score of each GNN family that
    passes the pooled gate, and of the MLP. S4 runs their reps 1-2 on all 30 fits.
 4. Per-fold winners (the nested test): for each (s, f) and clock, the argmin of the rep-0 unit
    score among the configs complete at (s, f), on the real arm. GNN: the gcn, gin and sage
-   configs of G1 and G3 whose family passes ``NESTED_GATE`` there, and only if the push goes;
-   MLP: the mlp family; matched ElasticNet: the enet family (arch menet). Ties: the lower pooled
-   MAE, then the config_id. A fold with no candidate gets status no_candidate. S4 runs reps 1-2
-   of each winner on its own (s, f).
+   configs of G1 and G3 whose family passes ``NESTED_GATE`` there (or of both, by the fallback
+   above), and only if the push goes; MLP: the mlp family; matched ElasticNet: the enet family
+   (arch menet). Ties: the lower pooled MAE, then the config_id. A fold with no candidate gets
+   status no_candidate. S4 runs reps 1-2 of each winner on its own (s, f).
 5. w per (s, f) for H* (GNN winner) and H_MLP (MLP winner): H(w) = w x clock + (1 - w) x the
    matched ElasticNet winner of (s, f), in years, on identical va rows (checked); the clock is
    its 3-rep ensemble. w is the argmin over {0, 0.05, ..., 1} of the unit score; ties go to the w
@@ -97,9 +101,15 @@ Nothing here computes, prints or writes a metric on outer-test rows. Once
 results/dev_lk_push/freeze_F2.json exists it writes nothing, and it does not change gate.csv,
 shortlist.csv or winners.csv without ``--replace``.
 
+F2 (once, after the selection, the registry and the code are committed): ``--freeze`` writes
+results/dev_lk_push/freeze_F2.json in push_io's format (``push_io.write_freeze``): the commit,
+the sha256 of registry.csv, winners.csv, blend_w.csv, frozen_rstar.json and the S5 --fold-models
+files (``--fold-models``, besides winners.csv), the frozen R* and w.
+
 Run from the repo root (after ``python src/push_registry.py collect``)::
 
     python src/push_select.py
+    python src/push_select.py --freeze --fold-models results/dev_lk_push/selection/<S5 file>.csv
 """
 
 from __future__ import annotations
@@ -122,7 +132,11 @@ from push_rotations import ROTATIONS
 # PENDING decisions (Leonardo); each other option is one constant away (s0_amendments.md).
 NESTED_GATE = "per_unit"        # amendment 4: "per_unit" (recommended) or "pooled"
 SELECTION_SCORE = "standard"    # amendment 11: "standard" (recommended) or "xsel"
+# No GNN family passes the per-unit gate at (s, f) while the push goes: "all_families"
+# (recommended: every GNN family is a candidate there, flagged gate_fallback) or "no_winner".
+NESTED_GATE_EMPTY = "all_families"
 NESTED_GATES = ("per_unit", "pooled")
+NESTED_GATE_EMPTIES = ("all_families", "no_winner")
 SELECTION_SCORES = {"standard": "val_mae_cohort", "xsel": "val_mae_cohort_xsel"}
 
 GATE_MARGIN = 0.30              # F1a: within 0.3 years of the matched ElasticNet
@@ -157,7 +171,7 @@ UNIT = CONFIG + ["arm", "rep", "fold_seed", "fold"]
 INFO = ["clock", "model", "arch", "residual", "k"]
 GATE_COLUMNS = ["gate", "decides", "family", "clock", "fold_seed", "fold", "score", "n_configs", "best_config_id",
                 "best_model", "best_score", "best_pooled", "enet_config_id", "enet_model", "enet_score", "gap",
-                "margin", "passes"]
+                "margin", "passes", "gate_fallback"]
 BLEND_COLUMNS = ["fold_seed", "fold", "blend", "clock", "clock_family", "clock_config_id", "clock_model",
                  "enet_config_id", "enet_model", "n_reps", "n_val", "w", "val_mae_cohort", "val_mae_pooled",
                  "val_mae_cohort_w0", "val_mae_cohort_w1", "status"]
@@ -290,7 +304,9 @@ def config_table(fits: pd.DataFrame) -> pd.DataFrame:
 
 def fit_status(fits: pd.DataFrame) -> pd.DataFrame:
     """One row per planned fit: ok if a run has it ok, failed if a run recorded an exit code,
-    else not_run. Stops if two runs both hold the same fit ok (C3's rule)."""
+    else not_run. A fit that failed in one run and was refit in a later one (a retry with a
+    smaller eval batch has the same config_id) is ok, with the scores of its ok fit. Stops if two
+    runs both hold the same fit ok (C3's rule)."""
     ok = fits[fits.status == "ok"]
     dup = ok.duplicated(FIT, keep=False)
     if dup.any():
@@ -429,7 +445,7 @@ def _gate_row(gate: str, family: str, clock: str, cand: pd.DataFrame, enet: pd.D
     row = {"gate": gate, "decides": decides, "family": family, "clock": clock, "fold_seed": unit[0], "fold": unit[1],
            "score": score, "n_configs": len(best), "best_config_id": None, "best_model": None, "best_score": np.nan,
            "best_pooled": np.nan, "enet_config_id": None, "enet_model": None, "enet_score": np.nan,
-           "gap": np.nan, "margin": GATE_MARGIN, "passes": False}
+           "gap": np.nan, "margin": GATE_MARGIN, "passes": False, "gate_fallback": False}
     if len(ebest):
         row.update(enet_config_id=ebest.config_id[0], enet_model=ebest.model[0], enet_score=ebest[score][0])
     if len(best):
@@ -442,18 +458,23 @@ def _gate_row(gate: str, family: str, clock: str, cand: pd.DataFrame, enet: pd.D
 
 
 def gate_table(units: pd.DataFrame, cfg: pd.DataFrame, configs: pd.DataFrame, nested_gate: str | None = None,
-               score: str | None = None, fold_units=FOLD_UNITS) -> pd.DataFrame:
+               score: str | None = None, fold_units=FOLD_UNITS, nested_gate_empty: str | None = None) -> pd.DataFrame:
     """gate.csv: the pooled gate per family and the per-unit gate per family and fold unit.
 
     Families: every primary family with a clock of its own except the matched ElasticNet (G1,
     G3, mlp, lgbm), rep 0, real arm. ``decides`` says what a row decides: the pooled rows of G1
     and G3 decide the go/no-go of the push and the shortlist; the rows of ``nested_gate``
-    decide the per-fold GNN candidates; the others are reported only. Stops if the matched
-    ElasticNet has no complete config.
+    decide the per-fold GNN candidates; the others are reported only. ``gate_fallback`` marks
+    the per-unit rows of G1 and G3 at a fold unit where the push goes but neither passes, when
+    ``nested_gate_empty`` is "all_families": every GNN family is a candidate there. Stops if the
+    matched ElasticNet has no complete config.
     """
     nested_gate, col = nested_gate or NESTED_GATE, score_column(score)
+    empty = nested_gate_empty or NESTED_GATE_EMPTY
     if nested_gate not in NESTED_GATES:
         raise ValueError(f"NESTED_GATE {nested_gate!r}: choose from {NESTED_GATES}")
+    if empty not in NESTED_GATE_EMPTIES:
+        raise ValueError(f"NESTED_GATE_EMPTY {empty!r}: choose from {NESTED_GATE_EMPTIES}")
     enet_cfg = real_rows(cfg, configs, "enet")
     enet_cfg = enet_cfg[enet_cfg.complete]
     if ranked(enet_cfg, col).empty:
@@ -480,6 +501,10 @@ def gate_table(units: pd.DataFrame, cfg: pd.DataFrame, configs: pd.DataFrame, ne
     G = pd.DataFrame(rows, columns=GATE_COLUMNS)
     for c in ("fold_seed", "fold", "n_configs"):
         G[c] = G[c].astype("Int64")
+    if nested_gate == "per_unit" and empty == "all_families" and push_go(G):
+        per = G[(G.gate == "per_unit") & G.family.isin(GATED_FAMILIES)]
+        none_pass = ~per.groupby(["fold_seed", "fold"]).passes.transform("any").astype(bool)
+        G.loc[per.index[none_pass.to_numpy()], "gate_fallback"] = True
     return G
 
 
@@ -487,6 +512,22 @@ def push_go(gate: pd.DataFrame) -> bool:
     """The go/no-go of the push: True if a GNN family passes the pooled gate (F1a)."""
     g = gate[(gate.gate == "pooled") & gate.family.isin(GATED_FAMILIES)]
     return bool(g.passes.any())
+
+
+def gnn_families(gate: pd.DataFrame, unit: tuple, nested_gate: str | None = None) -> tuple[set, bool]:
+    """(the GNN families whose configs are candidates at fold unit ``unit``, whether the gate
+    fallback gave them). No family while the push stops; else the families that pass
+    ``nested_gate`` there, or every GNN family where gate.csv flags the fold unit
+    ``gate_fallback``."""
+    nested_gate = nested_gate or NESTED_GATE
+    if not push_go(gate):
+        return set(), False
+    g = gate[(gate.gate == nested_gate) & gate.family.isin(GATED_FAMILIES)]
+    if nested_gate == "per_unit":
+        g = g[(g.fold_seed == unit[0]) & (g.fold == unit[1])]
+    if g.gate_fallback.astype(bool).any():
+        return set(GATED_FAMILIES), True
+    return set(g[g.passes.astype(bool)].family), False
 
 
 def shortlist_table(cfg: pd.DataFrame, configs: pd.DataFrame, gate: pd.DataFrame, score: str | None = None,
@@ -511,36 +552,33 @@ def shortlist_table(cfg: pd.DataFrame, configs: pd.DataFrame, gate: pd.DataFrame
 def candidates(units: pd.DataFrame, configs: pd.DataFrame, gate: pd.DataFrame, clock: str, unit: tuple,
                nested_gate: str | None = None, score: str | None = None) -> pd.DataFrame:
     """The candidates of one clock at fold unit ``unit``: rep 0, real arm, complete there, with a
-    score; for the GNN, only configs of a family that passes ``nested_gate`` there, and only if
-    the push goes."""
+    score; for the GNN, only configs of the families of ``gnn_families`` (those that pass
+    ``nested_gate`` there, or all by the gate fallback), and only if the push goes."""
     nested_gate, col = nested_gate or NESTED_GATE, score_column(score)
     s, f = unit
     u = real_rows(units, configs, clock)
     u = u[(u.fold_seed == s) & (u.fold == f) & u.complete & u[col].notna()]
     if clock == "gnn":
-        if not push_go(gate):
-            return u.iloc[:0]
-        g = gate[(gate.gate == nested_gate) & gate.passes]
-        if nested_gate == "per_unit":
-            g = g[(g.fold_seed == s) & (g.fold == f)]
-        u = u[u.family.isin(set(g.family) & set(GATED_FAMILIES))]
+        u = u[u.family.isin(gnn_families(gate, unit, nested_gate)[0])]
     return u
 
 
 def winners_table(units: pd.DataFrame, configs: pd.DataFrame, gate: pd.DataFrame, nested_gate: str | None = None,
                   score: str | None = None, fold_units=FOLD_UNITS) -> pd.DataFrame:
     """winners.csv: per fold unit and clock (gnn, mlp, enet) the argmin of the rep-0 unit score
-    among ``candidates`` (ties: the lower pooled MAE, then the config_id)."""
+    among ``candidates`` (ties: the lower pooled MAE, then the config_id). ``gate_fallback``:
+    the GNN candidates of the fold unit are every GNN family (no family passed its gate)."""
     nested_gate, col = nested_gate or NESTED_GATE, score_column(score)
     rows = []
     for s, f in fold_units:
+        fallback = gnn_families(gate, (s, f), nested_gate)[1]
         for clock in NESTED_CLOCKS:
             c = ranked(candidates(units, configs, gate, clock, (s, f), nested_gate, score), col)
             row = {"fold_seed": s, "fold": f, "clock": clock, "config_id": None, "model": None, "k": None,
                    "family": None, "arm": REAL_ARM[clock], "arch": None, "residual": None,
                    "val_mae_cohort": np.nan, "val_mae_pooled": np.nan, "val_mae_cohort_xsel": np.nan,
                    "n_candidates": len(c), "gate": nested_gate if clock == "gnn" else "none",
-                   "status": "no_candidate"}
+                   "gate_fallback": bool(fallback and clock == "gnn"), "status": "no_candidate"}
             if len(c):
                 w = c.iloc[0]
                 row.update({k: w[k] for k in ("config_id", "model", "k", "family", "arch", "residual",
@@ -791,17 +829,19 @@ def frozen_record(shortlist: pd.DataFrame, cfg: pd.DataFrame, configs: pd.DataFr
 
 
 def selection(fits: pd.DataFrame, E: pd.DataFrame, load: Callable[[set], pd.DataFrame],
-              nested_gate: str | None = None, score: str | None = None, fold_units=FOLD_UNITS) -> dict:
+              nested_gate: str | None = None, score: str | None = None, fold_units=FOLD_UNITS,
+              nested_gate_empty: str | None = None) -> dict:
     """Every output table from the registry fits, the cohort errors of pass 1 and a loader of
     predictions (pass 2: ``load(keys)`` returns the load_inner rows of the (family, config_id,
     arm) keys). Returns {file name: DataFrame or dict}."""
     nested_gate, col = nested_gate or NESTED_GATE, score_column(score)
+    empty = nested_gate_empty or NESTED_GATE_EMPTY
     configs = config_table(fits)
     status = fit_status(fits)
     check_rep_labels(fits)
     units = unit_scores(E, status[status.outcome == "ok"])
     cfg = config_scores(units, fold_units)
-    gate = gate_table(units, cfg, configs, nested_gate, score, fold_units)
+    gate = gate_table(units, cfg, configs, nested_gate, score, fold_units, empty)
     go = push_go(gate)
     short = shortlist_table(cfg, configs, gate, score)
     win = winners_table(units, configs, gate, nested_gate, score, fold_units)
@@ -824,8 +864,10 @@ def selection(fits: pd.DataFrame, E: pd.DataFrame, load: Callable[[set], pd.Data
     frozen = frozen_record(short, cfg, configs, status, ens_pred, pred, go, score, fold_units)
     sec = secondary_effects(units, cfg, configs, score, fold_units)
     picked = sec[sec.picked].iloc[0] if len(sec) and sec.picked.any() else None
-    frozen.update(nested_gate=nested_gate, selection_score=score or SELECTION_SCORE, gate_margin=GATE_MARGIN,
-                  push_go=go, fold_units=[list(u) for u in fold_units],
+    fallback = win[(win.clock == "gnn") & win.gate_fallback]
+    frozen.update(nested_gate=nested_gate, nested_gate_empty=empty, selection_score=score or SELECTION_SCORE,
+                  gate_margin=GATE_MARGIN, push_go=go, fold_units=[list(u) for u in fold_units],
+                  gate_fallback_units=[[int(s), int(f)] for s, f in zip(fallback.fold_seed, fallback.fold)],
                   complete_configs=complete_counts(cfg, configs),
                   passing_families_pooled=sorted(set(gate[(gate.gate == "pooled") & gate.passes
                                                           & gate.family.isin(GATED_FAMILIES)].family)),
@@ -841,9 +883,10 @@ def selection(fits: pd.DataFrame, E: pd.DataFrame, load: Callable[[set], pd.Data
 def complete_counts(cfg: pd.DataFrame, configs: pd.DataFrame) -> dict:
     """The number of complete configs (rep 0, real arm) of each nested clock type.
 
-    The matched budget gives each clock type 24 configs (amendment 2). A retry under a new
-    --out-tag with another eval batch is a new config_id (push_io hashes --eval-batch), so it can
-    change these counts; they are reported, not enforced.
+    The matched budget gives each clock type 24 configs (amendment 2). A retry of a failed fit
+    with a smaller eval batch keeps its config_id (the eval batch is a resource setting, not in
+    push_io's config_id), so it completes its config instead of adding one (``fit_status``).
+    The counts are reported, not enforced.
     """
     return {clock: int(real_rows(cfg, configs, clock).complete.sum()) for clock in NESTED_CLOCKS}
 
@@ -1009,6 +1052,34 @@ def run(replace: bool = False, nested_gate: str | None = None, score: str | None
     return outputs
 
 
+def freeze(fold_models=()) -> dict:
+    """F2: write results/dev_lk_push/freeze_F2.json for the selection as it is (once).
+
+    Stops unless the tree is clean (the frozen code is HEAD) and the selection is the one this
+    script wrote from the current registry.csv (the input and output sha256 in
+    frozen_rstar.json). ``fold_models``: the S5 --fold-models files besides winners.csv. The
+    format is push_io's (``push_io.write_freeze``). Commit freeze_F2.json next: S5 then runs at
+    that later commit, which the S5 commit rule accepts.
+    """
+    state = push_io.git_state()
+    if not state["clean"]:
+        raise SystemExit("F2 freezes committed code: commit the code, registry.csv and the selection first (the "
+                         "tree has uncommitted changes)")
+    out = selection_dir()
+    path = out / "frozen_rstar.json"
+    if not path.exists():
+        raise SystemExit(f"{path} does not exist: run python src/push_select.py first")
+    record = json.loads(path.read_text(encoding="utf-8"))
+    reg = push_io.registry_path()
+    if not reg.exists() or (record.get("inputs") or {}).get("registry_sha256") != _sha256(reg.read_bytes()):
+        raise SystemExit("the selection was written from another registry.csv: rerun python src/push_select.py")
+    changed = [n for n, d in (record.get("outputs") or {}).items()
+               if not (out / n).exists() or _sha256((out / n).read_bytes()) != d]
+    if changed:
+        raise SystemExit(f"{changed} changed after this script wrote them: rerun python src/push_select.py")
+    return push_io.write_freeze(state["commit"], fold_models)
+
+
 def summary_lines(outputs: dict) -> list[str]:
     """Short console lines: the gates, the push decision, counts and the frozen picks (inner
     scores only)."""
@@ -1023,6 +1094,10 @@ def summary_lines(outputs: dict) -> list[str]:
         lines.append(f"  per-unit gate {family}: passes at {int(g.passes.sum())} of {len(g)} fold units "
                      f"({g.decides.iloc[0]})")
     lines.append(f"push: {'go' if fr['push_go'] else 'stop'}")
+    if fr.get("gate_fallback_units"):
+        units = ", ".join(f"s{s} f{f}" for s, f in fr["gate_fallback_units"])
+        lines.append(f"  gate fallback ({fr['nested_gate_empty']}): no GNN family passed the per-unit gate at "
+                     f"{units}; every GNN family was a candidate there")
     counts = ", ".join(f"{k} {v}" for k, v in fr["complete_configs"].items())
     lines.append(f"  complete configs per clock: {counts} (the grid has {push_grid.CONFIGS_PER_CLOCK} each)")
     for clock, w in W.groupby("clock", sort=False):
@@ -1045,7 +1120,18 @@ def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--replace", action="store_true",
                     help="allow gate.csv, shortlist.csv or winners.csv to change (only when the change is meant)")
+    ap.add_argument("--freeze", action="store_true",
+                    help="F2: write results/dev_lk_push/freeze_F2.json for the current selection (once)")
+    ap.add_argument("--fold-models", nargs="+", default=[],
+                    help="with --freeze: the S5 --fold-models files besides selection/winners.csv")
     args = ap.parse_args(argv)
+    if args.fold_models and not args.freeze:
+        ap.error("--fold-models goes with --freeze")
+    if args.freeze:
+        doc = freeze(args.fold_models)
+        print(f"wrote {push_io.freeze_path()}: commit {doc['commit']}, {len(doc['sha256'])} frozen files "
+              f"({len(doc['fold_models'])} S5 --fold-models files); commit it before S5")
+        return
     outputs = run(replace=args.replace)
     print("\n".join(summary_lines(outputs)))
     print(f"wrote {selection_dir()}")

@@ -38,6 +38,7 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+import freeze_toy  # noqa: E402
 import golden_c0  # noqa: E402
 import matched_enet as me  # noqa: E402
 import push_grid  # noqa: E402
@@ -273,7 +274,7 @@ def test_model_names_and_config_ids(env):
     assert me.parse_menet(model(20, 0.5)) == {"k": 20, "l1_ratio": 0.5, "max_iter": 2000, "n_alphas": 40}
     assert me.canonical_model(me.parse_menet("menet@n_alphas=40,max_iter=2e3,l1_ratio=0.5,k=20")) == model(20, 0.5)
     for bad in ("enet@k=20", "menet@k=20,l1_ratio=0.5", model(20, 0.5) + ",lr=0.1", model(0, 0.5),
-                model(20, 1.5), "gcn"):
+                model(20, 1.5), "gcn", model(20.5, 0.5), model(20, 0.5, max_iter=2000.5)):   # no rounding
         with pytest.raises(ValueError):
             me.parse_menet(bad)
 
@@ -723,33 +724,36 @@ def test_main_sets_the_gpu_memory_cap_before_loading_data(env, monkeypatch):
 
 
 def winners(env, out: Path, units) -> Path:
-    """A toy winners.csv (C10's format) with one menet config per (fold seed, fold)."""
+    """A toy winners.csv (C10's format, at results/dev_lk_push/selection/) with one menet config
+    per (fold seed, fold)."""
     C = push_io.read_configs(out)
     rows = [{"fold_seed": s, "fold": f, "clock": "enet", "config_id": C.config_id[i % len(C)],
-             "model": C.model[i % len(C)], "k": int(C.k[i % len(C)])} for i, (s, f) in enumerate(units)]
-    rows.append({"fold_seed": 0, "fold": 0, "clock": "mlp", "config_id": "0" * 10, "model": "mlp@k=20", "k": 20})
-    path = env.tmp / "winners.csv"
+             "model": C.model[i % len(C)], "k": int(C.k[i % len(C)]), "gate_fallback": False, "status": "ok"}
+            for i, (s, f) in enumerate(units)]
+    rows.append({"fold_seed": 0, "fold": 0, "clock": "mlp", "config_id": "0" * 10, "model": "mlp@k=20", "k": 20,
+                 "gate_fallback": False, "status": "ok"})
+    path = env.root / "selection" / "winners.csv"
+    path.parent.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(rows).to_csv(path, index=False, lineterminator="\n")
     return path
 
 
-def freeze(env, fold_models: Path, **override) -> dict:
-    """A synthetic F2 freeze file and a registry.csv (both under the toy results folder)."""
-    env.root.mkdir(parents=True, exist_ok=True)
-    reg = push_io.registry_path()
-    reg.write_text("kind\nruns\n")
-    doc = {"commit": FAKE_GIT["commit"], "winners_sha256": hashlib.sha256(fold_models.read_bytes()).hexdigest(),
-           "registry_sha256": hashlib.sha256(reg.read_bytes()).hexdigest(), **override}
-    push_io.freeze_path().write_text(json.dumps(doc))
-    return doc
+def freeze(env, fold_models: Path) -> dict:
+    """A synthetic F2 freeze (push_io's writer) under the toy results folder; ``fold_models`` is
+    winners.csv or another S5 --fold-models file there."""
+    extra = [] if fold_models == env.root / "selection" / "winners.csv" else [fold_models]
+    return freeze_toy.write_freeze(env.root, FAKE_GIT["commit"], extra)
 
 
-@pytest.mark.parametrize("problem", ["no_freeze", "commit", "dirty", "sha", "untracked", "registry",
-                                     "no_fold_models", "rotation"])
+@pytest.mark.parametrize("problem", ["no_freeze", "commit", "dirty", "sha", "changed", "untracked", "registry",
+                                     "no_fold_models", "rotation", "old_format"])
 def test_s5_gate_refuses(env, monkeypatch, problem):
-    """The S5 path runs only after F2: freeze file, frozen commit, clean tree, the frozen winners,
-    a tracked freeze file and registry; rotation 0 only. Each refusal comes before any data load."""
-    wfile = env.tmp / "winners.csv"
+    """The S5 path runs only after F2: a freeze file in push_io's format with its files unchanged,
+    the frozen code (S5 commit rule), a clean tree, a frozen --fold-models file, the freeze file,
+    registry and --fold-models file tracked; rotation 0 only. Each refusal comes before any data
+    load."""
+    wfile = env.root / "selection" / "winners.csv"
+    wfile.parent.mkdir(parents=True, exist_ok=True)
     pd.DataFrame([{"fold_seed": 0, "fold": 0, "model": model(20, 0.5)}]).to_csv(wfile, index=False)
     monkeypatch.setattr(me, "git_tracked", lambda paths: [problem != "untracked"] * len(paths))
     if problem != "no_freeze":
@@ -758,10 +762,17 @@ def test_s5_gate_refuses(env, monkeypatch, problem):
         env.state["git"]["commit"] = "d" * 40
     if problem == "dirty":
         env.state["git"]["clean"] = False
-    if problem == "sha":
+    if problem == "sha":                       # another file than the frozen ones
+        other = env.root / "selection" / "winners_other.csv"
+        other.write_text(wfile.read_text() + "0,3,menet@k=40,l1_ratio=0.9,max_iter=2000,n_alphas=40\n")
+        wfile = other
+    if problem == "changed":                   # the frozen winners.csv changed after F2
         wfile.write_text(wfile.read_text() + "0,3,menet@k=40,l1_ratio=0.9,max_iter=2000,n_alphas=40\n")
     if problem == "registry":
         push_io.registry_path().write_text("kind\nchanged\n")
+    if problem == "old_format":                # the key names C8 guessed before push_io's format
+        push_io.freeze_path().write_text(json.dumps({"commit": FAKE_GIT["commit"], "winners_sha256": "0" * 64,
+                                                     "registry_sha256": "0" * 64}))
     monkeypatch.setattr(me, "load_common_matrix", _never_load)
     args = ["--outer-after-f2", "--fold-seeds", "0", "--folds", "0", "--out-tag", "_xx_s5", "--shared-ids",
             str(env.shared), "--device", "cpu"]
@@ -771,12 +782,33 @@ def test_s5_gate_refuses(env, monkeypatch, problem):
         args += ["--fold-models", str(wfile)]
     if problem == "rotation":
         args += ["--rotations", "1"]
-    match = {"no_freeze": "only after F2", "commit": "frozen", "dirty": "uncommitted", "sha": "winners",
-             "untracked": "committed before S5", "registry": "differs from the frozen",
-             "no_fold_models": "needs --fold-models", "rotation": "rotation 0 only"}[problem]
+    match = {"no_freeze": "only after F2", "commit": "not the frozen code", "dirty": "uncommitted",
+             "sha": "is not a file frozen at F2", "changed": "winners.csv differs from the file frozen at F2",
+             "untracked": "committed before S5", "registry": "registry.csv differs from the file frozen at F2",
+             "no_fold_models": "needs --fold-models", "rotation": "rotation 0 only",
+             "old_format": "is not a valid F2 freeze file"}[problem]
     with pytest.raises(SystemExit, match=match):
         run(env, args)
     assert not (env.root / "outer").exists()
+
+
+def test_s5_gate_takes_a_later_commit_that_changes_only_push_outputs(env, monkeypatch):
+    """freeze_F2.json is committed after F2, so S5 runs at a later commit: the shared S5 commit
+    rule (push_io) accepts one that changes only push outputs, logs and documents, not one that
+    changes code."""
+    wfile = env.root / "selection" / "winners.csv"
+    wfile.parent.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame([{"fold_seed": 0, "fold": 0, "model": model(20, 0.5)}]).to_csv(wfile, index=False)
+    freeze(env, wfile)
+    monkeypatch.setattr(me, "git_tracked", lambda paths: [True] * len(paths))
+    env.state["git"]["commit"] = later = "d" * 40
+    changed = ["results/dev_lk_push/freeze_F2.json", "log/2026-11-20_lk_f2.md"]
+    facts = {"frozen": FAKE_GIT["commit"], "commit": later, "ancestor": True, "changed": changed}
+    monkeypatch.setattr(push_io, "commit_facts", lambda frozen, commit="HEAD", repo=None: dict(facts))
+    assert me.f2_gate(wfile)["commit"] == FAKE_GIT["commit"]
+    facts["changed"] = changed + ["src/matched_enet.py"]
+    with pytest.raises(SystemExit, match="files changed since the frozen commit"):
+        me.f2_gate(wfile)
 
 
 def test_s5_refit_equals_the_sealed_rotation0_fit(env, monkeypatch, capsys):
@@ -820,7 +852,7 @@ def test_s5_refit_equals_the_sealed_rotation0_fit(env, monkeypatch, capsys):
     # A winners row whose config_id is not this run's config is refused.
     bad = W.assign(config_id="f" * 10)
     bad.to_csv(wfile, index=False, lineterminator="\n")
-    freeze(env, wfile)
+    freeze_toy.write_freeze(env.root, FAKE_GIT["commit"])
     with pytest.raises(SystemExit, match="config_id"):
         run(env, ["--outer-after-f2", "--fold-seeds", "0", "--folds", "0", "--fold-models", str(wfile),
                   "--out-tag", "_xx_s5b", "--shared-ids", str(env.shared), "--device", "cpu"])

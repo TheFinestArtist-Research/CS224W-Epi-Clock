@@ -7,12 +7,15 @@ reading are replaced in most tests (this machine may run real GPU jobs while the
 tests of those gates use fake values (psutil monkeypatched) or only processes the test started.
 
 * Retries: exit 5 is retried 3 times with --resume; exits 2, 3 and 4 are not retried; a smoke
-  run is not retried on an out-of-memory stop; exit 6 halves the eval batch under a new --out-tag
-  (but not in an S5 run, whose eval batch F2 froze).
+  run is not retried on an out-of-memory stop; exit 6 resumes the same run folder with half the
+  eval batch (a resource setting, not part of config_id), but not in an S5 run (a smaller eval
+  batch could change the frozen predictions).
 * Gates: the RAM gate waits; the start gap spaces two starts; another GPU job (also a P10 lane's
   queue script between two runs) blocks every start, but the queue's own lanes do not, and a
   reused parent pid does not make a foreign job the queue's own; the worktree must be detached,
-  clean and at --commit (real git), and the freeze file counts only when committed.
+  clean and at --commit (real git), and the freeze file counts only when committed, in push_io's
+  format with its files unchanged, and with the worktree at the frozen commit or a later commit
+  that changes only push outputs (push_io's S5 commit rule).
 * Refusals: non-sealed argv, outer runs before F2, flags the queue sets, abbreviations, taken
   run folders, a second queue, a changed job, a resume at another commit.
 * Records: exits.csv feeds ``push_registry``; a restarted queue continues; outputs are copied
@@ -38,6 +41,8 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+import freeze_toy  # noqa: E402
+import push_io  # noqa: E402
 import push_queue as pq  # noqa: E402
 import push_registry  # noqa: E402
 
@@ -194,31 +199,32 @@ def test_another_exit_code_is_retried_with_resume(world):
     assert [r["exit_code"] for r in exits(world)] == ["1", "0"]
 
 
-def test_exit_6_halves_the_eval_batch_under_a_new_out_tag(world):
+def test_exit_6_resumes_the_same_run_with_half_the_eval_batch(world):
+    """The eval batch is a resource setting (not part of config_id, and C3 lets a resume change
+    it), so the retry continues the same run folder and keeps its finished fits."""
     jobs = [("j1", "A", argv("_xx_b", "--eval-batch", "128")),
             ("j2", "A", argv("_xx_d")),                                        # default eval batch 512
             ("j3", "A", ["src/matched_enet.py", "--family", "enet", "--out-tag", "_xx_e"])]
-    plan = {"_xx_b": [6], "_xx_b_eb64": [5, 0], "_xx_d": [6], "_xx_d_eb256": [0], "_xx_e": [6, 0]}
+    plan = {"_xx_b": [6, 5, 0], "_xx_d": [6, 0], "_xx_e": [6, 0]}
     assert make_queue(world, jobs, plan).run() == 0
-    b = calls(world, "_xx_b") + calls(world, "_xx_b_eb64")
+    b = calls(world, "_xx_b")
     assert [pq.get_opt(r["argv"], "--eval-batch") for r in b] == ["128", "64", "64"]
     assert [count(r["argv"], "--eval-batch") for r in b] == [1, 1, 1]
     assert [count(r["argv"], "--resume") for r in b] == [0, 1, 1]
-    assert [pq.get_opt(r["argv"], "--out-tag") for r in b] == ["_xx_b", "_xx_b_eb64", "_xx_b_eb64"]
-    d = calls(world, "_xx_d_eb256")
-    assert len(d) == 1 and pq.get_opt(d[0]["argv"], "--eval-batch") == "256"
+    assert [pq.get_opt(r["argv"], "--out-tag") for r in b] == ["_xx_b"] * 3
+    d = calls(world, "_xx_d")
+    assert len(d) == 2 and pq.get_opt(d[1]["argv"], "--eval-batch") == "256" and count(d[1]["argv"], "--resume") == 1
     e = calls(world, "_xx_e")                                    # no eval batch: a plain --resume retry
     assert len(e) == 2 and not any("--eval-batch" in r["argv"] for r in e) and count(e[1]["argv"], "--resume") == 1
     rows = [r for r in exits(world) if r["job_id"] == "j1"]
     assert [(r["out_tag"], r["eval_batch"], r["exit_code"]) for r in rows] == [
-        ("_xx_b", "128", "6"), ("_xx_b_eb64", "64", "5"), ("_xx_b_eb64", "64", "0")]
-    assert "eval batch 128 -> 64, new --out-tag _xx_b_eb64" in rows[1]["reason"]
+        ("_xx_b", "128", "6"), ("_xx_b", "64", "5"), ("_xx_b", "64", "0")]
+    assert "eval batch 128 -> 64, same run folder" in rows[1]["reason"]
     assert exits(world)[-1]["eval_batch"] == ""                                 # matched_enet
-    # The registry sees the stopped run and its retry as two run folders (C3 refuses a resume with
-    # another eval batch, and the eval batch is part of config_id).
+    # The registry sees one run folder, whose last attempt succeeded.
     reg = push_registry.collect(world.root).set_index("run_tag")
-    assert reg.loc["_xx_b", "status"] == "exit_6" and reg.loc["_xx_b_eb64", "status"] == "ok"
-    assert reg.loc["_xx_b_eb64", "attempts"] == 2
+    assert "_xx_b_eb64" not in reg.index
+    assert reg.loc["_xx_b", "status"] == "ok" and reg.loc["_xx_b", "attempts"] == 3
 
 
 def test_retry_decision_rules():
@@ -229,9 +235,8 @@ def test_retry_decision_rules():
     assert retry and "unknown" in why and nxt == a + ["--resume"]
     retry, _, nxt = pq.retry_decision("train_gnn", a + ["--resume"], 6, 1)
     assert retry and nxt.count("--resume") == 1 and pq.get_opt(nxt, "--eval-batch") == "1"
-    assert pq.get_opt(nxt, "--out-tag") == "_xx_a_eb1"
+    assert pq.get_opt(nxt, "--out-tag") == "_xx_a"                              # the same run folder
     assert pq.retry_decision("train_gnn", nxt, 6, 2)[0] is False                  # eval batch 1
-    assert pq.retry_decision("train_gnn", a, 6, 0, taken=frozenset({"xx_a_eb1"}))[0] is False
     # An S5 run keeps the eval batch that F2 froze: no retry on 6, a plain resume on 5.
     outer = argv("_xx_o", sealed=("--outer-after-f2",))
     retry, why, _ = pq.retry_decision("train_gnn", outer, 6, 0)
@@ -239,9 +244,6 @@ def test_retry_decision_rules():
     retry, _, nxt = pq.retry_decision("train_gnn", outer, 5, 0)
     assert retry and nxt == outer + ["--resume"]
     assert pq.retry_decision("matched_enet", ["src/matched_enet.py", "--outer-after-f2", "--out-tag", "_xx_m"], 6, 0)[0]
-    assert pq.eval_retry_tag("_lk_s2_g1_eb128", 64) == "_lk_s2_g1_eb64"
-    with pytest.raises(SystemExit):
-        pq.eval_retry_tag("_LK_x", 64)
 
 
 def test_the_flags_and_the_default_eval_batch_are_train_gnns():
@@ -512,12 +514,20 @@ def test_the_worktree_must_be_detached_clean_and_at_the_commit(tmp_path, world, 
     assert pq.Queue(jobs, wt, first, world.logs, poll=0.02, start_gap=0, python=sys.executable).run() == 0
     assert len(calls(world)) == 1
 
-    # The freeze file counts only once it is committed.
-    (wt / "results" / "dev_lk_push" / "freeze_F2.json").write_text("{}\n")
-    assert REAL_FREEZE_TRACKED(wt) is False
-    git(wt, "add", "results/dev_lk_push/freeze_F2.json")
+    # The freeze file counts only once it is committed; then the S5 commit rule holds with git:
+    # the commit that adds it changes only push outputs, a later code change does not pass.
+    monkeypatch.setattr(pq, "freeze_tracked", REAL_FREEZE_TRACKED)
+    freeze_toy.write_freeze(wt / "results" / "dev_lk_push", first)
+    assert REAL_FREEZE_TRACKED(wt) is False and pq.outer_freeze_ok(wt, first) is False
+    git(wt, "add", "results/dev_lk_push")
     git(wt, "commit", "-q", "-m", "freeze")
     assert REAL_FREEZE_TRACKED(wt) is True
+    head = git(wt, "rev-parse", "HEAD")
+    assert pq.outer_freeze_ok(wt, head) is True
+    (wt / "src" / "train_gnn.py").write_text(FAKE_RUNNER + "# changed after F2\n")
+    git(wt, "commit", "-q", "-am", "code after F2")
+    with pytest.raises(SystemExit, match="files changed since the frozen commit .*src/train_gnn.py"):
+        pq.outer_freeze_ok(wt, git(wt, "rev-parse", "HEAD"))
 
 
 def test_a_worktree_that_changes_during_the_queue_stops_it(world, monkeypatch):
@@ -589,8 +599,39 @@ def test_outer_runs_need_allow_outer_and_the_committed_freeze_file(world, monkey
     with pytest.raises(SystemExit, match="freeze_F2"):
         make_queue(world, [("j1", "A", outer)], allow_outer=True).run()
     monkeypatch.setattr(pq, "freeze_tracked", lambda worktree: True)
+    freeze_toy.write_freeze(world.root, COMMIT)                            # F2 at the worktree's commit
     assert make_queue(world, [("j1", "A", outer)], allow_outer=True).run() == 0
     assert calls(world)[0]["argv"][0] == "--outer-after-f2"                 # the args after the script
+
+
+@pytest.mark.parametrize("case, match", [
+    ("not_json", "not valid JSON"), ("old_format", "is not a valid F2 freeze file"),
+    ("changed_file", "winners.csv differs from the file frozen at F2"),
+    ("later_code", "files changed since the frozen commit"), ("later_outputs", None)])
+def test_outer_jobs_check_the_freeze_file_and_the_s5_commit_rule(world, monkeypatch, case, match):
+    """The committed freeze file must be in push_io's format with its files unchanged, and the
+    worktree's commit must pass push_io's S5 commit rule: the frozen commit, or a later commit
+    that changes only push outputs, logs and documents (the commit that adds freeze_F2.json)."""
+    monkeypatch.setattr(pq, "freeze_tracked", lambda worktree: True)
+    frozen = "f" * 40
+    freeze_toy.write_freeze(world.root, frozen)
+    changed = ["results/dev_lk_push/freeze_F2.json"] + (["src/train_gnn.py"] if case == "later_code" else [])
+    monkeypatch.setattr(push_io, "commit_facts", lambda f, commit="HEAD", repo=None: {
+        "frozen": frozen, "commit": COMMIT, "ancestor": True, "changed": changed})
+    if case == "not_json":
+        (world.root / "freeze_F2.json").write_text("{")
+    elif case == "old_format":
+        (world.root / "freeze_F2.json").write_text(json.dumps({"commit": frozen, "winners_sha256": "0" * 64}))
+    elif case == "changed_file":
+        with open(world.root / "selection" / "winners.csv", "a") as fh:
+            fh.write("0,0,gnn,a000000001,gcn,1000,False,ok\n")
+    q = make_queue(world, [("j1", "A", argv("_xx_o", sealed=("--outer-after-f2",)))], allow_outer=True)
+    if match is None:
+        assert q.run() == 0 and len(calls(world)) == 1
+    else:
+        with pytest.raises(SystemExit, match=match):
+            q.run()
+        assert calls(world) == []
 
 
 def test_jobs_file_refusals(world, monkeypatch):

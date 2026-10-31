@@ -8,16 +8,20 @@ The scoring runs once, after F2. These tests run it only on synthetic worlds wit
   cases; Holm runs over exactly the 4 (bar, clock) pairs; df = 9 for 2 fold seeds x 5 folds;
 * ensembles average predictions (not errors), and each fold uses its own w;
 * the graph reading matches planted "helps" and "no effect" cases;
-* it refuses to run (before it reads any outer-test prediction) without the freeze file, with a
-  changed frozen file, an S5 run from another commit or tree, changed scoring code, or an
-  earlier scoring; every outer-test row must be scored;
-* the inputs are checked: the selection files, the S5 fits (status ok, outer predictions, all
-  reps), each winner's k and arch, and the 10k-CpG ElasticNet files (folds, ages, one version);
+* it refuses to run (before it reads any outer-test prediction) without the freeze file (in
+  push_io's format), with a changed frozen file, an S5 run from another commit or tree (a later
+  commit that changes only push outputs passes: push_io's S5 commit rule), changed scoring code,
+  or an earlier scoring; every outer-test row must be scored;
+* the inputs are checked: the selection files (every winner and w with status ok), the S5 fits
+  (status ok, outer predictions, all reps), each winner's k and arch, and the 10k-CpG ElasticNet
+  files (folds, ages, one version); the fold units whose GNN winner came from the gate fallback
+  are named in winners_used.csv, the manifest and the console;
 * every output names the MAE scale and the ElasticNet version (and the anchor of an anchored GNN
   or MLP); the manifest lists the S5 run folders that were not scored.
 
 A world: 12 cohorts (one is GSE147740) with folds lso_s0-s9, the C10 files (winners.csv,
-blend_w.csv), a registry and freeze_F2.json, and S5 runs written with push_io's InnerWriter (kind
+blend_w.csv, frozen_rstar.json), a registry and freeze_F2.json (push_io's writer), and S5 runs
+written with push_io's InnerWriter (kind
 outer), all in a temporary results folder (``push_io.RESULTS_DIR`` is moved; ``git_state`` and
 the git checks are replaced, the test seams). Every prediction is age + a planted error per
 (fold seed, cohort); the reps of the networks add -3, 0 and +3 years, which cancel in the ensemble.
@@ -67,6 +71,7 @@ CONFIGS = {"A": config("gcn", "G1"), "B": config("gin", "G3", skip_init=1),
            "M": config("mlp", "mlp", mlp_width=128, skip_init=1),           # an anchored MLP (amendment 2)
            "E": config("menet", "enet", l1_ratio=0.5, max_iter=2000)}
 ARM_MODEL = {"comethyl": "", "rewired": "_rewired", "er": "_er", "empty": "_empty"}
+FALLBACK = {(1, 2)}            # fold units whose GNN winner came from C10's gate fallback
 
 
 def gnn_winner(s, f) -> str:
@@ -179,16 +184,17 @@ def build_world(root: Path, effects: dict, mp, big: int = SIZE, frozen_seeds=(),
     for s, f in units:
         for clock, key in (("gnn", gnn_winner(s, f)), ("mlp", "M"), ("enet", "E")):
             W.append({"fold_seed": s, "fold": f, "clock": clock, "config_id": CONFIGS[key]["config_id"],
-                      "model": CONFIGS[key]["arch"], "k": 2000})
-        B += [{"fold_seed": s, "fold": f, "clock": "gnn", "w": w_gnn(s, f)},
-              {"fold_seed": s, "fold": f, "clock": "mlp", "w": w_mlp(s, f)}]
+                      "model": CONFIGS[key]["arch"], "k": 2000,
+                      "gate_fallback": clock == "gnn" and (s, f) in FALLBACK, "status": "ok"})
+        B += [{"fold_seed": s, "fold": f, "clock": "gnn", "w": w_gnn(s, f), "status": "ok"},
+              {"fold_seed": s, "fold": f, "clock": "mlp", "w": w_mlp(s, f), "status": "ok"}]
     pd.DataFrame(W).to_csv(push / "selection" / "winners.csv", index=False, lineterminator="\n")
     pd.DataFrame(B).to_csv(push / "selection" / "blend_w.csv", index=False, lineterminator="\n")
     (push / "registry.csv").write_text("kind,stage,config_id\nruns,S1,x\n", encoding="utf-8")
-    freeze = {"commit": COMMIT, "sha256": {n: ps.sha256_file(push / n) for n in ps.FREEZE_HASHED},
-              "frozen_rstar": {"config_id": CONFIGS["A"]["config_id"], "model": "gcn"}, "frozen_w": 0.6,
-              "runs": ["_xx_s1_g1"]}
-    (push / "freeze_F2.json").write_text(json.dumps(freeze, indent=2) + "\n", encoding="utf-8")
+    (push / "selection" / "frozen_rstar.json").write_text(json.dumps(
+        {"status": "ok", "rstar": {"config_id": CONFIGS["A"]["config_id"], "model": "gcn"}, "w": 0.6,
+         "frozen_enet": None, "inputs": {"runs": ["_xx_s1_g1"]}}) + "\n", encoding="utf-8")
+    push_io.write_freeze(COMMIT)
     fam = gnn_families or {}
     for k in ("A", "B"):
         CONFIGS[k]["family"] = fam.get(k, {"A": "G1", "B": "G3"}[k])
@@ -451,6 +457,10 @@ def test_outputs_name_the_mae_scale_and_the_enet_version(helps):
         ("Hstar", "Hmlp")}
     M = json.loads((out / "manifest.json").read_text())
     assert M["frozen_commit"] == COMMIT and set(M["enet_versions"]) == {"enet10k", "menet", "anchor"}
+    assert M["gate_fallback_units"] == [list(u) for u in sorted(FALLBACK)]
+    U = pd.read_csv(out / "winners_used.csv")
+    assert sorted(zip(U.fold_seed[U.gate_fallback], U.fold[U.gate_fallback], U.clock[U.gate_fallback])) == [
+        (s, f, "gnn") for s, f in sorted(FALLBACK)]
     assert M["outer_runs_not_scored"] == []
     assert M["enet_versions"]["menet"].endswith(f"refit in S5 run {RUNS[2]})")     # the run of its winners
     assert M["mae_scales"]["tests"] == ps.SCALE_COHORT
@@ -467,6 +477,8 @@ def test_cli_scores_once_and_is_deterministic(helps, tmp_path, monkeypatch, caps
     unscored = json.loads((push / "score" / "manifest.json").read_text())["outer_runs_not_scored"]
     assert [Path(u).name for u in unscored] == [FROZEN_RUN.lstrip("_")]
     assert "Primary test" in printed and ps.SCALE_COHORT in printed and "10k-CpG ElasticNet" in printed
+    assert "GNN winners from the gate fallback (no GNN family passed the per-unit gate; every GNN family was a " \
+           "candidate): s1 f2" in printed
     a, b = pd.read_csv(push / "score" / "primary.csv"), pd.read_csv(helps.out / "primary.csv")
     for col in ("mean_diff", "se_cluster", "p_cluster", "p_holm", "clock_pooled_mae", "bar_pooled_mae", "beats"):
         assert a[col].tolist() == b[col].tolist()
@@ -535,12 +547,22 @@ REFUSALS = {
                         "differs from the file frozen at F2"),
     "registry changed": (lambda push, mp: append(push / "registry.csv", "runs,S2,y\n"),
                          "differs from the file frozen at F2"),
+    "frozen_rstar changed": (lambda push, mp: append(push / "selection" / "frozen_rstar.json", "\n"),
+                             "frozen_rstar.json differs from the file frozen at F2"),
     "freeze without a hash": (lambda push, mp: (push / "freeze_F2.json").write_text(
-        json.dumps({"commit": COMMIT, "sha256": {"selection/winners.csv": "0"}})), "must hold the sha256"),
+        json.dumps({"commit": COMMIT, "sha256": {"selection/winners.csv": "0"}})), "is not a valid F2 freeze file"),
     "freeze without a commit": (lambda push, mp: (push / "freeze_F2.json").write_text(
-        json.dumps({"sha256": {}})), "no 40-hex 'commit'"),
+        json.dumps({"sha256": {}})), "'commit' is not a 40-hex commit"),
+    "freeze in an earlier draft's format": (lambda push, mp: (push / "freeze_F2.json").write_text(json.dumps(
+        {"commit": COMMIT, "winners_sha256": "0" * 64, "registry_sha256": "0" * 64})), "is not a valid F2 freeze"),
     "run from another commit": (lambda push, mp: edit_config(push, RUNS[1], commit="d" * 40),
                                 "not the frozen commit"),
+    "run from a later commit that changes code": (lambda push, mp: (
+        edit_config(push, RUNS[1], commit="d" * 40),
+        mp.setattr(push_io, "commit_facts", lambda frozen, commit="HEAD", repo=None: {
+            "frozen": COMMIT, "commit": "d" * 40, "ancestor": True,
+            "changed": ["results/dev_lk_push/freeze_F2.json", "src/train_gnn.py"]})),
+        "files changed since the frozen commit"),
     "run from a changed tree": (lambda push, mp: edit_config(push, RUNS[0], clean=False), "uncommitted changes"),
     "resumed from a changed tree": (lambda push, mp: edit_config(push, RUNS[2], resumes=[{"clean": False}]),
                                     "uncommitted changes"),
@@ -570,6 +592,27 @@ def test_refuses_before_reading_any_outer_prediction(helps, tmp_path, monkeypatc
         ps.score(RUNS, samples=helps.samples)
     assert read == []
     assert not (push / "score").exists() or case == "already scored"
+
+
+def test_s5_runs_may_come_from_a_later_commit_that_changes_only_push_outputs(helps, tmp_path, monkeypatch):
+    """freeze_F2.json is committed after F2, so the S5 runs are made at a later commit: the gate
+    takes it when it changes only push outputs, logs and documents (push_io's S5 commit rule,
+    the rule of train_gnn's and matched_enet's S5 gates)."""
+    push = copy_world(helps, tmp_path, monkeypatch)
+    later = "d" * 40
+    for tag in RUNS:
+        edit_config(push, tag, commit=later)
+    seen = []
+
+    def facts(frozen, commit="HEAD", repo=None):
+        """git facts of the later commit: it adds freeze_F2.json and a log only."""
+        seen.append((frozen, commit))
+        return {"frozen": COMMIT, "commit": later, "ancestor": True,
+                "changed": ["results/dev_lk_push/freeze_F2.json", "log/2026-11-20_lk_f2.md"]}
+
+    monkeypatch.setattr(push_io, "commit_facts", facts)
+    assert ps.check_gate([ps.as_run_dir(r) for r in RUNS])["commit"] == COMMIT
+    assert seen == [(COMMIT, later)] * len(RUNS)
 
 
 def test_refuses_a_run_that_is_not_an_s5_run(helps, tmp_path, monkeypatch):
@@ -625,6 +668,15 @@ SELECTION_FAULTS = {
     "a missing column": ("winners.csv", lambda T: T.drop(columns="k"), "lacks the columns"),
     "a missing w": ("blend_w.csv", lambda T: T.iloc[1:], "has no"),
     "a w above 1": ("blend_w.csv", lambda T: T.assign(w=T.w + 1.0), "outside"),
+    "a unit without a gnn winner": ("winners.csv", lambda T: T.assign(
+        status=np.where((T.clock == "gnn") & (T.fold == 3), "no_candidate", T.status)), "without status ok"),
+    "a w that waits for reps": ("blend_w.csv", lambda T: T.assign(
+        status=np.where(T.fold == 1, "needs_reps", T.status), w=np.where(T.fold == 1, np.nan, T.w)),
+        "without status ok"),
+    "no fallback flag": ("winners.csv", lambda T: T.drop(columns="gate_fallback"), "lacks the columns"),
+    "a blank fallback flag": ("winners.csv", lambda T: T.assign(gate_fallback=np.where(T.fold == 0, np.nan,
+                                                                                      T.gate_fallback)),
+                              "gate_fallback must be True or False"),
 }
 
 

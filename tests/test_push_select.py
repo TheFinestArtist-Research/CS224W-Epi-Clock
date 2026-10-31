@@ -10,7 +10,12 @@ and C10b, with amendments 4, 8, 11, 15 and 16 and interface point 2).
 * The frozen R* waits until every shortlisted GNN config has its 3-rep ensemble (or a failed
   fit).
 * Per-unit gate (amendment 4): other fold units' predictions change neither the winner nor w of
-  a fold unit, except through the go/no-go; with the pooled gate they can.
+  a fold unit, except through the go/no-go; with the pooled gate they can. The gate only prunes:
+  where the push goes but no GNN family passes at a fold unit, every GNN family is a candidate
+  there (``NESTED_GATE_EMPTY`` "all_families", flagged gate_fallback; "no_winner" is the other
+  option).
+* A failed fit and a later successful retry of the same fit (the eval batch is not part of
+  config_id) count as one ok fit: the config is complete and the config counts stay equal.
 * w is the grid argmin with the tie rule, and the clock and ElasticNet rows must be the same.
 * sec_ configs are never selected and never merged with the G1 row whose config_id they share.
 * Primary families: the parsed arch, graph kind and graph rules are checked (amendment 15).
@@ -20,7 +25,7 @@ and C10b, with amendments 4, 8, 11, 15 and 16 and interface point 2).
 * End to end, on runs written with push_io's InnerWriter and collected into a registry: the
   outputs, the guards on the inputs (folders, file names, columns, a stale registry, scores
   that differ from the registry, reps under another family), the --replace guard and the F2
-  freeze.
+  freeze (``--freeze``, push_io's format); C11's reader takes C10's winners.csv and blend_w.csv.
 
 All synthetic, on the CPU, in a temporary results folder (``push_io.RESULTS_DIR`` is moved), with
 ``git_state`` replaced. Run from the repo root::
@@ -172,6 +177,7 @@ def row(frame, **match) -> pd.Series:
 def test_constants():
     """The PENDING defaults and the fixed design of the push."""
     assert ps.NESTED_GATE == "per_unit" and ps.SELECTION_SCORE == "standard"        # recommended defaults
+    assert ps.NESTED_GATE_EMPTY == "all_families" and ps.NESTED_GATE_EMPTIES == ("all_families", "no_winner")
     assert ps.ROTATIONS == push_rotations.ROTATIONS == (0, 1, 2)
     assert len(ps.FOLD_UNITS) == 10 and ps.FOLD_SEEDS == (0, 1)
     assert ps.W_GRID[0] == 0.0 and ps.W_GRID[-1] == 1.0 and len(ps.W_GRID) == 21 and 0.5 in ps.W_GRID
@@ -262,7 +268,8 @@ def test_gate_passes_at_030_and_fails_at_031(gap, passes):
 
 
 def test_per_unit_gate_fails_at_one_fold_unit_only():
-    """Pooled gap 0.30 (passes); at (1, 4) the unit gap is 0.31 (no GNN candidate there)."""
+    """Pooled gap 0.30 (passes); at (1, 4) the unit gap is 0.31: no GNN family passes there, so
+    the gate fallback makes every GNN family a candidate at (1, 4), flagged gate_fallback."""
     at = {(1, 4): 4.31}
     L = 4.0 + (3.0 - 0.31) / 9                                         # the mean over 10 units is 4.30
     out = select([enet(L=4.0), gnn("G1", "a000000001", const(L, at=at))])
@@ -270,12 +277,65 @@ def test_per_unit_gate_fails_at_one_fold_unit_only():
     assert bool(row(G, gate="pooled", family="G1").passes)
     per = G[(G.gate == "per_unit") & (G.family == "G1")].set_index(["fold_seed", "fold"])
     assert not per.loc[(1, 4), "passes"] and per.drop(index=(1, 4)).passes.all()
+    assert per.loc[(1, 4), "gate_fallback"] and not per.drop(index=(1, 4)).gate_fallback.any()
+    assert not G[G.gate == "pooled"].gate_fallback.any()
     W = out["winners.csv"].set_index(["fold_seed", "fold", "clock"])
-    assert W.loc[(1, 4, "gnn"), "status"] == "no_candidate" and W.loc[(1, 4, "gnn"), "n_candidates"] == 0
+    assert W.loc[(1, 4, "gnn"), "status"] == "ok" and W.loc[(1, 4, "gnn"), "config_id"] == "a000000001"
+    assert W.loc[(1, 4, "gnn"), "gate_fallback"] and W.gate_fallback.sum() == 1
     assert W.loc[(0, 0, "gnn"), "config_id"] == "a000000001"
+    assert out["frozen_rstar.json"]["gate_fallback_units"] == [[1, 4]]
+    assert "gate fallback (all_families): no GNN family passed the per-unit gate at s1 f4" in "\n".join(
+        ps.summary_lines(out))
+    # The other answer ("no_winner"): no GNN candidate at (1, 4), and nothing is flagged.
+    nw = select([enet(L=4.0), gnn("G1", "a000000001", const(L, at=at))], nested_gate_empty="no_winner")
+    W1 = nw["winners.csv"].set_index(["fold_seed", "fold", "clock"])
+    assert W1.loc[(1, 4, "gnn"), "status"] == "no_candidate" and W1.loc[(1, 4, "gnn"), "n_candidates"] == 0
+    assert not W1.gate_fallback.any() and not nw["gate.csv"].gate_fallback.any()
+    assert nw["frozen_rstar.json"]["gate_fallback_units"] == []
     # With the pooled gate (the other option of amendment 4) the fold unit has its winner.
     W2 = select([enet(L=4.0), gnn("G1", "a000000001", const(L, at=at))], nested_gate="pooled")["winners.csv"]
-    assert (W2[W2.clock == "gnn"].status == "ok").all()
+    assert (W2[W2.clock == "gnn"].status == "ok").all() and not W2.gate_fallback.any()
+
+
+def test_the_gate_fallback_takes_every_gnn_family_ungated():
+    """G1 passes the pooled gate (the push goes) but fails at (0, 1); G3 fails the pooled gate
+    and at (0, 1) too, but is the best GNN there: under the fallback every GNN family is a
+    candidate, so G3's config wins (0, 1). Elsewhere G3 is no candidate. The MLP is never gated."""
+    A = gnn("G1", "a000000001", const(4.2, at={(0, 1): 4.5}))
+    C = gnn("G3", "c000000001", const(4.6, at={(0, 1): 4.35}), residual=True)
+    C.model = "enet+gcn@k=1000"
+    out = select([enet(L=4.0), A, C, mlp("m000000001", 5.0)])
+    G = out["gate.csv"]
+    assert bool(row(G, gate="pooled", family="G1").passes) and not row(G, gate="pooled", family="G3").passes
+    g01 = G[(G.gate == "per_unit") & (G.fold_seed == 0) & (G.fold == 1)].set_index("family")
+    assert not g01.loc[["G1", "G3"], "passes"].any() and g01.loc[["G1", "G3"], "gate_fallback"].all()
+    assert not g01.loc["mlp", "gate_fallback"]
+    W = out["winners.csv"].set_index(["fold_seed", "fold", "clock"])
+    assert W.loc[(0, 1, "gnn"), "config_id"] == "c000000001" and W.loc[(0, 1, "gnn"), "n_candidates"] == 2
+    assert all(W.loc[(s, f, "gnn"), "config_id"] == "a000000001" for s, f in UNITS if (s, f) != (0, 1))
+    assert (W.xs("mlp", level="clock").config_id == "m000000001").all()          # 5.0: far outside the gate
+    assert out["frozen_rstar.json"]["gate_fallback_units"] == [[0, 1]]
+
+
+def test_a_failed_fit_and_its_later_retry_count_as_one_ok_fit():
+    """Interface point 3: run _xx_t stopped one fit of M2 with an eval OOM (exit_6); run
+    _xx_t_eb256 refit it with half the eval batch (same config_id). The selection uses the ok
+    fit: M2 is complete, it wins as in a world without the failure, and the counts stay equal."""
+    world = [enet(L=4.0), gnn("G1", "a000000001", 4.2), mlp("m000000001", 4.5), mlp("m000000002", 4.4)]
+    P, fits = pure_world(world)
+    clean = ps.selection(fits, ps.cohort_errors(P), lambda keys: P[ps.in_keys(P, ps.CONFIG + ["arm"], keys)])
+    key = (fits.config_id == "m000000002") & (fits.fold_seed == 0) & (fits.fold == 2) & (fits.rotation == 1)
+    failed = fits[key].assign(status="exit_6", val_mae_cohort=np.nan, val_mae_pooled=np.nan)
+    fits2 = pd.concat([fits[~key], failed, fits[key].assign(run_tag="_xx_t_eb256")], ignore_index=True)
+    P2 = P.assign(run_tag=np.where((P.config_id == "m000000002") & (P.fold_seed == 0) & (P.fold == 2)
+                                   & (P.rotation == 1), "_xx_t_eb256", P.run_tag))
+    out = ps.selection(fits2, ps.cohort_errors(P2), lambda keys: P2[ps.in_keys(P2, ps.CONFIG + ["arm"], keys)])
+    for name in ("winners.csv", "gate.csv", "shortlist.csv", "blend_w.csv", "scores_unit.csv"):
+        pd.testing.assert_frame_equal(out[name].reset_index(drop=True), clean[name].reset_index(drop=True))
+    assert out["frozen_rstar.json"]["complete_configs"] == clean["frozen_rstar.json"]["complete_configs"] == {
+        "gnn": 1, "mlp": 2, "enet": 1}
+    c2 = row(out["scores_config.csv"], config_id="m000000002", reps="0")
+    assert c2.complete and (c2.n_fits_ok, c2.n_fits_failed) == (30, 0)
 
 
 def test_per_unit_gate_uses_only_configs_complete_at_the_fold_unit():
@@ -293,7 +353,10 @@ def test_per_unit_gate_uses_only_configs_complete_at_the_fold_unit():
     g11 = row(G, gate="per_unit", family="G1", fold_seed=1, fold=1)
     assert not g11.passes and g11.best_config_id == "a000000001" and g11.n_configs == 1
     W = out["winners.csv"].set_index(["fold_seed", "fold", "clock"])
-    assert W.loc[(0, 0, "enet"), "config_id"] == "e000000001" and W.loc[(1, 1, "gnn"), "status"] == "no_candidate"
+    assert W.loc[(0, 0, "enet"), "config_id"] == "e000000001"
+    # No family passes at (1, 1): by the gate fallback A is the one GNN candidate complete there.
+    w11 = W.loc[(1, 1, "gnn")]
+    assert w11.gate_fallback and w11.config_id == "a000000001" and w11.n_candidates == 1
 
 
 def test_winners_follow_the_tie_break_rule():
@@ -645,6 +708,9 @@ def test_xsel_is_reported_but_does_not_choose():
     C = out["scores_config.csv"]
     assert row(C, config_id="a000000001", reps="0").val_mae_cohort_xsel == pytest.approx(4.6)
     assert set(out["winners.csv"].query("clock == 'gnn'").config_id) == {"a000000001"}
+    G = out["gate.csv"]                                                  # the gate and the shortlist too
+    assert set(G.score) == {"val_mae_cohort"} and row(G, gate="pooled", family="G1").best_score == pytest.approx(4.1)
+    assert out["shortlist.csv"].config_id.tolist() == ["a000000001", "b000000001"]
     x = select([E, A, B], score="xsel")
     assert set(x["winners.csv"].query("clock == 'gnn'").config_id) == {"b000000001"}
     assert row(x["gate.csv"], gate="pooled", family="G1").best_score == pytest.approx(4.3)
@@ -813,12 +879,12 @@ def test_end_to_end_selection(push, capsys):
 
     W = read["winners.csv"].set_index(["fold_seed", "fold", "clock"])
     for s, f in UNITS:
-        gnn_id = W.loc[(s, f, "gnn"), "config_id"]
-        want = None if (s, f) == (1, 4) else ids["B"] if (s, f) == (0, 3) else ids["A"]
-        assert (gnn_id if isinstance(gnn_id, str) else None) == want
+        want = ids["B"] if (s, f) == (0, 3) else ids["A"]                    # (1, 4): by the gate fallback
+        assert W.loc[(s, f, "gnn"), "config_id"] == want
         assert W.loc[(s, f, "mlp"), "config_id"] == (ids["M1"] if (s, f) == (0, 2) else ids["M2"])
         assert W.loc[(s, f, "enet"), "config_id"] == ids["E1"]
-    assert W.loc[(1, 4, "gnn"), "status"] == "no_candidate"
+    assert (W.status == "ok").all() and W.loc[(1, 4, "gnn"), "n_candidates"] == 3     # A, B and G3's C
+    assert W.gate_fallback.tolist() == [(s, f, c) == (1, 4, "gnn") for s, f, c in W.index]
     assert set(W.family.dropna()) == {"G1", "mlp", "enet"}
 
     S = read["shortlist.csv"]
@@ -834,8 +900,7 @@ def test_end_to_end_selection(push, capsys):
     assert not m2.complete and m2.n_fits_failed == 1
 
     B = read["blend_w.csv"]
-    assert row(B, fold_seed=1, fold=4, blend="H_star").status == "no_winner"
-    assert set(B[~((B.fold_seed == 1) & (B.fold == 4) & (B.blend == "H_star"))].status) == {"ok"}
+    assert set(B.status) == {"ok"}
 
     def best_w(L):
         """The grid argmin for a clock of level L against E1 (sign -1, level 4.0)."""
@@ -848,6 +913,7 @@ def test_end_to_end_selection(push, capsys):
 
     fr = json.loads((out / "frozen_rstar.json").read_text())
     assert fr["status"] == "ok" and fr["push_go"] and fr["nested_gate"] == "per_unit"
+    assert fr["nested_gate_empty"] == "all_families" and fr["gate_fallback_units"] == [[1, 4]]
     assert fr["rstar"]["config_id"] == ids["B"] and fr["rstar"]["family"] == "G1" and not fr["rstar"]["anchored"]
     assert fr["frozen_enet"]["config_id"] == ids["E1"] and fr["passing_families_pooled"] == ["G1"]
     assert fr["complete_configs"] == {"gnn": 3, "mlp": 1, "enet": 2}           # M2 has a failed fit
@@ -863,6 +929,17 @@ def test_end_to_end_selection(push, capsys):
     for name in ("winners.csv", "shortlist.csv"):
         assert not read[name].family.fillna("").str.startswith("sec_").any()
 
+    # C11 reads C10's files as they are: a winner of every clock and a w of every blend at every
+    # fold unit, with the clock labels gnn, mlp and enet and the fallback flag.
+    import push_score
+
+    winners, blend = push_score.read_selection()
+    assert sorted(winners) == sorted((s, f, c) for s, f in UNITS for c in ("gnn", "mlp", "enet"))
+    assert sorted(blend) == sorted((s, f, c) for s, f in UNITS for c in push_score.BLEND_CLOCKS)
+    assert [k for k, w in winners.items() if w["gate_fallback"]] == [(1, 4, "gnn")]
+    assert winners[(0, 3, "gnn")]["config_id"] == ids["B"] and blend[(0, 0, "mlp")] == row(
+        B, fold_seed=0, fold=0, blend="H_MLP").w
+
 
 def test_rerun_is_identical_and_a_changed_selection_needs_replace(push, monkeypatch):
     """A rerun writes the same bytes; a change of the winners needs --replace; F2 freezes all."""
@@ -872,16 +949,51 @@ def test_rerun_is_identical_and_a_changed_selection_needs_replace(push, monkeypa
     first = {p.name: p.read_bytes() for p in out.iterdir()}
     ps.main([])
     assert {p.name: p.read_bytes() for p in out.iterdir()} == first
-    monkeypatch.setattr(ps, "NESTED_GATE", "pooled")                     # (1, 4) gets a GNN winner
+    monkeypatch.setattr(ps, "NESTED_GATE_EMPTY", "no_winner")            # (1, 4) loses its GNN winner
     with pytest.raises(SystemExit, match="winners.csv"):
         ps.main([])
     assert (out / "winners.csv").read_bytes() == first["winners.csv"]   # nothing written
     ps.main(["--replace"])
     W = pd.read_csv(out / "winners.csv", dtype={"config_id": str})
-    assert row(W, fold_seed=1, fold=4, clock="gnn").config_id == ids["A"]
+    assert row(W, fold_seed=1, fold=4, clock="gnn").status == "no_candidate"
     push_io.freeze_path().write_text("{}\n")
     with pytest.raises(SystemExit, match="frozen at F2"):
         ps.main(["--replace"])
+
+
+def test_freeze_writes_push_ios_format_once(push, monkeypatch, capsys):
+    """--freeze (F2) writes freeze_F2.json with push_io's writer for the selection as written: the
+    commit, the sha256 of the registry, the selection files and the S5 --fold-models files, and
+    the frozen R* and w. It needs a clean tree and an unchanged selection, and runs once."""
+    root, ids = push
+    ps.main([])
+    out = root / "selection"
+    s5 = out / "s5_gnn.csv"
+    s5.write_text("fold_seed,fold,model,config_id\n0,0,gcn@k=1000," + ids["A"] + "\n")
+    with pytest.raises(SystemExit):
+        ps.main(["--fold-models", str(s5)])                               # only with --freeze
+    monkeypatch.setattr(push_io, "git_state", lambda repo=None: {**FAKE_GIT, "clean": False})
+    with pytest.raises(SystemExit, match="uncommitted changes"):
+        ps.main(["--freeze"])
+    monkeypatch.setattr(push_io, "git_state", lambda repo=None: dict(FAKE_GIT))
+    blend = (out / "blend_w.csv").read_bytes()
+    (out / "blend_w.csv").write_bytes(blend + b"\n")
+    with pytest.raises(SystemExit, match="blend_w.csv.*changed after this script wrote them"):
+        ps.main(["--freeze"])
+    (out / "blend_w.csv").write_bytes(blend)
+    ps.main(["--freeze", "--fold-models", str(s5)])
+    assert "commit it before S5" in capsys.readouterr().out
+    doc = push_io.read_freeze()
+    fr = json.loads((out / "frozen_rstar.json").read_text())
+    assert doc["commit"] == FAKE_GIT["commit"] and doc["fold_models"] == ["selection/winners.csv",
+                                                                          "selection/s5_gnn.csv"]
+    assert doc["frozen_rstar"] == fr["rstar"] and doc["frozen_w"] == fr["w"] and doc["runs"] == fr["inputs"]["runs"]
+    assert doc["sha256"]["selection/winners.csv"] == fr["outputs"]["winners.csv"]
+    assert doc["sha256"]["registry.csv"] == fr["inputs"]["registry_sha256"]
+    with pytest.raises(SystemExit, match="F2 happens once"):
+        ps.main(["--freeze"])
+    with pytest.raises(SystemExit, match="frozen at F2"):
+        ps.main([])
 
 
 def test_input_guards(push, tmp_path):

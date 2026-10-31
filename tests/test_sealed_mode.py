@@ -19,8 +19,10 @@ test result is made before F2. These tests run ``train_gnn.main()`` on the golde
 7. --smoke writes time and memory only (smoke.csv), with every epoch run.
 Also: failed fits get a status row and the run goes on (amendment 8); --gpu-mem-fraction is
 applied in push mode (amendment 9); config_ids hold only the knobs that act on each model
-(amendment 5, interface note 1); the push cross-fit replaces the pilot's only in push mode;
-each distinct per-model k gets its own preparation; --fold-models picks the models of each unit.
+(amendment 5, interface note 1) and never the eval batch, so a resume with half the eval batch
+continues the same configs; the fit rows carry the eval batch and the xsel score; the push
+cross-fit replaces the pilot's only in push mode; each distinct per-model k gets its own
+preparation; --fold-models picks the models of each unit.
 
 Run from the repo root (CUDA hidden)::
 
@@ -239,6 +241,11 @@ def test_outputs_hold_no_test_rows_or_metrics(spied, world, shared_list, seed, f
     nn = fits[fits.val_mae.notna()]
     assert set(nn.model) == set(st.MODELS) - {"enet"} and len(nn) == 3 * 2 * (len(st.MODELS) - 1)
     assert (nn.val_mae == nn.val_mae_pooled).all()
+    # Amendment 11: the neural nets' rows carry val_mae_cohort_xsel (for disclosure; it needs two
+    # va cohorts), and their eval batch, a cost column outside config_id.
+    two = nn.n_val_cohorts >= 2
+    assert two.any() and np.isfinite(nn.val_mae_cohort_xsel[two]).all() and nn.val_mae_cohort_xsel[~two].isna().all()
+    assert set(nn.eval_batch) == {512} and fits[fits.val_mae.isna()].eval_batch.isna().all()
     assert fits.val_mae_cohort.notna().all() and set(fits.n_val) == {len(pd.read_csv(out / "rows" / f"{u}.csv"))
                                                                       for u in units}
     cfg = push_io.read_config(out)
@@ -383,6 +390,35 @@ def test_resume_equals_an_uninterrupted_run(spied, world, shared_list, tmp_path)
     # A resume with other args stops before any data is loaded.
     with pytest.raises(SystemExit, match="differ from the stopped run"):
         st.run_main(world, tmp_path, st.argv(0, 0, shared=shared_list.path, extra=["--resume", "--epochs", "3"]))
+
+
+def test_a_resume_may_halve_the_eval_batch(world, shared_list, tmp_path):
+    """push_queue's exit-6 retry: the stopped run is resumed in place with half the eval batch.
+    The eval batch is a resource setting, so the configs and their ids stay; each fit row keeps
+    the eval batch it ran with, and config.json records the change."""
+    import push_io
+    import train_gnn
+
+    real, calls = train_gnn.fit_one, []
+
+    def crash_on_2nd(prep, name, run_args, rep=0, store=None):
+        """Fit as usual, but stop the process at the 2nd fit."""
+        calls.append(name)
+        if len(calls) == 2:
+            raise RuntimeError("simulated crash")
+        return real(prep, name, run_args, rep=rep, store=store)
+
+    args = st.argv(0, 0, models=("mlp", "gcn"), rotations=(0,), reps=(0,), shared=shared_list.path)
+    with pytest.raises(RuntimeError, match="simulated crash"):
+        st.run_main(world, tmp_path, args, [(train_gnn, "fit_one", crash_on_2nd)])
+    out = tmp_path / "results" / "dev_lk_push" / "runs" / "xx_t"
+    before = (out / "configs.csv").read_bytes()
+    st.run_main(world, tmp_path, args + ["--resume", "--eval-batch", "256"])
+    assert (out / "configs.csv").read_bytes() == before                    # the same configs and ids
+    F = push_io.read_fits(out / "inner_fits.csv")
+    assert list(zip(F.model, F.eval_batch, F.status)) == [("mlp", 512, "ok"), ("gcn", 256, "ok")]
+    cfg = push_io.read_config(out)
+    assert cfg["finished"] and cfg["args"]["eval_batch"] == 512 and cfg["resumes"][0]["eval_batch"] == 256
 
 
 # ---------------------------------------------------------------------------------------------
@@ -538,8 +574,9 @@ def test_config_ids_hold_only_the_knobs_that_act_on_each_model(monkeypatch):
     assert changed(["--lr", "3e-3"]) == ["gcn", "gcn_rewired", "mlp"]     # not the enet+ correction
     assert changed(["--res-lr", "3e-3"]) == ["enet+mlp"]
     assert changed(["--epochs", "40"]) == ["enet+mlp", "gcn", "gcn_rewired", "mlp"]
-    assert changed(["--eval-batch", "128"]) == ["enet+mlp", "gcn", "gcn_rewired", "mlp"]
+    assert changed(["--eval-batch", "128"]) == []                        # a resource setting, like the device
     assert changed(["--lgbm-jobs", "2"]) == ["lgbm"]
+    assert changed(["--lgbm-lr", "0.1"]) == ["lgbm"]                       # a LightGBM knob: LightGBM only
     assert changed(["--icc-gammas", "0", "1"]) == []                      # only enet@icc uses them
     assert changed(["--k", "60"]) == sorted(models)
     assert changed(["--max-missing", "0.2"]) == sorted(models)
@@ -548,10 +585,18 @@ def test_config_ids_hold_only_the_knobs_that_act_on_each_model(monkeypatch):
     assert ids_for(["mlp"], shared="other")["mlp"] != base["mlp"]          # the shared list changes the rows
     assert ids_for(["mlp@lr=0.003"])["mlp@lr=0.003"] == ids_for(["mlp"], ["--lr", "0.003"])["mlp"]
 
-    # Interface note 1: once the readout rank lands, "--rank 4 --models mlp gcn" keeps the MLP's id.
+    # Interface note 1: "--rank 4 --models mlp gcn" and "--lgbm-lr 0.1 --models mlp lgbm" keep the
+    # MLP's id (knob_applies decides which knobs enter a model's settings).
     monkeypatch.setattr(train_gnn, "PENDING_KNOBS", {})
     ranked = ids_for(("mlp", "gcn"), ["--rank", "4"])
     assert ranked["mlp"] == base["mlp"] and ranked["gcn"] != base["gcn"]
+    boosted = ids_for(("mlp", "lgbm"), ["--lgbm-lr", "0.1"])
+    assert boosted["mlp"] == base["mlp"] and boosted["lgbm"] != base["lgbm"]
+    for m in ("mlp", "gcn"):                                                  # no foreign knob in the settings
+        args = train_gnn.build_parser().parse_args(["--val-only", "--models", m, "--rank", "4", "--lgbm-lr", "0.1"])
+        keys = set(train_gnn.push_settings(m, args, "abc")) & set(train_gnn.KNOB_SCOPE)
+        residual, arch, _ = train_gnn.parse_model(m)
+        assert all(train_gnn.knob_applies(k, residual, arch) for k in keys), m
 
 
 def test_the_push_crossfit_replaces_the_pilot_call_only_in_push_mode(world, monkeypatch):

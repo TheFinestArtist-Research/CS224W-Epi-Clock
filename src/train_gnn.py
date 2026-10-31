@@ -304,8 +304,9 @@ def knob_applies(key: str, residual: bool, arch: str) -> bool:
 def model_args(name: str, args: argparse.Namespace) -> argparse.Namespace:
     """Copy of ``args`` with the ``@key=value,...`` settings of a model name applied.
 
-    Raises ValueError for a setting that does not act on this model (``KNOB_SCOPE``), and
-    NotImplementedError for a push knob whose code has not landed yet (``PENDING_KNOBS``).
+    Raises ValueError for a setting that does not act on this model (``KNOB_SCOPE``) or a
+    non-integer value of an integer setting (``mlp@cosine=0.5``), and NotImplementedError for a
+    push knob whose code has not landed yet (``PENDING_KNOBS``).
     """
     _, _, spec = name.partition("@")
     out = copy.copy(args)
@@ -323,7 +324,10 @@ def model_args(name: str, args: argparse.Namespace) -> argparse.Namespace:
         if key not in TUNABLE:
             raise ValueError(f"{name}: {key!r} cannot be set per model; choose from {TUNABLE + tuple(INPUTS)}")
         current = getattr(args, key) if hasattr(args, key) else PUSH_KNOBS.get(key, 0.0)
-        setattr(out, key, type(current)(float(value)) if isinstance(current, int) else float(value))
+        number = float(value)
+        if isinstance(current, int) and not number.is_integer():
+            raise ValueError(f"{name}: {key}={value} must be a whole number (an integer setting is not rounded)")
+        setattr(out, key, type(current)(number) if isinstance(current, int) else number)
         explicit.append(key)
     residual, arch, _ = parse_model(name)
     if out.cell != "0" and arch == "genet":
@@ -1713,12 +1717,13 @@ def main() -> None:
     if args.qnorm_part != "both" and args.sample_norm != "quantile":
         ap.error("--qnorm-part needs --sample-norm quantile")
     check_pilot_closed(args)                            # before any data is loaded (S0 amendment 1)
-    for m in args.models:
-        parse_model(m)
-        k = model_args(m, args).k                       # fail early on a typo, an ignored or a pending setting
-        if k != args.k and not push_mode(args):         # fit_models would refuse it after the data load
-            raise SystemExit(f"{m}: a per-model k works only in sealed push runs; this run uses --k {args.k}")
-    check_run_knobs(args)
+    if not (push_mode(args) and args.fold_models):      # else set_push_models checks the --fold-models models
+        for m in args.models:
+            parse_model(m)
+            k = model_args(m, args).k                   # fail early on a typo, an ignored or a pending setting
+            if k != args.k and not push_mode(args):     # fit_models would refuse it after the data load
+                raise SystemExit(f"{m}: a per-model k works only in sealed push runs; this run uses --k {args.k}")
+        check_run_knobs(args)
     if args.gpu_mem_fraction and args.device.startswith("cuda") and torch.cuda.is_available():
         # At the cap the caching allocator frees its unused blocks and retries before it fails.
         torch.cuda.set_per_process_memory_fraction(args.gpu_mem_fraction)
@@ -1888,11 +1893,7 @@ def run_cli() -> None:
 
 S5_DROP_SHARED = True     # Q1 (PENDING, recommended): S5 refits leave the shared samples out too
 FOLD_MODELS_COLUMNS = ("fold_seed", "fold", "model")   # --fold-models: one row per model to fit
-FREEZE_FOLD_MODELS_KEY = "fold_models_sha256"   # freeze_F2.json: sha256 (or list) of S5 --fold-models
-FREEZE_REGISTRY_KEY = "registry_sha256"         # freeze_F2.json: sha256 of registry.csv
-# Paths that may differ between the frozen commit and the commit an S5 run starts from (the
-# commit that adds freeze_F2.json): push outputs, logs and documents, never code or inputs.
-S5_ALLOWED_CHANGES = ("results/dev_lk_push/", "log/", "reports/", "docs/")
+# The freeze file's format and the S5 commit rule are push_io's (read_freeze, s5_code_problems).
 # Failures that end one fit, not the run (S0 amendment 8): exit code and cause, as in run_cli.
 PUSH_FIT_ERRORS = ((FloatingPointError, EXIT_NON_FINITE, "a non-finite prediction"),
                    (nx.NetworkXAlgorithmError, EXIT_REWIRING, "the degree-preserving rewiring failed"),
@@ -2097,8 +2098,9 @@ def push_settings(name: str, args, shared_sha256: str | None) -> dict:
     only the settings that act on this model. Knobs outside the model's ``KNOB_SCOPE`` go (an MLP
     has no hidden size or readout rank, an "enet+" correction no lr), and so do run-level flags
     that act only on other models or options (LightGBM threads, the reliability exponents of
-    enet@icc, covariate and quantile options that are off, the neural nets' eval batch, --final
-    options). So "--rank 4 --models mlp gcn" gives the MLP the config_id it has without --rank.
+    enet@icc, covariate and quantile options that are off, --final options). So "--rank 4
+    --models mlp gcn" gives the MLP the config_id it has without --rank. The eval batch is a
+    resource setting, never in config_id (``push_io.ID_EXCLUDED``); the fit rows record it.
     """
     import push_io
 
@@ -2110,8 +2112,6 @@ def push_settings(name: str, args, shared_sha256: str | None) -> dict:
     gone = {"bench_drop_low_coverage", "smooth_lams"}   # --final only; senet only (not a push arch)
     if arch != "lgbm":
         gone.add("lgbm_jobs")
-    if arch not in ("mlp",) + CONVS:
-        gone.add("eval_batch")                          # batches the neural nets' predictions only
     if m.get("cell", "0") == "0":
         gone |= {"cell_reference", "cov_clip"}
     if m.get("icc", "none") == "none" or arch != "enet":
@@ -2190,7 +2190,8 @@ def s5_git_facts(frozen_commit: str, paths) -> dict:
     Returns ``head`` and ``clean`` (``push_io.git_state``), ``frozen`` (the full hash of
     ``frozen_commit``, or None if this clone does not have it), ``tracked`` ({path: True if
     committed}), ``ancestor`` (``frozen`` is HEAD or an ancestor of it) and ``changed`` (the paths
-    that differ between ``frozen`` and HEAD, without results/third_party/; None if unknown).
+    that differ between ``frozen`` and HEAD, without results/third_party/; None if unknown). The
+    last three come from ``push_io.commit_facts``, the git part of the shared S5 commit rule.
     """
     import subprocess
 
@@ -2202,8 +2203,7 @@ def s5_git_facts(frozen_commit: str, paths) -> dict:
         return subprocess.run(["git", "-C", str(AGENT_DIR), *a], capture_output=True)
 
     state = push_io.git_state()
-    r = git("rev-parse", "--verify", "--quiet", f"{frozen_commit}^{{commit}}")
-    frozen = r.stdout.decode().strip() if r.returncode == 0 else None
+    facts = push_io.commit_facts(frozen_commit, "HEAD", AGENT_DIR)
     tracked = {}
     for p in paths:
         try:
@@ -2212,67 +2212,44 @@ def s5_git_facts(frozen_commit: str, paths) -> dict:
             tracked[str(p)] = False
             continue
         tracked[str(p)] = git("ls-files", "--error-unmatch", "--", rel).returncode == 0
-    ancestor = frozen is not None and git("merge-base", "--is-ancestor", frozen, "HEAD").returncode == 0
-    changed = None
-    if frozen is not None:
-        d = git("diff", "--name-only", "--no-renames", frozen, "HEAD", "--", ".", ":(exclude)results/third_party")
-        changed = [x for x in d.stdout.decode().splitlines() if x] if d.returncode == 0 else None
-    return {"head": state["commit"], "clean": state["clean"], "frozen": frozen, "tracked": tracked,
-            "ancestor": ancestor, "changed": changed}
+    return {"head": state["commit"], "clean": state["clean"], "frozen": facts["frozen"], "tracked": tracked,
+            "ancestor": facts["ancestor"], "changed": facts["changed"]}
 
 
 def check_outer_gate(args) -> dict:
     """The F2 gate of an --outer-after-f2 (S5) run; stops unless every check passes.
 
-    Needs results/dev_lk_push/freeze_F2.json and registry.csv, both committed, and a clean tree.
-    The --fold-models file must be committed and its sha256 one of the freeze file's
-    ``fold_models_sha256``; registry.csv must match the freeze file's ``registry_sha256`` (F2
-    freezes the registry). The code must be the frozen code: HEAD is the freeze file's
-    ``commit``, or a later commit that changes only push outputs, logs and documents
-    (``S5_ALLOWED_CHANGES``), such as the commit that adds freeze_F2.json. Every --fold-models
-    row names its frozen config_id (:func:`push_plan`). Returns what config.json records.
+    Needs results/dev_lk_push/freeze_F2.json in push_io's format, with every file it hashes
+    unchanged (``push_io.read_freeze``: registry.csv, C10's selection files, the S5 --fold-models
+    files), committed together with registry.csv, and a clean tree. The --fold-models file must
+    be committed and be one of the freeze file's ``fold_models`` (by sha256). The code must be the
+    frozen code by the S5 commit rule (``push_io.s5_code_problems``): HEAD is the frozen commit,
+    or a later commit that changes only push outputs, logs and documents, such as the commit that
+    adds freeze_F2.json. Every --fold-models row names its frozen config_id (:func:`push_plan`).
+    Returns what config.json records.
     """
     import push_io
-    from push_shared import sha256_file
 
     path = push_io.freeze_path()
     if not path.exists():
         raise SystemExit(f"--outer-after-f2 (S5) runs only after F2: {path} does not exist")
     if not args.fold_models:
         raise SystemExit("--outer-after-f2 needs --fold-models (the per-fold winners frozen at F2)")
-    freeze = json.loads(path.read_text(encoding="utf-8"))
-    missing = [k for k in ("commit", FREEZE_FOLD_MODELS_KEY, FREEZE_REGISTRY_KEY) if not freeze.get(k)]
-    if missing:
-        raise SystemExit(f"{path.name} names no {missing}")
-    allowed = freeze[FREEZE_FOLD_MODELS_KEY]
-    allowed = [allowed] if isinstance(allowed, str) else list(allowed)
-    sha = sha256_file(args.fold_models)
-    if sha not in allowed:
-        raise SystemExit(f"--fold-models {args.fold_models}: sha256 {sha[:12]}... is not a file frozen at F2 "
-                         f"({FREEZE_FOLD_MODELS_KEY} in {path.name})")
+    freeze = push_io.read_freeze()
+    push_io.check_frozen_fold_models(freeze, args.fold_models)
     registry = push_io.registry_path()
-    if not registry.exists():
-        raise SystemExit(f"{registry} does not exist: the registry is committed before F2")
-    if sha256_file(registry) != freeze[FREEZE_REGISTRY_KEY]:
-        raise SystemExit(f"{registry.name} differs from the registry frozen at F2 ({FREEZE_REGISTRY_KEY})")
     facts = s5_git_facts(freeze["commit"], [path, registry, Path(args.fold_models)])
     if not facts["clean"]:
         raise SystemExit("--outer-after-f2 runs from a clean tree: commit or remove the uncommitted changes first")
     untracked = [p for p, ok in facts["tracked"].items() if not ok]
     if untracked:
         raise SystemExit(f"--outer-after-f2: commit these files first: {untracked}")
-    if facts["frozen"] is None:
-        raise SystemExit(f"the frozen commit {freeze['commit']} is not in this clone")
-    if facts["head"] != facts["frozen"]:
-        if not facts["ancestor"] or facts["changed"] is None:
-            raise SystemExit(f"HEAD {facts['head'][:12]} is not the frozen commit {facts['frozen'][:12]} or a "
-                             "later commit on top of it")
-        code = [p for p in facts["changed"]
-                if not (p.startswith(S5_ALLOWED_CHANGES) or ("/" not in p and p.endswith(".md")))]
-        if code:
-            raise SystemExit(f"files changed since the frozen commit {facts['frozen'][:12]}: {code[:5]}; S5 runs "
-                             "the frozen code and inputs")
-    return {"frozen_commit": facts["frozen"], "freeze_sha256": sha256_file(path), "s5_drop_shared": S5_DROP_SHARED}
+    problems = push_io.s5_code_problems(freeze["commit"], facts["frozen"], facts["head"], facts["ancestor"],
+                                        facts["changed"])
+    if problems:
+        raise SystemExit("--outer-after-f2: " + "; ".join(problems))
+    return {"frozen_commit": facts["frozen"], "freeze_sha256": push_io.sha256_file(path),
+            "s5_drop_shared": S5_DROP_SHARED}
 
 
 def push_feats(args, models, samples: pd.DataFrame, cpg_names: list, n_rows: int) -> dict:
@@ -2380,6 +2357,15 @@ def print_smoke(tag: str, row: dict) -> None:
           f"{show(row['ram_peak_gb'], '.2f')} GB, exit {row['exit_code']}", flush=True)
 
 
+def eval_batch_info(c: PushConfig, args) -> dict:
+    """The eval batch of a neural net's fit, as a fit-row column ({} for other models).
+
+    A resource setting, not part of config_id: a retry with a smaller one is the same config
+    (push_queue's exit-6 retry), so each fit row records the eval batch it ran with.
+    """
+    return {"eval_batch": int(args.eval_batch)} if c.arch == "mlp" or c.arch in CONVS else {}
+
+
 def record_failure(job: PushJob, unit: tuple, rep: int, c: PushConfig, failure: tuple, n_train: int,
                    seconds: float, prep_s: float | None, gpu: dict | None = None) -> None:
     """Record a fit that failed (S0 amendment 8): a status row (smoke: an exit code), and go on.
@@ -2397,7 +2383,8 @@ def record_failure(job: PushJob, unit: tuple, rep: int, c: PushConfig, failure: 
         push_io.write_smoke(job.out, job.smoke_rows)
         print_smoke(tag, row)
         return
-    info = {"model": c.model, "n_train": n_train, "time_s": round(seconds, 1), "error": error, **(gpu or {})}
+    info = {"model": c.model, "n_train": n_train, "time_s": round(seconds, 1), "error": error, **(gpu or {}),
+            **eval_batch_info(c, job.args)}
     if prep_s is not None:
         info["prep_s"] = round(prep_s, 1)
     status = push_io.exit_status(code)
@@ -2444,7 +2431,7 @@ def push_fit(job: PushJob, prep: Prep, c: PushConfig, unit: tuple, rep: int, te_
         return
     outer = job.kind == "outer"
     row = job.writer.write_fit(s, f, r, rep, c.config_id, c.arm, pred=preds["va"],
-                               info={**info, "models_sharing_prep": n_share},
+                               info={**info, "models_sharing_prep": n_share, **eval_batch_info(c, args)},
                                outer_pred=pd.Series(preds["te"], index=te_ids) if outer else None)
     gb = info.get("gpu_peak_reserved_gb", 0.0)
     if outer:                                           # S5: no score of any kind on the console

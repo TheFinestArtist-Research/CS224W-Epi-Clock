@@ -20,8 +20,11 @@ Refused at the start, before any job runs:
 * a train_gnn argv without ``--val-only``, ``--smoke`` or ``--outer-after-f2``, and any argv
   with ``--final``, ``--overwrite``, ``--summarize-only`` or ``--plot-only`` (they score or
   replace test outputs);
-* any ``--outer-after-f2`` argv (S5, after F2) unless ``--allow-outer`` is given and
-  results/dev_lk_push/freeze_F2.json is committed in the worktree;
+* any ``--outer-after-f2`` argv (S5, after F2) unless ``--allow-outer`` is given,
+  results/dev_lk_push/freeze_F2.json is committed in the worktree with every file it hashes
+  unchanged (``push_io.read_freeze``), and the worktree's commit passes the S5 commit rule
+  (``push_io.check_s5_code``: the frozen commit, or a later one that changes only push outputs,
+  logs and documents, such as the commit that adds freeze_F2.json);
 * ``--resume`` or ``--gpu-mem-fraction`` in an argv (the queue adds them), an argv without a
   valid ``--out-tag``, two jobs with one job_id or one --out-tag, a run folder that already
   exists although this queue never ran its job, a job that changed after it started, a resume
@@ -57,12 +60,12 @@ are the codes of a whole process:
   since it would only fail again.
 * 5 (training out of GPU memory): retry with ``--resume``. In a smoke run (time and memory only)
   an out-of-memory stop is the result, so smoke runs are not retried on 5 or 6.
-* 6 (evaluation out of GPU memory): retry with half the eval batch (train_gnn only). The eval
-  batch can change the rounding and so the chosen epoch, and C3 refuses a resume with other
-  args, so the retry writes a new run folder: ``--out-tag <tag>_eb<new batch>``, with
-  ``--resume``. The new eval batch is in exits.csv and in the run's config.json; it also gives
-  the fits a new config_id (eval_batch is part of it). An S5 run (``--outer-after-f2``) is not
-  retried on 6: F2 froze its configs, eval batch included.
+* 6 (evaluation out of GPU memory): retry with ``--resume`` and half the eval batch (train_gnn
+  only), in the same run folder. The eval batch is a resource setting, not part of config_id, so
+  the resumed run keeps its configs and finished fits (C3 lets a resume change only it); the new
+  eval batch is in exits.csv, in the resume entry of config.json and in each later fit row. An
+  S5 run (``--outer-after-f2``) is not retried on 6: a smaller eval batch can change the
+  rounding and so the chosen epoch, which would change the predictions frozen at F2.
 * Any other code, or an attempt whose code is unknown (the queue stopped while it ran): retry
   with ``--resume``.
 
@@ -151,7 +154,6 @@ GUARDED_FLAGS = SEALED_FLAGS + REFUSED_FLAGS + QUEUE_FLAGS + ("--out-tag", "--ev
 
 JOB_ID_RE = re.compile(r"^[A-Za-z0-9_.-]+$")
 NAME_RE = re.compile(r"^[a-z0-9_]+$")
-EVAL_TAG_RE = re.compile(r"^(.*)_eb\d+$")
 EXITS_FILE_COLUMNS = push_registry.EXITS_COLUMNS + ("lane", "commit", "out_tag", "eval_batch", "reason", "decision",
                                                     "stdout")
 JOBS_COLUMNS = ("job_id", "lane", "argv")
@@ -320,19 +322,12 @@ def read_jobs(path) -> list[Job]:
     return jobs
 
 
-def eval_retry_tag(tag: str, eval_batch: int) -> str:
-    """The --out-tag of a retry with eval batch ``eval_batch``: ``<tag>_eb<batch>`` (an earlier
-    ``_eb<n>`` suffix is replaced)."""
-    m = EVAL_TAG_RE.match(tag)
-    return push_io.check_tag(f"{m.group(1) if m else tag}_eb{int(eval_batch)}")
-
-
-def retry_decision(script: str, argv: list[str], code: int | None, retries_used: int,
-                   taken: frozenset = frozenset()) -> tuple[bool, str, list[str] | None]:
+def retry_decision(script: str, argv: list[str], code: int | None,
+                   retries_used: int) -> tuple[bool, str, list[str] | None]:
     """Whether an attempt that ended with ``code`` is retried: (retry, reason, next argv).
 
     ``argv`` is the argv the attempt ran with (with the queue's flags); ``code`` is None when
-    the queue stopped during the attempt. ``taken``: run folder names the retry may not use.
+    the queue stopped during the attempt. Every retry resumes the same run folder.
     """
     if code == 0:
         return False, "done", None
@@ -342,9 +337,10 @@ def retry_decision(script: str, argv: list[str], code: int | None, retries_used:
     if code in OOM_CODES and is_smoke(argv):
         return False, f"no retry: exit {code} (out of GPU memory) is the result of a smoke run", None
     if code == EVAL_OOM and script == "train_gnn" and is_outer(argv):
-        # A smaller eval batch would be another config than the one F2 froze (eval_batch is in
-        # config_id and can change the chosen epoch), and a resume would run out of memory again.
-        return False, "no retry: exit 6 in an S5 run (F2 froze the eval batch with the configs)", None
+        # A smaller eval batch can change the rounding and so the chosen epoch: the refit would
+        # no longer give the predictions frozen at F2. A resume as it is would run out of memory
+        # again.
+        return False, "no retry: exit 6 in an S5 run (a smaller eval batch could change the frozen predictions)", None
     if retries_used >= MAX_RETRIES:
         return False, f"no retry: {MAX_RETRIES} retries used", None
     nxt = with_resume(argv)
@@ -353,11 +349,8 @@ def retry_decision(script: str, argv: list[str], code: int | None, retries_used:
         eb = eval_batch_of(script, argv)
         if eb // 2 < 1:
             return False, "no retry: exit 6 (evaluation out of GPU memory) at eval batch 1", None
-        tag = eval_retry_tag(get_opt(argv, "--out-tag"), eb // 2)
-        if tag.lstrip("_") in taken:
-            return False, f"no retry: exit 6, but the retry's run folder {tag.lstrip('_')} is taken", None
-        nxt = set_opt(set_opt(nxt, "--eval-batch", eb // 2), "--out-tag", tag)
-        return True, (f"exit 6 (evaluation out of GPU memory): eval batch {eb} -> {eb // 2}, new --out-tag {tag}, "
+        nxt = set_opt(nxt, "--eval-batch", eb // 2)
+        return True, (f"exit 6 (evaluation out of GPU memory): eval batch {eb} -> {eb // 2}, same run folder, "
                       f"--resume ({n})"), nxt
     if code is None:
         return True, f"exit code unknown (the queue stopped during the attempt): --resume ({n})", nxt
@@ -533,6 +526,24 @@ def freeze_tracked(worktree) -> bool:
     return _git(Path(worktree), "ls-files", "--error-unmatch", "--", rel).returncode == 0
 
 
+def outer_freeze_ok(worktree, commit: str) -> bool:
+    """True once F2 is committed in ``worktree`` and S5 may run there at ``commit``.
+
+    False while freeze_F2.json is not committed. When it is, it must pass ``push_io.read_freeze``
+    (its format, and every file it hashes unchanged in the worktree), and ``commit`` the S5
+    commit rule (``push_io.check_s5_code``), the rule of train_gnn's and matched_enet's S5 gates
+    and of push_score; otherwise the queue stops.
+    """
+    if not freeze_tracked(worktree):
+        return False
+    freeze = push_io.read_freeze(Path(worktree) / "results" / "dev_lk_push")
+    try:
+        push_io.check_s5_code(freeze["commit"], commit, repo=worktree)
+    except SystemExit as e:
+        raise SystemExit(f"--outer-after-f2 jobs: the worktree at {commit} is not the frozen code ({e})") from None
+    return True
+
+
 def kill_tree(pid: int, timeout: float = 10.0) -> None:
     """End a process and all its descendants (terminate, then kill what is left)."""
     try:
@@ -703,7 +714,8 @@ class Queue:
             raise SystemExit("another push queue runs on this machine: "
                              + "; ".join(f"pid {p}: {c}" for p, c in others))
         self.full_commit = check_worktree(self.worktree, self.commit)
-        freeze = any(is_outer(j.argv) for j in self.jobs if isinstance(j.argv, list)) and freeze_tracked(self.worktree)
+        outer = any(is_outer(j.argv) for j in self.jobs if isinstance(j.argv, list))
+        freeze = outer and self.allow_outer and outer_freeze_ok(self.worktree, self.full_commit)
         for job in self.jobs:
             try:
                 job.script = check_argv(job.argv, self.allow_outer, freeze)
@@ -745,22 +757,6 @@ class Queue:
             if not self.exits_path.exists():
                 write_exits_rows(self.exits_path, [])
 
-    def taken_folders(self, job: Job) -> frozenset:
-        """Run folder names a retry of ``job`` may not use: other jobs' folders, and existing
-        folders this job never wrote."""
-        own = {target_of(json.loads(r["argv"]))[1] for r in job.rows}
-        taken = set()
-        for other in self.jobs:
-            if other is not job:
-                taken.add(target_of(other.argv)[1])
-                taken |= {target_of(json.loads(r["argv"]))[1] for r in other.rows}
-        for kind in push_io.KINDS:
-            for root in (self.worktree, self.clone):
-                d = root / "results" / "dev_lk_push" / kind if root is not None else None
-                if d is not None and d.is_dir():
-                    taken |= {p.name for p in d.iterdir() if p.is_dir()} - own
-        return frozenset(taken)
-
     # -- planning ------------------------------------------------------------------------------
 
     def plan(self, job: Job) -> tuple[list[str], str] | None:
@@ -771,8 +767,7 @@ class Queue:
             return job.argv + ["--gpu-mem-fraction", f"{self.fraction:g}"], "first attempt"
         last = job.rows[-1]
         code = int(float(last["exit_code"])) if str(last.get("exit_code", "")).strip() else None
-        retry, reason, argv = retry_decision(job.script, json.loads(last["argv"]), code, len(job.rows) - 1,
-                                             self.taken_folders(job))
+        retry, reason, argv = retry_decision(job.script, json.loads(last["argv"]), code, len(job.rows) - 1)
         return (argv, reason) if retry else None
 
     def next_job(self, lane: str) -> tuple[Job, list[str], str] | None:
@@ -846,8 +841,7 @@ class Queue:
         """Record the end of an attempt, decide its retry and copy its outputs."""
         att.log.close()
         att.row.update(end=_utc_now(), exit_code="" if code is None else int(code))
-        retry, decision, _ = retry_decision(att.job.script, att.argv, code, len(att.job.rows) - 1,
-                                            self.taken_folders(att.job))
+        retry, decision, _ = retry_decision(att.job.script, att.argv, code, len(att.job.rows) - 1)
         if retry and (note or self.stop_path.exists() or self.fatal):
             decision = f"{decision}; not started: {note or ('STOP file' if self.stop_path.exists() else 'stopped')}"
         att.row["decision"] = decision

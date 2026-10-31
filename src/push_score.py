@@ -6,10 +6,13 @@ decided at 08:02; reports/plan/plan_gnn_push.md section 3A. Where they differ, t
 This is the only push script that computes a metric on outer-test rows. It refuses to run
 (SystemExit, before it reads any outer-test prediction) unless all of these hold:
 
-* results/dev_lk_push/freeze_F2.json exists (``FREEZE_SCHEMA``), and the sha256 of
-  selection/winners.csv, selection/blend_w.csv and registry.csv equal the ones it holds;
-* every S5 run folder given (kind outer, ``--outer-after-f2``) was made at the frozen commit from
-  a clean tree and finished, and holds only the sealed files of its kind;
+* results/dev_lk_push/freeze_F2.json exists in push_io's format and every file it hashes
+  (registry.csv, selection/winners.csv, blend_w.csv, frozen_rstar.json, the S5 --fold-models
+  files) is unchanged (``push_io.read_freeze``);
+* every S5 run folder given (kind outer, ``--outer-after-f2``) was made from a clean tree at a
+  commit that passes the S5 commit rule (``push_io.check_s5_code``: the frozen commit, or a later
+  commit that changes only push outputs, logs and documents, such as the one that adds
+  freeze_F2.json), finished, and holds only the sealed files of its kind;
 * the scoring code (``SCORING_CODE``) is the code of the frozen commit, HEAD descends from that
   commit, and the freeze file and the files it hashes are committed unchanged
   (``code_changed_since``, ``uncommitted``; the test seam);
@@ -43,22 +46,24 @@ Every output names the MAE scale (``mae_scale``) and the ElasticNet version (``e
 
 Inputs from C10 (results/dev_lk_push/selection/):
 
-  winners.csv  fold_seed, fold, clock, config_id, model, k: one row per (fold seed, fold) and
-               clock in ``push_grid.NESTED_CLOCKS`` (gnn, mlp, enet); config_id is push_io's
-               run-level id, the id of the S5 refit
-  blend_w.csv  fold_seed, fold, clock, w: one row per (fold seed, fold) and clock in
-               ``BLEND_CLOCKS`` (gnn for H*, mlp for H_MLP), 0 <= w <= 1
+  winners.csv  fold_seed, fold, clock, config_id, model, k, gate_fallback, status: one row per
+               (fold seed, fold) and clock in ``push_grid.NESTED_CLOCKS`` (gnn, mlp, enet),
+               every one with status ok; config_id is push_io's run-level id, the id of the S5
+               refit; gate_fallback marks a GNN winner chosen among every GNN family because no
+               family passed the per-unit gate there (push_select's ``NESTED_GATE_EMPTY``)
+  blend_w.csv  fold_seed, fold, clock, w, status: one row per (fold seed, fold) and clock in
+               ``BLEND_CLOCKS`` (gnn for H*, mlp for H_MLP), status ok, 0 <= w <= 1
 
 Outputs (results/dev_lk_push/score/): primary.csv, descriptive.csv, graph.csv, cohort_mae.csv,
-pooled_mae.csv, winners_used.csv (with the family and anchoring of each GNN and MLP winner),
-clock_predictions.csv.gz, frozen_rstar.csv (with --frozen-run) and manifest.json (inputs and
-their sha256, the frozen commit, scales and ElasticNet versions, and the S5 run folders under
-outer/ that were not scored). The scoring always writes them: there is no dry run, so the test
-folds are scored once.
+pooled_mae.csv, winners_used.csv (with the family, anchoring and gate fallback of each GNN and
+MLP winner), clock_predictions.csv.gz, frozen_rstar.csv (with --frozen-run) and manifest.json
+(inputs and their sha256, the frozen commit, scales and ElasticNet versions, the fold units whose
+GNN winner came from the gate fallback, and the S5 run folders under outer/ that were not
+scored). The scoring always writes them: there is no dry run, so the test folds are scored once.
 
 The S5 refit of a winner must have the winner's run-level config_id (the same resolved knobs and
-run-level flags, so also the same --eval-batch); a refit under another id is not found, and the
-scoring stops.
+run-level flags; the eval batch, a resource setting, is not part of it); a refit under another
+id is not found, and the scoring stops.
 
 Run from the repo root, once, after F2 and the S5 runs::
 
@@ -72,7 +77,6 @@ import argparse
 import gzip
 import hashlib
 import json
-import re
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
@@ -128,15 +132,9 @@ ANCHOR = ("anchor: the in-run ElasticNet of each fit (train_gnn.fit_enet on that
 # The modules whose code the scoring runs; they must equal the frozen commit's.
 SCORING_CODE = ("src/push_score.py", "src/push_io.py", "src/analyze_controls.py", "src/push_grid.py",
                 "src/data.py", "src/config.py")
-# Files whose sha256 the freeze file holds (paths relative to results/dev_lk_push/).
-FREEZE_HASHED = ("selection/winners.csv", "selection/blend_w.csv", "registry.csv")
-FREEZE_SCHEMA = """freeze_F2.json (written at F2):
-  {"commit": "<40-hex commit of the frozen code>",
-   "sha256": {"selection/winners.csv": "<hex>", "selection/blend_w.csv": "<hex>", "registry.csv": "<hex>"},
-   "frozen_rstar": {"config_id": "<10-hex run-level id>", ...},   (needed with --frozen-run)
-   "frozen_w": <float>, "runs": [...], ...}"""
-WINNER_COLUMNS = ("fold_seed", "fold", "clock", "config_id", "model", "k")
-BLEND_COLUMNS = ("fold_seed", "fold", "clock", "w")
+# The freeze file is push_io's (format in its docstring; read_freeze checks it and its files).
+WINNER_COLUMNS = ("fold_seed", "fold", "clock", "config_id", "model", "k", "gate_fallback", "status")
+BLEND_COLUMNS = ("fold_seed", "fold", "clock", "w", "status")
 
 
 # ---------------------------------------------------------------------------------------------
@@ -272,41 +270,31 @@ def uncommitted(paths, repo=None) -> list[str]:
 
 
 def read_freeze(need_frozen: bool = False) -> dict:
-    """freeze_F2.json, checked against ``FREEZE_SCHEMA`` and the sha256 of the files it hashes."""
+    """freeze_F2.json, checked by ``push_io.read_freeze`` (its format and the sha256 of every file
+    it hashes); with ``need_frozen`` it must name the frozen R*'s config_id."""
     path = push_io.freeze_path()
     if not path.exists():
         raise SystemExit(f"push_score runs only after F2: {path} does not exist")
-    try:
-        freeze = json.loads(path.read_text(encoding="utf-8"))
-    except json.JSONDecodeError as e:
-        raise SystemExit(f"{path} is not valid JSON ({e})") from None
-    commit = freeze.get("commit") if isinstance(freeze, dict) else None
-    if not isinstance(commit, str) or not re.fullmatch(r"[0-9a-f]{40}", commit):
-        raise SystemExit(f"{path} has no 40-hex 'commit'. Expected:\n{FREEZE_SCHEMA}")
-    sha = freeze.get("sha256")
-    if not isinstance(sha, dict) or any(k not in sha for k in FREEZE_HASHED):
-        raise SystemExit(f"{path} must hold the sha256 of {list(FREEZE_HASHED)}. Expected:\n{FREEZE_SCHEMA}")
-    for name in FREEZE_HASHED:
-        f = push_io.push_root() / name
-        if not f.exists():
-            raise SystemExit(f"{f} is missing; it was frozen at F2")
-        if sha256_file(f) != sha[name]:
-            raise SystemExit(f"{f} differs from the file frozen at F2 (sha256 mismatch)")
-    if need_frozen and not (isinstance(freeze.get("frozen_rstar"), dict) and freeze["frozen_rstar"].get("config_id")):
+    freeze = push_io.read_freeze()
+    if need_frozen and freeze["frozen_rstar"] is None:
         raise SystemExit(f"--frozen-run needs frozen_rstar.config_id in {path}")
     return freeze
 
 
 def check_s5_run(out: Path, commit: str) -> dict:
-    """Stop unless ``out`` is a finished S5 run (kind outer) from ``commit`` and a clean tree."""
+    """Stop unless ``out`` is a finished S5 run (kind outer) from a clean tree, made at a commit
+    that passes the S5 commit rule for the frozen ``commit`` (``push_io.check_s5_code``)."""
     kind, _ = push_io.locate(out)
     if kind != "outer":
         raise SystemExit(f"{out}: push_score reads S5 runs (results/dev_lk_push/outer/<tag>/) only")
     if not (out / "config.json").exists():
         raise SystemExit(f"{out}: no config.json")
     cfg = push_io.read_config(out)
-    if cfg.get("commit") != commit:
-        raise SystemExit(f"{out}: made at commit {cfg.get('commit')}, not the frozen commit {commit}")
+    try:
+        push_io.check_s5_code(commit, str(cfg.get("commit")))
+    except SystemExit as e:
+        raise SystemExit(f"{out}: made at commit {cfg.get('commit')}, not the frozen commit {commit} or a later "
+                         f"commit that changes only push outputs, logs and documents ({e})") from None
     if cfg.get("clean") is not True or any(r.get("clean") is not True for r in cfg.get("resumes", [])):
         raise SystemExit(f"{out}: made from a tree with uncommitted changes")
     if cfg.get("finished") is not True:
@@ -317,13 +305,17 @@ def check_s5_run(out: Path, commit: str) -> dict:
     return cfg
 
 
+def frozen_files(freeze: dict) -> list[Path]:
+    """freeze_F2.json and every file it hashes."""
+    return [push_io.freeze_path()] + [push_io.push_root() / rel for rel in freeze["sha256"]]
+
+
 def check_gate(run_dirs, need_frozen: bool = False) -> dict:
     """The F2 gate: every check of the module docstring. Returns the freeze dict, or stops."""
     freeze = read_freeze(need_frozen)
     for d in run_dirs:
         check_s5_run(d, freeze["commit"])
-    frozen_files = [push_io.freeze_path()] + [push_io.push_root() / n for n in FREEZE_HASHED]
-    problems = code_changed_since(freeze["commit"], SCORING_CODE) + uncommitted(frozen_files)
+    problems = code_changed_since(freeze["commit"], SCORING_CODE) + uncommitted(frozen_files(freeze))
     if problems:
         raise SystemExit("push_score runs only with the frozen code and committed F2 files:\n  "
                          + "\n  ".join(problems))
@@ -376,13 +368,26 @@ def check_samples(samples: pd.DataFrame, seeds) -> pd.DataFrame:
 
 
 def read_selection() -> tuple[dict, dict]:
-    """winners.csv and blend_w.csv of C10: {(s, f, clock): winner row} and {(s, f, clock): w}."""
-    W = pd.read_csv(selection_dir() / "winners.csv", dtype={"config_id": str, "clock": str, "model": str})
-    B = pd.read_csv(selection_dir() / "blend_w.csv", dtype={"clock": str})
+    """winners.csv and blend_w.csv of C10: {(s, f, clock): winner row} and {(s, f, clock): w}.
+
+    Every (fold seed, fold) needs a winner of each clock and a w of each blend, all with status
+    ok (a unit without a GNN winner, or a w that waits for reps, stops the scoring). A winner's
+    ``gate_fallback`` is read as a bool.
+    """
+    W = pd.read_csv(selection_dir() / "winners.csv", dtype={"config_id": str, "clock": str, "model": str,
+                                                            "status": str})
+    B = pd.read_csv(selection_dir() / "blend_w.csv", dtype={"clock": str, "status": str})
     for name, T, cols in (("winners.csv", W, WINNER_COLUMNS), ("blend_w.csv", B, BLEND_COLUMNS)):
         missing = [c for c in cols if c not in T.columns]
         if missing:
             raise SystemExit(f"selection/{name} lacks the columns {missing}")
+        bad = T[T.status != "ok"]
+        if len(bad):
+            units = sorted({(int(r.fold_seed), int(r.fold), r.clock, r.status) for r in bad.itertuples()})
+            raise SystemExit(f"selection/{name}: rows without status ok (fold seed, fold, clock, status): {units[:5]}")
+    if W.gate_fallback.isna().any() or not W.gate_fallback.astype(str).isin(["True", "False"]).all():
+        raise SystemExit("selection/winners.csv: gate_fallback must be True or False in every row")
+    W["gate_fallback"] = W.gate_fallback.astype(str) == "True"
     winners, blend = {}, {}
     for r in W.to_dict("records"):
         key = (int(r["fold_seed"]), int(r["fold"]), r["clock"])
@@ -542,7 +547,7 @@ def clock_predictions(outer: pd.DataFrame, winners: dict, blend: dict, samples: 
     Rstar (+ its control arms) = the GNN winner; Hstar (+ arms) = w x Rstar + (1 - w) x menet with
     the gnn w of (s, f); mlp; Hmlp = w x mlp + (1 - w) x menet with the mlp w of (s, f); menet.
     Returns (predictions: fold_seed, fold, SampleID, clock, arm, series, config_id, w, pred;
-    winners: fold_seed, fold, clock, config_id, family, arch, anchored, w).
+    winners: fold_seed, fold, clock, config_id, family, arch, anchored, gate_fallback, w).
     """
     wanted = {(s, f, winners[(s, f, c)]["config_id"]) for s in seeds for f in range(N_FOLDS) for c in NESTED_CLOCKS}
     keep = [(s, f, c) in wanted for s, f, c in zip(outer.fold_seed, outer.fold, outer.config_id)]
@@ -564,6 +569,7 @@ def clock_predictions(outer: pd.DataFrame, winners: dict, blend: dict, samples: 
                 used.append({"fold_seed": s, "fold": f, "clock": c, "config_id": cid[c],
                              "model": winners[(s, f, c)]["model"], "family": info.family.iloc[0],
                              "arch": info.arch.iloc[0], "anchored": anchored(info) if c in ("gnn", "mlp") else False,
+                             "gate_fallback": bool(winners[(s, f, c)]["gate_fallback"]),
                              "w": blend.get((s, f, c), np.nan)})
             R = {arm: _clock_rows(ens, s, f, cid["gnn"], "gnn", arm, te) for arm in GNN_ARMS}
             M = _clock_rows(ens, s, f, cid["mlp"], "mlp", NO_ARM, te)
@@ -865,8 +871,7 @@ def write_outputs(tables: dict, freeze: dict, run_dirs, frozen_dir, enet_paths, 
     data = gzip.compress(tables["clock_predictions"].to_csv(index=False, lineterminator="\n").encode(), mtime=0)
     push_io.atomic_write(out / "clock_predictions.csv.gz", data)
     files["clock_predictions.csv.gz"] = hashlib.sha256(data).hexdigest()
-    inputs = {rel(p): sha256_file(p) for p in [push_io.freeze_path()] + [push_io.push_root() / n for n in FREEZE_HASHED]
-              + list(enet_paths)}
+    inputs = {rel(p): sha256_file(p) for p in frozen_files(freeze) + list(enet_paths)}
     scored = run_dirs + ([frozen_dir] if frozen_dir else [])
     for d in scored:
         for p in sorted(d.rglob("*")):
@@ -878,6 +883,7 @@ def write_outputs(tables: dict, freeze: dict, run_dirs, frozen_dir, enet_paths, 
         unscored = sorted(rel(p) for p in outer_root.iterdir() if p.is_dir() and p.resolve() not in used)
     manifest = {"scored_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                 "frozen_commit": freeze["commit"], "git": push_io.git_state(),
+                "gate_fallback_units": fallback_units(tables["winners_used"]),
                 "rule": "protocol_p1.md section 8, F1a (2026-10-31 07:33) and the 08:02 entry",
                 "nested_fold_seeds": list(NESTED_SEEDS), "reps": list(REPS), "alpha": ALPHA, "margin": MARGIN,
                 "mae_scales": {"tests": SCALE_COHORT, "beats_pooled": SCALE_POOLED, "cells": SCALE_CELL},
@@ -888,11 +894,21 @@ def write_outputs(tables: dict, freeze: dict, run_dirs, frozen_dir, enet_paths, 
     return out
 
 
+def fallback_units(winners_used: pd.DataFrame) -> list[list[int]]:
+    """[[fold seed, fold], ...] whose GNN winner came from the gate fallback (no GNN family passed
+    the per-unit gate there, so every GNN family was a candidate)."""
+    g = winners_used[(winners_used.clock == "gnn") & winners_used.gate_fallback.astype(bool)]
+    return [[int(s), int(f)] for s, f in zip(g.fold_seed, g.fold)]
+
+
 def report(tables: dict) -> None:
     """Print the primary test and the graph readings, with the MAE scale and ElasticNet version."""
     P = tables["primary"]
     print(f"Primary test (nested lso_s0 + lso_s1, {EXPECTED_UNITS} units, df {EXPECTED_DF}); scale: {SCALE_COHORT}; "
           f"d = MAE(bar) - MAE(clock); Holm over the 4 pairs; pooled scale: {SCALE_POOLED}")
+    fb = fallback_units(tables["winners_used"])
+    print("  GNN winners from the gate fallback (no GNN family passed the per-unit gate; every GNN family was a "
+          "candidate): " + (", ".join(f"s{s} f{f}" for s, f in fb) if fb else "none"))
     for r in P[P.subset == SUBSET_ALL].drop_duplicates("bar").itertuples():
         print(f"  bar {r.bar}: {r.bar_version}")
     for r in P.itertuples():

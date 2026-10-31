@@ -242,3 +242,30 @@ def test_a_pilot_run_takes_the_lgbm_knobs_only_after_f2(no_data, monkeypatch, tm
     with pytest.raises(DataLoad):                                     # no pending knob stops it any more
         run_main(monkeypatch, *argv)
     assert no_data == [1]
+
+
+@pytest.mark.parametrize("models, refused", [(("lgbm",), False), (("lgbm", "mlp"), False), (("mlp",), True)])
+def test_run_level_knobs_are_checked_against_the_fold_models(tmp_path, models, refused):
+    """A push run with --fold-models fits the models of that file, not the default --models: a
+    run-level LightGBM knob passes with LightGBM in the file and is refused without it."""
+    import pandas as pd
+    import sealed_toy as st
+    import train_gnn
+
+    world = golden_c0.toy_world()
+    shared = st.write_shared_list(st.toy_shared_ids(world), tmp_path / "shared")
+    fm = tmp_path / "fold_models.csv"
+    pd.DataFrame({"fold_seed": 0, "fold": 0, "model": list(models)}).to_csv(fm, index=False)
+    argv = st.argv(0, 0, models=None, rotations=(0,), reps=(0,), shared=shared,
+                   extra=["--fold-models", str(fm), "--lgbm-lr", "0.1"])
+
+    def load(*args, **kwargs):
+        """Stop the run at its data load: it got past every argument check."""
+        raise DataLoad()
+
+    if refused:
+        with pytest.raises(SystemExit, match="--lgbm-lr 0.1 acts on none of the models"):
+            st.run_main(world, tmp_path, argv)
+    else:
+        with pytest.raises(DataLoad):
+            st.run_main(world, tmp_path, argv, [(train_gnn, "load_common_matrix", load)])

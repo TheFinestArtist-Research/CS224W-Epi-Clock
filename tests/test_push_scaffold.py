@@ -231,6 +231,19 @@ def test_settings_that_act_on_their_model_are_accepted(name):
     tg.model_args(name, tg.build_parser().parse_args(["--device", "cpu"]))
 
 
+@pytest.mark.parametrize("name", ["mlp@cosine=0.5", "lgbm@lgbm_leaves=31.7", "gcn@hidden=16.5", "mlp@epochs=2.5",
+                                  "gcn@k=500.5", "mlp@skip_init=0.9", "lgbm@lgbm_rounds=nan", "gcn@lap_pe=inf"])
+def test_an_integer_setting_refuses_a_fraction(name):
+    """A non-integer value of an integer setting is refused: int(float()) would read cosine=0.5
+    as 0 and lgbm_leaves=31.7 as 31 without a word. A whole number written as a float is fine."""
+    args = tg.build_parser().parse_args(["--device", "cpu"])
+    with pytest.raises(ValueError, match="whole number"):
+        tg.model_args(name, args)
+    a = tg.model_args("lgbm@lgbm_leaves=31.0,lgbm_rounds=40", args)
+    assert (a.lgbm_leaves, a.lgbm_rounds) == (31, 40) and type(a.lgbm_leaves) is int
+    assert tg.model_args("mlp@cosine=1", args).cosine == 1
+
+
 def test_every_tracked_pilot_model_name_is_still_accepted():
     args = tg.build_parser().parse_args(["--device", "cpu"])
     names = set()
