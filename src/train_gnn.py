@@ -210,12 +210,6 @@ PUSH_KNOBS = {
 # Knobs whose code is not written yet: model_args refuses a non-default value, so no knob is a
 # silent no-op. Each component deletes only its own lines when its code lands.
 PENDING_KNOBS = {
-    "huber": "C5",
-    "cohort_weight": "C5",
-    "cosine": "C5",
-    "noise": "C5",
-    "skip_l1": "C5",
-    "skip_wd": "C5",
     "skip_init": "C6",
     "rank": "C6",
     "readout_hidden": "C6",
@@ -304,6 +298,7 @@ def model_args(name: str, args: argparse.Namespace) -> argparse.Namespace:
     for key, component in PENDING_KNOBS.items():
         if getattr(out, key, PUSH_KNOBS[key]) != PUSH_KNOBS[key]:
             raise NotImplementedError(f"{name}: {key}={getattr(out, key)} lands with {component}")
+    check_nn_options(name, out, residual, arch)         # fit_nn's training options (C5)
     return out
 
 
@@ -528,55 +523,227 @@ def check_finite(name: str, preds: dict, seed: int, fold) -> None:
         raise FloatingPointError(f"{name}: non-finite predictions on {bad} rows (seed {seed}, fold {fold})")
 
 
+# Training options of fit_nn (component C5). The MLP and the GNNs share fit_nn, so they share
+# every option (the matched budget, plan section 4). Each option's default gives the pilot's
+# training exactly (tests/test_golden_c0.py).
+MIN_GAIN = 1e-4     # years: a later epoch must beat the best so far by more than this
+
+
+def check_nn_options(name: str, args, residual: bool, arch: str) -> None:
+    """Stop on a training option of fit_nn that is out of range, or that a push run would ignore.
+
+    Called by :func:`model_args`, so a bad setting stops a run before any data is loaded. A
+    cosine schedule runs every epoch (fit_nn sets patience = epochs, S0 amendment 10). In a
+    sealed push run its patience (``res_patience`` for "enet+" models) must therefore be at least
+    the epochs: a smaller one would be ignored, and two configs that differ only in it would be
+    the same fit with two config_ids.
+    """
+    if not (arch == "mlp" or arch in CONVS):
+        return
+    value = {key: getattr(args, key, PUSH_KNOBS[key]) for key in ("huber", "cohort_weight", "cosine", "noise",
+                                                                  "skip_l1", "skip_wd")}
+    bad = [f"{key}={value[key]} (must be >= 0)" for key in ("huber", "cohort_weight", "noise", "skip_l1")
+           if not value[key] >= 0]
+    if value["cosine"] not in (0, 1):
+        bad.append(f"cosine={value['cosine']} (0 or 1)")
+    if not (value["skip_wd"] >= 0 or value["skip_wd"] == -1):
+        bad.append(f"skip_wd={value['skip_wd']} (>= 0, or -1 for the same decay as the other weights)")
+    if bad:
+        raise ValueError(f"{name}: {', '.join(bad)}")
+    key = "res_patience" if residual else "patience"
+    patience, epochs = getattr(args, key, None), getattr(args, "epochs", None)
+    if value["cosine"] == 1 and push_mode(args) and None not in (patience, epochs) and patience < epochs:
+        raise ValueError(f"{name}: cosine=1 runs every epoch (patience = epochs, S0 amendment 10), but {key}="
+                         f"{patience} < epochs={epochs}; set {key}={epochs}")
+
+
 def row_weights(cohorts_tr: np.ndarray, a: float) -> np.ndarray | None:
     """Training-row weights n_cohort^-a, mean 1 over the inner-train rows; None for a = 0 (all 1).
 
-    The weighting itself lands with component C5 (the ``cohort_weight`` knob is pending until then).
+    ``cohorts_tr`` holds the cohort label of each inner-train row. a = 1 gives every cohort the
+    same total weight; a = 0.5 is halfway (on a log scale) between that and equal rows.
     """
     if a == 0:
         return None
-    raise NotImplementedError("cohort weights (cohort_weight) land with C5")
+    _, inv, counts = np.unique(np.asarray(cohorts_tr).astype(str), return_inverse=True, return_counts=True)
+    w = counts[inv.reshape(-1)].astype(np.float64) ** -float(a)
+    return w / w.mean()
 
 
-def fit_nn(model, graph, A_tr, y_tr, A_va, age_va, off_tr, off_va, y_sd, args, seed, residual=False, w_tr=None):
+def nn_loss(pred: torch.Tensor, y: torch.Tensor, w: torch.Tensor | None = None, huber: float = 0.0) -> torch.Tensor:
+    """fit_nn's training loss on standardized targets: squared error, or Huber with delta ``huber``.
+
+    The Huber loss is taken times 2 (e^2 for |e| <= delta, 2 delta |e| - delta^2 beyond), so small
+    errors give the same gradients as the squared error, and the gradient clipping and
+    ``skip_l1`` act on both losses alike. ``w``: per-row weights (:func:`row_weights`); the loss is
+    the batch mean of w times the per-row loss. With huber 0 and no weights this is exactly
+    ``mse_loss`` (the pilot's loss).
+    """
+    F = torch.nn.functional
+    if w is None:
+        return 2 * F.huber_loss(pred, y, delta=huber) if huber > 0 else F.mse_loss(pred, y)
+    per_row = (2 * F.huber_loss(pred, y, reduction="none", delta=huber) if huber > 0
+               else F.mse_loss(pred, y, reduction="none"))
+    return (w * per_row).mean()
+
+
+def nn_param_groups(model, skip_wd: float):
+    """AdamW parameters: one group (skip_wd < 0, the pilot), or the skip in a group of its own.
+
+    With ``skip_wd >= 0``, skip.weight and skip.bias get weight decay ``skip_wd`` and the other
+    parameters the model's weight decay. Decay pulls a skip that starts at the ElasticNet toward 0.
+    """
+    if skip_wd < 0:
+        return model.parameters()
+    skip = [model.skip.weight, model.skip.bias]
+    ids = {id(p) for p in skip}
+    return [{"params": [p for p in model.parameters() if id(p) not in ids]},
+            {"params": skip, "weight_decay": float(skip_wd)}]
+
+
+def pick_candidate(maes) -> int:
+    """fit_nn's epoch rule on validation MAEs in candidate order (index 0 = before training).
+
+    A candidate replaces the best so far only if its MAE is lower by more than ``MIN_GAIN``.
+    Returns the index of the chosen candidate (the epoch plus 1 in fit_nn).
+    """
+    best, pick = maes[0], 0
+    for i in range(1, len(maes)):
+        if maes[i] < best - MIN_GAIN:
+            best, pick = maes[i], i
+    return pick
+
+
+def cohort_halves(cohorts) -> np.ndarray:
+    """Split validation rows into two halves of whole cohorts: 0 or 1 per row.
+
+    The cohorts, sorted by size (largest first, ties by label), are dealt to half 0 and half 1
+    in turn. So the halves differ by at most one cohort and are close in rows, and the split
+    depends on the labels and sizes only (not on the row order or a seed).
+    """
+    labels, inv, counts = np.unique(np.asarray(cohorts).astype(str), return_inverse=True, return_counts=True)
+    order = sorted(range(len(labels)), key=lambda i: (-counts[i], labels[i]))
+    half = np.empty(len(labels), dtype=np.int64)
+    half[order] = np.arange(len(labels)) % 2
+    return half[inv.reshape(-1)]
+
+
+def xsel_cohort_mae(preds, age, cohorts, pick: Callable = pick_candidate) -> float:
+    """Cohort-mean MAE (years) when the candidate is chosen on the other half of the cohorts.
+
+    S0 amendment 11: the standard inner score chooses the epoch (or alpha) on the same va rows
+    that it scores. Here the va cohorts are split in two (:func:`cohort_halves`). On each half the
+    candidate is chosen by ``pick`` on that half's pooled MAE, and the other half's rows are
+    scored with it. The result is the mean over all va cohorts of each cohort's MAE, so every
+    cohort is scored by a candidate chosen without it. It needs no extra fit. Disclosure only
+    (PENDING, recommended): the gate and the selection use the standard score.
+
+    Args:
+        preds: [candidates, rows] predictions in years, in candidate order (fit_nn: before
+            training, then epoch 0, 1, ...).
+        age: [rows] ages in years; cohorts: [rows] cohort labels.
+        pick: the selection rule on a vector of pooled MAEs (default fit_nn's
+            :func:`pick_candidate`; the matched ElasticNet can pass an argmin).
+
+    Returns NaN with fewer than two cohorts.
+    """
+    preds, age = np.atleast_2d(np.asarray(preds, dtype=np.float64)), np.asarray(age, dtype=np.float64)
+    cohorts = np.asarray(cohorts).astype(str)
+    if preds.shape[1] != len(age) or len(cohorts) != len(age):
+        raise ValueError(f"xsel: {preds.shape[1]} predictions, {len(age)} ages and {len(cohorts)} cohorts per row")
+    half = cohort_halves(cohorts)
+    if len(age) == 0 or half.max() == 0:
+        return float("nan")
+    err = np.abs(preds - age)
+    out = np.empty(len(age))
+    for h in (0, 1):
+        on = half == h
+        out[~on] = err[pick(err[:, on].mean(axis=1)), ~on]
+    return float(pd.Series(out).groupby(cohorts).mean().mean())
+
+
+def fit_nn(model, graph, A_tr, y_tr, A_va, age_va, off_tr, off_va, y_sd, args, seed, residual=False, w_tr=None,
+           cohorts_va=None):
     """AdamW on (target - offset) / y_sd; keep the epoch with the lowest validation MAE (years).
 
     ``graph`` is (edge_index, edge_type), both None for the MLP. ``off_*`` is the
     starting prediction in transformed-age units: the training mean for a
     standalone model, or the ElasticNet prediction for a correction model. The
-    state before any training ("epoch -1") is also a candidate. ``w_tr``: optional
-    per-row training weights (:func:`row_weights`; used from C5 on).
+    state before any training ("epoch -1") is also a candidate.
+
+    Training options (component C5; each default gives the pilot's training, with no extra
+    random draw), read from ``args``:
+      huber          Huber loss with this delta in target-SD units (:func:`nn_loss`); 0 = MSE
+      w_tr           per-row training weights (:func:`row_weights` of ``cohort_weight``)
+      cosine         1 = cosine learning-rate schedule to 0 over all epochs, stepped after
+                     every optimizer step; early stopping is then off (patience = epochs)
+      noise          SD of Gaussian noise added to the CpG columns (not the covariates) of the
+                     training batches; drawn from its own generator (seed + 1), so the batch
+                     order and the dropout draws are those of noise 0; never at evaluation
+      skip_l1        L1 penalty on the skip weights, added to the loss
+      skip_wd        weight decay of the skip (:func:`nn_param_groups`); -1 = as the others
+    ``cohorts_va``: the cohort label of each validation row. With it, the info also holds
+    ``val_mae_cohort_xsel`` (:func:`xsel_cohort_mae`); pilot runs do not pass it.
+
     Returns a function A, offset -> prediction (transformed age) and info.
     """
-    if w_tr is not None:
-        raise NotImplementedError("row weights in fit_nn land with C5")
     torch.manual_seed(seed)
     dev = A_tr.device
     yt = torch.as_tensor((y_tr - off_tr) / y_sd, dtype=torch.float32, device=dev)
     lr, wd, patience = ((args.res_lr, args.res_weight_decay, args.res_patience) if residual
                         else (args.lr, args.weight_decay, args.patience))
-    opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=wd)
+    huber, noise, skip_l1, cosine, skip_wd = (getattr(args, key, PUSH_KNOBS[key])
+                                              for key in ("huber", "noise", "skip_l1", "cosine", "skip_wd"))
+    if cosine:
+        patience = args.epochs                          # the schedule runs to its end (amendment 10)
+    opt = torch.optim.AdamW(nn_param_groups(model, skip_wd), lr=lr, weight_decay=wd)
+    n = len(A_tr)
+    sched = None
+    if cosine:
+        steps = args.epochs * -(-n // args.batch)
+        sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=max(1, steps), eta_min=0.0)
+    gen = None
+    if noise > 0:
+        gen = torch.Generator(device=dev)
+        gen.manual_seed(seed + 1)
+        n_cpg = A_tr.shape[1] - getattr(model, "num_covariates", 0)
+    w = None if w_tr is None else torch.as_tensor(w_tr, dtype=torch.float32, device=dev)
+    if w is not None and len(w) != n:
+        raise ValueError(f"fit_nn: {len(w)} row weights for {n} training rows")
+    path = None                                         # va predictions of every candidate (xsel)
+    if cohorts_va is not None:
+        if len(cohorts_va) != len(age_va):
+            raise ValueError(f"fit_nn: {len(cohorts_va)} cohort labels for {len(age_va)} validation rows")
+        path = []
 
     def val_mae():
         pred = horvath_inverse(off_va + predict_nn(model, A_va, graph, args.eval_batch).cpu().numpy() * y_sd,
                                ADULT_AGE)
+        if path is not None:
+            path.append(pred)
         return float(np.mean(np.abs(pred - age_va)))
 
     best, best_epoch, wait = val_mae(), -1, 0
     best_state = copy.deepcopy(model.state_dict())
-    n = len(A_tr)
     for epoch in range(args.epochs):
         model.train()
         perm = torch.randperm(n, device=dev)
         for i in range(0, n, args.batch):
             idx = perm[i:i + args.batch]
-            loss = torch.nn.functional.mse_loss(model(A_tr[idx], *graph), yt[idx])
+            x = A_tr[idx]
+            if gen is not None:                         # a copy (index tensor), so A_tr stays clean
+                x[:, :n_cpg] += noise * torch.randn(len(idx), n_cpg, generator=gen, device=dev)
+            loss = nn_loss(model(x, *graph), yt[idx], None if w is None else w[idx], huber)
+            if skip_l1:
+                loss = loss + skip_l1 * model.skip.weight.abs().sum()
             opt.zero_grad(set_to_none=True)
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             opt.step()
+            if sched is not None:
+                sched.step()
         mae = val_mae()
-        if mae < best - 1e-4:
+        if mae < best - MIN_GAIN:
             best, best_epoch, wait = mae, epoch, 0
             best_state = copy.deepcopy(model.state_dict())
         else:
@@ -585,7 +752,10 @@ def fit_nn(model, graph, A_tr, y_tr, A_va, age_va, off_tr, off_va, y_sd, args, s
                 break
     model.load_state_dict(best_state)
     predict = lambda A, off: off + predict_nn(model, A, graph, args.eval_batch).cpu().numpy() * y_sd  # noqa: E731
-    return predict, {"best_epoch": best_epoch, "epochs_run": epoch + 1, "val_mae": best}
+    info = {"best_epoch": best_epoch, "epochs_run": epoch + 1, "val_mae": best}
+    if path is not None:
+        info["val_mae_cohort_xsel"] = xsel_cohort_mae(np.stack(path), age_va, cohorts_va)
+    return predict, info
 
 
 def build_graphs(kinds: set[str], A_tr, cpg_names: list[str], gseed: int, args, y_tr=None) -> dict:
@@ -713,6 +883,7 @@ class Prep:
     rotation: int
     kinds: set
     args: argparse.Namespace
+    cohorts_va: np.ndarray | None = None                # cohort labels of the va rows (C5: xsel score)
     _graphs: dict = field(default_factory=dict, repr=False)
 
     def graphs(self, rep: int = 0) -> dict:
@@ -813,7 +984,7 @@ def prepare_fold(X, cpg_names, tr, va, targets, protocol, cohorts, donors, age, 
                 y_mean=y_mean, y_sd=y_sd, crossfit=crossfit, enet_predict=enet_predict, enet_oof=enet_oof,
                 enet_info=enet_info, base=base, Z=Z, rel=rel, t_prep=t_prep, tr=tr, va=va, cohorts_tr=cohorts[tr],
                 age_va=age[va], cpgs=cpgs, seed=seed, fold=fold, rotation=rotation, kinds=kinds, args=args,
-                _graphs={0: graphs})
+                cohorts_va=cohorts[va], _graphs={0: graphs})
 
 
 GPU_PEAK_KEYS = ("gpu_peak_alloc_gb", "gpu_peak_reserved_gb")
@@ -899,7 +1070,8 @@ def fit_one(prep: Prep, name: str, run_args, rep: int = 0, store: dict | None = 
             off = {t: np.full(len(v), prep.y_mean) for t, v in base.items()}
         predict, extra = fit_nn(model, graph, Dtr, y_tr, Dva, prep.age_va, off["tr"], off["va"], prep.y_sd, args,
                                 seed=mseed, residual=residual,
-                                w_tr=row_weights(prep.cohorts_tr, getattr(args, "cohort_weight", 0.0)))
+                                w_tr=row_weights(prep.cohorts_tr, getattr(args, "cohort_weight", 0.0)),
+                                cohorts_va=prep.cohorts_va if push_mode(run_args) else None)   # xsel: push only
         out = {t: predict(A, off[t]) for t, A in Dt.items()}
         if getattr(model, "reliability", None) is not None:
             extra["rel_gate"] = [round(float(g), 4) for g in torch.tanh(model.rel_gate.detach())]

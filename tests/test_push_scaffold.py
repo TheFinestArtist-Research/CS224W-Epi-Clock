@@ -316,8 +316,10 @@ def test_sealed_push_mode_is_not_there_before_c4(no_data, monkeypatch, mode):
 
 def test_after_f2_the_pilot_takes_push_features_once_their_code_exists(no_data, monkeypatch, tmp_path):
     freeze(tmp_path)
-    with pytest.raises(NotImplementedError, match="lands with C5"):  # passes the guard, but C5 is not there yet
+    with pytest.raises(DataLoad):                                     # C5 has landed: huber passes every check
         run_main(monkeypatch, "--models", "mlp@huber=0.5")
+    assert no_data == [1]
+    no_data.clear()
     with pytest.raises(SystemExit, match="per-model k works only in sealed push runs"):
         run_main(monkeypatch, "--models", "enet", "gcn@k=500")      # fit_models would refuse it after the load
     assert no_data == []
@@ -372,14 +374,6 @@ def test_fit_one_uses_the_seeds_of_its_rep_and_rotation(world, monkeypatch):
     assert np.array_equal(p_rep1["te"], p_again["te"]) and not np.array_equal(p_rep1["te"], p_rep0["te"])
     assert np.array_equal(e0["te"], e1["te"])                         # the ElasticNet has no seed
     assert g_info["n_edges"] == prep.graphs(1)["rewired"][0].shape[1] // 2
-
-
-def test_row_weights_and_fit_nn_weights_wait_for_c5():
-    assert tg.row_weights(np.array(["a", "b"]), 0.0) is None
-    with pytest.raises(NotImplementedError, match="C5"):
-        tg.row_weights(np.array(["a", "b"]), 1.0)
-    with pytest.raises(NotImplementedError, match="C5"):
-        tg.fit_nn(None, (None, None), None, None, None, None, None, None, 1.0, None, 0, w_tr=np.ones(3))
 
 
 # ---------------------------------------------------------------- build_model and the C7 hooks
