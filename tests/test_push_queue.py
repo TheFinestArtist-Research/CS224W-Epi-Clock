@@ -7,9 +7,12 @@ reading are replaced in most tests (this machine may run real GPU jobs while the
 tests of those gates use fake values (psutil monkeypatched) or only processes the test started.
 
 * Retries: exit 5 is retried 3 times with --resume; exits 2, 3 and 4 are not retried; a smoke
-  run is not retried on an out-of-memory stop; exit 6 halves the eval batch under a new --out-tag.
-* Gates: the RAM gate waits; another GPU job blocks every start, but the queue's own lanes do
-  not; the worktree must be detached, clean and at --commit (real git).
+  run is not retried on an out-of-memory stop; exit 6 halves the eval batch under a new --out-tag
+  (but not in an S5 run, whose eval batch F2 froze).
+* Gates: the RAM gate waits; the start gap spaces two starts; another GPU job (also a P10 lane's
+  queue script between two runs) blocks every start, but the queue's own lanes do not, and a
+  reused parent pid does not make a foreign job the queue's own; the worktree must be detached,
+  clean and at --commit (real git), and the freeze file counts only when committed.
 * Refusals: non-sealed argv, outer runs before F2, flags the queue sets, abbreviations, taken
   run folders, a second queue, a changed job, a resume at another commit.
 * Records: exits.csv feeds ``push_registry``; a restarted queue continues; outputs are copied
@@ -229,6 +232,13 @@ def test_retry_decision_rules():
     assert pq.get_opt(nxt, "--out-tag") == "_xx_a_eb1"
     assert pq.retry_decision("train_gnn", nxt, 6, 2)[0] is False                  # eval batch 1
     assert pq.retry_decision("train_gnn", a, 6, 0, taken=frozenset({"xx_a_eb1"}))[0] is False
+    # An S5 run keeps the eval batch that F2 froze: no retry on 6, a plain resume on 5.
+    outer = argv("_xx_o", sealed=("--outer-after-f2",))
+    retry, why, _ = pq.retry_decision("train_gnn", outer, 6, 0)
+    assert not retry and "S5" in why
+    retry, _, nxt = pq.retry_decision("train_gnn", outer, 5, 0)
+    assert retry and nxt == outer + ["--resume"]
+    assert pq.retry_decision("matched_enet", ["src/matched_enet.py", "--outer-after-f2", "--out-tag", "_xx_m"], 6, 0)[0]
     assert pq.eval_retry_tag("_lk_s2_g1_eb128", 64) == "_lk_s2_g1_eb64"
     with pytest.raises(SystemExit):
         pq.eval_retry_tag("_LK_x", 64)
@@ -278,12 +288,35 @@ def test_the_real_ram_reading_uses_psutil():
     assert 0 < pq.free_ram_gb() <= psutil.virtual_memory().total / 2 ** 30
 
 
+def test_the_start_gap_spaces_two_starts(world, monkeypatch):
+    now, starts = [0.0], []
+
+    def sleep(seconds):
+        """Each wait moves the queue's clock 10 s on."""
+        now[0] += 10
+        time.sleep(0.01)
+
+    real_start = pq.Queue.start
+
+    def start(self, *a, **k):
+        """Record the queue's clock at each start."""
+        starts.append(self.clock())
+        return real_start(self, *a, **k)
+
+    monkeypatch.setattr(pq.Queue, "start", start)
+    q = make_queue(world, [("j1", "A", argv("_xx_a")), ("j2", "A", argv("_xx_c"))], start_gap=100,
+                   clock=lambda: now[0], sleep=sleep)
+    assert q.run() == 0
+    assert starts[0] == 0 and starts[1] >= 100 and len(calls(world)) == 2
+
+
 def test_another_gpu_job_blocks_every_start(world, monkeypatch, capsys):
     seen = []
 
     def foreign(own_roots=(), patterns=()):
         """A P10 runner that is alive for the first two checks."""
         seen.append(list(own_roots))
+        assert list(patterns) == ["run_p10"]                    # --wait-for reaches the scan
         return [(4242, "python third_party/run_relage.py --lso-fold 0 --arm rewired")] if len(seen) <= 2 else []
 
     monkeypatch.setattr(pq, "foreign_gpu_jobs", foreign)
@@ -383,6 +416,45 @@ def test_what_counts_as_a_gpu_job():
     assert not pq.runs_script("python.exe", ["python", "src/push_queue.py"], pq.GPU_JOB_SCRIPTS)
     assert pq.is_gpu_job("python.exe", None)                 # unreadable: it could be a GPU job
     assert not pq.is_gpu_job("chrome.exe", None)
+    # A P10 lane between two runs: only its queue script is alive.
+    assert pq.is_gpu_job("bash.exe", ["/usr/bin/bash", "C:\\x\\run_queue_p10.sh", "A"])
+    assert pq.is_gpu_job("sh", ["sh", "./run_queue_s2.sh"])
+    assert not pq.is_gpu_job("bash.exe", ["/usr/bin/bash", "-c", "git status"])
+    assert not pq.is_gpu_job("notepad.exe", ["notepad", "run_queue_p10.sh"])     # not a shell
+
+
+class FakeProcess:
+    """A stand-in for a psutil.Process from process_iter: ``info`` and ``cmdline()``."""
+
+    def __init__(self, pid, ppid, name, cmdline, born):
+        self.info = {"pid": pid, "ppid": ppid, "name": name, "create_time": born}
+        self._cmdline = cmdline
+
+    def cmdline(self):
+        """The command line, or the planned psutil error."""
+        if isinstance(self._cmdline, Exception):
+            raise self._cmdline
+        return self._cmdline
+
+
+def test_the_scan_sees_queue_scripts_and_not_a_reused_parent_pid(monkeypatch):
+    me = os.getpid()
+    procs = [
+        FakeProcess(me, 1, "python.exe", ["python", "src/push_queue.py"], 100.0),
+        FakeProcess(500, me, "python.exe", ["python", "src/train_gnn.py", "--val-only"], 200.0),   # a lane's job
+        FakeProcess(501, 500, "python.exe", ["python", "src/train_gnn.py", "--val-only"], 201.0),  # its interpreter
+        # Older than pid 500: its own parent ended and pid 500 was reused for the lane's job.
+        FakeProcess(600, 500, "python.exe", ["python", "third_party/run_relage.py", "--lso-fold", "0"], 50.0),
+        FakeProcess(700, 1, "bash.exe", ["bash", "run_queue_p10.sh"], 10.0),            # a P10 lane between runs
+        FakeProcess(701, 700, "bash.exe", ["bash", "-c", "sleep 30"], 11.0),
+        FakeProcess(702, 1, "python.exe", psutil.AccessDenied(702), 10.0),
+        FakeProcess(703, 1, "chrome.exe", psutil.AccessDenied(703), 10.0),
+        FakeProcess(704, 1, "python.exe", psutil.NoSuchProcess(704), 10.0),             # ended during the scan
+    ]
+    monkeypatch.setattr(pq.psutil, "process_iter", lambda attrs=None: iter(procs))
+    assert {p for p, _ in pq.foreign_gpu_jobs(own_roots=[500])} == {600, 700, 702}
+    assert {p for p, _ in pq.foreign_gpu_jobs()} == {500, 501, 600, 700, 702}
+    assert pq.other_queues() == []                                       # the queue itself
 
 
 @pytest.mark.skipif(shutil.which("git") is None, reason="needs git")
@@ -439,6 +511,13 @@ def test_the_worktree_must_be_detached_clean_and_at_the_commit(tmp_path, world, 
     assert calls(world) == []
     assert pq.Queue(jobs, wt, first, world.logs, poll=0.02, start_gap=0, python=sys.executable).run() == 0
     assert len(calls(world)) == 1
+
+    # The freeze file counts only once it is committed.
+    (wt / "results" / "dev_lk_push" / "freeze_F2.json").write_text("{}\n")
+    assert REAL_FREEZE_TRACKED(wt) is False
+    git(wt, "add", "results/dev_lk_push/freeze_F2.json")
+    git(wt, "commit", "-q", "-m", "freeze")
+    assert REAL_FREEZE_TRACKED(wt) is True
 
 
 def test_a_worktree_that_changes_during_the_queue_stops_it(world, monkeypatch):

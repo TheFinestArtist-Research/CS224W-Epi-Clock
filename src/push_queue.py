@@ -36,8 +36,10 @@ Before each start (every attempt) the queue waits until
 * no other GPU job of this machine is alive: a python process running one of
   ``GPU_JOB_SCRIPTS`` (the P10 runners run_relage.py, run_graphage_seq_lso.py and
   run_cap200.py, other push jobs, ...), a python process whose command line cannot be read
-  (it could be one), or a process matching a ``--wait-for`` pattern. The jobs of this queue's
-  own lanes do not count, so two lanes can run together;
+  (it could be one), a shell running a queue script of GPU jobs (``run_queue*.sh``, such as
+  the P10 lanes' run_queue_p10.sh, which has no python job alive between two of its runs), or
+  a process matching a ``--wait-for`` pattern. The jobs of this queue's own lanes do not
+  count, so two lanes can run together;
 * at least ``--min-free-gb`` (default 12) GiB of RAM are free (psutil, available memory);
 * ``--start-gap`` seconds have passed since its last start, so the RAM check sees the memory of
   the job started just before.
@@ -59,7 +61,8 @@ are the codes of a whole process:
   batch can change the rounding and so the chosen epoch, and C3 refuses a resume with other
   args, so the retry writes a new run folder: ``--out-tag <tag>_eb<new batch>``, with
   ``--resume``. The new eval batch is in exits.csv and in the run's config.json; it also gives
-  the fits a new config_id (eval_batch is part of it).
+  the fits a new config_id (eval_batch is part of it). An S5 run (``--outer-after-f2``) is not
+  retried on 6: F2 froze its configs, eval batch included.
 * Any other code, or an attempt whose code is unknown (the queue stopped while it ran): retry
   with ``--resume``.
 
@@ -118,10 +121,15 @@ SCRIPTS = {"src/train_gnn.py": "train_gnn", "src/matched_enet.py": "matched_enet
 # by name, as run_cap200.py's docstring asks. --wait-for adds more.
 GPU_JOB_SCRIPTS = (
     "train_gnn.py", "matched_enet.py", "baseline_elasticnet.py", "baselines_graphage_lso.py",
-    "baselines_graphage_split.py", "validate_enet_gpu.py", "explain.py",
+    "baselines_graphage_split.py", "validate_enet_gpu.py", "explain.py", "sample_quantiles.py",
+    "find_duplicates.py",
     "run_relage.py", "run_graphage_seq_lso.py", "run_cap200.py", "run_graphage.py", "run_graphage_seq.py",
-    "diag_relage_init.py",
+    "diag_relage_init.py", "diag_relage_within.py",
 )
+# Shell scripts that queue GPU jobs, such as the P10 lanes (run_queue_p10.sh in Git Bash). Between
+# two of their runs no python job is alive, so the shell process itself blocks every start.
+GPU_QUEUE_SCRIPT_RE = re.compile(r"^run_queue.*\.sh$", re.IGNORECASE)
+SHELLS = ("bash", "sh", "dash", "zsh")
 QUEUE_SCRIPT = "push_queue.py"
 
 MAX_RETRIES = 3                      # retries per job after its first attempt
@@ -333,6 +341,10 @@ def retry_decision(script: str, argv: list[str], code: int | None, retries_used:
         return False, f"no retry: exit {code} ({what}) is not retried", None
     if code in OOM_CODES and is_smoke(argv):
         return False, f"no retry: exit {code} (out of GPU memory) is the result of a smoke run", None
+    if code == EVAL_OOM and script == "train_gnn" and is_outer(argv):
+        # A smaller eval batch would be another config than the one F2 froze (eval_batch is in
+        # config_id and can change the chosen epoch), and a resume would run out of memory again.
+        return False, "no retry: exit 6 in an S5 run (F2 froze the eval batch with the configs)", None
     if retries_used >= MAX_RETRIES:
         return False, f"no retry: {MAX_RETRIES} retries used", None
     nxt = with_resume(argv)
@@ -367,25 +379,31 @@ def is_python(name: str) -> bool:
     return "python" in name or name in ("py", "py.exe")
 
 
-def process_table(all_cmdlines: bool = False) -> list[tuple[int, int, str, list[str] | None]]:
-    """(pid, parent pid, name, command line) of every process.
+def is_shell(name: str) -> bool:
+    """True for a shell's process name (bash.exe, sh, ...), which can run a queue script."""
+    return name.lower().removesuffix(".exe") in SHELLS
 
-    Command lines are read for python processes only (reading all of them takes seconds on
-    Windows), or for every process with ``all_cmdlines``; the others get []. A command line is
-    None when it cannot be read (for example a process started as administrator).
+
+def process_table(all_cmdlines: bool = False) -> list[tuple[int, int, str, list[str] | None, float | None]]:
+    """(pid, parent pid, name, command line, start time) of every process.
+
+    Command lines are read for python and shell processes only (reading all of them takes
+    seconds on Windows), or for every process with ``all_cmdlines``; the others get []. A
+    command line is None when it cannot be read (for example a process started as
+    administrator). The start time (``create_time``) is None when it cannot be read.
     """
     rows = []
-    for p in psutil.process_iter(["pid", "ppid", "name"]):
+    for p in psutil.process_iter(["pid", "ppid", "name", "create_time"]):
         info = p.info
         name, cmd = info.get("name") or "", []
-        if all_cmdlines or is_python(name):
+        if all_cmdlines or is_python(name) or is_shell(name):
             try:
                 cmd = [str(c) for c in p.cmdline()]
             except psutil.NoSuchProcess:
                 continue                             # ended while the table was read
             except psutil.Error:
                 cmd = None
-        rows.append((int(info["pid"]), int(info.get("ppid") or 0), name, cmd))
+        rows.append((int(info["pid"]), int(info.get("ppid") or 0), name, cmd, info.get("create_time")))
     return rows
 
 
@@ -404,10 +422,13 @@ def runs_script(name: str, cmdline: list[str] | None, scripts) -> bool:
 
 def is_gpu_job(name: str, cmdline: list[str] | None, patterns=()) -> bool:
     """True if a process may be a GPU job: python running one of ``GPU_JOB_SCRIPTS``, a python
-    process whose command line cannot be read (it could be one), or any process whose command
-    line matches one of the regular expressions ``patterns``."""
+    process whose command line cannot be read (it could be one), a shell running a queue script
+    of GPU jobs (``GPU_QUEUE_SCRIPT_RE``), or any process whose command line matches one of the
+    regular expressions ``patterns``."""
     if cmdline is None:
         return is_python(name)
+    if is_shell(name) and any(GPU_QUEUE_SCRIPT_RE.match(_base_name(t)) for t in cmdline):
+        return True
     joined = " ".join(cmdline)
     return runs_script(name, cmdline, GPU_JOB_SCRIPTS) or any(re.search(p, joined) for p in patterns)
 
@@ -416,24 +437,35 @@ def own_pids(table, roots=()) -> set[int]:
     """This process, its ancestors, and ``roots`` with all their descendants.
 
     The roots are the queue's running jobs (on Windows a venv's python.exe starts the real
-    interpreter as a child, so a job is two processes).
+    interpreter as a child, so a job is two processes). A parent link counts only if the
+    parent started before the child: Windows reuses the pid of an ended process, so a process
+    whose parent ended can name an unrelated newer process as its parent (psutil's
+    ``children`` makes the same check).
     """
-    parent = {pid: ppid for pid, ppid, _, _ in table}
+    parent = {pid: ppid for pid, ppid, _, _, _ in table}
+    born = {pid: t for pid, _, _, _, t in table}
     children = defaultdict(list)
-    for pid, ppid, _, _ in table:
+    for pid, ppid, _, _, _ in table:
         children[ppid].append(pid)
+
+    def linked(child: int, par: int) -> bool:
+        """True if ``par`` is really ``child``'s parent: both start times known, par's first."""
+        c, p = born.get(child), born.get(par)
+        return c is not None and p is not None and p <= c
+
     own, stack = set(), [int(r) for r in roots]
     while stack:
         pid = stack.pop()
         if pid not in own:
             own.add(pid)
-            stack.extend(children.get(pid, []))
+            stack.extend(c for c in children.get(pid, []) if linked(c, pid))
     pid = os.getpid()
-    for _ in range(64):                  # the parent chain (bounded: Windows reuses pids)
+    for _ in range(64):                  # the parent chain (bounded, in case of a pid cycle)
         if not pid or pid in own and pid != os.getpid():
             break
         own.add(pid)
-        pid = parent.get(pid)
+        par = parent.get(pid)
+        pid = par if par is not None and linked(pid, par) else None
     return own
 
 
@@ -449,14 +481,15 @@ def foreign_gpu_jobs(own_roots=(), patterns=()) -> list[tuple[int, str]]:
     """(pid, command line) of every live GPU job that this queue did not start."""
     table = process_table(all_cmdlines=bool(patterns))
     own = own_pids(table, own_roots)
-    return [(pid, _short(cmd)) for pid, _, name, cmd in table if pid not in own and is_gpu_job(name, cmd, patterns)]
+    return [(pid, _short(cmd)) for pid, _, name, cmd, _ in table
+            if pid not in own and is_gpu_job(name, cmd, patterns)]
 
 
 def other_queues() -> list[tuple[int, str]]:
     """(pid, command line) of every other push queue process on this machine."""
     table = process_table()
     own = own_pids(table)
-    return [(pid, _short(cmd)) for pid, _, name, cmd in table
+    return [(pid, _short(cmd)) for pid, _, name, cmd, _ in table
             if pid not in own and runs_script(name, cmd, (QUEUE_SCRIPT,))]
 
 
