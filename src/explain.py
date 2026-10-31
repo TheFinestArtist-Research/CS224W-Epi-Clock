@@ -71,6 +71,8 @@ def cpg_importance(bundle: dict, A_tr: torch.Tensor, n_ig: int) -> dict[str, np.
         residual, arch, gkind = parse_model(name)
         if residual or arch == "pna":
             continue
+        if gkind and (gkind.startswith("signed") or m["settings"].get("lap_pe", 0)):   # C7: not rebuilt here
+            raise NotImplementedError(f"{name}: explain.py cannot rebuild relational (signed) or lap_pe models yet")
         st = m["settings"]
         if arch == "mlp":
             model = MLPClock(n, dropout=st["dropout"])

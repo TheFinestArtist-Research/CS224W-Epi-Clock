@@ -26,6 +26,37 @@ CONVS = ("gcn", "sage", "gin", "graphconv", "gat", "pna", "rgcn")
 STATIC_CONVS = {"gcn", "sage", "gin", "graphconv"}   # accept x of shape [B, N, H] with a shared edge_index
 
 
+class RelConv(nn.Module):
+    """One conv per edge type, summed: sum_r conv_r(x, edges of type r) (signed graphs, C7).
+
+    Each conv sees one fixed edge set, so a cached GCN normalization stays valid. Edge signs are
+    never used as weights: GCN normalization with negative weights can give zero or negative
+    degrees. The edge index of each type is cached by data pointer (the latest graph only).
+    """
+
+    def __init__(self, convs: list[nn.Module]):
+        super().__init__()
+        self.convs = nn.ModuleList(convs)
+        self._split: dict = {}
+
+    def split(self, edge_index: torch.Tensor, edge_type: torch.Tensor) -> list[torch.Tensor]:
+        """The edge index of each relation, cached for the latest (edge_index, edge_type)."""
+        key = (edge_index.data_ptr(), edge_index.shape[1], edge_type.data_ptr(), edge_index.device)
+        if key not in self._split:
+            self._split = {key: [edge_index[:, edge_type == r] for r in range(len(self.convs))]}
+        return self._split[key]
+
+    def forward(self, x: torch.Tensor, edge_index: torch.Tensor, edge_type: torch.Tensor | None) -> torch.Tensor:
+        """x: node states ([B, N, H] or [B * N, H]); edge_type: the relation of every edge."""
+        if edge_type is None:
+            raise ValueError("relational layers need edge types (a graph without them would merge the relations)")
+        out = None
+        for conv, ei in zip(self.convs, self.split(edge_index, edge_type)):
+            h = conv(x, ei)
+            out = h if out is None else out + h
+        return out
+
+
 def make_conv(kind: str, hidden: int, heads: int = 4, num_relations: int = 3,
               deg: torch.Tensor | None = None, relational: bool = False) -> nn.Module:
     """One message-passing layer that maps ``hidden`` -> ``hidden`` channels.
@@ -35,10 +66,13 @@ def make_conv(kind: str, hidden: int, heads: int = 4, num_relations: int = 3,
         heads: attention heads for GAT (``hidden`` must be divisible by it).
         num_relations: edge types for RGCN (and for relational layers).
         deg: in-degree histogram for PNA (``torch_geometric.utils.degree`` then bincount).
-        relational: one layer of ``kind`` per edge type, summed (signed graphs; component C7).
+        relational: one layer of ``kind`` per edge type, summed (:class:`RelConv`; signed
+            graphs, component C7). Not for RGCN, which has its own relation weights.
     """
     if relational:
-        raise NotImplementedError("relational layers (one conv per edge type) land with C7")
+        if kind == "rgcn":
+            raise ValueError("rgcn is relational already; relational=True is for the other convs")
+        return RelConv([make_conv(kind, hidden, heads, num_relations, deg) for _ in range(num_relations)])
     if kind == "gcn":
         return GCNConv(hidden, hidden, cached=True)
     if kind == "sage":
@@ -146,8 +180,9 @@ class GNNClock(nn.Module):
         return self._batched[key]
 
     def _message_pass(self, conv, h, edge_index, edge_type):
+        """One layer on [B, N, H] states. Static convs merge the edge types unless relational."""
         if self.kind in STATIC_CONVS:
-            return conv(h, edge_index)
+            return conv(h, edge_index, edge_type) if self.relational else conv(h, edge_index)
         B, N, H = h.shape
         ei, et = self._disjoint(edge_index, edge_type, B, N)
         out = conv(h.reshape(B * N, H), ei) if et is None else conv(h.reshape(B * N, H), ei, et)
