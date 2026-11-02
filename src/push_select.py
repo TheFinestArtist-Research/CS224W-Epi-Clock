@@ -133,7 +133,9 @@ results/dev_lk_push/freeze_F2.json in push_io's format (``push_io.write_freeze``
 the sha256 of registry.csv, winners.csv, blend_w.csv, frozen_rstar.json and the S5 --fold-models
 files (``--fold-models``, besides winners.csv), the frozen R* and w. It refuses a selection that
 push_score could not score (``freeze_problems``): R* and w must be frozen (status ok), and every
-fold unit needs an ok winner of each clock and an ok w of each blend.
+fold unit needs an ok winner of each clock and an ok w of each blend. The --fold-models files must
+be exactly the ones ``--write-fold-models s5`` writes for this selection, unchanged
+(``check_s5_fold_models``): none missing, none stale, no other file.
 
 Run from the repo root (after ``python src/push_registry.py collect``)::
 
@@ -1167,10 +1169,13 @@ def freeze(fold_models=()) -> dict:
 
     Stops unless the tree is clean (the frozen code is HEAD) and the selection is the one this
     script wrote from the current registry.csv (the input and output sha256 in
-    frozen_rstar.json). ``fold_models``: the S5 --fold-models files besides winners.csv. The
-    format is push_io's (``push_io.write_freeze``). Commit freeze_F2.json next: S5 then runs at
-    that later commit, which the S5 commit rule accepts.
+    frozen_rstar.json). ``fold_models``: the S5 --fold-models files besides winners.csv, which
+    must be exactly the files ``--write-fold-models s5`` writes for this selection, unchanged
+    (``check_s5_fold_models``). The format is push_io's (``push_io.write_freeze``). Commit
+    freeze_F2.json next: S5 then runs at that later commit, which the S5 commit rule accepts.
     """
+    if push_io.freeze_path().exists():
+        raise SystemExit(f"{push_io.freeze_path()} exists: F2 happens once")
     state = push_io.git_state()
     if not state["clean"]:
         raise SystemExit("F2 freezes committed code: commit the code, registry.csv and the selection first (the "
@@ -1181,7 +1186,30 @@ def freeze(fold_models=()) -> dict:
     if problems:
         raise SystemExit("F2 fixes R*, w and the per-fold winners, and happens once; this selection cannot be "
                          "scored yet: " + "; ".join(problems))
+    check_s5_fold_models(out, record, fold_models)
     return push_io.write_freeze(state["commit"], fold_models)
+
+
+def check_s5_fold_models(out: Path, record: dict, fold_models) -> None:
+    """Stop unless ``fold_models`` (selection/winners.csv may be among them) are exactly the files
+    ``--write-fold-models s5`` writes for the selection in ``out``, each with the bytes it would
+    write now.
+
+    F2 happens once, and an S5 run takes only a --fold-models file frozen at F2. So a missing
+    file (no S5 run of a family's winners, or of the frozen R*), a stale one (written before the
+    selection changed) or any other file (an S4 file, a hand-made one) would stay frozen for good.
+    """
+    want = {p.resolve(): _csv(T) for p, T in stage_tables("s5", out, record).items()}
+    given = [Path(p).resolve() for p in fold_models]
+    other = [str(p) for p in given if p not in want and p != (out / "winners.csv").resolve()]
+    missing = [p.name for p in want if p not in given]
+    stale = [p.name for p, data in want.items() if p in given and (not p.is_file() or p.read_bytes() != data)]
+    problems = ([f"missing {missing}"] if missing else []) + ([f"other files {other}"] if other else []) + (
+        [f"{stale} differ from the files of this selection (written before it changed?)"] if stale else [])
+    if problems:
+        raise SystemExit("F2 freezes the S5 --fold-models files of this selection, as python src/push_select.py "
+                         "--write-fold-models s5 writes them (rerun it, then give the paths it prints): "
+                         + "; ".join(problems))
 
 
 def check_selection(out: Path) -> dict:
@@ -1355,6 +1383,24 @@ def write_fold_models(stage: str, replace: bool = False) -> dict[Path, pd.DataFr
                          "--fold-models files")
     out = selection_dir()
     record = check_selection(out)
+    tables = stage_tables(stage, out, record)
+    files = {p: _csv(T) for p, T in tables.items()}
+    old = sorted(set(out.glob(f"fold_models_{stage}_*.csv")) - set(files))
+    changed = [p.name for p, data in files.items() if p.exists() and p.read_bytes() != data]
+    if (changed or old) and not replace:
+        raise SystemExit(f"{out}: {changed} would change and {[p.name for p in old]} would be left out. Runs may "
+                         "follow these files; rerun with --replace only if the change is meant")
+    for p in old:
+        p.unlink()
+    for p, data in files.items():
+        push_io.atomic_write(p, data)
+    return tables
+
+
+def stage_tables(stage: str, out: Path, record: dict) -> dict[Path, pd.DataFrame]:
+    """{path: table} of the --fold-models files of ``stage`` for the selection in ``out``
+    (``record``: its frozen_rstar.json, from ``check_selection``). Reads winners.csv and, in S4,
+    shortlist.csv. S5 stops when --freeze would refuse the selection (``freeze_problems``)."""
     text = {c: str for c in ("clock", "family", "config_id", "model", "status")}
     W = pd.read_csv(out / "winners.csv", dtype=text)
     if stage == "s4":
@@ -1368,17 +1414,7 @@ def write_fold_models(stage: str, replace: bool = False) -> dict[Path, pd.DataFr
     if not tables:
         raise SystemExit(f"nothing for {stage.upper()} to run: winners.csv has no ok GNN or MLP winner and "
                          "shortlist.csv is empty")
-    files = {fold_models_path(stage, key): _csv(T) for key, T in tables.items()}
-    old = sorted(set(out.glob(f"fold_models_{stage}_*.csv")) - set(files))
-    changed = [p.name for p, data in files.items() if p.exists() and p.read_bytes() != data]
-    if (changed or old) and not replace:
-        raise SystemExit(f"{out}: {changed} would change and {[p.name for p in old]} would be left out. Runs may "
-                         "follow these files; rerun with --replace only if the change is meant")
-    for p in old:
-        p.unlink()
-    for p, data in files.items():
-        push_io.atomic_write(p, data)
-    return {p: tables[key] for p, key in zip(files, tables)}
+    return {fold_models_path(stage, key): T for key, T in tables.items()}
 
 
 def fold_model_lines(stage: str, written: dict) -> list[str]:
@@ -1452,7 +1488,8 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--freeze", action="store_true",
                     help="F2: write results/dev_lk_push/freeze_F2.json for the current selection (once)")
     ap.add_argument("--fold-models", nargs="+", default=[],
-                    help="with --freeze: the S5 --fold-models files besides selection/winners.csv")
+                    help="with --freeze: the S5 --fold-models files besides selection/winners.csv (exactly the "
+                         "files that --write-fold-models s5 wrote for this selection)")
     args = ap.parse_args(argv)
     if args.fold_models and not args.freeze:
         ap.error("--fold-models goes with --freeze")

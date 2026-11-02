@@ -29,8 +29,9 @@ and C10b, with amendments 4, 8, 11, 15 and 16 and interface point 2).
 * End to end, on runs written with push_io's InnerWriter and collected into a registry: the
   outputs, the guards on the inputs (folders, file names, columns, a stale registry, scores
   that differ from the registry, reps under another family), the --replace guard and the F2
-  freeze (``--freeze``, push_io's format, only for a selection push_score can score); C11's reader
-  takes C10's winners.csv and blend_w.csv.
+  freeze (``--freeze``, push_io's format, only for a selection push_score can score, and only with
+  the S5 --fold-models files that ``--write-fold-models s5`` writes for it); C11's reader takes
+  C10's winners.csv and blend_w.csv.
 
 All synthetic, on the CPU, in a temporary results folder (``push_io.RESULTS_DIR`` is moved), with
 ``git_state`` replaced. Run from the repo root::
@@ -1090,12 +1091,18 @@ def test_freeze_writes_push_ios_format_once(push, monkeypatch, capsys):
     assert not push_io.freeze_path().exists()
     monkeypatch.setattr(ps, "NESTED_GATE_EMPTY", "all_families")
     ps.main(["--replace"])
-    ps.main(["--freeze", "--fold-models", str(s5)])
+    with pytest.raises(SystemExit, match=r"missing \['fold_models_s5_g1.csv', 'fold_models_s5_mlp.csv', "
+                                         r"'fold_models_s5_rstar.csv'\]; other files \[.*s5_gnn.csv'\]"):
+        ps.main(["--freeze", "--fold-models", str(s5)])                   # a hand-made file
+    assert not push_io.freeze_path().exists()
+    ps.main(["--write-fold-models", "s5"])
+    files = sorted(out.glob("fold_models_s5_*.csv"))
+    ps.main(["--freeze", "--fold-models", *map(str, files)])
     assert "commit it before S5" in capsys.readouterr().out
     doc = push_io.read_freeze()
     fr = json.loads((out / "frozen_rstar.json").read_text())
-    assert doc["commit"] == FAKE_GIT["commit"] and doc["fold_models"] == ["selection/winners.csv",
-                                                                          "selection/s5_gnn.csv"]
+    assert doc["commit"] == FAKE_GIT["commit"] and doc["fold_models"] == ["selection/winners.csv"] + [
+        f"selection/{p.name}" for p in files]
     assert doc["frozen_rstar"] == fr["rstar"] and doc["frozen_w"] == fr["w"] and doc["runs"] == fr["inputs"]["runs"]
     assert doc["sha256"]["selection/winners.csv"] == fr["outputs"]["winners.csv"]
     assert doc["sha256"]["registry.csv"] == fr["inputs"]["registry_sha256"]
@@ -1287,6 +1294,35 @@ def test_fold_models_are_written_atomically_and_not_overwritten(push, monkeypatc
     assert {p.name: p.read_bytes() for p in sel.glob("fold_models_*")} == first      # g3 removed, g1 restored
     ps.main(["--write-fold-models", "s5"])                               # the other stage's files stay
     assert sorted(p.name for p in sel.glob("fold_models_s4_*")) == sorted(first)
+
+
+def test_freeze_takes_only_the_s5_fold_models_of_this_selection(push):
+    """F2 happens once and an S5 run takes only a file frozen at F2, so --freeze takes exactly the
+    files that --write-fold-models s5 writes for the current selection: none missing (an S5 run of
+    a family or of the frozen R* could never follow), none stale (written before the selection
+    changed), no other file (an S4 file); winners.csv may be named too. A refusal writes nothing."""
+    root, _ = push
+    sel = root / "selection"
+    ps.main([])
+    ps.main(["--write-fold-models", "s4"])
+    ps.main(["--write-fold-models", "s5"])
+    s5 = [sel / f"fold_models_s5_{k}.csv" for k in ("g1", "mlp", "rstar")]
+    s4 = sel / "fold_models_s4_g1.csv"
+    assert all(p.exists() for p in s5 + [s4])
+    for given, why in (([], r"missing \['fold_models_s5_g1.csv', 'fold_models_s5_mlp.csv', "
+                            r"'fold_models_s5_rstar.csv'\]"),
+                       (s5[:2], r"missing \['fold_models_s5_rstar.csv'\]$"),
+                       (s5 + [s4], r"other files \[.*fold_models_s4_g1.csv'\]$")):
+        with pytest.raises(SystemExit, match=why):
+            ps.main(["--freeze"] + (["--fold-models", *map(str, given)] if given else []))
+    mlp = s5[1].read_bytes()
+    s5[1].write_bytes(b"".join(mlp.splitlines(keepends=True)[:-1]))       # as before a change of the winners
+    with pytest.raises(SystemExit, match=r"\['fold_models_s5_mlp.csv'\] differ from the files of this selection"):
+        ps.main(["--freeze", "--fold-models", *map(str, s5)])
+    assert not push_io.freeze_path().exists()
+    s5[1].write_bytes(mlp)
+    ps.main(["--freeze", "--fold-models", str(sel / "winners.csv"), *map(str, s5)])
+    assert push_io.read_freeze()["fold_models"] == ["selection/winners.csv"] + [f"selection/{p.name}" for p in s5]
 
 
 def test_input_guards(push, tmp_path):
