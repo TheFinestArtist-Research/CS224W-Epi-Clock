@@ -55,6 +55,9 @@ import push_registry  # noqa: E402
 import push_rotations  # noqa: E402
 import push_select as ps  # noqa: E402
 
+# The --fold-models tests read the files with train_gnn's reader; importing it warns once.
+pytestmark = pytest.mark.filterwarnings("ignore:`torch.jit.script` is deprecated")
+
 FAKE_GIT = {"commit": "a" * 40, "clean": True, "diff_sha256": "0" * 64}
 UNITS = ps.FOLD_UNITS
 ENET_MODEL = "menet@k=1000,l1_ratio=0.5,max_iter=2000,n_alphas=40"
@@ -1100,6 +1103,190 @@ def test_freeze_writes_push_ios_format_once(push, monkeypatch, capsys):
         ps.main(["--freeze"])
     with pytest.raises(SystemExit, match="frozen at F2"):
         ps.main([])
+
+
+# ---------------------------------------------------------------------------------------------
+# The --fold-models files of S4 and S5 (--write-fold-models)
+
+
+def read_fold_models(path: Path) -> pd.DataFrame:
+    """A --fold-models file through train_gnn's own reader, checked against the run's parser:
+    every model name parses (``model_args``), and its graph kind is the row's arm."""
+    import train_gnn
+
+    F = train_gnn.read_fold_models(path)
+    assert list(F.columns) == ps.FOLD_MODEL_COLUMNS and F.config_id.map(type).eq(str).all()
+    args = train_gnn.build_parser().parse_args([])
+    for m, arm in zip(F.model, F.arm):
+        train_gnn.model_args(m, args)
+        assert (train_gnn.parse_model(m)[2] or "none") == arm, m
+    assert "\r" not in path.read_text()
+    return F
+
+
+def models_at(F: pd.DataFrame, s: int, f: int) -> list[str]:
+    """The model names of the rows of fold unit (s, f), in file order."""
+    return F.model[(F.fold_seed == s) & (F.fold == f)].tolist()
+
+
+def test_s4_fold_models_hold_the_winners_and_the_shortlist(push, capsys):
+    """S4: reps 1-2 of the real arm of each GNN and MLP per-fold winner on its own fold unit and of
+    each shortlisted config on every fold unit, one row per (fold unit, config): G1 (A wins but B
+    at (0, 3); A and B are shortlisted) and mlp (M2 wins but M1 at (0, 2); M1 is shortlisted). No
+    matched ElasticNet rows (deterministic)."""
+    root, ids = push
+    ps.main([])
+    capsys.readouterr()
+    ps.main(["--write-fold-models", "s4"])
+    printed = capsys.readouterr().out
+    sel = root / "selection"
+    assert sorted(p.name for p in sel.glob("fold_models_*")) == ["fold_models_s4_g1.csv", "fold_models_s4_mlp.csv"]
+    G = read_fold_models(sel / "fold_models_s4_g1.csv")
+    M = read_fold_models(sel / "fold_models_s4_mlp.csv")
+    a, b = "gcn@k=1000", "gin@k=1000,lr=0.0003"
+    m1, m2 = "mlp@k=1000", "mlp@k=1000,lr=0.003"
+    assert len(G) == 20 and set(G.family) == {"G1"} and set(G.clock) == {"gnn"} and set(G.arm) == {"comethyl"}
+    assert len(M) == 19 and set(M.family) == {"mlp"} and set(M.clock) == {"mlp"} and set(M.arm) == {"none"}
+    for s, f in UNITS:
+        win_g, win_m = (b, a) if (s, f) == (0, 3) else (a, b), m1 if (s, f) == (0, 2) else m2
+        assert models_at(G, s, f) == list(win_g)                            # the winner first
+        assert models_at(M, s, f) == ([m1] if (s, f) == (0, 2) else [m2, m1])
+        roles = dict(zip(G.model[(G.fold_seed == s) & (G.fold == f)], G.role[(G.fold_seed == s) & (G.fold == f)]))
+        assert roles == {win_g[0]: "winner+shortlist", win_g[1]: "shortlist"}
+        assert row(M, fold_seed=s, fold=f, model=win_m).role == ("winner+shortlist" if win_m == m1 else "winner")
+    assert dict(zip(G.model, G.config_id)) == {a: ids["A"], b: ids["B"]}
+    assert dict(zip(M.model, M.config_id)) == {m1: ids["M1"], m2: ids["M2"]}
+    assert "--val-only --stage S4 --family G1 --seeds 0 1 --folds 0 1 2 3 4 --rotations 0 1 2 --reps 1 2" in printed
+    assert "test" not in printed.replace(str(sel), "<sel>").lower() and "mae" not in printed.lower()
+
+
+def test_s5_fold_models_hold_every_arm_the_mlp_winners_and_the_frozen_rstar(push, capsys):
+    """S5: each GNN winner with its four arms (real first, push_grid.arm_models, the winner's
+    config_id on every arm), each MLP winner, and the frozen R* (B) with its four arms on lso_s0-s9;
+    then --freeze takes the printed paths."""
+    import push_grid
+
+    root, ids = push
+    ps.main([])
+    capsys.readouterr()
+    ps.main(["--write-fold-models", "s5"])
+    printed = capsys.readouterr().out
+    sel = root / "selection"
+    names = ["fold_models_s5_g1.csv", "fold_models_s5_mlp.csv", "fold_models_s5_rstar.csv"]
+    assert sorted(p.name for p in sel.glob("fold_models_*")) == names
+    G, M, R = (read_fold_models(sel / n) for n in names)
+    W = pd.read_csv(sel / "winners.csv", dtype={"config_id": str, "model": str})
+    arms = list(push_grid.ARMS["comethyl"])
+    assert arms == ["comethyl", "rewired", "er", "empty"] and len(G) == 40 and set(G.role) == {"winner"}
+    for s, f in UNITS:
+        w = row(W, fold_seed=s, fold=f, clock="gnn")
+        here = G[(G.fold_seed == s) & (G.fold == f)]
+        arch, _, rest = w.model.partition("@")
+        assert here.model.tolist() == [w.model] + [f"{arch}_{a}@{rest}" for a in arms[1:]]
+        assert here.arm.tolist() == arms and set(here.config_id) == {w.config_id} and set(here.family) == {"G1"}
+        assert models_at(M, s, f) == [row(W, fold_seed=s, fold=f, clock="mlp").model]
+    assert M.arm.eq("none").all() and len(M) == 10 and M.config_id.tolist() == [
+        row(W, fold_seed=s, fold=f, clock="mlp").config_id for s, f in UNITS]
+    cfg = push_grid.Config("G1", "gin", False, "comethyl", {"k": 1000, "lr": 3e-4})
+    assert models_at(G, 0, 3) == push_grid.arm_models(cfg)
+    assert len(R) == 10 * 5 * 4 and set(R.config_id) == {ids["B"]} and set(R.role) == {"frozen_rstar"}
+    assert sorted(set(zip(R.fold_seed, R.fold))) == [(s, f) for s in range(10) for f in range(5)]
+    assert models_at(R, 7, 2) == push_grid.arm_models(cfg) and set(R.family) == {"G1"}
+    assert "--outer-after-f2 --family G1 --seeds 0 1 2 3 4 5 6 7 8 9 --folds 0 1 2 3 4 --reps 0 1 2" in printed
+    assert "matched_enet.py --outer-after-f2 --fold-seeds 0 1 --folds 0 1 2 3 4" in printed
+    command = printed.splitlines()[-1].strip().split(" ")
+    assert command[:4] == ["python", "src/push_select.py", "--freeze", "--fold-models"]
+    ps.main(command[2:])
+    doc = push_io.read_freeze()
+    assert doc["fold_models"] == ["selection/winners.csv"] + [f"selection/{n}" for n in names]
+    assert doc["frozen_rstar"]["config_id"] == ids["B"]
+
+
+def test_fold_models_refusals(push, monkeypatch):
+    """Both stages need the selection as this script wrote it from the current registry.csv and
+    stop after F2; S5 stops when --freeze would refuse the selection (here (1, 4) has no GNN
+    winner), and writes nothing then. The arms come only from a GNN model in push_grid's form."""
+    root, ids = push
+    sel = root / "selection"
+    with pytest.raises(SystemExit, match="run python src/push_select.py first"):
+        ps.main(["--write-fold-models", "s4"])
+    ps.main([])
+    with pytest.raises(SystemExit):
+        ps.main(["--write-fold-models", "s5", "--freeze"])               # two steps
+    blend = (sel / "blend_w.csv").read_bytes()
+    (sel / "blend_w.csv").write_bytes(blend + b"\n")
+    with pytest.raises(SystemExit, match="blend_w.csv.*changed after this script wrote them"):
+        ps.main(["--write-fold-models", "s4"])
+    (sel / "blend_w.csv").write_bytes(blend)
+    reg = push_io.registry_path()
+    text = reg.read_bytes()
+    reg.write_bytes(text + text.splitlines(keepends=True)[-1])
+    with pytest.raises(SystemExit, match="another registry.csv"):
+        ps.main(["--write-fold-models", "s5"])
+    reg.write_bytes(text)
+    monkeypatch.setattr(ps, "NESTED_GATE_EMPTY", "no_winner")            # (1, 4) loses its GNN winner and H*
+    ps.main(["--replace"])
+    with pytest.raises(SystemExit, match=r"--freeze would refuse this selection: winners.csv: no row with status "
+                                         r"ok for 1 .*\(1, 4, 'gnn'\)"):
+        ps.main(["--write-fold-models", "s5"])
+    assert not list(sel.glob("fold_models_*"))
+    W = pd.read_csv(sel / "winners.csv", dtype={"config_id": str, "model": str, "family": str, "clock": str,
+                                                 "status": str})
+    with pytest.raises(SystemExit, match="no gnn winner at fold seed 1 fold 4"):
+        ps.s5_fold_models(W, None)
+    ps.main(["--write-fold-models", "s4"])                               # S4 needs no complete selection
+    G = read_fold_models(sel / "fold_models_s4_g1.csv")
+    assert set(G.role[(G.fold_seed == 1) & (G.fold == 4)]) == {"shortlist"}
+    push_io.freeze_path().write_text("{}\n")
+    for stage in ("s4", "s5"):
+        with pytest.raises(SystemExit, match="frozen at F2"):
+            ps.main(["--write-fold-models", stage])
+    # Arms only from the real arm of a GNN config written as push_grid writes it.
+    assert ps.gnn_arm_models("enet+sage@k=2000,res_lr=0.0003", "G3")[1] == "enet+sage_rewired@k=2000,res_lr=0.0003"
+    for model, why in (("gcn@k=1000,lr=0.001", "push_grid writes this config as gcn@k=1000"),
+                       ("gcn_rewired@k=1000", "not the real arm"), ("mlp@k=1000", "not the real arm"),
+                       ("gcn@k=1000,eval_batch=64", "settings cannot be read")):
+        with pytest.raises(SystemExit, match=why):
+            ps.gnn_arm_models(model, "G1")
+    two = [ps._fold_model_row(0, 0, "mlp", "mlp", cid, "mlp@k=1000", "winner") for cid in ("m1", "m2")]
+    with pytest.raises(SystemExit, match="one model, two configs"):
+        ps._fold_model_tables(two)
+
+
+def test_fold_models_are_written_atomically_and_not_overwritten(push, monkeypatch):
+    """A rerun writes the same bytes; a file with other content, or an earlier file of the stage
+    that would not be written again, stops the writing (nothing written) unless --replace, which
+    removes that earlier file. Every file goes through push_io's atomic writer."""
+    root, _ = push
+    sel = root / "selection"
+    ps.main([])
+    written = []
+    atomic = push_io.atomic_write
+
+    def spy(path, data):
+        """Record the path, then write as push_io does."""
+        written.append(Path(path).name)
+        atomic(path, data)
+
+    monkeypatch.setattr(push_io, "atomic_write", spy)
+    ps.main(["--write-fold-models", "s4"])
+    assert sorted(written) == ["fold_models_s4_g1.csv", "fold_models_s4_mlp.csv"]
+    first = {p.name: p.read_bytes() for p in sel.glob("fold_models_*")}
+    ps.main(["--write-fold-models", "s4"])
+    assert {p.name: p.read_bytes() for p in sel.glob("fold_models_*")} == first
+    g1 = sel / "fold_models_s4_g1.csv"
+    g1.write_bytes(first[g1.name].replace(b"shortlist\n", b"winner\n", 1))
+    stale = sel / "fold_models_s4_g3.csv"
+    stale.write_bytes(first[g1.name])
+    written.clear()
+    with pytest.raises(SystemExit, match=r"\['fold_models_s4_g1.csv'\] would change and \['fold_models_s4_g3.csv'\] "
+                                         r"would be left out"):
+        ps.main(["--write-fold-models", "s4"])
+    assert not written and stale.exists() and g1.read_bytes() != first[g1.name]
+    ps.main(["--write-fold-models", "s4", "--replace"])
+    assert {p.name: p.read_bytes() for p in sel.glob("fold_models_*")} == first      # g3 removed, g1 restored
+    ps.main(["--write-fold-models", "s5"])                               # the other stage's files stay
+    assert sorted(p.name for p in sel.glob("fold_models_s4_*")) == sorted(first)
 
 
 def test_input_guards(push, tmp_path):

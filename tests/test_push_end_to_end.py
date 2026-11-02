@@ -15,16 +15,20 @@ synthetic, everything runs on the CPU, and every path is in a temporary folder:
 3. C8: ``matched_enet.py`` (S1) on the same units (the same va rows, bitwise).
 4. C3 and C10: ``push_registry.py collect`` and ``push_select.py``: the gate (with the real
    0.30 margin, G1 fails and the ElasticNet-anchored G3 passes, so the push goes), the nested
-   candidates and the winners, checked by hand from scores_unit.csv and gate.csv. S4 runs reps
-   1-2 of each per-fold winner on its own fold unit (--fold-models), then those of each
-   shortlisted GNN config on its other fold units; the registry and the selection are written
+   candidates and the winners, checked by hand from scores_unit.csv and gate.csv. S4: the
+   --fold-models files of ``push_select.py --write-fold-models s4`` (reps 1-2 of each GNN and
+   MLP per-fold winner on its own fold unit and of each shortlisted config on every fold unit),
+   one run per file with the command line it printed. The registry and the selection are written
    again (the winners stay), every fold unit gets its w, checked by hand from the inner
    predictions, and the frozen R* and its w are chosen.
-5. F2: the S5 --fold-models files (each GNN winner with its four arms, each MLP winner), then
-   ``push_select.py --freeze`` writes freeze_F2.json through push_io's writer.
-6. C4 and C8 S5 runs (--outer-after-f2) of the frozen winners.
+5. F2: the S5 --fold-models files of ``push_select.py --write-fold-models s5`` (each GNN winner
+   with its four arms, each MLP winner, the frozen R* with its four arms), then the
+   ``push_select.py --freeze`` command it printed writes freeze_F2.json through push_io's writer.
+6. C4 and C8 S5 runs (--outer-after-f2) of the frozen winners and of the frozen R*, with the
+   command lines that step 5 printed. The frozen R* runs on lso_s0 and lso_s1 here (the toy
+   world has no other fold seeds; lso_s0-s9 in the push).
 7. C11: ``push_score.py`` on the S5 runs and a synthetic 10k-CpG ElasticNet bar: the primary
-   test on all 10 (fold seed, fold) units, df 9.
+   test on all 10 (fold seed, fold) units, df 9, and the descriptive frozen R* (--frozen-run).
 8. C12: the queue runs every job of steps 2-6 with a fake runner (no training). Each command
    line it builds (with its own flags, an exit-6 and an exit-5 retry, and an S5 exit 6 that is
    not retried) parses with the real parser of its script and gives the arguments of the run
@@ -35,9 +39,8 @@ of its unit's outer test fold, that the rotation-0 va predictions of every S5 ru
 the inner runs (bitwise on the CPU), that every fit row has val_mae_cohort_xsel (finite where va
 has two cohorts), and that the grid has the same number of configs per clock type.
 
-Toy settings: the S4 reps of the shortlisted MLP configs are not run (the frozen R* needs only
-the GNN shortlist; F2 needs R*, w and every per-fold winner and blend, and refuses less).
-Garbage collection after each fit and fsync are skipped (speed only; they change no output).
+Toy settings: garbage collection after each fit and fsync are skipped (speed only; they change no
+output).
 Git is replaced by its test seams (``push_io.git_state``, ``train_gnn.s5_git_facts``,
 ``matched_enet.git_tracked``, ``push_score``'s
 ``code_changed_since`` and ``uncommitted``, ``push_queue``'s worktree checks).
@@ -227,22 +230,32 @@ def select(*args) -> str:
     return out.getvalue()
 
 
-def fold_models(toy, W: pd.DataFrame, arms: bool, folder: Path, prefix: str) -> dict:
-    """--fold-models files of the GNN and MLP per-fold winners, one per family: fold_seed, fold,
-    clock, model, config_id; with ``arms``, a GNN winner has a row for each of its four arms.
-    Returns {family: path}."""
-    rows = []
-    for w in W[W.clock.isin(["gnn", "mlp"])].itertuples():
-        g = toy.grids[w.family]
-        models = arm_models(g[g.model == w.model].iloc[0]) if arms and w.clock == "gnn" else [w.model]
-        rows += [{"family": w.family, "fold_seed": w.fold_seed, "fold": w.fold, "clock": w.clock, "model": m,
-                  "config_id": w.config_id} for m in models]
-    folder.mkdir(parents=True, exist_ok=True)
-    out = {}
-    for family, F in pd.DataFrame(rows).groupby("family", sort=True):
-        out[family] = folder / f"{prefix}_{family.lower()}.csv"
-        F.drop(columns="family").to_csv(out[family], index=False, lineterminator="\n")
-    return out
+def fold_models(stage: str) -> list[tuple[str, list, Path]]:
+    """C10 writes the --fold-models files of ``stage`` (``push_select.py --write-fold-models``).
+    Returns the runs it prints, as (script, flags, --fold-models file); in S5 its last line is the
+    --freeze command with the train_gnn files."""
+    import push_select
+
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        push_select.main(["--write-fold-models", stage])
+    lines = out.getvalue().splitlines()
+    runs = []
+    for line in lines:
+        _, found, command = line.partition("python src/")
+        if found and not command.startswith("push_select.py"):
+            script, _, rest = command.partition(".py ")
+            flags, _, path = rest.partition(" --fold-models ")
+            runs.append((script, flags.split(), Path(path)))
+    if stage == "s5":
+        files = [str(p) for script, _, p in runs if script == "train_gnn"]
+        assert lines[-1] == "  python src/push_select.py --freeze --fold-models " + " ".join(files)
+    return runs
+
+
+def run_key(script: str, path: Path) -> str:
+    """The job key of a run that C10 printed: s4_<family>, s5_<family>, s5_rstar or s5_enet."""
+    return "s5_enet" if script == "matched_enet" else path.stem.removeprefix("fold_models_")
 
 
 def write_enet10k(results: Path, world) -> Path:
@@ -527,32 +540,26 @@ def test_push_end_to_end(toy, monkeypatch):
     assert len(W) == 30 and (W.status == "ok").all() and set(W.clock) == {"gnn", "mlp", "enet"}
     check_winners(sel)
     assert set(pd.read_csv(sel / "blend_w.csv").status) == {"needs_reps"}
+    assert json.loads((sel / "frozen_rstar.json").read_text())["status"] == "needs_reps"
 
-    # S4: reps 1-2 of each per-fold winner on its own fold unit; then registry and selection again.
-    for family, path in fold_models(toy, W, False, toy.tmp / "s4", "s4").items():
-        job(toy, f"s4_{family.lower()}", "train_gnn",
-            ["--val-only", "--stage", "S4", "--family", family, *UNITS, "--rotations", "0", "1", "2", "--reps", "1",
-             "2", "--fold-models", str(path), *COMMON, *toy.shared, "--out-tag", f"_xx_s4_{family.lower()}"])
+    # S4: C10 writes its --fold-models files (reps 1-2 of each GNN and MLP per-fold winner on its
+    # own fold unit and of each shortlisted config on every fold unit, one row per fit), and each
+    # run follows the command line C10 printed; then the registry and the selection again.
+    S = pd.read_csv(sel / "shortlist.csv", dtype={"config_id": str})
+    s4 = fold_models("s4")
+    clocks = W[W.clock.isin(["gnn", "mlp"])]
+    assert [p.name for _, _, p in s4] == [f"fold_models_s4_{f.lower()}.csv"
+                                          for f in sorted(set(clocks.family) | set(S.family))]
+    planned = pd.concat([pd.read_csv(p, dtype={"config_id": str}) for _, _, p in s4])
+    want = set(zip(clocks.fold_seed, clocks.fold, clocks.config_id)) | {
+        (s, f, c) for c in S.config_id for s in map(int, SEEDS) for f in map(int, FOLDS)}
+    assert len(planned) == len(want) == len(set(zip(planned.fold_seed, planned.fold, planned.config_id))) and \
+        set(zip(planned.fold_seed, planned.fold, planned.config_id)) == want
+    for script, flags, path in s4:
+        name = run_key(script, path)
+        job(toy, name, script, [*flags, "--fold-models", str(path), *COMMON, *toy.shared, "--out-tag", f"_xx_{name}"])
     select()
     assert pd.read_csv(sel / "winners.csv", dtype={"config_id": str}).equals(W)     # rep 0 chose them
-    assert json.loads((sel / "frozen_rstar.json").read_text())["status"] == "needs_reps"
-    # S4 of the shortlist: reps 1-2 of each shortlisted GNN config on the fold units where it did
-    # not win (where it won, the run above has them; one fit has one source), so R* can be chosen.
-    S = pd.read_csv(sel / "shortlist.csv", dtype={"config_id": str})
-    rows = []
-    for c in S[S.clock == "gnn"].itertuples():
-        won = set(zip(W.fold_seed[W.config_id == c.config_id], W.fold[W.config_id == c.config_id]))
-        rows += [{"family": c.family, "fold_seed": s, "fold": f, "clock": "gnn", "model": c.model,
-                  "config_id": c.config_id} for s in map(int, SEEDS) for f in map(int, FOLDS) if (s, f) not in won]
-    assert rows
-    for family, F in pd.DataFrame(rows).groupby("family", sort=True):
-        path = toy.tmp / "s4" / f"s4short_{family.lower()}.csv"
-        F.drop(columns="family").to_csv(path, index=False, lineterminator="\n")
-        job(toy, f"s4short_{family.lower()}", "train_gnn",
-            ["--val-only", "--stage", "S4", "--family", family, *UNITS, "--rotations", "0", "1", "2", "--reps", "1",
-             "2", "--fold-models", str(path), *COMMON, *toy.shared, "--out-tag", f"_xx_s4short_{family.lower()}"])
-    select()
-    assert pd.read_csv(sel / "winners.csv", dtype={"config_id": str}).equals(W)
     inner_runs = sorted((root / "runs").iterdir())
     I = inner_table(inner_runs)
     key = ["fold_seed", "fold", "rotation", "config_id", "arm", "rep", "SampleID"]
@@ -567,28 +574,33 @@ def test_push_end_to_end(toy, monkeypatch):
                                                                                        for d in inner_runs}
     check_xsel(reg)
 
-    # 5. F2: the S5 --fold-models files, then the freeze (push_io's writer, through push_select).
-    s5 = fold_models(toy, W, True, sel, "s5")
+    # 5. F2: C10 writes the S5 --fold-models files (each GNN winner with its four arms, each MLP
+    # winner, the frozen R* with its four arms on the toy world's two fold seeds), then freezes
+    # them with the command it printed (push_io's writer, through push_select).
+    monkeypatch.setattr(push_select, "FROZEN_FOLD_SEEDS", (0, 1))      # lso_s0-s9 in the push
+    s5 = fold_models("s5")
+    files = [p for script, _, p in s5 if script == "train_gnn"]
+    assert [p.name for p in files] == [f"fold_models_s5_{f.lower()}.csv" for f in sorted(set(clocks.family))] + \
+        ["fold_models_s5_rstar.csv"]
+    assert [(script, p.name) for script, _, p in s5 if script != "train_gnn"] == [("matched_enet", "winners.csv")]
     assert check_sealed(root, toy.world) > 100
-    quiet(push_select.main, ["--freeze", "--fold-models", *map(str, s5.values())])
+    quiet(push_select.main, ["--freeze", "--fold-models", *map(str, files)])
     freeze = push_io.read_freeze()
     assert freeze["commit"] == COMMIT and freeze["frozen_rstar"] == fr["rstar"] and freeze["frozen_w"] == fr["w"]
-    assert freeze["fold_models"] == ["selection/winners.csv"] + [f"selection/{p.name}" for p in s5.values()]
+    assert freeze["fold_models"] == ["selection/winners.csv"] + [f"selection/{p.name}" for p in files]
 
-    # 6. S5 runs of the frozen winners (C4 and C8); no score on the console.
-    for family, path in s5.items():
-        out = job(toy, f"s5_{family.lower()}", "train_gnn",
-                  ["--outer-after-f2", "--family", family, *UNITS, "--reps", "0", "1", "2", "--fold-models", str(path),
-                   *COMMON, *toy.shared, "--out-tag", f"_xx_s5_{family.lower()}"])
+    # 6. S5 runs of the frozen winners and the frozen R* (C4 and C8), each with the command line C10
+    # printed; no score on the console.
+    for script, flags, path in s5:
+        name = run_key(script, path)
+        out = job(toy, name, script,
+                  [*flags, "--fold-models", str(path), *COMMON, *toy.shared, "--out-tag", f"_xx_{name}"])
         assert "mae" not in out.lower()
-    out = job(toy, "s5_enet", "matched_enet", ["--outer-after-f2", "--fold-seeds", *SEEDS, "--folds", *FOLDS,
-                                               "--fold-models", str(sel / "winners.csv"), "--out-tag", "_xx_s5_enet",
-                                               *COMMON, *toy.shared])
-    assert "mae" not in out.lower()
-    s5_tags = [f"_xx_s5_{f.lower()}" for f in s5] + ["_xx_s5_enet"]
+    s5_tags = [f"_xx_{run_key(script, p)}" for script, _, p in s5 if run_key(script, p) != "s5_rstar"]
+    assert s5_tags[-1] == "_xx_s5_enet" and len(s5_tags) == len(files)
 
     # The S5 rotation-0 va predictions are those of the inner fits, bitwise, on the same va rows.
-    for d in [push_io.run_dir("outer", t) for t in s5_tags]:
+    for d in [push_io.run_dir("outer", t) for t in s5_tags + ["_xx_s5_rstar"]]:
         O = inner_table([d])
         assert set(O.rotation) == {0} and len(O.groupby(["fold_seed", "fold"])) == 10
         M = O.merge(I, on=key, how="left", suffixes=("", "_inner"), validate="one_to_one")
@@ -603,7 +615,7 @@ def test_push_end_to_end(toy, monkeypatch):
     bar = write_enet10k(toy.results, toy.world)
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
-        push_score.main(["--runs", *s5_tags, "--enet10k", str(bar)])
+        push_score.main(["--runs", *s5_tags, "--frozen-run", "_xx_s5_rstar", "--enet10k", str(bar)])
     P = pd.read_csv(root / "score" / "primary.csv")
     A = P[P.subset == "all"]
     assert set(zip(A.clock, A.bar)) == {(c, b) for c in ("Rstar", "Hstar") for b in ("enet10k", "menet")}
@@ -615,6 +627,10 @@ def test_push_end_to_end(toy, monkeypatch):
     assert used.sort_values(cols)[cols].values.tolist() == W.sort_values(cols)[cols].values.tolist()
     preds = pd.read_csv(root / "score" / "clock_predictions.csv.gz")
     assert (preds.groupby(["fold_seed", "series"]).SampleID.nunique() == len(toy.world["samples"])).all()
+    Fz = pd.read_csv(root / "score" / "frozen_rstar.csv")                # descriptive, with its 3 controls
+    assert Fz.descriptive.all() and (Fz.fold_seeds == "0 1").all() and set(Fz.kind) == {"vs_bar", "control"}
+    assert sorted(Fz.control[(Fz.kind == "control") & (Fz.subset == push_score.SUBSET_ALL)]) == sorted(
+        push_score.CONTROLS)
 
     # 8. C12: the queue's command lines for every job above, through a fake runner.
     check_queue(toy, monkeypatch)

@@ -112,6 +112,22 @@ Nothing here computes, prints or writes a metric on outer-test rows. Once
 results/dev_lk_push/freeze_F2.json exists it writes nothing, and it does not change gate.csv,
 shortlist.csv or winners.csv without ``--replace``.
 
+The --fold-models files of S4 and S5 (``--write-fold-models s4`` or ``s5``): train_gnn's
+--fold-models tables (fold_seed, fold, model and the config_id the run must give it), one CSV per
+family in the selection folder, named fold_models_<stage>_<family>.csv. They hold the real arm
+only in S4 and every graph arm in S5. Both read only this script's own outputs (winners.csv,
+shortlist.csv, frozen_rstar.json), and only while they are the ones it wrote from the current
+registry.csv. The writes are atomic; a file with other content, or an earlier file of the stage
+that would not be written again, stops them unless ``--replace``.
+- s4 (after S1-S3): reps 1-2 of the real arm of each GNN and MLP per-fold winner on its own fold
+  unit, and of each shortlisted config on all 10 fold units (one row where both apply: one fit
+  has one source). The matched ElasticNet is deterministic and has no reps 1-2 (Q6).
+- s5 (after S4 and the selection again; only for a selection that --freeze accepts): every GNN
+  per-fold winner with a row per arm (real, rewired, er, empty; ``push_grid.arm_models``), every
+  MLP per-fold winner, and the frozen R* with its four arms on lso_s0-s9 (descriptive), a file of
+  its own (fold_models_s5_rstar.csv). The matched ElasticNet winners refit from winners.csv. It
+  prints the paths to pass to ``--freeze --fold-models``: S5 runs only files frozen at F2.
+
 F2 (once, after the selection, the registry and the code are committed): ``--freeze`` writes
 results/dev_lk_push/freeze_F2.json in push_io's format (``push_io.write_freeze``): the commit,
 the sha256 of registry.csv, winners.csv, blend_w.csv, frozen_rstar.json and the S5 --fold-models
@@ -122,7 +138,9 @@ fold unit needs an ok winner of each clock and an ok w of each blend.
 Run from the repo root (after ``python src/push_registry.py collect``)::
 
     python src/push_select.py
-    python src/push_select.py --freeze --fold-models results/dev_lk_push/selection/<S5 file>.csv
+    python src/push_select.py --write-fold-models s4      # after S1-S3: the S4 runs
+    python src/push_select.py --write-fold-models s5      # after S4 and the selection again
+    python src/push_select.py --freeze --fold-models <the paths that --write-fold-models s5 printed>
 """
 
 from __future__ import annotations
@@ -186,6 +204,11 @@ FORBIDDEN_FILE = re.compile(r"^(predictions.*\.csv\.gz|outer_.*)$")
 OUTPUTS = ("scores_unit.csv", "scores_config.csv", "gate.csv", "shortlist.csv", "winners.csv",
            "blend_w.csv", "graph_effect_sec.csv", "frozen_rstar.json")
 GUARDED = ("gate.csv", "shortlist.csv", "winners.csv")    # changed only with --replace
+# The --fold-models files of the S4 and S5 runs (``write_fold_models``).
+FOLD_MODEL_STAGES = ("s4", "s5")
+FOLD_MODEL_COLUMNS = ["fold_seed", "fold", "clock", "family", "config_id", "arm", "model", "role"]
+REP_CLOCKS = ("gnn", "mlp")             # clocks with model-seed reps (the matched ElasticNet: one fit)
+FROZEN_FOLD_SEEDS = tuple(range(10))    # S5 refits the frozen R* on lso_s0-s9 (descriptive, F1a)
 
 CONFIG = ["family", "config_id"]
 FIT = CONFIG + ["arm", "rep", "fold_seed", "fold", "rotation"]
@@ -1153,6 +1176,18 @@ def freeze(fold_models=()) -> dict:
         raise SystemExit("F2 freezes committed code: commit the code, registry.csv and the selection first (the "
                          "tree has uncommitted changes)")
     out = selection_dir()
+    record = check_selection(out)
+    problems = freeze_problems(record, out)
+    if problems:
+        raise SystemExit("F2 fixes R*, w and the per-fold winners, and happens once; this selection cannot be "
+                         "scored yet: " + "; ".join(problems))
+    return push_io.write_freeze(state["commit"], fold_models)
+
+
+def check_selection(out: Path) -> dict:
+    """frozen_rstar.json of the selection in ``out``, if this script wrote the selection from the
+    current registry.csv and no output changed since (the input and output sha256 that
+    frozen_rstar.json records). Stops otherwise."""
     path = out / "frozen_rstar.json"
     if not path.exists():
         raise SystemExit(f"{path} does not exist: run python src/push_select.py first")
@@ -1164,11 +1199,7 @@ def freeze(fold_models=()) -> dict:
                if not (out / n).exists() or _sha256((out / n).read_bytes()) != d]
     if changed:
         raise SystemExit(f"{changed} changed after this script wrote them: rerun python src/push_select.py")
-    problems = freeze_problems(record, out)
-    if problems:
-        raise SystemExit("F2 fixes R*, w and the per-fold winners, and happens once; this selection cannot be "
-                         "scored yet: " + "; ".join(problems))
-    return push_io.write_freeze(state["commit"], fold_models)
+    return record
 
 
 def freeze_problems(record: dict, out: Path) -> list[str]:
@@ -1191,6 +1222,186 @@ def freeze_problems(record: dict, out: Path) -> list[str]:
             problems.append(f"{name}: no row with status ok for {len(missing)} (fold seed, fold, clock), e.g. "
                             f"{missing[:3]}")
     return problems
+
+
+# ---------------------------------------------------------------------------------------------
+# The --fold-models files of the S4 and S5 runs
+
+
+def gnn_arm_models(model: str, family: str) -> list[str]:
+    """The model names of every graph arm of a GNN config, the real arm first
+    (``push_grid.arm_models``): 'gcn@k=1000' -> ['gcn@k=1000', 'gcn_rewired@k=1000',
+    'gcn_er@k=1000', 'gcn_empty@k=1000']. The arms share the config's settings, so they share its
+    config_id. Stops unless ``model`` is the real arm of a GNN config written as push_grid writes
+    it (k given, no other knob at its default value), so the real arm is the model selected."""
+    residual, arch, graph = parse_model_name(model)
+    if arch not in push_grid.GNN_ARCHS or graph != REAL_ARM["gnn"]:
+        raise SystemExit(f"{family} {model}: not the real arm of a GNN config ({push_grid.GNN_ARCHS}, graph "
+                         f"{REAL_ARM['gnn']})")
+    try:
+        settings = push_grid.parse_settings(model)
+    except (KeyError, ValueError) as e:
+        raise SystemExit(f"{family} {model}: its settings cannot be read ({e!r})") from None
+    names = push_grid.arm_models(push_grid.Config(family, arch, residual, graph, settings))
+    if names[0] != model:
+        raise SystemExit(f"{family} {model}: push_grid writes this config as {names[0]}, so its arms would not be "
+                         "the arms of the selected model")
+    return names
+
+
+def _fold_model_tables(rows: list[dict]) -> dict[str, pd.DataFrame]:
+    """The rows as one --fold-models table per family (sorted). Stops if a (fold_seed, fold,
+    model) repeats in a table (train_gnn's reader refuses that): one model name with two
+    config_ids, from runs with other run-level flags."""
+    if not rows:
+        return {}
+    T = pd.DataFrame(rows)
+    out = {}
+    for key, F in T.groupby("family", sort=True):
+        F = F[FOLD_MODEL_COLUMNS].reset_index(drop=True)
+        dup = F[F.duplicated(["fold_seed", "fold", "model"], keep=False)]
+        if len(dup):
+            d = dup.iloc[0]
+            raise SystemExit(f"{d.model} at fold seed {d.fold_seed} fold {d.fold} has the config_ids "
+                             f"{sorted(set(dup.config_id[dup.model == d.model]))}: one model, two configs")
+        out[str(key)] = F
+    return out
+
+
+def _fold_model_row(s, f, clock: str, family: str, config_id: str, model: str, role: str) -> dict:
+    """One --fold-models row; the arm is the graph kind of the model name ("none" without one)."""
+    return {"fold_seed": int(s), "fold": int(f), "clock": clock, "family": family, "config_id": config_id,
+            "arm": parse_model_name(model)[2], "model": model, "role": role}
+
+
+def s4_fold_models(winners: pd.DataFrame, shortlist: pd.DataFrame, fold_units=FOLD_UNITS) -> dict:
+    """The S4 --fold-models tables, {family: rows}, real arm only (the S4 runs fit reps 1-2).
+
+    Rows: each ok GNN and MLP per-fold winner on its own fold unit (role "winner"), so w is chosen
+    on the 3-rep ensemble that S5 deploys (Q6), and each shortlisted config on every fold unit
+    (role "shortlist"), so the frozen R* is chosen on 3-rep ensembles of all 30 fits. A config
+    that is both at a fold unit has one row ("winner+shortlist"): one fit has one source. Per
+    fold unit the winner comes first, then the shortlist by family and rank.
+    """
+    W = winners[(winners.status == "ok") & winners.clock.isin(REP_CLOCKS)]
+    S = shortlist[shortlist.clock.isin(REP_CLOCKS)].sort_values(["family", "rank"], kind="mergesort")
+    rows = []
+    for s, f in fold_units:
+        here = W[(W.fold_seed == s) & (W.fold == f)]
+        unit = {}
+        for c, role in [(w, "winner") for w in here.itertuples(index=False)] + \
+                [(c, "shortlist") for c in S.itertuples(index=False)]:
+            key = (str(c.family), str(c.config_id))
+            if key in unit:
+                if unit[key]["model"] != c.model:
+                    raise SystemExit(f"{key}: winners.csv and shortlist.csv name it {unit[key]['model']} and "
+                                     f"{c.model}")
+                unit[key]["role"] += "+" + role
+                continue
+            unit[key] = _fold_model_row(s, f, c.clock, c.family, c.config_id, c.model, role)
+        rows += unit.values()
+    return _fold_model_tables(rows)
+
+
+def s5_fold_models(winners: pd.DataFrame, rstar: dict | None) -> dict:
+    """The S5 --fold-models tables, {family: rows}, plus {"rstar": rows} for the frozen R*.
+
+    Rows: each GNN per-fold winner with a row per graph arm (real, rewired, er, empty; the arms of
+    one unit together, real first) and each MLP per-fold winner, all with the winner's config_id
+    (role "winner"); the frozen R* with its four arms on every fold of ``FROZEN_FOLD_SEEDS``
+    (role "frozen_rstar"). The matched ElasticNet refits from winners.csv (matched_enet.py reads its
+    menet rows). Every GNN and MLP winner must have status ok (``freeze_problems`` checks it).
+    """
+    W = winners[winners.clock.isin(REP_CLOCKS)].sort_values(["fold_seed", "fold", "clock"], kind="mergesort")
+    bad = W[W.status != "ok"]
+    if len(bad):
+        b = bad.iloc[0]
+        raise SystemExit(f"winners.csv: no {b.clock} winner at fold seed {b.fold_seed} fold {b.fold} (status "
+                         f"{b.status}); S5 refits every per-fold winner")
+    rows = []
+    for w in W.itertuples(index=False):
+        models = gnn_arm_models(w.model, w.family) if w.clock == "gnn" else [w.model]
+        rows += [_fold_model_row(w.fold_seed, w.fold, w.clock, w.family, w.config_id, m, "winner") for m in models]
+    out = _fold_model_tables(rows)
+    if rstar is not None:
+        arms = gnn_arm_models(rstar["model"], rstar["family"])
+        rows = [_fold_model_row(s, f, "gnn", rstar["family"], rstar["config_id"], m, "frozen_rstar")
+                for s in FROZEN_FOLD_SEEDS for f in FOLDS for m in arms]
+        (out["rstar"],) = _fold_model_tables(rows).values()
+    return out
+
+
+def fold_models_path(stage: str, key: str) -> Path:
+    """selection/fold_models_<stage>_<family, lower case, or rstar>.csv."""
+    return selection_dir() / f"fold_models_{stage}_{key.lower()}.csv"
+
+
+def write_fold_models(stage: str, replace: bool = False) -> dict[Path, pd.DataFrame]:
+    """Write the --fold-models files of the S4 or S5 runs (``stage`` "s4" or "s5") into
+    results/dev_lk_push/selection/ with atomic writes; returns {path: table}.
+
+    It reads only winners.csv, shortlist.csv (S4) and frozen_rstar.json (S5), and only while
+    they are the ones this script wrote from the current registry.csv (``check_selection``); no
+    file of the S1-S4 runs, and nothing about outer-test rows. It stops once F2 has happened,
+    and in S5 when --freeze would refuse the selection (``freeze_problems``): F2 freezes these
+    files with it. A file with other content, or an earlier file of the stage that is not written
+    again, stops it unless ``replace`` (that earlier file is then removed). It writes nothing
+    when it stops.
+    """
+    if stage not in FOLD_MODEL_STAGES:
+        raise ValueError(f"stage {stage!r}: choose from {FOLD_MODEL_STAGES}")
+    if push_io.freeze_path().exists():
+        raise SystemExit(f"{push_io.freeze_path()} exists: the selection is frozen at F2, and so are the S5 "
+                         "--fold-models files")
+    out = selection_dir()
+    record = check_selection(out)
+    text = {c: str for c in ("clock", "family", "config_id", "model", "status")}
+    W = pd.read_csv(out / "winners.csv", dtype=text)
+    if stage == "s4":
+        tables = s4_fold_models(W, pd.read_csv(out / "shortlist.csv", dtype=text))
+    else:
+        problems = freeze_problems(record, out)
+        if problems:
+            raise SystemExit("the S5 --fold-models files are frozen at F2 with the selection, and --freeze would "
+                             "refuse this selection: " + "; ".join(problems))
+        tables = s5_fold_models(W, record["rstar"])
+    if not tables:
+        raise SystemExit(f"nothing for {stage.upper()} to run: winners.csv has no ok GNN or MLP winner and "
+                         "shortlist.csv is empty")
+    files = {fold_models_path(stage, key): _csv(T) for key, T in tables.items()}
+    old = sorted(set(out.glob(f"fold_models_{stage}_*.csv")) - set(files))
+    changed = [p.name for p, data in files.items() if p.exists() and p.read_bytes() != data]
+    if (changed or old) and not replace:
+        raise SystemExit(f"{out}: {changed} would change and {[p.name for p in old]} would be left out. Runs may "
+                         "follow these files; rerun with --replace only if the change is meant")
+    for p in old:
+        p.unlink()
+    for p, data in files.items():
+        push_io.atomic_write(p, data)
+    return {p: tables[key] for p, key in zip(files, tables)}
+
+
+def fold_model_lines(stage: str, written: dict) -> list[str]:
+    """Console lines after ``write_fold_models``: each file with its row counts and the run that
+    takes it; for S5, the matched ElasticNet's run and the --freeze command that freezes them."""
+    lines = [f"wrote {len(written)} {stage.upper()} --fold-models files in {selection_dir()} (give each run its "
+             "own --out-tag):"]
+    for path, T in written.items():
+        seeds = " ".join(map(str, sorted(set(T.fold_seed))))
+        folds = " ".join(map(str, sorted(set(T.fold))))
+        roles = ", ".join(f"{k} {v}" for k, v in T.role.value_counts().sort_index().items())
+        mode = "--val-only --stage S4" if stage == "s4" else "--outer-after-f2"
+        reps = "--rotations 0 1 2 --reps 1 2" if stage == "s4" else "--reps 0 1 2"
+        lines += [f"  {path.name}: family {T.family.iloc[0]}, {len(T)} rows ({roles})",
+                  f"    python src/train_gnn.py {mode} --family {T.family.iloc[0]} --seeds {seeds} --folds {folds} "
+                  f"{reps} --fold-models {path}"]
+    if stage == "s5":
+        units = " ".join(map(str, FOLD_SEEDS)), " ".join(map(str, FOLDS))
+        lines += [f"  the matched ElasticNet winners: python src/matched_enet.py --outer-after-f2 --fold-seeds "
+                  f"{units[0]} --folds {units[1]} --fold-models {selection_dir() / 'winners.csv'}",
+                  "commit them with registry.csv and the selection, then freeze (F2) with:",
+                  "  python src/push_select.py --freeze --fold-models " + " ".join(map(str, written))]
+    return lines
 
 
 def summary_lines(outputs: dict) -> list[str]:
@@ -1233,7 +1444,11 @@ def main(argv: list[str] | None = None) -> None:
     """CLI: select on the registry and the runs it lists; write results/dev_lk_push/selection/."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--replace", action="store_true",
-                    help="allow gate.csv, shortlist.csv or winners.csv to change (only when the change is meant)")
+                    help="allow gate.csv, shortlist.csv or winners.csv to change (only when the change is meant); "
+                         "with --write-fold-models: allow its files to change")
+    ap.add_argument("--write-fold-models", choices=FOLD_MODEL_STAGES,
+                    help="write the --fold-models files of the S4 or S5 runs (one per family) into the selection "
+                         "folder, from the selection as it is")
     ap.add_argument("--freeze", action="store_true",
                     help="F2: write results/dev_lk_push/freeze_F2.json for the current selection (once)")
     ap.add_argument("--fold-models", nargs="+", default=[],
@@ -1241,6 +1456,12 @@ def main(argv: list[str] | None = None) -> None:
     args = ap.parse_args(argv)
     if args.fold_models and not args.freeze:
         ap.error("--fold-models goes with --freeze")
+    if args.write_fold_models and args.freeze:
+        ap.error("--write-fold-models and --freeze are two steps: write the S5 files, commit them, then freeze")
+    if args.write_fold_models:
+        written = write_fold_models(args.write_fold_models, args.replace)
+        print("\n".join(fold_model_lines(args.write_fold_models, written)))
+        return
     if args.freeze:
         doc = freeze(args.fold_models)
         print(f"wrote {push_io.freeze_path()}: commit {doc['commit']}, {len(doc['sha256'])} frozen files "
