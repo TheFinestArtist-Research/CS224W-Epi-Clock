@@ -57,7 +57,7 @@ named above):
                       (no sample-weighted mean: with one run it equals the pooled difference)
 And figures/fig_<run>.png (fig_<run>_<NAME>.png with --out-suffix).
 
-Run from ``Agent/``::
+Run from the repo root::
 
     C:/venvs/cs224w/Scripts/python.exe src/analyze_third_party_lso.py --run graphage_lso
 """
@@ -481,8 +481,9 @@ def main() -> None:
     if not args.no_figure and folds:
         note = cap_text = None
         if arm_tags:     # say which runs are tagged reruns; their cap may differ from 100
-            note = "tagged runs: " + ", ".join(f"fold {f} {short_name(arm_name(label, a), label)} ({t})"
-                                               for (f, a), t in sorted(arm_tags.items()))
+            note = ("sensitivity analysis, not the primary reading; tagged reruns: "
+                    + ", ".join(f"fold {f} {short_name(arm_name(label, a), label)} ({t})"
+                                for (f, a), t in sorted(arm_tags.items())))
             cap_text = ("hollow dot: chosen epoch ≥ that run's epoch cap − 10, so the cap may have cut "
                         "training short")
         make_figure(test, every + list(BASELINES), folds, paired, info, fig_path, label, note, cap_text)

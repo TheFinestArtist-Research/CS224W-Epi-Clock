@@ -142,3 +142,95 @@
     subsets read "model worse"), the mirror of P5 real vs P6 ElasticNet (0.0065 years past 0.35).
 - Protocol notes: no per-epoch test numbers were seen. `git status` in the clone printed the names
   (not the content) of the ten new summary files; none was opened.
+
+## Continued (2026-11-03 09:26 PST): P10 cap-200 reruns done and read
+- Runs: the same P10 queue. The four possibly capped runs (chosen epoch 90 or later at cap 100)
+  ran again from epoch 1 with cap 200, through `third_party/run_cap200.py`, tag `_cap200`. All
+  ended with exit 0 on the first try, and none stalled. The queue ended at 09:09 PST.
+  - P4 fold 0 none: 2026-11-02 15:31 to 19:48 PST. P4 fold 1 real: 19:48 to 03:16.
+  - P5 fold 4 none: 2026-11-03 03:16 to 05:47. P5 fold 0 real: 2026-11-02 20:12 to 09:09.
+  - P4 fold 3 real also stopped at the cap of 100, but it chose epoch 84, so it is not possibly
+    capped and was not rerun. "The four runs that reached the epoch cap" (F1a entry, item 7 (a))
+    means these four flagged runs.
+- The 4 prediction and 4 summary files were copied (not opened) into
+  `results/third_party/{relage_lso,graphage_seq_lso}/`, and each copy equals its run output byte
+  for byte.
+- Readings, as the P10 entry names them (outputs in `analysis_cap200/`, figures
+  `figures/fig_<run>_cap200.png`). Only the tagged arm of each fold is swapped in:
+  - `--run relage_lso --arm-tag 0:none=_cap200 --arm-tag 1:real=_cap200 --out-suffix cap200`
+  - `--run graphage_seq_lso --arm-tag 0:real=_cap200 --arm-tag 4:none=_cap200 --out-suffix cap200`
+- Each original run and its rerun (from `analysis/runs.csv` and `analysis_cap200/runs.csv`; MAE
+  in years; every rerun stopped by patience 20, and none chose epoch 190 or later):
+
+  | Run | Original: chosen epoch, val MAE, test MAE | Rerun: chosen (run), val MAE, test MAE |
+  |---|---|---|
+  | P4 fold 0 none | 99 of 100, 5.587, 8.324 | 127 (147), 5.070, 8.044 |
+  | P4 fold 1 real | 95 of 100, 7.372, 4.187 | 41 (61), 8.560, 7.083 |
+  | P5 fold 0 real | 100 of 100, 3.152, 7.597 | 144 (164), 3.191, 7.787 |
+  | P5 fold 4 none | 97 of 100, 1.900, 10.921 | 118 (138), 1.892, 10.934 |
+
+- Sensitivity readings (study-mean difference with 95% CI, then the pooled difference; the
+  primary reading in brackets). No reading changes in either model (6 pairs each).
+  - P4 RelAge-GNN, pooled test MAE: real 6.73 [6.14], none 11.25 [11.31]. Real vs none: +3.66
+    (0.90 to 6.41), pooled +4.52: model better [+4.66 (2.36 to 6.95), +5.17]. Real vs P6
+    ElasticNet: -1.70 (-3.76 to 0.37), pooled -1.33: no clear difference [-0.81 (-2.42 to 0.80),
+    -0.74]. The other pairs keep their readings.
+  - P5 graphage-seq, pooled test MAE: real 5.79 [5.75], none 10.05 [10.05]. Real vs none: +3.13
+    (1.07 to 5.19), pooled +4.26: model better [+3.15 (1.10 to 5.20), +4.30]. Real vs P6
+    ElasticNet: -0.79 (-1.548 to -0.024), pooled -0.39: model worse [-0.79 (-1.552 to -0.022),
+    -0.36]. The other pairs keep their readings.
+  - The primary readings in `analysis/` (and `analysis_p10/`) did not change.
+- P8 pass marks (protocol lines 914-917): the comparator is the lower pooled MAE of the original
+  real arm and the version with the real-arm rerun swapped in. That is the original in both
+  cases, so the marks stay: 5.79 for RelAge-GNN (6.1365 - 0.35 = 5.7865) and 5.40 for
+  graphage-seq (5.7529 - 0.35 = 5.4029). The GraphAge and P6 ElasticNet marks do not change.
+- Code: `src/analyze_third_party_lso.py`. A figure of a reading with `--arm-tag` now says
+  "sensitivity analysis, not the primary reading" (the P10 entry asks for that label), and the
+  docstring says to run it from the repo root, not `Agent/`. Both readings were run again: the
+  four tables are byte-identical. `tests/test_analyze_third_party_lso.py`: 25 passed.
+- Verification: wf_ec93ce11-01a (5 agents). Two independent recomputations (one without pandas
+  or repo code) match every `analysis_cap200` table computed from the predictions to 2e-15. The
+  val and test MAE in `runs.csv` come from the summaries (float32) and differ by at most 9e-7.
+  Rows, ages and splits equal the original runs' and P6's in every fold; all predictions are
+  finite. The six hashed modules equal main. Fixed after the check: the figure label, the
+  docstring, the missing table of original and rerun, and this log entry (all above). The
+  skeptic's points are in the notes below.
+- Notes for the write-up (descriptive; they change no reading):
+  - The largest change is not a cap effect. The P4 fold 1 real rerun stopped by patience at
+    epoch 61, so cap 100 would have stopped it at the same point. Its validation MAE was worse
+    (8.56 vs 7.37), its test MAE rose by 2.90 years, and its predictions correlate with the
+    original's at only 0.83. This is run-to-run variation with the same seeds and initial
+    weights (GPU training is not bit-reproducible here).
+  - That one rerun moved the P4 real pooled MAE by 0.59 years, 1.7 times the 0.35-year margin.
+    So for RelAge-GNN under leave-study-out the margin likely understates run-to-run noise. The
+    four reruns were chosen for being near the cap, so they show that large swings occur, not how
+    large they usually are.
+  - Three test studies carry about 87% of the fold 1 increase: E-GEOD-62219 (MAE 4.6 to 20.6),
+    GSE36642 (0.3 to 6.6) and E-GEOD-57484 (6.5 to 14.6). The validation studies moved the same
+    way, so validation would also have preferred the original run.
+  - The other three reruns trained past epoch 100 (127, 144, 118) but moved test MAE by at most
+    0.28 years (predictions correlate at 0.996 or more with the originals).
+  - P4 real vs ElasticNet is "no clear difference" only because the CI upper end is +0.37. The
+    pooled gap is -1.33, and the ElasticNet is better in all 5 folds. It is not "on par".
+  - P5 real vs ElasticNet "model worse" is borderline in both versions: 0.006 and 0.043 years
+    past the margin, CI upper end -0.022 and -0.024. It is within the size of one rerun's change.
+  - The P5 fold 0 real rerun trained 164 epochs, past the authors' 150-epoch loop. The P10 entry
+    counts this as part of "cap 200".
+  - Quote the study-mean difference with its CI apart from the pooled difference. For example,
+    P4 real vs the MLP ensemble under cap 200: pooled +0.09, study mean -0.20 (-1.10 to 0.71).
+  - P10 (b): P5 fold 2 rewired also stopped at the cap of 100 (chosen epoch 81, not flagged).
+  - The protocol does not say which version's predictions the P8 paired test uses. There is no
+    conflict now, because the original real arm is the lower one for both models. The P8 script
+    should state "the original runs".
+- Protocol notes: no per-epoch test numbers were seen. `git status` printed the names (not the
+  content) of the four new summary files. After the P10 rewired commit (edf0b08), a line-ending
+  check ran `grep -c $'\r'` over its 18 csv and json files, including the 10 summary files. It
+  printed only counts, never file content. The analysis printed each run's chosen epoch and its
+  validation and test MAE, as it always does.
+
+## Next steps (2026-11-03)
+- The S0 smoke test (s0_spec.md section 7, 15 jobs, time and memory only) started at 09:10 PST
+  from a detached worktree at s0-int 7e48c04 (`src/push_queue.py`, one lane, GPU cap 0.75). Then
+  F1b (grids, target Nov 6).
+- Push `p10-results` and `s0-int` once Leonardo answers on Zhiyun's index tests (they fail on the
+  new `analysis_p10/` and `analysis_cap200/` folders).
