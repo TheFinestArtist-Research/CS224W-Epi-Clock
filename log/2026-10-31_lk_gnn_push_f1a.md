@@ -234,3 +234,52 @@
   F1b (grids, target Nov 6).
 - Push `p10-results` and `s0-int` once Leonardo answers on Zhiyun's index tests (they fail on the
   new `analysis_p10/` and `analysis_cap200/` folders).
+
+## Continued (2026-11-03 10:23 PST): S0 smoke test (C14)
+- Runs: `src/push_queue.py`, one lane, from a detached worktree at s0-int 7e48c04, on the 5070 Ti
+  alone (the queue waited for P10 to end). Round 1 (queue `smoke_s0`, the ladder of s0_spec.md
+  section 7 plus 5 cheap extras): 15 jobs, 09:10-09:53 PST. Round 2 (`smoke_s0b`, the k 5000
+  corners that might fit): 8 jobs, 09:54-10:20. Every job ended with exit 0. Fits that ran out
+  of GPU memory are recorded inside their run as exit 5 or 6, and the queue does not retry them.
+- Settings: `--smoke` (fold seed 0, fold 0, rotation 0, rep 0), `--epochs 3` with patience equal
+  to epochs, `--eval-batch 128`, GPU cap 0.75 of the card (12 GiB = 12.9 GB). Outputs (smoke.csv
+  and config.json only; time and memory, no prediction, no score) are committed on s0-int
+  05dad01 under `results/dev_lk_push/smoke/` and `queue/smoke_s0*/`.
+- Memory (peak reserved GB, 1 GB = 1e9 bytes) and time (s per epoch, train plus validation):
+
+  | k, hidden, layers, batch | GIN | SAGE | GCN |
+  |---|---|---|---|
+  | 5000, 128, 3, 128 | 12.66, 8.9 | out of memory (5) | out of memory (6) |
+  | 5000, 128, 3, 64 | 12.66, 8.6 | 8.01, 8.8 | out of memory (6) |
+  | 5000, 128, 2, 128 | - | out of memory (5) | out of memory (6) |
+  | 5000, 64, 3, 128 | 6.52, 4.4 | 6.85, 4.1 | 10.34, 9.5 |
+  | 2000, 128, 3, 128 | 5.26, 3.5 | 5.52, 3.3 | 8.27, 4.7 |
+
+  - GIN with the full readout at the corner: 12.66, 8.7 (the readout does not change memory).
+  - GIN on the signed graph (2 relations), k 2000, hidden 128, 3 layers: 7.54, 4.3.
+  - The P1 setting (GCN, k 2000, hidden 32, 2 layers): 2.27, 0.92 s per epoch, so about 50 s
+    for P1's median of 56 epochs (P1: about 55 s per fit).
+  - MLP, k 5000, width 1024, depth 3: 0.39, 0.11. Matched ElasticNet, k 10000, 40 alphas:
+    2.59 GB, 20 s (l1_ratio 0.1) and 32 s (0.99) per fit.
+  - enet+ GIN and GIN with skip_init 1 (k 2000, hidden 128, 3 layers): the same time and memory
+    as plain GIN.
+  - Graphs: 45,578 edges at k 5000 and 17,935 at k 2000 (co-methylation); the age-adjusted graph
+    has 17,026 at k 2000, so it is not near empty and F1b need not lower its threshold. The
+    rewired graph at k 5000 adds no visible prep time (34 s; prep is 20-37 s in every job).
+  - RAM peaked at 2.3-2.6 GB per process.
+- For F1b (Leonardo's decision; nothing is changed yet):
+  - As drawn, the draft grid has one row that cannot run (G1 GCN, k 5000, hidden 128, 3 layers)
+    and GIN rows at k 5000 with hidden 128 sit at the cap. Two lanes (7 GiB each) do not fit
+    GCN at k 5000, so S2 runs in one lane.
+  - Options: (A) no row with k 5000 and hidden 128 (the grid is redrawn until none is left, as
+    for repeated rows); (B) hidden only 32 and 64; (C) k only 1000 and 2000; (D) keep the draft.
+    Recommended: (A), because every arch then fits with at least 2.5 GB to spare and both axes
+    keep their range.
+  - S2 GPU-hours (24 GNN configs x 30 inner fits; s per epoch scaled from the smoke points in
+    k x hidden x layers; 25 s prep per fit; typical epochs 56 or 76 by patience, cosine rows run
+    all their epochs; worst case 150): draft grid 54 typical, 93 worst; (A) about 44 and 75;
+    (B) 39 and 66.
+  - The eval batch stays 128 for every push run.
+- Protocol notes: the smoke reads only smoke.csv and config.json (time and memory). No test row
+  was predicted and no score was seen. The two-round design (23 jobs instead of the spec's 8
+  lines) only adds time and memory points.
