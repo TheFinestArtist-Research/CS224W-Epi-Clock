@@ -316,6 +316,10 @@ its name to the lists in `tests/conftest.py`.
   your log.
 - Commit a run's per-epoch logs under `results/third_party/` only after the run has finished: the
   guards refuse any later change to them.
+- GNN push (`reports/plan/plan_gnn_push.md`): pilot and `--final` runs of `train_gnn.py` score
+  test rows, so until the F2 freeze they refuse every push knob (`--huber`, `--mlp-width`, ...), a
+  per-model `k` and every new graph kind. Use a sealed push run (`--val-only` or `--smoke`)
+  instead. The F2 freeze is `results/dev_lk_push/freeze_F2.json`, valid and committed.
 
 ### GPU runs
 - Only Leonardo's machine has a CUDA GPU (16 GB VRAM). Use CPU or Colab for development and
