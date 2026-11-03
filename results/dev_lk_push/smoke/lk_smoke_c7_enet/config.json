@@ -1,0 +1,49 @@
+{
+  "kind": "smoke",
+  "mode": "smoke",
+  "run_tag": "_lk_smoke_c7_enet",
+  "stage": "smoke",
+  "family": "enet",
+  "commit": "7e48c0416753d47506300ffc917ef73901b78ede",
+  "clean": true,
+  "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "shared_sha256": "a5311710fd53f7950f6c368b0a9b37af38455b93edad419b352ae09f88e5ed0b",
+  "started_at": "2026-11-03T17:37:37Z",
+  "finished_at": "2026-11-03T17:38:36Z",
+  "finished": true,
+  "resumes": [],
+  "args": {
+    "fold_seeds": [
+      0,
+      1
+    ],
+    "folds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "rotations": [
+      0,
+      1,
+      2
+    ],
+    "grid": null,
+    "models": [
+      "menet@k=10000,l1_ratio=0.1,max_iter=2000,n_alphas=40",
+      "menet@k=10000,l1_ratio=0.99,max_iter=2000,n_alphas=40"
+    ],
+    "fold_models": null,
+    "family": "enet",
+    "stage": "smoke",
+    "out_tag": "_lk_smoke_c7_enet",
+    "shared_ids": "C:/Users/Leonardo/AppData/Local/Temp/claude/G--My-Drive-Education-Stanford-CS224W---Machine-Learning-with-Graphs-Projects-Agent/69d62b77-5614-4c4b-999e-1350c3f6b80d/scratchpad/wt_smoke/results/dev_lk_push/shared_kaggle_cab_train.csv",
+    "max_missing": 0.1,
+    "device": "cuda",
+    "gpu_mem_fraction": 0.75,
+    "smoke": true,
+    "outer_after_f2": false,
+    "resume": false
+  }
+}

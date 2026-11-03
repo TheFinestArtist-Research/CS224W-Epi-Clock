@@ -1,0 +1,2 @@
+model,arch,k,hidden,layers,batch,eval_batch,n_edges,mean_degree,prep_s,time_s,epochs_run,sec_per_epoch,gpu_peak_alloc_gb,gpu_peak_reserved_gb,ram_peak_gb,exit_code,arm
+"sage@k=5000,hidden=128,layers=3,readout_hidden=64,batch=64",sage,5000,128,3,64,128,45578,18.231199264526367,33.01,26.48,3,8.826,7.507,8.005,2.532,0,comethyl

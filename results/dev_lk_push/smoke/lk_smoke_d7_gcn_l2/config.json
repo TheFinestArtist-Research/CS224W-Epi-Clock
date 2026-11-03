@@ -1,0 +1,105 @@
+{
+  "kind": "smoke",
+  "mode": "smoke",
+  "run_tag": "_lk_smoke_d7_gcn_l2",
+  "stage": "smoke",
+  "family": "G1",
+  "commit": "7e48c0416753d47506300ffc917ef73901b78ede",
+  "clean": true,
+  "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "shared_sha256": "a5311710fd53f7950f6c368b0a9b37af38455b93edad419b352ae09f88e5ed0b",
+  "started_at": "2026-11-03T18:16:19Z",
+  "finished_at": "2026-11-03T18:16:50Z",
+  "finished": true,
+  "resumes": [],
+  "args": {
+    "protocols": [
+      "lso"
+    ],
+    "seeds": [
+      0
+    ],
+    "folds": [
+      0
+    ],
+    "models": [
+      "gcn@k=5000,hidden=128,layers=2,readout_hidden=64"
+    ],
+    "final": false,
+    "k": 2000,
+    "max_missing": 0.1,
+    "threshold": 0.45,
+    "max_degree": 10,
+    "hidden": 32,
+    "layers": 2,
+    "heads": 4,
+    "dropout": 0.2,
+    "epochs": 3,
+    "patience": 20,
+    "batch": 128,
+    "eval_batch": 128,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "res_lr": 0.0001,
+    "res_weight_decay": 0.01,
+    "res_patience": 40,
+    "lgbm_rounds": 3000,
+    "lgbm_jobs": 6,
+    "cell": "0",
+    "icc": "none",
+    "cell_reference": "reinius",
+    "cov_clip": 0.0,
+    "icc_source": "sugden",
+    "icc_gammas": [
+      0.0,
+      0.5,
+      1.0,
+      2.0
+    ],
+    "smooth_lams": [
+      0.0,
+      0.25,
+      0.5,
+      1.0
+    ],
+    "sample_norm": "none",
+    "qnorm_part": "both",
+    "bench_drop_low_coverage": false,
+    "device": "cuda",
+    "gpu_mem_fraction": 0.75,
+    "out_tag": "_lk_smoke_d7_gcn_l2",
+    "plot_only": false,
+    "summarize_only": false,
+    "resume": false,
+    "overwrite": false,
+    "val_only": true,
+    "smoke": true,
+    "outer_after_f2": false,
+    "rotations": [
+      0
+    ],
+    "reps": [
+      0
+    ],
+    "shared_ids": null,
+    "fold_models": null,
+    "family": "G1",
+    "stage": "smoke",
+    "label_secondary": false,
+    "huber": 0.0,
+    "cohort_weight": 0.0,
+    "cosine": 0,
+    "noise": 0.0,
+    "skip_l1": 0.0,
+    "skip_wd": -1.0,
+    "skip_init": 0,
+    "rank": 0,
+    "readout_hidden": 0,
+    "mlp_width": 256,
+    "mlp_depth": 2,
+    "lap_pe": 0,
+    "lgbm_leaves": 15,
+    "lgbm_lr": 0.03,
+    "lgbm_colsample": 0.3
+  }
+}
