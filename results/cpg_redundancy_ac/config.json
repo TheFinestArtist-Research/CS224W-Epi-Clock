@@ -1,0 +1,21 @@
+{
+  "seeds": [
+    0
+  ],
+  "folds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "k": 2000,
+  "device": "cpu",
+  "out_tag": "_ac",
+  "command": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/bin/python src/cpg_redundancy_ac.py --seeds 0 --out-tag _ac",
+  "commit": "ff2da851f5ce07be522b38088e8ed53c6279f116",
+  "threshold": 0.45,
+  "max_degree": 10,
+  "runtime_min": 13.0,
+  "rows": "fitting rows = cohort groups 2-5 of the outer-training rows; outer-test rows never loaded"
+}

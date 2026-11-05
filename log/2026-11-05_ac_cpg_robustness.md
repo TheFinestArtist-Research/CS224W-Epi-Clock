@@ -53,3 +53,33 @@ CpGs per unit. Scores are defined in the script's docstring. "n/15" counts units
 
 ## Protocol notes
 - No outer-test rows were loaded or scored, and no closed file was opened, listed or searched.
+
+## Continued (14:52-15:07 PST): redundancy of the kept set
+
+- `src/cpg_redundancy_ac.py` (new): within-set correlation, effective number of independent
+  signals (participation ratio of the set's correlation matrix, as a share of its size), and the
+  P1 co-methylation graph (|r| >= 0.45, at most 10 partners) restricted to each set. Synthetic
+  check: 10 near-copies of one signal give mean |r| 0.96 and 0.11 of 10 independent signals; 10
+  independent columns give 0.04 and 0.98.
+- Run: results/cpg_redundancy_ac, commit of this section,
+  `python -u src/cpg_redundancy_ac.py --seeds 0 --out-tag _ac`, ac on anna-vm (CPU),
+  2026-11-05 14:54-15:07 PST, 13.0 min. Fold seed 0 only (5 units), fitting rows only.
+- Results (mean over the 5 units; S = non-zero ElasticNet weights, T = the |S| top-|r| CpGs,
+  R = |S| random screened CpGs):
+
+  | Set | Mean pairwise abs r | Independent signals (share of set) | Graph neighbors inside set | No neighbor inside set |
+  |---|---|---|---|---|
+  | S | 0.34 | 0.018 | 3.9 | 14% |
+  | T | 0.43 | 0.012 | 9.6 | 1% |
+  | R | 0.41 | 0.013 | 4.3 | 7% |
+
+  - S has the lowest mean |r| in 5/5 units (below T and below R) and the most independent
+    signals in 5/5. On the CpGs where S and T differ: mean |r| 0.35 (S-T) vs 0.47 (T-S), 5/5.
+  - In the co-methylation graph, T's CpGs have almost 10 neighbors inside T (the cap is 10);
+    S's have 3.9 (fewer than T in 5/5, fewer than R in 3/5), and 14% of S has no neighbor in S.
+  - The top-|r| CpGs that ElasticNet dropped are well covered by kept ones: median largest |r|
+    with a kept CpG 0.81, and 54% at |r| >= 0.8.
+- Reading: the kept set is the least redundant of the three, as an L1 penalty is expected to make
+  it. The P1 graph is densest exactly among the redundant top-|r| CpGs, so its edges mostly link
+  CpGs that carry the same information. This fits, but does not prove, the idea that the P1 graph
+  gives a GCN little new information. One fold seed only.
