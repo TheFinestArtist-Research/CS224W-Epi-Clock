@@ -744,3 +744,174 @@ sample-weighted mean instead of the cohort mean; per-fold pairs as in the pilot
     scope line, `--eval-batch` help; `summarize_sweep.py`: the sweep figure and a
     `reading_subset` column; `analyze_controls.py`: a neutral axis label). The control CSVs are
     byte-identical after re-rendering.
+- 2026-10-31 07:33 PDT, F1a: rules for the GNN push, approved by Leonardo. Written before any code
+  or run of the push. Nothing has run under it, and no new test result has been seen since the
+  plan was drafted (2026-10-30). Details and reasons: `reports/plan/plan_gnn_push.md`; where the
+  two differ, this entry wins. Sections 1-7 and the entries above do not change.
+  - Approval: on 2026-10-31, in chat, after a summary in Korean of the plan and its decisions,
+    Leonardo answered "1. 승인 2. 주 결과로 침 3. 적용 4. 고르는 후보에서 제외 5. 뺌 6. 그냥 우리
+    컴퓨터에서 돌려" (approve; count the blend as a main result; apply Holm; exclude cap 30 from
+    the candidates; leave the shared samples out; just run it on our computer). On item 7 they
+    first asked what the P3-P5 decisions are; after an explanation in chat they answered "너
+    추천데로 갈게" ("I'll go with your recommendations"), before 07:38 PDT. This entry was
+    amended at 07:38 PDT, before its first commit, to record item 7 (the last bullet).
+  - Two clocks. R\* is one tuned GNN recipe (GCN, GIN or GraphSAGE family, with its linear skip);
+    if it comes from the ElasticNet-offset family or uses the skip that starts at the ElasticNet
+    weights, it is called an "ElasticNet-anchored GNN". H\* is R\* blended with the matched
+    ElasticNet at a weight w chosen on inner predictions only. H\* is co-primary with R\*. It is
+    always called a "GNN-ElasticNet blend", never "our GNN clock", and it is compared with H_MLP
+    (the tuned MLP blended with the matched ElasticNet in the same way).
+  - ComputAgeBench (44 cohorts, LSO), primary test: fully nested on lso_s0. Each outer fold picks
+    its own winner from the full grid on its own inner scores only and scores its test cohorts
+    once. Every clock is a 3-model-seed ensemble; the matched ElasticNet and the MLP go through
+    the same procedure.
+    - Bars: the 10k-CpG ElasticNet and the matched ElasticNet.
+    - d = MAE(ElasticNet) - MAE(clock), cohort-mean MAE; the two-way cluster-robust t test of
+      section 4; Holm over the 4 (bar, clock) pairs (R\* and H\* against the two bars).
+    - "Beats" means Holm p < 0.05, d > 0 and a lower pooled MAE. Otherwise we do not say "beats".
+    - Also reported, not used to decide: the section 5 comparison for every clock (mean d, CI,
+      unadjusted p); H\* vs H_MLP; the frozen R\* on lso_s0-s9 (50 units, descriptive, because
+      R\* is chosen on inner scores pooled across folds).
+  - Kaggle data under LSO (P8): seed-0 folds, on the P6 rows. It is the published models' own
+    data, used again under LSO, not an external test.
+    - Pass marks (pooled MAE): at most 5.05 vs the P6 ElasticNet on the Kaggle folds (5.40),
+      5.85 vs GraphAge (6.20), 5.79 vs RelAge-GNN (6.14), 5.40 vs graphage-seq (5.75).
+    - A pass needs the 95% CI from the fold-clustered test to exclude 0 after Holm over the
+      family, and a pooled gap over 0.35 years in the same direction. The family is R\* and H\*
+      against the 4 comparators (8 pairs). Each pair's unadjusted reading under the P3-P5 rule
+      (section 6 and the 2026-10-15 13:14 entry) is also reported.
+    - Stated in advance: with df 4 a pass is unlikely even for a real 0.3-year gain, and the
+      comparators are single runs with their released code.
+  - Sealed mode: development runs use `src/train_gnn.py --val-only`, which never builds outer-test
+    predictions; `tests/test_sealed_mode.py` checks it. Test folds are scored once, after F2,
+    with scripts written before F2.
+  - Inner LSO CV: 3 rotations over the existing cohort groups; CpG screening and graph edges are
+    rebuilt on each rotation's training rows.
+  - Matched budget: the ElasticNet, the MLP and the GNN get the same inner splits, rule and
+    metric, the same number of configs, and the same reseeding and ensembling. The MLP gets every
+    non-graph knob of the GNN (loss, cohort weights, schedule, skip start, noise, k, width and
+    depth).
+  - Registry: `results/dev_lk_push/registry.csv` logs every config tried (inner score, GPU
+    minutes, crashes). It is committed before F2, and every config is reported.
+  - Graph controls: every final run has four arms (real, rewired, ER, empty) with shared model
+    seeds. The primary graph is fixed now: the P1 default (|r| >= 0.45, at most 10 partners per
+    CpG). Signed and age-adjusted graphs are a secondary family, labeled "chosen on inner graph
+    effect". Degree cap 30 is never selectable, because it was informed by test results (the
+    2026-10-24 12:08 entry); it can only be a labeled secondary arm. Laplacian encodings use each
+    arm's own graph; the empty arm gets zeros.
+  - Shared samples: the 369 ComputAgeBench training samples that are also in the Kaggle data are
+    left out of fitting and scoring in every inner rotation. The cohort groups are formed before
+    they are dropped. Their ID list goes in `results/dev_lk_push/`, not in the frozen inputs. The
+    deployed models do not change.
+  - Seen before F1a: the P1-P7 test aggregates and the P7 sweep; the lso_s0 tuning tables
+    (LOG.md:405-419); per-study, per-platform and per-cell-type test errors; the P3-P6 Kaggle
+    aggregates. Grid ranges come from literature defaults or round grids, not from pilot winners.
+    No new test result is made during development; the 10k-CpG ElasticNet on fold seeds 3-9 runs
+    in S5, after F2.
+  - Freezes: F1b (target Nov 6) fixes the exact grids, after the code is merged and a smoke test
+    that measures only time and memory. F2 (Nov 20) fixes R\*, w and the commit hash, with only
+    inner scores seen. F3 (Dec 1): no new training.
+  - S2 gate: a model family goes on only if its best inner cohort-mean MAE is within 0.3 years of
+    the matched ElasticNet's. If none passes, the accuracy push stops; P8 and the controls still
+    run.
+  - Cut order if late: the Laplacian variant, then G2 down to 6 configs, then LightGBM, then S4
+    down to 2 seeds. Final seeds and control arms are never cut.
+  - Wording: name the MAE scale and the ElasticNet version in every comparison. If we lose, write
+    "within this search space and budget" and report every config, the gaps with CIs, the graph
+    readings for R\* and H\*, and whether the tuned MLP closed the gap. A blend win without a gap
+    to the graph controls does not show that the graph helps.
+  - Open, for Leonardo to decide before F1b and before any S2 result (found in the review of this
+    entry; the rules above stand until then):
+    - The primary test's power. With one fold seed, the two-way cluster-robust test has only 5
+      unit clusters (df 4), the same weakness as P8.
+    - The rule and the run for the graph reading of R\* and H\*. The plan reports it, but does
+      not fix which rule or which run.
+  - Compute: all GPU work runs on Leonardo's RTX 5070 Ti; no other machine and no paid cloud.
+  - Item 7, the open P3-P5 items of the 2026-10-23 17:17 entry and the P7 sweep design:
+    - (a) The four runs that reached the epoch cap (P5 fold 0 real, P4 fold 1 real, P4 fold 0
+      none, P5 fold 4 none) are rerun with cap 200, with the same patience and settings, as a
+      labeled sensitivity analysis. The primary P3-P5 readings do not change. For each P8
+      comparator, the pass mark uses the lower pooled MAE of the original and the version with
+      the rerun folds swapped in (conservative for us).
+    - (b) P4 and P5 get a rewired arm (degree-preserving): 5 folds each, with the same model
+      seeds, cap 100 and patience 20 as their real arms. It is read by the same rule as P3's
+      real vs rewired.
+    - (b) runs first, then (a), on the 5070 Ti while the S0 code is written. Anything not done by
+      Nov 6 goes to the exam-week queue. All must finish before S6.
+    - (c) No more seeds.
+    - (d) The P3-P5 test-blindness rule stays until F3 (Dec 1). After that it is lifted only if
+      the final report needs it.
+    - (e) The P7 graph-construction sweep (2026-10-24 00:33 entry) is accepted as a secondary
+      analysis. It is reported as designed by the agent and reviewed twice (wf_d6dd410a-3db,
+      wf_0f208f54-830).
+    - The exact run rules for (a) and (b) get their own section-8 entry after a code check and
+      before any run. No result of (a) or (b) exists yet.
+- 2026-10-31 08:02 PDT, the two open items of the F1a entry, decided by Leonardo. Written before
+  any S0 code, S1-S6 run or new test result. Nothing else in the F1a entry changes.
+  - Approval: in chat, after a summary in Korean of the problem and the recommendation, Leonardo
+    answered "df 추천대로" ("df as recommended").
+  - Primary test (ComputAgeBench). The nested test runs on fold seeds lso_s0 and lso_s1: 10 outer
+    folds (units), df = min(10, 44) - 1 = 9 in the two-way cluster-robust test of section 4.
+    Each outer fold of each fold seed picks its own winner from the grid of the families that
+    pass the S2 gate, on its own inner scores only, and scores its test cohorts once. The S1 and
+    S2 inner screening therefore runs on the inner rotations of both fold seeds, and the S2 gate
+    uses the inner scores of both. Bars, Holm family, the "beats" rule, the 3-model-seed
+    ensembles and the matched ElasticNet and MLP are as in the F1a entry. lso_s1 is never cut.
+  - Graph reading for R\* and H\*: on the same nested runs (10 units), each per-fold winner runs
+    with four arms (real, rewired, ER, empty) and 3 model seeds; H\* uses each fold's own w. The
+    reading is the section 4 rule (as in P1). The per-fold winner is chosen on the real arm's
+    inner scores, which can favor the real graph; the write-up says so. The frozen R\* on
+    lso_s0-s9 stays descriptive.
+  - Cost: about 50-80 more GPU-hours (estimate; S2 and the nested part of S5 double), so S1-S6
+    take about 150-220 GPU-hours. S2 moves to Nov 7-14. Paid cloud is still not used.
+- 2026-10-31 08:53 PDT, P10 run rules: a rewired arm for P4 and P5, and cap-200 reruns of the
+  four capped runs (item 7 (a) and (b) of the F1a entry). Written after a code check, two smoke
+  runs that measured only time and memory (07:45-07:49, fold 0 rewired; their console logs stay
+  closed and only the timing line was read), and the P10 code (4c75d1f, reviewed by
+  wf_6a173b37-331). No P10 protocol run has started.
+  - (b) Rewired arms, run first. `third_party/run_relage.py --arm rewired` and
+    `third_party/run_graphage_seq_lso.py --arm rewired`, outer folds 0-4, one run each: 10 runs.
+    - Everything else is as in their real arms: the seed-0 outer folds, the validation rows
+      (study group 2 of 5), the Spartan order, the blocked graph builder, the model seeds and
+      initial weights (init checks), the PNA degree constants of the real graph, cap 100,
+      patience 20, the P4 fit rule with the stored stall window (W = 40), and the P5 stall rule.
+    - Rewiring as the runners already do it, unchanged since P4 and P5: RelAge rewires each
+      relation on its own (degree-preserving double-edge swaps, 10 per edge, seed 0, attribute
+      rows permuted); graphage-seq uses P3's double-edge swap.
+  - (a) Cap-200 reruns. P4 fold 0 none, P4 fold 1 real, P5 fold 0 real and P5 fold 4 none, from
+    epoch 1 under the tag `_cap200`, with cap 200. Every other setting is as above.
+    - They run only through `third_party/run_cap200.py`, which accepts only these four runs. The
+      six hashed modules do not change. In its own process it sets the cap to 200, reports a
+      chosen epoch of 190 or later as possibly capped, and gives the authors' training loop 201
+      epochs, so that the cap stop ends the run as it does at cap 100. The released loops have
+      200 epochs (RelAge) and 150 (graphage-seq), and `num_epochs` only sets the loop range. So
+      a P5 rerun may train past the authors' own 150 epochs; this is part of "cap 200".
+    - They are new runs, not resumed: the old run folders are in the closed archive. GPU training
+      is not bit-reproducible here, so the first 100 epochs need not repeat the original run.
+      A rerun whose chosen epoch is 190 or later is reported as possibly capped; there is no
+      further rerun.
+  - Mechanics. The queue runs from a detached git worktree at the commit that adds this entry,
+    so later code work in the clone cannot change a running job. Two lanes, one run at a time
+    each: lane A runs P4 rewired folds 0-4, then P4 fold 0 none and fold 1 real at cap 200, then
+    P5 fold 4 none at cap 200; lane B runs P5 rewired folds 0-4, then P5 fold 0 real at cap 200.
+    Each run waits for 12 GB of free RAM. A crash is resumed with `--resume`, at most 3 tries. A
+    stalled run is recorded as not trained and is not rerun. Smoke timing alone on the GPU: P4
+    about 2.0 min per epoch (3.3 h at cap 100), P5 about 3.6 min (6.0 h), about 7 GB of RAM each.
+  - Closed files. The new run folders go to a new runs root (`third_party_runs_p10` in the
+    session scratchpad). It holds per-epoch test numbers and is closed like
+    `Data/runs_with_test_metrics/`; so are the queue logs in it. The agent reads only exit codes,
+    which files exist, and the analysis outputs once a part is complete.
+  - Readings.
+    - (b): `src/analyze_third_party_lso.py --run relage_lso_p10` and `--run
+      graphage_seq_lso_p10` (outputs in `analysis_p10/`). The P10 reading is real vs rewired by
+      the P3-P5 rule (the 95% CI over the 5 outer folds excludes 0 and the pooled-MAE gap is over
+      0.35 years). The other pairs are as in P3. The P4 and P5 primary readings (`analysis/`) do
+      not change.
+    - (a): `--run relage_lso` and `--run graphage_seq_lso` with `--arm-tag F:ARM=_cap200` for
+      their reruns and `--out-suffix cap200` (outputs in `analysis_cap200/`): the P4 and P5
+      comparisons with the reruns swapped in, labeled as a sensitivity analysis, next to a table
+      of each original run and its rerun (chosen epoch, validation MAE, test MAE).
+    - P8 pass marks: for RelAge-GNN and graphage-seq, the comparator's pooled MAE is the lower of
+      the original real arm and the version with the real-arm rerun swapped in (P4 fold 1, P5
+      fold 0); the pass mark is that value minus 0.35. If a rerun stalls or fails, the original
+      stands. The GraphAge and P6 ElasticNet marks do not change.

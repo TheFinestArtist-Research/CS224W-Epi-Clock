@@ -744,8 +744,12 @@ def test2(loader, model, criterion, gender=None, epoch=None):
 """
 
 
-def _toy_copy(root: Path, n_cpg: int) -> str:
-    """A percent-format copy with the hook cells at RelAge's indices (toy data, toy model)."""
+def _toy_copy(root: Path, n_cpg: int, num_epochs: int = 200, after_loop: str = "") -> str:
+    """A percent-format copy with the hook cells at RelAge's indices (toy data, toy model).
+
+    ``num_epochs``: cell 190's loop length (200 as released). ``after_loop``: code that cell 189 runs
+    after the epoch loop (like the authors' loss plot and results CSV), indented for the fold loop.
+    """
     import inspect
     cells = [
         ("# %% [local header]", f"import os\nALL_ORGANS4 = {root.as_posix()!r}\n"),
@@ -786,20 +790,21 @@ def _toy_copy(root: Path, n_cpg: int) -> str:
         ("# %% [cell 167] exec=None", "raise RuntimeError('cell 167 must be skipped')\n"),
         ("# %% [cell 185] exec=None", "raise RuntimeError('cell 185 must be skipped')\n"),
         ("# %% [cell 188] exec=None", "param_grid = {'lr': 0.01}\n"),
-        ("# %% [cell 189] exec=None", CELL189_RELAGE_LIKE),
+        ("# %% [cell 189] exec=None", CELL189_RELAGE_LIKE + after_loop),
         ("# %% [cell 190] exec=None",
          "if I_want_to_train:\n"
-         "    cross_validation_training(param_grid, train_combined, test_combined, num_epochs=200, k=5)\n"),
+         f"    cross_validation_training(param_grid, train_combined, test_combined, num_epochs={num_epochs}, k=5)\n"),
         ("# %% [cell 191] exec=None DROPPED: after the training call", "raise RuntimeError('a cell after 190 ran')\n"),
     ]
     return "".join(f"{marker}\n{code}" for marker, code in cells)
 
 
-def _toy_runner(tmp_path, monkeypatch):
+def _toy_runner(tmp_path, monkeypatch, **copy_kw):
     """Toy study pickles, order file, working copy, manifest and folds; main() wired to them.
 
     Returns (frame, requested file order, run_main). ``run_main(*argv)`` runs ``rr.main()`` with
-    those arguments; every global that main() changes is restored after the test.
+    those arguments; every global that main() changes is restored after the test. ``copy_kw`` goes
+    to ``_toy_copy`` (loop length, code after the loop; used by tests/test_run_cap200.py).
     """
     import matplotlib.pyplot as plt
     frame, info = _toy_studies()
@@ -819,7 +824,7 @@ def _toy_runner(tmp_path, monkeypatch):
     order_file.write_text("\n".join(order) + "\n")
     copy = tmp_path / "copy" / "relage_local.py"
     copy.parent.mkdir()
-    copy.write_text(_toy_copy(root, len(info)), encoding="utf-8")
+    copy.write_text(_toy_copy(root, len(info), **copy_kw), encoding="utf-8")
     copy_sha = hashlib.sha256(copy.read_bytes()).hexdigest()
     (copy.parent / "CHANGES.json").write_text(json.dumps({"source": "toy", "source_sha256": "abc",
                                                           "copy_sha256": copy_sha}))

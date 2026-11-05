@@ -6,9 +6,13 @@ studies only. The P6 baselines were fitted on the same inner-train rows and chos
 validation rows. This script only reads finished runs; it fits nothing.
 
 Runs (``--run``):
-  graphage_lso      P3, GraphAge (arms real, rewired, none)
-  relage_lso        P4, RelAge-GNN (arms real, none)
-  graphage_seq_lso  P5, graphage-seq (arms real, none)
+  graphage_lso          P3, GraphAge (arms real, rewired, none)
+  relage_lso            P4, RelAge-GNN (arms real, none)
+  graphage_seq_lso      P5, graphage-seq (arms real, none)
+  relage_lso_p10        P10: the P4 folder with its rewired arm (arms real, rewired, none, read as P3)
+  graphage_seq_lso_p10  P10: the P5 folder with its rewired arm (arms real, rewired, none, read as P3)
+The P10 keys (protocol section 8, "P10 run rules", 2026-10-31) write to analysis_p10/ and
+figures/fig_<key>.png, so the P4 and P5 readings in analysis/ do not change.
 
 Inputs:
   results/third_party/<run>/predictions_f<F>_<arm>.csv.gz   sample, dataset, age, pred, split
@@ -22,7 +26,12 @@ Inputs:
 Checks (a failure stops the script): every run's validation and test rows equal P6's rows for
 its fold, the ages agree, every test sample has exactly one finite prediction per model, and a
 run's validation and test MAE equal its summary's. A fold rerun under a tag is read with
-``--fold-tag F=TAG`` (all arms of that fold).
+``--fold-tag F=TAG`` (all arms of that fold). ``--arm-tag F:ARM=TAG`` (repeatable) reads only that
+arm of that fold from its tagged files, e.g. a P10 cap-200 rerun (``0:none=_cap200``); the other
+arms stay untagged. It needs ``--out-suffix NAME``, which writes to analysis_<NAME>/ (or
+analysis_p10_<NAME>/) and figures/fig_<run>_<NAME>.png, so a tagged reading never goes to analysis/.
+A tagged arm with no files under its tag, or with no summary yet, stops the script before it
+writes anything (a wrong tag must not quietly drop the fold).
 
 Comparisons use the folds that every compared model finished (``n_folds`` in the outputs). A
 fold whose run stalled or is missing is listed in runs.csv and left out of every comparison. A
@@ -35,7 +44,8 @@ over studies, with ``analyze_controls.cohort_stats`` (seed 0 only: the two-way c
 to clustering by outer fold, df = folds - 1). Also the difference in pooled MAE over all test
 samples and per fold. The "reading" column applies the section 8 rule (see ``reading``).
 
-Outputs (results/third_party/<run>/analysis/):
+Outputs (results/third_party/<run>/analysis/, or for a P10 key or with ``--out-suffix`` the folder
+named above):
   runs.csv            one row per (fold, arm): status (finished, not trained (stall rule), started
                       with no summary, missing), chosen epoch, epochs run, stop reason, possibly
                       capped, validation and test MAE; for a stall, train_r2_epochs = the number
@@ -45,7 +55,7 @@ Outputs (results/third_party/<run>/analysis/):
   metrics_by_study.csv  per-study n, MAE and bias per model
   paired.csv          one row per pair: cohort-level statistics, pooled and per-fold differences
                       (no sample-weighted mean: with one run it equals the pooled difference)
-And figures/fig_<run>.png.
+And figures/fig_<run>.png (fig_<run>_<NAME>.png with --out-suffix).
 
 Run from ``Agent/``::
 
@@ -56,6 +66,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
 
 import numpy as np
@@ -67,7 +78,12 @@ from config import FIGURES_DIR, RESULTS_DIR
 
 RUNS = {"graphage_lso": ("GraphAge", ("real", "rewired", "none")),
         "relage_lso": ("RelAge-GNN", ("real", "none")),
-        "graphage_seq_lso": ("graphage-seq", ("real", "none"))}
+        "graphage_seq_lso": ("graphage-seq", ("real", "none")),
+        "relage_lso_p10": ("RelAge-GNN", ("real", "rewired", "none")),
+        "graphage_seq_lso_p10": ("graphage-seq", ("real", "rewired", "none"))}
+# P10 keys (protocol section 8, "P10 run rules", 2026-10-31): the P4 and P5 run folders with their
+# rewired arm, read as P3. They write to analysis_p10/, so analysis/ keeps the P4 and P5 readings.
+P10_FOLDERS = {"relage_lso_p10": "relage_lso", "graphage_seq_lso_p10": "graphage_seq_lso"}
 FOLDS = range(5)
 P6 = RESULTS_DIR / "graphage_lso_baselines"
 CV_PRED = RESULTS_DIR / "graphage_split" / "predictions_cv.csv.gz"
@@ -82,32 +98,71 @@ NOISE_YEARS = 0.35
 # A run whose chosen epoch is this late may have been cut short by the 100-epoch cap (protocol
 # 08:51: report it). Same values as the runners' CAPPED_EPOCH and LSO_MAX_EPOCHS.
 CAPPED_EPOCH, MAX_EPOCHS = 90, 100
+ARM_TAG = re.compile(r"^(\d+):([a-z]+)=(\S+)$")              # --arm-tag F:ARM=TAG
+OUT_SUFFIX = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*$")     # --out-suffix NAME (a folder name part)
 
 
 def arm_name(label: str, arm: str) -> str:
     return f"{label} ({'real graph' if arm == 'real' else 'rewired graph' if arm == 'rewired' else 'no edges'})"
 
 
-def load_runs(run: str, fold_tags: dict[int, str] | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
+def run_folder(run: str) -> Path:
+    """results/third_party/<folder> of a run key (a P10 key reads its P4 or P5 folder)."""
+    return RESULTS_DIR / "third_party" / P10_FOLDERS.get(run, run)
+
+
+def output_paths(run: str, suffix: str | None = None) -> tuple[Path, Path]:
+    """The analysis folder and the figure of a run key.
+
+    analysis/ (P3-P5) or analysis_p10/ (P10 keys) in the run folder, and figures/fig_<run>.png;
+    with ``--out-suffix NAME``: analysis_<NAME>/ or analysis_p10_<NAME>/, and fig_<run>_<NAME>.png.
+    """
+    end = f"_{suffix}" if suffix else ""
+    base = "analysis_p10" if run in P10_FOLDERS else "analysis"
+    return run_folder(run) / f"{base}{end}", FIGURES_DIR / f"fig_{run}{end}.png"
+
+
+def parse_arm_tags(values: list[str], arms: tuple, fold_tags: dict[int, str]) -> dict[tuple[int, str], str]:
+    """``--arm-tag F:ARM=TAG`` values -> {(fold, arm): tag}. ValueError for a malformed value, an
+    unknown fold or arm, a (fold, arm) given twice, or a fold that ``--fold-tag`` already tags."""
+    out = {}
+    for v in values:
+        m = ARM_TAG.match(v)
+        if not m:
+            raise ValueError(f"--arm-tag {v!r}: expected F:ARM=TAG, for example 0:none=_cap200")
+        f, arm, tag = int(m.group(1)), m.group(2), m.group(3)
+        if f not in FOLDS or arm not in arms:
+            raise ValueError(f"--arm-tag {v!r}: the fold must be 0-4 and the arm one of {', '.join(arms)}")
+        if (f, arm) in out:
+            raise ValueError(f"--arm-tag: fold {f} {arm} is given twice")
+        if f in fold_tags:
+            raise ValueError(f"--arm-tag {v!r}: --fold-tag already tags every arm of fold {f}")
+        out[(f, arm)] = tag
+    return out
+
+
+def load_runs(run: str, fold_tags: dict[int, str] | None = None,
+              arm_tags: dict[tuple[int, str], str] | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Test and validation predictions of every finished (fold, arm), and one status row per (fold, arm).
 
     ``fold_tags``: {fold: tag} for a fold rerun under a tag (needs a protocol section 8 entry);
-    every arm of that fold is then read from its tagged files. Status: ``finished``; ``not trained
-    (stall rule)`` (P5 writes stalled_<name>.json); ``started, no summary`` (a train log or
-    predictions without a summary: stopped by the queue's stall rule, killed, or still running;
-    the log itself is not read); ``missing``. A finished run's validation and test MAE must equal
-    its summary's.
+    every arm of that fold is then read from its tagged files. ``arm_tags``: {(fold, arm): tag}
+    reads only that arm of that fold from its tagged files (``--arm-tag``). Status: ``finished``;
+    ``not trained (stall rule)`` (P5 writes stalled_<name>.json); ``started, no summary`` (a train
+    log or predictions without a summary: stopped by the queue's stall rule, killed, or still
+    running; the log itself is not read); ``missing``. A finished run's validation and test MAE
+    must equal its summary's.
     """
     label, arms = RUNS[run]
-    run_dir = RESULTS_DIR / "third_party" / run
-    fold_tags = fold_tags or {}
+    run_dir = run_folder(run)
+    fold_tags, arm_tags = fold_tags or {}, arm_tags or {}
     preds, info, used = [], [], set()
     for f in FOLDS:
         for arm in arms:
-            name = f"f{f}_{arm}{fold_tags.get(f, '')}"
+            tag = arm_tags.get((f, arm), fold_tags.get(f, ""))
+            name = f"f{f}_{arm}{tag}"
             s_path, p_path = run_dir / f"summary_{name}.json", run_dir / f"predictions_{name}.csv.gz"
-            row = {"fold": f, "arm": arm, "tag": fold_tags.get(f, ""), "model": arm_name(label, arm),
-                   "status": "missing"}
+            row = {"fold": f, "arm": arm, "tag": tag, "model": arm_name(label, arm), "status": "missing"}
             if s_path.exists() and p_path.exists():
                 s = json.loads(s_path.read_text())
                 row.update({k: s.get(k) for k in ("chosen_epoch", "epochs_run", "stop_reason", "possibly_capped",
@@ -252,11 +307,12 @@ def short_name(m: str, label: str, short: dict[str, str] = SHORT_B) -> str:
 
 
 def make_figure(test: pd.DataFrame, rows: list[str], folds: list[int], paired: pd.DataFrame, info: pd.DataFrame,
-                path: Path, title: str) -> None:
+                path: Path, title: str, title_note: str | None = None, cap_text: str | None = None) -> None:
     """(a) Pooled test MAE per model (bar) and each outer fold's MAE (dots); an arm with no finished
     run gets its status instead of a bar; a possibly capped run's dot is hollow. (b) Paired
     differences: the study mean with its fold-clustered 95% CI (dot and line) and the pooled
-    difference (hollow diamond, no CI)."""
+    difference (hollow diamond, no CI). ``title_note`` (e.g. which runs are tagged reruns) goes
+    under panel (a)'s title; ``cap_text`` replaces the hollow-dot note."""
     import matplotlib.pyplot as plt
     from matplotlib.lines import Line2D
     from matplotlib.patches import Patch
@@ -296,12 +352,13 @@ def make_figure(test: pd.DataFrame, rows: list[str], folds: list[int], paired: p
         labels.append(lab)
     ax1.set_yticks(np.arange(n1), labels)
     ax1.set_ylim(n1 - 0.5, -0.5)
-    cap_note = (f"\n(hollow dot: chosen epoch ≥ {CAPPED_EPOCH} of {MAX_EPOCHS}, so the epoch cap may have "
-                "cut training short)" if any_capped else "")
+    cap_text = cap_text or (f"hollow dot: chosen epoch ≥ {CAPPED_EPOCH} of {MAX_EPOCHS}, so the epoch cap may "
+                            "have cut training short")
+    cap_note = f"\n({cap_text})" if any_capped else ""
     ax1.set_xlabel("Test MAE, years\n(bar: all test samples pooled; dots: one per outer fold, fold 0 on top)"
                    + cap_note)
     which = f"{len(folds)} outer folds" if len(folds) == nf else f"outer folds {', '.join(map(str, folds))}"
-    ax1.set_title(f"{title} under leave-study-out: test MAE ({which})")
+    ax1.set_title(f"{title} under leave-study-out: test MAE ({which})" + (f"\n{title_note}" if title_note else ""))
     ax1.grid(axis="y", visible=False)
     ps.panel_label(ax1, "a")
 
@@ -364,18 +421,42 @@ def main() -> None:
     ap.add_argument("--no-figure", action="store_true")
     ap.add_argument("--fold-tag", action="append", default=[], metavar="F=TAG",
                     help="read every arm of fold F from its files with this tag (a rerun; see protocol section 8)")
+    ap.add_argument("--arm-tag", action="append", default=[], metavar="F:ARM=TAG",
+                    help="read only arm ARM of fold F from its files with this tag, e.g. 0:none=_cap200 (a P10 "
+                         "rerun); the other arms of the fold stay untagged. Needs --out-suffix")
+    ap.add_argument("--out-suffix", default=None, metavar="NAME",
+                    help="write to analysis_<NAME>/ (analysis_p10_<NAME>/ for a P10 key) and "
+                         "figures/fig_<run>_<NAME>.png instead of analysis/ and fig_<run>.png")
     args = ap.parse_args()
     fold_tags = {int(k): v for k, v in (x.split("=", 1) for x in args.fold_tag)}
 
     label, arms = RUNS[args.run]
-    preds, info = load_runs(args.run, fold_tags)
+    try:
+        arm_tags = parse_arm_tags(args.arm_tag, arms, fold_tags)
+    except ValueError as e:
+        ap.error(str(e))
+    if arm_tags and not args.out_suffix:
+        ap.error("--arm-tag needs --out-suffix NAME: a reading with tagged arms never goes to analysis/")
+    if args.out_suffix is not None and not OUT_SUFFIX.match(args.out_suffix):
+        ap.error(f"--out-suffix {args.out_suffix!r}: use letters, digits, '_' and '-' (a letter or digit first)")
+    if args.out_suffix is not None and args.out_suffix.lower().startswith("p10"):
+        ap.error("--out-suffix: names that start with p10 would collide with the P10 keys' analysis_p10/")
+    preds, info = load_runs(args.run, fold_tags, arm_tags)
+    # A tagged arm is read to swap in that one rerun: without its files, the fold would quietly drop out instead.
+    status = info.set_index(["fold", "arm"]).status
+    for (f, a), t in sorted(arm_tags.items()):
+        if status[(f, a)] == "missing" or status[(f, a)].startswith("started"):
+            raise SystemExit(f"--arm-tag {f}:{a}={t}: {status[(f, a)]} (no finished run or stall record with "
+                             f"this tag); nothing written")
     base = load_baselines()
     base = base[base.fold.isin(preds.fold.unique())]
     check_rows(preds, base)
     test = pd.concat([preds, base], ignore_index=True)
     test = test[test.split == "test"]
 
-    out = RESULTS_DIR / "third_party" / args.run / "analysis"
+    out, fig_path = output_paths(args.run, args.out_suffix)
+    if arm_tags and out.name == "analysis":
+        raise RuntimeError("a reading with tagged arms must not write to analysis/")
     out.mkdir(parents=True, exist_ok=True)
     info.to_csv(out / "runs.csv", index=False)
     print(info.to_string(index=False))
@@ -398,7 +479,13 @@ def main() -> None:
         print(paired.reindex(columns=["model", "reference", "n_folds", "pooled_diff", "mean_diff", "ci95_low",
                                       "ci95_high", "folds_won", "reading"]).round(3).to_string(index=False))
     if not args.no_figure and folds:
-        make_figure(test, every + list(BASELINES), folds, paired, info, FIGURES_DIR / f"fig_{args.run}.png", label)
+        note = cap_text = None
+        if arm_tags:     # say which runs are tagged reruns; their cap may differ from 100
+            note = "tagged runs: " + ", ".join(f"fold {f} {short_name(arm_name(label, a), label)} ({t})"
+                                               for (f, a), t in sorted(arm_tags.items()))
+            cap_text = ("hollow dot: chosen epoch ≥ that run's epoch cap − 10, so the cap may have cut "
+                        "training short")
+        make_figure(test, every + list(BASELINES), folds, paired, info, fig_path, label, note, cap_text)
 
 
 if __name__ == "__main__":

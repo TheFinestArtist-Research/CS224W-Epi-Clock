@@ -27,15 +27,18 @@ STATIC_CONVS = {"gcn", "sage", "gin", "graphconv"}   # accept x of shape [B, N, 
 
 
 def make_conv(kind: str, hidden: int, heads: int = 4, num_relations: int = 3,
-              deg: torch.Tensor | None = None) -> nn.Module:
+              deg: torch.Tensor | None = None, relational: bool = False) -> nn.Module:
     """One message-passing layer that maps ``hidden`` -> ``hidden`` channels.
 
     Args:
         kind: one of :data:`CONVS`.
         heads: attention heads for GAT (``hidden`` must be divisible by it).
-        num_relations: edge types for RGCN.
+        num_relations: edge types for RGCN (and for relational layers).
         deg: in-degree histogram for PNA (``torch_geometric.utils.degree`` then bincount).
+        relational: one layer of ``kind`` per edge type, summed (signed graphs; component C7).
     """
+    if relational:
+        raise NotImplementedError("relational layers (one conv per edge type) land with C7")
     if kind == "gcn":
         return GCNConv(hidden, hidden, cached=True)
     if kind == "sage":
@@ -82,21 +85,28 @@ class GNNClock(nn.Module):
         hidden: node-state size.
         num_layers: message-passing layers (each sees one more hop).
         dropout: dropout on node states.
-        heads, num_relations, deg: passed to :func:`make_conv`.
+        heads, num_relations, deg, relational: passed to :func:`make_conv` (``relational``: one
+            conv per edge type, for the signed graphs of component C7).
         reliability: optional [num_nodes] tensor of per-CpG scores in [0, 1].
         num_covariates: number of per-sample covariate columns appended to ``x``.
         covariate_shift: if False, covariates enter the linear skip only.
+        pe: optional [num_nodes, d] fixed node encodings (Laplacian eigenvectors, component
+            C7). ``pe @ pe_proj`` is added to every node's initial state; ``pe_proj`` starts at
+            zero and is created last, so the model starts as the same model without them.
     """
 
     def __init__(self, num_nodes: int, conv: str = "gcn", hidden: int = 32, num_layers: int = 2,
                  dropout: float = 0.2, heads: int = 4, num_relations: int = 3, deg: torch.Tensor | None = None,
-                 reliability: torch.Tensor | None = None, num_covariates: int = 0, covariate_shift: bool = True):
+                 reliability: torch.Tensor | None = None, num_covariates: int = 0, covariate_shift: bool = True,
+                 relational: bool = False, pe: torch.Tensor | None = None):
         super().__init__()
         self.kind = conv
         self.num_nodes = num_nodes
         self.value_proj = nn.Parameter(torch.randn(hidden) * 0.1)
         self.node_emb = nn.Parameter(torch.randn(num_nodes, hidden) * 0.1)
-        self.convs = nn.ModuleList(make_conv(conv, hidden, heads, num_relations, deg) for _ in range(num_layers))
+        self.relational = relational
+        self.convs = nn.ModuleList(make_conv(conv, hidden, heads, num_relations, deg, relational)
+                                   for _ in range(num_layers))
         self.norms = nn.ModuleList(nn.LayerNorm(hidden) for _ in range(num_layers))
         self.readout = nn.Parameter(torch.zeros(num_nodes, hidden))
         self.skip = nn.Linear(num_nodes, 1)
@@ -113,6 +123,9 @@ class GNNClock(nn.Module):
         if num_covariates:
             self.cov_proj = nn.Parameter(torch.zeros(num_covariates, hidden)) if covariate_shift else None
             self.cov_skip = nn.Parameter(torch.zeros(num_covariates))
+        self.register_buffer("pe", None if pe is None else torch.as_tensor(pe, dtype=torch.float32))
+        if pe is not None:
+            self.pe_proj = nn.Parameter(torch.zeros(self.pe.shape[1], hidden))
 
     def zero_output(self) -> "GNNClock":
         """Start with output 0 (used when the model learns a correction to another clock)."""
@@ -148,6 +161,8 @@ class GNNClock(nn.Module):
         if self.reliability is not None:
             value_proj = value_proj + self.reliability[:, None] * self.value_rel   # [N, H]
         h = x.unsqueeze(-1) * value_proj + self.node_emb               # [B, N, H]
+        if self.pe is not None:
+            h = h + self.pe @ self.pe_proj                              # fixed node encodings
         if self.num_covariates and self.cov_proj is not None:
             h = h + (z @ self.cov_proj)[:, None, :]
         for layer, (conv, norm) in enumerate(zip(self.convs, self.norms)):

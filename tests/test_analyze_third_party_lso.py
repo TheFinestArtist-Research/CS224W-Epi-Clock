@@ -157,11 +157,12 @@ def test_check_rows_rejects_other_rows(tmp_path, monkeypatch):
         at.check_rows(ok.assign(pred=[0.0, np.nan]), ok.assign(model="N"))
 
 
-def main_inputs(tmp_path, monkeypatch, none_stalled=False):
+def main_inputs(tmp_path, monkeypatch, none_stalled=False, folder="graphage_lso"):
     """P6 files, the refit ElasticNet and a GraphAge run with two folds (3 test studies and 1
     validation study each). GraphAge (real graph) errs by 1 year less than ElasticNet in every test
     sample. With ``none_stalled`` the no-edges arm has a stall record in both folds instead of a run.
-    Returns the run folder and the test rows."""
+    ``folder``: the run folder that gets the three arms (and the ``--run`` key). Returns the run
+    folder and the test rows."""
     rng = np.random.default_rng(0)
     res, p6 = tmp_path / "results", tmp_path / "p6"
     for d in (res, p6, tmp_path / "fig"):
@@ -184,7 +185,7 @@ def main_inputs(tmp_path, monkeypatch, none_stalled=False):
     t.assign(model="ElasticNet", protocol="lso", seed=0, pred=t.age + 2 * t.e)[
         ["sample", "dataset", "age", "model", "protocol", "seed", "fold", "pred"]].to_csv(tmp_path / "cv.csv.gz",
                                                                                         index=False)
-    run_dir = res / "third_party" / "graphage_lso"
+    run_dir = res / "third_party" / folder
     run_dir.mkdir(parents=True)
     for f in range(2):
         g = base[base.fold == f]
@@ -206,7 +207,7 @@ def main_inputs(tmp_path, monkeypatch, none_stalled=False):
     monkeypatch.setattr(at, "P6", p6)
     monkeypatch.setattr(at, "CV_PRED", tmp_path / "cv.csv.gz")
     monkeypatch.setattr(at, "FIGURES_DIR", tmp_path / "fig")
-    monkeypatch.setattr(sys, "argv", ["x", "--run", "graphage_lso"])
+    monkeypatch.setattr(sys, "argv", ["x", "--run", folder])
     return run_dir, t
 
 
@@ -262,3 +263,157 @@ def test_main_none_arm_stalled_everywhere(tmp_path, monkeypatch):
     met = pd.read_csv(out / "metrics.csv")
     assert none not in set(met.model) and (met.n_folds == 2).all()
     assert (tmp_path / "fig" / "fig_graphage_lso.png").exists()
+
+
+# ---------------------------------------------------------------- P10: rewired keys, --arm-tag, --out-suffix
+
+OUT_FILES = ("runs.csv", "metrics.csv", "metrics_by_study.csv", "paired.csv")
+
+
+def write_tagged(run_dir, fold, arm, tag, shift, epoch=195, max_epochs=200):
+    """A tagged rerun of (fold, arm) as the runners write it: the rows of the fold's real-arm run,
+    predictions ``shift`` years above the age, and the chosen epoch ``epoch`` of a ``max_epochs`` cap."""
+    p = pd.read_csv(run_dir / f"predictions_f{fold}_real.csv.gz")
+    p.assign(arm=arm, pred=p.age + shift, epoch=epoch).to_csv(run_dir / f"predictions_f{fold}_{arm}{tag}.csv.gz",
+                                                             index=False)
+    (run_dir / f"summary_f{fold}_{arm}{tag}.json").write_text(json.dumps(
+        {"chosen_epoch": epoch, "epochs_run": max_epochs, "stop_reason": f"epoch cap {max_epochs}", "tag": tag,
+         "possibly_capped": epoch >= max_epochs - 10, "val_mae": shift, "test_mae": shift}))
+
+
+def test_run_keys_and_output_paths(tmp_path, monkeypatch):
+    assert at.RUNS["relage_lso"][1] == at.RUNS["graphage_seq_lso"][1] == ("real", "none")     # P4, P5 as before
+    assert at.RUNS["relage_lso_p10"] == ("RelAge-GNN", ("real", "rewired", "none"))
+    assert at.RUNS["graphage_seq_lso_p10"] == ("graphage-seq", at.RUNS["graphage_lso"][1])     # P3's arms
+    monkeypatch.setattr(at, "RESULTS_DIR", tmp_path)
+    monkeypatch.setattr(at, "FIGURES_DIR", tmp_path / "fig")
+    tp, fig = tmp_path / "third_party", tmp_path / "fig"
+    assert at.output_paths("relage_lso") == (tp / "relage_lso" / "analysis", fig / "fig_relage_lso.png")
+    assert at.output_paths("graphage_lso", "x") == (tp / "graphage_lso" / "analysis_x", fig / "fig_graphage_lso_x.png")
+    assert at.output_paths("relage_lso_p10") == (tp / "relage_lso" / "analysis_p10", fig / "fig_relage_lso_p10.png")
+    assert at.output_paths("graphage_seq_lso_p10", "cap200") == (tp / "graphage_seq_lso" / "analysis_p10_cap200",
+                                                                 fig / "fig_graphage_seq_lso_p10_cap200.png")
+
+
+def test_parse_arm_tags():
+    arms = ("real", "none")
+    assert at.parse_arm_tags(["0:none=_cap200", "1:real=_cap200"], arms, {}) == {(0, "none"): "_cap200",
+                                                                                (1, "real"): "_cap200"}
+    for bad in (["0none=_x"], ["0:none="], ["5:none=_x"], ["0:rewired=_x"], ["0:none=_a", "0:none=_b"]):
+        with pytest.raises(ValueError):
+            at.parse_arm_tags(bad, arms, {})
+    with pytest.raises(ValueError, match="--fold-tag already"):
+        at.parse_arm_tags(["0:none=_x"], arms, {0: "_r2"})
+    assert at.parse_arm_tags(["1:none=_x"], arms, {0: "_r2"}) == {(1, "none"): "_x"}
+    assert at.parse_arm_tags(["0:rewired=_x"], ("real", "rewired", "none"), {}) == {(0, "rewired"): "_x"}
+
+
+def test_main_refuses_bad_tag_and_suffix_arguments(tmp_path, monkeypatch):
+    monkeypatch.setattr(at, "RESULTS_DIR", tmp_path)
+    monkeypatch.setattr(at, "FIGURES_DIR", tmp_path / "fig")
+    for argv in (["--run", "relage_lso", "--arm-tag", "0:none=_cap200"],                       # no --out-suffix
+                 ["--run", "relage_lso", "--arm-tag", "0:none=_cap200", "--out-suffix", "p10"],  # analysis_p10/
+                 ["--run", "relage_lso", "--arm-tag", "0:rewired=_cap200", "--out-suffix", "x"],  # not a P4 arm
+                 ["--run", "relage_lso", "--out-suffix", "../x"],
+                 ["--run", "relage_lso", "--out-suffix", ""]):
+        monkeypatch.setattr(sys, "argv", ["x", *argv])
+        with pytest.raises(SystemExit) as ex:
+            at.main()
+        assert ex.value.code == 2, argv                     # an argument error, before anything is read
+    assert not (tmp_path / "third_party").exists() and not (tmp_path / "fig").exists()
+
+
+def test_main_p10_key_reads_the_p4_folder_with_p3_pairs(tmp_path, monkeypatch):
+    run_dir, _ = main_inputs(tmp_path, monkeypatch, folder="relage_lso")
+    monkeypatch.setattr(sys, "argv", ["x", "--run", "relage_lso_p10"])
+    at.main()
+
+    assert not (run_dir / "analysis").exists()
+    out = run_dir / "analysis_p10"
+    real, rew, none = (at.arm_name("RelAge-GNN", a) for a in ("real", "rewired", "none"))
+    paired = pd.read_csv(out / "paired.csv")
+    want = {(real, rew, "control"), (real, none, "control"), (real, "ElasticNet", "vs_baseline"),
+            (rew, "ElasticNet", "vs_baseline"), (none, "ElasticNet", "vs_baseline"),
+            (real, "LightGBM", "vs_baseline"), (real, at.MLP, "vs_baseline"), (real, at.ENET_REFIT, "vs_baseline")}
+    assert set(zip(paired.model, paired.reference, paired.kind)) == want                  # P3's pairs
+    p = paired.set_index(["model", "reference"])
+    assert p.pooled_diff[(real, rew)] == pytest.approx(0.5) and p.reading[(real, rew)] == "model better"
+    assert set(pd.read_csv(out / "runs.csv").arm) == {"real", "rewired", "none"}
+    assert (tmp_path / "fig" / "fig_relage_lso_p10.png").exists()
+    assert not (tmp_path / "fig" / "fig_relage_lso.png").exists()
+
+
+@pytest.mark.parametrize("folder", ["relage_lso", "graphage_seq_lso"])
+def test_main_p4_p5_keys_do_not_change_when_p10_files_arrive(tmp_path, monkeypatch, folder):
+    """The P4/P5 outputs are byte-identical before and after the P10 runs: a rewired arm that
+    stalled in fold 0 and finished in fold 1, and two cap-200 reruns. No fold is dropped."""
+    run_dir, _ = main_inputs(tmp_path, monkeypatch, folder=folder)
+    rewired = {f.name: f.read_bytes() for f in run_dir.glob("*_rewired*")}
+    for name in rewired:
+        (run_dir / name).unlink()
+    at.main()
+    out = run_dir / "analysis"
+    before = {n: (out / n).read_bytes() for n in OUT_FILES}
+    runs = pd.read_csv(out / "runs.csv")
+    assert set(runs.arm) == {"real", "none"} and (pd.read_csv(out / "metrics.csv").n_folds == 2).all()
+
+    for name, data in rewired.items():                     # the P10 runs arrive
+        if name.startswith(("predictions_f1_", "summary_f1_")):
+            (run_dir / name).write_bytes(data)
+    (run_dir / "stalled_f0_rewired.json").write_text(json.dumps(
+        {"result": "not trained (stall rule)", "stop_reason": "R2 <= 0", "epochs_run": 10, "train_r2": [-0.1] * 10}))
+    write_tagged(run_dir, 0, "none", "_cap200", shift=1.7)
+    write_tagged(run_dir, 1, "real", "_cap200", shift=0.2, epoch=120)
+    at.main()
+    assert {n: (out / n).read_bytes() for n in OUT_FILES} == before
+    assert sorted(p.name for p in run_dir.iterdir() if p.is_dir()) == ["analysis"]
+
+    monkeypatch.setattr(sys, "argv", ["x", "--run", f"{folder}_p10"])
+    at.main()
+    r10 = pd.read_csv(run_dir / "analysis_p10" / "runs.csv").set_index(["fold", "arm"])
+    assert r10.status[(0, "rewired")] == "not trained (stall rule)" and r10.status[(1, "rewired")] == "finished"
+    assert (pd.read_csv(run_dir / "analysis_p10" / "metrics.csv").n_folds == 1).all()   # P3's rule: common folds
+    assert {n: (out / n).read_bytes() for n in OUT_FILES} == before
+
+
+def test_main_arm_tag_reads_only_that_arm_and_never_writes_analysis(tmp_path, monkeypatch):
+    run_dir, t = main_inputs(tmp_path, monkeypatch, folder="relage_lso")
+    write_tagged(run_dir, 0, "none", "_cap200", shift=1.7)
+    write_tagged(run_dir, 1, "real", "_cap200", shift=0.2, epoch=120)
+    monkeypatch.setattr(sys, "argv", ["x", "--run", "relage_lso", "--arm-tag", "0:none=_cap200",
+                                      "--arm-tag", "1:real=_cap200", "--out-suffix", "cap200"])
+    at.main()
+
+    assert not (run_dir / "analysis").exists() and not (tmp_path / "fig" / "fig_relage_lso.png").exists()
+    out = run_dir / "analysis_cap200"
+    runs = pd.read_csv(out / "runs.csv").set_index(["fold", "arm"])
+    tags = runs.tag.fillna("")
+    assert tags[(0, "none")] == tags[(1, "real")] == "_cap200" and tags[(0, "real")] == tags[(1, "none")] == ""
+    assert runs.possibly_capped.eq(True)[(0, "none")] and not runs.possibly_capped.eq(True)[(1, "real")]
+    met = pd.read_csv(out / "metrics.csv").set_index("model")
+    none, real = at.arm_name("RelAge-GNN", "none"), at.arm_name("RelAge-GNN", "real")
+    assert met.mae[none] == pytest.approx(np.where(t.fold == 0, 1.7, t.e).mean())   # fold 0 tagged, fold 1 not
+    assert met.mae[real] == pytest.approx(np.where(t.fold == 1, 0.2, t.e - 1).mean())
+    assert (tmp_path / "fig" / "fig_relage_lso_cap200.png").exists()
+
+    monkeypatch.setattr(sys, "argv", ["x", "--run", "relage_lso_p10", "--arm-tag", "0:none=_cap200",
+                                      "--out-suffix", "cap200"])
+    at.main()
+    assert (run_dir / "analysis_p10_cap200" / "paired.csv").exists() and not (run_dir / "analysis_p10").exists()
+    assert (tmp_path / "fig" / "fig_relage_lso_p10_cap200.png").exists()
+    assert not (run_dir / "analysis").exists()
+
+
+def test_main_arm_tag_without_its_finished_run_stops_before_writing(tmp_path, monkeypatch):
+    """A mistyped tag, or a rerun with no summary yet, must not quietly drop its fold."""
+    run_dir, _ = main_inputs(tmp_path, monkeypatch, folder="relage_lso")
+    (run_dir / "train_log_f1_real_cap200.csv").write_text("epoch,train_loss\n1,1.0\n")    # started, no summary
+    for tag, want in (("0:none=cap200", "missing"), ("1:real=_cap200", "started, no summary")):
+        monkeypatch.setattr(sys, "argv", ["x", "--run", "relage_lso", "--arm-tag", tag, "--out-suffix", "c"])
+        with pytest.raises(SystemExit, match=f"--arm-tag {tag}: {want}"):
+            at.main()
+    assert sorted(p.name for p in run_dir.iterdir() if p.is_dir()) == []
+    assert not (tmp_path / "fig" / "fig_relage_lso_c.png").exists()
+    write_tagged(run_dir, 1, "real", "_cap200", shift=0.2, epoch=120)                    # now finished
+    at.main()
+    assert (run_dir / "analysis_c" / "metrics.csv").exists()
