@@ -1,0 +1,22 @@
+{
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "folds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "k": 2000,
+  "device": "cpu",
+  "out_tag": "_ac",
+  "command": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/bin/python src/enet_support_ac.py --seeds 0 1 2 --out-tag _ac",
+  "commit": "98c8983a8d5932acba5daec7611baff3b06d933c",
+  "torch": "2.14.1+cpu",
+  "runtime_min": 42.4,
+  "rows": "scoring rows = cohort group 1 of the outer-training rows; outer-test rows never loaded"
+}
