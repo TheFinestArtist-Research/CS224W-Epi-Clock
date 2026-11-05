@@ -1,0 +1,23 @@
+{
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "folds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "k": 2000,
+  "device": "cpu",
+  "out_tag": "_ac",
+  "command": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/bin/python src/cpg_robustness_ac.py --seeds 0 1 2 --out-tag _ac",
+  "commit": "4ec313b8db4f1b5d7d5957a43e06170ec6d09629",
+  "min_n": 20,
+  "min_age_sd": 5.0,
+  "runtime_min": 36.1,
+  "rows": "fitting rows = cohort groups 2-5 of the outer-training rows; outer-test rows never loaded"
+}
