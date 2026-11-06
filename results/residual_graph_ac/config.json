@@ -1,0 +1,22 @@
+{
+  "seeds": [
+    0
+  ],
+  "folds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "k": 2000,
+  "device": "cpu",
+  "out_tag": "_ac",
+  "command": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/bin/python src/residual_graph_ac.py --seeds 0 --out-tag _ac",
+  "commit": "ba010fc33c82e5ec58ddd8c55909218e137c1662",
+  "threshold": 0.45,
+  "max_degree": 10,
+  "min_n": 20,
+  "runtime_min": 12.0,
+  "rows": "fitting rows = cohort groups 2-5 of the outer-training rows; outer-test rows never loaded"
+}
