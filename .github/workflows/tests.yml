@@ -41,7 +41,7 @@ jobs:
           rg --version
       - name: Run the tests
         env:
-          ATEN_CPU_CAPABILITY: default
+          MKL_CBWR: COMPATIBLE
           CS224W_DATA: ${{ runner.temp }}/empty_data  # an empty data folder: no test may need data
         run: |
           mkdir -p "$CS224W_DATA"
