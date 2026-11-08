@@ -50,6 +50,10 @@ COMMIT = "035c38c"                         # the code the fixture was written fr
 TIME_KEYS = {"time_s", "prep_s", "runtime_min"}   # wall-clock times are never compared
 GPU_KEYS = ("gpu_peak_alloc_gb", "gpu_peak_reserved_gb")   # added by C0; 0.0 on the CPU
 RTOL, ATOL = 1e-3, 1e-4   # other machines only (8 threads instead of 1 moved values by <= 1.1e-4)
+# Signed errors (median or mean of pred - age) can be near 0, so RTOL of their own size is far
+# tighter than what the predictions themselves may move. On other machines they get the
+# predictions' bound instead: ATOL + RTOL * max |pred| of the run.
+SIGNED_ERRORS = {"bias", "mean_error", "bias_mean"}
 
 # Models of the run_fold snapshots. They cover every arch and option of the pilot except the
 # gene/STRING graphs (prior, typed, rgcn), which need the data folder.
@@ -503,11 +507,18 @@ def check_run(run: str, arrays: dict, values: dict, gold: dict | None = None, ex
     g_arr = {k: v for k, v in gold["arrays"].items() if k.split("/", 1)[0] == run}
     g_val = {k: v for k, v in gold["values"].items() if k.split("/", 1)[0] == run}
     problems = []
+    preds = [np.abs(v).max() for k, v in g_arr.items() if k.endswith("/pred") and v.size]
+    pred_atol = ATOL + RTOL * float(max(preds, default=0.0))
     missing = sorted((g_arr.keys() - arrays.keys()) | (g_val.keys() - values.keys()))
     if missing:
         problems.append(f"missing: {missing[:10]}{' ...' if len(missing) > 10 else ''}")
     for k in sorted(g_arr.keys() & arrays.keys()):
-        if not same_array(arrays[k], g_arr[k], exact):
+        if not exact and "/metrics_" in k and k.rsplit("/", 1)[-1] in SIGNED_ERRORS:
+            a, b = arrays[k], g_arr[k]
+            ok = a.shape == b.shape and a.dtype == b.dtype and np.allclose(a, b, RTOL, pred_atol, equal_nan=True)
+        else:
+            ok = same_array(arrays[k], g_arr[k], exact)
+        if not ok:
             problems.append(f"array differs: {k}")
     for k in sorted(g_val.keys() & values.keys()):
         if not same_value(plain(values[k]), g_val[k], exact):
