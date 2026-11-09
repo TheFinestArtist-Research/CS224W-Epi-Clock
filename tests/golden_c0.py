@@ -491,7 +491,41 @@ def same_value(a, b, exact: bool) -> bool:
     return type(a) is type(b) and a == b
 
 
-def check_run(run: str, arrays: dict, values: dict, gold: dict | None = None, extra: dict | None = None) -> None:
+DRIFT_REPORT: list[str] = []   # filled by report_drift; tests/conftest.py prints it after the run
+
+
+def report_drift(run: str, arrays: dict, g_arr: dict, drift: float, signed_atol: float) -> None:
+    """Record how far the signed-error columns moved, and how much they were allowed to move.
+
+    Only reported (never asserted). The lines go to ``DRIFT_REPORT``, which the
+    ``pytest_terminal_summary`` hook in ``tests/conftest.py`` prints at the end of the run, so a
+    passing CI run (``pytest -q``, which hides the output of passing tests) still shows the real
+    drift of that machine. Per column: the largest change in years, the largest change as a
+    percent of the stored value, and the allowed change (``signed_atol + RTOL * |value|``) as a
+    percent of the smallest stored |value|, which is where the allowance is largest in percent.
+    """
+    def note(line: str) -> None:
+        DRIFT_REPORT.append(line)
+        print(line)   # also in the test's own captured output
+
+    note(f"{run}: max |change| of pred/age {drift:.3g} years; signed-error atol {signed_atol:.3g} years")
+    for k in sorted(g_arr.keys() & arrays.keys()):
+        if "/metrics_" not in k or k.rsplit("/", 1)[-1] not in SIGNED_ERRORS or arrays[k].shape != g_arr[k].shape:
+            continue
+        a, b = np.asarray(arrays[k], float), np.abs(np.asarray(g_arr[k], float))
+        d = np.abs(a - np.asarray(g_arr[k], float))
+        keep = np.isfinite(d) & (b > 0)
+        if not keep.any():
+            continue
+        d, b = d[keep], b[keep]
+        small = int(np.argmin(b))
+        note(f"  {k}: max change {d.max():.3g} years ({(d / b).max():.3%} of the value); "
+              f"allowed at the smallest |value| {b[small]:.4g}: {signed_atol + RTOL * b[small]:.3g} years "
+              f"({(signed_atol + RTOL * b[small]) / b[small]:.2%})")
+
+
+def check_run(run: str, arrays: dict, values: dict, gold: dict | None = None, extra: dict | None = None,
+              report: bool = False) -> None:
     """Assert that the snapshot of ``run`` equals the golden one.
 
     Args:
@@ -501,6 +535,8 @@ def check_run(run: str, arrays: dict, values: dict, gold: dict | None = None, ex
             must hold (for example a new argument at its default, or a new info column of 0.0).
             A new key under ``.../settings/<knob>`` of a model bundle must equal the bundle's own
             ``.../args/<knob>``. Any other new key, and any missing key, fails.
+        report: on other machines, record the signed-error drift with :func:`report_drift`. Only
+            the real comparison sets it, not the tests of the comparison itself.
     """
     gold = load_fixture() if gold is None else gold
     exact, extra = exact_here(gold), extra or {}
@@ -537,6 +573,8 @@ def check_run(run: str, arrays: dict, values: dict, gold: dict | None = None, ex
             ok = False
         if not ok:
             problems.append(f"new entry not allowed (or wrong value): {k}")
+    if report and not exact and signed_atol is not None:
+        report_drift(run, arrays, g_arr, max(drift), signed_atol)
     mode = "bitwise" if exact else f"within rtol {RTOL}, atol {ATOL} (not the fixture's machine)"
     assert not problems, f"{run} differs from the golden fixture ({mode}):\n" + "\n".join(problems[:40])
 

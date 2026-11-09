@@ -3,7 +3,8 @@
 - Author: Zhiyun Ren (zr)
 - Agent: Claude (Cowork), then Claude Code; Opus 5.5
 - Branch: zr
-- Commits: this commit (local only, not pushed yet), on top of `1c100d9`
+- Commits: `e1234a1` (the new rule, on top of `1c100d9`; pushed, CI passed), then the drift
+  report commit (local only, not pushed yet)
 - Time: about 00:30 PST (Cowork, from the handoff note) and 21:10-21:30 PST (Claude Code, from
   `date`)
 
@@ -56,11 +57,39 @@
   above 1e-4 + 0.1% * |b| for some study bias (runs #29-#31 failed) and below 0.0917 (`1c100d9`
   passed, run #32).
 
+## Continued (2026-11-08, about 22:00-22:40 PST, Claude Code)
+
+- Zhiyun pushed `e1234a1` to `origin/zr` and reports that GitHub CI passed on it. The golden test
+  printed nothing on a pass, so GitHub's actual drift is still unknown.
+- Added a drift report (printed, never asserted):
+  - `tests/golden_c0.py`: new `report_drift` and `DRIFT_REPORT`; `check_run` takes
+    `report=False`. With `report=True`, on machines other than the fixture's, each run gets one
+    line (max |change| of pred/age, signed-error atol), and each signed-error column gets: max
+    change in years, max change as % of the stored value, and the allowed change at the smallest
+    stored |value| in years and %.
+  - `tests/test_golden_c0.py`: only the real comparison
+    (`test_current_code_matches_the_golden_fixture`) passes `report=True`, not the tests of the
+    comparison itself.
+  - `tests/conftest.py`: `pytest_terminal_summary` prints `DRIFT_REPORT` in its own section. CI
+    runs `pytest -q` without `-rA` (`.github/workflows/tests.yml`), which hides the output of
+    passing tests, so the report goes to the terminal summary instead. The workflow is unchanged.
+- Golden tests, Windows, Zhiyun's PC (same machine and versions as above), `MKL_CBWR=COMPATIBLE`,
+  `py -3.11 -m pytest tests/test_golden_c0.py -m "not thirdparty and not needs_data and not gpu" -q`:
+  8 passed. Reported drift (years):
+  - max |change| of pred/age: fold_plain 1.35e-3, fold_feats 2.75e-5, fold_qnorm 7.51e-6,
+    main_pilot 2.25e-5, main_final 1.25e-5 (only main_pilot has signed-error columns);
+  - main_pilot signed_atol 1.23e-4. Largest signed-error change 2.0e-5 (`metrics_by_study.csv/bias`,
+    0.89 of the prediction drift). Allowed change at the smallest stored value: study bias 0.0575
+    -> 0.31%; pooled bias 0.0435 -> 0.38%; `metrics_pooled.csv/mean_error` 0.0218 -> 0.66%;
+    by platform 0.31%, by cell type 0.16%, by age group 0.13%.
+- Full CI subset, same PC and command as above (without `-rA`): 2 failed, 502 passed, 1 skipped,
+  42 deselected, 8 subtests passed, in 383 s. The 2 failures are the same two
+  `test_results_index_zr.py` tests (no `rg` on this PC). The drift section is printed.
+
 ## Next steps
 
-- Push, then check that GitHub Actions run #33 on `zr` passes.
-- Optional: have the golden test print the per-column drift (years and % of the stored value), so
-  a CI run shows GitHub's real drift.
+- Push, then read the "golden_c0 signed-error drift" section of the GitHub Actions log for
+  GitHub's real drift.
 - The OneDrive conflict copies `tests/golden_c0-MSI.py` and `log/2026-11-07_zr_mkl_ci-MSI.md` are
   untracked and left alone. The stale branch `zr-stale-09bfafc` and `zr-MSI` (= `1c100d9`) are
   kept.
