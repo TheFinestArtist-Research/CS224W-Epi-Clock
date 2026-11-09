@@ -50,9 +50,9 @@ COMMIT = "035c38c"                         # the code the fixture was written fr
 TIME_KEYS = {"time_s", "prep_s", "runtime_min"}   # wall-clock times are never compared
 GPU_KEYS = ("gpu_peak_alloc_gb", "gpu_peak_reserved_gb")   # added by C0; 0.0 on the CPU
 RTOL, ATOL = 1e-3, 1e-4   # other machines only (8 threads instead of 1 moved values by <= 1.1e-4)
-# Signed errors (median or mean of pred - age) can be near 0, so RTOL of their own size is far
-# tighter than what the predictions themselves may move. On other machines they get the
-# predictions' bound instead: ATOL + RTOL * max |pred| of the run.
+# Signed errors (median or mean of pred - age) can be near 0, so RTOL of their own size can be
+# tighter than what the predictions themselves moved. All metrics come from the predictions table,
+# so on other machines they may move by ATOL plus the largest change of pred or age in the run.
 SIGNED_ERRORS = {"bias", "mean_error", "bias_mean"}
 
 # Models of the run_fold snapshots. They cover every arch and option of the pilot except the
@@ -507,15 +507,16 @@ def check_run(run: str, arrays: dict, values: dict, gold: dict | None = None, ex
     g_arr = {k: v for k, v in gold["arrays"].items() if k.split("/", 1)[0] == run}
     g_val = {k: v for k, v in gold["values"].items() if k.split("/", 1)[0] == run}
     problems = []
-    preds = [np.abs(v).max() for k, v in g_arr.items() if k.endswith("/pred") and v.size]
-    pred_atol = ATOL + RTOL * float(max(preds, default=0.0))
+    drift = [float(np.nanmax(np.abs(arrays[k] - v), initial=0.0)) for k, v in g_arr.items()
+             if k.rsplit("/", 1)[-1] in ("pred", "age") and k in arrays and arrays[k].shape == v.shape]
+    signed_atol = ATOL + max(drift) if drift else None   # None: no predictions, normal tolerance
     missing = sorted((g_arr.keys() - arrays.keys()) | (g_val.keys() - values.keys()))
     if missing:
         problems.append(f"missing: {missing[:10]}{' ...' if len(missing) > 10 else ''}")
     for k in sorted(g_arr.keys() & arrays.keys()):
-        if not exact and "/metrics_" in k and k.rsplit("/", 1)[-1] in SIGNED_ERRORS:
+        if not exact and signed_atol is not None and "/metrics_" in k and k.rsplit("/", 1)[-1] in SIGNED_ERRORS:
             a, b = arrays[k], g_arr[k]
-            ok = a.shape == b.shape and a.dtype == b.dtype and np.allclose(a, b, RTOL, pred_atol, equal_nan=True)
+            ok = a.shape == b.shape and a.dtype == b.dtype and np.allclose(a, b, RTOL, signed_atol, equal_nan=True)
         else:
             ok = same_array(arrays[k], g_arr[k], exact)
         if not ok:
