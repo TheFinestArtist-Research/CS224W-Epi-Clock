@@ -1,0 +1,28 @@
+{
+  "valid": true,
+  "reviewer": "root",
+  "scope": "complete active helper and tests; complete diagnostic and tests plus independent reviewer; runner scientific pipeline diff and AST equality; complete numerical auditor and16group tests",
+  "plan_sha256": "cb07f1215e479842b2b4a1e373c654c1d0bd70e78ba36af5ca83acbde20173f9",
+  "sources": {
+    "src/masked_probe_active_ac.py": "de7115992250a93175cbcac26fe8cbab5df7704693b8999bf599fece5082faa7",
+    "src/masked_probe_active_context_ac.py": "32dedb23d2189860c759bbb1e2fb6bf5e50bbe676c2243b5e744a4aaf6d8dbb0",
+    "src/diagnose_masked_probe_active_ac.py": "b94825643964ae9483602f9ce365e381a6b3a7179bf9749df1ddead77d07689b",
+    "reports/analysis/ac_masked_probe_recovery_active_20261108/diagnose_two_targets.py": "2a5a841ccb120f4757ca2e96562bd2fce0f832c32b7cd7b1c8a4541ecf0756fa",
+    "reports/analysis/ac_masked_probe_recovery_active_20261108/audit.py": "7592c9330c35f22ecad6385af2862eba6cb403199f62ef47e19fb57163b7e6f9"
+  },
+  "generated_groups": {
+    "helper": 10,
+    "runner": 14,
+    "diagnostic": 7,
+    "auditor": 16
+  },
+  "peer_agreement_ids": [
+    "591c6b9e-3de3-5820-9d39-06caf08ded66",
+    "e34dbceb-1561-5dfd-b59a-a3d4ee876496"
+  ],
+  "fitting_only_diagnostic_max_seconds": 120,
+  "no_new_project_fits_yet": true,
+  "prior_attempts_remain_incomplete": true,
+  "reconstruction_accuracy_produced": false,
+  "strict_roundoff_failure_test": "H=2I stationary one-ulp movement is intentionally rejected by unchanged negative-decrement guard; H=I exact stationarity admits inactive variable."
+}

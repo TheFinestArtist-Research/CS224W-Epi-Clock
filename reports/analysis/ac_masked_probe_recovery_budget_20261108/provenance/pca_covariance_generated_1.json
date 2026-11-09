@@ -1,0 +1,11 @@
+{
+  "command": [
+    ".venv/bin/python",
+    "src/e16_pca_covariance_diagnostic_ac.py",
+    "--self-check"
+  ],
+  "external_wall_seconds": 0.13089514197781682,
+  "returncode": 0,
+  "timed_out": false,
+  "timeout_seconds": 20
+}

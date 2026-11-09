@@ -1,0 +1,17 @@
+# E4 interpretation
+
+Only the outside-PC candidate satisfies the frozen C021 advancement rule. Its cohort-selected mean unit cohort-MAE is **3.657348 years**, versus 3.728394 for matched MLP-S and 3.662374 for the matched-capacity inside-PC control. The respective differences are −0.071046 and **−0.005026 years**. The rule therefore permits proposing a separately agreed frozen rotation check; it does not establish a robust gain.
+
+The inside-control margin is small and varies by seed: +0.204953, −0.091520 and −0.128512 years. Outside PCs improve on matched MLP in only **4/15 units**, and on inside PCs in **7/15**. The negative aggregate difference therefore does not describe consistent improvement across units. These units overlap; the counts are descriptive.
+
+The strong original pooled-selected MLP remains lower at **3.603146**: cohort-selected outside PCs are +0.054202 years worse and lower in only 4/15 units. With pooled selection, outside PCs score 3.716811, failing both matching controls (+0.113665 versus MLP and +0.066332 versus inside PCs). Thus C021 eligibility is not an improvement over the existing strongest pipeline, and does not persist under the prespecified selector sensitivity.
+
+Outside random projection fails both primary controls: 3.851859 years, or +0.123465 versus matched MLP and +0.189485 versus inside PCs. Outside PCs are −0.194511 below RP, lower in 11/15 units, with negative paired means in all three seeds. This meets C021's additional PCA-versus-RP condition. It does not isolate a causal denoising mechanism: the projections differ in the fitting variation they preserve, which can include age, study and other variation.
+
+The 16 outside PCs capture 78.16% of fitting variance before score standardization (unit range 72.28–83.75%); inside PCs capture 74.52%, and outside RP captures 1.09%. Both outside summaries have the same context dimension and parameter increment. Inside PCs are functions of the existing S inputs, so their benefit can reflect a changed parameterization or fitting behavior without adding raw information. The 0.005-year outside-versus-inside margin is the relevant additional-information control here, and needs stability assessment before a stronger interpretation.
+
+All context arms trained beyond initialization, all reported added-weight norms are nonzero, and no trajectory reached the 150-epoch cap. Cohort versus pooled selection changes the selected epoch in 8/15 outside-PC, 5/15 inside-PC and 4/15 RP trajectories (MLP: 8/15). These engagement and checkpoint diagnostics do not show that the learned outside variation generalizes.
+
+For completeness, outside-PC cohort-MAE is below the cohort-selected EN (3.763312), pooled-MAE-selected EN (3.693893), and original MSE-selected EN (3.759176). On the distinct mean-unit pooled-MAE scale, however, cohort-selected outside PCs are 3.213142 versus 3.194638 for inside PCs. All scales and selectors remain reported; no alternate scale changes the frozen advancement rule.
+
+The results cover 15 exploratory inner units, 14,799 sample-unit scoring occurrences, 7,002 distinct samples and 38 distinct scoring cohorts. No final outer-test data were scored. A subsequent rotation proposal should retain appropriate MLP, inside-PC and EN references; C021 requires refitting all fitting-row preprocessing, screening, support, transformations and models for each rotation. Such a proposal requires separate agreement.

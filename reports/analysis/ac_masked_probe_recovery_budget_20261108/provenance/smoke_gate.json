@@ -1,0 +1,28 @@
+{
+  "valid": true,
+  "scope": "smoke",
+  "counts": {
+    "units": 1,
+    "panels": 3,
+    "target_panel_tasks": 277,
+    "selection_path_rows": 35,
+    "selections": 7,
+    "scoring_prediction_values": 1051050,
+    "coverage.csv.gz": 2406,
+    "target_cohort_metrics.csv.gz": 16842,
+    "target_metrics.csv.gz": 1939,
+    "panel_metrics.csv": 21,
+    "units.csv": 7,
+    "summary.csv": 7,
+    "paired.csv": 6
+  },
+  "elapsed_seconds": 419.257508375973,
+  "auditor_sha256": "7592c9330c35f22ecad6385af2862eba6cb403199f62ef47e19fb57163b7e6f9",
+  "independently_replayed_solver_coefficients": 6648,
+  "audit_sha256": "6b77fa65518c9881b4b76139a85ff029a23a7686823f0171a794ab3a61c0786a",
+  "run": "results/masked_probe_active_context_ac_codex_e16_smoke_20261108",
+  "smoke_wall_seconds": 815.35,
+  "audit_wall_seconds": 419.56,
+  "performance_inspected": false,
+  "scientific_continuity_required": true
+}

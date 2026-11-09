@@ -1,0 +1,51 @@
+{
+  "valid": true,
+  "generated_only": true,
+  "final_test_groups": 16,
+  "test_process_count": 2,
+  "total_test_process_seconds": 10.81006562197581,
+  "all_process_wall_bounds_seconds": 60,
+  "audit_sha256": "7592c9330c35f22ecad6385af2862eba6cb403199f62ef47e19fb57163b7e6f9",
+  "test_sha256": "31b0fbdd36c759da8b0d2f50f1ccdd1ac69f5da75b290e298ffd256bf4673e07",
+  "final_plan_sha256": "cb07f1215e479842b2b4a1e373c654c1d0bd70e78ba36af5ca83acbde20173f9",
+  "runs": [
+    {
+      "generated_only": true,
+      "returncode": 0,
+      "elapsed_seconds": 0.31184143299469724,
+      "wall_bound_seconds": 60,
+      "command": [
+        "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/bin/python",
+        "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_masked_probe_recovery_active_20261108/test_audit.py",
+        "InheritedNumericalChecks",
+        "ActiveTraceChecks",
+        "-v"
+      ],
+      "audit_sha256": "2f6f8983dc420c2523f315232cba55081ead0662c5756973c73e8e3d918b7839",
+      "test_sha256": "a72698e55bfd95aa40fbab2871f44742f9ec69e469f006a5304fd248d8845849",
+      "output_path": "/tmp/e16_active_auditor_checks_run1.txt"
+    },
+    {
+      "generated_only": true,
+      "returncode": 0,
+      "elapsed_seconds": 10.498224188981112,
+      "wall_bound_seconds": 60,
+      "command": [
+        "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/bin/python",
+        "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_masked_probe_recovery_active_20261108/test_audit.py",
+        "-v"
+      ],
+      "audit_sha256": "7592c9330c35f22ecad6385af2862eba6cb403199f62ef47e19fb57163b7e6f9",
+      "test_sha256": "31b0fbdd36c759da8b0d2f50f1ccdd1ac69f5da75b290e298ffd256bf4673e07",
+      "output_path": "/tmp/e16_active_auditor_checks_run2.txt"
+    }
+  ],
+  "actual_generated_runner_fixture": "/tmp/e16_active_runner_generated_1/masked_probe_active_context_ac_generated_full",
+  "actual_nonempty_helper_fixture": "/tmp/e16_active_helper_fixture_final",
+  "no_project_data_fits": true,
+  "original_sources_edited": false,
+  "limitations": [
+    "Actual CD sweeps and runtime call history are bound source/metadata evidence; numerical states and decisions are independently replayed.",
+    "No second Cholesky factorization is used in numerical replay."
+  ]
+}

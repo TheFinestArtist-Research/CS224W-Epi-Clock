@@ -1,0 +1,12 @@
+{
+  "frozen_at": "2026-11-09T03:33:48.033000+00:00",
+  "draft_sha256": "d3cb6bb569b4d0e974f4e25a8e55b78856036c16259f22a97444888ce6a9fead",
+  "plan_sha256": "b69d91ccea9f230d367198d13b34a41d477c362b7126cd0bb414bb255f4d0c18",
+  "peer_agreement_ids": [
+    "a47cb5a9-2c5f-587f-a69d-3ef114e1a464"
+  ],
+  "independent_math_reviewer": "recent_diagnostics",
+  "root_review": "no blocker",
+  "original_E16_incomplete": true,
+  "reconstruction_performance_inspected": false
+}

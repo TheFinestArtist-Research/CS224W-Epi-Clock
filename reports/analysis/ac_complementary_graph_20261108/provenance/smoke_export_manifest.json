@@ -1,0 +1,55 @@
+{
+  "snapshot": "/home/anna_intercellular_ai/DBDS/agent_runs/codex_argon_e10_20261108",
+  "job_id": "e10_smoke",
+  "result_tag": "complementary_graph_context_ac_codex_e10_smoke_20261108",
+  "files": {
+    "results/complementary_graph_context_ac_codex_e10_smoke_20261108/config.json": {
+      "sha256": "d42cfd8745164e2799ed7ba1af50057cdef35a019155b5fa4010ed1a969026b5",
+      "bytes": 8547
+    },
+    "results/complementary_graph_context_ac_codex_e10_smoke_20261108/units.csv": {
+      "sha256": "cd65ae3e8ee03a569087d594bd9e91be4f8e48cf83257f0b7ab47fda432e5576",
+      "bytes": 14186
+    },
+    "results/complementary_graph_context_ac_codex_e10_smoke_20261108/predictions.csv.gz": {
+      "sha256": "a7d8856420e4de9487e8f2d81ac9dba4dd59d7f88a95a0caa93cd476273d3335",
+      "bytes": 166628
+    },
+    "results/complementary_graph_context_ac_codex_e10_smoke_20261108/summary.csv": {
+      "sha256": "99651387bb662d00d2a842a9dc547991a649094754400def781fd70d9f3a13d0",
+      "bytes": 937
+    },
+    "results/complementary_graph_context_ac_codex_e10_smoke_20261108/paired.csv": {
+      "sha256": "08afb34e45a7249a2a29fae5061b7c120e3a73b5298b1cd0173f9d77754edee4",
+      "bytes": 3141
+    },
+    "results/complementary_graph_context_ac_codex_e10_smoke_20261108/memberships.jsonl": {
+      "sha256": "7921673aaf244b8dab47e8be957c00755c4ca91bc089f3dee591d1f19adfabc1",
+      "bytes": 251431
+    },
+    "results/complementary_graph_context_ac_codex_e10_smoke_20261108/graphs.jsonl": {
+      "sha256": "cc4cdcb200a64ce6aeb07ea4f35c9c21dd893791f90b9db6a274e922851acded",
+      "bytes": 2667
+    },
+    "results/complementary_graph_context_ac_codex_e10_smoke_20261108/contexts.jsonl": {
+      "sha256": "f46645d6260ec4cc5f62e0c6dfd4644147c2c57382bd3c853ad991d2cebfdfaa",
+      "bytes": 6633
+    },
+    "results/complementary_graph_context_ac_codex_e10_smoke_20261108/ridge_path.csv": {
+      "sha256": "6f234fe49e88f64cee557631323ee2a4866d616d8bc33a670e14fd5bef99e5e4",
+      "bytes": 41519
+    },
+    "results/complementary_graph_context_ac_codex_e10_smoke_20261108/discovery.jsonl": {
+      "sha256": "f17785962380f82a5abe94e79e546aea2f080e031b0ecb0da808d83e024efb86",
+      "bytes": 6622
+    },
+    "results/complementary_graph_context_ac_codex_e10_smoke_20261108/artifacts/unit_s0_f0.npz": {
+      "sha256": "d2cbc04f4d07de8a1b5aac1542c4e2ecdf584873e6ae7035ca3d399872ee4be1",
+      "bytes": 11402929
+    },
+    "job_status/e10_smoke/status.json": {
+      "sha256": "25776bdfb72ce3fe1e1319071807a144aede46a7463ee088e3d1891201a96a9f",
+      "bytes": 1864
+    }
+  }
+}

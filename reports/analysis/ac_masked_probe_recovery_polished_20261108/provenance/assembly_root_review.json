@@ -1,0 +1,12 @@
+{
+  "test_sha256": "e0bc62cd62d12552e8a9bb637029a4df3c59ebdf07b72fdd4716523af63c28d1",
+  "full_source_read": true,
+  "cd_stages": 6,
+  "polish_stages": 6,
+  "accepted_polishes": 3,
+  "rejected_polishes": 3,
+  "independent_auditor_replayed": true,
+  "reviewed_at": "2026-11-09T03:44:11.521259+00:00",
+  "reviewer": "root",
+  "no_blocker": true
+}

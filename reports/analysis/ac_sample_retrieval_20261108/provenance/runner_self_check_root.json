@@ -1,0 +1,434 @@
+{
+  "status": "passed",
+  "generated_data_only": true,
+  "device": "cpu",
+  "output_arms": 13,
+  "synthetic_prediction_rows": 520,
+  "exact_e8_continuity_arms": 6,
+  "legacy_ridge_path_rows": 10,
+  "alpha_path_rows": 63,
+  "all_selections_before_scoring_query": true,
+  "one_validation_and_one_scoring_query": true,
+  "scoring_label_independence": true,
+  "all_alpha_selection_modes_and_ties": true,
+  "transformed_scale_blends_and_exact_off": true,
+  "npz_allow_pickle_false_roundtrip": true,
+  "saved_numeric_state_hash_matches": true,
+  "lossless_original_dtype_prepared_S": true,
+  "mocked_main_artifact_schema": true,
+  "immutable_output_gate": true,
+  "parent_gate_precedes_data": true,
+  "parent_root_relocation_by_bound_hash": true,
+  "changed_parent_rejected": true,
+  "closed_and_symlinked_parent_paths_rejected": true,
+  "changed_parent_S_and_baseline_predictions_rejected": true,
+  "completion_parent_failure_prevents_complete_status": true,
+  "square_transform_and_path_exact": true,
+  "all_memberships_targets_backbone_exact": true,
+  "helper_checks": {
+    "valid": true,
+    "checks": [
+      "direct_distance_scalar_reference",
+      "uniform_weights",
+      "fixed_alpha_transformed_decomposition",
+      "alpha_one_pure_message",
+      "PCG64_cohort_bijections",
+      "query_permutation_independence",
+      "query_batch_independence",
+      "bank_geometry_reorder_independence",
+      "32nd_neighbor_boundary_ties",
+      "constant_scalar_baseline",
+      "cohort_concentration",
+      "large_offset_near_neighbors",
+      "cohort_mean_exact_permutation_expectation",
+      "singleton_identity_without_redraw",
+      "original_prepared_dtype",
+      "fixed_C_layout",
+      "lossless_NPZ_replay",
+      "immutable_bank",
+      "invalid_bank_and_overlap_rejected"
+    ],
+    "bank_array_schema": {
+      "bank__prepared_S": {
+        "shape": [
+          80,
+          6
+        ],
+        "dtype": "<f4"
+      },
+      "bank__transformed_target": {
+        "shape": [
+          80
+        ],
+        "dtype": "<f8"
+      },
+      "bank__baseline_transformed": {
+        "shape": [
+          80
+        ],
+        "dtype": "<f8"
+      },
+      "bank__global_rows": {
+        "shape": [
+          80
+        ],
+        "dtype": "<i8"
+      },
+      "bank__cohorts": {
+        "shape": [
+          80
+        ],
+        "dtype": "<U5"
+      },
+      "bank__cohort_labels": {
+        "shape": [
+          10
+        ],
+        "dtype": "<U5"
+      },
+      "bank__cohort_codes": {
+        "shape": [
+          80
+        ],
+        "dtype": "<i8"
+      },
+      "bank__cohort_mean_target": {
+        "shape": [
+          10
+        ],
+        "dtype": "<f8"
+      },
+      "bank__cohort_target_assignment": {
+        "shape": [
+          80
+        ],
+        "dtype": "<f8"
+      },
+      "bank__global_target_mean": {
+        "shape": [
+          1
+        ],
+        "dtype": "<f8"
+      },
+      "retrieval_k": {
+        "shape": [
+          1
+        ],
+        "dtype": "<i8"
+      },
+      "alpha_grid": {
+        "shape": [
+          9
+        ],
+        "dtype": "<f8"
+      },
+      "bank__permutation_0_source_local": {
+        "shape": [
+          80
+        ],
+        "dtype": "<i8"
+      },
+      "bank__permutation_0_source_global": {
+        "shape": [
+          80
+        ],
+        "dtype": "<i8"
+      },
+      "bank__permutation_0_target": {
+        "shape": [
+          80
+        ],
+        "dtype": "<f8"
+      },
+      "bank__permutation_0_seed": {
+        "shape": [
+          1
+        ],
+        "dtype": "<i8"
+      },
+      "bank__permutation_1_source_local": {
+        "shape": [
+          80
+        ],
+        "dtype": "<i8"
+      },
+      "bank__permutation_1_source_global": {
+        "shape": [
+          80
+        ],
+        "dtype": "<i8"
+      },
+      "bank__permutation_1_target": {
+        "shape": [
+          80
+        ],
+        "dtype": "<f8"
+      },
+      "bank__permutation_1_seed": {
+        "shape": [
+          1
+        ],
+        "dtype": "<i8"
+      }
+    },
+    "query_array_schema": {
+      "prepared_S": {
+        "shape": [
+          7,
+          6
+        ],
+        "dtype": "<f4"
+      },
+      "baseline_transformed": {
+        "shape": [
+          7
+        ],
+        "dtype": "<f8"
+      },
+      "global_rows": {
+        "shape": [
+          7
+        ],
+        "dtype": "<i8"
+      },
+      "cohorts": {
+        "shape": [
+          7
+        ],
+        "dtype": "<U7"
+      },
+      "neighbor_target_minus_mlp_pred": {
+        "shape": [
+          7
+        ],
+        "dtype": "<f8"
+      },
+      "neighbors_S__local": {
+        "shape": [
+          7,
+          32
+        ],
+        "dtype": "<i8"
+      },
+      "neighbors_S__global": {
+        "shape": [
+          7,
+          32
+        ],
+        "dtype": "<i8"
+      },
+      "neighbors_S__squared_distance": {
+        "shape": [
+          7,
+          32
+        ],
+        "dtype": "<f8"
+      },
+      "neighbors_S__weights": {
+        "shape": [
+          7,
+          32
+        ],
+        "dtype": "<f8"
+      },
+      "neighbors_S__boundary_distance": {
+        "shape": [
+          7
+        ],
+        "dtype": "<f8"
+      },
+      "neighbors_S__boundary_tie_total": {
+        "shape": [
+          7
+        ],
+        "dtype": "<i8"
+      },
+      "neighbors_S__boundary_tie_selected": {
+        "shape": [
+          7
+        ],
+        "dtype": "<i8"
+      },
+      "neighbors_S__n_strictly_nearer": {
+        "shape": [
+          7
+        ],
+        "dtype": "<i8"
+      },
+      "neighbors_S__max_cohort_share": {
+        "shape": [
+          7
+        ],
+        "dtype": "<f8"
+      },
+      "neighbors_S__effective_cohorts": {
+        "shape": [
+          7
+        ],
+        "dtype": "<f8"
+      },
+      "neighbors_S__represented_cohorts": {
+        "shape": [
+          7
+        ],
+        "dtype": "<i8"
+      },
+      "neighbors_B__local": {
+        "shape": [
+          7,
+          32
+        ],
+        "dtype": "<i8"
+      },
+      "neighbors_B__global": {
+        "shape": [
+          7,
+          32
+        ],
+        "dtype": "<i8"
+      },
+      "neighbors_B__squared_distance": {
+        "shape": [
+          7,
+          32
+        ],
+        "dtype": "<f8"
+      },
+      "neighbors_B__weights": {
+        "shape": [
+          7,
+          32
+        ],
+        "dtype": "<f8"
+      },
+      "neighbors_B__boundary_distance": {
+        "shape": [
+          7
+        ],
+        "dtype": "<f8"
+      },
+      "neighbors_B__boundary_tie_total": {
+        "shape": [
+          7
+        ],
+        "dtype": "<i8"
+      },
+      "neighbors_B__boundary_tie_selected": {
+        "shape": [
+          7
+        ],
+        "dtype": "<i8"
+      },
+      "neighbors_B__n_strictly_nearer": {
+        "shape": [
+          7
+        ],
+        "dtype": "<i8"
+      },
+      "neighbors_B__max_cohort_share": {
+        "shape": [
+          7
+        ],
+        "dtype": "<f8"
+      },
+      "neighbors_B__effective_cohorts": {
+        "shape": [
+          7
+        ],
+        "dtype": "<f8"
+      },
+      "neighbors_B__represented_cohorts": {
+        "shape": [
+          7
+        ],
+        "dtype": "<i8"
+      },
+      "value__target": {
+        "shape": [
+          7
+        ],
+        "dtype": "<f8"
+      },
+      "value__mlp_pred": {
+        "shape": [
+          7
+        ],
+        "dtype": "<f8"
+      },
+      "value__scalar_b_target": {
+        "shape": [
+          7
+        ],
+        "dtype": "<f8"
+      },
+      "value__cohort_mean_target": {
+        "shape": [
+          7
+        ],
+        "dtype": "<f8"
+      },
+      "value__perm0": {
+        "shape": [
+          7
+        ],
+        "dtype": "<f8"
+      },
+      "value__perm1": {
+        "shape": [
+          7
+        ],
+        "dtype": "<f8"
+      },
+      "value__global_target_mean": {
+        "shape": [
+          7
+        ],
+        "dtype": "<f8"
+      }
+    },
+    "bank_diagnostic_keys": [
+      "alpha_grid",
+      "arrays_sha256",
+      "blas_threads",
+      "fold",
+      "k",
+      "math_dtype",
+      "n_S",
+      "n_cohorts",
+      "n_fit",
+      "permutations",
+      "prepared_dtype",
+      "seed",
+      "value_scale"
+    ],
+    "query_diagnostic_keys": [
+      "arrays_sha256",
+      "geometry",
+      "k",
+      "math_dtype",
+      "n_S",
+      "n_fit",
+      "n_queries",
+      "prepared_dtype",
+      "query_ages_received",
+      "target_minus_mlp_message_mean",
+      "target_minus_mlp_message_rms"
+    ],
+    "geometry_diagnostic_keys": [
+      "arrays_sha256",
+      "boundary_distance_quantiles",
+      "cohort_concentration_weighting",
+      "distance_weighting",
+      "effective_cohorts_quantiles",
+      "k",
+      "max_cohort_share_quantiles",
+      "maximum_boundary_tie_count",
+      "mean_effective_cohorts",
+      "mean_max_cohort_share",
+      "n_queries",
+      "queries_with_boundary_ties",
+      "queries_with_excluded_boundary_ties",
+      "squared_distance_quantiles"
+    ]
+  }
+}

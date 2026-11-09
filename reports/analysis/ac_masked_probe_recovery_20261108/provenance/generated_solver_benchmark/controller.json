@@ -1,0 +1,22 @@
+{
+  "generated_only": true,
+  "state": "completed",
+  "returncode": 0,
+  "timed_out": false,
+  "wall_limit_seconds": 120.0,
+  "elapsed_seconds": 12.920143163006287,
+  "source_sha256": "7a5aca9da333ecd453e8be33f73ea7d15d22e3997a823b10e4cb5dd9070c99e5",
+  "source_unchanged": true,
+  "out": "/tmp/masked_probe_cpu_resource_20261109_v1",
+  "child_peak_rss_bytes": 592998400,
+  "artifact_sha256": {
+    "coefficients.npz": "9df956f454f76c9d5a66d5e73f9a7bdec3ef1dff05500a6cf71078b9145d98da",
+    "events.jsonl": "29c9e1668a90d010fb6f90f28838c1e1587daf030b65a772f52db8ad43c048db",
+    "worker.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "generated_design.json": "8c326c64a787c36b4853db90c3f36fc12c683c11836c3dc4a8ee96117afeb7fe",
+    "worker_report.json": "b3972595e5b35ffb75e61a73d1c5abb1b2b93296dca9263a90a46c5bd8945c4f",
+    "settings.json": "e995e34105adc95dac18ef0360740469d174ff3443ec05685a1210f742c9575c",
+    "worker.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "small_correctness.json": "39f046e2c65d69dcd13f18b0f6df8ba327db1d7d4a259b590a365ff68a02064f"
+  }
+}

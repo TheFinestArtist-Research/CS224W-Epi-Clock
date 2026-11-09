@@ -1,0 +1,12 @@
+arm,base_model,trajectory,context_kind,q,numerical_repeat,selector,n_params_mean,n_params_min,n_params_max,score_mae_mean,score_mae_std,score_mae_cohort_mean,score_mae_cohort_std,var_explained_frac_mean,var_explained_frac_std,cov_in_fro_norm_mean,cov_in_fro_norm_std,cov_skip_l2_norm_mean,cov_skip_l2_norm_std,n_units
+enet__sel_pooled_mse,enet,enet,full_enet,0,0,sel_pooled_mse,2001.0,2001,2001,3.2501,0.6959,3.7592,1.074,,,0.0,0.0,0.0,0.0,15
+enet__sel_pooled_mae,enet,enet,full_enet,0,0,sel_pooled_mae,2001.0,2001,2001,3.1912,0.7465,3.6939,1.123,,,0.0,0.0,0.0,0.0,15
+enet__sel_cohort_mae,enet,enet,full_enet,0,0,sel_cohort_mae,2001.0,2001,2001,3.2555,0.6935,3.7633,1.0703,,,0.0,0.0,0.0,0.0,15
+mlp_S__sel_pooled,mlp_S,mlp_S,none,0,0,sel_pooled,132831.2,30648,242159,3.2161,0.7011,3.6031,0.9284,0.0,0.0,0.0,0.0,0.0,0.0,15
+mlp_S__sel_cohort,mlp_S,mlp_S,none,0,0,sel_cohort,132831.2,30648,242159,3.256,0.6965,3.7284,0.9796,0.0,0.0,0.0,0.0,0.0,0.0,15
+mlp_S_pc_out__sel_pooled,mlp_S_pc_out,mlp_S_pc_out,pc_out,16,0,sel_pooled,136943.2,34760,246271,3.3666,0.8579,3.7168,1.0431,0.7816,0.0343,1.4336,0.4315,0.0376,0.0197,15
+mlp_S_pc_out__sel_cohort,mlp_S_pc_out,mlp_S_pc_out,pc_out,16,0,sel_cohort,136943.2,34760,246271,3.2131,0.8002,3.6573,1.0999,0.7816,0.0343,1.4083,0.4321,0.0371,0.02,15
+mlp_S_pc_in__sel_pooled,mlp_S_pc_in,mlp_S_pc_in,pc_in,16,0,sel_pooled,136943.2,34760,246271,3.1912,0.6922,3.6505,1.001,0.7452,0.0291,1.3901,0.3158,0.0667,0.0213,15
+mlp_S_pc_in__sel_cohort,mlp_S_pc_in,mlp_S_pc_in,pc_in,16,0,sel_cohort,136943.2,34760,246271,3.1946,0.6894,3.6624,1.0096,0.7452,0.0291,1.3423,0.3208,0.0659,0.0207,15
+mlp_S_rp_out__sel_pooled,mlp_S_rp_out,mlp_S_rp_out,rp_out,16,0,sel_pooled,136943.2,34760,246271,3.3598,0.6595,3.9105,1.0263,0.0109,0.0022,1.2887,0.5306,0.0236,0.0127,15
+mlp_S_rp_out__sel_cohort,mlp_S_rp_out,mlp_S_rp_out,rp_out,16,0,sel_cohort,136943.2,34760,246271,3.3201,0.6705,3.8519,1.0364,0.0109,0.0022,1.297,0.4953,0.0235,0.0126,15

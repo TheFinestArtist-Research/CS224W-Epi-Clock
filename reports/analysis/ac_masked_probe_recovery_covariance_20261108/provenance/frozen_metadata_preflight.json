@@ -1,0 +1,10 @@
+{
+  "returncode": 0,
+  "external_elapsed_seconds": 0.3517371329944581,
+  "bound_seconds": 20,
+  "metadata_only": true,
+  "stdout": "{\"valid\": true, \"metadata_only\": true, \"beta_arrays_loaded\": false, \"performance_reported\": false, \"units\": 15, \"model_manifest_sha256\": \"18aba20051392ae40342ac7a64173100a5824f8bccf950c98820d9491e01ede4\", \"audit_closure_files\": 11, \"amendment\": {\"document_sha256\": \"9bcdc649d8e523e7119411e8184dd6d72596a7a21e5c7cec464d6625c624f07b\", \"manifest_sha256\": \"6ffff38de1fc99040ef508a42aa13be5b2c08a48e84f0e7a552f7166828903ab\", \"manifest_path\": \"/home/anna_intercellular_ai/DBDS/agent_runs/codex_e16_covariance_audit_20261108/reports/analysis/ac_masked_probe_recovery_covariance_20261108/provenance/amendment_manifest.json\", \"prior_audit_status_sha256\": \"a2a44fe47e6d9fda31766a894d488e80e0f7b1d08bdd463bf73240cc2530f42a\", \"prior_audit_status_path\": \"/home/anna_intercellular_ai/DBDS/agent_runs/codex_argon_e16_budget_20261108/job_status/e16_budget_full_audit/status.json\", \"original_model_source_manifest_sha256\": \"18aba20051392ae40342ac7a64173100a5824f8bccf950c98820d9491e01ede4\", \"parent_auditor_sha256\": \"18709cb41b993cb3cdb7a1a23bf2a10bb9b2a3ae43fe7fed8472ed80f8faf224\", \"certificate_changed\": true, \"original_unit_code_identical\": true, \"budget_unit_code_identical\": true, \"only_scientific_substitution\": \"reference_checks\", \"frozen_modules_unmodified\": true}}\n",
+  "stderr": "",
+  "frozen_source_manifest_sha256": "c213b1d415b69d4f106659d123b629e646a7edd5147bb2896176f31f97bc3622",
+  "archive_sha256": "863dc47495483639217cf86a298aa67f0887509bf4345ac5cd27028dac7262d3"
+}

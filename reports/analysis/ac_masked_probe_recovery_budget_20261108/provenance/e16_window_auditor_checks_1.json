@@ -1,0 +1,38 @@
+{
+  "command": [
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/bin/python",
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_masked_probe_recovery_budget_20261108/test_audit.py",
+    "-v"
+  ],
+  "returncode": 0,
+  "timed_out": false,
+  "whole_process_elapsed_seconds": 1.3059718000004068,
+  "timeout_seconds": 60,
+  "cpu_affinity": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "thread_environment": {
+    "OPENBLAS_NUM_THREADS": "4",
+    "MKL_NUM_THREADS": "4",
+    "OMP_NUM_THREADS": "4",
+    "NUMEXPR_NUM_THREADS": "4",
+    "VECLIB_MAXIMUM_THREADS": "4",
+    "CUDA_VISIBLE_DEVICES": ""
+  },
+  "passed": 6,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 0,
+  "source_sha256": {
+    "audit.py": "18709cb41b993cb3cdb7a1a23bf2a10bb9b2a3ae43fe7fed8472ed80f8faf224",
+    "test_audit.py": "5ea7f85f7686eb20622a776fa6e0d8aec3bc73df0634825308dad02f61e0ffa5",
+    "BUDGET.md": "09be63b068fbfe5e134840158b14257caf1409b77a234f507a50c1f4b0c7d449",
+    "RESOURCE_WINDOW.md": "b0b730a6d510e27cbecc779475e832a62b5f64dddd16793b8066b35d6b4d490d"
+  },
+  "generated_metadata_only": true,
+  "model_fits": 0,
+  "output_path": "/tmp/e16_window_auditor_checks_1.txt"
+}

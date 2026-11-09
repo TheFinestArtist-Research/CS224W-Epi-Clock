@@ -1,0 +1,5 @@
+e2_arm,e1_arm,seed,fold,matched_rows,missing_rows,extra_rows,metadata_mismatch_rows,different_predictions,max_absolute_difference,exact_match
+enet__sel_pooled_mse,enet,0,0,825,0,0,0,0,0.0,True
+mlp_S__sel_pooled,mlp_S,0,0,825,0,0,0,0,0.0,True
+gate_out_S__sel_pooled,gate_out_S,0,0,825,0,0,0,0,0.0,True
+gate_out_rewired_S__sel_pooled,gate_out_rewired_S,0,0,825,0,0,0,0,0.0,True

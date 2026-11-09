@@ -1,0 +1,62 @@
+{
+  "created_at": "2026-11-08T23:18:09.850117+00:00",
+  "scope": "annotation-only feasibility; no methylation values, ages, predictions or model fits loaded",
+  "input_sha256": {
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/graph_interaction_context_ac_codex_e8_20261108/artifacts/unit_s0_f0.npz": "a83feafbb85b4eb35d814e712c3a58d1a0461df13eeec627985cc00c955c0a90",
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/graph_interaction_context_ac_codex_e8_20261108/artifacts/unit_s0_f1.npz": "602dedf9acd8b6efa7dace02658da3989c64c8de291636f90feb122981fe981e",
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/graph_interaction_context_ac_codex_e8_20261108/artifacts/unit_s0_f2.npz": "248e56796e44eed0344aea44b1012a17f6b8cc26f70c3c9f12a593dc2d016c97",
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/graph_interaction_context_ac_codex_e8_20261108/artifacts/unit_s0_f3.npz": "782fad72069081fc1439037504d24ffd2030ac07477eee63faa7a7db8f32f435",
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/graph_interaction_context_ac_codex_e8_20261108/artifacts/unit_s0_f4.npz": "cd6a5c410438222b5684e659bcf53b4ffac24b16ba3baded9ef3a8b7c54ba623",
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/graph_interaction_context_ac_codex_e8_20261108/artifacts/unit_s1_f0.npz": "01bff22e4432211a10412c7a3e3280df0468973b4be7dd2071cf48c7cdc8229a",
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/graph_interaction_context_ac_codex_e8_20261108/artifacts/unit_s1_f1.npz": "f955a8ee0ed00d7bcbdcc7195ef5926e7b1fd16143180ec8c317a9e99c388b6b",
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/graph_interaction_context_ac_codex_e8_20261108/artifacts/unit_s1_f2.npz": "5e630afd5105b1bdddc62707fd1b92b566b9fc10555d6c979107a88eb0dcf106",
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/graph_interaction_context_ac_codex_e8_20261108/artifacts/unit_s1_f3.npz": "f389cc15e92f8749ceca53caea179001cad176546fa3abb1840f959a0c6b249d",
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/graph_interaction_context_ac_codex_e8_20261108/artifacts/unit_s1_f4.npz": "b95cf14d0164802c5920bc6ce859e4de7eea74bd9a2e84b946a125da47240f4d",
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/graph_interaction_context_ac_codex_e8_20261108/artifacts/unit_s2_f0.npz": "a36fc06b57b140ed3da47baa9cd8593a109f2076f6d9368ac30204b1cdb6263c",
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/graph_interaction_context_ac_codex_e8_20261108/artifacts/unit_s2_f1.npz": "57cf1560ca273751563d35b7beeedf4dc1cbd4364249d3f6166e5a8e013a86ea",
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/graph_interaction_context_ac_codex_e8_20261108/artifacts/unit_s2_f2.npz": "5d1e28e651846e8f4f6953f0befbd53e63495dcd8d454ff94307d6c1e90296f1",
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/graph_interaction_context_ac_codex_e8_20261108/artifacts/unit_s2_f3.npz": "136c17ffb6e78d703e86361401d0addbde3e42546fdac85594861bd759dc9826",
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/graph_interaction_context_ac_codex_e8_20261108/artifacts/unit_s2_f4.npz": "7e76403bb4744b18da6849bd206cc5e83623299b90fb0d861cba5d7de884239e",
+    "/home/anna_intercellular_ai/DBDS/Data/processed/cpg_gene_map.parquet": "a00d1a8af1545f26ed413f69951a27f7175e97a8a322b6d92f52f149b8206a2c",
+    "/home/anna_intercellular_ai/DBDS/Data/processed/string_gene_edges.parquet": "67d7b315667877c7fcd3a16e401018e11ab2d668051b1ac51548a64056292fbe",
+    "/home/anna_intercellular_ai/DBDS/Data/external/string/manifest.json": "147f1a71e1bf9fd5570d7a4286019de30377a2a079c17cbea9f0ae910dc0c53b",
+    "/home/anna_intercellular_ai/DBDS/Data/external/infinium/manifest.json": "b0638135a19598450627e15ddb6b65cd938a9b635bd3ddc1f1f9bd166b27b332",
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_graph_interaction_20261108/full_audit/audit.json": "1e02710b4121c8abfd5afa8458630bb1166111ed5b64bf98942f41e50cd4cbdd"
+  },
+  "source_sha256": {
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_string_feasibility_20261108/inventory.py": "d8982f5fd9ab9a9da5cd85ac07ac8c8b7c68c0c62e674232774f844f999ed410",
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/src/gene_graph.py": "7cc026e4ccab77cae5fd6d32bdce07a67178c05dcb6746c9f5578772793676d7",
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/src/bipartite_gates_ac.py": "b1f23e06d2d02440349bb1b9fce0576f4e902b1258268f04a55515eee06657ac",
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/src/config.py": "23ecb2aa9c1d57dcdb917de11f7dc55c6a81b87b39680cb24ebf948d0ff64bf7"
+  },
+  "allowed_npz_arrays": [
+    "screen_cpgs",
+    "support_positions",
+    "outside_positions",
+    "edges_real"
+  ],
+  "exact_existing_functions": {
+    "knowledge_graph": "261c71359ff25ab3b2eb61bd1a2b7106a9b158f116545bcab9fa34354595fa68",
+    "rewire_bipartite_outside": "1b7aafa9650432115be6d726c18d326929a7c256e59c7445124c23f5d42fa3f4"
+  },
+  "method": "Exact existing knowledge_graph(kinds=('string',), min_score=700, max_degree=10) on each full 2000-CpG screen; top10 chosen per node before undirected union, then outside-S to S extraction. Cached annotations supplied directly so no cache can be rebuilt. Existing bipartite rewire function,10E attempts, seeds70000/80000+1000*seed+fold; no retries or redraws.",
+  "qualification": "STRING associations are not cell-specific regulatory edges. Low edge overlap does not establish low methylation correlation or complementary age information. Top10 before symmetrization does not bound final degree at10.",
+  "license": {
+    "STRING": "CC BY4.0; https://version-12.string-db.org/cgi/access",
+    "CpG_annotation": "Existing project Zhou/GENCODE annotation; explicit redistribution license not verified from cached source manifest or upstream repository. This inventory only reads the existing internal cache."
+  },
+  "units": 15,
+  "both_fixed_rewires_feasible_units": 15,
+  "max_additive_A_width": 1249,
+  "max_one_product_per_edge_width": 1050,
+  "max_joint_A_plus_products_width": 2257,
+  "output_sha256": {
+    "units.csv": "6939f2afd4492abc2f68b2d168366fd80ddc8b52b6b44102a853d30950a971e5"
+  },
+  "environment": {
+    "python": "3.11.2 (main, Oct  7 2026, 12:35:07) [GCC 12.2.0]",
+    "numpy": "2.4.6",
+    "pandas": "2.3.3",
+    "torch": "2.14.1+cpu"
+  }
+}

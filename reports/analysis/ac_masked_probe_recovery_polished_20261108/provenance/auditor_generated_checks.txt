@@ -1,0 +1,35 @@
+test_first_minimum_and_fixed_screen (__main__.InheritedNumericalChecks.test_first_minimum_and_fixed_screen)
+Ties select means, while every fixed comparator and seed gate must pass. ... ok
+test_hierarchical_metrics_and_missing_truth (__main__.InheritedNumericalChecks.test_hierarchical_metrics_and_missing_truth)
+Unequal cohort/target sizes cannot silently turn into pooled sample error. ... ok
+test_masks_rewires_and_target_order (__main__.InheritedNumericalChecks.test_masks_rewires_and_target_order)
+Fixed masks exclude all masked columns and swaps preserve incidence exactly. ... ok
+test_observed_target_rows_and_moments (__main__.InheritedNumericalChecks.test_observed_target_rows_and_moments)
+Missing outcomes never become imputed fitting labels or eligibility. ... ok
+test_pca_observed_only_and_empty_query (__main__.InheritedNumericalChecks.test_pca_observed_only_and_empty_query)
+PCA uses observed A entries; empty queries and constant targets return means. ... ok
+test_report_union_and_success_marker_last (__main__.InheritedNumericalChecks.test_report_union_and_success_marker_last)
+Actual report serialization cannot leave success after any CSV failure. ... ok
+test_ridge_and_elastic_dual_gap (__main__.InheritedNumericalChecks.test_ridge_and_elastic_dual_gap)
+Closed-form one-variable optima give zero KKT and primal-dual gaps. ... ok
+test_source_block_nan_bytes_and_mutation (__main__.InheritedNumericalChecks.test_source_block_nan_bytes_and_mutation)
+Selected-block checks include order, original missingness and exact values. ... ok
+test_actual_complete_pipeline_and_original_unchanged (__main__.RetainedRunnerChecks.test_actual_complete_pipeline_and_original_unchanged)
+All original scientific checks plus every numerical stage pass on15 generated units. ... ok
+test_actual_execute_failure_has_no_success_marker (__main__.RetainedRunnerChecks.test_actual_execute_failure_has_no_success_marker)
+An actual late output failure after complete replay cannot publish success. ... ok
+test_completion_provenance_closure_and_stale_parent (__main__.RetainedRunnerChecks.test_completion_provenance_closure_and_stale_parent)
+Missing completion, original lineage, transitive imports and stale parent all fail closed. ... ok
+test_saved_generated_polish_assembly (__main__.RetainedRunnerChecks.test_saved_generated_polish_assembly)
+Production ragged assembly retains every finite trial, global link and warm start. ... ok
+test_all_numerical_routes (__main__.TraceChecks.test_all_numerical_routes)
+CD, accepted polish, rejected polish/signs and empty-support continuation pass. ... ok
+test_corrupted_continuation_acceptance_and_bounds (__main__.TraceChecks.test_corrupted_continuation_acceptance_and_bounds)
+Changing input state, support, flags, certificates or block links is rejected. ... ok
+test_direct_signed_dual_is_independent_and_uncertified_trial_rejected (__main__.TraceChecks.test_direct_signed_dual_is_independent_and_uncertified_trial_rejected)
+Augmented dual agrees with the frozen formula at both optimum and off optimum. ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 11.266s
+
+OK

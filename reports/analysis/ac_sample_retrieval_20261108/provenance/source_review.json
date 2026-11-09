@@ -1,0 +1,32 @@
+{
+  "recorded_at": "2026-11-09T01:17:04.301463+00:00",
+  "source_sha256": {
+    "src/sample_retrieval_ac.py": "3fcb31102246d81feca19ba278422ff17c24d681f44d644cd4ac3cf16bbfcf9a",
+    "src/sample_retrieval_context_ac.py": "2e4fcb141a04819845d3ea8f5bdf8ab070820c92865ed270e83146173a84c6fa",
+    "reports/analysis/ac_sample_retrieval_20261108/audit.py": "b72e0c07530db9281b47cb8ed3f81505812d0b321c7866f23be9214c463d3768",
+    "reports/analysis/ac_sample_retrieval_20261108/test_audit.py": "3f1087322cb4eb0b763830bc721155a01e290a516858bee5ce6f8493895685c9",
+    "reports/analysis/ac_sample_retrieval_20261108/PLAN.md": "b35d68385e76f005744de4943d75639f4a992e0c8073f05e1655005466a9ae8f",
+    "reports/analysis/ac_frozen_input_denoise_20261108/full_audit/audit.json": "e503f7c9bfff0d2c08e4264a91ce349228060d998a7d83113f4749cad32420a8"
+  },
+  "certificate_sha256": {
+    "helper_self_check_root.json": "604f7702e51fabe6214258fe889f3f2c5f124e2f75b362a145dbb2c206205e65",
+    "runner_self_check_root.json": "722dbbdb973a7b72bdc2fe9c02f5935684ac2945620d36ba857478f364381c41",
+    "runner_self_check_final.json": "722dbbdb973a7b72bdc2fe9c02f5935684ac2945620d36ba857478f364381c41",
+    "runner_describe_final.json": "aad4cb612bfefd4b3e7a61c95716b9c22635bc440a927ecbdf22800ce657f513",
+    "integration_review_self_check.json": "1fdec31c1c2c9951c4a2b2eb7cf151b978ce988dcadf2524283460e9cd301044"
+  },
+  "root_review": "Root read helper, production runner and entire independent auditor. Root reran 19 generated helper checks, generated runner integration checks and all 11 auditor test groups; passed.",
+  "independent_review": "retrieval_design_review reviewed runner integration; e12_result_report reviewed auditor and independently ran 11 test groups. No blocker. Final runner change after integration review adds a target hash to generated parent fixture only; production arithmetic unchanged.",
+  "ownership": {
+    "launcher_and_final_signoff": "root",
+    "runner_author": "e12_result_report",
+    "helper_and_runner_reviewer": "retrieval_design_review",
+    "independent_artifact_auditor_author": "recent_diagnostics"
+  },
+  "parent_audit_sha256": "e503f7c9bfff0d2c08e4264a91ce349228060d998a7d83113f4749cad32420a8",
+  "parent_run_runtime_root": "/home/anna_intercellular_ai/DBDS/agent_runs/codex_argon_e13_20261108/results/input_denoise_context_ac_codex_e13_20261108",
+  "peer_agreement_ids": [
+    "c4691a28-511a-540b-88bf-f040ed7f99c7"
+  ],
+  "limits": "Generated checks and source review precede real-data execution. Independent retrieval replay will use saved prepared inputs; upstream fitting is supported by source review and exact historical continuity, not an independent refit. No E14 outcome has been read."
+}

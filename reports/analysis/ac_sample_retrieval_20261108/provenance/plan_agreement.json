@@ -1,0 +1,11 @@
+{
+  "recorded_at": "2026-11-09T01:00:19.078750+00:00",
+  "reviewed_draft_sha256": "3544b6f2218fa86921b8dd8b9c9cbe4288158c17c9ea65e2f186d4cba04dda1b",
+  "final_plan_sha256": "b35d68385e76f005744de4943d75639f4a992e0c8073f05e1655005466a9ae8f",
+  "scientific_specification_unchanged": true,
+  "changes": "Title/status wording only; scientific body byte-identical.",
+  "peer_agreement_ids": [
+    "c4691a28-511a-540b-88bf-f040ed7f99c7"
+  ],
+  "root_acceptance": "Accepted within direct human renewed ten-hour authorization. Claude response optional per human instruction; E13 completion/audit and source/testing gates still required."
+}

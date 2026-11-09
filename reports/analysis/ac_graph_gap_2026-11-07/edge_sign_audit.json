@@ -1,0 +1,48 @@
+{
+  "scope": "Descriptive; five seed-0 fitting subsets matching enet_support_ac; no model fits or held-out methylation rows loaded.",
+  "rows": [
+    {
+      "seed": 0,
+      "fold": 0,
+      "n_fit": 4051,
+      "n_edges": 16905,
+      "negative_edge_fraction": 0.024726413190364838,
+      "mean_abs_edge_correlation": 0.7586650848388672
+    },
+    {
+      "seed": 0,
+      "fold": 1,
+      "n_fit": 3901,
+      "n_edges": 18367,
+      "negative_edge_fraction": 0.00598900206387043,
+      "mean_abs_edge_correlation": 0.7302237153053284
+    },
+    {
+      "seed": 0,
+      "fold": 2,
+      "n_fit": 3883,
+      "n_edges": 17723,
+      "negative_edge_fraction": 0.01252609584480524,
+      "mean_abs_edge_correlation": 0.8229254484176636
+    },
+    {
+      "seed": 0,
+      "fold": 3,
+      "n_fit": 3799,
+      "n_edges": 18825,
+      "negative_edge_fraction": 0.0024435590021312237,
+      "mean_abs_edge_correlation": 0.8194078207015991
+    },
+    {
+      "seed": 0,
+      "fold": 4,
+      "n_fit": 4009,
+      "n_edges": 17471,
+      "negative_edge_fraction": 0.021693091839551926,
+      "mean_abs_edge_correlation": 0.7547436356544495
+    }
+  ],
+  "mean_negative_edge_fraction": 0.013475632388144731,
+  "gcn_2000_parameters": 132273,
+  "mlp_2000_parameters": 530770
+}

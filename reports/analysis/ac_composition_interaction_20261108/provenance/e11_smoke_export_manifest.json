@@ -1,0 +1,51 @@
+{
+  "job_id": "e11_smoke",
+  "run_name": "composition_interaction_ac_codex_e11_smoke_20261108",
+  "source_manifest_sha256": "fc3bff6b07afcce97f64f16ea611dc323c567ca41473678b528ddbe605e88952",
+  "files": {
+    "results/composition_interaction_ac_codex_e11_smoke_20261108/config.json": {
+      "sha256": "a64b1be48da95b47025709bd1f81ec021c787f45f9ad51e7af85c2af1d2d0202",
+      "bytes": 10155
+    },
+    "results/composition_interaction_ac_codex_e11_smoke_20261108/units.csv": {
+      "sha256": "f54f66f65cfddea1d70e9e2ec896bdc07ca13a8b28189ee58911f4221959018d",
+      "bytes": 14673
+    },
+    "results/composition_interaction_ac_codex_e11_smoke_20261108/predictions.csv.gz": {
+      "sha256": "6c2268425d4f8056a3953d3c6de6ccb826e8d9860af980ae776450112524404c",
+      "bytes": 180480
+    },
+    "results/composition_interaction_ac_codex_e11_smoke_20261108/summary.csv": {
+      "sha256": "8b215ff607b484168f8ff6dd328cf43bad26921d49958b843be5df61a3ab4cf5",
+      "bytes": 1015
+    },
+    "results/composition_interaction_ac_codex_e11_smoke_20261108/paired.csv": {
+      "sha256": "fa79a8f35fca58b9e2db1484cafe94cff322fde8cacd0e4ee5c696d831f361ec",
+      "bytes": 4941
+    },
+    "results/composition_interaction_ac_codex_e11_smoke_20261108/memberships.jsonl": {
+      "sha256": "014ac293e485e3d0984bb08beb63b3b4b31940de44e36db655296b4550f6724a",
+      "bytes": 251430
+    },
+    "results/composition_interaction_ac_codex_e11_smoke_20261108/contexts.jsonl": {
+      "sha256": "141ae217b6f5daf3165e1e60730a1c7924a858d1e7580b8120099d5f48011527",
+      "bytes": 7784
+    },
+    "results/composition_interaction_ac_codex_e11_smoke_20261108/ridge_path.csv": {
+      "sha256": "70d2f778b88f51824c777c7d70a230712edbd75d24890cfacacbf12928f627f6",
+      "bytes": 84763
+    },
+    "results/composition_interaction_ac_codex_e11_smoke_20261108/composition.jsonl": {
+      "sha256": "5b67539a71ee9d52592b52f65639041f03f6937c48ae4776c50c4240c19f48a2",
+      "bytes": 15695
+    },
+    "results/composition_interaction_ac_codex_e11_smoke_20261108/artifacts/unit_s0_f0.npz": {
+      "sha256": "d2a1f5e817d00a9f2b62cd307370faa27559279f6c5285682790a8dca45bbcb3",
+      "bytes": 8425789
+    },
+    "job_status/e11_smoke/status.json": {
+      "sha256": "082e04cadbe9aa9d84a096a831ac37117cc2d7791e9fdb5906cf0dddf8fa6c2a",
+      "bytes": 1856
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "recorded_at": "2026-11-09T02:47:34.006860+00:00",
+  "scope": "metadata only; matrix values not read",
+  "files": {
+    "train_common_betas.npy": {
+      "path": "/home/anna_intercellular_ai/DBDS/Data/processed/train_common_betas.npy",
+      "bytes": 5350900248,
+      "mtime_ns": 1791282093536000000,
+      "device": 2049,
+      "inode": 2763031,
+      "first_128_bytes_sha256": "2f7bfea6aba4a3d3693719c0e374568ab5064f26787b6d0dd53578b5a45a5aa6"
+    },
+    "train_common_samples.tsv": {
+      "path": "/home/anna_intercellular_ai/DBDS/Data/processed/train_common_samples.tsv",
+      "bytes": 486819,
+      "mtime_ns": 1791282094684000000,
+      "device": 2049,
+      "inode": 2763036,
+      "sha256": "295abe1506e8f10dc76aa3e99f8489a1350a1372dc73d8c8a161d6fd53ae7e83"
+    },
+    "train_common_cpgs.txt": {
+      "path": "/home/anna_intercellular_ai/DBDS/Data/processed/train_common_cpgs.txt",
+      "bytes": 2164020,
+      "mtime_ns": 1791282095524000000,
+      "device": 2049,
+      "inode": 2763037,
+      "sha256": "27016e76f6122e43e133b9e88954601b14082d23dd6c38e5b36595347574f8f0"
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "folds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "arms": [
+    "enet",
+    "mlp_S",
+    "gcn",
+    "gcn_S",
+    "gcn_rewired_S",
+    "gcn_empty_S"
+  ],
+  "k": 2000,
+  "device": "cuda",
+  "out_tag": "_ac",
+  "command": "/home/anna_intercellular_ai/venvs/cs224w/bin/python src/gnn_support_ac.py --seeds 0 1 2 --arms enet mlp_S gcn gcn_S gcn_rewired_S gcn_empty_S --out-tag _ac",
+  "commit": "803b7d9c3501137afb2c48880cc3dff24cbf6b6b",
+  "torch": "2.14.1+cu130",
+  "runtime_min": 38.0,
+  "rows": "scoring rows = cohort group 1 of the outer-training rows; outer-test rows never loaded"
+}

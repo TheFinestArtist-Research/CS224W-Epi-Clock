@@ -1,0 +1,9 @@
+derived_model,scale,aggregation,n_units,mean,negative_units,positive_units,near_zero_units,seed_0_mean,seed_1_mean,seed_2_mean
+gcn_S_execution_mean__sel_pooled,score_mae,mean of two execution errors within each unit; not a prediction ensemble,15,3.42647582434866,0,15,0,3.5250183491433686,3.2493359642419035,3.5050731596607085
+gcn_S_execution_mean__sel_pooled,score_mae_cohort,mean of two execution errors within each unit; not a prediction ensemble,15,3.8921261211503135,0,15,0,4.58976562562056,3.6000825220043744,3.4865302158260056
+gcn_S_execution_mean__sel_cohort,score_mae,mean of two execution errors within each unit; not a prediction ensemble,15,3.58133738731196,0,15,0,3.4676601715794284,3.732594186280084,3.5437578040763666
+gcn_S_execution_mean__sel_cohort,score_mae_cohort,mean of two execution errors within each unit; not a prediction ensemble,15,4.054267664384464,0,15,0,4.525924940191383,4.132844552211741,3.5040335007502685
+gcn_rewired_S_execution_mean__sel_pooled,score_mae,mean of two execution errors within each unit; not a prediction ensemble,15,3.792165369511843,0,15,0,3.61223208097813,3.7176349732668457,4.046629054290554
+gcn_rewired_S_execution_mean__sel_pooled,score_mae_cohort,mean of two execution errors within each unit; not a prediction ensemble,15,4.138264251403032,0,15,0,4.514051965645939,3.925824288349824,3.9749165002133333
+gcn_rewired_S_execution_mean__sel_cohort,score_mae,mean of two execution errors within each unit; not a prediction ensemble,15,3.832308880804243,0,15,0,3.700504527077958,3.627926362305679,4.168495753029092
+gcn_rewired_S_execution_mean__sel_cohort,score_mae_cohort,mean of two execution errors within each unit; not a prediction ensemble,15,4.305919909635121,0,15,0,4.810486453867833,3.926804642317432,4.1804686327201

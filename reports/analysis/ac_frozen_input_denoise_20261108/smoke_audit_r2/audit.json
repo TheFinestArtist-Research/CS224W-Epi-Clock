@@ -1,0 +1,2831 @@
+{
+  "valid": true,
+  "scope": "smoke",
+  "run": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/input_denoise_context_ac_codex_e13_smoke_20261108",
+  "note": "Fixed input-denoising development screen on reused overlapping units. Exact graph/reference identities, saved weight algebra, validation choices and scoring metrics are checked independently. Unsaved prepared inputs prevent independent reconstruction of fitting correlations, transforms and neural inference. Recorded moments and input diagnostics are consistency certificates, not proof of denoising or causal noise removal.",
+  "arm_units": 11,
+  "prediction_rows": 9075,
+  "ridge_path_rows": 10,
+  "alpha_path_rows": 40,
+  "input_sha256": {
+    "config.json": "5aecfed41d3972f2742f59f8d6bdbcd0789d50734578495d459838f44907c163",
+    "units.csv": "37f27b0fe59f950c79f9a5cd04eb36790a97da97e3806e7016124150a24ae97c",
+    "predictions.csv.gz": "d32b870d49d4b4c420066aec6526ba49ba81b18cada213b7e3fdc2e66799ed19",
+    "summary.csv": "b34a6d2dc48435ec6c9eb4d0b63a8adb32aec5ee31b57b3a1264890c4436d457",
+    "paired.csv": "ac906b11f2cf8751648931f12c251c3a7c8dae378300fd06fd6cd0a418471de1",
+    "memberships.jsonl": "9ccde54b485853ab43ebce974fb2deafc8a4946686a8e8f70fc4b8295a106042",
+    "graphs.jsonl": "2737e72222947fe9476c7519107b7adf2def7bf0b15d4521fbfd714e464a52d7",
+    "contexts.jsonl": "fdc58a3e256309bfeabf19545a7af62294e2a88a9538cccca8b353277724c0dd",
+    "ridge_path.csv": "4fcc1b15d879941383fdcc9f105d72d03069c243cbc6c8647bb25b4d5821ed3a",
+    "discovery.jsonl": "b875acd5aff588a7998249ad04ad92bb4341f988e34aabcc6f5d5cbd3d8075a7",
+    "alpha_path.csv": "a29a246a861bb9d9a21e3324fef446d181f448a806897692140e0d32ccff6b04",
+    "artifacts/unit_s0_f0.npz": "ca1b51fd9db1674b205132a1ff71ccce4c31898483961ca8b63bbb2654af2b1f"
+  },
+  "provenance": {
+    "config_sha256": "5aecfed41d3972f2742f59f8d6bdbcd0789d50734578495d459838f44907c163",
+    "launcher_status_sha256": "56f0a12b0597ba7ae71b3424e0eba9aad8f14f07095d48563dcbee223c4c538f",
+    "source_manifest_sha256": "4e3339ee52ec1a566252e0f9252cac216ad00724b288309fcc1f3236d782d486",
+    "source_sha256": {
+      "baseline_elasticnet.py": "a26168f287c46fc7e414e5a8cbbbbfc40ec615aaea9b38ad430327f3221f00a0",
+      "bipartite_gates_ac.py": "b1f23e06d2d02440349bb1b9fce0576f4e902b1258268f04a55515eee06657ac",
+      "build_common_cpgs.py": "fcf3872605eb948f7f3dc562d105e319d5a102b80dd3b130cfb119550165b2e4",
+      "config.py": "23ecb2aa9c1d57dcdb917de11f7dc55c6a81b87b39680cb24ebf948d0ff64bf7",
+      "data.py": "0ac372ba2c8d8cd5c3846407954430e2e1c5f42d705e12f941c4d7f515d996e0",
+      "enet_gpu.py": "974f04088af923892090aa61b2cb21f555a5d1b3b43cda170f5acd4bafd03b32",
+      "enet_support_ac.py": "9142f1093b6f84952d92eab67ea66828077b609c6418f3f7b27d906e31cba997",
+      "frozen_input_denoise_ac.py": "6de8bd69814f8a2ce4d37788d5ef68a5a1a234a69514c24fcefb1b039fc648c3",
+      "gcn_subset_controls_ac.py": "bf3df5af22f0a1301e7f57a855a5fc65290010ee72337fabd06416bf637a527e",
+      "gene_graph.py": "7cc026e4ccab77cae5fd6d32bdce07a67178c05dcb6746c9f5578772793676d7",
+      "gnn_models.py": "54dbf75a5d329046d5fec3c46cfc795c5b73c318c9251bd89ba9a00dad658086",
+      "gnn_support_ac.py": "89e41aa78e79af579f7e546d60041fba862ca7f9b1d10d253e76b6f8eb842da5",
+      "graph_interaction_context_ac.py": "cf9eaad931e25f32af504ed635d85db664d0d6602cd9120f14de3e3dd1c86849",
+      "graph_linear.py": "6b2f337e37d4ded3ae2c45c95ec779a8b88f3f8cbd1f3142eaa8b1555d30a3e5",
+      "graphs.py": "335872591751f19f2ae77d18da93a625d08a29f23ad2314d684da88cba59b137",
+      "input_denoise_context_ac.py": "6937ddb099d5fd729198b09e4f4258af340d855d69a065c468218f9916f0a5a8",
+      "memmap_pages.py": "0f6178c7110e2a1cc1ec916a66d4a47c1bba811b71b59b739161aa451734a8c4",
+      "meta_summary.py": "1a92777f5d95ea688953438df72fc213b50172b68594fc4a321ea5cefc3fd8a6",
+      "metrics.py": "ad4363a324a626ed46a27a6499eef631ccf726b5bcbdea1cf8c94339bdb74ab6",
+      "outside_pc_context_ac.py": "4fbf81be6f7afd4e4e28cb8dde183c9e99ce150b6c17e1315522f8fbca62d786",
+      "plot_style.py": "4f65639033bc3de5d308c2798e43da81fe54865bce790015dc6382e00c9e0295",
+      "selection_metric_ac.py": "acb5263090eb0cac9fddf38533075c5c8542fe8e67a50f58de0235a5aaf4c8cd",
+      "splits.py": "5ffa1e7d48a02b93da9303d9a3470be1bcd945cdc5f1b6de97b0b51d0b04df73",
+      "train_gnn.py": "88253ae74b5168e9345ec4f4d2ec61b81936cc71db5ec91abc06c66d48aa5215"
+    },
+    "launcher_sha256": "c11dfda5f1a5d1052b1f74d00dd412d23cd0bb74bc67c22edaec6a2b1b267d2f",
+    "plan_sha256": "5518ba8ba9e374aec624d72ae815e88ee857388a35a9b87e8533d59102093d1b",
+    "completed_before_prediction_read": true
+  },
+  "auditor_sha256": "7e49898c9bbae9e8996f9988c5188b823ebae3d1032fb0c43255e9a48ff367fc",
+  "auditor_dependency_sha256": {
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_frozen_input_denoise_20261108/audit.py": "7e49898c9bbae9e8996f9988c5188b823ebae3d1032fb0c43255e9a48ff367fc",
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_complementary_graph_20261108/audit.py": "f024f0c26a5352a6b7f3afafc371522ea2d281f12d894c865fc2b8c45bfaecd8",
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_graph_interaction_20261108/audit.py": "ce590c21bbe199f0a14f743dba8d301d8ed6d04ad0b1c4b71265b2c25da253b8",
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_codex_argon_20261108/analyze_run.py": "060a772e8623f059eab615a974a53c5f476e3a7be3ea79148192edce56a3d0e9",
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_codex_argon_20261108/audit_e4.py": "6e3e201aaf665a8d05fa1d5325009cd17fa878846ec8e5b9c1c7a10549a4f9cf"
+  },
+  "historical_E8_audit_sha256": "1e02710b4121c8abfd5afa8458630bb1166111ed5b64bf98942f41e50cd4cbdd",
+  "metrics": {
+    "valid": true,
+    "note": "Descriptive mean of paired unit cohort-MAE differences; negative favors the arm. Units overlap and are not independent. No inferential CI, p-value, equivalence claim, or outer-test conclusion is supplied.",
+    "axes": {
+      "seed": [
+        "0"
+      ],
+      "fold": [
+        "0"
+      ]
+    },
+    "arms": [
+      "enet__sel_pooled_mse",
+      "enet__sel_pooled_mae",
+      "enet__sel_cohort_mae",
+      "mlp_S__sel_pooled",
+      "mlp_S__sel_cohort",
+      "mlp_S_ridge_square__sel_pooled",
+      "mlp_S_input_backup_real__sel_pooled",
+      "mlp_S_input_backup_rew0__sel_pooled",
+      "mlp_S_input_backup_rew1__sel_pooled",
+      "mlp_S_input_pca16__sel_pooled",
+      "mlp_S_input_shrink__sel_pooled"
+    ],
+    "references": [
+      "enet__sel_pooled_mse"
+    ],
+    "expected_units": 1,
+    "validated_arm_units": 11,
+    "prediction_rows": 9075,
+    "checks": {
+      "unique_predictions": true,
+      "finite_ages_and_predictions": true,
+      "complete_configured_coverage": true,
+      "matched_sample_cohort_age_rows": true,
+      "unit_and_summary_mae_agree": true
+    },
+    "unit_atol": 1e-07,
+    "summary_atol": 5.1e-05,
+    "max_unit_metric_difference": 8.881784197001252e-16,
+    "max_summary_metric_difference": 8.881784197001252e-16,
+    "paired_comparisons": [
+      {
+        "scope": "all",
+        "group": "{}",
+        "arm": "enet__sel_pooled_mae",
+        "reference": "enet__sel_pooled_mse",
+        "n_units": 1,
+        "mean_cohort_mae_difference": 0.0,
+        "arm_wins": 0,
+        "reference_wins": 0,
+        "ties": 1
+      },
+      {
+        "scope": "all",
+        "group": "{}",
+        "arm": "enet__sel_cohort_mae",
+        "reference": "enet__sel_pooled_mse",
+        "n_units": 1,
+        "mean_cohort_mae_difference": 0.0,
+        "arm_wins": 0,
+        "reference_wins": 0,
+        "ties": 1
+      },
+      {
+        "scope": "all",
+        "group": "{}",
+        "arm": "mlp_S__sel_pooled",
+        "reference": "enet__sel_pooled_mse",
+        "n_units": 1,
+        "mean_cohort_mae_difference": -0.41776288319460075,
+        "arm_wins": 1,
+        "reference_wins": 0,
+        "ties": 0
+      },
+      {
+        "scope": "all",
+        "group": "{}",
+        "arm": "mlp_S__sel_cohort",
+        "reference": "enet__sel_pooled_mse",
+        "n_units": 1,
+        "mean_cohort_mae_difference": 0.05398756250347514,
+        "arm_wins": 0,
+        "reference_wins": 1,
+        "ties": 0
+      },
+      {
+        "scope": "all",
+        "group": "{}",
+        "arm": "mlp_S_ridge_square__sel_pooled",
+        "reference": "enet__sel_pooled_mse",
+        "n_units": 1,
+        "mean_cohort_mae_difference": -0.41776288319460075,
+        "arm_wins": 1,
+        "reference_wins": 0,
+        "ties": 0
+      },
+      {
+        "scope": "all",
+        "group": "{}",
+        "arm": "mlp_S_input_backup_real__sel_pooled",
+        "reference": "enet__sel_pooled_mse",
+        "n_units": 1,
+        "mean_cohort_mae_difference": -0.38004644088341255,
+        "arm_wins": 1,
+        "reference_wins": 0,
+        "ties": 0
+      },
+      {
+        "scope": "all",
+        "group": "{}",
+        "arm": "mlp_S_input_backup_rew0__sel_pooled",
+        "reference": "enet__sel_pooled_mse",
+        "n_units": 1,
+        "mean_cohort_mae_difference": -0.41776288319460075,
+        "arm_wins": 1,
+        "reference_wins": 0,
+        "ties": 0
+      },
+      {
+        "scope": "all",
+        "group": "{}",
+        "arm": "mlp_S_input_backup_rew1__sel_pooled",
+        "reference": "enet__sel_pooled_mse",
+        "n_units": 1,
+        "mean_cohort_mae_difference": -0.41776288319460075,
+        "arm_wins": 1,
+        "reference_wins": 0,
+        "ties": 0
+      },
+      {
+        "scope": "all",
+        "group": "{}",
+        "arm": "mlp_S_input_pca16__sel_pooled",
+        "reference": "enet__sel_pooled_mse",
+        "n_units": 1,
+        "mean_cohort_mae_difference": -0.2376135138983777,
+        "arm_wins": 1,
+        "reference_wins": 0,
+        "ties": 0
+      },
+      {
+        "scope": "all",
+        "group": "{}",
+        "arm": "mlp_S_input_shrink__sel_pooled",
+        "reference": "enet__sel_pooled_mse",
+        "n_units": 1,
+        "mean_cohort_mae_difference": -0.41776288319460075,
+        "arm_wins": 1,
+        "reference_wins": 0,
+        "ties": 0
+      },
+      {
+        "scope": "seed",
+        "group": "{\"seed\": \"0\"}",
+        "arm": "enet__sel_pooled_mae",
+        "reference": "enet__sel_pooled_mse",
+        "n_units": 1,
+        "mean_cohort_mae_difference": 0.0,
+        "arm_wins": 0,
+        "reference_wins": 0,
+        "ties": 1
+      },
+      {
+        "scope": "seed",
+        "group": "{\"seed\": \"0\"}",
+        "arm": "enet__sel_cohort_mae",
+        "reference": "enet__sel_pooled_mse",
+        "n_units": 1,
+        "mean_cohort_mae_difference": 0.0,
+        "arm_wins": 0,
+        "reference_wins": 0,
+        "ties": 1
+      },
+      {
+        "scope": "seed",
+        "group": "{\"seed\": \"0\"}",
+        "arm": "mlp_S__sel_pooled",
+        "reference": "enet__sel_pooled_mse",
+        "n_units": 1,
+        "mean_cohort_mae_difference": -0.41776288319460075,
+        "arm_wins": 1,
+        "reference_wins": 0,
+        "ties": 0
+      },
+      {
+        "scope": "seed",
+        "group": "{\"seed\": \"0\"}",
+        "arm": "mlp_S__sel_cohort",
+        "reference": "enet__sel_pooled_mse",
+        "n_units": 1,
+        "mean_cohort_mae_difference": 0.05398756250347514,
+        "arm_wins": 0,
+        "reference_wins": 1,
+        "ties": 0
+      },
+      {
+        "scope": "seed",
+        "group": "{\"seed\": \"0\"}",
+        "arm": "mlp_S_ridge_square__sel_pooled",
+        "reference": "enet__sel_pooled_mse",
+        "n_units": 1,
+        "mean_cohort_mae_difference": -0.41776288319460075,
+        "arm_wins": 1,
+        "reference_wins": 0,
+        "ties": 0
+      },
+      {
+        "scope": "seed",
+        "group": "{\"seed\": \"0\"}",
+        "arm": "mlp_S_input_backup_real__sel_pooled",
+        "reference": "enet__sel_pooled_mse",
+        "n_units": 1,
+        "mean_cohort_mae_difference": -0.38004644088341255,
+        "arm_wins": 1,
+        "reference_wins": 0,
+        "ties": 0
+      },
+      {
+        "scope": "seed",
+        "group": "{\"seed\": \"0\"}",
+        "arm": "mlp_S_input_backup_rew0__sel_pooled",
+        "reference": "enet__sel_pooled_mse",
+        "n_units": 1,
+        "mean_cohort_mae_difference": -0.41776288319460075,
+        "arm_wins": 1,
+        "reference_wins": 0,
+        "ties": 0
+      },
+      {
+        "scope": "seed",
+        "group": "{\"seed\": \"0\"}",
+        "arm": "mlp_S_input_backup_rew1__sel_pooled",
+        "reference": "enet__sel_pooled_mse",
+        "n_units": 1,
+        "mean_cohort_mae_difference": -0.41776288319460075,
+        "arm_wins": 1,
+        "reference_wins": 0,
+        "ties": 0
+      },
+      {
+        "scope": "seed",
+        "group": "{\"seed\": \"0\"}",
+        "arm": "mlp_S_input_pca16__sel_pooled",
+        "reference": "enet__sel_pooled_mse",
+        "n_units": 1,
+        "mean_cohort_mae_difference": -0.2376135138983777,
+        "arm_wins": 1,
+        "reference_wins": 0,
+        "ties": 0
+      },
+      {
+        "scope": "seed",
+        "group": "{\"seed\": \"0\"}",
+        "arm": "mlp_S_input_shrink__sel_pooled",
+        "reference": "enet__sel_pooled_mse",
+        "n_units": 1,
+        "mean_cohort_mae_difference": -0.41776288319460075,
+        "arm_wins": 1,
+        "reference_wins": 0,
+        "ties": 0
+      }
+    ]
+  },
+  "E4_references": {
+    "valid": true,
+    "predictions": [
+      {
+        "arm": "enet__sel_pooled_mse",
+        "seed": "0",
+        "fold": "0",
+        "matched_rows": 825,
+        "missing_rows": 0,
+        "extra_rows": 0,
+        "sample_metadata_errors": 0,
+        "different_predictions": 0,
+        "max_absolute_difference": 0.0,
+        "exact_match": true
+      },
+      {
+        "arm": "enet__sel_pooled_mae",
+        "seed": "0",
+        "fold": "0",
+        "matched_rows": 825,
+        "missing_rows": 0,
+        "extra_rows": 0,
+        "sample_metadata_errors": 0,
+        "different_predictions": 0,
+        "max_absolute_difference": 0.0,
+        "exact_match": true
+      },
+      {
+        "arm": "enet__sel_cohort_mae",
+        "seed": "0",
+        "fold": "0",
+        "matched_rows": 825,
+        "missing_rows": 0,
+        "extra_rows": 0,
+        "sample_metadata_errors": 0,
+        "different_predictions": 0,
+        "max_absolute_difference": 0.0,
+        "exact_match": true
+      },
+      {
+        "arm": "mlp_S__sel_pooled",
+        "seed": "0",
+        "fold": "0",
+        "matched_rows": 825,
+        "missing_rows": 0,
+        "extra_rows": 0,
+        "sample_metadata_errors": 0,
+        "different_predictions": 0,
+        "max_absolute_difference": 0.0,
+        "exact_match": true
+      },
+      {
+        "arm": "mlp_S__sel_cohort",
+        "seed": "0",
+        "fold": "0",
+        "matched_rows": 825,
+        "missing_rows": 0,
+        "extra_rows": 0,
+        "sample_metadata_errors": 0,
+        "different_predictions": 0,
+        "max_absolute_difference": 0.0,
+        "exact_match": true
+      }
+    ],
+    "metadata": [
+      {
+        "arm": "enet__sel_pooled_mse",
+        "seed": "0",
+        "fold": "0",
+        "field": "n_fit",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "4051",
+        "historical_e4_value": "4051"
+      },
+      {
+        "arm": "enet__sel_pooled_mse",
+        "seed": "0",
+        "fold": "0",
+        "field": "n_val",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "1027",
+        "historical_e4_value": "1027"
+      },
+      {
+        "arm": "enet__sel_pooled_mse",
+        "seed": "0",
+        "fold": "0",
+        "field": "n_val_cohorts",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "10",
+        "historical_e4_value": "10"
+      },
+      {
+        "arm": "enet__sel_pooled_mse",
+        "seed": "0",
+        "fold": "0",
+        "field": "n_score",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "825",
+        "historical_e4_value": "825"
+      },
+      {
+        "arm": "enet__sel_pooled_mse",
+        "seed": "0",
+        "fold": "0",
+        "field": "n_score_cohorts",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "8",
+        "historical_e4_value": "8"
+      },
+      {
+        "arm": "enet__sel_pooled_mse",
+        "seed": "0",
+        "fold": "0",
+        "field": "n_S",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "877",
+        "historical_e4_value": "877"
+      },
+      {
+        "arm": "enet__sel_pooled_mse",
+        "seed": "0",
+        "fold": "0",
+        "field": "mseed",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "-1",
+        "historical_e4_value": "-1"
+      },
+      {
+        "arm": "enet__sel_pooled_mse",
+        "seed": "0",
+        "fold": "0",
+        "field": "numerical_repeat",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "0",
+        "historical_e4_value": "0"
+      },
+      {
+        "arm": "enet__sel_pooled_mse",
+        "seed": "0",
+        "fold": "0",
+        "field": "val_mae_pooled",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "4.173051228027037",
+        "historical_e4_value": "4.173051228027037"
+      },
+      {
+        "arm": "enet__sel_pooled_mse",
+        "seed": "0",
+        "fold": "0",
+        "field": "val_mae_cohort",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "3.881018141930462",
+        "historical_e4_value": "3.881018141930462"
+      },
+      {
+        "arm": "enet__sel_pooled_mse",
+        "seed": "0",
+        "fold": "0",
+        "field": "score_mae",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "3.243035020324524",
+        "historical_e4_value": "3.243035020324524"
+      },
+      {
+        "arm": "enet__sel_pooled_mse",
+        "seed": "0",
+        "fold": "0",
+        "field": "score_mae_cohort",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "5.567777023608",
+        "historical_e4_value": "5.567777023608"
+      },
+      {
+        "arm": "enet__sel_pooled_mse",
+        "seed": "0",
+        "fold": "0",
+        "field": "best_alpha_index",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "39.0",
+        "historical_e4_value": "39.0"
+      },
+      {
+        "arm": "enet__sel_pooled_mse",
+        "seed": "0",
+        "fold": "0",
+        "field": "alpha",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "0.001589971033386818",
+        "historical_e4_value": "0.001589971033386818"
+      },
+      {
+        "arm": "enet__sel_pooled_mse",
+        "seed": "0",
+        "fold": "0",
+        "field": "n_nonzero",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "877.0",
+        "historical_e4_value": "877.0"
+      },
+      {
+        "arm": "enet__sel_pooled_mse",
+        "seed": "0",
+        "fold": "0",
+        "field": "chosen_rel_gap",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "9.859214333118871e-05",
+        "historical_e4_value": "9.859214333118871e-05"
+      },
+      {
+        "arm": "enet__sel_pooled_mse",
+        "seed": "0",
+        "fold": "0",
+        "field": "chosen_iters",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "560.0",
+        "historical_e4_value": "560.0"
+      },
+      {
+        "arm": "enet__sel_pooled_mse",
+        "seed": "0",
+        "fold": "0",
+        "field": "path_not_converged",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "0.0",
+        "historical_e4_value": "0.0"
+      },
+      {
+        "arm": "enet__sel_pooled_mse",
+        "seed": "0",
+        "fold": "0",
+        "field": "path_max_rel_gap",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "9.989312093239278e-05",
+        "historical_e4_value": "9.989312093239278e-05"
+      },
+      {
+        "arm": "enet__sel_pooled_mse",
+        "seed": "0",
+        "fold": "0",
+        "field": "val_mse_transformed",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "0.07734357565641403",
+        "historical_e4_value": "0.07734357565641403"
+      },
+      {
+        "arm": "enet__sel_pooled_mse",
+        "seed": "0",
+        "fold": "0",
+        "field": "chosen_converged",
+        "absolute_difference": null,
+        "exact_match": true,
+        "candidate_value": "True",
+        "historical_e4_value": "True"
+      },
+      {
+        "arm": "enet__sel_pooled_mse",
+        "seed": "0",
+        "fold": "0",
+        "field": "index_changed_vs_mse",
+        "absolute_difference": null,
+        "exact_match": true,
+        "candidate_value": "False",
+        "historical_e4_value": "False"
+      },
+      {
+        "arm": "enet__sel_pooled_mse",
+        "seed": "0",
+        "fold": "0",
+        "field": "base_model",
+        "absolute_difference": null,
+        "exact_match": true,
+        "candidate_value": "enet",
+        "historical_e4_value": "enet"
+      },
+      {
+        "arm": "enet__sel_pooled_mse",
+        "seed": "0",
+        "fold": "0",
+        "field": "trajectory",
+        "absolute_difference": null,
+        "exact_match": true,
+        "candidate_value": "enet",
+        "historical_e4_value": "enet"
+      },
+      {
+        "arm": "enet__sel_pooled_mse",
+        "seed": "0",
+        "fold": "0",
+        "field": "selector",
+        "absolute_difference": null,
+        "exact_match": true,
+        "candidate_value": "sel_pooled_mse",
+        "historical_e4_value": "sel_pooled_mse"
+      },
+      {
+        "arm": "enet__sel_pooled_mae",
+        "seed": "0",
+        "fold": "0",
+        "field": "n_fit",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "4051",
+        "historical_e4_value": "4051"
+      },
+      {
+        "arm": "enet__sel_pooled_mae",
+        "seed": "0",
+        "fold": "0",
+        "field": "n_val",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "1027",
+        "historical_e4_value": "1027"
+      },
+      {
+        "arm": "enet__sel_pooled_mae",
+        "seed": "0",
+        "fold": "0",
+        "field": "n_val_cohorts",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "10",
+        "historical_e4_value": "10"
+      },
+      {
+        "arm": "enet__sel_pooled_mae",
+        "seed": "0",
+        "fold": "0",
+        "field": "n_score",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "825",
+        "historical_e4_value": "825"
+      },
+      {
+        "arm": "enet__sel_pooled_mae",
+        "seed": "0",
+        "fold": "0",
+        "field": "n_score_cohorts",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "8",
+        "historical_e4_value": "8"
+      },
+      {
+        "arm": "enet__sel_pooled_mae",
+        "seed": "0",
+        "fold": "0",
+        "field": "n_S",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "877",
+        "historical_e4_value": "877"
+      },
+      {
+        "arm": "enet__sel_pooled_mae",
+        "seed": "0",
+        "fold": "0",
+        "field": "mseed",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "-1",
+        "historical_e4_value": "-1"
+      },
+      {
+        "arm": "enet__sel_pooled_mae",
+        "seed": "0",
+        "fold": "0",
+        "field": "numerical_repeat",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "0",
+        "historical_e4_value": "0"
+      },
+      {
+        "arm": "enet__sel_pooled_mae",
+        "seed": "0",
+        "fold": "0",
+        "field": "val_mae_pooled",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "4.173051228027037",
+        "historical_e4_value": "4.173051228027037"
+      },
+      {
+        "arm": "enet__sel_pooled_mae",
+        "seed": "0",
+        "fold": "0",
+        "field": "val_mae_cohort",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "3.881018141930462",
+        "historical_e4_value": "3.881018141930462"
+      },
+      {
+        "arm": "enet__sel_pooled_mae",
+        "seed": "0",
+        "fold": "0",
+        "field": "score_mae",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "3.243035020324524",
+        "historical_e4_value": "3.243035020324524"
+      },
+      {
+        "arm": "enet__sel_pooled_mae",
+        "seed": "0",
+        "fold": "0",
+        "field": "score_mae_cohort",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "5.567777023608",
+        "historical_e4_value": "5.567777023608"
+      },
+      {
+        "arm": "enet__sel_pooled_mae",
+        "seed": "0",
+        "fold": "0",
+        "field": "best_alpha_index",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "39.0",
+        "historical_e4_value": "39.0"
+      },
+      {
+        "arm": "enet__sel_pooled_mae",
+        "seed": "0",
+        "fold": "0",
+        "field": "alpha",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "0.001589971033386818",
+        "historical_e4_value": "0.001589971033386818"
+      },
+      {
+        "arm": "enet__sel_pooled_mae",
+        "seed": "0",
+        "fold": "0",
+        "field": "n_nonzero",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "877.0",
+        "historical_e4_value": "877.0"
+      },
+      {
+        "arm": "enet__sel_pooled_mae",
+        "seed": "0",
+        "fold": "0",
+        "field": "chosen_rel_gap",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "9.859214333118871e-05",
+        "historical_e4_value": "9.859214333118871e-05"
+      },
+      {
+        "arm": "enet__sel_pooled_mae",
+        "seed": "0",
+        "fold": "0",
+        "field": "chosen_iters",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "560.0",
+        "historical_e4_value": "560.0"
+      },
+      {
+        "arm": "enet__sel_pooled_mae",
+        "seed": "0",
+        "fold": "0",
+        "field": "path_not_converged",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "0.0",
+        "historical_e4_value": "0.0"
+      },
+      {
+        "arm": "enet__sel_pooled_mae",
+        "seed": "0",
+        "fold": "0",
+        "field": "path_max_rel_gap",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "9.989312093239278e-05",
+        "historical_e4_value": "9.989312093239278e-05"
+      },
+      {
+        "arm": "enet__sel_pooled_mae",
+        "seed": "0",
+        "fold": "0",
+        "field": "val_mse_transformed",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "0.07734357565641403",
+        "historical_e4_value": "0.07734357565641403"
+      },
+      {
+        "arm": "enet__sel_pooled_mae",
+        "seed": "0",
+        "fold": "0",
+        "field": "chosen_converged",
+        "absolute_difference": null,
+        "exact_match": true,
+        "candidate_value": "True",
+        "historical_e4_value": "True"
+      },
+      {
+        "arm": "enet__sel_pooled_mae",
+        "seed": "0",
+        "fold": "0",
+        "field": "index_changed_vs_mse",
+        "absolute_difference": null,
+        "exact_match": true,
+        "candidate_value": "False",
+        "historical_e4_value": "False"
+      },
+      {
+        "arm": "enet__sel_pooled_mae",
+        "seed": "0",
+        "fold": "0",
+        "field": "base_model",
+        "absolute_difference": null,
+        "exact_match": true,
+        "candidate_value": "enet",
+        "historical_e4_value": "enet"
+      },
+      {
+        "arm": "enet__sel_pooled_mae",
+        "seed": "0",
+        "fold": "0",
+        "field": "trajectory",
+        "absolute_difference": null,
+        "exact_match": true,
+        "candidate_value": "enet",
+        "historical_e4_value": "enet"
+      },
+      {
+        "arm": "enet__sel_pooled_mae",
+        "seed": "0",
+        "fold": "0",
+        "field": "selector",
+        "absolute_difference": null,
+        "exact_match": true,
+        "candidate_value": "sel_pooled_mae",
+        "historical_e4_value": "sel_pooled_mae"
+      },
+      {
+        "arm": "enet__sel_cohort_mae",
+        "seed": "0",
+        "fold": "0",
+        "field": "n_fit",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "4051",
+        "historical_e4_value": "4051"
+      },
+      {
+        "arm": "enet__sel_cohort_mae",
+        "seed": "0",
+        "fold": "0",
+        "field": "n_val",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "1027",
+        "historical_e4_value": "1027"
+      },
+      {
+        "arm": "enet__sel_cohort_mae",
+        "seed": "0",
+        "fold": "0",
+        "field": "n_val_cohorts",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "10",
+        "historical_e4_value": "10"
+      },
+      {
+        "arm": "enet__sel_cohort_mae",
+        "seed": "0",
+        "fold": "0",
+        "field": "n_score",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "825",
+        "historical_e4_value": "825"
+      },
+      {
+        "arm": "enet__sel_cohort_mae",
+        "seed": "0",
+        "fold": "0",
+        "field": "n_score_cohorts",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "8",
+        "historical_e4_value": "8"
+      },
+      {
+        "arm": "enet__sel_cohort_mae",
+        "seed": "0",
+        "fold": "0",
+        "field": "n_S",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "877",
+        "historical_e4_value": "877"
+      },
+      {
+        "arm": "enet__sel_cohort_mae",
+        "seed": "0",
+        "fold": "0",
+        "field": "mseed",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "-1",
+        "historical_e4_value": "-1"
+      },
+      {
+        "arm": "enet__sel_cohort_mae",
+        "seed": "0",
+        "fold": "0",
+        "field": "numerical_repeat",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "0",
+        "historical_e4_value": "0"
+      },
+      {
+        "arm": "enet__sel_cohort_mae",
+        "seed": "0",
+        "fold": "0",
+        "field": "val_mae_pooled",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "4.173051228027037",
+        "historical_e4_value": "4.173051228027037"
+      },
+      {
+        "arm": "enet__sel_cohort_mae",
+        "seed": "0",
+        "fold": "0",
+        "field": "val_mae_cohort",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "3.881018141930462",
+        "historical_e4_value": "3.881018141930462"
+      },
+      {
+        "arm": "enet__sel_cohort_mae",
+        "seed": "0",
+        "fold": "0",
+        "field": "score_mae",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "3.243035020324524",
+        "historical_e4_value": "3.243035020324524"
+      },
+      {
+        "arm": "enet__sel_cohort_mae",
+        "seed": "0",
+        "fold": "0",
+        "field": "score_mae_cohort",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "5.567777023608",
+        "historical_e4_value": "5.567777023608"
+      },
+      {
+        "arm": "enet__sel_cohort_mae",
+        "seed": "0",
+        "fold": "0",
+        "field": "best_alpha_index",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "39.0",
+        "historical_e4_value": "39.0"
+      },
+      {
+        "arm": "enet__sel_cohort_mae",
+        "seed": "0",
+        "fold": "0",
+        "field": "alpha",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "0.001589971033386818",
+        "historical_e4_value": "0.001589971033386818"
+      },
+      {
+        "arm": "enet__sel_cohort_mae",
+        "seed": "0",
+        "fold": "0",
+        "field": "n_nonzero",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "877.0",
+        "historical_e4_value": "877.0"
+      },
+      {
+        "arm": "enet__sel_cohort_mae",
+        "seed": "0",
+        "fold": "0",
+        "field": "chosen_rel_gap",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "9.859214333118871e-05",
+        "historical_e4_value": "9.859214333118871e-05"
+      },
+      {
+        "arm": "enet__sel_cohort_mae",
+        "seed": "0",
+        "fold": "0",
+        "field": "chosen_iters",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "560.0",
+        "historical_e4_value": "560.0"
+      },
+      {
+        "arm": "enet__sel_cohort_mae",
+        "seed": "0",
+        "fold": "0",
+        "field": "path_not_converged",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "0.0",
+        "historical_e4_value": "0.0"
+      },
+      {
+        "arm": "enet__sel_cohort_mae",
+        "seed": "0",
+        "fold": "0",
+        "field": "path_max_rel_gap",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "9.989312093239278e-05",
+        "historical_e4_value": "9.989312093239278e-05"
+      },
+      {
+        "arm": "enet__sel_cohort_mae",
+        "seed": "0",
+        "fold": "0",
+        "field": "val_mse_transformed",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "0.07734357565641403",
+        "historical_e4_value": "0.07734357565641403"
+      },
+      {
+        "arm": "enet__sel_cohort_mae",
+        "seed": "0",
+        "fold": "0",
+        "field": "chosen_converged",
+        "absolute_difference": null,
+        "exact_match": true,
+        "candidate_value": "True",
+        "historical_e4_value": "True"
+      },
+      {
+        "arm": "enet__sel_cohort_mae",
+        "seed": "0",
+        "fold": "0",
+        "field": "index_changed_vs_mse",
+        "absolute_difference": null,
+        "exact_match": true,
+        "candidate_value": "False",
+        "historical_e4_value": "False"
+      },
+      {
+        "arm": "enet__sel_cohort_mae",
+        "seed": "0",
+        "fold": "0",
+        "field": "base_model",
+        "absolute_difference": null,
+        "exact_match": true,
+        "candidate_value": "enet",
+        "historical_e4_value": "enet"
+      },
+      {
+        "arm": "enet__sel_cohort_mae",
+        "seed": "0",
+        "fold": "0",
+        "field": "trajectory",
+        "absolute_difference": null,
+        "exact_match": true,
+        "candidate_value": "enet",
+        "historical_e4_value": "enet"
+      },
+      {
+        "arm": "enet__sel_cohort_mae",
+        "seed": "0",
+        "fold": "0",
+        "field": "selector",
+        "absolute_difference": null,
+        "exact_match": true,
+        "candidate_value": "sel_cohort_mae",
+        "historical_e4_value": "sel_cohort_mae"
+      },
+      {
+        "arm": "mlp_S__sel_pooled",
+        "seed": "0",
+        "fold": "0",
+        "field": "n_fit",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "4051",
+        "historical_e4_value": "4051"
+      },
+      {
+        "arm": "mlp_S__sel_pooled",
+        "seed": "0",
+        "fold": "0",
+        "field": "n_val",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "1027",
+        "historical_e4_value": "1027"
+      },
+      {
+        "arm": "mlp_S__sel_pooled",
+        "seed": "0",
+        "fold": "0",
+        "field": "n_val_cohorts",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "10",
+        "historical_e4_value": "10"
+      },
+      {
+        "arm": "mlp_S__sel_pooled",
+        "seed": "0",
+        "fold": "0",
+        "field": "n_score",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "825",
+        "historical_e4_value": "825"
+      },
+      {
+        "arm": "mlp_S__sel_pooled",
+        "seed": "0",
+        "fold": "0",
+        "field": "n_score_cohorts",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "8",
+        "historical_e4_value": "8"
+      },
+      {
+        "arm": "mlp_S__sel_pooled",
+        "seed": "0",
+        "fold": "0",
+        "field": "n_S",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "877",
+        "historical_e4_value": "877"
+      },
+      {
+        "arm": "mlp_S__sel_pooled",
+        "seed": "0",
+        "fold": "0",
+        "field": "mseed",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "3",
+        "historical_e4_value": "3"
+      },
+      {
+        "arm": "mlp_S__sel_pooled",
+        "seed": "0",
+        "fold": "0",
+        "field": "numerical_repeat",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "0",
+        "historical_e4_value": "0"
+      },
+      {
+        "arm": "mlp_S__sel_pooled",
+        "seed": "0",
+        "fold": "0",
+        "field": "val_mae_pooled",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "3.9026073335205913",
+        "historical_e4_value": "3.9026073335205913"
+      },
+      {
+        "arm": "mlp_S__sel_pooled",
+        "seed": "0",
+        "fold": "0",
+        "field": "val_mae_cohort",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "3.8367841764486967",
+        "historical_e4_value": "3.8367841764486967"
+      },
+      {
+        "arm": "mlp_S__sel_pooled",
+        "seed": "0",
+        "fold": "0",
+        "field": "score_mae",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "3.207000624940254",
+        "historical_e4_value": "3.207000624940254"
+      },
+      {
+        "arm": "mlp_S__sel_pooled",
+        "seed": "0",
+        "fold": "0",
+        "field": "score_mae_cohort",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "5.1500141404134006",
+        "historical_e4_value": "5.1500141404134006"
+      },
+      {
+        "arm": "mlp_S__sel_pooled",
+        "seed": "0",
+        "fold": "0",
+        "field": "epochs_run",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "30.0",
+        "historical_e4_value": "30.0"
+      },
+      {
+        "arm": "mlp_S__sel_pooled",
+        "seed": "0",
+        "fold": "0",
+        "field": "best_epoch_pooled",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "9.0",
+        "historical_e4_value": "9.0"
+      },
+      {
+        "arm": "mlp_S__sel_pooled",
+        "seed": "0",
+        "fold": "0",
+        "field": "best_epoch_cohort",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "22.0",
+        "historical_e4_value": "22.0"
+      },
+      {
+        "arm": "mlp_S__sel_pooled",
+        "seed": "0",
+        "fold": "0",
+        "field": "best_epoch",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "9.0",
+        "historical_e4_value": "9.0"
+      },
+      {
+        "arm": "mlp_S__sel_pooled",
+        "seed": "0",
+        "fold": "0",
+        "field": "val_mae",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "3.9026073335205913",
+        "historical_e4_value": "3.9026073335205913"
+      },
+      {
+        "arm": "mlp_S__sel_pooled",
+        "seed": "0",
+        "fold": "0",
+        "field": "epoch_changed",
+        "absolute_difference": null,
+        "exact_match": true,
+        "candidate_value": "True",
+        "historical_e4_value": "True"
+      },
+      {
+        "arm": "mlp_S__sel_pooled",
+        "seed": "0",
+        "fold": "0",
+        "field": "base_model",
+        "absolute_difference": null,
+        "exact_match": true,
+        "candidate_value": "mlp_S",
+        "historical_e4_value": "mlp_S"
+      },
+      {
+        "arm": "mlp_S__sel_pooled",
+        "seed": "0",
+        "fold": "0",
+        "field": "trajectory",
+        "absolute_difference": null,
+        "exact_match": true,
+        "candidate_value": "mlp_S",
+        "historical_e4_value": "mlp_S"
+      },
+      {
+        "arm": "mlp_S__sel_pooled",
+        "seed": "0",
+        "fold": "0",
+        "field": "selector",
+        "absolute_difference": null,
+        "exact_match": true,
+        "candidate_value": "sel_pooled",
+        "historical_e4_value": "sel_pooled"
+      },
+      {
+        "arm": "mlp_S__sel_cohort",
+        "seed": "0",
+        "fold": "0",
+        "field": "n_fit",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "4051",
+        "historical_e4_value": "4051"
+      },
+      {
+        "arm": "mlp_S__sel_cohort",
+        "seed": "0",
+        "fold": "0",
+        "field": "n_val",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "1027",
+        "historical_e4_value": "1027"
+      },
+      {
+        "arm": "mlp_S__sel_cohort",
+        "seed": "0",
+        "fold": "0",
+        "field": "n_val_cohorts",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "10",
+        "historical_e4_value": "10"
+      },
+      {
+        "arm": "mlp_S__sel_cohort",
+        "seed": "0",
+        "fold": "0",
+        "field": "n_score",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "825",
+        "historical_e4_value": "825"
+      },
+      {
+        "arm": "mlp_S__sel_cohort",
+        "seed": "0",
+        "fold": "0",
+        "field": "n_score_cohorts",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "8",
+        "historical_e4_value": "8"
+      },
+      {
+        "arm": "mlp_S__sel_cohort",
+        "seed": "0",
+        "fold": "0",
+        "field": "n_S",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "877",
+        "historical_e4_value": "877"
+      },
+      {
+        "arm": "mlp_S__sel_cohort",
+        "seed": "0",
+        "fold": "0",
+        "field": "mseed",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "3",
+        "historical_e4_value": "3"
+      },
+      {
+        "arm": "mlp_S__sel_cohort",
+        "seed": "0",
+        "fold": "0",
+        "field": "numerical_repeat",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "0",
+        "historical_e4_value": "0"
+      },
+      {
+        "arm": "mlp_S__sel_cohort",
+        "seed": "0",
+        "fold": "0",
+        "field": "val_mae_pooled",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "3.9158368891774287",
+        "historical_e4_value": "3.9158368891774287"
+      },
+      {
+        "arm": "mlp_S__sel_cohort",
+        "seed": "0",
+        "fold": "0",
+        "field": "val_mae_cohort",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "3.6743007707370365",
+        "historical_e4_value": "3.6743007707370365"
+      },
+      {
+        "arm": "mlp_S__sel_cohort",
+        "seed": "0",
+        "fold": "0",
+        "field": "score_mae",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "3.348515504382119",
+        "historical_e4_value": "3.348515504382119"
+      },
+      {
+        "arm": "mlp_S__sel_cohort",
+        "seed": "0",
+        "fold": "0",
+        "field": "score_mae_cohort",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "5.6217645861114764",
+        "historical_e4_value": "5.6217645861114764"
+      },
+      {
+        "arm": "mlp_S__sel_cohort",
+        "seed": "0",
+        "fold": "0",
+        "field": "epochs_run",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "30.0",
+        "historical_e4_value": "30.0"
+      },
+      {
+        "arm": "mlp_S__sel_cohort",
+        "seed": "0",
+        "fold": "0",
+        "field": "best_epoch_pooled",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "9.0",
+        "historical_e4_value": "9.0"
+      },
+      {
+        "arm": "mlp_S__sel_cohort",
+        "seed": "0",
+        "fold": "0",
+        "field": "best_epoch_cohort",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "22.0",
+        "historical_e4_value": "22.0"
+      },
+      {
+        "arm": "mlp_S__sel_cohort",
+        "seed": "0",
+        "fold": "0",
+        "field": "best_epoch",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "22.0",
+        "historical_e4_value": "22.0"
+      },
+      {
+        "arm": "mlp_S__sel_cohort",
+        "seed": "0",
+        "fold": "0",
+        "field": "val_mae",
+        "absolute_difference": 0.0,
+        "exact_match": true,
+        "candidate_value": "3.6743007707370365",
+        "historical_e4_value": "3.6743007707370365"
+      },
+      {
+        "arm": "mlp_S__sel_cohort",
+        "seed": "0",
+        "fold": "0",
+        "field": "epoch_changed",
+        "absolute_difference": null,
+        "exact_match": true,
+        "candidate_value": "True",
+        "historical_e4_value": "True"
+      },
+      {
+        "arm": "mlp_S__sel_cohort",
+        "seed": "0",
+        "fold": "0",
+        "field": "base_model",
+        "absolute_difference": null,
+        "exact_match": true,
+        "candidate_value": "mlp_S",
+        "historical_e4_value": "mlp_S"
+      },
+      {
+        "arm": "mlp_S__sel_cohort",
+        "seed": "0",
+        "fold": "0",
+        "field": "trajectory",
+        "absolute_difference": null,
+        "exact_match": true,
+        "candidate_value": "mlp_S",
+        "historical_e4_value": "mlp_S"
+      },
+      {
+        "arm": "mlp_S__sel_cohort",
+        "seed": "0",
+        "fold": "0",
+        "field": "selector",
+        "absolute_difference": null,
+        "exact_match": true,
+        "candidate_value": "sel_cohort",
+        "historical_e4_value": "sel_cohort"
+      }
+    ],
+    "note": "Five historical E4 references match exact numeric predictions and available selector/support/capacity metadata; runtime is excluded. Unsaved historical initial weights cannot be compared.",
+    "extra_support_capacity_fields_checked": 50
+  },
+  "E8_references": {
+    "valid": true,
+    "five_references": {
+      "valid": true,
+      "predictions": [
+        {
+          "arm": "enet__sel_pooled_mse",
+          "seed": "0",
+          "fold": "0",
+          "matched_rows": 825,
+          "missing_rows": 0,
+          "extra_rows": 0,
+          "sample_metadata_errors": 0,
+          "different_predictions": 0,
+          "max_absolute_difference": 0.0,
+          "exact_match": true
+        },
+        {
+          "arm": "enet__sel_pooled_mae",
+          "seed": "0",
+          "fold": "0",
+          "matched_rows": 825,
+          "missing_rows": 0,
+          "extra_rows": 0,
+          "sample_metadata_errors": 0,
+          "different_predictions": 0,
+          "max_absolute_difference": 0.0,
+          "exact_match": true
+        },
+        {
+          "arm": "enet__sel_cohort_mae",
+          "seed": "0",
+          "fold": "0",
+          "matched_rows": 825,
+          "missing_rows": 0,
+          "extra_rows": 0,
+          "sample_metadata_errors": 0,
+          "different_predictions": 0,
+          "max_absolute_difference": 0.0,
+          "exact_match": true
+        },
+        {
+          "arm": "mlp_S__sel_pooled",
+          "seed": "0",
+          "fold": "0",
+          "matched_rows": 825,
+          "missing_rows": 0,
+          "extra_rows": 0,
+          "sample_metadata_errors": 0,
+          "different_predictions": 0,
+          "max_absolute_difference": 0.0,
+          "exact_match": true
+        },
+        {
+          "arm": "mlp_S__sel_cohort",
+          "seed": "0",
+          "fold": "0",
+          "matched_rows": 825,
+          "missing_rows": 0,
+          "extra_rows": 0,
+          "sample_metadata_errors": 0,
+          "different_predictions": 0,
+          "max_absolute_difference": 0.0,
+          "exact_match": true
+        }
+      ],
+      "metadata": [
+        {
+          "arm": "enet__sel_pooled_mse",
+          "seed": "0",
+          "fold": "0",
+          "field": "n_fit",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "4051",
+          "historical_e4_value": "4051"
+        },
+        {
+          "arm": "enet__sel_pooled_mse",
+          "seed": "0",
+          "fold": "0",
+          "field": "n_val",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "1027",
+          "historical_e4_value": "1027"
+        },
+        {
+          "arm": "enet__sel_pooled_mse",
+          "seed": "0",
+          "fold": "0",
+          "field": "n_val_cohorts",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "10",
+          "historical_e4_value": "10"
+        },
+        {
+          "arm": "enet__sel_pooled_mse",
+          "seed": "0",
+          "fold": "0",
+          "field": "n_score",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "825",
+          "historical_e4_value": "825"
+        },
+        {
+          "arm": "enet__sel_pooled_mse",
+          "seed": "0",
+          "fold": "0",
+          "field": "n_score_cohorts",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "8",
+          "historical_e4_value": "8"
+        },
+        {
+          "arm": "enet__sel_pooled_mse",
+          "seed": "0",
+          "fold": "0",
+          "field": "n_S",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "877",
+          "historical_e4_value": "877"
+        },
+        {
+          "arm": "enet__sel_pooled_mse",
+          "seed": "0",
+          "fold": "0",
+          "field": "mseed",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "-1",
+          "historical_e4_value": "-1"
+        },
+        {
+          "arm": "enet__sel_pooled_mse",
+          "seed": "0",
+          "fold": "0",
+          "field": "numerical_repeat",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "0",
+          "historical_e4_value": "0"
+        },
+        {
+          "arm": "enet__sel_pooled_mse",
+          "seed": "0",
+          "fold": "0",
+          "field": "val_mae_pooled",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "4.173051228027037",
+          "historical_e4_value": "4.173051228027037"
+        },
+        {
+          "arm": "enet__sel_pooled_mse",
+          "seed": "0",
+          "fold": "0",
+          "field": "val_mae_cohort",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "3.881018141930462",
+          "historical_e4_value": "3.881018141930462"
+        },
+        {
+          "arm": "enet__sel_pooled_mse",
+          "seed": "0",
+          "fold": "0",
+          "field": "score_mae",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "3.243035020324524",
+          "historical_e4_value": "3.243035020324524"
+        },
+        {
+          "arm": "enet__sel_pooled_mse",
+          "seed": "0",
+          "fold": "0",
+          "field": "score_mae_cohort",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "5.567777023608",
+          "historical_e4_value": "5.567777023608"
+        },
+        {
+          "arm": "enet__sel_pooled_mse",
+          "seed": "0",
+          "fold": "0",
+          "field": "best_alpha_index",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "39.0",
+          "historical_e4_value": "39.0"
+        },
+        {
+          "arm": "enet__sel_pooled_mse",
+          "seed": "0",
+          "fold": "0",
+          "field": "alpha",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "0.001589971033386818",
+          "historical_e4_value": "0.001589971033386818"
+        },
+        {
+          "arm": "enet__sel_pooled_mse",
+          "seed": "0",
+          "fold": "0",
+          "field": "n_nonzero",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "877.0",
+          "historical_e4_value": "877.0"
+        },
+        {
+          "arm": "enet__sel_pooled_mse",
+          "seed": "0",
+          "fold": "0",
+          "field": "chosen_rel_gap",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "9.859214333118871e-05",
+          "historical_e4_value": "9.859214333118871e-05"
+        },
+        {
+          "arm": "enet__sel_pooled_mse",
+          "seed": "0",
+          "fold": "0",
+          "field": "chosen_iters",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "560.0",
+          "historical_e4_value": "560.0"
+        },
+        {
+          "arm": "enet__sel_pooled_mse",
+          "seed": "0",
+          "fold": "0",
+          "field": "path_not_converged",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "0.0",
+          "historical_e4_value": "0.0"
+        },
+        {
+          "arm": "enet__sel_pooled_mse",
+          "seed": "0",
+          "fold": "0",
+          "field": "path_max_rel_gap",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "9.989312093239278e-05",
+          "historical_e4_value": "9.989312093239278e-05"
+        },
+        {
+          "arm": "enet__sel_pooled_mse",
+          "seed": "0",
+          "fold": "0",
+          "field": "val_mse_transformed",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "0.07734357565641403",
+          "historical_e4_value": "0.07734357565641403"
+        },
+        {
+          "arm": "enet__sel_pooled_mse",
+          "seed": "0",
+          "fold": "0",
+          "field": "chosen_converged",
+          "absolute_difference": null,
+          "exact_match": true,
+          "candidate_value": "True",
+          "historical_e4_value": "True"
+        },
+        {
+          "arm": "enet__sel_pooled_mse",
+          "seed": "0",
+          "fold": "0",
+          "field": "index_changed_vs_mse",
+          "absolute_difference": null,
+          "exact_match": true,
+          "candidate_value": "False",
+          "historical_e4_value": "False"
+        },
+        {
+          "arm": "enet__sel_pooled_mse",
+          "seed": "0",
+          "fold": "0",
+          "field": "base_model",
+          "absolute_difference": null,
+          "exact_match": true,
+          "candidate_value": "enet",
+          "historical_e4_value": "enet"
+        },
+        {
+          "arm": "enet__sel_pooled_mse",
+          "seed": "0",
+          "fold": "0",
+          "field": "trajectory",
+          "absolute_difference": null,
+          "exact_match": true,
+          "candidate_value": "enet",
+          "historical_e4_value": "enet"
+        },
+        {
+          "arm": "enet__sel_pooled_mse",
+          "seed": "0",
+          "fold": "0",
+          "field": "selector",
+          "absolute_difference": null,
+          "exact_match": true,
+          "candidate_value": "sel_pooled_mse",
+          "historical_e4_value": "sel_pooled_mse"
+        },
+        {
+          "arm": "enet__sel_pooled_mae",
+          "seed": "0",
+          "fold": "0",
+          "field": "n_fit",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "4051",
+          "historical_e4_value": "4051"
+        },
+        {
+          "arm": "enet__sel_pooled_mae",
+          "seed": "0",
+          "fold": "0",
+          "field": "n_val",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "1027",
+          "historical_e4_value": "1027"
+        },
+        {
+          "arm": "enet__sel_pooled_mae",
+          "seed": "0",
+          "fold": "0",
+          "field": "n_val_cohorts",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "10",
+          "historical_e4_value": "10"
+        },
+        {
+          "arm": "enet__sel_pooled_mae",
+          "seed": "0",
+          "fold": "0",
+          "field": "n_score",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "825",
+          "historical_e4_value": "825"
+        },
+        {
+          "arm": "enet__sel_pooled_mae",
+          "seed": "0",
+          "fold": "0",
+          "field": "n_score_cohorts",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "8",
+          "historical_e4_value": "8"
+        },
+        {
+          "arm": "enet__sel_pooled_mae",
+          "seed": "0",
+          "fold": "0",
+          "field": "n_S",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "877",
+          "historical_e4_value": "877"
+        },
+        {
+          "arm": "enet__sel_pooled_mae",
+          "seed": "0",
+          "fold": "0",
+          "field": "mseed",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "-1",
+          "historical_e4_value": "-1"
+        },
+        {
+          "arm": "enet__sel_pooled_mae",
+          "seed": "0",
+          "fold": "0",
+          "field": "numerical_repeat",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "0",
+          "historical_e4_value": "0"
+        },
+        {
+          "arm": "enet__sel_pooled_mae",
+          "seed": "0",
+          "fold": "0",
+          "field": "val_mae_pooled",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "4.173051228027037",
+          "historical_e4_value": "4.173051228027037"
+        },
+        {
+          "arm": "enet__sel_pooled_mae",
+          "seed": "0",
+          "fold": "0",
+          "field": "val_mae_cohort",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "3.881018141930462",
+          "historical_e4_value": "3.881018141930462"
+        },
+        {
+          "arm": "enet__sel_pooled_mae",
+          "seed": "0",
+          "fold": "0",
+          "field": "score_mae",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "3.243035020324524",
+          "historical_e4_value": "3.243035020324524"
+        },
+        {
+          "arm": "enet__sel_pooled_mae",
+          "seed": "0",
+          "fold": "0",
+          "field": "score_mae_cohort",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "5.567777023608",
+          "historical_e4_value": "5.567777023608"
+        },
+        {
+          "arm": "enet__sel_pooled_mae",
+          "seed": "0",
+          "fold": "0",
+          "field": "best_alpha_index",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "39.0",
+          "historical_e4_value": "39.0"
+        },
+        {
+          "arm": "enet__sel_pooled_mae",
+          "seed": "0",
+          "fold": "0",
+          "field": "alpha",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "0.001589971033386818",
+          "historical_e4_value": "0.001589971033386818"
+        },
+        {
+          "arm": "enet__sel_pooled_mae",
+          "seed": "0",
+          "fold": "0",
+          "field": "n_nonzero",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "877.0",
+          "historical_e4_value": "877.0"
+        },
+        {
+          "arm": "enet__sel_pooled_mae",
+          "seed": "0",
+          "fold": "0",
+          "field": "chosen_rel_gap",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "9.859214333118871e-05",
+          "historical_e4_value": "9.859214333118871e-05"
+        },
+        {
+          "arm": "enet__sel_pooled_mae",
+          "seed": "0",
+          "fold": "0",
+          "field": "chosen_iters",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "560.0",
+          "historical_e4_value": "560.0"
+        },
+        {
+          "arm": "enet__sel_pooled_mae",
+          "seed": "0",
+          "fold": "0",
+          "field": "path_not_converged",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "0.0",
+          "historical_e4_value": "0.0"
+        },
+        {
+          "arm": "enet__sel_pooled_mae",
+          "seed": "0",
+          "fold": "0",
+          "field": "path_max_rel_gap",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "9.989312093239278e-05",
+          "historical_e4_value": "9.989312093239278e-05"
+        },
+        {
+          "arm": "enet__sel_pooled_mae",
+          "seed": "0",
+          "fold": "0",
+          "field": "val_mse_transformed",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "0.07734357565641403",
+          "historical_e4_value": "0.07734357565641403"
+        },
+        {
+          "arm": "enet__sel_pooled_mae",
+          "seed": "0",
+          "fold": "0",
+          "field": "chosen_converged",
+          "absolute_difference": null,
+          "exact_match": true,
+          "candidate_value": "True",
+          "historical_e4_value": "True"
+        },
+        {
+          "arm": "enet__sel_pooled_mae",
+          "seed": "0",
+          "fold": "0",
+          "field": "index_changed_vs_mse",
+          "absolute_difference": null,
+          "exact_match": true,
+          "candidate_value": "False",
+          "historical_e4_value": "False"
+        },
+        {
+          "arm": "enet__sel_pooled_mae",
+          "seed": "0",
+          "fold": "0",
+          "field": "base_model",
+          "absolute_difference": null,
+          "exact_match": true,
+          "candidate_value": "enet",
+          "historical_e4_value": "enet"
+        },
+        {
+          "arm": "enet__sel_pooled_mae",
+          "seed": "0",
+          "fold": "0",
+          "field": "trajectory",
+          "absolute_difference": null,
+          "exact_match": true,
+          "candidate_value": "enet",
+          "historical_e4_value": "enet"
+        },
+        {
+          "arm": "enet__sel_pooled_mae",
+          "seed": "0",
+          "fold": "0",
+          "field": "selector",
+          "absolute_difference": null,
+          "exact_match": true,
+          "candidate_value": "sel_pooled_mae",
+          "historical_e4_value": "sel_pooled_mae"
+        },
+        {
+          "arm": "enet__sel_cohort_mae",
+          "seed": "0",
+          "fold": "0",
+          "field": "n_fit",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "4051",
+          "historical_e4_value": "4051"
+        },
+        {
+          "arm": "enet__sel_cohort_mae",
+          "seed": "0",
+          "fold": "0",
+          "field": "n_val",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "1027",
+          "historical_e4_value": "1027"
+        },
+        {
+          "arm": "enet__sel_cohort_mae",
+          "seed": "0",
+          "fold": "0",
+          "field": "n_val_cohorts",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "10",
+          "historical_e4_value": "10"
+        },
+        {
+          "arm": "enet__sel_cohort_mae",
+          "seed": "0",
+          "fold": "0",
+          "field": "n_score",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "825",
+          "historical_e4_value": "825"
+        },
+        {
+          "arm": "enet__sel_cohort_mae",
+          "seed": "0",
+          "fold": "0",
+          "field": "n_score_cohorts",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "8",
+          "historical_e4_value": "8"
+        },
+        {
+          "arm": "enet__sel_cohort_mae",
+          "seed": "0",
+          "fold": "0",
+          "field": "n_S",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "877",
+          "historical_e4_value": "877"
+        },
+        {
+          "arm": "enet__sel_cohort_mae",
+          "seed": "0",
+          "fold": "0",
+          "field": "mseed",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "-1",
+          "historical_e4_value": "-1"
+        },
+        {
+          "arm": "enet__sel_cohort_mae",
+          "seed": "0",
+          "fold": "0",
+          "field": "numerical_repeat",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "0",
+          "historical_e4_value": "0"
+        },
+        {
+          "arm": "enet__sel_cohort_mae",
+          "seed": "0",
+          "fold": "0",
+          "field": "val_mae_pooled",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "4.173051228027037",
+          "historical_e4_value": "4.173051228027037"
+        },
+        {
+          "arm": "enet__sel_cohort_mae",
+          "seed": "0",
+          "fold": "0",
+          "field": "val_mae_cohort",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "3.881018141930462",
+          "historical_e4_value": "3.881018141930462"
+        },
+        {
+          "arm": "enet__sel_cohort_mae",
+          "seed": "0",
+          "fold": "0",
+          "field": "score_mae",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "3.243035020324524",
+          "historical_e4_value": "3.243035020324524"
+        },
+        {
+          "arm": "enet__sel_cohort_mae",
+          "seed": "0",
+          "fold": "0",
+          "field": "score_mae_cohort",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "5.567777023608",
+          "historical_e4_value": "5.567777023608"
+        },
+        {
+          "arm": "enet__sel_cohort_mae",
+          "seed": "0",
+          "fold": "0",
+          "field": "best_alpha_index",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "39.0",
+          "historical_e4_value": "39.0"
+        },
+        {
+          "arm": "enet__sel_cohort_mae",
+          "seed": "0",
+          "fold": "0",
+          "field": "alpha",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "0.001589971033386818",
+          "historical_e4_value": "0.001589971033386818"
+        },
+        {
+          "arm": "enet__sel_cohort_mae",
+          "seed": "0",
+          "fold": "0",
+          "field": "n_nonzero",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "877.0",
+          "historical_e4_value": "877.0"
+        },
+        {
+          "arm": "enet__sel_cohort_mae",
+          "seed": "0",
+          "fold": "0",
+          "field": "chosen_rel_gap",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "9.859214333118871e-05",
+          "historical_e4_value": "9.859214333118871e-05"
+        },
+        {
+          "arm": "enet__sel_cohort_mae",
+          "seed": "0",
+          "fold": "0",
+          "field": "chosen_iters",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "560.0",
+          "historical_e4_value": "560.0"
+        },
+        {
+          "arm": "enet__sel_cohort_mae",
+          "seed": "0",
+          "fold": "0",
+          "field": "path_not_converged",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "0.0",
+          "historical_e4_value": "0.0"
+        },
+        {
+          "arm": "enet__sel_cohort_mae",
+          "seed": "0",
+          "fold": "0",
+          "field": "path_max_rel_gap",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "9.989312093239278e-05",
+          "historical_e4_value": "9.989312093239278e-05"
+        },
+        {
+          "arm": "enet__sel_cohort_mae",
+          "seed": "0",
+          "fold": "0",
+          "field": "val_mse_transformed",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "0.07734357565641403",
+          "historical_e4_value": "0.07734357565641403"
+        },
+        {
+          "arm": "enet__sel_cohort_mae",
+          "seed": "0",
+          "fold": "0",
+          "field": "chosen_converged",
+          "absolute_difference": null,
+          "exact_match": true,
+          "candidate_value": "True",
+          "historical_e4_value": "True"
+        },
+        {
+          "arm": "enet__sel_cohort_mae",
+          "seed": "0",
+          "fold": "0",
+          "field": "index_changed_vs_mse",
+          "absolute_difference": null,
+          "exact_match": true,
+          "candidate_value": "False",
+          "historical_e4_value": "False"
+        },
+        {
+          "arm": "enet__sel_cohort_mae",
+          "seed": "0",
+          "fold": "0",
+          "field": "base_model",
+          "absolute_difference": null,
+          "exact_match": true,
+          "candidate_value": "enet",
+          "historical_e4_value": "enet"
+        },
+        {
+          "arm": "enet__sel_cohort_mae",
+          "seed": "0",
+          "fold": "0",
+          "field": "trajectory",
+          "absolute_difference": null,
+          "exact_match": true,
+          "candidate_value": "enet",
+          "historical_e4_value": "enet"
+        },
+        {
+          "arm": "enet__sel_cohort_mae",
+          "seed": "0",
+          "fold": "0",
+          "field": "selector",
+          "absolute_difference": null,
+          "exact_match": true,
+          "candidate_value": "sel_cohort_mae",
+          "historical_e4_value": "sel_cohort_mae"
+        },
+        {
+          "arm": "mlp_S__sel_pooled",
+          "seed": "0",
+          "fold": "0",
+          "field": "n_fit",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "4051",
+          "historical_e4_value": "4051"
+        },
+        {
+          "arm": "mlp_S__sel_pooled",
+          "seed": "0",
+          "fold": "0",
+          "field": "n_val",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "1027",
+          "historical_e4_value": "1027"
+        },
+        {
+          "arm": "mlp_S__sel_pooled",
+          "seed": "0",
+          "fold": "0",
+          "field": "n_val_cohorts",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "10",
+          "historical_e4_value": "10"
+        },
+        {
+          "arm": "mlp_S__sel_pooled",
+          "seed": "0",
+          "fold": "0",
+          "field": "n_score",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "825",
+          "historical_e4_value": "825"
+        },
+        {
+          "arm": "mlp_S__sel_pooled",
+          "seed": "0",
+          "fold": "0",
+          "field": "n_score_cohorts",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "8",
+          "historical_e4_value": "8"
+        },
+        {
+          "arm": "mlp_S__sel_pooled",
+          "seed": "0",
+          "fold": "0",
+          "field": "n_S",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "877",
+          "historical_e4_value": "877"
+        },
+        {
+          "arm": "mlp_S__sel_pooled",
+          "seed": "0",
+          "fold": "0",
+          "field": "mseed",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "3",
+          "historical_e4_value": "3"
+        },
+        {
+          "arm": "mlp_S__sel_pooled",
+          "seed": "0",
+          "fold": "0",
+          "field": "numerical_repeat",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "0",
+          "historical_e4_value": "0"
+        },
+        {
+          "arm": "mlp_S__sel_pooled",
+          "seed": "0",
+          "fold": "0",
+          "field": "val_mae_pooled",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "3.9026073335205913",
+          "historical_e4_value": "3.9026073335205913"
+        },
+        {
+          "arm": "mlp_S__sel_pooled",
+          "seed": "0",
+          "fold": "0",
+          "field": "val_mae_cohort",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "3.8367841764486967",
+          "historical_e4_value": "3.8367841764486967"
+        },
+        {
+          "arm": "mlp_S__sel_pooled",
+          "seed": "0",
+          "fold": "0",
+          "field": "score_mae",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "3.207000624940254",
+          "historical_e4_value": "3.207000624940254"
+        },
+        {
+          "arm": "mlp_S__sel_pooled",
+          "seed": "0",
+          "fold": "0",
+          "field": "score_mae_cohort",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "5.1500141404134006",
+          "historical_e4_value": "5.1500141404134006"
+        },
+        {
+          "arm": "mlp_S__sel_pooled",
+          "seed": "0",
+          "fold": "0",
+          "field": "epochs_run",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "30.0",
+          "historical_e4_value": "30.0"
+        },
+        {
+          "arm": "mlp_S__sel_pooled",
+          "seed": "0",
+          "fold": "0",
+          "field": "best_epoch_pooled",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "9.0",
+          "historical_e4_value": "9.0"
+        },
+        {
+          "arm": "mlp_S__sel_pooled",
+          "seed": "0",
+          "fold": "0",
+          "field": "best_epoch_cohort",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "22.0",
+          "historical_e4_value": "22.0"
+        },
+        {
+          "arm": "mlp_S__sel_pooled",
+          "seed": "0",
+          "fold": "0",
+          "field": "best_epoch",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "9.0",
+          "historical_e4_value": "9.0"
+        },
+        {
+          "arm": "mlp_S__sel_pooled",
+          "seed": "0",
+          "fold": "0",
+          "field": "val_mae",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "3.9026073335205913",
+          "historical_e4_value": "3.9026073335205913"
+        },
+        {
+          "arm": "mlp_S__sel_pooled",
+          "seed": "0",
+          "fold": "0",
+          "field": "epoch_changed",
+          "absolute_difference": null,
+          "exact_match": true,
+          "candidate_value": "True",
+          "historical_e4_value": "True"
+        },
+        {
+          "arm": "mlp_S__sel_pooled",
+          "seed": "0",
+          "fold": "0",
+          "field": "base_model",
+          "absolute_difference": null,
+          "exact_match": true,
+          "candidate_value": "mlp_S",
+          "historical_e4_value": "mlp_S"
+        },
+        {
+          "arm": "mlp_S__sel_pooled",
+          "seed": "0",
+          "fold": "0",
+          "field": "trajectory",
+          "absolute_difference": null,
+          "exact_match": true,
+          "candidate_value": "mlp_S",
+          "historical_e4_value": "mlp_S"
+        },
+        {
+          "arm": "mlp_S__sel_pooled",
+          "seed": "0",
+          "fold": "0",
+          "field": "selector",
+          "absolute_difference": null,
+          "exact_match": true,
+          "candidate_value": "sel_pooled",
+          "historical_e4_value": "sel_pooled"
+        },
+        {
+          "arm": "mlp_S__sel_cohort",
+          "seed": "0",
+          "fold": "0",
+          "field": "n_fit",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "4051",
+          "historical_e4_value": "4051"
+        },
+        {
+          "arm": "mlp_S__sel_cohort",
+          "seed": "0",
+          "fold": "0",
+          "field": "n_val",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "1027",
+          "historical_e4_value": "1027"
+        },
+        {
+          "arm": "mlp_S__sel_cohort",
+          "seed": "0",
+          "fold": "0",
+          "field": "n_val_cohorts",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "10",
+          "historical_e4_value": "10"
+        },
+        {
+          "arm": "mlp_S__sel_cohort",
+          "seed": "0",
+          "fold": "0",
+          "field": "n_score",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "825",
+          "historical_e4_value": "825"
+        },
+        {
+          "arm": "mlp_S__sel_cohort",
+          "seed": "0",
+          "fold": "0",
+          "field": "n_score_cohorts",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "8",
+          "historical_e4_value": "8"
+        },
+        {
+          "arm": "mlp_S__sel_cohort",
+          "seed": "0",
+          "fold": "0",
+          "field": "n_S",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "877",
+          "historical_e4_value": "877"
+        },
+        {
+          "arm": "mlp_S__sel_cohort",
+          "seed": "0",
+          "fold": "0",
+          "field": "mseed",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "3",
+          "historical_e4_value": "3"
+        },
+        {
+          "arm": "mlp_S__sel_cohort",
+          "seed": "0",
+          "fold": "0",
+          "field": "numerical_repeat",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "0",
+          "historical_e4_value": "0"
+        },
+        {
+          "arm": "mlp_S__sel_cohort",
+          "seed": "0",
+          "fold": "0",
+          "field": "val_mae_pooled",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "3.9158368891774287",
+          "historical_e4_value": "3.9158368891774287"
+        },
+        {
+          "arm": "mlp_S__sel_cohort",
+          "seed": "0",
+          "fold": "0",
+          "field": "val_mae_cohort",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "3.6743007707370365",
+          "historical_e4_value": "3.6743007707370365"
+        },
+        {
+          "arm": "mlp_S__sel_cohort",
+          "seed": "0",
+          "fold": "0",
+          "field": "score_mae",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "3.348515504382119",
+          "historical_e4_value": "3.348515504382119"
+        },
+        {
+          "arm": "mlp_S__sel_cohort",
+          "seed": "0",
+          "fold": "0",
+          "field": "score_mae_cohort",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "5.6217645861114764",
+          "historical_e4_value": "5.6217645861114764"
+        },
+        {
+          "arm": "mlp_S__sel_cohort",
+          "seed": "0",
+          "fold": "0",
+          "field": "epochs_run",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "30.0",
+          "historical_e4_value": "30.0"
+        },
+        {
+          "arm": "mlp_S__sel_cohort",
+          "seed": "0",
+          "fold": "0",
+          "field": "best_epoch_pooled",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "9.0",
+          "historical_e4_value": "9.0"
+        },
+        {
+          "arm": "mlp_S__sel_cohort",
+          "seed": "0",
+          "fold": "0",
+          "field": "best_epoch_cohort",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "22.0",
+          "historical_e4_value": "22.0"
+        },
+        {
+          "arm": "mlp_S__sel_cohort",
+          "seed": "0",
+          "fold": "0",
+          "field": "best_epoch",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "22.0",
+          "historical_e4_value": "22.0"
+        },
+        {
+          "arm": "mlp_S__sel_cohort",
+          "seed": "0",
+          "fold": "0",
+          "field": "val_mae",
+          "absolute_difference": 0.0,
+          "exact_match": true,
+          "candidate_value": "3.6743007707370365",
+          "historical_e4_value": "3.6743007707370365"
+        },
+        {
+          "arm": "mlp_S__sel_cohort",
+          "seed": "0",
+          "fold": "0",
+          "field": "epoch_changed",
+          "absolute_difference": null,
+          "exact_match": true,
+          "candidate_value": "True",
+          "historical_e4_value": "True"
+        },
+        {
+          "arm": "mlp_S__sel_cohort",
+          "seed": "0",
+          "fold": "0",
+          "field": "base_model",
+          "absolute_difference": null,
+          "exact_match": true,
+          "candidate_value": "mlp_S",
+          "historical_e4_value": "mlp_S"
+        },
+        {
+          "arm": "mlp_S__sel_cohort",
+          "seed": "0",
+          "fold": "0",
+          "field": "trajectory",
+          "absolute_difference": null,
+          "exact_match": true,
+          "candidate_value": "mlp_S",
+          "historical_e4_value": "mlp_S"
+        },
+        {
+          "arm": "mlp_S__sel_cohort",
+          "seed": "0",
+          "fold": "0",
+          "field": "selector",
+          "absolute_difference": null,
+          "exact_match": true,
+          "candidate_value": "sel_cohort",
+          "historical_e4_value": "sel_cohort"
+        }
+      ],
+      "note": "Five historical E4 references match exact numeric predictions and available selector/support/capacity metadata; runtime is excluded. Unsaved historical initial weights cannot be compared.",
+      "extra_support_capacity_fields_checked": 50
+    },
+    "square_prediction_rows": 825,
+    "square_metadata_fields": 90
+  },
+  "continuity": {
+    "valid": true,
+    "units": 1,
+    "numeric_arrays_compared": 17,
+    "legacy_square_path_rows": 10
+  },
+  "artifact_limits": {
+    "exact_historical_graph_arrays_and_degrees_verified": true,
+    "weights_recomputed_from_saved_correlations": true,
+    "frozen_parameter_hash_recomputed_from_saved_tensors": true,
+    "validation_choices_and_scoring_metrics_recomputed": true,
+    "fitting_correlations_moments_PCA_fit_and_neural_inference_independently_replayed": false,
+    "selection_before_scoring_is_source_reviewed_order_certificate_not_execution_trace": true,
+    "reason": "Prepared CpG matrices are not saved; recorded fitting/input statistics and hashes are consistency certificates."
+  },
+  "fixed_screen_evaluated": false,
+  "execution_budget_limit": "Individual launcher duration checked; cumulative 1800-second smoke/full/retry cap requires the launcher's separate shared-budget evidence."
+}

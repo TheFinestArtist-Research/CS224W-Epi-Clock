@@ -1,0 +1,35 @@
+{
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "folds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "k": 2000,
+  "threads": 4,
+  "out_tag": "_ac",
+  "command": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/bin/python src/edge_denoise_ac.py --seeds 0 1 2 --out-tag _ac",
+  "commit": "803b7d9c3501137afb2c48880cc3dff24cbf6b6b",
+  "alphas": [
+    1.0,
+    10.0,
+    100.0,
+    1000.0,
+    10000.0
+  ],
+  "arms": [
+    "anchors",
+    "outside_real",
+    "outside_rewired",
+    "outside_rewired_simple",
+    "outside_real_resid"
+  ],
+  "runtime_min": 37.7,
+  "rows": "fitting rows = cohort groups 2-5 of the outer-training rows; scoring rows = group 1; outer-test rows never loaded"
+}

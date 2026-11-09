@@ -1,0 +1,16 @@
+{
+  "reviewed_at": "2026-11-09T03:40:27.125466+00:00",
+  "diagnostic_sha256": "d6c04e258217ebbc14e0a37c918a8ccb43de69284e37103f9db659677414400a",
+  "production_helper_sha256": "85ed4a8d540e0c26a855fa90a40f6f10b53a86a9f9de00b6d28078a7d6cf742d",
+  "root_review": "full source and integration checked; no blocker",
+  "independent_reviewer": "retrieval_design_review",
+  "independent_review": "full diagnostic source and API checked; no blocker",
+  "fitting_only": true,
+  "initialization": "exact zero; captured coefficient not reused",
+  "alpha_values": "exact captured alpha_max after independent verification, then four frozen fractions",
+  "no_query_cache_or_accuracy": true,
+  "stage_evidence_preserved": true,
+  "independent_final_certificates": true,
+  "max_seconds": 120,
+  "source_manifest_sha256": "a8e41a5894f8f3599003c4eb43c0fbe5f8a3ce3da1bb2c2f939dcb97edd6b3f5"
+}

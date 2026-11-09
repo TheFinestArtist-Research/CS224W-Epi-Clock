@@ -1,0 +1,20 @@
+[
+  "python3",
+  "agent_exchange/codex-argon/build_snapshot.py",
+  "--project",
+  "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock",
+  "--base-manifest",
+  "/home/anna_intercellular_ai/DBDS/agent_runs/codex_argon_e12_20261108/source_manifest.json",
+  "--launcher",
+  "/home/anna_intercellular_ai/DBDS/agent_exchange/codex-argon/gpu_job.py",
+  "--launcher-sha256",
+  "c11dfda5f1a5d1052b1f74d00dd412d23cd0bb74bc67c22edaec6a2b1b267d2f",
+  "--extra",
+  "src/input_denoise_context_ac.py=6937ddb099d5fd729198b09e4f4258af340d855d69a065c468218f9916f0a5a8",
+  "--extra",
+  "src/frozen_input_denoise_ac.py=6de8bd69814f8a2ce4d37788d5ef68a5a1a234a69514c24fcefb1b039fc648c3",
+  "--extra",
+  "reports/analysis/ac_frozen_input_denoise_20261108/PLAN.md=5518ba8ba9e374aec624d72ae815e88ee857388a35a9b87e8533d59102093d1b",
+  "--output",
+  "/home/anna_intercellular_ai/DBDS/agent_runs/codex_argon_e13_source_20261108.tar.gz"
+]

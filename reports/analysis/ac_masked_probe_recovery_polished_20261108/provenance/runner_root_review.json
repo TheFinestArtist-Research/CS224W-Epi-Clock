@@ -1,0 +1,12 @@
+{
+  "runner_sha256": "221357f6097026d083106f314a64908d826b31abe749e386508f9d186acba8e8",
+  "full_diff_against_original_and_test_additions_read": true,
+  "groups_passed": 13,
+  "unchanged_scientific_pipeline": true,
+  "both_helpers_bound": true,
+  "global_selection_barrier_preserved": true,
+  "dependency_sha256": "fb4bca8bfacbccf64d7027c475a433fd9e6a59f4ac57d58408a241f7910acbfa",
+  "reviewed_at": "2026-11-09T03:44:11.521259+00:00",
+  "reviewer": "root",
+  "no_blocker": true
+}

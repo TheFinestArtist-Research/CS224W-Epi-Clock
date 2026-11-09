@@ -1,0 +1,21 @@
+{
+  "reviewed_at": "2026-11-09T03:39:14.836650+00:00",
+  "helper_sha256": "85ed4a8d540e0c26a855fa90a40f6f10b53a86a9f9de00b6d28078a7d6cf742d",
+  "test_sha256": "4fa4d9fc8eaa1953d2f15fd6639f649ef1abab437fc9a8e141d15e63d461967f",
+  "reviewer": "root",
+  "full_source_and_tests_read": true,
+  "no_blocker": true,
+  "checks": [
+    "full-residual augmented dual and KKT",
+    "bounded loop and exact warm starts",
+    "strict fixed-support solve and nonincrease threshold",
+    "rejected trial leaves CD state unchanged",
+    "all non-CD warnings and numerical failures fatal",
+    "ragged trace links and original pipeline reuse",
+    "original helper unchanged"
+  ],
+  "generated_groups_passed": 10,
+  "generated_elapsed_seconds_inside_suites": 5.3279507188126445,
+  "conservative_process_wall_charge_seconds": 10,
+  "project_data_fits": false
+}

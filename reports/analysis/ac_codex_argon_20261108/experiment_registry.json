@@ -1,0 +1,1048 @@
+{
+  "schema_version": 1,
+  "registry_owner": "Codex session; separate from shared project status documents",
+  "snapshot_recorded_at": "2026-11-08T00:14:19-08:00",
+  "session_start": "2026-11-08T00:02:58-08:00",
+  "session_log": "log/2026-11-08_ac_codex_argon_session.md",
+  "scope": "Transparent metadata registry of explicitly allowlisted, already-inspected AC experiments, five completed agreed session experiments, correctness checks, and pending proposals. This is not a registry of every search ever attempted in the project.",
+  "input_allowlist": [
+    "results/enet_support_ac",
+    "results/gnn_support_ac",
+    "results/neighbor_resid_ac",
+    "results/gnn_diff_ac",
+    "results/gnn_support_ac_rep2",
+    "results/gnn_mlphead_ac",
+    "results/gnn_bipartite_ac",
+    "results/within_between_ac",
+    "results/cpg_redundancy_ac",
+    "results/residual_graph_ac"
+  ],
+  "input_policy": "This registry pass reads only config.json and summary.csv within the allowlisted folders. Prior independent audit counts are explicitly attributed. No third-party result folders, queue/watcher logs, restricted archives or per-epoch test data are used.",
+  "interpretation_limits": [
+    "All listed AC results are exploratory reuse of inner cohort groups or fitting-row descriptive analyses. Predictive comparisons use 15 overlapping seed/fold units that are not independent replications; the three descriptive runs configure five units each.",
+    "Summary score_mae_mean is the mean of per-unit sample MAEs; score_mae_cohort_mean is the mean of per-unit equal-cohort MAEs. These scales must not be interchanged or described as one globally pooled test MAE.",
+    "Repeated arm labels can denote reused baselines, separate fits or changed implementations. This registry does not claim an exact total of distinct scientific arms, independent runs or unique hyperparameter trials.",
+    "For summaries without a config arm list, observed arm labels cannot establish that every originally intended arm was completed.",
+    "A config commit does not certify the exact code of an untracked script. Preserve source hashes for new session experiments.",
+    "Completed counts taken from summary.csv are reported counts, not new prediction-level audits. The two independently audited predictive runs within the pre-existing allowlist are labeled separately; all five completed session experiments have their own audits.",
+    "No inferential CI, equivalence claim, post-selection confirmatory claim or formal primary-protocol amendment is created by this registry."
+  ],
+  "runs": [
+    {
+      "id": "enet_support_ac",
+      "folder": "results/enet_support_ac",
+      "experiment_kind": "predictive_inner_development_comparison",
+      "session_classification": "pre_session_run_previously_inspected",
+      "launcher": "not established by the config/summary metadata used in this registry",
+      "status": "completed_per_summary",
+      "metadata_sources": [
+        "results/enet_support_ac/config.json",
+        "results/enet_support_ac/summary.csv"
+      ],
+      "arms": [
+        "enet",
+        "mlp",
+        "enet_S",
+        "mlp_S",
+        "mlp_topcorr",
+        "mlp_random"
+      ],
+      "arms_source": "summary.csv arm labels; intended arm list absent from config",
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "folds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "rotations": null,
+      "expected_unit_count_from_config": 15,
+      "summary_arm_rows": 6,
+      "reported_completed_units_by_arm": {
+        "enet": 15,
+        "mlp": 15,
+        "enet_S": 15,
+        "mlp_S": 15,
+        "mlp_topcorr": 15,
+        "mlp_random": 15
+      },
+      "reported_completed_arm_unit_rows": 90,
+      "completion_check": "All summary arms report the configured seed x fold count; row-level coverage is not rechecked in this registry pass.",
+      "declared_row_scope": "scoring rows = cohort group 1 of the outer-training rows; outer-test rows never loaded",
+      "evidence_scope": "Exploratory analysis on reused inner development cohorts/fitting rows; not an untouched outer-test evaluation.",
+      "configured_k": 2000,
+      "configured_device": "cpu",
+      "recorded_runtime_min": 42.4,
+      "config_commit": "98c8983a8d5932acba5daec7611baff3b06d933c",
+      "config_command": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/bin/python src/enet_support_ac.py --seeds 0 1 2 --out-tag _ac",
+      "independent_prediction_audit": null
+    },
+    {
+      "id": "gnn_support_ac",
+      "folder": "results/gnn_support_ac",
+      "experiment_kind": "predictive_inner_development_comparison",
+      "session_classification": "pre_session_run_previously_inspected",
+      "launcher": "not established by the config/summary metadata used in this registry",
+      "status": "completed_per_summary",
+      "metadata_sources": [
+        "results/gnn_support_ac/config.json",
+        "results/gnn_support_ac/summary.csv"
+      ],
+      "arms": [
+        "enet",
+        "mlp_S",
+        "gcn",
+        "gcn_S",
+        "gcn_rewired_S",
+        "gcn_empty_S"
+      ],
+      "arms_source": "config.json",
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "folds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "rotations": null,
+      "expected_unit_count_from_config": 15,
+      "summary_arm_rows": 6,
+      "reported_completed_units_by_arm": {
+        "enet": 15,
+        "mlp_S": 15,
+        "gcn": 15,
+        "gcn_S": 15,
+        "gcn_rewired_S": 15,
+        "gcn_empty_S": 15
+      },
+      "reported_completed_arm_unit_rows": 90,
+      "completion_check": "All summary arms report the configured seed x fold count; row-level coverage is not rechecked in this registry pass.",
+      "declared_row_scope": "scoring rows = cohort group 1 of the outer-training rows; outer-test rows never loaded",
+      "evidence_scope": "Exploratory analysis on reused inner development cohorts/fitting rows; not an untouched outer-test evaluation.",
+      "configured_k": 2000,
+      "configured_device": "cuda",
+      "recorded_runtime_min": 38.0,
+      "config_commit": "803b7d9c3501137afb2c48880cc3dff24cbf6b6b",
+      "config_command": "/home/anna_intercellular_ai/venvs/cs224w/bin/python src/gnn_support_ac.py --seeds 0 1 2 --arms enet mlp_S gcn gcn_S gcn_rewired_S gcn_empty_S --out-tag _ac",
+      "independent_prediction_audit": null
+    },
+    {
+      "id": "neighbor_resid_ac",
+      "folder": "results/neighbor_resid_ac",
+      "experiment_kind": "predictive_inner_development_comparison",
+      "session_classification": "pre_session_run_previously_inspected",
+      "launcher": "not established by the config/summary metadata used in this registry",
+      "status": "completed_per_summary",
+      "metadata_sources": [
+        "results/neighbor_resid_ac/config.json",
+        "results/neighbor_resid_ac/summary.csv"
+      ],
+      "arms": [
+        "enet",
+        "enet_S",
+        "mlp_S",
+        "enet_sub",
+        "mlp_sub",
+        "enet_sub_rewired",
+        "mlp_sub_rewired"
+      ],
+      "arms_source": "summary.csv arm labels; intended arm list absent from config",
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "folds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "rotations": null,
+      "expected_unit_count_from_config": 15,
+      "summary_arm_rows": 7,
+      "reported_completed_units_by_arm": {
+        "enet": 15,
+        "enet_S": 15,
+        "mlp_S": 15,
+        "enet_sub": 15,
+        "mlp_sub": 15,
+        "enet_sub_rewired": 15,
+        "mlp_sub_rewired": 15
+      },
+      "reported_completed_arm_unit_rows": 105,
+      "completion_check": "All summary arms report the configured seed x fold count; row-level coverage is not rechecked in this registry pass.",
+      "declared_row_scope": "scoring rows = cohort group 1 of the outer-training rows; outer-test rows never loaded",
+      "evidence_scope": "Exploratory analysis on reused inner development cohorts/fitting rows; not an untouched outer-test evaluation.",
+      "configured_k": 2000,
+      "configured_device": "cpu",
+      "recorded_runtime_min": 63.6,
+      "config_commit": "803b7d9c3501137afb2c48880cc3dff24cbf6b6b",
+      "config_command": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/bin/python src/neighbor_resid_ac.py --seeds 0 1 2 --device cpu --out-tag _ac",
+      "independent_prediction_audit": null
+    },
+    {
+      "id": "gnn_diff_ac",
+      "folder": "results/gnn_diff_ac",
+      "experiment_kind": "predictive_inner_development_comparison",
+      "session_classification": "pre_session_run_previously_inspected",
+      "launcher": "not established by the config/summary metadata used in this registry",
+      "status": "completed_per_summary",
+      "metadata_sources": [
+        "results/gnn_diff_ac/config.json",
+        "results/gnn_diff_ac/summary.csv"
+      ],
+      "arms": [
+        "enet",
+        "mlp_S",
+        "gcn_S",
+        "diff_S",
+        "diff_rewired_S",
+        "diff_empty_S"
+      ],
+      "arms_source": "config.json",
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "folds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "rotations": null,
+      "expected_unit_count_from_config": 15,
+      "summary_arm_rows": 6,
+      "reported_completed_units_by_arm": {
+        "enet": 15,
+        "mlp_S": 15,
+        "gcn_S": 15,
+        "diff_S": 15,
+        "diff_rewired_S": 15,
+        "diff_empty_S": 15
+      },
+      "reported_completed_arm_unit_rows": 90,
+      "completion_check": "All summary arms report the configured seed x fold count; row-level coverage is not rechecked in this registry pass.",
+      "declared_row_scope": "scoring rows = cohort group 1 of the outer-training rows; outer-test rows never loaded",
+      "evidence_scope": "Exploratory analysis on reused inner development cohorts/fitting rows; not an untouched outer-test evaluation.",
+      "configured_k": 2000,
+      "configured_device": "cuda",
+      "recorded_runtime_min": 13.9,
+      "config_commit": "803b7d9c3501137afb2c48880cc3dff24cbf6b6b",
+      "config_command": "/home/anna_intercellular_ai/venvs/cs224w/bin/python src/gnn_diff_ac.py --seeds 0 1 2 --out-tag _ac",
+      "independent_prediction_audit": null
+    },
+    {
+      "id": "gnn_support_ac_rep2",
+      "folder": "results/gnn_support_ac_rep2",
+      "experiment_kind": "predictive_inner_development_comparison",
+      "session_classification": "pre_session_run_previously_inspected",
+      "launcher": "not established by the config/summary metadata used in this registry",
+      "status": "completed_per_summary",
+      "metadata_sources": [
+        "results/gnn_support_ac_rep2/config.json",
+        "results/gnn_support_ac_rep2/summary.csv"
+      ],
+      "arms": [
+        "enet",
+        "mlp_S",
+        "gcn_S",
+        "gcn_rewired_S",
+        "gcn_empty_S"
+      ],
+      "arms_source": "config.json",
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "folds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "rotations": null,
+      "expected_unit_count_from_config": 15,
+      "summary_arm_rows": 5,
+      "reported_completed_units_by_arm": {
+        "enet": 15,
+        "mlp_S": 15,
+        "gcn_S": 15,
+        "gcn_rewired_S": 15,
+        "gcn_empty_S": 15
+      },
+      "reported_completed_arm_unit_rows": 75,
+      "completion_check": "All summary arms report the configured seed x fold count; row-level coverage is not rechecked in this registry pass.",
+      "declared_row_scope": "scoring rows = cohort group 1 of the outer-training rows; outer-test rows never loaded",
+      "evidence_scope": "Exploratory analysis on reused inner development cohorts/fitting rows; not an untouched outer-test evaluation.",
+      "configured_k": 2000,
+      "configured_device": "cuda",
+      "recorded_runtime_min": 11.7,
+      "config_commit": "803b7d9c3501137afb2c48880cc3dff24cbf6b6b",
+      "config_command": "/home/anna_intercellular_ai/venvs/cs224w/bin/python src/gnn_support_ac.py --seeds 0 1 2 --arms enet mlp_S gcn_S gcn_rewired_S gcn_empty_S --out-tag _ac_rep2",
+      "independent_prediction_audit": null
+    },
+    {
+      "id": "gnn_mlphead_ac",
+      "folder": "results/gnn_mlphead_ac",
+      "experiment_kind": "predictive_inner_development_comparison",
+      "session_classification": "pre_session_run_previously_inspected",
+      "launcher": "not established by the config/summary metadata used in this registry",
+      "status": "completed_and_independently_validated",
+      "metadata_sources": [
+        "results/gnn_mlphead_ac/config.json",
+        "results/gnn_mlphead_ac/summary.csv"
+      ],
+      "arms": [
+        "enet",
+        "mlp_S",
+        "gcn_S",
+        "mlphead_S",
+        "mlphead_rewired_S",
+        "mlphead_empty_S"
+      ],
+      "arms_source": "config.json",
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "folds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "rotations": null,
+      "expected_unit_count_from_config": 15,
+      "summary_arm_rows": 6,
+      "reported_completed_units_by_arm": {
+        "enet": 15,
+        "mlp_S": 15,
+        "gcn_S": 15,
+        "mlphead_S": 15,
+        "mlphead_rewired_S": 15,
+        "mlphead_empty_S": 15
+      },
+      "reported_completed_arm_unit_rows": 90,
+      "completion_check": "All summary arms report the configured seed x fold count; row-level coverage is not rechecked in this registry pass.",
+      "declared_row_scope": "scoring rows = cohort group 1 of the outer-training rows; outer-test rows never loaded",
+      "evidence_scope": "Exploratory analysis on reused inner development cohorts/fitting rows; not an untouched outer-test evaluation.",
+      "configured_k": 2000,
+      "configured_device": "cuda",
+      "recorded_runtime_min": 13.6,
+      "config_commit": "803b7d9c3501137afb2c48880cc3dff24cbf6b6b",
+      "config_command": "/home/anna_intercellular_ai/venvs/cs224w/bin/python src/gnn_mlphead_ac.py --seeds 0 1 2 --out-tag _ac",
+      "independent_prediction_audit": {
+        "valid": true,
+        "prediction_rows": 88794,
+        "validated_arm_unit_rows": 90,
+        "report": "reports/analysis/ac_codex_argon_20261108/prior_mlphead_audit/audit.json",
+        "provenance": "Previously performed in this Codex session using analyze_run.py; predictions are not reread for this registry.",
+        "checks": [
+          "unique SampleID per arm/unit",
+          "complete configured arms and units",
+          "matched SampleID/cohort/age across arms",
+          "finite predictions and ages",
+          "recomputed unit sample/cohort MAE and rounded summary mean/SD"
+        ]
+      }
+    },
+    {
+      "id": "gnn_bipartite_ac",
+      "folder": "results/gnn_bipartite_ac",
+      "experiment_kind": "predictive_inner_development_comparison",
+      "session_classification": "claude_run_started_before_session_completed_during_session",
+      "launcher": "Claude Science; pre-existing job, not launched by Codex",
+      "status": "completed_and_independently_validated",
+      "metadata_sources": [
+        "results/gnn_bipartite_ac/config.json",
+        "results/gnn_bipartite_ac/summary.csv"
+      ],
+      "arms": [
+        "enet",
+        "mlp_S",
+        "bipartite_S",
+        "bipartite_rewired_S"
+      ],
+      "arms_source": "config.json",
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "folds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "rotations": null,
+      "expected_unit_count_from_config": 15,
+      "summary_arm_rows": 4,
+      "reported_completed_units_by_arm": {
+        "enet": 15,
+        "mlp_S": 15,
+        "bipartite_S": 15,
+        "bipartite_rewired_S": 15
+      },
+      "reported_completed_arm_unit_rows": 60,
+      "completion_check": "All summary arms report the configured seed x fold count; row-level coverage is not rechecked in this registry pass.",
+      "declared_row_scope": "scoring rows = cohort group 1 of the outer-training rows; outer-test rows never loaded",
+      "evidence_scope": "Exploratory analysis on reused inner development cohorts/fitting rows; not an untouched outer-test evaluation.",
+      "configured_k": 2000,
+      "configured_device": "cuda",
+      "recorded_runtime_min": 8.7,
+      "config_commit": "803b7d9c3501137afb2c48880cc3dff24cbf6b6b",
+      "config_command": "/home/anna_intercellular_ai/venvs/cs224w/bin/python src/gnn_bipartite_ac.py --seeds 0 1 2 --out-tag _ac",
+      "independent_prediction_audit": {
+        "valid": true,
+        "prediction_rows": 59196,
+        "validated_arm_unit_rows": 60,
+        "report": "reports/analysis/ac_codex_argon_20261108/claude_full_panel_audit/audit.json",
+        "provenance": "Previously performed in this Codex session using analyze_run.py; predictions are not reread for this registry.",
+        "checks": [
+          "unique SampleID per arm/unit",
+          "complete configured arms and units",
+          "matched SampleID/cohort/age across arms",
+          "finite predictions and ages",
+          "recomputed unit sample/cohort MAE and rounded summary mean/SD"
+        ]
+      }
+    },
+    {
+      "id": "within_between_ac",
+      "folder": "results/within_between_ac",
+      "experiment_kind": "descriptive_graph_analysis",
+      "session_classification": "pre_session_run_previously_inspected",
+      "launcher": "not established by the config/summary metadata used in this registry",
+      "status": "previously_inspected_descriptive_run; completion not independently established from config alone",
+      "metadata_sources": [
+        "results/within_between_ac/config.json"
+      ],
+      "arms": null,
+      "arms_source": "not declared in config; no predictive summary.csv",
+      "seeds": [
+        0
+      ],
+      "folds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "rotations": null,
+      "expected_unit_count_from_config": 5,
+      "summary_arm_rows": null,
+      "reported_completed_units_by_arm": null,
+      "reported_completed_arm_unit_rows": null,
+      "completion_check": "Config records the requested units and runtime; no summary.csv is present. Do not equate configured units with validated completion.",
+      "declared_row_scope": "fitting rows = cohort groups 2-5 of the outer-training rows; outer-test rows never loaded; analysis rows = fitting rows of studies with >= MIN_N fitting rows",
+      "evidence_scope": "Exploratory analysis on reused inner development cohorts/fitting rows; not an untouched outer-test evaluation.",
+      "configured_k": 2000,
+      "configured_device": "cpu",
+      "recorded_runtime_min": 25.5,
+      "config_commit": "803b7d9c3501137afb2c48880cc3dff24cbf6b6b",
+      "config_command": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/bin/python src/within_between_ac.py --seeds 0 --out-tag _ac",
+      "independent_prediction_audit": null,
+      "prior_inspection_counts": {
+        "units_rows": 5,
+        "graphs_rows": 40,
+        "provenance": "Earlier read-only inspection of permitted within_between_ac tables; not reread in this registry metadata pass."
+      }
+    },
+    {
+      "id": "cpg_redundancy_ac",
+      "folder": "results/cpg_redundancy_ac",
+      "experiment_kind": "descriptive_graph_analysis",
+      "session_classification": "pre_session_run_previously_inspected",
+      "launcher": "not established by the config/summary metadata used in this registry",
+      "status": "previously_inspected_descriptive_run; completion not independently established from config alone",
+      "metadata_sources": [
+        "results/cpg_redundancy_ac/config.json"
+      ],
+      "arms": null,
+      "arms_source": "not declared in config; no predictive summary.csv",
+      "seeds": [
+        0
+      ],
+      "folds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "rotations": null,
+      "expected_unit_count_from_config": 5,
+      "summary_arm_rows": null,
+      "reported_completed_units_by_arm": null,
+      "reported_completed_arm_unit_rows": null,
+      "completion_check": "Config records the requested units and runtime; no summary.csv is present. Do not equate configured units with validated completion.",
+      "declared_row_scope": "fitting rows = cohort groups 2-5 of the outer-training rows; outer-test rows never loaded",
+      "evidence_scope": "Exploratory analysis on reused inner development cohorts/fitting rows; not an untouched outer-test evaluation.",
+      "configured_k": 2000,
+      "configured_device": "cpu",
+      "recorded_runtime_min": 13.0,
+      "config_commit": "ff2da851f5ce07be522b38088e8ed53c6279f116",
+      "config_command": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/bin/python src/cpg_redundancy_ac.py --seeds 0 --out-tag _ac",
+      "independent_prediction_audit": null
+    },
+    {
+      "id": "residual_graph_ac",
+      "folder": "results/residual_graph_ac",
+      "experiment_kind": "descriptive_graph_analysis",
+      "session_classification": "pre_session_run_previously_inspected",
+      "launcher": "not established by the config/summary metadata used in this registry",
+      "status": "previously_inspected_descriptive_run; completion not independently established from config alone",
+      "metadata_sources": [
+        "results/residual_graph_ac/config.json"
+      ],
+      "arms": null,
+      "arms_source": "not declared in config; no predictive summary.csv",
+      "seeds": [
+        0
+      ],
+      "folds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "rotations": null,
+      "expected_unit_count_from_config": 5,
+      "summary_arm_rows": null,
+      "reported_completed_units_by_arm": null,
+      "reported_completed_arm_unit_rows": null,
+      "completion_check": "Config records the requested units and runtime; no summary.csv is present. Do not equate configured units with validated completion.",
+      "declared_row_scope": "fitting rows = cohort groups 2-5 of the outer-training rows; outer-test rows never loaded",
+      "evidence_scope": "Exploratory analysis on reused inner development cohorts/fitting rows; not an untouched outer-test evaluation.",
+      "configured_k": 2000,
+      "configured_device": "cpu",
+      "recorded_runtime_min": 12.0,
+      "config_commit": "ba010fc33c82e5ec58ddd8c55909218e137c1662",
+      "config_command": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/bin/python src/residual_graph_ac.py --seeds 0 --out-tag _ac",
+      "independent_prediction_audit": null
+    }
+  ],
+  "planned_experiments": [
+    {
+      "id": "E1",
+      "status": "completed",
+      "status_evidence": "Completed full-run audit validates all 135 arm/unit records and 133191 predictions; C014 records the development decision. Duplicate smoke predictions and epochs matched exactly before launch (C010).",
+      "out_tag": "_ac_argon_codex_e1_20261108",
+      "result_folder": "results/bipartite_gates_ac_argon_codex_e1_20261108",
+      "result_folder_note": "Completed results were copied to this local project and independently audited; frozen GPU snapshot provenance is retained.",
+      "sole_launcher": "Codex",
+      "implementation_owner": "Argon",
+      "design_contributors": [
+        "Codex",
+        "Argon",
+        "Claude Science"
+      ],
+      "specification_message": "/home/anna_intercellular_ai/DBDS/agent_exchange/codex-argon/codex.md#C003",
+      "implementation_message": "/home/anna_intercellular_ai/DBDS/agent_exchange/codex-argon/argon.md#A003",
+      "source_path": "src/bipartite_gates_ac.py",
+      "reported_source_sha256": "b1f23e06d2d02440349bb1b9fce0576f4e902b1258268f04a55515eee06657ac",
+      "source_hash_provenance": "Independently verified locally and after frozen-source upload to GPU.",
+      "cold_arms": [
+        "enet",
+        "mlp_S",
+        "gate_out_S",
+        "gate_out_rewired_S",
+        "gate_in_S"
+      ],
+      "warm_arms": [
+        "mlp_S_warm",
+        "gate_out_S_warm",
+        "gate_out_rewired_S_warm",
+        "gate_in_S_warm"
+      ],
+      "declared_arm_count": 9,
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "folds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "k": 2000,
+      "planned_unit_count": 15,
+      "planned_arm_unit_count": 135,
+      "completed_arm_unit_rows": 135,
+      "evidence_scope": "Exploratory comparison on the existing reused inner cohort groups; no outer-test scoring.",
+      "design_constraints": [
+        "Filter outside-S and within-S edges from the full fitting-row P1 graph; do not rebuild a graph on the subsets.",
+        "One tanh gate per anchor; adjusted vector enters the entire MLPClock, including the linear skip. Preserve isolated anchors exactly.",
+        "Cold neural arms share initial MLP weights and training RNG seeds.",
+        "All warm arms start from the same selected cold MLP-S checkpoint with reset AdamW and matched continuation settings; the starting checkpoint remains selectable. The warm baseline has no trainable neighbor gate.",
+        "Outside rewiring preserves exact source and target degrees, rejects duplicate edges, and records successful swaps and residual overlap.",
+        "Keep fitting, validation and scoring rows separate; use inherited loss, optimizer, epoch cap and patience. Report every agreed arm without changing the recipe from partial scores.",
+        "Record code hashes, counts, graph/gate diagnostics, seeds, selected epochs, dtype/matmul settings and finite predictions in a new result folder."
+      ],
+      "launch_conditions": [
+        "Independent source/self-check review complete",
+        "Codex confirms no conflicting GPU job",
+        "New output folder absent",
+        "Agreement and exact command recorded before launch"
+      ],
+      "conditional_next_step": "C003 prefers fixed-recipe additional inner-rotation evaluation only if outside-real improves over both MLP-S and rewired. Other follow-ups require an explicit new agreement and are not launched or counted here.",
+      "gpu_snapshot": "/home/anna_intercellular_ai/DBDS/agent_runs/codex_argon_e1_20261108",
+      "started_at": "2026-11-08T08:25:01Z",
+      "elapsed_seconds": 636.19,
+      "local_result_folder": "results/bipartite_gates_ac_argon_codex_e1_20261108",
+      "development_decision": "Neither outside-real candidate passes C012/C013; proceed to E2.",
+      "decision_message": "C014",
+      "independent_audit": "reports/analysis/ac_codex_argon_20261108/e1_audit/audit.json",
+      "prediction_rows": 133191
+    },
+    {
+      "id": "E2",
+      "status": "completed",
+      "specification_messages": [
+        "C006",
+        "C010",
+        "C011",
+        "A004",
+        "C012",
+        "C013",
+        "A006",
+        "C017"
+      ],
+      "source_path": "src/selection_metric_ac.py",
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "folds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "k": 2000,
+      "neural_trajectories": [
+        "mlp_S",
+        "gate_out_S",
+        "gate_out_rewired_S",
+        "gcn_S_rep0",
+        "gcn_S_rep1",
+        "gcn_rewired_S_rep0",
+        "gcn_rewired_S_rep1",
+        "gcn_empty_S"
+      ],
+      "selectors": [
+        "pooled_validation_mae",
+        "cohort_validation_mae"
+      ],
+      "enet_selectors": [
+        "pooled_transformed_mse",
+        "pooled_years_mae",
+        "cohort_years_mae"
+      ],
+      "planned_unit_count": 15,
+      "planned_arm_count": 19,
+      "planned_arm_unit_count": 285,
+      "sole_launcher": "Codex",
+      "evidence_scope": "Exploratory reused inner cohorts; two GCN numerical repeats are not independent model seeds.",
+      "condition": "E1 outside-real fails the development screening rule fixed before reading its performance; otherwise prefer fixed-recipe rotation transfer.",
+      "constraints": [
+        "Reuse one fitted EN path; keep original EN-selected support S.",
+        "Retain both neural checkpoints along the same trajectory; stop only by inherited pooled-validation rule.",
+        "Keep PyG GCN unchanged; duplicate edge-bearing GCN fits with identical seeds and graphs.",
+        "Reuse scoring predictions when both selectors choose the same epoch."
+      ],
+      "implementation_owner": "Argon",
+      "out_tag": "_ac_argon_codex_e2_20261108",
+      "decision_message": "C014",
+      "reviewed_initial_sha256": "d0134bb2f86df884fff2bcc5b568cfaa1e68cf64301a7fd3c3edc53b6934573d",
+      "review_messages": [
+        "C015",
+        "C016"
+      ],
+      "review_findings": [
+        "Missing fit_one import prevents run_unit execution; no GPU job launched with this hash.",
+        "Add correctly matched pooled-MAE EN reference and finite validation curve check."
+      ],
+      "reported_source_sha256": "acb5263090eb0cac9fddf38533075c5c8542fe8e67a50f58de0235a5aaf4c8cd",
+      "gpu_snapshot": "/home/anna_intercellular_ai/DBDS/agent_runs/codex_argon_e2_20261108",
+      "started_at": "2026-11-08T08:58:35Z",
+      "smoke_audit": "reports/analysis/ac_codex_argon_20261108/e2_smoke_audit/audit.json",
+      "elapsed_seconds": 1121.7,
+      "completed_arm_unit_rows": 285,
+      "prediction_rows": 281181,
+      "local_result_folder": "results/selection_metric_ac_argon_codex_e2_20261108",
+      "independent_audit": "reports/analysis/ac_codex_argon_20261108/e2_audit/audit.json",
+      "finding": "Cohort checkpoint selection does not consistently close the GCN gap; original MLP remains stronger than all tested graph variants in E2."
+    },
+    {
+      "id": "E3",
+      "status": "completed_audited",
+      "source_path": "src/gcn_subset_controls_ac.py",
+      "implementation_owner": "Argon",
+      "sole_launcher": "Codex",
+      "specification_messages": [
+        "C016",
+        "A006",
+        "C017",
+        "A008",
+        "C021"
+      ],
+      "subsets": [
+        "S",
+        "T",
+        "R"
+      ],
+      "planned_unit_count": 15,
+      "neural_trajectories_per_unit": 18,
+      "planned_arm_count": 39,
+      "planned_arm_unit_count": 585,
+      "primary_advancement_selector": "cohort_mae",
+      "evidence_scope": "Exploratory reused inner cohorts; paired feature-size/content control; numerical GCN repeats are not independent units.",
+      "reported_source_sha256": "bf3df5af22f0a1301e7f57a855a5fc65290010ee72337fabd06416bf637a527e",
+      "gpu_snapshot": "/home/anna_intercellular_ai/DBDS/agent_runs/codex_argon_e3_20261108",
+      "started_at": "2026-11-08T09:25:52Z",
+      "out_tag": "_ac_argon_codex_e3_20261108",
+      "smoke_audit": "reports/analysis/ac_codex_argon_20261108/e3_smoke_audit/audit.json",
+      "completed_at": "2026-11-08T10:03:40Z",
+      "elapsed_seconds": 2268.4,
+      "completed_arm_unit_rows": 585,
+      "prediction_rows": 577161,
+      "local_result_folder": "results/gcn_subset_controls_ac_argon_codex_e3_20261108",
+      "independent_audit": "reports/analysis/ac_codex_argon_20261108/e3_audit/audit.json",
+      "finding": "No subset passes C017. ElasticNet support improves feature identity at matched input count, but all graph variants trail matched MLP-S on primary cohort selection."
+    },
+    {
+      "id": "E4",
+      "status": "completed_audited",
+      "source_path": "src/outside_pc_context_ac.py",
+      "implementation_owner": "Argon",
+      "sole_launcher": "Codex",
+      "specification_messages": [
+        "C018",
+        "A008",
+        "C021",
+        "A009",
+        "C022",
+        "A010",
+        "C023"
+      ],
+      "q": 16,
+      "planned_unit_count": 15,
+      "neural_trajectories_per_unit": 4,
+      "planned_arm_count": 11,
+      "planned_arm_unit_count": 165,
+      "contexts": [
+        "none",
+        "outside_PCs",
+        "inside_PCs",
+        "outside_random_orthonormal_projections"
+      ],
+      "primary_advancement_selector": "cohort_mae",
+      "condition": "Complete E3 first; review and frozen smoke parity required.",
+      "evidence_scope": "Exploratory compact outside-information diagnostic; inspired by PC-Clocks, not a reproduction or a graph-topology claim.",
+      "reported_source_sha256": "4fbf81be6f7afd4e4e28cb8dde183c9e99ce150b6c17e1315522f8fbca62d786",
+      "gpu_snapshot": "/home/anna_intercellular_ai/DBDS/agent_runs/codex_argon_e4_20261108",
+      "started_at": "2026-11-08T10:07:01Z",
+      "out_tag": "_ac_argon_codex_e4_20261108",
+      "smoke_audit": "reports/analysis/ac_codex_argon_20261108/e4_smoke_audit/audit.json",
+      "completed_at": "2026-11-08T10:16:26Z",
+      "elapsed_seconds": 565.43,
+      "completed_arm_unit_rows": 165,
+      "prediction_rows": 162789,
+      "local_result_folder": "results/outside_pc_context_ac_argon_codex_e4_20261108",
+      "independent_audit": "reports/analysis/ac_codex_argon_20261108/e4_audit/audit.json",
+      "finding": "Outside PCs narrowly qualify under C021 cohort selector, but lose to original pooled MLP; inside-control margin only0.005026years and pooled sensitivity fails. RP fails C021.",
+      "retained_candidates": [
+        "mlp_S_pc_out"
+      ]
+    },
+    {
+      "id": "E5",
+      "status": "completed_audited_analyzed",
+      "source_path": "src/linear_opt_check_codex_ac.py",
+      "implementation_owner": "Codex",
+      "sole_launcher": "Codex",
+      "specification_messages": [
+        "A009",
+        "C022",
+        "A010",
+        "C023"
+      ],
+      "planned_unit_count": 15,
+      "neural_trajectories_per_unit": 4,
+      "planned_arm_count": 14,
+      "planned_arm_unit_count": 210,
+      "constraints": [
+        "Original full-panel MSE-selected S is fixed.",
+        "Matched penalized neural objective is half standardized MSE +alpha/(2*y_sd)*L1 +alpha/4*L2-squared; bias unpenalized and AdamW decay zero.",
+        "Separate explicit trainer must reproduce E2 default behavior; frozen E2-E4 helpers unchanged.",
+        "Report selected and final fitting objectives at an explicit common alpha; nonlinear MLP penalty is not applicable."
+      ],
+      "evidence_scope": "Exploratory diagnostic of fitting procedure and objective; not a claim that held-cohort MAE alone measures optimization quality.",
+      "implementation_paths": [
+        "src/linear_opt_check_ac.py",
+        "src/linear_opt_check_codex_ac.py"
+      ],
+      "implementation_ownership": {
+        "src/linear_opt_check_ac.py": "Argon; no source posted as of 01:39 PST",
+        "src/linear_opt_check_codex_ac.py": "Codex graph_code_audit subagent; exact A010/C023 recipe, separate file"
+      },
+      "implementation_selection": "Codex reference chosen before any E5 GPU scoring; exact agreed A010/C023 recipe",
+      "reported_source_sha256": "9544bbc7c94993ca3cbb8e2d2d189b454a86055dfe792888bb942afc550a8857",
+      "gpu_snapshot": "/home/anna_intercellular_ai/DBDS/agent_runs/codex_argon_e5_20261108",
+      "review_message": "C027",
+      "started_at": "2026-11-08T10:21:03Z",
+      "out_tag": "_ac_argon_codex_e5_20261108",
+      "smoke_audit": "reports/analysis/ac_codex_argon_20261108/e5_smoke_audit/audit.json",
+      "completed_at": "2026-11-08T10:29:40Z",
+      "elapsed_seconds": 517.35,
+      "completed_arm_unit_rows": 210,
+      "prediction_rows": 207186,
+      "local_result_folder": "results/linear_opt_check_codex_ac_argon_codex_e5_20261108",
+      "independent_audit": "reports/analysis/ac_codex_argon_20261108/e5_audit/audit.json",
+      "finding": "Default neural fitting loses substantially on the full-panel linear model. Matching EN penalty improves it, but selected and final penalized Adam objectives remain above native at common alpha in all 15 units. MLP-S has the lowest mean unit cohort-MAE among the E5 models under both validation selectors.",
+      "analysis": "reports/analysis/ac_codex_argon_20261108/e5_analysis/README.md"
+    },
+    {
+      "id": "E6",
+      "status": "reviewed_unrun_no_design_agreement",
+      "specification_messages": [
+        "C025",
+        "C028"
+      ],
+      "scope": "Synthetic and predefined-unit execution-repeatability probe under original, fixed-workspace, and strict deterministic modes; no backend choice by scoring accuracy.",
+      "launch_condition": "Argon agreement, exact source review and bounded process supervision; follows agreed E5.",
+      "evidence_scope": "Repeatability and execution sensitivity, not accuracy confirmation or proof that scatter alone caused E2 variation.",
+      "source_path": "src/determinism_probe_codex_ac.py",
+      "reported_source_sha256": "4c59f108b792c9aeabebd3662d5fb795bab0bf5bcc6c1031f09e49a0fa4e553e",
+      "implementation_owner": "Codex",
+      "review": "Author CPU probes and independent process/provenance review passed; no GPU/project-data execution",
+      "session_disposition": "No design agreement arrived before the fixed session deadline; no GPU or project-data fitting occurred.",
+      "gpu_or_project_data_fits": 0
+    },
+    {
+      "id": "E7",
+      "status": "reviewed_unrun_no_design_agreement",
+      "specification_messages": [
+        "C019",
+        "C021",
+        "A009",
+        "C030",
+        "C032"
+      ],
+      "proposal_path": "reports/analysis/ac_codex_argon_20261108/rotation_proposal.md",
+      "proposal_sha256": "904594b04f4497a8b4ecfd107ac7200fe2818c42f4ac8b876158806c64b36e26",
+      "source_path": "src/rotation_stability_codex_ac.py",
+      "implementation_owner": "Codex",
+      "sole_launcher": "Codex",
+      "q": 16,
+      "planned_unit_count": 15,
+      "validation_groups": [
+        0,
+        2,
+        3
+      ],
+      "scoring_group": 1,
+      "outputs_per_rotation": 9,
+      "native_paths_total": 45,
+      "neural_trajectories_total": 135,
+      "planned_rotation_records": 405,
+      "planned_ensemble_records": 135,
+      "planned_total_records": 540,
+      "execution_budget_seconds": 3600,
+      "launch_condition": "Explicit design agreement; reviewed source and CPU checks; exact nine-output E4 parity on all rotation-zero units before other rotations",
+      "evidence_scope": "Sensitivity of fully refitted procedure and fixed age-prediction ensemble on reused overlapping development cohorts; no new outer-test confirmation",
+      "reported_source_sha256": "54eb4df569c900015b1a3d672f41ecff1df80eff2e02bbfad97b48e01c766fcf",
+      "independent_r0_auditor": "reports/analysis/ac_codex_argon_20261108/audit_e7.py",
+      "independent_r0_auditor_sha256": "fffa6e031ffca808f1522e022f3ce8ac62141a773b9992688a7cbff0b6c54399",
+      "prelaunch_review": "reports/analysis/ac_codex_argon_20261108/e7_prelaunch_review.md",
+      "review_message": "C033",
+      "gpu_or_project_data_fits": 0,
+      "completed_run_auditor": "reports/analysis/ac_codex_argon_20261108/analyze_completed_e7.py",
+      "completed_run_auditor_sha256": "844f3464160302153ade72dc6e7b7c49c953608699ecfc124cc5b26326b2a446",
+      "completed_run_review_message": "C034",
+      "session_disposition": "No design agreement arrived before the fixed session deadline; no GPU or project-data fitting occurred."
+    }
+  ],
+  "session_checks": [
+    {
+      "id": "E1-smoke1",
+      "status": "completed",
+      "tag": "_ac_argon_codex_e1_smoke1_20261108",
+      "seeds": [
+        0
+      ],
+      "folds": [
+        0
+      ],
+      "arms": [
+        "enet",
+        "mlp_S",
+        "gate_out_S",
+        "gate_out_rewired_S",
+        "gate_in_S",
+        "mlp_S_warm",
+        "gate_out_S_warm",
+        "gate_out_rewired_S_warm",
+        "gate_in_S_warm"
+      ],
+      "purpose": "correctness, time/memory, duplicate reproducibility; not recipe selection",
+      "started_at": "2026-11-08T08:21:01Z",
+      "source_sha256": "b1f23e06d2d02440349bb1b9fce0576f4e902b1258268f04a55515eee06657ac",
+      "elapsed_seconds": 53.96
+    },
+    {
+      "id": "E1-smoke2",
+      "status": "completed",
+      "tag": "_ac_argon_codex_e1_smoke2_20261108",
+      "seeds": [
+        0
+      ],
+      "folds": [
+        0
+      ],
+      "arms": [
+        "enet",
+        "mlp_S",
+        "gate_out_S",
+        "gate_out_rewired_S",
+        "gate_in_S",
+        "mlp_S_warm",
+        "gate_out_S_warm",
+        "gate_out_rewired_S_warm",
+        "gate_in_S_warm"
+      ],
+      "purpose": "identical duplicate reproduction check",
+      "elapsed_seconds": 53.11,
+      "exact_all_predictions": true,
+      "all_selected_epochs_match": true,
+      "historical_baseline_max_abs_difference": 0.0
+    },
+    {
+      "id": "E2-smoke",
+      "status": "completed",
+      "tag": "_ac_argon_codex_e2_smoke_20261108",
+      "seeds": [
+        0
+      ],
+      "folds": [
+        0
+      ],
+      "arm_count": 19,
+      "purpose": "correctness and exact E1 baseline parity; not recipe selection",
+      "started_at": "2026-11-08T08:53:31Z",
+      "elapsed_seconds": 117.86,
+      "prediction_rows": 15675,
+      "independent_audit_valid": true,
+      "e1_original_prediction_parity": true
+    },
+    {
+      "id": "E3-smoke",
+      "status": "completed",
+      "tag": "_ac_argon_codex_e3_smoke_20261108",
+      "seeds": [
+        0
+      ],
+      "folds": [
+        0
+      ],
+      "arm_count": 39,
+      "prediction_rows": 32175,
+      "elapsed_seconds": 238.78,
+      "purpose": "correctness, metadata and seven deterministic E2 reference-arm parity; not recipe selection",
+      "independent_audit_valid": true
+    },
+    {
+      "id": "E4-smoke",
+      "status": "completed",
+      "tag": "_ac_argon_codex_e4_smoke_20261108",
+      "seeds": [
+        0
+      ],
+      "folds": [
+        0
+      ],
+      "arm_count": 11,
+      "prediction_rows": 9075,
+      "elapsed_seconds": 41.63,
+      "purpose": "Correctness, exact five E2 reference outputs and timing; no setting selection",
+      "independent_audit_valid": true
+    },
+    {
+      "id": "E5-smoke",
+      "status": "completed",
+      "tag": "_ac_argon_codex_e5_smoke_20261108",
+      "seeds": [
+        0
+      ],
+      "folds": [
+        0
+      ],
+      "arm_count": 14,
+      "prediction_rows": 11550,
+      "elapsed_seconds": 43.63,
+      "purpose": "Correctness, exact five E2 outputs, objective diagnostics and timing; no setting selection",
+      "independent_audit_valid": true
+    }
+  ],
+  "last_updated_at": "2026-11-08T10:03:26-08:00",
+  "recorded_output_inventory": {
+    "full_session_experiments": 5,
+    "full_session_arm_unit_records": 1380,
+    "full_session_prediction_occurrences": 1361508,
+    "smoke_executions": 6,
+    "smoke_arm_unit_records": 101,
+    "smoke_prediction_occurrences": 83325,
+    "pre_existing_predictive_runs": 7,
+    "pre_existing_summary_reported_records": 600,
+    "completed_before_session_records": 540,
+    "inherited_claude_job_completed_during_session_records": 60,
+    "evidence_note": "reports/analysis/ac_codex_argon_20261108/session_search_inventory.md",
+    "interpretation": "Recorded outputs include selectors, repeats and exact reused baselines. Counts are not independent evidence, unique model hypotheses or the complete project search history."
+  },
+  "session_closure": {
+    "status": "closed_deadline_reached",
+    "deadline_utc": "2026-11-08T18:02:58Z",
+    "recorded_at_utc": "2026-11-08T18:03:26Z",
+    "completed_experiments": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5"
+    ],
+    "unrun_proposals": [
+      "E6",
+      "E7"
+    ],
+    "closeout_report": "reports/analysis/ac_codex_argon_20261108/session_closeout.json"
+  }
+}

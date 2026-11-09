@@ -1,0 +1,91 @@
+{
+  "absolute_deadline_utc": "2026-11-09T08:58:46+00:00",
+  "candidate_indices": {
+    "dense": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "enet": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "mean": [
+      0
+    ],
+    "pca": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "real": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "rew0": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "rew1": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  "dependencies_sha256": "55cc444b98668c9b4441208d199fa37ab47758f93aebada6a61eb8b50fb4da98",
+  "execution_cap_seconds": 5400,
+  "global_all_selections_before_scoring": true,
+  "input_metadata_sha256": "77e6aeb1b45e843a064f5f04eba6e2910b20f5d0725009693831c9069353b2c8",
+  "methods": [
+    "real",
+    "rew0",
+    "rew1",
+    "dense",
+    "enet",
+    "pca",
+    "mean"
+  ],
+  "numeric_dtype": "float64",
+  "original_dtype": "float32",
+  "parent_e14_audit_sha256": "a31014bd9eba227d2dc6391212370ab614458f5866a8744de3df05b245259662",
+  "plan_sha256": "d9fa3e8633430ac9b0da8444dd1cc0be5b5e591ecbac9692f28c569e39631043",
+  "preflight_reads_beta_values": false,
+  "raw_observation_mask_bitorder": "little",
+  "scope_units": {
+    "full": 15,
+    "smoke": 1
+  },
+  "selected_scoring_prediction_values": {
+    "full": 8949640,
+    "smoke": 1051050
+  },
+  "source_sha256": {
+    "config.py": "23ecb2aa9c1d57dcdb917de11f7dc55c6a81b87b39680cb24ebf948d0ff64bf7",
+    "masked_probe_ac.py": "b5588673049a618caa13dfde69ce82221d8310149da8259cc4d79c676a34d0ed",
+    "masked_probe_context_ac.py": "3b76a97915b0d575d8a4cdfef6aaa3152f654619a97d5d93a2e4f5c6faafa690"
+  },
+  "standardized_metric": "clipped squared beta error / observed-fitting target SD squared; undefined for constant/SD<1e-6 targets",
+  "target_panel_tasks": {
+    "full": 2037,
+    "smoke": 277
+  }
+}

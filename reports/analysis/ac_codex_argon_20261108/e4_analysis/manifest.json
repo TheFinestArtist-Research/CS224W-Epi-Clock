@@ -1,0 +1,23 @@
+{
+  "run": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/outside_pc_context_ac_argon_codex_e4_20261108",
+  "audit": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_codex_argon_20261108/e4_audit/audit.json",
+  "audit_sha256": "8d8a3fe0bfd4a8f452b937c5c21cb11ea078e458f925b81002455a889e21c40e",
+  "input_sha256": {
+    "config.json": "3f1fa0486f91f351cc3b42e949b779b09ba896ec6f0c85d30d7b69425b6d2249",
+    "predictions.csv.gz": "0916ddc07ddddeed76e5649c63c9cfbd474f994761dde7b5be22d6d1aeecd8cf",
+    "units.csv": "74ee4b3f3f3e5691559bb8897d3449b6e23f0c7e6d0daf25a34ad79d0a5ce24e",
+    "summary.csv": "eda694afb1eb7c1bfc5991a9db5e4b2e128b183f7b00484fdedd67f5532c1fbe"
+  },
+  "analysis_sha256": "1055255b27d866665b67f90e5f17c602dcbebffde5bea6b174cbc2ebcc50e474",
+  "source_sha256": "4fbf81be6f7afd4e4e28cb8dde183c9e99ce150b6c17e1315522f8fbca62d786",
+  "selection_metric_sha256": "acb5263090eb0cac9fddf38533075c5c8542fe8e67a50f58de0235a5aaf4c8cd",
+  "generated_at_UTC": "2026-11-08T10:17:56.431250+00:00",
+  "units": 15,
+  "arm_units": 165,
+  "prediction_rows": 162789,
+  "decision_rule": "C021",
+  "no_smoke_performance_read": true,
+  "passing_e4_audit_required": true,
+  "current_metrics_recomputed": true,
+  "note": "Hashes bind this analysis to completed inputs. The existing audit stored no input hashes; current completeness, metric and structural checks were repeated here."
+}

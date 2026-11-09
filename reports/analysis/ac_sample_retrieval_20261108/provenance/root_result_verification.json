@@ -1,0 +1,69 @@
+{
+  "recorded_at": "2026-11-09T01:41:40.946288+00:00",
+  "audit_sha256": "a31014bd9eba227d2dc6391212370ab614458f5866a8744de3df05b245259662",
+  "prediction_rows": 192387,
+  "arm_units": 195,
+  "max_absolute_cohort_metric_difference": 8.881784197001252e-16,
+  "max_absolute_sample_metric_difference": 8.881784197001252e-16,
+  "primary_comparisons_recomputed": {
+    "mlp_S__sel_pooled": {
+      "mean": 0.020470158090561994,
+      "seed_means": {
+        "0": 0.0032064732088739056,
+        "1": 0.07437682412445312,
+        "2": -0.01617282306164105
+      }
+    },
+    "mlp_S_knn32_mlp_pred__sel_pooled": {
+      "mean": 0.007734249418841739,
+      "seed_means": {
+        "0": 0.002829524864307231,
+        "1": 0.020294504663446934,
+        "2": 7.871872877105446e-05
+      }
+    },
+    "mlp_S_knn32_scalar_b_target__sel_pooled": {
+      "mean": 0.013538477904421893,
+      "seed_means": {
+        "0": -0.010603766910510437,
+        "1": 0.0751992947997759,
+        "2": -0.023980094175999778
+      }
+    },
+    "mlp_S_knn32_cohort_mean_target__sel_pooled": {
+      "mean": 0.0076219426190406855,
+      "seed_means": {
+        "0": -0.006224486686079533,
+        "1": 0.03798329390973203,
+        "2": -0.00889297936653044
+      }
+    },
+    "mlp_S_knn32_target_perm0__sel_pooled": {
+      "mean": 0.00672183343429363,
+      "seed_means": {
+        "0": -0.007259964171897249,
+        "1": 0.03624884257285314,
+        "2": -0.008823378098075008
+      }
+    },
+    "mlp_S_knn32_target_perm1__sel_pooled": {
+      "mean": 0.01263129426700941,
+      "seed_means": {
+        "0": -0.0062248734609362975,
+        "1": 0.05522871422427382,
+        "2": -0.011109957962309291
+      }
+    },
+    "mlp_S_global_target_mean__sel_pooled": {
+      "mean": -0.011003500976600506,
+      "seed_means": {
+        "0": -0.010945934518490486,
+        "1": -0.028561836301402986,
+        "2": 0.006497267890091951
+      }
+    }
+  },
+  "mean_sample_difference_vs_MLP": 0.011440684057309743,
+  "fixed_screen_pass": false,
+  "scope": "Root recomputed completed prediction metrics and fixed comparisons with pandas, separately from the independent auditor and reporting functions. No fitting or model-selection changes."
+}

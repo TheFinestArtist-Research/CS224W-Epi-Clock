@@ -1,0 +1,4 @@
+subset,repeat_0_passes_C017,repeat_1_passes_C017,meets_C017_exploratory_screen,both_repeats_lower_than_original_MLP_S_pooled,additional_reference_changes_frozen_rule
+S,False,False,False,False,False
+T,False,False,False,False,False
+R,False,False,False,False,False

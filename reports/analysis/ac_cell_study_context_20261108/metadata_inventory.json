@@ -1,0 +1,59 @@
+{
+  "scope": "Feature availability and estimate-quality inventory only; no ages, predictions or fitting.",
+  "samples": 7418,
+  "studies": 46,
+  "tissue_counts": {
+    "Blood": 7418
+  },
+  "platform_counts": {
+    "450K": 4133,
+    "EPIC": 2989,
+    "EPICv2": 296
+  },
+  "cell_label_counts": {
+    "Whole blood": 4927,
+    "PBMC": 1119,
+    "PBL": 626,
+    "Buffy coat": 385,
+    "CD4+ T cells": 112,
+    "CD8+ T cells": 106,
+    "CD14+ Monocytes": 30,
+    "CD19+ B cells": 29,
+    "CD56+ NK cells": 26,
+    "CD4+ Naive T cells": 23,
+    "CD8+ Naive T cells": 19,
+    "Granulocytes": 10,
+    "Neutrophils": 6
+  },
+  "gender_counts": {
+    "F": 3733,
+    "M": 3555,
+    "U": 130
+  },
+  "references": {
+    "reinius": {
+      "complete_fraction_rows": 7418,
+      "max_abs_fraction_sum_minus_one": 4.377216100692749e-08,
+      "existing_quality_pass_rows": 5846,
+      "marker_cpg_count_min": 216,
+      "marker_cpg_count_max": 222
+    },
+    "salas": {
+      "complete_fraction_rows": 7418,
+      "max_abs_fraction_sum_minus_one": 4.470348358154297e-08,
+      "existing_quality_pass_rows": 4383,
+      "marker_cpg_count_min": 109,
+      "marker_cpg_count_max": 113
+    }
+  },
+  "input_sha256": {
+    "train_common_samples.tsv": "295abe1506e8f10dc76aa3e99f8489a1350a1372dc73d8c8a161d6fd53ae7e83",
+    "cell_composition_train.parquet": "880696649a5e60ca420161fa09b82879302291db8a9eb77df748d01930d680d4"
+  },
+  "caveats": [
+    "Fractions are estimates from methylation, not measured blood counts.",
+    "The existing quality flag and reference choice are historical project choices, not newly fitted inside each proposed split.",
+    "Distribution and reference-fit diagnostics can reflect biology as well as technical variation.",
+    "No study or sample is excluded by this inventory."
+  ]
+}

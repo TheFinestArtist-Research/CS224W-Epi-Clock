@@ -1,0 +1,7 @@
+seed,fold,permutation,role,n_rows,n_cohorts,moved_indices,changed_vectors,singleton_cohorts
+0,0,0,fit,4051,18,4034,4032,0
+0,0,0,val,1027,10,1015,1008,0
+0,0,0,score,825,8,821,821,0
+0,0,1,fit,4051,18,4024,4020,0
+0,0,1,val,1027,10,1016,1005,0
+0,0,1,score,825,8,817,817,0

@@ -1,0 +1,8 @@
+{
+  "recorded_at": "2026-11-09T02:47:01.587443+00:00",
+  "draft_sha256": "4cf3b3627ff825cb26ad5d61de829155c3356de32be7ec273622b9e2f3b3781e",
+  "plan_sha256": "d9fa3e8633430ac9b0da8444dd1cc0be5b5e591ecbac9692f28c569e39631043",
+  "claude_agreement": "299bf10e-498a-5ddc-97d4-1c9b502dc0dc",
+  "argon_agreement": "f372b3cb-a716-5f4f-8855-698eef7daa44",
+  "both_exact_draft_agreements_read_and_acknowledged": true
+}

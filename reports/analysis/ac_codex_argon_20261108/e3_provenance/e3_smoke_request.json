@@ -1,0 +1,38 @@
+{
+  "job_id": "e3_smoke",
+  "created_at": "2026-11-08T09:20:03.700186+00:00",
+  "argv": [
+    "python3",
+    "/home/anna_intercellular_ai/DBDS/agent_runs/codex_argon_e3_20261108/gpu_job.py",
+    "--snapshot",
+    "/home/anna_intercellular_ai/DBDS/agent_runs/codex_argon_e3_20261108",
+    "--job-id",
+    "e3_smoke",
+    "--deadline",
+    "2026-11-08T18:02:58Z",
+    "--max-seconds",
+    "900",
+    "--python",
+    "/home/anna_intercellular_ai/venvs/cs224w/bin/python",
+    "--data",
+    "/home/anna_intercellular_ai/DBDS/Data",
+    "--",
+    "src/gcn_subset_controls_ac.py",
+    "--seeds",
+    "0",
+    "--folds",
+    "0",
+    "--device",
+    "cuda",
+    "--out-tag",
+    "_ac_argon_codex_e3_smoke_20261108"
+  ],
+  "agreement": [
+    "C016",
+    "A006",
+    "C017",
+    "A008",
+    "C021",
+    "C023"
+  ]
+}

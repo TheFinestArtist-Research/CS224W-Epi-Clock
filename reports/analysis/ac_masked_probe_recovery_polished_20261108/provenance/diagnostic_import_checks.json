@@ -1,0 +1,17 @@
+{
+  "checks": [
+    {
+      "relative": "src/diagnose_masked_probe_hybrid_ac.py",
+      "returncode": 0,
+      "stderr": ""
+    },
+    {
+      "relative": "reports/analysis/ac_masked_probe_recovery_20261108/audit.py",
+      "returncode": 0,
+      "stderr": ""
+    }
+  ],
+  "elapsed_seconds": 0.3634309039916843,
+  "snapshot": "/home/anna_intercellular_ai/DBDS/agent_runs/codex_e16_polished_feasibility_20261108",
+  "no_fits": true
+}

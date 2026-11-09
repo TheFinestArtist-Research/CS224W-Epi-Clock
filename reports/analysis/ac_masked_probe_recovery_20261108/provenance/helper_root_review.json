@@ -1,0 +1,15 @@
+{
+  "reviewed_at": "2026-11-09T02:56:01.645998+00:00",
+  "status": "root_source_review_passed",
+  "root_read_entire_helper_and_generated_tests": true,
+  "source_sha256": "b5588673049a618caa13dfde69ce82221d8310149da8259cc4d79c676a34d0ed",
+  "test_sha256": "5dac98adcba10be61ab520bade3b395280cd8b9af98580a0323657c8ffcfc0cd",
+  "plan_sha256": "d9fa3e8633430ac9b0da8444dd1cc0be5b5e591ecbac9692f28c569e39631043",
+  "numerical_checks_reviewed": 10,
+  "generated_execution_charge_seconds": 10,
+  "notes": [
+    "Target-specific observed-label objectives, source/target mean routes, conditional query-only PCA and exact graph selection inspected.",
+    "Dense and local ridge share objective and direct-residual certificates; ElasticNet uses exact target-row alpha_max and warm-started cyclic path.",
+    "Generated checks already passed; no redundant rerun requested. Independent auditor and runner integration remain."
+  ]
+}

@@ -1,0 +1,770 @@
+{"panel_count": 45, "stage": "all_masks_saved", "target_panel_count": 2037, "utc": "2026-11-09T04:55:40.787843+00:00"}
+{"selected_role_blocks": 45, "stage": "all_inputs_saved", "utc": "2026-11-09T04:56:21.237223+00:00"}
+{"fold": 0, "seed": 0, "stage": "unit_fitting_start", "unit_count": 15, "unit_index": 0, "utc": "2026-11-09T04:56:22.685195+00:00"}
+{"fold": 0, "panel": 0, "seed": 0, "stage": "panel_fitting_start", "target_count": 95, "unit_count": 15, "unit_index": 0, "utc": "2026-11-09T04:56:27.914671+00:00"}
+{"fold": 0, "panel": 0, "seed": 0, "stage": "panel_fitting_complete", "unit_count": 15, "unit_index": 0, "utc": "2026-11-09T05:01:19.115885+00:00"}
+{"fold": 0, "panel": 1, "seed": 0, "stage": "panel_fitting_start", "target_count": 96, "unit_count": 15, "unit_index": 0, "utc": "2026-11-09T05:01:19.116524+00:00"}
+{"fold": 0, "panel": 1, "seed": 0, "stage": "panel_fitting_complete", "unit_count": 15, "unit_index": 0, "utc": "2026-11-09T05:05:16.135046+00:00"}
+{"fold": 0, "panel": 2, "seed": 0, "stage": "panel_fitting_start", "target_count": 86, "unit_count": 15, "unit_index": 0, "utc": "2026-11-09T05:05:16.135692+00:00"}
+{"fold": 0, "panel": 2, "seed": 0, "stage": "panel_fitting_complete", "unit_count": 15, "unit_index": 0, "utc": "2026-11-09T05:09:31.691358+00:00"}
+{"candidate_index": 0, "fold": 0, "method": "mean", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:09:31.763878+00:00"}
+{"candidate_index": 1, "fold": 0, "method": "real", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:09:32.440003+00:00"}
+{"candidate_index": 2, "fold": 0, "method": "real", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:09:33.107315+00:00"}
+{"candidate_index": 3, "fold": 0, "method": "real", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:09:33.783507+00:00"}
+{"candidate_index": 4, "fold": 0, "method": "real", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:09:34.459017+00:00"}
+{"candidate_index": 5, "fold": 0, "method": "real", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:09:35.126486+00:00"}
+{"candidate_index": 1, "fold": 0, "method": "rew0", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:09:36.277269+00:00"}
+{"candidate_index": 2, "fold": 0, "method": "rew0", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:09:36.949380+00:00"}
+{"candidate_index": 3, "fold": 0, "method": "rew0", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:09:37.641355+00:00"}
+{"candidate_index": 4, "fold": 0, "method": "rew0", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:09:38.307408+00:00"}
+{"candidate_index": 5, "fold": 0, "method": "rew0", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:09:38.978546+00:00"}
+{"candidate_index": 1, "fold": 0, "method": "rew1", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:09:40.102426+00:00"}
+{"candidate_index": 2, "fold": 0, "method": "rew1", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:09:40.770763+00:00"}
+{"candidate_index": 3, "fold": 0, "method": "rew1", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:09:41.438388+00:00"}
+{"candidate_index": 4, "fold": 0, "method": "rew1", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:09:42.112950+00:00"}
+{"candidate_index": 5, "fold": 0, "method": "rew1", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:09:42.769335+00:00"}
+{"candidate_index": 1, "fold": 0, "method": "dense", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:09:44.646235+00:00"}
+{"candidate_index": 2, "fold": 0, "method": "dense", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:09:46.066242+00:00"}
+{"candidate_index": 3, "fold": 0, "method": "dense", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:09:47.474135+00:00"}
+{"candidate_index": 4, "fold": 0, "method": "dense", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:09:48.895176+00:00"}
+{"candidate_index": 5, "fold": 0, "method": "dense", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:09:50.319419+00:00"}
+{"candidate_index": 1, "fold": 0, "method": "enet", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:09:52.153927+00:00"}
+{"candidate_index": 2, "fold": 0, "method": "enet", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:09:53.609623+00:00"}
+{"candidate_index": 3, "fold": 0, "method": "enet", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:09:55.046615+00:00"}
+{"candidate_index": 4, "fold": 0, "method": "enet", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:09:56.484619+00:00"}
+{"candidate_index": 1, "fold": 0, "method": "pca", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:09:57.117434+00:00"}
+{"candidate_index": 2, "fold": 0, "method": "pca", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:09:57.382827+00:00"}
+{"candidate_index": 3, "fold": 0, "method": "pca", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:09:57.654471+00:00"}
+{"candidate_index": 4, "fold": 0, "method": "pca", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:09:57.919548+00:00"}
+{"fold": 0, "seed": 0, "stage": "unit_validation_choices_complete", "utc": "2026-11-09T05:09:58.365235+00:00"}
+{"fold": 1, "seed": 0, "stage": "unit_fitting_start", "unit_count": 15, "unit_index": 1, "utc": "2026-11-09T05:09:58.605798+00:00"}
+{"fold": 1, "panel": 0, "seed": 0, "stage": "panel_fitting_start", "target_count": 35, "unit_count": 15, "unit_index": 1, "utc": "2026-11-09T05:10:02.671574+00:00"}
+{"fold": 1, "panel": 0, "seed": 0, "stage": "panel_fitting_complete", "unit_count": 15, "unit_index": 1, "utc": "2026-11-09T05:12:33.600607+00:00"}
+{"fold": 1, "panel": 1, "seed": 0, "stage": "panel_fitting_start", "target_count": 30, "unit_count": 15, "unit_index": 1, "utc": "2026-11-09T05:12:33.601088+00:00"}
+{"fold": 1, "panel": 1, "seed": 0, "stage": "panel_fitting_complete", "unit_count": 15, "unit_index": 1, "utc": "2026-11-09T05:14:13.676473+00:00"}
+{"fold": 1, "panel": 2, "seed": 0, "stage": "panel_fitting_start", "target_count": 37, "unit_count": 15, "unit_index": 1, "utc": "2026-11-09T05:14:13.677184+00:00"}
+{"fold": 1, "panel": 2, "seed": 0, "stage": "panel_fitting_complete", "unit_count": 15, "unit_index": 1, "utc": "2026-11-09T05:16:28.544589+00:00"}
+{"candidate_index": 0, "fold": 1, "method": "mean", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:16:28.630238+00:00"}
+{"candidate_index": 1, "fold": 1, "method": "real", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:16:28.950595+00:00"}
+{"candidate_index": 2, "fold": 1, "method": "real", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:16:29.275878+00:00"}
+{"candidate_index": 3, "fold": 1, "method": "real", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:16:29.592789+00:00"}
+{"candidate_index": 4, "fold": 1, "method": "real", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:16:29.906621+00:00"}
+{"candidate_index": 5, "fold": 1, "method": "real", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:16:30.220950+00:00"}
+{"candidate_index": 1, "fold": 1, "method": "rew0", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:16:30.718637+00:00"}
+{"candidate_index": 2, "fold": 1, "method": "rew0", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:16:31.037134+00:00"}
+{"candidate_index": 3, "fold": 1, "method": "rew0", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:16:31.368831+00:00"}
+{"candidate_index": 4, "fold": 1, "method": "rew0", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:16:31.688230+00:00"}
+{"candidate_index": 5, "fold": 1, "method": "rew0", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:16:32.000842+00:00"}
+{"candidate_index": 1, "fold": 1, "method": "rew1", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:16:32.516137+00:00"}
+{"candidate_index": 2, "fold": 1, "method": "rew1", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:16:32.835158+00:00"}
+{"candidate_index": 3, "fold": 1, "method": "rew1", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:16:33.150833+00:00"}
+{"candidate_index": 4, "fold": 1, "method": "rew1", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:16:33.478403+00:00"}
+{"candidate_index": 5, "fold": 1, "method": "rew1", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:16:33.791816+00:00"}
+{"candidate_index": 1, "fold": 1, "method": "dense", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:16:34.611394+00:00"}
+{"candidate_index": 2, "fold": 1, "method": "dense", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:16:35.241825+00:00"}
+{"candidate_index": 3, "fold": 1, "method": "dense", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:16:35.890471+00:00"}
+{"candidate_index": 4, "fold": 1, "method": "dense", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:16:36.538630+00:00"}
+{"candidate_index": 5, "fold": 1, "method": "dense", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:16:37.157438+00:00"}
+{"candidate_index": 1, "fold": 1, "method": "enet", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:16:37.974706+00:00"}
+{"candidate_index": 2, "fold": 1, "method": "enet", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:16:38.607966+00:00"}
+{"candidate_index": 3, "fold": 1, "method": "enet", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:16:39.229898+00:00"}
+{"candidate_index": 4, "fold": 1, "method": "enet", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:16:39.868056+00:00"}
+{"candidate_index": 1, "fold": 1, "method": "pca", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:16:40.523030+00:00"}
+{"candidate_index": 2, "fold": 1, "method": "pca", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:16:41.010999+00:00"}
+{"candidate_index": 3, "fold": 1, "method": "pca", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:16:41.494391+00:00"}
+{"candidate_index": 4, "fold": 1, "method": "pca", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:16:41.987326+00:00"}
+{"fold": 1, "seed": 0, "stage": "unit_validation_choices_complete", "utc": "2026-11-09T05:16:42.185485+00:00"}
+{"fold": 2, "seed": 0, "stage": "unit_fitting_start", "unit_count": 15, "unit_index": 2, "utc": "2026-11-09T05:16:42.407194+00:00"}
+{"fold": 2, "panel": 0, "seed": 0, "stage": "panel_fitting_start", "target_count": 39, "unit_count": 15, "unit_index": 2, "utc": "2026-11-09T05:16:46.000608+00:00"}
+{"fold": 2, "panel": 0, "seed": 0, "stage": "panel_fitting_complete", "unit_count": 15, "unit_index": 2, "utc": "2026-11-09T05:18:05.079902+00:00"}
+{"fold": 2, "panel": 1, "seed": 0, "stage": "panel_fitting_start", "target_count": 42, "unit_count": 15, "unit_index": 2, "utc": "2026-11-09T05:18:05.080393+00:00"}
+{"fold": 2, "panel": 1, "seed": 0, "stage": "panel_fitting_complete", "unit_count": 15, "unit_index": 2, "utc": "2026-11-09T05:19:46.164959+00:00"}
+{"fold": 2, "panel": 2, "seed": 0, "stage": "panel_fitting_start", "target_count": 39, "unit_count": 15, "unit_index": 2, "utc": "2026-11-09T05:19:46.165564+00:00"}
+{"fold": 2, "panel": 2, "seed": 0, "stage": "panel_fitting_complete", "unit_count": 15, "unit_index": 2, "utc": "2026-11-09T05:21:13.086152+00:00"}
+{"candidate_index": 0, "fold": 2, "method": "mean", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:21:13.159192+00:00"}
+{"candidate_index": 1, "fold": 2, "method": "real", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:21:13.484101+00:00"}
+{"candidate_index": 2, "fold": 2, "method": "real", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:21:13.801941+00:00"}
+{"candidate_index": 3, "fold": 2, "method": "real", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:21:14.118992+00:00"}
+{"candidate_index": 4, "fold": 2, "method": "real", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:21:14.435721+00:00"}
+{"candidate_index": 5, "fold": 2, "method": "real", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:21:14.754711+00:00"}
+{"candidate_index": 1, "fold": 2, "method": "rew0", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:21:15.273127+00:00"}
+{"candidate_index": 2, "fold": 2, "method": "rew0", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:21:15.593773+00:00"}
+{"candidate_index": 3, "fold": 2, "method": "rew0", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:21:15.913392+00:00"}
+{"candidate_index": 4, "fold": 2, "method": "rew0", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:21:16.228233+00:00"}
+{"candidate_index": 5, "fold": 2, "method": "rew0", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:21:16.543475+00:00"}
+{"candidate_index": 1, "fold": 2, "method": "rew1", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:21:17.052914+00:00"}
+{"candidate_index": 2, "fold": 2, "method": "rew1", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:21:17.382211+00:00"}
+{"candidate_index": 3, "fold": 2, "method": "rew1", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:21:17.701283+00:00"}
+{"candidate_index": 4, "fold": 2, "method": "rew1", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:21:18.021822+00:00"}
+{"candidate_index": 5, "fold": 2, "method": "rew1", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:21:18.337580+00:00"}
+{"candidate_index": 1, "fold": 2, "method": "dense", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:21:19.161365+00:00"}
+{"candidate_index": 2, "fold": 2, "method": "dense", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:21:19.806521+00:00"}
+{"candidate_index": 3, "fold": 2, "method": "dense", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:21:20.444657+00:00"}
+{"candidate_index": 4, "fold": 2, "method": "dense", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:21:21.081629+00:00"}
+{"candidate_index": 5, "fold": 2, "method": "dense", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:21:21.729722+00:00"}
+{"candidate_index": 1, "fold": 2, "method": "enet", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:21:22.549384+00:00"}
+{"candidate_index": 2, "fold": 2, "method": "enet", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:21:23.184396+00:00"}
+{"candidate_index": 3, "fold": 2, "method": "enet", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:21:23.836751+00:00"}
+{"candidate_index": 4, "fold": 2, "method": "enet", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:21:24.473478+00:00"}
+{"candidate_index": 1, "fold": 2, "method": "pca", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:21:24.767331+00:00"}
+{"candidate_index": 2, "fold": 2, "method": "pca", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:21:24.911191+00:00"}
+{"candidate_index": 3, "fold": 2, "method": "pca", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:21:25.058387+00:00"}
+{"candidate_index": 4, "fold": 2, "method": "pca", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:21:25.203633+00:00"}
+{"fold": 2, "seed": 0, "stage": "unit_validation_choices_complete", "utc": "2026-11-09T05:21:25.390389+00:00"}
+{"fold": 3, "seed": 0, "stage": "unit_fitting_start", "unit_count": 15, "unit_index": 3, "utc": "2026-11-09T05:21:25.613376+00:00"}
+{"fold": 3, "panel": 0, "seed": 0, "stage": "panel_fitting_start", "target_count": 52, "unit_count": 15, "unit_index": 3, "utc": "2026-11-09T05:21:29.282499+00:00"}
+{"fold": 3, "panel": 0, "seed": 0, "stage": "panel_fitting_complete", "unit_count": 15, "unit_index": 3, "utc": "2026-11-09T05:23:47.675568+00:00"}
+{"fold": 3, "panel": 1, "seed": 0, "stage": "panel_fitting_start", "target_count": 60, "unit_count": 15, "unit_index": 3, "utc": "2026-11-09T05:23:47.676051+00:00"}
+{"fold": 3, "panel": 1, "seed": 0, "stage": "panel_fitting_complete", "unit_count": 15, "unit_index": 3, "utc": "2026-11-09T05:26:06.476276+00:00"}
+{"fold": 3, "panel": 2, "seed": 0, "stage": "panel_fitting_start", "target_count": 51, "unit_count": 15, "unit_index": 3, "utc": "2026-11-09T05:26:06.476778+00:00"}
+{"fold": 3, "panel": 2, "seed": 0, "stage": "panel_fitting_complete", "unit_count": 15, "unit_index": 3, "utc": "2026-11-09T05:28:34.931346+00:00"}
+{"candidate_index": 0, "fold": 3, "method": "mean", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:28:35.002180+00:00"}
+{"candidate_index": 1, "fold": 3, "method": "real", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:28:35.453584+00:00"}
+{"candidate_index": 2, "fold": 3, "method": "real", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:28:35.890926+00:00"}
+{"candidate_index": 3, "fold": 3, "method": "real", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:28:36.332775+00:00"}
+{"candidate_index": 4, "fold": 3, "method": "real", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:28:36.780636+00:00"}
+{"candidate_index": 5, "fold": 3, "method": "real", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:28:37.217710+00:00"}
+{"candidate_index": 1, "fold": 3, "method": "rew0", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:28:37.948051+00:00"}
+{"candidate_index": 2, "fold": 3, "method": "rew0", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:28:38.388282+00:00"}
+{"candidate_index": 3, "fold": 3, "method": "rew0", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:28:38.822519+00:00"}
+{"candidate_index": 4, "fold": 3, "method": "rew0", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:28:39.257098+00:00"}
+{"candidate_index": 5, "fold": 3, "method": "rew0", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:28:39.688321+00:00"}
+{"candidate_index": 1, "fold": 3, "method": "rew1", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:28:40.388513+00:00"}
+{"candidate_index": 2, "fold": 3, "method": "rew1", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:28:40.819261+00:00"}
+{"candidate_index": 3, "fold": 3, "method": "rew1", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:28:41.248659+00:00"}
+{"candidate_index": 4, "fold": 3, "method": "rew1", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:28:41.678817+00:00"}
+{"candidate_index": 5, "fold": 3, "method": "rew1", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:28:42.113316+00:00"}
+{"candidate_index": 1, "fold": 3, "method": "dense", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:28:43.265276+00:00"}
+{"candidate_index": 2, "fold": 3, "method": "dense", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:28:44.166827+00:00"}
+{"candidate_index": 3, "fold": 3, "method": "dense", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:28:45.040294+00:00"}
+{"candidate_index": 4, "fold": 3, "method": "dense", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:28:45.919490+00:00"}
+{"candidate_index": 5, "fold": 3, "method": "dense", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:28:46.810922+00:00"}
+{"candidate_index": 1, "fold": 3, "method": "enet", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:28:47.937941+00:00"}
+{"candidate_index": 2, "fold": 3, "method": "enet", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:28:48.817656+00:00"}
+{"candidate_index": 3, "fold": 3, "method": "enet", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:28:49.686173+00:00"}
+{"candidate_index": 4, "fold": 3, "method": "enet", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:28:50.565484+00:00"}
+{"candidate_index": 1, "fold": 3, "method": "pca", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:28:50.931453+00:00"}
+{"candidate_index": 2, "fold": 3, "method": "pca", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:28:51.090732+00:00"}
+{"candidate_index": 3, "fold": 3, "method": "pca", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:28:51.252338+00:00"}
+{"candidate_index": 4, "fold": 3, "method": "pca", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:28:51.412199+00:00"}
+{"fold": 3, "seed": 0, "stage": "unit_validation_choices_complete", "utc": "2026-11-09T05:28:51.668891+00:00"}
+{"fold": 4, "seed": 0, "stage": "unit_fitting_start", "unit_count": 15, "unit_index": 4, "utc": "2026-11-09T05:28:51.878683+00:00"}
+{"fold": 4, "panel": 0, "seed": 0, "stage": "panel_fitting_start", "target_count": 25, "unit_count": 15, "unit_index": 4, "utc": "2026-11-09T05:28:55.502256+00:00"}
+{"fold": 4, "panel": 0, "seed": 0, "stage": "panel_fitting_complete", "unit_count": 15, "unit_index": 4, "utc": "2026-11-09T05:30:03.510678+00:00"}
+{"fold": 4, "panel": 1, "seed": 0, "stage": "panel_fitting_start", "target_count": 19, "unit_count": 15, "unit_index": 4, "utc": "2026-11-09T05:30:03.511155+00:00"}
+{"fold": 4, "panel": 1, "seed": 0, "stage": "panel_fitting_complete", "unit_count": 15, "unit_index": 4, "utc": "2026-11-09T05:30:35.538127+00:00"}
+{"fold": 4, "panel": 2, "seed": 0, "stage": "panel_fitting_start", "target_count": 24, "unit_count": 15, "unit_index": 4, "utc": "2026-11-09T05:30:35.538599+00:00"}
+{"fold": 4, "panel": 2, "seed": 0, "stage": "panel_fitting_complete", "unit_count": 15, "unit_index": 4, "utc": "2026-11-09T05:31:35.062783+00:00"}
+{"candidate_index": 0, "fold": 4, "method": "mean", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:31:35.113018+00:00"}
+{"candidate_index": 1, "fold": 4, "method": "real", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:31:35.294885+00:00"}
+{"candidate_index": 2, "fold": 4, "method": "real", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:31:35.469674+00:00"}
+{"candidate_index": 3, "fold": 4, "method": "real", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:31:35.659705+00:00"}
+{"candidate_index": 4, "fold": 4, "method": "real", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:31:35.836883+00:00"}
+{"candidate_index": 5, "fold": 4, "method": "real", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:31:36.010221+00:00"}
+{"candidate_index": 1, "fold": 4, "method": "rew0", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:31:36.294057+00:00"}
+{"candidate_index": 2, "fold": 4, "method": "rew0", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:31:36.467955+00:00"}
+{"candidate_index": 3, "fold": 4, "method": "rew0", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:31:36.653688+00:00"}
+{"candidate_index": 4, "fold": 4, "method": "rew0", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:31:36.828310+00:00"}
+{"candidate_index": 5, "fold": 4, "method": "rew0", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:31:37.001938+00:00"}
+{"candidate_index": 1, "fold": 4, "method": "rew1", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:31:37.285834+00:00"}
+{"candidate_index": 2, "fold": 4, "method": "rew1", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:31:37.467119+00:00"}
+{"candidate_index": 3, "fold": 4, "method": "rew1", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:31:37.653571+00:00"}
+{"candidate_index": 4, "fold": 4, "method": "rew1", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:31:37.828753+00:00"}
+{"candidate_index": 5, "fold": 4, "method": "rew1", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:31:38.003028+00:00"}
+{"candidate_index": 1, "fold": 4, "method": "dense", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:31:38.441159+00:00"}
+{"candidate_index": 2, "fold": 4, "method": "dense", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:31:38.782476+00:00"}
+{"candidate_index": 3, "fold": 4, "method": "dense", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:31:39.106796+00:00"}
+{"candidate_index": 4, "fold": 4, "method": "dense", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:31:39.437342+00:00"}
+{"candidate_index": 5, "fold": 4, "method": "dense", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:31:39.767617+00:00"}
+{"candidate_index": 1, "fold": 4, "method": "enet", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:31:40.192162+00:00"}
+{"candidate_index": 2, "fold": 4, "method": "enet", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:31:40.519961+00:00"}
+{"candidate_index": 3, "fold": 4, "method": "enet", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:31:40.850351+00:00"}
+{"candidate_index": 4, "fold": 4, "method": "enet", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:31:41.179245+00:00"}
+{"candidate_index": 1, "fold": 4, "method": "pca", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:31:41.411588+00:00"}
+{"candidate_index": 2, "fold": 4, "method": "pca", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:31:41.565687+00:00"}
+{"candidate_index": 3, "fold": 4, "method": "pca", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:31:41.721430+00:00"}
+{"candidate_index": 4, "fold": 4, "method": "pca", "seed": 0, "stage": "validation_prediction", "utc": "2026-11-09T05:31:41.875618+00:00"}
+{"fold": 4, "seed": 0, "stage": "unit_validation_choices_complete", "utc": "2026-11-09T05:31:41.996283+00:00"}
+{"fold": 0, "seed": 1, "stage": "unit_fitting_start", "unit_count": 15, "unit_index": 5, "utc": "2026-11-09T05:31:42.230376+00:00"}
+{"fold": 0, "panel": 0, "seed": 1, "stage": "panel_fitting_start", "target_count": 75, "unit_count": 15, "unit_index": 5, "utc": "2026-11-09T05:31:45.826385+00:00"}
+{"fold": 0, "panel": 0, "seed": 1, "stage": "panel_fitting_complete", "unit_count": 15, "unit_index": 5, "utc": "2026-11-09T05:34:41.647367+00:00"}
+{"fold": 0, "panel": 1, "seed": 1, "stage": "panel_fitting_start", "target_count": 71, "unit_count": 15, "unit_index": 5, "utc": "2026-11-09T05:34:41.647909+00:00"}
+{"fold": 0, "panel": 1, "seed": 1, "stage": "panel_fitting_complete", "unit_count": 15, "unit_index": 5, "utc": "2026-11-09T05:37:47.734452+00:00"}
+{"fold": 0, "panel": 2, "seed": 1, "stage": "panel_fitting_start", "target_count": 60, "unit_count": 15, "unit_index": 5, "utc": "2026-11-09T05:37:47.734931+00:00"}
+{"fold": 0, "panel": 2, "seed": 1, "stage": "panel_fitting_complete", "unit_count": 15, "unit_index": 5, "utc": "2026-11-09T05:40:24.417845+00:00"}
+{"candidate_index": 0, "fold": 0, "method": "mean", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:40:24.498215+00:00"}
+{"candidate_index": 1, "fold": 0, "method": "real", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:40:25.123441+00:00"}
+{"candidate_index": 2, "fold": 0, "method": "real", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:40:25.734008+00:00"}
+{"candidate_index": 3, "fold": 0, "method": "real", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:40:26.340928+00:00"}
+{"candidate_index": 4, "fold": 0, "method": "real", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:40:26.958363+00:00"}
+{"candidate_index": 5, "fold": 0, "method": "real", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:40:27.569881+00:00"}
+{"candidate_index": 1, "fold": 0, "method": "rew0", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:40:28.581597+00:00"}
+{"candidate_index": 2, "fold": 0, "method": "rew0", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:40:29.198979+00:00"}
+{"candidate_index": 3, "fold": 0, "method": "rew0", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:40:29.805989+00:00"}
+{"candidate_index": 4, "fold": 0, "method": "rew0", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:40:30.416915+00:00"}
+{"candidate_index": 5, "fold": 0, "method": "rew0", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:40:31.028106+00:00"}
+{"candidate_index": 1, "fold": 0, "method": "rew1", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:40:32.043940+00:00"}
+{"candidate_index": 2, "fold": 0, "method": "rew1", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:40:32.662833+00:00"}
+{"candidate_index": 3, "fold": 0, "method": "rew1", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:40:33.280660+00:00"}
+{"candidate_index": 4, "fold": 0, "method": "rew1", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:40:33.898050+00:00"}
+{"candidate_index": 5, "fold": 0, "method": "rew1", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:40:34.508532+00:00"}
+{"candidate_index": 1, "fold": 0, "method": "dense", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:40:36.203299+00:00"}
+{"candidate_index": 2, "fold": 0, "method": "dense", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:40:37.493236+00:00"}
+{"candidate_index": 3, "fold": 0, "method": "dense", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:40:38.791384+00:00"}
+{"candidate_index": 4, "fold": 0, "method": "dense", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:40:40.072564+00:00"}
+{"candidate_index": 5, "fold": 0, "method": "dense", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:40:41.363397+00:00"}
+{"candidate_index": 1, "fold": 0, "method": "enet", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:40:43.044780+00:00"}
+{"candidate_index": 2, "fold": 0, "method": "enet", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:40:44.344181+00:00"}
+{"candidate_index": 3, "fold": 0, "method": "enet", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:40:45.627885+00:00"}
+{"candidate_index": 4, "fold": 0, "method": "enet", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:40:46.924636+00:00"}
+{"candidate_index": 1, "fold": 0, "method": "pca", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:40:47.404676+00:00"}
+{"candidate_index": 2, "fold": 0, "method": "pca", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:40:47.575709+00:00"}
+{"candidate_index": 3, "fold": 0, "method": "pca", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:40:47.748774+00:00"}
+{"candidate_index": 4, "fold": 0, "method": "pca", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:40:47.922086+00:00"}
+{"fold": 0, "seed": 1, "stage": "unit_validation_choices_complete", "utc": "2026-11-09T05:40:48.293055+00:00"}
+{"fold": 1, "seed": 1, "stage": "unit_fitting_start", "unit_count": 15, "unit_index": 6, "utc": "2026-11-09T05:40:48.517199+00:00"}
+{"fold": 1, "panel": 0, "seed": 1, "stage": "panel_fitting_start", "target_count": 90, "unit_count": 15, "unit_index": 6, "utc": "2026-11-09T05:40:52.168617+00:00"}
+{"fold": 1, "panel": 0, "seed": 1, "stage": "panel_fitting_complete", "unit_count": 15, "unit_index": 6, "utc": "2026-11-09T05:44:06.243004+00:00"}
+{"fold": 1, "panel": 1, "seed": 1, "stage": "panel_fitting_start", "target_count": 83, "unit_count": 15, "unit_index": 6, "utc": "2026-11-09T05:44:06.243501+00:00"}
+{"fold": 1, "panel": 1, "seed": 1, "stage": "panel_fitting_complete", "unit_count": 15, "unit_index": 6, "utc": "2026-11-09T05:46:48.453061+00:00"}
+{"fold": 1, "panel": 2, "seed": 1, "stage": "panel_fitting_start", "target_count": 85, "unit_count": 15, "unit_index": 6, "utc": "2026-11-09T05:46:48.453836+00:00"}
+{"fold": 1, "panel": 2, "seed": 1, "stage": "panel_fitting_complete", "unit_count": 15, "unit_index": 6, "utc": "2026-11-09T05:50:13.423554+00:00"}
+{"candidate_index": 0, "fold": 1, "method": "mean", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:50:13.496181+00:00"}
+{"candidate_index": 1, "fold": 1, "method": "real", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:50:14.107249+00:00"}
+{"candidate_index": 2, "fold": 1, "method": "real", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:50:14.720336+00:00"}
+{"candidate_index": 3, "fold": 1, "method": "real", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:50:15.317317+00:00"}
+{"candidate_index": 4, "fold": 1, "method": "real", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:50:15.915396+00:00"}
+{"candidate_index": 5, "fold": 1, "method": "real", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:50:16.515310+00:00"}
+{"candidate_index": 1, "fold": 1, "method": "rew0", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:50:17.531759+00:00"}
+{"candidate_index": 2, "fold": 1, "method": "rew0", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:50:18.138335+00:00"}
+{"candidate_index": 3, "fold": 1, "method": "rew0", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:50:18.762236+00:00"}
+{"candidate_index": 4, "fold": 1, "method": "rew0", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:50:19.365366+00:00"}
+{"candidate_index": 5, "fold": 1, "method": "rew0", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:50:19.966473+00:00"}
+{"candidate_index": 1, "fold": 1, "method": "rew1", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:50:21.086630+00:00"}
+{"candidate_index": 2, "fold": 1, "method": "rew1", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:50:21.701846+00:00"}
+{"candidate_index": 3, "fold": 1, "method": "rew1", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:50:22.303111+00:00"}
+{"candidate_index": 4, "fold": 1, "method": "rew1", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:50:22.909383+00:00"}
+{"candidate_index": 5, "fold": 1, "method": "rew1", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:50:23.536105+00:00"}
+{"candidate_index": 1, "fold": 1, "method": "dense", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:50:25.221502+00:00"}
+{"candidate_index": 2, "fold": 1, "method": "dense", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:50:26.486595+00:00"}
+{"candidate_index": 3, "fold": 1, "method": "dense", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:50:27.771301+00:00"}
+{"candidate_index": 4, "fold": 1, "method": "dense", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:50:29.053159+00:00"}
+{"candidate_index": 5, "fold": 1, "method": "dense", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:50:30.337060+00:00"}
+{"candidate_index": 1, "fold": 1, "method": "enet", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:50:31.982715+00:00"}
+{"candidate_index": 2, "fold": 1, "method": "enet", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:50:33.263696+00:00"}
+{"candidate_index": 3, "fold": 1, "method": "enet", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:50:34.540414+00:00"}
+{"candidate_index": 4, "fold": 1, "method": "enet", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:50:35.837146+00:00"}
+{"candidate_index": 1, "fold": 1, "method": "pca", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:50:36.327691+00:00"}
+{"candidate_index": 2, "fold": 1, "method": "pca", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:50:36.507182+00:00"}
+{"candidate_index": 3, "fold": 1, "method": "pca", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:50:36.685624+00:00"}
+{"candidate_index": 4, "fold": 1, "method": "pca", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:50:36.860778+00:00"}
+{"fold": 1, "seed": 1, "stage": "unit_validation_choices_complete", "utc": "2026-11-09T05:50:37.234247+00:00"}
+{"fold": 2, "seed": 1, "stage": "unit_fitting_start", "unit_count": 15, "unit_index": 7, "utc": "2026-11-09T05:50:37.451299+00:00"}
+{"fold": 2, "panel": 0, "seed": 1, "stage": "panel_fitting_start", "target_count": 8, "unit_count": 15, "unit_index": 7, "utc": "2026-11-09T05:50:41.137406+00:00"}
+{"fold": 2, "panel": 0, "seed": 1, "stage": "panel_fitting_complete", "unit_count": 15, "unit_index": 7, "utc": "2026-11-09T05:51:13.084980+00:00"}
+{"fold": 2, "panel": 1, "seed": 1, "stage": "panel_fitting_start", "target_count": 1, "unit_count": 15, "unit_index": 7, "utc": "2026-11-09T05:51:13.085492+00:00"}
+{"fold": 2, "panel": 1, "seed": 1, "stage": "panel_fitting_complete", "unit_count": 15, "unit_index": 7, "utc": "2026-11-09T05:51:15.058047+00:00"}
+{"fold": 2, "panel": 2, "seed": 1, "stage": "panel_fitting_start", "target_count": 7, "unit_count": 15, "unit_index": 7, "utc": "2026-11-09T05:51:15.058470+00:00"}
+{"fold": 2, "panel": 2, "seed": 1, "stage": "panel_fitting_complete", "unit_count": 15, "unit_index": 7, "utc": "2026-11-09T05:51:47.285880+00:00"}
+{"candidate_index": 0, "fold": 2, "method": "mean", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:51:47.344148+00:00"}
+{"candidate_index": 1, "fold": 2, "method": "real", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:51:47.444244+00:00"}
+{"candidate_index": 2, "fold": 2, "method": "real", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:51:47.541585+00:00"}
+{"candidate_index": 3, "fold": 2, "method": "real", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:51:47.638954+00:00"}
+{"candidate_index": 4, "fold": 2, "method": "real", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:51:47.736486+00:00"}
+{"candidate_index": 5, "fold": 2, "method": "real", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:51:47.833318+00:00"}
+{"candidate_index": 1, "fold": 2, "method": "rew0", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:51:47.970279+00:00"}
+{"candidate_index": 2, "fold": 2, "method": "rew0", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:51:48.070446+00:00"}
+{"candidate_index": 3, "fold": 2, "method": "rew0", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:51:48.175988+00:00"}
+{"candidate_index": 4, "fold": 2, "method": "rew0", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:51:48.283556+00:00"}
+{"candidate_index": 5, "fold": 2, "method": "rew0", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:51:48.381941+00:00"}
+{"candidate_index": 1, "fold": 2, "method": "rew1", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:51:48.519819+00:00"}
+{"candidate_index": 2, "fold": 2, "method": "rew1", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:51:48.616538+00:00"}
+{"candidate_index": 3, "fold": 2, "method": "rew1", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:51:48.714660+00:00"}
+{"candidate_index": 4, "fold": 2, "method": "rew1", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:51:48.812813+00:00"}
+{"candidate_index": 5, "fold": 2, "method": "rew1", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:51:48.910014+00:00"}
+{"candidate_index": 1, "fold": 2, "method": "dense", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:51:49.100422+00:00"}
+{"candidate_index": 2, "fold": 2, "method": "dense", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:51:49.255619+00:00"}
+{"candidate_index": 3, "fold": 2, "method": "dense", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:51:49.409039+00:00"}
+{"candidate_index": 4, "fold": 2, "method": "dense", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:51:49.557604+00:00"}
+{"candidate_index": 5, "fold": 2, "method": "dense", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:51:49.705883+00:00"}
+{"candidate_index": 1, "fold": 2, "method": "enet", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:51:49.892294+00:00"}
+{"candidate_index": 2, "fold": 2, "method": "enet", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:51:50.042388+00:00"}
+{"candidate_index": 3, "fold": 2, "method": "enet", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:51:50.194015+00:00"}
+{"candidate_index": 4, "fold": 2, "method": "enet", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:51:50.358352+00:00"}
+{"candidate_index": 1, "fold": 2, "method": "pca", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:51:50.513755+00:00"}
+{"candidate_index": 2, "fold": 2, "method": "pca", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:51:50.641069+00:00"}
+{"candidate_index": 3, "fold": 2, "method": "pca", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:51:50.765080+00:00"}
+{"candidate_index": 4, "fold": 2, "method": "pca", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:51:50.893192+00:00"}
+{"fold": 2, "seed": 1, "stage": "unit_validation_choices_complete", "utc": "2026-11-09T05:51:50.955606+00:00"}
+{"fold": 3, "seed": 1, "stage": "unit_fitting_start", "unit_count": 15, "unit_index": 8, "utc": "2026-11-09T05:51:51.176382+00:00"}
+{"fold": 3, "panel": 0, "seed": 1, "stage": "panel_fitting_start", "target_count": 31, "unit_count": 15, "unit_index": 8, "utc": "2026-11-09T05:51:54.733309+00:00"}
+{"fold": 3, "panel": 0, "seed": 1, "stage": "panel_fitting_complete", "unit_count": 15, "unit_index": 8, "utc": "2026-11-09T05:53:24.180923+00:00"}
+{"fold": 3, "panel": 1, "seed": 1, "stage": "panel_fitting_start", "target_count": 33, "unit_count": 15, "unit_index": 8, "utc": "2026-11-09T05:53:24.181390+00:00"}
+{"fold": 3, "panel": 1, "seed": 1, "stage": "panel_fitting_complete", "unit_count": 15, "unit_index": 8, "utc": "2026-11-09T05:54:48.666897+00:00"}
+{"fold": 3, "panel": 2, "seed": 1, "stage": "panel_fitting_start", "target_count": 26, "unit_count": 15, "unit_index": 8, "utc": "2026-11-09T05:54:48.667356+00:00"}
+{"fold": 3, "panel": 2, "seed": 1, "stage": "panel_fitting_complete", "unit_count": 15, "unit_index": 8, "utc": "2026-11-09T05:56:03.317546+00:00"}
+{"candidate_index": 0, "fold": 3, "method": "mean", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:56:03.372609+00:00"}
+{"candidate_index": 1, "fold": 3, "method": "real", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:56:03.594876+00:00"}
+{"candidate_index": 2, "fold": 3, "method": "real", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:56:03.817396+00:00"}
+{"candidate_index": 3, "fold": 3, "method": "real", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:56:04.055429+00:00"}
+{"candidate_index": 4, "fold": 3, "method": "real", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:56:04.274116+00:00"}
+{"candidate_index": 5, "fold": 3, "method": "real", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:56:04.490007+00:00"}
+{"candidate_index": 1, "fold": 3, "method": "rew0", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:56:04.834788+00:00"}
+{"candidate_index": 2, "fold": 3, "method": "rew0", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:56:05.050669+00:00"}
+{"candidate_index": 3, "fold": 3, "method": "rew0", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:56:05.266902+00:00"}
+{"candidate_index": 4, "fold": 3, "method": "rew0", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:56:05.484157+00:00"}
+{"candidate_index": 5, "fold": 3, "method": "rew0", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:56:05.698156+00:00"}
+{"candidate_index": 1, "fold": 3, "method": "rew1", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:56:06.042109+00:00"}
+{"candidate_index": 2, "fold": 3, "method": "rew1", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:56:06.264895+00:00"}
+{"candidate_index": 3, "fold": 3, "method": "rew1", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:56:06.481016+00:00"}
+{"candidate_index": 4, "fold": 3, "method": "rew1", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:56:06.695991+00:00"}
+{"candidate_index": 5, "fold": 3, "method": "rew1", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:56:06.913171+00:00"}
+{"candidate_index": 1, "fold": 3, "method": "dense", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:56:07.476573+00:00"}
+{"candidate_index": 2, "fold": 3, "method": "dense", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:56:07.905290+00:00"}
+{"candidate_index": 3, "fold": 3, "method": "dense", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:56:08.339182+00:00"}
+{"candidate_index": 4, "fold": 3, "method": "dense", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:56:08.765915+00:00"}
+{"candidate_index": 5, "fold": 3, "method": "dense", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:56:09.192704+00:00"}
+{"candidate_index": 1, "fold": 3, "method": "enet", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:56:09.740474+00:00"}
+{"candidate_index": 2, "fold": 3, "method": "enet", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:56:10.165997+00:00"}
+{"candidate_index": 3, "fold": 3, "method": "enet", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:56:10.692934+00:00"}
+{"candidate_index": 4, "fold": 3, "method": "enet", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:56:11.118846+00:00"}
+{"candidate_index": 1, "fold": 3, "method": "pca", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:56:11.680472+00:00"}
+{"candidate_index": 2, "fold": 3, "method": "pca", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:56:12.146399+00:00"}
+{"candidate_index": 3, "fold": 3, "method": "pca", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:56:12.620145+00:00"}
+{"candidate_index": 4, "fold": 3, "method": "pca", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T05:56:13.088609+00:00"}
+{"fold": 3, "seed": 1, "stage": "unit_validation_choices_complete", "utc": "2026-11-09T05:56:13.231044+00:00"}
+{"fold": 4, "seed": 1, "stage": "unit_fitting_start", "unit_count": 15, "unit_index": 9, "utc": "2026-11-09T05:56:13.428306+00:00"}
+{"fold": 4, "panel": 0, "seed": 1, "stage": "panel_fitting_start", "target_count": 65, "unit_count": 15, "unit_index": 9, "utc": "2026-11-09T05:56:16.818747+00:00"}
+{"fold": 4, "panel": 0, "seed": 1, "stage": "panel_fitting_complete", "unit_count": 15, "unit_index": 9, "utc": "2026-11-09T05:58:38.258396+00:00"}
+{"fold": 4, "panel": 1, "seed": 1, "stage": "panel_fitting_start", "target_count": 69, "unit_count": 15, "unit_index": 9, "utc": "2026-11-09T05:58:38.258875+00:00"}
+{"fold": 4, "panel": 1, "seed": 1, "stage": "panel_fitting_complete", "unit_count": 15, "unit_index": 9, "utc": "2026-11-09T06:01:18.504541+00:00"}
+{"fold": 4, "panel": 2, "seed": 1, "stage": "panel_fitting_start", "target_count": 66, "unit_count": 15, "unit_index": 9, "utc": "2026-11-09T06:01:18.505166+00:00"}
+{"fold": 4, "panel": 2, "seed": 1, "stage": "panel_fitting_complete", "unit_count": 15, "unit_index": 9, "utc": "2026-11-09T06:03:41.975678+00:00"}
+{"candidate_index": 0, "fold": 4, "method": "mean", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T06:03:42.027501+00:00"}
+{"candidate_index": 1, "fold": 4, "method": "real", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T06:03:42.403703+00:00"}
+{"candidate_index": 2, "fold": 4, "method": "real", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T06:03:42.761911+00:00"}
+{"candidate_index": 3, "fold": 4, "method": "real", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T06:03:43.117799+00:00"}
+{"candidate_index": 4, "fold": 4, "method": "real", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T06:03:43.484401+00:00"}
+{"candidate_index": 5, "fold": 4, "method": "real", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T06:03:43.843069+00:00"}
+{"candidate_index": 1, "fold": 4, "method": "rew0", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T06:03:44.435638+00:00"}
+{"candidate_index": 2, "fold": 4, "method": "rew0", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T06:03:44.790336+00:00"}
+{"candidate_index": 3, "fold": 4, "method": "rew0", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T06:03:45.148251+00:00"}
+{"candidate_index": 4, "fold": 4, "method": "rew0", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T06:03:45.512017+00:00"}
+{"candidate_index": 5, "fold": 4, "method": "rew0", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T06:03:45.872904+00:00"}
+{"candidate_index": 1, "fold": 4, "method": "rew1", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T06:03:46.457294+00:00"}
+{"candidate_index": 2, "fold": 4, "method": "rew1", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T06:03:46.816388+00:00"}
+{"candidate_index": 3, "fold": 4, "method": "rew1", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T06:03:47.172885+00:00"}
+{"candidate_index": 4, "fold": 4, "method": "rew1", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T06:03:47.537864+00:00"}
+{"candidate_index": 5, "fold": 4, "method": "rew1", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T06:03:47.913674+00:00"}
+{"candidate_index": 1, "fold": 4, "method": "dense", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T06:03:48.877440+00:00"}
+{"candidate_index": 2, "fold": 4, "method": "dense", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T06:03:49.639307+00:00"}
+{"candidate_index": 3, "fold": 4, "method": "dense", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T06:03:50.391477+00:00"}
+{"candidate_index": 4, "fold": 4, "method": "dense", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T06:03:51.141042+00:00"}
+{"candidate_index": 5, "fold": 4, "method": "dense", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T06:03:51.903867+00:00"}
+{"candidate_index": 1, "fold": 4, "method": "enet", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T06:03:52.860187+00:00"}
+{"candidate_index": 2, "fold": 4, "method": "enet", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T06:03:53.616133+00:00"}
+{"candidate_index": 3, "fold": 4, "method": "enet", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T06:03:54.369825+00:00"}
+{"candidate_index": 4, "fold": 4, "method": "enet", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T06:03:55.115749+00:00"}
+{"candidate_index": 1, "fold": 4, "method": "pca", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T06:03:55.396659+00:00"}
+{"candidate_index": 2, "fold": 4, "method": "pca", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T06:03:55.507798+00:00"}
+{"candidate_index": 3, "fold": 4, "method": "pca", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T06:03:55.634770+00:00"}
+{"candidate_index": 4, "fold": 4, "method": "pca", "seed": 1, "stage": "validation_prediction", "utc": "2026-11-09T06:03:55.745674+00:00"}
+{"fold": 4, "seed": 1, "stage": "unit_validation_choices_complete", "utc": "2026-11-09T06:03:55.949553+00:00"}
+{"fold": 0, "seed": 2, "stage": "unit_fitting_start", "unit_count": 15, "unit_index": 10, "utc": "2026-11-09T06:03:56.176927+00:00"}
+{"fold": 0, "panel": 0, "seed": 2, "stage": "panel_fitting_start", "target_count": 58, "unit_count": 15, "unit_index": 10, "utc": "2026-11-09T06:03:59.697683+00:00"}
+{"fold": 0, "panel": 0, "seed": 2, "stage": "panel_fitting_complete", "unit_count": 15, "unit_index": 10, "utc": "2026-11-09T06:06:10.949855+00:00"}
+{"fold": 0, "panel": 1, "seed": 2, "stage": "panel_fitting_start", "target_count": 65, "unit_count": 15, "unit_index": 10, "utc": "2026-11-09T06:06:10.950413+00:00"}
+{"fold": 0, "panel": 1, "seed": 2, "stage": "panel_fitting_complete", "unit_count": 15, "unit_index": 10, "utc": "2026-11-09T06:08:35.251397+00:00"}
+{"fold": 0, "panel": 2, "seed": 2, "stage": "panel_fitting_start", "target_count": 59, "unit_count": 15, "unit_index": 10, "utc": "2026-11-09T06:08:35.251915+00:00"}
+{"fold": 0, "panel": 2, "seed": 2, "stage": "panel_fitting_complete", "unit_count": 15, "unit_index": 10, "utc": "2026-11-09T06:10:21.678095+00:00"}
+{"candidate_index": 0, "fold": 0, "method": "mean", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:10:21.739429+00:00"}
+{"candidate_index": 1, "fold": 0, "method": "real", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:10:22.160339+00:00"}
+{"candidate_index": 2, "fold": 0, "method": "real", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:10:22.579839+00:00"}
+{"candidate_index": 3, "fold": 0, "method": "real", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:10:22.993654+00:00"}
+{"candidate_index": 4, "fold": 0, "method": "real", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:10:23.410195+00:00"}
+{"candidate_index": 5, "fold": 0, "method": "real", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:10:23.822991+00:00"}
+{"candidate_index": 1, "fold": 0, "method": "rew0", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:10:24.505369+00:00"}
+{"candidate_index": 2, "fold": 0, "method": "rew0", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:10:24.927093+00:00"}
+{"candidate_index": 3, "fold": 0, "method": "rew0", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:10:25.339743+00:00"}
+{"candidate_index": 4, "fold": 0, "method": "rew0", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:10:25.755690+00:00"}
+{"candidate_index": 5, "fold": 0, "method": "rew0", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:10:26.173784+00:00"}
+{"candidate_index": 1, "fold": 0, "method": "rew1", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:10:26.896968+00:00"}
+{"candidate_index": 2, "fold": 0, "method": "rew1", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:10:27.309015+00:00"}
+{"candidate_index": 3, "fold": 0, "method": "rew1", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:10:27.721308+00:00"}
+{"candidate_index": 4, "fold": 0, "method": "rew1", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:10:28.146200+00:00"}
+{"candidate_index": 5, "fold": 0, "method": "rew1", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:10:28.561019+00:00"}
+{"candidate_index": 1, "fold": 0, "method": "dense", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:10:29.694050+00:00"}
+{"candidate_index": 2, "fold": 0, "method": "dense", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:10:30.558302+00:00"}
+{"candidate_index": 3, "fold": 0, "method": "dense", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:10:31.439940+00:00"}
+{"candidate_index": 4, "fold": 0, "method": "dense", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:10:32.290747+00:00"}
+{"candidate_index": 5, "fold": 0, "method": "dense", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:10:33.161508+00:00"}
+{"candidate_index": 1, "fold": 0, "method": "enet", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:10:34.363256+00:00"}
+{"candidate_index": 2, "fold": 0, "method": "enet", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:10:35.217747+00:00"}
+{"candidate_index": 3, "fold": 0, "method": "enet", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:10:36.077213+00:00"}
+{"candidate_index": 4, "fold": 0, "method": "enet", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:10:36.942237+00:00"}
+{"candidate_index": 1, "fold": 0, "method": "pca", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:10:37.323426+00:00"}
+{"candidate_index": 2, "fold": 0, "method": "pca", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:10:37.493416+00:00"}
+{"candidate_index": 3, "fold": 0, "method": "pca", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:10:37.659137+00:00"}
+{"candidate_index": 4, "fold": 0, "method": "pca", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:10:37.824864+00:00"}
+{"fold": 0, "seed": 2, "stage": "unit_validation_choices_complete", "utc": "2026-11-09T06:10:38.100838+00:00"}
+{"fold": 1, "seed": 2, "stage": "unit_fitting_start", "unit_count": 15, "unit_index": 11, "utc": "2026-11-09T06:10:38.318328+00:00"}
+{"fold": 1, "panel": 0, "seed": 2, "stage": "panel_fitting_start", "target_count": 17, "unit_count": 15, "unit_index": 11, "utc": "2026-11-09T06:10:41.618313+00:00"}
+{"fold": 1, "panel": 0, "seed": 2, "stage": "panel_fitting_complete", "unit_count": 15, "unit_index": 11, "utc": "2026-11-09T06:11:24.082987+00:00"}
+{"fold": 1, "panel": 1, "seed": 2, "stage": "panel_fitting_start", "target_count": 11, "unit_count": 15, "unit_index": 11, "utc": "2026-11-09T06:11:24.083585+00:00"}
+{"fold": 1, "panel": 1, "seed": 2, "stage": "panel_fitting_complete", "unit_count": 15, "unit_index": 11, "utc": "2026-11-09T06:11:51.120532+00:00"}
+{"fold": 1, "panel": 2, "seed": 2, "stage": "panel_fitting_start", "target_count": 8, "unit_count": 15, "unit_index": 11, "utc": "2026-11-09T06:11:51.121013+00:00"}
+{"fold": 1, "panel": 2, "seed": 2, "stage": "panel_fitting_complete", "unit_count": 15, "unit_index": 11, "utc": "2026-11-09T06:12:13.793483+00:00"}
+{"candidate_index": 0, "fold": 1, "method": "mean", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:12:13.863886+00:00"}
+{"candidate_index": 1, "fold": 1, "method": "real", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:12:14.021591+00:00"}
+{"candidate_index": 2, "fold": 1, "method": "real", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:12:14.175361+00:00"}
+{"candidate_index": 3, "fold": 1, "method": "real", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:12:14.330029+00:00"}
+{"candidate_index": 4, "fold": 1, "method": "real", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:12:14.486035+00:00"}
+{"candidate_index": 5, "fold": 1, "method": "real", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:12:14.641755+00:00"}
+{"candidate_index": 1, "fold": 1, "method": "rew0", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:12:14.875881+00:00"}
+{"candidate_index": 2, "fold": 1, "method": "rew0", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:12:15.030968+00:00"}
+{"candidate_index": 3, "fold": 1, "method": "rew0", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:12:15.185499+00:00"}
+{"candidate_index": 4, "fold": 1, "method": "rew0", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:12:15.352401+00:00"}
+{"candidate_index": 5, "fold": 1, "method": "rew0", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:12:15.506848+00:00"}
+{"candidate_index": 1, "fold": 1, "method": "rew1", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:12:15.738343+00:00"}
+{"candidate_index": 2, "fold": 1, "method": "rew1", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:12:15.895082+00:00"}
+{"candidate_index": 3, "fold": 1, "method": "rew1", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:12:16.051273+00:00"}
+{"candidate_index": 4, "fold": 1, "method": "rew1", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:12:16.209093+00:00"}
+{"candidate_index": 5, "fold": 1, "method": "rew1", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:12:16.364446+00:00"}
+{"candidate_index": 1, "fold": 1, "method": "dense", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:12:16.720958+00:00"}
+{"candidate_index": 2, "fold": 1, "method": "dense", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:12:16.995119+00:00"}
+{"candidate_index": 3, "fold": 1, "method": "dense", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:12:17.272662+00:00"}
+{"candidate_index": 4, "fold": 1, "method": "dense", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:12:17.570536+00:00"}
+{"candidate_index": 5, "fold": 1, "method": "dense", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:12:17.844925+00:00"}
+{"candidate_index": 1, "fold": 1, "method": "enet", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:12:18.192416+00:00"}
+{"candidate_index": 2, "fold": 1, "method": "enet", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:12:18.469894+00:00"}
+{"candidate_index": 3, "fold": 1, "method": "enet", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:12:18.748044+00:00"}
+{"candidate_index": 4, "fold": 1, "method": "enet", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:12:19.026256+00:00"}
+{"candidate_index": 1, "fold": 1, "method": "pca", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:12:19.213270+00:00"}
+{"candidate_index": 2, "fold": 1, "method": "pca", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:12:19.343681+00:00"}
+{"candidate_index": 3, "fold": 1, "method": "pca", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:12:19.473135+00:00"}
+{"candidate_index": 4, "fold": 1, "method": "pca", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:12:19.641179+00:00"}
+{"fold": 1, "seed": 2, "stage": "unit_validation_choices_complete", "utc": "2026-11-09T06:12:19.735740+00:00"}
+{"fold": 2, "seed": 2, "stage": "unit_fitting_start", "unit_count": 15, "unit_index": 12, "utc": "2026-11-09T06:12:19.946814+00:00"}
+{"fold": 2, "panel": 0, "seed": 2, "stage": "panel_fitting_start", "target_count": 22, "unit_count": 15, "unit_index": 12, "utc": "2026-11-09T06:12:23.374872+00:00"}
+{"fold": 2, "panel": 0, "seed": 2, "stage": "panel_fitting_complete", "unit_count": 15, "unit_index": 12, "utc": "2026-11-09T06:13:25.287947+00:00"}
+{"fold": 2, "panel": 1, "seed": 2, "stage": "panel_fitting_start", "target_count": 23, "unit_count": 15, "unit_index": 12, "utc": "2026-11-09T06:13:25.288404+00:00"}
+{"fold": 2, "panel": 1, "seed": 2, "stage": "panel_fitting_complete", "unit_count": 15, "unit_index": 12, "utc": "2026-11-09T06:14:25.921188+00:00"}
+{"fold": 2, "panel": 2, "seed": 2, "stage": "panel_fitting_start", "target_count": 25, "unit_count": 15, "unit_index": 12, "utc": "2026-11-09T06:14:25.921702+00:00"}
+{"fold": 2, "panel": 2, "seed": 2, "stage": "panel_fitting_complete", "unit_count": 15, "unit_index": 12, "utc": "2026-11-09T06:15:21.252095+00:00"}
+{"candidate_index": 0, "fold": 2, "method": "mean", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:15:21.315458+00:00"}
+{"candidate_index": 1, "fold": 2, "method": "real", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:15:21.503790+00:00"}
+{"candidate_index": 2, "fold": 2, "method": "real", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:15:21.684621+00:00"}
+{"candidate_index": 3, "fold": 2, "method": "real", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:15:21.867897+00:00"}
+{"candidate_index": 4, "fold": 2, "method": "real", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:15:22.048418+00:00"}
+{"candidate_index": 5, "fold": 2, "method": "real", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:15:22.229317+00:00"}
+{"candidate_index": 1, "fold": 2, "method": "rew0", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:15:22.516951+00:00"}
+{"candidate_index": 2, "fold": 2, "method": "rew0", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:15:22.697128+00:00"}
+{"candidate_index": 3, "fold": 2, "method": "rew0", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:15:22.877670+00:00"}
+{"candidate_index": 4, "fold": 2, "method": "rew0", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:15:23.070045+00:00"}
+{"candidate_index": 5, "fold": 2, "method": "rew0", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:15:23.249407+00:00"}
+{"candidate_index": 1, "fold": 2, "method": "rew1", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:15:23.541685+00:00"}
+{"candidate_index": 2, "fold": 2, "method": "rew1", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:15:23.722738+00:00"}
+{"candidate_index": 3, "fold": 2, "method": "rew1", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:15:23.904846+00:00"}
+{"candidate_index": 4, "fold": 2, "method": "rew1", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:15:24.085561+00:00"}
+{"candidate_index": 5, "fold": 2, "method": "rew1", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:15:24.266503+00:00"}
+{"candidate_index": 1, "fold": 2, "method": "dense", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:15:24.703898+00:00"}
+{"candidate_index": 2, "fold": 2, "method": "dense", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:15:25.029304+00:00"}
+{"candidate_index": 3, "fold": 2, "method": "dense", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:15:25.377126+00:00"}
+{"candidate_index": 4, "fold": 2, "method": "dense", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:15:25.705199+00:00"}
+{"candidate_index": 5, "fold": 2, "method": "dense", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:15:26.032184+00:00"}
+{"candidate_index": 1, "fold": 2, "method": "enet", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:15:26.464593+00:00"}
+{"candidate_index": 2, "fold": 2, "method": "enet", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:15:26.791711+00:00"}
+{"candidate_index": 3, "fold": 2, "method": "enet", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:15:27.119486+00:00"}
+{"candidate_index": 4, "fold": 2, "method": "enet", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:15:27.464090+00:00"}
+{"candidate_index": 1, "fold": 2, "method": "pca", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:15:27.901055+00:00"}
+{"candidate_index": 2, "fold": 2, "method": "pca", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:15:28.263804+00:00"}
+{"candidate_index": 3, "fold": 2, "method": "pca", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:15:28.634325+00:00"}
+{"candidate_index": 4, "fold": 2, "method": "pca", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:15:28.995265+00:00"}
+{"fold": 2, "seed": 2, "stage": "unit_validation_choices_complete", "utc": "2026-11-09T06:15:29.125412+00:00"}
+{"fold": 3, "seed": 2, "stage": "unit_fitting_start", "unit_count": 15, "unit_index": 13, "utc": "2026-11-09T06:15:29.355948+00:00"}
+{"fold": 3, "panel": 0, "seed": 2, "stage": "panel_fitting_start", "target_count": 43, "unit_count": 15, "unit_index": 13, "utc": "2026-11-09T06:15:32.645811+00:00"}
+{"fold": 3, "panel": 0, "seed": 2, "stage": "panel_fitting_complete", "unit_count": 15, "unit_index": 13, "utc": "2026-11-09T06:17:27.101991+00:00"}
+{"fold": 3, "panel": 1, "seed": 2, "stage": "panel_fitting_start", "target_count": 31, "unit_count": 15, "unit_index": 13, "utc": "2026-11-09T06:17:27.102598+00:00"}
+{"fold": 3, "panel": 1, "seed": 2, "stage": "panel_fitting_complete", "unit_count": 15, "unit_index": 13, "utc": "2026-11-09T06:18:41.454439+00:00"}
+{"fold": 3, "panel": 2, "seed": 2, "stage": "panel_fitting_start", "target_count": 28, "unit_count": 15, "unit_index": 13, "utc": "2026-11-09T06:18:41.454935+00:00"}
+{"fold": 3, "panel": 2, "seed": 2, "stage": "panel_fitting_complete", "unit_count": 15, "unit_index": 13, "utc": "2026-11-09T06:19:55.719532+00:00"}
+{"candidate_index": 0, "fold": 3, "method": "mean", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:19:55.813454+00:00"}
+{"candidate_index": 1, "fold": 3, "method": "real", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:19:56.306356+00:00"}
+{"candidate_index": 2, "fold": 3, "method": "real", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:19:56.671468+00:00"}
+{"candidate_index": 3, "fold": 3, "method": "real", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:19:57.024602+00:00"}
+{"candidate_index": 4, "fold": 3, "method": "real", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:19:57.374063+00:00"}
+{"candidate_index": 5, "fold": 3, "method": "real", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:19:57.735245+00:00"}
+{"candidate_index": 1, "fold": 3, "method": "rew0", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:19:58.318178+00:00"}
+{"candidate_index": 2, "fold": 3, "method": "rew0", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:19:58.672869+00:00"}
+{"candidate_index": 3, "fold": 3, "method": "rew0", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:19:59.036032+00:00"}
+{"candidate_index": 4, "fold": 3, "method": "rew0", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:19:59.389572+00:00"}
+{"candidate_index": 5, "fold": 3, "method": "rew0", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:19:59.741538+00:00"}
+{"candidate_index": 1, "fold": 3, "method": "rew1", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:20:00.328727+00:00"}
+{"candidate_index": 2, "fold": 3, "method": "rew1", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:20:00.694129+00:00"}
+{"candidate_index": 3, "fold": 3, "method": "rew1", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:20:01.055072+00:00"}
+{"candidate_index": 4, "fold": 3, "method": "rew1", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:20:01.415505+00:00"}
+{"candidate_index": 5, "fold": 3, "method": "rew1", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:20:01.773765+00:00"}
+{"candidate_index": 1, "fold": 3, "method": "dense", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:20:02.726456+00:00"}
+{"candidate_index": 2, "fold": 3, "method": "dense", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:20:03.439656+00:00"}
+{"candidate_index": 3, "fold": 3, "method": "dense", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:20:04.164442+00:00"}
+{"candidate_index": 4, "fold": 3, "method": "dense", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:20:04.899006+00:00"}
+{"candidate_index": 5, "fold": 3, "method": "dense", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:20:05.615407+00:00"}
+{"candidate_index": 1, "fold": 3, "method": "enet", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:20:06.548448+00:00"}
+{"candidate_index": 2, "fold": 3, "method": "enet", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:20:07.276318+00:00"}
+{"candidate_index": 3, "fold": 3, "method": "enet", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:20:07.997504+00:00"}
+{"candidate_index": 4, "fold": 3, "method": "enet", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:20:08.728564+00:00"}
+{"candidate_index": 1, "fold": 3, "method": "pca", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:20:09.059004+00:00"}
+{"candidate_index": 2, "fold": 3, "method": "pca", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:20:09.220742+00:00"}
+{"candidate_index": 3, "fold": 3, "method": "pca", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:20:09.377490+00:00"}
+{"candidate_index": 4, "fold": 3, "method": "pca", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:20:09.541080+00:00"}
+{"fold": 3, "seed": 2, "stage": "unit_validation_choices_complete", "utc": "2026-11-09T06:20:09.750145+00:00"}
+{"fold": 4, "seed": 2, "stage": "unit_fitting_start", "unit_count": 15, "unit_index": 14, "utc": "2026-11-09T06:20:09.969003+00:00"}
+{"fold": 4, "panel": 0, "seed": 2, "stage": "panel_fitting_start", "target_count": 48, "unit_count": 15, "unit_index": 14, "utc": "2026-11-09T06:20:14.352012+00:00"}
+{"fold": 4, "panel": 0, "seed": 2, "stage": "panel_fitting_complete", "unit_count": 15, "unit_index": 14, "utc": "2026-11-09T06:22:10.361530+00:00"}
+{"fold": 4, "panel": 1, "seed": 2, "stage": "panel_fitting_start", "target_count": 52, "unit_count": 15, "unit_index": 14, "utc": "2026-11-09T06:22:10.362139+00:00"}
+{"fold": 4, "panel": 1, "seed": 2, "stage": "panel_fitting_complete", "unit_count": 15, "unit_index": 14, "utc": "2026-11-09T06:24:19.405507+00:00"}
+{"fold": 4, "panel": 2, "seed": 2, "stage": "panel_fitting_start", "target_count": 47, "unit_count": 15, "unit_index": 14, "utc": "2026-11-09T06:24:19.406028+00:00"}
+{"fold": 4, "panel": 2, "seed": 2, "stage": "panel_fitting_complete", "unit_count": 15, "unit_index": 14, "utc": "2026-11-09T06:25:54.237431+00:00"}
+{"candidate_index": 0, "fold": 4, "method": "mean", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:25:54.300630+00:00"}
+{"candidate_index": 1, "fold": 4, "method": "real", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:25:54.638269+00:00"}
+{"candidate_index": 2, "fold": 4, "method": "real", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:25:54.967581+00:00"}
+{"candidate_index": 3, "fold": 4, "method": "real", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:25:55.296644+00:00"}
+{"candidate_index": 4, "fold": 4, "method": "real", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:25:55.624136+00:00"}
+{"candidate_index": 5, "fold": 4, "method": "real", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:25:55.953942+00:00"}
+{"candidate_index": 1, "fold": 4, "method": "rew0", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:25:56.503888+00:00"}
+{"candidate_index": 2, "fold": 4, "method": "rew0", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:25:56.837200+00:00"}
+{"candidate_index": 3, "fold": 4, "method": "rew0", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:25:57.163284+00:00"}
+{"candidate_index": 4, "fold": 4, "method": "rew0", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:25:57.492178+00:00"}
+{"candidate_index": 5, "fold": 4, "method": "rew0", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:25:57.820498+00:00"}
+{"candidate_index": 1, "fold": 4, "method": "rew1", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:25:58.355486+00:00"}
+{"candidate_index": 2, "fold": 4, "method": "rew1", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:25:58.693382+00:00"}
+{"candidate_index": 3, "fold": 4, "method": "rew1", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:25:59.024526+00:00"}
+{"candidate_index": 4, "fold": 4, "method": "rew1", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:25:59.356415+00:00"}
+{"candidate_index": 5, "fold": 4, "method": "rew1", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:25:59.685241+00:00"}
+{"candidate_index": 1, "fold": 4, "method": "dense", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:26:00.538213+00:00"}
+{"candidate_index": 2, "fold": 4, "method": "dense", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:26:01.201177+00:00"}
+{"candidate_index": 3, "fold": 4, "method": "dense", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:26:01.851607+00:00"}
+{"candidate_index": 4, "fold": 4, "method": "dense", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:26:02.499685+00:00"}
+{"candidate_index": 5, "fold": 4, "method": "dense", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:26:03.182993+00:00"}
+{"candidate_index": 1, "fold": 4, "method": "enet", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:26:04.033209+00:00"}
+{"candidate_index": 2, "fold": 4, "method": "enet", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:26:04.686745+00:00"}
+{"candidate_index": 3, "fold": 4, "method": "enet", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:26:05.342195+00:00"}
+{"candidate_index": 4, "fold": 4, "method": "enet", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:26:05.990909+00:00"}
+{"candidate_index": 1, "fold": 4, "method": "pca", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:26:06.392102+00:00"}
+{"candidate_index": 2, "fold": 4, "method": "pca", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:26:06.636270+00:00"}
+{"candidate_index": 3, "fold": 4, "method": "pca", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:26:06.894585+00:00"}
+{"candidate_index": 4, "fold": 4, "method": "pca", "seed": 2, "stage": "validation_prediction", "utc": "2026-11-09T06:26:07.154254+00:00"}
+{"fold": 4, "seed": 2, "stage": "unit_validation_choices_complete", "utc": "2026-11-09T06:26:07.358426+00:00"}
+{"all_choices_frozen_at": "2026-11-09T06:26:07.368001+00:00", "scope": "full", "selection_count": 105, "selection_path_sha256": "c87f0102760db250ab24de272e80a0df090ad0366a3e95fd99867cc2c922d312", "selections_sha256": "8dac5c20faef63d01a1c8769db928e9cfdecba0d79be79ea673f8bcf625c7ab5", "stage": "global_selection_barrier", "unit_count": 15, "utc": "2026-11-09T06:26:07.368195+00:00"}
+{"candidate_index": 1, "fold": 0, "method": "real", "panel": 1, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:07.656060+00:00"}
+{"candidate_index": 1, "fold": 0, "method": "rew0", "panel": 1, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:08.238781+00:00"}
+{"candidate_index": 1, "fold": 0, "method": "rew1", "panel": 1, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:08.825999+00:00"}
+{"candidate_index": 3, "fold": 0, "method": "dense", "panel": 1, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:09.439645+00:00"}
+{"candidate_index": 4, "fold": 0, "method": "enet", "panel": 1, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:10.569019+00:00"}
+{"candidate_index": 1, "fold": 0, "method": "pca", "panel": 1, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:11.725610+00:00"}
+{"candidate_index": 0, "fold": 0, "method": "mean", "panel": 1, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:12.098237+00:00"}
+{"candidate_index": 1, "fold": 0, "method": "real", "panel": 2, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:12.428646+00:00"}
+{"candidate_index": 1, "fold": 0, "method": "rew0", "panel": 2, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:12.965502+00:00"}
+{"candidate_index": 1, "fold": 0, "method": "rew1", "panel": 2, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:13.488757+00:00"}
+{"candidate_index": 3, "fold": 0, "method": "dense", "panel": 2, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:14.005698+00:00"}
+{"candidate_index": 4, "fold": 0, "method": "enet", "panel": 2, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:15.024714+00:00"}
+{"candidate_index": 1, "fold": 0, "method": "pca", "panel": 2, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:16.062631+00:00"}
+{"candidate_index": 0, "fold": 0, "method": "mean", "panel": 2, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:16.430899+00:00"}
+{"candidate_index": 1, "fold": 1, "method": "real", "panel": 1, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:16.647184+00:00"}
+{"candidate_index": 2, "fold": 1, "method": "rew0", "panel": 1, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:16.874512+00:00"}
+{"candidate_index": 1, "fold": 1, "method": "rew1", "panel": 1, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:17.103768+00:00"}
+{"candidate_index": 3, "fold": 1, "method": "dense", "panel": 1, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:17.334079+00:00"}
+{"candidate_index": 4, "fold": 1, "method": "enet", "panel": 1, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:17.754588+00:00"}
+{"candidate_index": 1, "fold": 1, "method": "pca", "panel": 1, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:18.157058+00:00"}
+{"candidate_index": 0, "fold": 1, "method": "mean", "panel": 1, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:18.300491+00:00"}
+{"candidate_index": 1, "fold": 1, "method": "real", "panel": 2, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:18.496351+00:00"}
+{"candidate_index": 2, "fold": 1, "method": "rew0", "panel": 2, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:18.767526+00:00"}
+{"candidate_index": 1, "fold": 1, "method": "rew1", "panel": 2, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:19.036564+00:00"}
+{"candidate_index": 3, "fold": 1, "method": "dense", "panel": 2, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:19.305196+00:00"}
+{"candidate_index": 4, "fold": 1, "method": "enet", "panel": 2, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:19.806812+00:00"}
+{"candidate_index": 1, "fold": 1, "method": "pca", "panel": 2, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:20.310546+00:00"}
+{"candidate_index": 0, "fold": 1, "method": "mean", "panel": 2, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:20.464862+00:00"}
+{"candidate_index": 1, "fold": 2, "method": "real", "panel": 1, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:20.663282+00:00"}
+{"candidate_index": 2, "fold": 2, "method": "rew0", "panel": 1, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:20.976244+00:00"}
+{"candidate_index": 2, "fold": 2, "method": "rew1", "panel": 1, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:21.294451+00:00"}
+{"candidate_index": 2, "fold": 2, "method": "dense", "panel": 1, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:21.610448+00:00"}
+{"candidate_index": 4, "fold": 2, "method": "enet", "panel": 1, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:22.200381+00:00"}
+{"candidate_index": 1, "fold": 2, "method": "pca", "panel": 1, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:22.778423+00:00"}
+{"candidate_index": 0, "fold": 2, "method": "mean", "panel": 1, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:22.937976+00:00"}
+{"candidate_index": 1, "fold": 2, "method": "real", "panel": 2, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:23.084886+00:00"}
+{"candidate_index": 2, "fold": 2, "method": "rew0", "panel": 2, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:23.376216+00:00"}
+{"candidate_index": 2, "fold": 2, "method": "rew1", "panel": 2, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:23.670690+00:00"}
+{"candidate_index": 2, "fold": 2, "method": "dense", "panel": 2, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:23.977585+00:00"}
+{"candidate_index": 4, "fold": 2, "method": "enet", "panel": 2, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:24.528726+00:00"}
+{"candidate_index": 1, "fold": 2, "method": "pca", "panel": 2, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:25.081275+00:00"}
+{"candidate_index": 0, "fold": 2, "method": "mean", "panel": 2, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:25.239845+00:00"}
+{"candidate_index": 2, "fold": 3, "method": "real", "panel": 1, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:25.522872+00:00"}
+{"candidate_index": 1, "fold": 3, "method": "rew0", "panel": 1, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:25.988079+00:00"}
+{"candidate_index": 1, "fold": 3, "method": "rew1", "panel": 1, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:26.440955+00:00"}
+{"candidate_index": 3, "fold": 3, "method": "dense", "panel": 1, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:26.896239+00:00"}
+{"candidate_index": 4, "fold": 3, "method": "enet", "panel": 1, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:27.754637+00:00"}
+{"candidate_index": 2, "fold": 3, "method": "pca", "panel": 1, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:28.633536+00:00"}
+{"candidate_index": 0, "fold": 3, "method": "mean", "panel": 1, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:28.886293+00:00"}
+{"candidate_index": 2, "fold": 3, "method": "real", "panel": 2, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:29.124466+00:00"}
+{"candidate_index": 1, "fold": 3, "method": "rew0", "panel": 2, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:29.521428+00:00"}
+{"candidate_index": 1, "fold": 3, "method": "rew1", "panel": 2, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:29.919298+00:00"}
+{"candidate_index": 3, "fold": 3, "method": "dense", "panel": 2, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:30.327563+00:00"}
+{"candidate_index": 4, "fold": 3, "method": "enet", "panel": 2, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:31.084053+00:00"}
+{"candidate_index": 2, "fold": 3, "method": "pca", "panel": 2, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:31.834730+00:00"}
+{"candidate_index": 0, "fold": 3, "method": "mean", "panel": 2, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:32.073795+00:00"}
+{"candidate_index": 1, "fold": 4, "method": "real", "panel": 1, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:32.230837+00:00"}
+{"candidate_index": 2, "fold": 4, "method": "rew0", "panel": 1, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:32.416854+00:00"}
+{"candidate_index": 2, "fold": 4, "method": "rew1", "panel": 1, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:32.601489+00:00"}
+{"candidate_index": 3, "fold": 4, "method": "dense", "panel": 1, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:32.787561+00:00"}
+{"candidate_index": 4, "fold": 4, "method": "enet", "panel": 1, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:33.101123+00:00"}
+{"candidate_index": 2, "fold": 4, "method": "pca", "panel": 1, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:33.415206+00:00"}
+{"candidate_index": 0, "fold": 4, "method": "mean", "panel": 1, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:34.066152+00:00"}
+{"candidate_index": 1, "fold": 4, "method": "real", "panel": 2, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:34.210083+00:00"}
+{"candidate_index": 2, "fold": 4, "method": "rew0", "panel": 2, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:34.434264+00:00"}
+{"candidate_index": 2, "fold": 4, "method": "rew1", "panel": 2, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:34.649269+00:00"}
+{"candidate_index": 3, "fold": 4, "method": "dense", "panel": 2, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:34.865413+00:00"}
+{"candidate_index": 4, "fold": 4, "method": "enet", "panel": 2, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:35.249992+00:00"}
+{"candidate_index": 2, "fold": 4, "method": "pca", "panel": 2, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:35.636664+00:00"}
+{"candidate_index": 0, "fold": 4, "method": "mean", "panel": 2, "seed": 0, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:36.296973+00:00"}
+{"candidate_index": 1, "fold": 0, "method": "real", "panel": 1, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:36.591062+00:00"}
+{"candidate_index": 1, "fold": 0, "method": "rew0", "panel": 1, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:37.047951+00:00"}
+{"candidate_index": 1, "fold": 0, "method": "rew1", "panel": 1, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:37.498550+00:00"}
+{"candidate_index": 3, "fold": 0, "method": "dense", "panel": 1, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:37.951300+00:00"}
+{"candidate_index": 4, "fold": 0, "method": "enet", "panel": 1, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:38.846074+00:00"}
+{"candidate_index": 1, "fold": 0, "method": "pca", "panel": 1, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:39.732453+00:00"}
+{"candidate_index": 0, "fold": 0, "method": "mean", "panel": 1, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:39.915485+00:00"}
+{"candidate_index": 1, "fold": 0, "method": "real", "panel": 2, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:40.140521+00:00"}
+{"candidate_index": 1, "fold": 0, "method": "rew0", "panel": 2, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:40.540511+00:00"}
+{"candidate_index": 1, "fold": 0, "method": "rew1", "panel": 2, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:40.942759+00:00"}
+{"candidate_index": 3, "fold": 0, "method": "dense", "panel": 2, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:41.338351+00:00"}
+{"candidate_index": 4, "fold": 0, "method": "enet", "panel": 2, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:42.092163+00:00"}
+{"candidate_index": 1, "fold": 0, "method": "pca", "panel": 2, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:42.856042+00:00"}
+{"candidate_index": 0, "fold": 0, "method": "mean", "panel": 2, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:43.023198+00:00"}
+{"candidate_index": 1, "fold": 1, "method": "real", "panel": 1, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:43.301491+00:00"}
+{"candidate_index": 1, "fold": 1, "method": "rew0", "panel": 1, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:43.968861+00:00"}
+{"candidate_index": 1, "fold": 1, "method": "rew1", "panel": 1, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:44.637072+00:00"}
+{"candidate_index": 3, "fold": 1, "method": "dense", "panel": 1, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:45.311236+00:00"}
+{"candidate_index": 4, "fold": 1, "method": "enet", "panel": 1, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:46.600173+00:00"}
+{"candidate_index": 1, "fold": 1, "method": "pca", "panel": 1, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:47.905143+00:00"}
+{"candidate_index": 0, "fold": 1, "method": "mean", "panel": 1, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:48.165683+00:00"}
+{"candidate_index": 1, "fold": 1, "method": "real", "panel": 2, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:48.442082+00:00"}
+{"candidate_index": 1, "fold": 1, "method": "rew0", "panel": 2, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:49.141170+00:00"}
+{"candidate_index": 1, "fold": 1, "method": "rew1", "panel": 2, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:49.842355+00:00"}
+{"candidate_index": 3, "fold": 1, "method": "dense", "panel": 2, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:50.531776+00:00"}
+{"candidate_index": 4, "fold": 1, "method": "enet", "panel": 2, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:51.877856+00:00"}
+{"candidate_index": 1, "fold": 1, "method": "pca", "panel": 2, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:53.215342+00:00"}
+{"candidate_index": 0, "fold": 1, "method": "mean", "panel": 2, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:53.476218+00:00"}
+{"candidate_index": 2, "fold": 2, "method": "real", "panel": 1, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:53.626157+00:00"}
+{"candidate_index": 1, "fold": 2, "method": "rew0", "panel": 1, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:53.695070+00:00"}
+{"candidate_index": 1, "fold": 2, "method": "rew1", "panel": 1, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:53.763339+00:00"}
+{"candidate_index": 3, "fold": 2, "method": "dense", "panel": 1, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:53.832702+00:00"}
+{"candidate_index": 4, "fold": 2, "method": "enet", "panel": 1, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:53.910426+00:00"}
+{"candidate_index": 2, "fold": 2, "method": "pca", "panel": 1, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:53.987116+00:00"}
+{"candidate_index": 0, "fold": 2, "method": "mean", "panel": 1, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:54.440615+00:00"}
+{"candidate_index": 2, "fold": 2, "method": "real", "panel": 2, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:54.549004+00:00"}
+{"candidate_index": 1, "fold": 2, "method": "rew0", "panel": 2, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:54.665420+00:00"}
+{"candidate_index": 1, "fold": 2, "method": "rew1", "panel": 2, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:54.781409+00:00"}
+{"candidate_index": 3, "fold": 2, "method": "dense", "panel": 2, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:54.898084+00:00"}
+{"candidate_index": 4, "fold": 2, "method": "enet", "panel": 2, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:55.070296+00:00"}
+{"candidate_index": 2, "fold": 2, "method": "pca", "panel": 2, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:55.246639+00:00"}
+{"candidate_index": 0, "fold": 2, "method": "mean", "panel": 2, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:55.813550+00:00"}
+{"candidate_index": 2, "fold": 3, "method": "real", "panel": 1, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:56.029380+00:00"}
+{"candidate_index": 2, "fold": 3, "method": "rew0", "panel": 1, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:56.313350+00:00"}
+{"candidate_index": 2, "fold": 3, "method": "rew1", "panel": 1, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:56.594668+00:00"}
+{"candidate_index": 3, "fold": 3, "method": "dense", "panel": 1, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:56.873788+00:00"}
+{"candidate_index": 4, "fold": 3, "method": "enet", "panel": 1, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:57.390430+00:00"}
+{"candidate_index": 2, "fold": 3, "method": "pca", "panel": 1, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:57.912312+00:00"}
+{"candidate_index": 0, "fold": 3, "method": "mean", "panel": 1, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:58.089570+00:00"}
+{"candidate_index": 2, "fold": 3, "method": "real", "panel": 2, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:58.244318+00:00"}
+{"candidate_index": 2, "fold": 3, "method": "rew0", "panel": 2, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:58.477653+00:00"}
+{"candidate_index": 2, "fold": 3, "method": "rew1", "panel": 2, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:58.710182+00:00"}
+{"candidate_index": 3, "fold": 3, "method": "dense", "panel": 2, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:58.942081+00:00"}
+{"candidate_index": 4, "fold": 3, "method": "enet", "panel": 2, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:59.354172+00:00"}
+{"candidate_index": 2, "fold": 3, "method": "pca", "panel": 2, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:59.770844+00:00"}
+{"candidate_index": 0, "fold": 3, "method": "mean", "panel": 2, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:26:59.939294+00:00"}
+{"candidate_index": 1, "fold": 4, "method": "real", "panel": 1, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:00.220518+00:00"}
+{"candidate_index": 1, "fold": 4, "method": "rew0", "panel": 1, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:00.766551+00:00"}
+{"candidate_index": 2, "fold": 4, "method": "rew1", "panel": 1, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:01.309491+00:00"}
+{"candidate_index": 3, "fold": 4, "method": "dense", "panel": 1, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:01.855747+00:00"}
+{"candidate_index": 4, "fold": 4, "method": "enet", "panel": 1, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:02.921316+00:00"}
+{"candidate_index": 2, "fold": 4, "method": "pca", "panel": 1, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:04.000336+00:00"}
+{"candidate_index": 0, "fold": 4, "method": "mean", "panel": 1, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:04.233589+00:00"}
+{"candidate_index": 1, "fold": 4, "method": "real", "panel": 2, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:04.446238+00:00"}
+{"candidate_index": 1, "fold": 4, "method": "rew0", "panel": 2, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:04.970352+00:00"}
+{"candidate_index": 2, "fold": 4, "method": "rew1", "panel": 2, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:05.496969+00:00"}
+{"candidate_index": 3, "fold": 4, "method": "dense", "panel": 2, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:06.031660+00:00"}
+{"candidate_index": 4, "fold": 4, "method": "enet", "panel": 2, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:07.035468+00:00"}
+{"candidate_index": 2, "fold": 4, "method": "pca", "panel": 2, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:08.042469+00:00"}
+{"candidate_index": 0, "fold": 4, "method": "mean", "panel": 2, "seed": 1, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:08.269714+00:00"}
+{"candidate_index": 2, "fold": 0, "method": "real", "panel": 1, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:08.535587+00:00"}
+{"candidate_index": 2, "fold": 0, "method": "rew0", "panel": 1, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:08.961439+00:00"}
+{"candidate_index": 2, "fold": 0, "method": "rew1", "panel": 1, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:09.390791+00:00"}
+{"candidate_index": 3, "fold": 0, "method": "dense", "panel": 1, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:09.814253+00:00"}
+{"candidate_index": 4, "fold": 0, "method": "enet", "panel": 1, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:10.657956+00:00"}
+{"candidate_index": 1, "fold": 0, "method": "pca", "panel": 1, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:11.499722+00:00"}
+{"candidate_index": 0, "fold": 0, "method": "mean", "panel": 1, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:11.816832+00:00"}
+{"candidate_index": 2, "fold": 0, "method": "real", "panel": 2, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:11.995183+00:00"}
+{"candidate_index": 2, "fold": 0, "method": "rew0", "panel": 2, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:12.392015+00:00"}
+{"candidate_index": 2, "fold": 0, "method": "rew1", "panel": 2, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:12.782870+00:00"}
+{"candidate_index": 3, "fold": 0, "method": "dense", "panel": 2, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:13.176532+00:00"}
+{"candidate_index": 4, "fold": 0, "method": "enet", "panel": 2, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:13.914854+00:00"}
+{"candidate_index": 1, "fold": 0, "method": "pca", "panel": 2, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:14.660909+00:00"}
+{"candidate_index": 0, "fold": 0, "method": "mean", "panel": 2, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:14.971226+00:00"}
+{"candidate_index": 1, "fold": 1, "method": "real", "panel": 1, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:15.131155+00:00"}
+{"candidate_index": 1, "fold": 1, "method": "rew0", "panel": 1, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:15.279121+00:00"}
+{"candidate_index": 1, "fold": 1, "method": "rew1", "panel": 1, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:15.428367+00:00"}
+{"candidate_index": 2, "fold": 1, "method": "dense", "panel": 1, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:15.577836+00:00"}
+{"candidate_index": 4, "fold": 1, "method": "enet", "panel": 1, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:15.822661+00:00"}
+{"candidate_index": 1, "fold": 1, "method": "pca", "panel": 1, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:16.071029+00:00"}
+{"candidate_index": 0, "fold": 1, "method": "mean", "panel": 1, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:16.234773+00:00"}
+{"candidate_index": 1, "fold": 1, "method": "real", "panel": 2, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:16.340605+00:00"}
+{"candidate_index": 1, "fold": 1, "method": "rew0", "panel": 2, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:16.466820+00:00"}
+{"candidate_index": 1, "fold": 1, "method": "rew1", "panel": 2, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:16.592111+00:00"}
+{"candidate_index": 2, "fold": 1, "method": "dense", "panel": 2, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:16.717127+00:00"}
+{"candidate_index": 4, "fold": 1, "method": "enet", "panel": 2, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:16.908115+00:00"}
+{"candidate_index": 1, "fold": 1, "method": "pca", "panel": 2, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:17.098366+00:00"}
+{"candidate_index": 0, "fold": 1, "method": "mean", "panel": 2, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:17.254847+00:00"}
+{"candidate_index": 1, "fold": 2, "method": "real", "panel": 1, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:17.448751+00:00"}
+{"candidate_index": 1, "fold": 2, "method": "rew0", "panel": 1, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:17.661076+00:00"}
+{"candidate_index": 1, "fold": 2, "method": "rew1", "panel": 1, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:17.872445+00:00"}
+{"candidate_index": 3, "fold": 2, "method": "dense", "panel": 1, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:18.082886+00:00"}
+{"candidate_index": 4, "fold": 2, "method": "enet", "panel": 1, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:18.459459+00:00"}
+{"candidate_index": 2, "fold": 2, "method": "pca", "panel": 1, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:18.829711+00:00"}
+{"candidate_index": 0, "fold": 2, "method": "mean", "panel": 1, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:18.988957+00:00"}
+{"candidate_index": 1, "fold": 2, "method": "real", "panel": 2, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:19.126264+00:00"}
+{"candidate_index": 1, "fold": 2, "method": "rew0", "panel": 2, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:19.354081+00:00"}
+{"candidate_index": 1, "fold": 2, "method": "rew1", "panel": 2, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:19.580392+00:00"}
+{"candidate_index": 3, "fold": 2, "method": "dense", "panel": 2, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:19.806993+00:00"}
+{"candidate_index": 4, "fold": 2, "method": "enet", "panel": 2, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:20.204039+00:00"}
+{"candidate_index": 2, "fold": 2, "method": "pca", "panel": 2, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:20.605073+00:00"}
+{"candidate_index": 0, "fold": 2, "method": "mean", "panel": 2, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:20.765911+00:00"}
+{"candidate_index": 1, "fold": 3, "method": "real", "panel": 1, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:20.948057+00:00"}
+{"candidate_index": 1, "fold": 3, "method": "rew0", "panel": 1, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:21.149795+00:00"}
+{"candidate_index": 1, "fold": 3, "method": "rew1", "panel": 1, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:21.350604+00:00"}
+{"candidate_index": 2, "fold": 3, "method": "dense", "panel": 1, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:21.552890+00:00"}
+{"candidate_index": 4, "fold": 3, "method": "enet", "panel": 1, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:21.923469+00:00"}
+{"candidate_index": 2, "fold": 3, "method": "pca", "panel": 1, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:22.291521+00:00"}
+{"candidate_index": 0, "fold": 3, "method": "mean", "panel": 1, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:22.588463+00:00"}
+{"candidate_index": 1, "fold": 3, "method": "real", "panel": 2, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:22.721458+00:00"}
+{"candidate_index": 1, "fold": 3, "method": "rew0", "panel": 2, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:22.909429+00:00"}
+{"candidate_index": 1, "fold": 3, "method": "rew1", "panel": 2, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:23.097156+00:00"}
+{"candidate_index": 2, "fold": 3, "method": "dense", "panel": 2, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:23.285658+00:00"}
+{"candidate_index": 4, "fold": 3, "method": "enet", "panel": 2, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:23.622010+00:00"}
+{"candidate_index": 2, "fold": 3, "method": "pca", "panel": 2, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:23.956848+00:00"}
+{"candidate_index": 0, "fold": 3, "method": "mean", "panel": 2, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:24.244640+00:00"}
+{"candidate_index": 1, "fold": 4, "method": "real", "panel": 1, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:24.483207+00:00"}
+{"candidate_index": 2, "fold": 4, "method": "rew0", "panel": 1, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:24.928279+00:00"}
+{"candidate_index": 1, "fold": 4, "method": "rew1", "panel": 1, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:25.365301+00:00"}
+{"candidate_index": 3, "fold": 4, "method": "dense", "panel": 1, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:25.802750+00:00"}
+{"candidate_index": 4, "fold": 4, "method": "enet", "panel": 1, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:26.611861+00:00"}
+{"candidate_index": 1, "fold": 4, "method": "pca", "panel": 1, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:27.443794+00:00"}
+{"candidate_index": 0, "fold": 4, "method": "mean", "panel": 1, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:27.687287+00:00"}
+{"candidate_index": 1, "fold": 4, "method": "real", "panel": 2, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:27.866559+00:00"}
+{"candidate_index": 2, "fold": 4, "method": "rew0", "panel": 2, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:28.263405+00:00"}
+{"candidate_index": 1, "fold": 4, "method": "rew1", "panel": 2, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:28.662999+00:00"}
+{"candidate_index": 3, "fold": 4, "method": "dense", "panel": 2, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:29.072689+00:00"}
+{"candidate_index": 4, "fold": 4, "method": "enet", "panel": 2, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:29.819924+00:00"}
+{"candidate_index": 1, "fold": 4, "method": "pca", "panel": 2, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:30.556564+00:00"}
+{"candidate_index": 0, "fold": 4, "method": "mean", "panel": 2, "seed": 2, "stage": "scoring_prediction", "utc": "2026-11-09T06:27:30.787541+00:00"}
+{"prediction_values": 8949640, "stage": "all_scoring_predictions_complete", "utc": "2026-11-09T06:27:30.852218+00:00"}
+{"stage": "completion_checks_passed", "utc": "2026-11-09T06:27:54.844309+00:00"}

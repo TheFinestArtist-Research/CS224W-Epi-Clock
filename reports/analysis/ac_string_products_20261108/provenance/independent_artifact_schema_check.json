@@ -1,0 +1,13 @@
+{
+  "generated_only": true,
+  "fixture_panel_columns": 80,
+  "production_panel_checks_explicitly_patched_for_this_schema_test": true,
+  "artifact_schema_valid": true,
+  "corrected_outputs": 6,
+  "artifacts": {
+    "artifacts/unit_s0_f0.npz": "cf9c8542a576fc619fe724fa7a7a906bd1deb93e830611246a8b9038338f553a"
+  },
+  "auditor_sha256": "4d09f437ebb99bfd814e8e5a39614c2db174ca8f8b2ad6b79ebc6bab294b5b2b",
+  "runner_sha256": "33315663b866d226ea89f6377d46ee62a9410730dad5fb6665d8d6f53f39bb4f",
+  "helper_sha256": "2086bb39c440fe7e1bff6ecae6a6d08bb8b44f49f6a7285b17dffadad850db5c"
+}

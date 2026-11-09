@@ -1,0 +1,296 @@
+{
+  "absolute_deadline_utc": "2026-11-09T08:58:46+00:00",
+  "beta_values_extracted": true,
+  "candidate_indices": {
+    "dense": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "enet": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "mean": [
+      0
+    ],
+    "pca": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "real": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "rew0": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "rew1": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  "command": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/bin/python /home/anna_intercellular_ai/DBDS/agent_runs/codex_argon_e16_budget_20261108/src/masked_probe_budget_context_ac.py --scope full --out /home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/masked_probe_budget_context_ac_codex_e16_full_20261108 --e14-run /home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/sample_retrieval_context_ac_codex_e14_20261108 --e14-audit /home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_sample_retrieval_20261108/full_audit/audit.json --e14-launcher-status /home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_learned_retrieval_20261108/provenance/e14_parent_launcher_status.json --input-metadata /home/anna_intercellular_ai/DBDS/agent_runs/codex_argon_e16_budget_20261108/reports/analysis/ac_masked_probe_recovery_20261108/provenance/original_input_metadata.json --processed-dir /home/anna_intercellular_ai/DBDS/Data/processed --expected-script-sha256 0d2a1791276dda0165ddf45f7e65e60e88b019b9f30fcc93976bea699aad652e --expected-dependencies-sha256 6448ded344afd686d395d825baca9f1af588236a83092b7b6c35a870939f2891",
+  "completed_at": "2026-11-09T06:27:54.844818+00:00",
+  "completed_units": 15,
+  "continuity_parent_runner_sha256": "32dedb23d2189860c759bbb1e2fb6bf5e50bbe676c2243b5e744a4aaf6d8dbb0",
+  "counts": {
+    "coverage.csv.gz": 11017,
+    "paired.csv": 6,
+    "panel_metrics.csv": 315,
+    "panels": 45,
+    "scoring_prediction_values": 8949640,
+    "selection_path_rows": 525,
+    "selections": 105,
+    "summary.csv": 7,
+    "target_cohort_metrics.csv.gz": 77119,
+    "target_metrics.csv.gz": 14259,
+    "target_panel_tasks": 2037,
+    "units": 15,
+    "units.csv": 105
+  },
+  "created_at": "2026-11-09T04:55:40.725325+00:00",
+  "dependencies_sha256": "6448ded344afd686d395d825baca9f1af588236a83092b7b6c35a870939f2891",
+  "elapsed_seconds": 5535.170362538949,
+  "enet_final_certificate": "independent_direct_full_residual_gap_kkt_intercept",
+  "enet_intermediate_reported_gap_is_final_certificate": false,
+  "enet_solver": "one_1000_sweep_CD_warmup_then_at_most_256_feasible_orthant_active_set_iterations",
+  "environment": {
+    "CUDA_VISIBLE_DEVICES": "",
+    "blas_threads": 4,
+    "cpu_affinity": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "device": "cpu",
+    "packages": {
+      "numpy": "2.4.6",
+      "scikit-learn": "1.7.2",
+      "scipy": "1.17.1",
+      "threadpoolctl": "3.7.0"
+    },
+    "platform": "Linux-6.1.0-54-cloud-amd64-x86_64-with-glibc2.36",
+    "python": "3.11.2",
+    "threadpools": [
+      {
+        "architecture": "SkylakeX",
+        "filepath": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/lib/python3.11/site-packages/numpy.libs/libscipy_openblas64_-32a4b2a6.so",
+        "internal_api": "openblas",
+        "num_threads": 4,
+        "prefix": "libscipy_openblas",
+        "threading_layer": "pthreads",
+        "user_api": "blas",
+        "version": "0.3.31.188.0"
+      }
+    ]
+  },
+  "execution_budget_includes_original_and_revisions": true,
+  "execution_cap_seconds": 17000,
+  "global_all_selections_before_scoring": true,
+  "input_metadata_sha256": "77e6aeb1b45e843a064f5f04eba6e2910b20f5d0725009693831c9069353b2c8",
+  "intermediate_execution_cap_seconds": 12000,
+  "methods": [
+    "real",
+    "rew0",
+    "rew1",
+    "dense",
+    "enet",
+    "pca",
+    "mean"
+  ],
+  "metrics": {
+    "fixed_screen_evaluated": true,
+    "fixed_screen_passed": false,
+    "table_rows": {
+      "coverage.csv.gz": 11017,
+      "paired.csv": 6,
+      "panel_metrics.csv": 315,
+      "summary.csv": 7,
+      "target_cohort_metrics.csv.gz": 77119,
+      "target_metrics.csv.gz": 14259,
+      "units.csv": 105
+    }
+  },
+  "numeric_dtype": "float64",
+  "original_dtype": "float32",
+  "original_e16_complete": false,
+  "original_helper_sha256": "b5588673049a618caa13dfde69ce82221d8310149da8259cc4d79c676a34d0ed",
+  "original_input_metadata": {
+    "files": {
+      "train_common_betas.npy": {
+        "bytes": 5350900248,
+        "device": 2049,
+        "dtype": "<f4",
+        "first_128_bytes_sha256": "2f7bfea6aba4a3d3693719c0e374568ab5064f26787b6d0dd53578b5a45a5aa6",
+        "fortran_order": false,
+        "header_bytes": 128,
+        "inode": 2763031,
+        "mtime_ns": 1791282093536000000,
+        "path": "/home/anna_intercellular_ai/DBDS/Data/processed/train_common_betas.npy",
+        "shape": [
+          7418,
+          180335
+        ]
+      },
+      "train_common_cpgs.txt": {
+        "bytes": 2164020,
+        "device": 2049,
+        "inode": 2763037,
+        "mtime_ns": 1791282095524000000,
+        "path": "/home/anna_intercellular_ai/DBDS/Data/processed/train_common_cpgs.txt",
+        "sha256": "27016e76f6122e43e133b9e88954601b14082d23dd6c38e5b36595347574f8f0"
+      },
+      "train_common_samples.tsv": {
+        "bytes": 486819,
+        "device": 2049,
+        "inode": 2763036,
+        "mtime_ns": 1791282094684000000,
+        "path": "/home/anna_intercellular_ai/DBDS/Data/processed/train_common_samples.tsv",
+        "sha256": "295abe1506e8f10dc76aa3e99f8489a1350a1372dc73d8c8a161d6fd53ae7e83"
+      }
+    },
+    "metadata_path": "/home/anna_intercellular_ai/DBDS/agent_runs/codex_argon_e16_budget_20261108/reports/analysis/ac_masked_probe_recovery_20261108/provenance/original_input_metadata.json",
+    "metadata_sha256": "77e6aeb1b45e843a064f5f04eba6e2910b20f5d0725009693831c9069353b2c8",
+    "runtime_root": "/home/anna_intercellular_ai/DBDS/Data/processed",
+    "whole_beta_file_sha256_claimed": false
+  },
+  "original_plan_sha256": "d9fa3e8633430ac9b0da8444dd1cc0be5b5e591ecbac9692f28c569e39631043",
+  "original_runner_sha256": "3b76a97915b0d575d8a4cdfef6aaa3152f654619a97d5d93a2e4f5c6faafa690",
+  "original_selected_inputs_rechecked": true,
+  "panel_count": 45,
+  "parent_e14": {
+    "audit_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_sample_retrieval_20261108/full_audit/audit.json",
+    "audit_sha256": "a31014bd9eba227d2dc6391212370ab614458f5866a8744de3df05b245259662",
+    "explicit_root_relocation": false,
+    "input_sha256": {
+      "alpha_path.csv": "bed694f442bbb1fa68a5be58085387148d5439ed901abb0e7c15dae347ac4bce",
+      "artifacts/unit_s0_f0.npz": "49dcd3d3a339b728dea1f3ac1b92fff4457b81551b08a549dd3ebb0797f98776",
+      "artifacts/unit_s0_f1.npz": "14289501948e429b5da3dd1403486cb30b678a5532cd444a1c0aec798c6f405a",
+      "artifacts/unit_s0_f2.npz": "816c208f150de89b3983036a7a20ffa57990880c21ee1ad57f25984876d1b918",
+      "artifacts/unit_s0_f3.npz": "6aeedf6785fa1b7cf345f899a2de7b9b44c78b827251a81ef1f458db748433d0",
+      "artifacts/unit_s0_f4.npz": "b9430d87b6c4d6973db3861de79d54fa1df0950a3eef318601c3a8449aa4653a",
+      "artifacts/unit_s1_f0.npz": "e74e06a6a58c06f61e08a023320732aafa66402942b327bc509303b91350f3b4",
+      "artifacts/unit_s1_f1.npz": "79e474d5c92c96c7c98d96b961898449684dcbdf47d8af6d6d7d8372d573a68a",
+      "artifacts/unit_s1_f2.npz": "2ce61b0af877842626870a734cff2f282ed61e35dcf5726327b20e6c8c467b60",
+      "artifacts/unit_s1_f3.npz": "be5f41f60011ddaff3e9b14a9fa4e9972c0d3551b9584cd36c549a0a3c5b22a6",
+      "artifacts/unit_s1_f4.npz": "e892bae0aec38824b651627ff9a1cfcb5cc9d065769a553a9a4881dbff96b3b1",
+      "artifacts/unit_s2_f0.npz": "2adb6c903d117df5e427c51ff4ff5bad2c8082427d96b6505abc2fa5939cccda",
+      "artifacts/unit_s2_f1.npz": "b00a18b3a5d6e3faf6de609067faa258d3c831a2d1309119643da6fcb97a7b8f",
+      "artifacts/unit_s2_f2.npz": "dc4cfd24c036648e1884f86ade01ce95092a3f42ec804b946f9a6a6571db5ba0",
+      "artifacts/unit_s2_f3.npz": "9f98732022ffb7f8bfb5337c32a398992b386bba3989cfabd1fa39001bf2b104",
+      "artifacts/unit_s2_f4.npz": "5d44772e09d5171a580bf127ad236447e95c55c430fb43f799e3fbe8f08974a2",
+      "config.json": "ac79917e42d5028d2817f57be424d8b08d5d16202cd4e76914697cdb02dd92f9",
+      "contexts.jsonl": "b1e0acc0d21d937e274d5a35eb0d9a76977562aaa75459273b6b3252a69743b7",
+      "discovery.jsonl": "65b78e3fcaabcf51a96eaafddbbe75f0c49631707ec8b931117311cb6adf1297",
+      "memberships.jsonl": "44a05eccb020e7087acbc0c21b43628903da42e2dc0232c9a573de5b4d564a59",
+      "paired.csv": "a949162e8d259bceb0a12ef5fe17baf6c8a239eac60875a467c5ff308858fec1",
+      "predictions.csv.gz": "8c9a1c38441dbee5a8c21891bafe20fb2e17e0ff15f26fba1010452e93816fe7",
+      "ridge_path.csv": "363997ecc01b14945b286a30fe09d45034a891ce71353c77fcb115a4924ca54d",
+      "summary.csv": "1b527a71f6ff657f9a0ac5180592f324bf64c3194517ec1096d94078e85616de",
+      "units.csv": "9a8c90ce2b4175e7268a43214bc2d73fb833dc4d59f7d649673896665ee51176"
+    },
+    "launcher_status_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_learned_retrieval_20261108/provenance/e14_parent_launcher_status.json",
+    "launcher_status_sha256": "47331d1fccef70645e6b7758cff5f5e80a6d0a26e03399e438b79b4ba8466455",
+    "plan_sha256": "b35d68385e76f005744de4943d75639f4a992e0c8073f05e1655005466a9ae8f",
+    "recorded_root": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/sample_retrieval_context_ac_codex_e14_20261108",
+    "runtime_root": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/sample_retrieval_context_ac_codex_e14_20261108",
+    "source_sha256": {
+      "baseline_elasticnet.py": "a26168f287c46fc7e414e5a8cbbbbfc40ec615aaea9b38ad430327f3221f00a0",
+      "bipartite_gates_ac.py": "b1f23e06d2d02440349bb1b9fce0576f4e902b1258268f04a55515eee06657ac",
+      "build_common_cpgs.py": "fcf3872605eb948f7f3dc562d105e319d5a102b80dd3b130cfb119550165b2e4",
+      "config.py": "23ecb2aa9c1d57dcdb917de11f7dc55c6a81b87b39680cb24ebf948d0ff64bf7",
+      "data.py": "0ac372ba2c8d8cd5c3846407954430e2e1c5f42d705e12f941c4d7f515d996e0",
+      "enet_gpu.py": "974f04088af923892090aa61b2cb21f555a5d1b3b43cda170f5acd4bafd03b32",
+      "enet_support_ac.py": "9142f1093b6f84952d92eab67ea66828077b609c6418f3f7b27d906e31cba997",
+      "gcn_subset_controls_ac.py": "bf3df5af22f0a1301e7f57a855a5fc65290010ee72337fabd06416bf637a527e",
+      "gene_graph.py": "7cc026e4ccab77cae5fd6d32bdce07a67178c05dcb6746c9f5578772793676d7",
+      "gnn_models.py": "54dbf75a5d329046d5fec3c46cfc795c5b73c318c9251bd89ba9a00dad658086",
+      "gnn_support_ac.py": "89e41aa78e79af579f7e546d60041fba862ca7f9b1d10d253e76b6f8eb842da5",
+      "graph_interaction_context_ac.py": "cf9eaad931e25f32af504ed635d85db664d0d6602cd9120f14de3e3dd1c86849",
+      "graph_linear.py": "6b2f337e37d4ded3ae2c45c95ec779a8b88f3f8cbd1f3142eaa8b1555d30a3e5",
+      "graphs.py": "335872591751f19f2ae77d18da93a625d08a29f23ad2314d684da88cba59b137",
+      "memmap_pages.py": "0f6178c7110e2a1cc1ec916a66d4a47c1bba811b71b59b739161aa451734a8c4",
+      "meta_summary.py": "1a92777f5d95ea688953438df72fc213b50172b68594fc4a321ea5cefc3fd8a6",
+      "metrics.py": "ad4363a324a626ed46a27a6499eef631ccf726b5bcbdea1cf8c94339bdb74ab6",
+      "outside_pc_context_ac.py": "4fbf81be6f7afd4e4e28cb8dde183c9e99ce150b6c17e1315522f8fbca62d786",
+      "plot_style.py": "4f65639033bc3de5d308c2798e43da81fe54865bce790015dc6382e00c9e0295",
+      "sample_retrieval_ac.py": "3fcb31102246d81feca19ba278422ff17c24d681f44d644cd4ac3cf16bbfcf9a",
+      "sample_retrieval_context_ac.py": "2e4fcb141a04819845d3ea8f5bdf8ab070820c92865ed270e83146173a84c6fa",
+      "selection_metric_ac.py": "acb5263090eb0cac9fddf38533075c5c8542fe8e67a50f58de0235a5aaf4c8cd",
+      "splits.py": "5ffa1e7d48a02b93da9303d9a3470be1bcd945cdc5f1b6de97b0b51d0b04df73",
+      "train_gnn.py": "88253ae74b5168e9345ec4f4d2ec61b81936cc71db5ec91abc06c66d48aa5215"
+    }
+  },
+  "parent_e14_audit_sha256": "a31014bd9eba227d2dc6391212370ab614458f5866a8744de3df05b245259662",
+  "parent_rechecked": true,
+  "peak_process_rss_bytes": 6092185600,
+  "plan_sha256": "cb07f1215e479842b2b4a1e373c654c1d0bd70e78ba36af5ca83acbde20173f9",
+  "preflight_only": false,
+  "preflight_reads_beta_values": false,
+  "prior_execution_cap_seconds": 5400,
+  "prior_polished_comparison_complete": false,
+  "prior_polished_helper_sha256": "85ed4a8d540e0c26a855fa90a40f6f10b53a86a9f9de00b6d28078a7d6cf742d",
+  "prior_polished_plan_sha256": "b69d91ccea9f230d367198d13b34a41d477c362b7126cd0bb414bb255f4d0c18",
+  "prior_resource_amendment_sha256": "09be63b068fbfe5e134840158b14257caf1409b77a234f507a50c1f4b0c7d449",
+  "raw_observation_mask_bitorder": "little",
+  "resource_amendment_sha256": "b0b730a6d510e27cbecc779475e832a62b5f64dddd16793b8066b35d6b4d490d",
+  "run": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/masked_probe_budget_context_ac_codex_e16_full_20261108",
+  "scope": "full",
+  "scope_units": {
+    "full": 15,
+    "smoke": 1
+  },
+  "selected_scoring_prediction_values": {
+    "full": 8949640,
+    "smoke": 1051050
+  },
+  "selection_barrier": {
+    "all_choices_frozen_at": "2026-11-09T06:26:07.368001+00:00",
+    "scope": "full",
+    "selection_count": 105,
+    "selection_path_sha256": "c87f0102760db250ab24de272e80a0df090ad0366a3e95fd99867cc2c922d312",
+    "selections_sha256": "8dac5c20faef63d01a1c8769db928e9cfdecba0d79be79ea673f8bcf625c7ab5",
+    "unit_count": 15
+  },
+  "selection_barrier_sha256": "f82eb648610bf35d07b6d15aebdbe4652de435d2594d2b2b1d36ac87edd27c4d",
+  "source_rechecked": true,
+  "source_sha256": {
+    "config.py": "23ecb2aa9c1d57dcdb917de11f7dc55c6a81b87b39680cb24ebf948d0ff64bf7",
+    "masked_probe_ac.py": "b5588673049a618caa13dfde69ce82221d8310149da8259cc4d79c676a34d0ed",
+    "masked_probe_active_ac.py": "de7115992250a93175cbcac26fe8cbab5df7704693b8999bf599fece5082faa7",
+    "masked_probe_budget_context_ac.py": "0d2a1791276dda0165ddf45f7e65e60e88b019b9f30fcc93976bea699aad652e",
+    "masked_probe_polished_ac.py": "85ed4a8d540e0c26a855fa90a40f6f10b53a86a9f9de00b6d28078a7d6cf742d"
+  },
+  "standardized_metric": "clipped squared beta error / observed-fitting target SD squared; undefined for constant/SD<1e-6 targets",
+  "status": "complete",
+  "target_panel_count": 2037,
+  "target_panel_tasks": {
+    "full": 2037,
+    "smoke": 277
+  },
+  "valid": true
+}

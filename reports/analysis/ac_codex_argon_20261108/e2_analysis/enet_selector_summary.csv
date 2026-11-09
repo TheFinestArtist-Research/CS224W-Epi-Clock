@@ -1,0 +1,13 @@
+arm,fold_seed,n_units,alpha_index_changed_vs_mse,selected_not_converged,selected_index_0,selected_index_39,mean_n_nonzero,max_selected_rel_gap
+enet__sel_pooled_mse,all,15,0,0,0,2,451.6,9.953224071068689e-05
+enet__sel_pooled_mse,0,5,0,0,0,1,469.6,9.953224071068689e-05
+enet__sel_pooled_mse,1,5,0,0,0,1,518.8,9.935841808328405e-05
+enet__sel_pooled_mse,2,5,0,0,0,0,366.4,9.943752957042307e-05
+enet__sel_pooled_mae,all,15,7,0,0,2,511.73333333333335,9.953224071068689e-05
+enet__sel_pooled_mae,0,5,1,0,0,1,521.4,9.953224071068689e-05
+enet__sel_pooled_mae,1,5,2,0,0,1,616.8,9.856516408035532e-05
+enet__sel_pooled_mae,2,5,4,0,0,0,397.0,9.599566692486405e-05
+enet__sel_cohort_mae,all,15,4,0,0,2,450.6,9.953224071068689e-05
+enet__sel_cohort_mae,0,5,0,0,0,1,469.6,9.953224071068689e-05
+enet__sel_cohort_mae,1,5,1,0,0,1,517.8,9.937943832483143e-05
+enet__sel_cohort_mae,2,5,3,0,0,0,364.4,9.943752957042307e-05

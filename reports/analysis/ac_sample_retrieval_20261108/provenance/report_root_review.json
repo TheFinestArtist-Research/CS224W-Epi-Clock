@@ -1,0 +1,9 @@
+{
+  "recorded_at": "2026-11-09T01:46:03.283758+00:00",
+  "report_sha256": "b7864f4850c73c9f182c07e0d0923972cdb20a5ef7cefe2b5d8401f033edbace",
+  "root_review": "Read full report; checked arm means, three-seed dispersions, all fixed contrasts, selections, neighbor concentration and residual accounting against completed tables. Separate root prediction aggregation agrees with audit; supplementary distance/tie records checked.",
+  "local_links_checked": 31,
+  "audit_sha256": "a31014bd9eba227d2dc6391212370ab614458f5866a8744de3df05b245259662",
+  "root_prediction_verification_sha256": "95d029ed256147835dafe4a004ea6844040ee4e05f475f17a803f63f402703c9",
+  "result": "Fixed primary screen fails; no new arm beats MLP overall cohort MAE."
+}

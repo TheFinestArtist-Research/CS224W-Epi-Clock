@@ -1,0 +1,39 @@
+{
+  "absolute_deadline_utc": "2026-11-09T08:58:46+00:00",
+  "completed_at": "2026-11-09T06:27:59.117511+00:00",
+  "config_sha256": "ce411f79325223c5fc332d52097e8be1877a08ffdf336dba156f69c01515df03",
+  "continuity_parent_runner_sha256": "32dedb23d2189860c759bbb1e2fb6bf5e50bbe676c2243b5e744a4aaf6d8dbb0",
+  "counts": {
+    "coverage.csv.gz": 11017,
+    "paired.csv": 6,
+    "panel_metrics.csv": 315,
+    "panels": 45,
+    "scoring_prediction_values": 8949640,
+    "selection_path_rows": 525,
+    "selections": 105,
+    "summary.csv": 7,
+    "target_cohort_metrics.csv.gz": 77119,
+    "target_metrics.csv.gz": 14259,
+    "target_panel_tasks": 2037,
+    "units": 15,
+    "units.csv": 105
+  },
+  "execution_cap_seconds": 17000,
+  "intermediate_execution_cap_seconds": 12000,
+  "manifest_sha256": "fe096919b85291cd8932b24cb3a0f160843f5ae01199a4fed2c8b2e9d0135284",
+  "original_plan_sha256": "d9fa3e8633430ac9b0da8444dd1cc0be5b5e591ecbac9692f28c569e39631043",
+  "plan_sha256": "cb07f1215e479842b2b4a1e373c654c1d0bd70e78ba36af5ca83acbde20173f9",
+  "prior_execution_cap_seconds": 5400,
+  "prior_resource_amendment_sha256": "09be63b068fbfe5e134840158b14257caf1409b77a234f507a50c1f4b0c7d449",
+  "resource_amendment_sha256": "b0b730a6d510e27cbecc779475e832a62b5f64dddd16793b8066b35d6b4d490d",
+  "scope": "full",
+  "selection_barrier_sha256": "f82eb648610bf35d07b6d15aebdbe4652de435d2594d2b2b1d36ac87edd27c4d",
+  "source_sha256": {
+    "config.py": "23ecb2aa9c1d57dcdb917de11f7dc55c6a81b87b39680cb24ebf948d0ff64bf7",
+    "masked_probe_ac.py": "b5588673049a618caa13dfde69ce82221d8310149da8259cc4d79c676a34d0ed",
+    "masked_probe_active_ac.py": "de7115992250a93175cbcac26fe8cbab5df7704693b8999bf599fece5082faa7",
+    "masked_probe_budget_context_ac.py": "0d2a1791276dda0165ddf45f7e65e60e88b019b9f30fcc93976bea699aad652e",
+    "masked_probe_polished_ac.py": "85ed4a8d540e0c26a855fa90a40f6f10b53a86a9f9de00b6d28078a7d6cf742d"
+  },
+  "status": "complete"
+}

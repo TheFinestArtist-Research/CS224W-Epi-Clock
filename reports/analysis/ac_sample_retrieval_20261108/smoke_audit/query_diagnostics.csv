@@ -1,0 +1,5 @@
+seed,fold,role,geometry,n_queries,mean_max_cohort_share_equal_query,mean_effective_cohorts_equal_query,queries_with_boundary_ties,queries_with_ties_crossing_boundary
+0,0,validation,S,1027,0.6262171372930867,2.371207525630119,0,0
+0,0,validation,B,1027,0.4428858325219085,3.8755777261330424,1,1
+0,0,scoring,S,825,0.6245833333333334,2.1790134417934897,0,0
+0,0,scoring,B,825,0.473030303030303,3.5737263435495765,0,0

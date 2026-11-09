@@ -1,0 +1,25 @@
+derived_model,scale,aggregation,n_units,mean,negative_units,positive_units,near_zero_units,seed_0_mean,seed_1_mean,seed_2_mean
+gcn_S_execution_mean__sel_pooled,score_mae,mean of execution errors within a unit; not an ensemble or extra seed,15,3.453744437728305,0,15,0,3.4422490918588564,3.4165917574949853,3.502392463831074
+gcn_S_execution_mean__sel_pooled,score_mae_cohort,mean of execution errors within a unit; not an ensemble or extra seed,15,3.987673417983615,0,15,0,4.4743226526898034,4.048479683766397,3.440217917494644
+gcn_S_execution_mean__sel_cohort,score_mae,mean of execution errors within a unit; not an ensemble or extra seed,15,3.469090050559551,0,15,0,3.4970354526985616,3.407403851845423,3.502830847134669
+gcn_S_execution_mean__sel_cohort,score_mae_cohort,mean of execution errors within a unit; not an ensemble or extra seed,15,3.887102571437458,0,15,0,4.558918517124415,3.6575994651904358,3.444789731997522
+gcn_rewired_S_execution_mean__sel_pooled,score_mae,mean of execution errors within a unit; not an ensemble or extra seed,15,3.448464367140151,0,15,0,3.429694351043186,3.39645864916248,3.5192401012147876
+gcn_rewired_S_execution_mean__sel_pooled,score_mae_cohort,mean of execution errors within a unit; not an ensemble or extra seed,15,3.9468659515837263,0,15,0,4.623355411405228,3.8186754390817583,3.398567004264193
+gcn_rewired_S_execution_mean__sel_cohort,score_mae,mean of execution errors within a unit; not an ensemble or extra seed,15,3.625843410973249,0,15,0,3.4283984102724645,3.8202841962267278,3.628847626420556
+gcn_rewired_S_execution_mean__sel_cohort,score_mae_cohort,mean of execution errors within a unit; not an ensemble or extra seed,15,4.069318103299423,0,15,0,4.610580448319206,4.054223263393348,3.543150598185715
+gcn_T_execution_mean__sel_pooled,score_mae,mean of execution errors within a unit; not an ensemble or extra seed,15,3.719529123610082,0,15,0,3.499815390041431,3.3993413742854743,4.259430606503341
+gcn_T_execution_mean__sel_pooled,score_mae_cohort,mean of execution errors within a unit; not an ensemble or extra seed,15,4.291176630288886,0,15,0,4.917547698128305,3.919821206793965,4.036160985944387
+gcn_T_execution_mean__sel_cohort,score_mae,mean of execution errors within a unit; not an ensemble or extra seed,15,3.9567379761242525,0,15,0,3.610930716574873,3.8476685643297928,4.411614647468092
+gcn_T_execution_mean__sel_cohort,score_mae_cohort,mean of execution errors within a unit; not an ensemble or extra seed,15,4.447862929935066,0,15,0,4.94096268869245,4.274012295427833,4.128613805684913
+gcn_rewired_T_execution_mean__sel_pooled,score_mae,mean of execution errors within a unit; not an ensemble or extra seed,15,4.054852326481479,0,15,0,3.520642495489544,4.274514896583062,4.369399587371832
+gcn_rewired_T_execution_mean__sel_pooled,score_mae_cohort,mean of execution errors within a unit; not an ensemble or extra seed,15,4.586425925013021,0,15,0,4.818360756754883,4.68293251550559,4.257984502778589
+gcn_rewired_T_execution_mean__sel_cohort,score_mae,mean of execution errors within a unit; not an ensemble or extra seed,15,3.8248119274757952,0,15,0,3.5220452262759188,4.01803886913202,3.934351687019446
+gcn_rewired_T_execution_mean__sel_cohort,score_mae_cohort,mean of execution errors within a unit; not an ensemble or extra seed,15,4.4183689671004025,0,15,0,4.939812844196275,4.523301048262242,3.791993008842689
+gcn_R_execution_mean__sel_pooled,score_mae,mean of execution errors within a unit; not an ensemble or extra seed,15,4.422672646795008,0,15,0,4.338440479467657,4.5082048568517905,4.421372604065578
+gcn_R_execution_mean__sel_pooled,score_mae_cohort,mean of execution errors within a unit; not an ensemble or extra seed,15,4.741487901617344,0,15,0,5.366637733062826,4.752209486563165,4.105616485226038
+gcn_R_execution_mean__sel_cohort,score_mae,mean of execution errors within a unit; not an ensemble or extra seed,15,4.492171236436054,0,15,0,4.238217998561546,5.13472100662738,4.103574704119234
+gcn_R_execution_mean__sel_cohort,score_mae_cohort,mean of execution errors within a unit; not an ensemble or extra seed,15,4.822013501227047,0,15,0,5.283679158806699,5.153789107157718,4.028572237716724
+gcn_rewired_R_execution_mean__sel_pooled,score_mae,mean of execution errors within a unit; not an ensemble or extra seed,15,4.4903475185535955,0,15,0,4.418069818588438,4.8646664326611155,4.188306304411235
+gcn_rewired_R_execution_mean__sel_pooled,score_mae_cohort,mean of execution errors within a unit; not an ensemble or extra seed,15,4.717504580939572,0,15,0,5.320160492900781,4.735256411227193,4.0970968386907405
+gcn_rewired_R_execution_mean__sel_cohort,score_mae,mean of execution errors within a unit; not an ensemble or extra seed,15,4.307862328263171,0,15,0,4.249580693454492,4.548762225799616,4.125244065535407
+gcn_rewired_R_execution_mean__sel_cohort,score_mae_cohort,mean of execution errors within a unit; not an ensemble or extra seed,15,4.726375217873079,0,15,0,5.252178921458141,4.949638596387881,3.9773081357732147

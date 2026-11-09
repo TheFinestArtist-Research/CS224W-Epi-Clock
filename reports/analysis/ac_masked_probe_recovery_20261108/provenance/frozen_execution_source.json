@@ -1,0 +1,10 @@
+{
+  "snapshot": "/home/anna_intercellular_ai/DBDS/agent_runs/codex_argon_e16_20261108",
+  "archive": "/home/anna_intercellular_ai/DBDS/agent_runs/codex_argon_e16_source_20261108.tar.gz",
+  "archive_sha256": "41c5f4aec44eeb1fe1379d6758abc93c265d73d009d5e7f205e2002d54c02fbb",
+  "source_manifest_sha256": "3c2d87505827bba78850894e0d70d9dc174f201973249bc225cfc752144c415f",
+  "source_files": 117,
+  "launcher_sha256": "6597628742d45ef2fdd245c004a9fc9518addcbf72c0a3ac5a79bd81a1c5b5a5",
+  "frozen_at": "2026-11-09T03:05:48.260187+00:00",
+  "all_files_verified": true
+}

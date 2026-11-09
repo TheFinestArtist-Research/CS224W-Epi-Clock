@@ -1,0 +1,73 @@
+{
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "folds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "k": 2000,
+  "device": "cuda",
+  "out_tag": "_ac_argon_codex_e4_20261108",
+  "self_check_only": false,
+  "command": "/home/anna_intercellular_ai/venvs/cs224w/bin/python /home/anna_intercellular_ai/DBDS/agent_runs/codex_argon_e4_20261108/src/outside_pc_context_ac.py --seeds 0 1 2 --device cuda --out-tag _ac_argon_codex_e4_20261108",
+  "commit": "unknown",
+  "script_sha256": "4fbf81be6f7afd4e4e28cb8dde183c9e99ce150b6c17e1315522f8fbca62d786",
+  "selection_metric_ac_sha256": "acb5263090eb0cac9fddf38533075c5c8542fe8e67a50f58de0235a5aaf4c8cd",
+  "rank_q": 16,
+  "svd_blas_threads": 4,
+  "rp_seed_base": 60000,
+  "numpy_version": "2.4.6",
+  "torch": "2.14.1+cu130",
+  "cuda_device_name": "NVIDIA A100-SXM4-40GB",
+  "matmul_allow_tf32": false,
+  "cudnn_allow_tf32": true,
+  "float32_matmul_precision": "highest",
+  "design_dtype": "float32",
+  "arms": [
+    "enet__sel_pooled_mse",
+    "enet__sel_pooled_mae",
+    "enet__sel_cohort_mae",
+    "mlp_S__sel_pooled",
+    "mlp_S__sel_cohort",
+    "mlp_S_pc_out__sel_pooled",
+    "mlp_S_pc_out__sel_cohort",
+    "mlp_S_pc_in__sel_pooled",
+    "mlp_S_pc_in__sel_cohort",
+    "mlp_S_rp_out__sel_pooled",
+    "mlp_S_rp_out__sel_cohort"
+  ],
+  "output_arms": [
+    "enet__sel_pooled_mse",
+    "enet__sel_pooled_mae",
+    "enet__sel_cohort_mae",
+    "mlp_S__sel_pooled",
+    "mlp_S__sel_cohort",
+    "mlp_S_pc_out__sel_pooled",
+    "mlp_S_pc_out__sel_cohort",
+    "mlp_S_pc_in__sel_pooled",
+    "mlp_S_pc_in__sel_cohort",
+    "mlp_S_rp_out__sel_pooled",
+    "mlp_S_rp_out__sel_cohort"
+  ],
+  "self_check": {
+    "n_output_arms": 11,
+    "rank_q": 16,
+    "extra_params_count": 4112,
+    "fitting_only_invariance_exact": true,
+    "basis_ortho_max_err": 1.9984014443252818e-15,
+    "fit_score_max_abs_mean": 4.810966440042345e-17,
+    "fit_score_max_abs_sd_err": 4.440892098500626e-16,
+    "initial_forward_exact_match": true,
+    "pre_clipping_shared_grad_max_diff": 0.0,
+    "step0_cov_in_grad_max": 0.02332116849720478,
+    "step0_cov_skip_grad_max": 0.577424168586731
+  },
+  "runtime_min": 9.31,
+  "rows": "scoring rows = cohort group 1 of the outer-training rows; outer-test rows never loaded"
+}

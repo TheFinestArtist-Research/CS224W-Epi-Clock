@@ -1,0 +1,8 @@
+{
+  "recorded_at": "2026-11-09T01:23:28.327002+00:00",
+  "reporting_script_sha256": "c85cbb1ee621898838ad5e8e51e1e1302072b68cd28047383f2f94fe0840bb60",
+  "review": "Root read entire reporting script and independently ran all five generated test groups; passed in 1.256 seconds. No project E14 outcomes read.",
+  "generated_test_sha256": "60faec081696c2a3bdacbf5aa6b97a4d350d80b17ccd3d286bb9032d51fa1755",
+  "root_test_exit_code": 0,
+  "scope": "Weighting, per-seed screen, selection summaries, neighbor diagnostics, residual identity, completion/input gating and output serialization. Reporting will require a completed full audit."
+}

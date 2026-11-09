@@ -1,0 +1,495 @@
+{
+  "valid": true,
+  "generated_only": true,
+  "no_fits": true,
+  "candidate_predictions_checked": 64,
+  "source_report_sha256": "b3972595e5b35ffb75e61a73d1c5abb1b2b93296dca9263a90a46c5bd8945c4f",
+  "coefficients_sha256": "9df956f454f76c9d5a66d5e73f9a7bdec3ef1dff05500a6cf71078b9145d98da",
+  "target_scale": "beta_prediction = target_observed_mean + target_observed_SD*(standardized_intercept + centered_X @ standardized_coefficients)",
+  "no_clipping": true,
+  "ridge_objective_rescaling_verified": true,
+  "maximum_affine_inverse_difference": 5.551115123125783e-16,
+  "elapsed_seconds": 4.04117323004175,
+  "all_results": [
+    {
+      "target": 0,
+      "family": "ridge",
+      "candidate": 0,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 5.551115123125783e-16,
+      "ridge_raw_objective_rescaling_error": 1.0842021724855044e-19
+    },
+    {
+      "target": 0,
+      "family": "ridge",
+      "candidate": 1,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 4.440892098500626e-16,
+      "ridge_raw_objective_rescaling_error": 1.0842021724855044e-19
+    },
+    {
+      "target": 0,
+      "family": "ridge",
+      "candidate": 2,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 4.440892098500626e-16,
+      "ridge_raw_objective_rescaling_error": 0.0
+    },
+    {
+      "target": 0,
+      "family": "ridge",
+      "candidate": 3,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 2.220446049250313e-16,
+      "ridge_raw_objective_rescaling_error": 4.336808689942018e-19
+    },
+    {
+      "target": 0,
+      "family": "enet",
+      "candidate": 0,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 1.1102230246251565e-16
+    },
+    {
+      "target": 0,
+      "family": "enet",
+      "candidate": 1,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 1.1102230246251565e-16
+    },
+    {
+      "target": 0,
+      "family": "enet",
+      "candidate": 2,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 2.220446049250313e-16
+    },
+    {
+      "target": 0,
+      "family": "enet",
+      "candidate": 3,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 2.7755575615628914e-16
+    },
+    {
+      "target": 1,
+      "family": "ridge",
+      "candidate": 0,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 4.440892098500626e-16,
+      "ridge_raw_objective_rescaling_error": 1.0842021724855044e-19
+    },
+    {
+      "target": 1,
+      "family": "ridge",
+      "candidate": 1,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 4.440892098500626e-16,
+      "ridge_raw_objective_rescaling_error": 2.168404344971009e-19
+    },
+    {
+      "target": 1,
+      "family": "ridge",
+      "candidate": 2,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 4.440892098500626e-16,
+      "ridge_raw_objective_rescaling_error": 2.168404344971009e-19
+    },
+    {
+      "target": 1,
+      "family": "ridge",
+      "candidate": 3,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 2.220446049250313e-16,
+      "ridge_raw_objective_rescaling_error": 1.3010426069826053e-18
+    },
+    {
+      "target": 1,
+      "family": "enet",
+      "candidate": 0,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 1.1102230246251565e-16
+    },
+    {
+      "target": 1,
+      "family": "enet",
+      "candidate": 1,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 1.1102230246251565e-16
+    },
+    {
+      "target": 1,
+      "family": "enet",
+      "candidate": 2,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 2.220446049250313e-16
+    },
+    {
+      "target": 1,
+      "family": "enet",
+      "candidate": 3,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 2.220446049250313e-16
+    },
+    {
+      "target": 2,
+      "family": "ridge",
+      "candidate": 0,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 5.551115123125783e-16,
+      "ridge_raw_objective_rescaling_error": 1.0842021724855044e-19
+    },
+    {
+      "target": 2,
+      "family": "ridge",
+      "candidate": 1,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 5.551115123125783e-16,
+      "ridge_raw_objective_rescaling_error": 0.0
+    },
+    {
+      "target": 2,
+      "family": "ridge",
+      "candidate": 2,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 4.440892098500626e-16,
+      "ridge_raw_objective_rescaling_error": 1.0842021724855044e-19
+    },
+    {
+      "target": 2,
+      "family": "ridge",
+      "candidate": 3,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 3.3306690738754696e-16,
+      "ridge_raw_objective_rescaling_error": 0.0
+    },
+    {
+      "target": 2,
+      "family": "enet",
+      "candidate": 0,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 1.1102230246251565e-16
+    },
+    {
+      "target": 2,
+      "family": "enet",
+      "candidate": 1,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 1.1102230246251565e-16
+    },
+    {
+      "target": 2,
+      "family": "enet",
+      "candidate": 2,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 2.220446049250313e-16
+    },
+    {
+      "target": 2,
+      "family": "enet",
+      "candidate": 3,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 2.220446049250313e-16
+    },
+    {
+      "target": 3,
+      "family": "ridge",
+      "candidate": 0,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 5.551115123125783e-16,
+      "ridge_raw_objective_rescaling_error": 2.168404344971009e-19
+    },
+    {
+      "target": 3,
+      "family": "ridge",
+      "candidate": 1,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 4.440892098500626e-16,
+      "ridge_raw_objective_rescaling_error": 0.0
+    },
+    {
+      "target": 3,
+      "family": "ridge",
+      "candidate": 2,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 3.885780586188048e-16,
+      "ridge_raw_objective_rescaling_error": 3.2526065174565133e-19
+    },
+    {
+      "target": 3,
+      "family": "ridge",
+      "candidate": 3,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 2.7755575615628914e-16,
+      "ridge_raw_objective_rescaling_error": 4.336808689942018e-19
+    },
+    {
+      "target": 3,
+      "family": "enet",
+      "candidate": 0,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 1.1102230246251565e-16
+    },
+    {
+      "target": 3,
+      "family": "enet",
+      "candidate": 1,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 1.1102230246251565e-16
+    },
+    {
+      "target": 3,
+      "family": "enet",
+      "candidate": 2,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 1.1102230246251565e-16
+    },
+    {
+      "target": 3,
+      "family": "enet",
+      "candidate": 3,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 2.220446049250313e-16
+    },
+    {
+      "target": 4,
+      "family": "ridge",
+      "candidate": 0,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 4.996003610813204e-16,
+      "ridge_raw_objective_rescaling_error": 0.0
+    },
+    {
+      "target": 4,
+      "family": "ridge",
+      "candidate": 1,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 3.885780586188048e-16,
+      "ridge_raw_objective_rescaling_error": 2.168404344971009e-19
+    },
+    {
+      "target": 4,
+      "family": "ridge",
+      "candidate": 2,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 4.440892098500626e-16,
+      "ridge_raw_objective_rescaling_error": 3.2526065174565133e-19
+    },
+    {
+      "target": 4,
+      "family": "ridge",
+      "candidate": 3,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 2.220446049250313e-16,
+      "ridge_raw_objective_rescaling_error": 1.3010426069826053e-18
+    },
+    {
+      "target": 4,
+      "family": "enet",
+      "candidate": 0,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 1.1102230246251565e-16
+    },
+    {
+      "target": 4,
+      "family": "enet",
+      "candidate": 1,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 1.1102230246251565e-16
+    },
+    {
+      "target": 4,
+      "family": "enet",
+      "candidate": 2,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 1.1102230246251565e-16
+    },
+    {
+      "target": 4,
+      "family": "enet",
+      "candidate": 3,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 2.220446049250313e-16
+    },
+    {
+      "target": 5,
+      "family": "ridge",
+      "candidate": 0,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 5.551115123125783e-16,
+      "ridge_raw_objective_rescaling_error": 0.0
+    },
+    {
+      "target": 5,
+      "family": "ridge",
+      "candidate": 1,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 4.440892098500626e-16,
+      "ridge_raw_objective_rescaling_error": 1.0842021724855044e-19
+    },
+    {
+      "target": 5,
+      "family": "ridge",
+      "candidate": 2,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 4.440892098500626e-16,
+      "ridge_raw_objective_rescaling_error": 0.0
+    },
+    {
+      "target": 5,
+      "family": "ridge",
+      "candidate": 3,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 2.220446049250313e-16,
+      "ridge_raw_objective_rescaling_error": 4.336808689942018e-19
+    },
+    {
+      "target": 5,
+      "family": "enet",
+      "candidate": 0,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 1.1102230246251565e-16
+    },
+    {
+      "target": 5,
+      "family": "enet",
+      "candidate": 1,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 1.1102230246251565e-16
+    },
+    {
+      "target": 5,
+      "family": "enet",
+      "candidate": 2,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 1.1102230246251565e-16
+    },
+    {
+      "target": 5,
+      "family": "enet",
+      "candidate": 3,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 2.220446049250313e-16
+    },
+    {
+      "target": 6,
+      "family": "ridge",
+      "candidate": 0,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 5.551115123125783e-16,
+      "ridge_raw_objective_rescaling_error": 2.168404344971009e-19
+    },
+    {
+      "target": 6,
+      "family": "ridge",
+      "candidate": 1,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 4.996003610813204e-16,
+      "ridge_raw_objective_rescaling_error": 1.0842021724855044e-19
+    },
+    {
+      "target": 6,
+      "family": "ridge",
+      "candidate": 2,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 4.440892098500626e-16,
+      "ridge_raw_objective_rescaling_error": 0.0
+    },
+    {
+      "target": 6,
+      "family": "ridge",
+      "candidate": 3,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 2.220446049250313e-16,
+      "ridge_raw_objective_rescaling_error": 0.0
+    },
+    {
+      "target": 6,
+      "family": "enet",
+      "candidate": 0,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 1.1102230246251565e-16
+    },
+    {
+      "target": 6,
+      "family": "enet",
+      "candidate": 1,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 1.1102230246251565e-16
+    },
+    {
+      "target": 6,
+      "family": "enet",
+      "candidate": 2,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 2.220446049250313e-16
+    },
+    {
+      "target": 6,
+      "family": "enet",
+      "candidate": 3,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 2.220446049250313e-16
+    },
+    {
+      "target": 7,
+      "family": "ridge",
+      "candidate": 0,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 4.440892098500626e-16,
+      "ridge_raw_objective_rescaling_error": 3.2526065174565133e-19
+    },
+    {
+      "target": 7,
+      "family": "ridge",
+      "candidate": 1,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 5.551115123125783e-16,
+      "ridge_raw_objective_rescaling_error": 1.0842021724855044e-19
+    },
+    {
+      "target": 7,
+      "family": "ridge",
+      "candidate": 2,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 4.440892098500626e-16,
+      "ridge_raw_objective_rescaling_error": 3.2526065174565133e-19
+    },
+    {
+      "target": 7,
+      "family": "ridge",
+      "candidate": 3,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 3.3306690738754696e-16,
+      "ridge_raw_objective_rescaling_error": 0.0
+    },
+    {
+      "target": 7,
+      "family": "enet",
+      "candidate": 0,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 1.1102230246251565e-16
+    },
+    {
+      "target": 7,
+      "family": "enet",
+      "candidate": 1,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 1.1102230246251565e-16
+    },
+    {
+      "target": 7,
+      "family": "enet",
+      "candidate": 2,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 2.220446049250313e-16
+    },
+    {
+      "target": 7,
+      "family": "enet",
+      "candidate": 3,
+      "finite_beta_predictions": true,
+      "max_affine_inverse_difference": 2.220446049250313e-16
+    }
+  ]
+}

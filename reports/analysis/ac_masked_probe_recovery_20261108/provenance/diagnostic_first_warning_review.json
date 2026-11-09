@@ -1,0 +1,13 @@
+{
+  "status": "root_source_review_passed",
+  "script_sha256": "914ba5f505313e4edec3b25b38f563375687a1facdffb28de826218d4f529568",
+  "diagnostic_snapshot": "/home/anna_intercellular_ai/DBDS/agent_runs/codex_e16_first_warning_20261108",
+  "reviewed_at": "2026-11-09T03:13:43.627789+00:00",
+  "fitting_only": true,
+  "query_or_accuracy_reads": false,
+  "same_objective_and_50000_iteration_path": true,
+  "stop_first_warning_no_continuation": true,
+  "max_seconds": 180,
+  "cpu_threads": 4,
+  "numerical_review": "Verified fresh-Gram primal-dual gap and KKT expressions against the independent direct-residual formula; raw/reference inputs pinned; no original-data equality claim in this capture."
+}

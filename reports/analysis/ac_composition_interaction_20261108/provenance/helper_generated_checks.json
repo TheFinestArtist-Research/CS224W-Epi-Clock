@@ -1,0 +1,20 @@
+{
+  "valid": true,
+  "generated_data_only": true,
+  "checks": {
+    "Helmert_identities": true,
+    "deterministic_role_cohort_permutations_and_repeated_vectors": true,
+    "fit_only_transforms": true,
+    "fixed_PCA_signs_and_rank_failures": true,
+    "constant_contrasts_do_not_duplicate_S": true,
+    "anchor_major_raw_products_and_single_penalty_scaling": true,
+    "tall_wide_rank_deficient_primal_dual_equivalence": true,
+    "nested_hierarchy_exact_prefix_fallbacks_and_off": true,
+    "context_value_and_role_identity_gates": true,
+    "new_outputs": 7,
+    "path_rows": 205,
+    "product_width": 35,
+    "joint_width": 53
+  },
+  "script_sha256": "e42b7c6e4f01c961c5d7336162dbeef8afaf30655e1e7452f1313289f345c189"
+}

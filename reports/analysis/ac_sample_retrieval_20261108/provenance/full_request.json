@@ -1,0 +1,56 @@
+{
+  "requested_at": "2026-11-09T01:21:01.473115+00:00",
+  "job_id": "e14_full",
+  "argv": [
+    "/home/anna_intercellular_ai/venvs/cs224w/bin/python",
+    "/home/anna_intercellular_ai/DBDS/agent_runs/codex_argon_e14_20261108/gpu_job.py",
+    "--snapshot",
+    "/home/anna_intercellular_ai/DBDS/agent_runs/codex_argon_e14_20261108",
+    "--job-id",
+    "e14_full",
+    "--deadline",
+    "2026-11-09T08:58:46Z",
+    "--max-seconds",
+    "2306",
+    "--python",
+    "/home/anna_intercellular_ai/venvs/cs224w/bin/python",
+    "--data",
+    "/home/anna_intercellular_ai/DBDS/Data",
+    "--",
+    "src/sample_retrieval_context_ac.py",
+    "--device",
+    "cuda",
+    "--out-tag",
+    "_ac_codex_e14_20261108",
+    "--expected-script-sha256",
+    "2e4fcb141a04819845d3ea8f5bdf8ab070820c92865ed270e83146173a84c6fa",
+    "--expected-dependencies-sha256",
+    "e70c4caaf2b0fb158c6b208105a52e060daaa01a044b21a116b7c10936092d7c",
+    "--e13-run",
+    "/home/anna_intercellular_ai/DBDS/agent_runs/codex_argon_e13_20261108/results/input_denoise_context_ac_codex_e13_20261108",
+    "--e13-audit",
+    "/home/anna_intercellular_ai/DBDS/agent_runs/codex_argon_e14_20261108/reports/analysis/ac_frozen_input_denoise_20261108/full_audit/audit.json",
+    "--e13-audit-sha256",
+    "e503f7c9bfff0d2c08e4264a91ce349228060d998a7d83113f4749cad32420a8"
+  ],
+  "preflight": {
+    "source_verified": true,
+    "compute_processes": "",
+    "memory_bytes": {
+      "MemTotal": 89614286848,
+      "MemAvailable": 87308079104
+    },
+    "job_status_exists": false
+  },
+  "smoke_audit_sha256": "1568932e675092761ef031ff1873302f9c67e26c622d492e19c13aac75662f81",
+  "smoke_elapsed_seconds": 63.09,
+  "smoke_resources": {
+    "peak_process_rss_bytes": 6956318720,
+    "torch_cuda_peak_allocated_bytes": 96720384,
+    "torch_cuda_peak_reserved_bytes": 1688207360,
+    "elapsed_seconds": 55.9293883839855
+  },
+  "decision": "Proceed unchanged: all correctness checks passed, smoke runtime and memory fit the shared cap. No performance-based change.",
+  "execution_cap_seconds": 2400,
+  "full_max_seconds": 2306
+}

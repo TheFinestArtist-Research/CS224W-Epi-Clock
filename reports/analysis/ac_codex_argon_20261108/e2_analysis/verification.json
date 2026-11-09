@@ -1,0 +1,20 @@
+{
+  "valid": true,
+  "prediction_rows": 281181,
+  "validated_arm_units": 285,
+  "expected_units": 15,
+  "max_unit_metric_difference": 1.7763568394002505e-15,
+  "max_summary_metric_difference": 4.9363288316284226e-05,
+  "source_sha256": "acb5263090eb0cac9fddf38533075c5c8542fe8e67a50f58de0235a5aaf4c8cd",
+  "runtime_min": 18.58,
+  "output_arms": 19,
+  "neural_trajectories_per_unit": 8,
+  "neural_trajectories_total": 120,
+  "fold_seeds": [
+    "0",
+    "1",
+    "2"
+  ],
+  "tie_tolerance_years": 1e-07,
+  "scope": "Reused inner cohort-disjoint development rows; overlapping units; descriptive only; no independent-unit CIs."
+}

@@ -1,0 +1,7 @@
+candidate,reference,mean_cohort_difference,seed_0_difference,seed_1_difference,seed_2_difference,mean_lower,all_three_seed_means_lower,mean_sample_difference_vs_MLP,sample_MAE_not_worse_vs_MLP,candidate_passes_fixed_development_screen
+mlp_S_comp_ridge_outside__sel_pooled,mlp_S__sel_pooled,-0.012796010761783954,-0.0026317673126768247,-0.03015975271166065,-0.005596512261014386,True,True,-0.024778783970252977,True,False
+mlp_S_comp_ridge_outside__sel_pooled,mlp_S_comp_ridge_additive__sel_pooled,-0.010015477475876928,0.0,-0.019525852265953693,-0.010520580161677095,True,False,-0.024778783970252977,True,False
+mlp_S_comp_ridge_outside__sel_pooled,mlp_S_comp_ridge_outside_rew0__sel_pooled,-0.021041316332312328,0.0,-0.05510763767063755,-0.00801631132629943,True,False,-0.024778783970252977,True,False
+mlp_S_comp_ridge_outside__sel_pooled,mlp_S_comp_ridge_outside_rew1__sel_pooled,-0.01514635585645081,0.0,-0.03783981893559636,-0.007599248633756073,True,False,-0.024778783970252977,True,False
+mlp_S_comp_ridge_outside__sel_pooled,mlp_S_comp_ridge_endpoint_squares__sel_pooled,-0.018109202438405317,0.0,-0.04795989314810276,-0.006367714167113192,True,False,-0.024778783970252977,True,False
+mlp_S_comp_ridge_outside__sel_pooled,mlp_S_comp_ridge_within_S__sel_pooled,2.8138280006147674e-05,0.0,-0.011722185884056647,0.011806600724075089,False,False,-0.024778783970252977,True,False

@@ -1,0 +1,61 @@
+{
+  "generated_only": true,
+  "metric_gate_valid": true,
+  "outputs": 12,
+  "paths": 115,
+  "paired_rows": 44,
+  "choices": {
+    "additive": {
+      "selected_index": 6,
+      "candidate_family": "additive",
+      "primitive_kind": "additive",
+      "source_index": 6,
+      "recorded_stationarity_max": 2.0540445614748253e-15
+    },
+    "real": {
+      "selected_index": 6,
+      "candidate_family": "additive",
+      "primitive_kind": "additive",
+      "source_index": 6,
+      "recorded_stationarity_max": 2.0540445614748253e-15
+    },
+    "rew0": {
+      "selected_index": 6,
+      "candidate_family": "additive",
+      "primitive_kind": "additive",
+      "source_index": 6,
+      "recorded_stationarity_max": 2.353609042891816e-15
+    },
+    "rew1": {
+      "selected_index": 6,
+      "candidate_family": "additive",
+      "primitive_kind": "additive",
+      "source_index": 6,
+      "recorded_stationarity_max": 2.0540445614748253e-15
+    },
+    "endpoint_squares": {
+      "selected_index": 6,
+      "candidate_family": "additive",
+      "primitive_kind": "additive",
+      "source_index": 6,
+      "recorded_stationarity_max": 2.2146639442674098e-15
+    },
+    "within_s": {
+      "selected_index": 6,
+      "candidate_family": "additive",
+      "primitive_kind": "additive",
+      "source_index": 6,
+      "recorded_stationarity_max": 2.8304787988347665e-15
+    }
+  },
+  "feature_widths": {
+    "additive": 73,
+    "endpoint_squares": 72,
+    "square": 24,
+    "real": 48,
+    "rew0": 48,
+    "rew1": 48,
+    "within_s": 48
+  },
+  "graph_metadata_and_correlation_certificates_valid": true
+}

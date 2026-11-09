@@ -1,0 +1,44 @@
+{
+  "check_count": 14,
+  "checks": [
+    "original_preparation_selection_prediction_and_metric_pipeline_unchanged",
+    "fixed_target_cohort_weighting_and_unscorable_guard",
+    "means_first_and_numerical_exact_ties",
+    "original_helper_and_revised_transitive_sources_bound",
+    "source_metadata_preflight_does_not_extract_beta",
+    "frozen_source_gate_precedes_output",
+    "all_parent_files_and_lexical_symlinks_fail_closed",
+    "actual_full_main_15_units_serialization_and_marker_last",
+    "ragged_solver_stages_and_final_acceptance_serialize_without_pickle",
+    "global_all_choices_before_any_scoring_prediction",
+    "query_truth_and_all_comasked_values_excluded_exact_means",
+    "input_metadata_pin_and_selected_values_independently_bound",
+    "completed_output_is_immutable",
+    "failure_has_structural_status_and_no_completion_marker"
+  ],
+  "completion_sha256": "cce386085bc8685796b6d84fc93fca569df591e1ab8bb2e734e4a183a971cbad",
+  "elapsed_seconds": 14.12581861804938,
+  "fixture": "/tmp/e16_active_runner_generated_1",
+  "generated_only": true,
+  "helper_sha256": "de7115992250a93175cbcac26fe8cbab5df7704693b8999bf599fece5082faa7",
+  "original_helper_sha256": "b5588673049a618caa13dfde69ce82221d8310149da8259cc4d79c676a34d0ed",
+  "run": "/tmp/e16_active_runner_generated_1/masked_probe_active_context_ac_generated_full",
+  "runner_sha256": "32dedb23d2189860c759bbb1e2fb6bf5e50bbe676c2243b5e744a4aaf6d8dbb0",
+  "test_only_overrides": {
+    "E14_AUDIT_SHA": "2c373b5647c1638b641c94fd5fc95eab4e746240952ed53ddd18b95d5e817635",
+    "E14_DEPENDENCIES_SHA": "8c8872aa03b11f0029f1239c0c69402c886ef24561b9699f2f94324c99cbe4f5",
+    "EXPECTED_SCORING_VALUES": {
+      "full": 6300,
+      "smoke": 420
+    },
+    "EXPECTED_TARGETS": {
+      "full": 135,
+      "smoke": 9
+    },
+    "INPUT_METADATA_SHA": "18e835141b614902fd75bcab25a496821effbd8079a5dd593cafd5bbe83a0fd2",
+    "N_MASK": 3,
+    "N_SCREEN": 24
+  },
+  "test_sha256": "a4259392e6d4322b085a1d22ccf34f29514895203dbb6c1ed3a46e20fdb647e8",
+  "valid": true
+}

@@ -1,0 +1,25 @@
+test_copy_globals_only_and_no_module_mutation (__main__.CovarianceChecks.test_copy_globals_only_and_no_module_mutation)
+Unit/execute code is inherited literally with isolated, explicitly replaced globals. ... ok
+test_draft_refuses_before_model_gate (__main__.CovarianceChecks.test_draft_refuses_before_model_gate)
+An inactive amendment cannot reach model metadata or outcome parsing. ... ok
+test_offdiagonal_and_diagonal_corruption_rejected (__main__.CovarianceChecks.test_offdiagonal_and_diagonal_corruption_rejected)
+Normalized off-diagonal checks and the unchanged raw diagonal check both reject errors. ... ok
+test_original_reference_guard_asts_preserved (__main__.CovarianceChecks.test_original_reference_guard_asts_preserved)
+All pre-covariance checks and the original eigen equation remain exact ASTs. ... ok
+test_preserved_reference_checks_and_zero (__main__.CovarianceChecks.test_preserved_reference_checks_and_zero)
+Original exact moments, signs, spectrum, orthogonality and eigen checks still run. ... ok
+test_success_marker_delegated_last (__main__.CovarianceChecks.test_success_marker_delegated_last)
+Report binding failures stop before the inherited success-last serializer. ... ok
+test_tied_rotation (__main__.CovarianceChecks.test_tied_rotation)
+An orthogonal rotation inside an exactly tied pair preserves the certificate. ... ok
+test_valid_scale_and_row_replication (__main__.CovarianceChecks.test_valid_scale_and_row_replication)
+The normalized covariance certificate follows spectral scale and repeated rows. ... ok
+test_wrong_subspace_separated_rotation_spectrum_and_basis (__main__.CovarianceChecks.test_wrong_subspace_separated_rotation_spectrum_and_basis)
+Wrong directions, separated rotations, reordered spectra and nonorthogonality fail. ... ok
+test_zero_requires_exact_matrix_and_spectrum (__main__.CovarianceChecks.test_zero_requires_exact_matrix_and_spectrum)
+Zero normalization is valid only for an exactly zero centered fitting matrix. ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.038s
+
+OK

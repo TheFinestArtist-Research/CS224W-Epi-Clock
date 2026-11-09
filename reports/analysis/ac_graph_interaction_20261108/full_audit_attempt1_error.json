@@ -1,0 +1,11 @@
+{
+  "valid": false,
+  "exit_code": 2,
+  "failure_stage": "historical_reference_evidence_before_prediction_reads",
+  "error": "Invocation typo: nonexistent E4 reference subdirectory e4_unused/config.json",
+  "incorrect_e4_run": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/outside_pc_context_ac_argon_codex_e4_20261108/e4_unused",
+  "correct_e4_run": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/outside_pc_context_ac_argon_codex_e4_20261108",
+  "audit_output_directory_created": false,
+  "source_edited": false,
+  "performance_read": false
+}

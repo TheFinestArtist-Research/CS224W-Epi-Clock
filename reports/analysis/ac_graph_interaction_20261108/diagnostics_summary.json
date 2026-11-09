@@ -1,0 +1,991 @@
+{
+  "audit": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_graph_interaction_20261108/full_audit/audit.json",
+  "audit_sha256": "1e02710b4121c8abfd5afa8458630bb1166111ed5b64bf98942f41e50cd4cbdd",
+  "columns": {
+    "out_linear": {
+      "constant_anchor_occurrences": 89,
+      "constant_per_unit_range": [
+        0,
+        50
+      ],
+      "floored_anchor_occurrences": 89,
+      "max_recorded_abs_standardized_fit_mean": 3.1315069282366056e-15
+    },
+    "out_product": {
+      "constant_anchor_occurrences": 89,
+      "constant_per_unit_range": [
+        0,
+        50
+      ],
+      "floored_anchor_occurrences": 89,
+      "max_recorded_abs_standardized_fit_mean": 5.604063799590256e-15
+    },
+    "out_product_rew0": {
+      "constant_anchor_occurrences": 89,
+      "constant_per_unit_range": [
+        0,
+        50
+      ],
+      "floored_anchor_occurrences": 89,
+      "max_recorded_abs_standardized_fit_mean": 4.270178882979065e-15
+    },
+    "out_product_rew1": {
+      "constant_anchor_occurrences": 89,
+      "constant_per_unit_range": [
+        0,
+        50
+      ],
+      "floored_anchor_occurrences": 89,
+      "max_recorded_abs_standardized_fit_mean": 4.612262138416444e-15
+    },
+    "out_resid_product": {
+      "constant_anchor_occurrences": 89,
+      "constant_per_unit_range": [
+        0,
+        50
+      ],
+      "floored_anchor_occurrences": 89,
+      "max_recorded_abs_standardized_fit_mean": 1.278979161030028e-15
+    },
+    "out_resid_product_rew0": {
+      "constant_anchor_occurrences": 89,
+      "constant_per_unit_range": [
+        0,
+        50
+      ],
+      "floored_anchor_occurrences": 89,
+      "max_recorded_abs_standardized_fit_mean": 1.1576356593474848e-15
+    },
+    "out_resid_product_rew1": {
+      "constant_anchor_occurrences": 89,
+      "constant_per_unit_range": [
+        0,
+        50
+      ],
+      "floored_anchor_occurrences": 89,
+      "max_recorded_abs_standardized_fit_mean": 1.3173379117171526e-15
+    },
+    "square": {
+      "constant_anchor_occurrences": 0,
+      "constant_per_unit_range": [
+        0,
+        0
+      ],
+      "floored_anchor_occurrences": 0,
+      "max_recorded_abs_standardized_fit_mean": 2.771347615098982e-16
+    }
+  },
+  "correlations": {
+    "out_product": {
+      "absolute_correlation_quantiles_0_25_50_75_100": [
+        0.002567808283924063,
+        0.7940376842973615,
+        0.870435435572472,
+        0.9255140448543809,
+        0.9944028969879319
+      ],
+      "anchor_occurrence_weighted_mean_absolute_correlation": 0.8392849159636461,
+      "anchor_occurrence_weighted_mean_r_squared": 0.7209674677422936,
+      "anchor_occurrence_weighted_mean_signed_correlation": 0.8251227794663947,
+      "eligible_anchor_unit_occurrences": 6685,
+      "eligible_per_unit_range": [
+        46,
+        827
+      ],
+      "equal_unit_mean_absolute_correlation": 0.8267243651988332,
+      "equal_unit_mean_empirical_per_anchor_r_squared": 0.7017505065417042,
+      "negative_correlation_occurrences": 91,
+      "per_unit": [
+        {
+          "eligible_anchors": 827,
+          "fold": 0,
+          "mean_absolute_correlation": 0.8018701055855704,
+          "mean_empirical_per_anchor_r_squared": 0.666568068752245,
+          "mean_signed_correlation": 0.780902270690137,
+          "seed": 0,
+          "total_anchors": 877
+        },
+        {
+          "eligible_anchors": 307,
+          "fold": 1,
+          "mean_absolute_correlation": 0.7759838111707977,
+          "mean_empirical_per_anchor_r_squared": 0.620800510560405,
+          "mean_signed_correlation": 0.7672377354817809,
+          "seed": 0,
+          "total_anchors": 309
+        },
+        {
+          "eligible_anchors": 346,
+          "fold": 2,
+          "mean_absolute_correlation": 0.8832411924515052,
+          "mean_empirical_per_anchor_r_squared": 0.7943256889163364,
+          "mean_signed_correlation": 0.8684523860862424,
+          "seed": 0,
+          "total_anchors": 348
+        },
+        {
+          "eligible_anchors": 541,
+          "fold": 3,
+          "mean_absolute_correlation": 0.8500082291430617,
+          "mean_empirical_per_anchor_r_squared": 0.7325268017907309,
+          "mean_signed_correlation": 0.8396836917971519,
+          "seed": 0,
+          "total_anchors": 559
+        },
+        {
+          "eligible_anchors": 251,
+          "fold": 4,
+          "mean_absolute_correlation": 0.7898761238646638,
+          "mean_empirical_per_anchor_r_squared": 0.6480105635083526,
+          "mean_signed_correlation": 0.7726018256985793,
+          "seed": 0,
+          "total_anchors": 255
+        },
+        {
+          "eligible_anchors": 707,
+          "fold": 0,
+          "mean_absolute_correlation": 0.8615773022305612,
+          "mean_empirical_per_anchor_r_squared": 0.7579106284648636,
+          "mean_signed_correlation": 0.8513414367584536,
+          "seed": 1,
+          "total_anchors": 707
+        },
+        {
+          "eligible_anchors": 819,
+          "fold": 1,
+          "mean_absolute_correlation": 0.8668118833759281,
+          "mean_empirical_per_anchor_r_squared": 0.7611641924119874,
+          "mean_signed_correlation": 0.8570235128580744,
+          "seed": 1,
+          "total_anchors": 820
+        },
+        {
+          "eligible_anchors": 46,
+          "fold": 2,
+          "mean_absolute_correlation": 0.7149701087697258,
+          "mean_empirical_per_anchor_r_squared": 0.5302028387625325,
+          "mean_signed_correlation": 0.5976078135402471,
+          "seed": 1,
+          "total_anchors": 54
+        },
+        {
+          "eligible_anchors": 322,
+          "fold": 3,
+          "mean_absolute_correlation": 0.8440842107356957,
+          "mean_empirical_per_anchor_r_squared": 0.7239739712208078,
+          "mean_signed_correlation": 0.8359680917962996,
+          "seed": 1,
+          "total_anchors": 322
+        },
+        {
+          "eligible_anchors": 691,
+          "fold": 4,
+          "mean_absolute_correlation": 0.8335461168142514,
+          "mean_empirical_per_anchor_r_squared": 0.7108658425686026,
+          "mean_signed_correlation": 0.8129345648416467,
+          "seed": 1,
+          "total_anchors": 691
+        },
+        {
+          "eligible_anchors": 620,
+          "fold": 0,
+          "mean_absolute_correlation": 0.8694855060059414,
+          "mean_empirical_per_anchor_r_squared": 0.7667274188200678,
+          "mean_signed_correlation": 0.8576585106388738,
+          "seed": 2,
+          "total_anchors": 620
+        },
+        {
+          "eligible_anchors": 113,
+          "fold": 1,
+          "mean_absolute_correlation": 0.8011008700235778,
+          "mean_empirical_per_anchor_r_squared": 0.6661777499028769,
+          "mean_signed_correlation": 0.7875186114083691,
+          "seed": 2,
+          "total_anchors": 113
+        },
+        {
+          "eligible_anchors": 297,
+          "fold": 2,
+          "mean_absolute_correlation": 0.805853474729141,
+          "mean_empirical_per_anchor_r_squared": 0.6661182048779138,
+          "mean_signed_correlation": 0.7950815730889225,
+          "seed": 2,
+          "total_anchors": 297
+        },
+        {
+          "eligible_anchors": 320,
+          "fold": 3,
+          "mean_absolute_correlation": 0.8664877857047643,
+          "mean_empirical_per_anchor_r_squared": 0.7611213937477518,
+          "mean_signed_correlation": 0.853706955062985,
+          "seed": 2,
+          "total_anchors": 320
+        },
+        {
+          "eligible_anchors": 478,
+          "fold": 4,
+          "mean_absolute_correlation": 0.835968757377313,
+          "mean_empirical_per_anchor_r_squared": 0.7197637238200894,
+          "mean_signed_correlation": 0.8235307580797399,
+          "seed": 2,
+          "total_anchors": 482
+        }
+      ],
+      "sd_across_three_seed_means": 0.008093062444293659,
+      "sd_across_unit_means": 0.04514447668005495,
+      "seed_mean_absolute_correlations": [
+        0.8201958924431197,
+        0.8241979243852324,
+        0.8357792787681475
+      ],
+      "total_anchor_unit_occurrences": 6774,
+      "unit_mean_absolute_correlation_range": [
+        0.7149701087697258,
+        0.8832411924515052
+      ]
+    },
+    "out_product_rew0": {
+      "absolute_correlation_quantiles_0_25_50_75_100": [
+        3.881259787825645e-05,
+        0.334184347608116,
+        0.5687193920548578,
+        0.7492723981082368,
+        0.9846856606854304
+      ],
+      "anchor_occurrence_weighted_mean_absolute_correlation": 0.5327732178349414,
+      "anchor_occurrence_weighted_mean_r_squared": 0.35063047834880745,
+      "anchor_occurrence_weighted_mean_signed_correlation": 0.47250054632830785,
+      "eligible_anchor_unit_occurrences": 6685,
+      "eligible_per_unit_range": [
+        46,
+        827
+      ],
+      "equal_unit_mean_absolute_correlation": 0.5194904278818224,
+      "equal_unit_mean_empirical_per_anchor_r_squared": 0.33628223404265767,
+      "negative_correlation_occurrences": 809,
+      "per_unit": [
+        {
+          "eligible_anchors": 827,
+          "fold": 0,
+          "mean_absolute_correlation": 0.47022699202345464,
+          "mean_empirical_per_anchor_r_squared": 0.2737849261402733,
+          "mean_signed_correlation": 0.4267852664145656,
+          "seed": 0,
+          "total_anchors": 877
+        },
+        {
+          "eligible_anchors": 307,
+          "fold": 1,
+          "mean_absolute_correlation": 0.5235647050976827,
+          "mean_empirical_per_anchor_r_squared": 0.33907250068518446,
+          "mean_signed_correlation": 0.4857652997264607,
+          "seed": 0,
+          "total_anchors": 309
+        },
+        {
+          "eligible_anchors": 346,
+          "fold": 2,
+          "mean_absolute_correlation": 0.5766252883526631,
+          "mean_empirical_per_anchor_r_squared": 0.4052568959009376,
+          "mean_signed_correlation": 0.5111996564699789,
+          "seed": 0,
+          "total_anchors": 348
+        },
+        {
+          "eligible_anchors": 541,
+          "fold": 3,
+          "mean_absolute_correlation": 0.7489499868551259,
+          "mean_empirical_per_anchor_r_squared": 0.5872996597421728,
+          "mean_signed_correlation": 0.736222457301599,
+          "seed": 0,
+          "total_anchors": 559
+        },
+        {
+          "eligible_anchors": 251,
+          "fold": 4,
+          "mean_absolute_correlation": 0.41766589229239565,
+          "mean_empirical_per_anchor_r_squared": 0.2284373978389299,
+          "mean_signed_correlation": 0.34791697819696776,
+          "seed": 0,
+          "total_anchors": 255
+        },
+        {
+          "eligible_anchors": 707,
+          "fold": 0,
+          "mean_absolute_correlation": 0.5716328909441237,
+          "mean_empirical_per_anchor_r_squared": 0.3947403307589891,
+          "mean_signed_correlation": 0.4885492075942149,
+          "seed": 1,
+          "total_anchors": 707
+        },
+        {
+          "eligible_anchors": 819,
+          "fold": 1,
+          "mean_absolute_correlation": 0.5022223043992297,
+          "mean_empirical_per_anchor_r_squared": 0.3207133197163415,
+          "mean_signed_correlation": 0.42159388077373516,
+          "seed": 1,
+          "total_anchors": 820
+        },
+        {
+          "eligible_anchors": 46,
+          "fold": 2,
+          "mean_absolute_correlation": 0.45075842516974185,
+          "mean_empirical_per_anchor_r_squared": 0.2607033466782979,
+          "mean_signed_correlation": 0.2848822421087797,
+          "seed": 1,
+          "total_anchors": 54
+        },
+        {
+          "eligible_anchors": 322,
+          "fold": 3,
+          "mean_absolute_correlation": 0.548124930679154,
+          "mean_empirical_per_anchor_r_squared": 0.35509579636748617,
+          "mean_signed_correlation": 0.49199635505330414,
+          "seed": 1,
+          "total_anchors": 322
+        },
+        {
+          "eligible_anchors": 691,
+          "fold": 4,
+          "mean_absolute_correlation": 0.4902227648204843,
+          "mean_empirical_per_anchor_r_squared": 0.3023656042873106,
+          "mean_signed_correlation": 0.41375395703741424,
+          "seed": 1,
+          "total_anchors": 691
+        },
+        {
+          "eligible_anchors": 620,
+          "fold": 0,
+          "mean_absolute_correlation": 0.5479195990807897,
+          "mean_empirical_per_anchor_r_squared": 0.37649226341359215,
+          "mean_signed_correlation": 0.5112763075271557,
+          "seed": 2,
+          "total_anchors": 620
+        },
+        {
+          "eligible_anchors": 113,
+          "fold": 1,
+          "mean_absolute_correlation": 0.4498842928378285,
+          "mean_empirical_per_anchor_r_squared": 0.25919103781921426,
+          "mean_signed_correlation": 0.3872430432114488,
+          "seed": 2,
+          "total_anchors": 113
+        },
+        {
+          "eligible_anchors": 297,
+          "fold": 2,
+          "mean_absolute_correlation": 0.4040658488507391,
+          "mean_empirical_per_anchor_r_squared": 0.21793839269801452,
+          "mean_signed_correlation": 0.3116398953604318,
+          "seed": 2,
+          "total_anchors": 297
+        },
+        {
+          "eligible_anchors": 320,
+          "fold": 3,
+          "mean_absolute_correlation": 0.5113998183862203,
+          "mean_empirical_per_anchor_r_squared": 0.32881820208584955,
+          "mean_signed_correlation": 0.46573941817751463,
+          "seed": 2,
+          "total_anchors": 320
+        },
+        {
+          "eligible_anchors": 478,
+          "fold": 4,
+          "mean_absolute_correlation": 0.5790926784377036,
+          "mean_empirical_per_anchor_r_squared": 0.394323836507271,
+          "mean_signed_correlation": 0.5096688046218596,
+          "seed": 2,
+          "total_anchors": 482
+        }
+      ],
+      "sd_across_three_seed_means": 0.02518582268379878,
+      "sd_across_unit_means": 0.08482730290775761,
+      "seed_mean_absolute_correlations": [
+        0.5474065729242644,
+        0.5125922632025467,
+        0.4984724475186562
+      ],
+      "total_anchor_unit_occurrences": 6774,
+      "unit_mean_absolute_correlation_range": [
+        0.4040658488507391,
+        0.7489499868551259
+      ]
+    },
+    "out_product_rew1": {
+      "absolute_correlation_quantiles_0_25_50_75_100": [
+        0.00021508825624037486,
+        0.32337125168086467,
+        0.5731842719903286,
+        0.746786128828026,
+        0.9807361700608738
+      ],
+      "anchor_occurrence_weighted_mean_absolute_correlation": 0.5309431282712731,
+      "anchor_occurrence_weighted_mean_r_squared": 0.3488366053444974,
+      "anchor_occurrence_weighted_mean_signed_correlation": 0.46845463737042825,
+      "eligible_anchor_unit_occurrences": 6685,
+      "eligible_per_unit_range": [
+        46,
+        827
+      ],
+      "equal_unit_mean_absolute_correlation": 0.5209712403258382,
+      "equal_unit_mean_empirical_per_anchor_r_squared": 0.3367465533126466,
+      "negative_correlation_occurrences": 855,
+      "per_unit": [
+        {
+          "eligible_anchors": 827,
+          "fold": 0,
+          "mean_absolute_correlation": 0.47212130794085383,
+          "mean_empirical_per_anchor_r_squared": 0.2753517504730821,
+          "mean_signed_correlation": 0.4269773618283993,
+          "seed": 0,
+          "total_anchors": 877
+        },
+        {
+          "eligible_anchors": 307,
+          "fold": 1,
+          "mean_absolute_correlation": 0.526873053731322,
+          "mean_empirical_per_anchor_r_squared": 0.3415786016183337,
+          "mean_signed_correlation": 0.4822453012669156,
+          "seed": 0,
+          "total_anchors": 309
+        },
+        {
+          "eligible_anchors": 346,
+          "fold": 2,
+          "mean_absolute_correlation": 0.5721977931524969,
+          "mean_empirical_per_anchor_r_squared": 0.4097944146251361,
+          "mean_signed_correlation": 0.5220359203915822,
+          "seed": 0,
+          "total_anchors": 348
+        },
+        {
+          "eligible_anchors": 541,
+          "fold": 3,
+          "mean_absolute_correlation": 0.7442785805200127,
+          "mean_empirical_per_anchor_r_squared": 0.578520413200169,
+          "mean_signed_correlation": 0.7320658059583801,
+          "seed": 0,
+          "total_anchors": 559
+        },
+        {
+          "eligible_anchors": 251,
+          "fold": 4,
+          "mean_absolute_correlation": 0.4276551652361421,
+          "mean_empirical_per_anchor_r_squared": 0.2312190659839967,
+          "mean_signed_correlation": 0.3515930802095271,
+          "seed": 0,
+          "total_anchors": 255
+        },
+        {
+          "eligible_anchors": 707,
+          "fold": 0,
+          "mean_absolute_correlation": 0.5651074382689667,
+          "mean_empirical_per_anchor_r_squared": 0.3853229139355672,
+          "mean_signed_correlation": 0.4673097580119067,
+          "seed": 1,
+          "total_anchors": 707
+        },
+        {
+          "eligible_anchors": 819,
+          "fold": 1,
+          "mean_absolute_correlation": 0.4948613712890825,
+          "mean_empirical_per_anchor_r_squared": 0.31803370600223274,
+          "mean_signed_correlation": 0.41305460944276284,
+          "seed": 1,
+          "total_anchors": 820
+        },
+        {
+          "eligible_anchors": 46,
+          "fold": 2,
+          "mean_absolute_correlation": 0.46932804140003603,
+          "mean_empirical_per_anchor_r_squared": 0.26810556425868787,
+          "mean_signed_correlation": 0.3574009941042654,
+          "seed": 1,
+          "total_anchors": 54
+        },
+        {
+          "eligible_anchors": 322,
+          "fold": 3,
+          "mean_absolute_correlation": 0.5524985684334243,
+          "mean_empirical_per_anchor_r_squared": 0.35862088940258896,
+          "mean_signed_correlation": 0.4891771265248462,
+          "seed": 1,
+          "total_anchors": 322
+        },
+        {
+          "eligible_anchors": 691,
+          "fold": 4,
+          "mean_absolute_correlation": 0.4831915584430957,
+          "mean_empirical_per_anchor_r_squared": 0.29620886981126415,
+          "mean_signed_correlation": 0.4118765794172798,
+          "seed": 1,
+          "total_anchors": 691
+        },
+        {
+          "eligible_anchors": 620,
+          "fold": 0,
+          "mean_absolute_correlation": 0.5448546686531005,
+          "mean_empirical_per_anchor_r_squared": 0.374572006122095,
+          "mean_signed_correlation": 0.5099625856293363,
+          "seed": 2,
+          "total_anchors": 620
+        },
+        {
+          "eligible_anchors": 113,
+          "fold": 1,
+          "mean_absolute_correlation": 0.4652239789473631,
+          "mean_empirical_per_anchor_r_squared": 0.27314102508199595,
+          "mean_signed_correlation": 0.3989448083879276,
+          "seed": 2,
+          "total_anchors": 113
+        },
+        {
+          "eligible_anchors": 297,
+          "fold": 2,
+          "mean_absolute_correlation": 0.412263005962474,
+          "mean_empirical_per_anchor_r_squared": 0.21938801145460432,
+          "mean_signed_correlation": 0.29590579555387314,
+          "seed": 2,
+          "total_anchors": 297
+        },
+        {
+          "eligible_anchors": 320,
+          "fold": 3,
+          "mean_absolute_correlation": 0.5066227418290683,
+          "mean_empirical_per_anchor_r_squared": 0.32818407802013133,
+          "mean_signed_correlation": 0.44997925148007634,
+          "seed": 2,
+          "total_anchors": 320
+        },
+        {
+          "eligible_anchors": 478,
+          "fold": 4,
+          "mean_absolute_correlation": 0.5774913310801338,
+          "mean_empirical_per_anchor_r_squared": 0.39315698969981333,
+          "mean_signed_correlation": 0.5128889192518716,
+          "seed": 2,
+          "total_anchors": 482
+        }
+      ],
+      "sd_across_three_seed_means": 0.02465389144345871,
+      "sd_across_unit_means": 0.08028229063615422,
+      "seed_mean_absolute_correlations": [
+        0.5486251801161655,
+        0.512997395566921,
+        0.501291145294428
+      ],
+      "total_anchor_unit_occurrences": 6774,
+      "unit_mean_absolute_correlation_range": [
+        0.412263005962474,
+        0.7442785805200127
+      ]
+    }
+  },
+  "definitions": {
+    "anchor_weighted_correlation": "Average all eligible anchor-unit occurrences equally. Repeated CpGs and overlapping fitting samples remain repeated; these are not unique or independent probes.",
+    "eligibility": "Use saved raw_product_square_corr_valid==1, generated from fitting-row centered product/square norm product >1e-12. No eligibility is inferred from age, score or correlation sign.",
+    "equal_unit_correlation": "Within each of 15 units, average absolute saved Pearson correlations over its eligible anchors; then average those 15 means equally.",
+    "prediction_shift": "Mean absolute change from fixed pooled-selected MLP age predictions, first within unit then equally across 15 units including off heads. This is not error improvement.",
+    "projection": "Projection summaries are recorded fitting-row checks from the completed run. No raw training matrix is loaded and no regression is refitted here.",
+    "r_squared": "Square each measured per-anchor product/square correlation before averaging. Not squared mean correlation, not a Gaussian approximation, not a pooled variance share or age-information estimate.",
+    "stationarity": "Summarize recorded source-checked certificates; do not independently recompute Z, residual targets or gradients."
+  },
+  "engagement": {
+    "out_linear": {
+      "equal_unit_mean_absolute_prediction_shift_years": 0.27041973385777357,
+      "equal_unit_mean_fit_correction_rms_normalized": 0.011825349474034314,
+      "equal_unit_mean_score_correction_rms_normalized": 0.014181661877910886,
+      "equal_unit_mean_val_correction_rms_normalized": 0.013828951847039707,
+      "lambda_counts": {
+        "0.0001": 1,
+        "0.1": 1,
+        "100": 3,
+        "1000": 1,
+        "off": 9
+      },
+      "largest_sample_prediction_shift_years": 3.58631622202509,
+      "maximum_unit_mean_absolute_prediction_shift_years": 2.630121955880447,
+      "mean_among_active_units_absolute_prediction_shift_years": 0.676049334644434,
+      "mean_unit_cohort_mae": 3.600013839898907,
+      "mean_unit_sample_mae": 3.2065831358260724,
+      "mean_validation_pooled_mae_difference_from_baseline": -0.014029585100837108,
+      "median_unit_absolute_prediction_shift_years": 0.0,
+      "nonoff_by_seed": [
+        2,
+        1,
+        3
+      ],
+      "nonoff_units": 6,
+      "off_units": 9
+    },
+    "out_product": {
+      "equal_unit_mean_absolute_prediction_shift_years": 0.3441145153800391,
+      "equal_unit_mean_fit_correction_rms_normalized": 0.015423975506529923,
+      "equal_unit_mean_score_correction_rms_normalized": 0.01906996398091847,
+      "equal_unit_mean_val_correction_rms_normalized": 0.010841059383204472,
+      "lambda_counts": {
+        "1": 2,
+        "10": 3,
+        "100": 6,
+        "off": 4
+      },
+      "largest_sample_prediction_shift_years": 3.6482301130814108,
+      "maximum_unit_mean_absolute_prediction_shift_years": 1.2102706541490549,
+      "mean_among_active_units_absolute_prediction_shift_years": 0.4692470664273261,
+      "mean_unit_cohort_mae": 3.582915742873958,
+      "mean_unit_sample_mae": 3.194823438667192,
+      "mean_validation_pooled_mae_difference_from_baseline": -0.014768884458574464,
+      "median_unit_absolute_prediction_shift_years": 0.11957139138081949,
+      "nonoff_by_seed": [
+        3,
+        4,
+        4
+      ],
+      "nonoff_units": 11,
+      "off_units": 4
+    },
+    "out_product_rew0": {
+      "equal_unit_mean_absolute_prediction_shift_years": 0.5095273535663647,
+      "equal_unit_mean_fit_correction_rms_normalized": 0.015135735771116423,
+      "equal_unit_mean_score_correction_rms_normalized": 0.02622098468527989,
+      "equal_unit_mean_val_correction_rms_normalized": 0.014877263005744788,
+      "lambda_counts": {
+        "0.1": 1,
+        "1": 2,
+        "10": 3,
+        "100": 4,
+        "1000": 2,
+        "off": 3
+      },
+      "largest_sample_prediction_shift_years": 3.5304403788578966,
+      "maximum_unit_mean_absolute_prediction_shift_years": 2.380866923068748,
+      "mean_among_active_units_absolute_prediction_shift_years": 0.6369091919579558,
+      "mean_unit_cohort_mae": 3.577286738551924,
+      "mean_unit_sample_mae": 3.1333616874285344,
+      "mean_validation_pooled_mae_difference_from_baseline": -0.022519266100158752,
+      "median_unit_absolute_prediction_shift_years": 0.19757813815261785,
+      "nonoff_by_seed": [
+        3,
+        5,
+        4
+      ],
+      "nonoff_units": 12,
+      "off_units": 3
+    },
+    "out_product_rew1": {
+      "equal_unit_mean_absolute_prediction_shift_years": 0.4711580861345916,
+      "equal_unit_mean_fit_correction_rms_normalized": 0.013054262122234888,
+      "equal_unit_mean_score_correction_rms_normalized": 0.024219635475397117,
+      "equal_unit_mean_val_correction_rms_normalized": 0.008045565878156885,
+      "lambda_counts": {
+        "1": 3,
+        "10": 2,
+        "100": 4,
+        "1000": 2,
+        "off": 4
+      },
+      "largest_sample_prediction_shift_years": 4.250551168432807,
+      "maximum_unit_mean_absolute_prediction_shift_years": 2.4927495260962544,
+      "mean_among_active_units_absolute_prediction_shift_years": 0.6424882992744431,
+      "mean_unit_cohort_mae": 3.5768936279452492,
+      "mean_unit_sample_mae": 3.134945823656493,
+      "mean_validation_pooled_mae_difference_from_baseline": -0.01638052036588637,
+      "median_unit_absolute_prediction_shift_years": 0.19382124659474842,
+      "nonoff_by_seed": [
+        3,
+        4,
+        4
+      ],
+      "nonoff_units": 11,
+      "off_units": 4
+    },
+    "out_resid_product": {
+      "equal_unit_mean_absolute_prediction_shift_years": 0.17999758800438645,
+      "equal_unit_mean_fit_correction_rms_normalized": 0.011798108171268723,
+      "equal_unit_mean_score_correction_rms_normalized": 0.010803380301719975,
+      "equal_unit_mean_val_correction_rms_normalized": 0.010327620935004736,
+      "lambda_counts": {
+        "1": 2,
+        "10": 4,
+        "100": 3,
+        "1000": 1,
+        "off": 5
+      },
+      "largest_sample_prediction_shift_years": 5.440585369455647,
+      "maximum_unit_mean_absolute_prediction_shift_years": 0.5303778429779203,
+      "mean_among_active_units_absolute_prediction_shift_years": 0.26999638200657966,
+      "mean_unit_cohort_mae": 3.6013629551774176,
+      "mean_unit_sample_mae": 3.194950248097765,
+      "mean_validation_pooled_mae_difference_from_baseline": -0.012234172835861153,
+      "median_unit_absolute_prediction_shift_years": 0.13941522197808118,
+      "nonoff_by_seed": [
+        3,
+        4,
+        3
+      ],
+      "nonoff_units": 10,
+      "off_units": 5
+    },
+    "out_resid_product_rew0": {
+      "equal_unit_mean_absolute_prediction_shift_years": 0.4703864805359657,
+      "equal_unit_mean_fit_correction_rms_normalized": 0.014534566309780443,
+      "equal_unit_mean_score_correction_rms_normalized": 0.025306476265730262,
+      "equal_unit_mean_val_correction_rms_normalized": 0.013595381764128353,
+      "lambda_counts": {
+        "1": 3,
+        "10": 4,
+        "100": 5,
+        "1000": 1,
+        "off": 2
+      },
+      "largest_sample_prediction_shift_years": 11.134343628729695,
+      "maximum_unit_mean_absolute_prediction_shift_years": 2.725725548034914,
+      "mean_among_active_units_absolute_prediction_shift_years": 0.5427536313876528,
+      "mean_unit_cohort_mae": 3.584896636564511,
+      "mean_unit_sample_mae": 3.134732514064637,
+      "mean_validation_pooled_mae_difference_from_baseline": -0.017140793467865418,
+      "median_unit_absolute_prediction_shift_years": 0.22863046010933835,
+      "nonoff_by_seed": [
+        3,
+        5,
+        5
+      ],
+      "nonoff_units": 13,
+      "off_units": 2
+    },
+    "out_resid_product_rew1": {
+      "equal_unit_mean_absolute_prediction_shift_years": 0.4620568281995367,
+      "equal_unit_mean_fit_correction_rms_normalized": 0.01212869169854988,
+      "equal_unit_mean_score_correction_rms_normalized": 0.02438061602023663,
+      "equal_unit_mean_val_correction_rms_normalized": 0.009725068775897273,
+      "lambda_counts": {
+        "1": 2,
+        "10": 3,
+        "100": 6,
+        "1000": 1,
+        "off": 3
+      },
+      "largest_sample_prediction_shift_years": 8.491957715784736,
+      "maximum_unit_mean_absolute_prediction_shift_years": 2.802840059603933,
+      "mean_among_active_units_absolute_prediction_shift_years": 0.5775710352494209,
+      "mean_unit_cohort_mae": 3.588739497795143,
+      "mean_unit_sample_mae": 3.1418225712551378,
+      "mean_validation_pooled_mae_difference_from_baseline": -0.011982931919177748,
+      "median_unit_absolute_prediction_shift_years": 0.15183032961732376,
+      "nonoff_by_seed": [
+        3,
+        4,
+        5
+      ],
+      "nonoff_units": 12,
+      "off_units": 3
+    },
+    "square": {
+      "equal_unit_mean_absolute_prediction_shift_years": 0.2735724689575929,
+      "equal_unit_mean_fit_correction_rms_normalized": 0.013218930642814814,
+      "equal_unit_mean_score_correction_rms_normalized": 0.015254763088352743,
+      "equal_unit_mean_val_correction_rms_normalized": 0.010127574855006405,
+      "lambda_counts": {
+        "1": 1,
+        "10": 4,
+        "100": 5,
+        "off": 5
+      },
+      "largest_sample_prediction_shift_years": 4.5917614870868135,
+      "maximum_unit_mean_absolute_prediction_shift_years": 1.1396507586745888,
+      "mean_among_active_units_absolute_prediction_shift_years": 0.4103587034363894,
+      "mean_unit_cohort_mae": 3.6125530790308193,
+      "mean_unit_sample_mae": 3.217307754875141,
+      "mean_validation_pooled_mae_difference_from_baseline": -0.011728066377685338,
+      "median_unit_absolute_prediction_shift_years": 0.11878667792739786,
+      "nonoff_by_seed": [
+        2,
+        4,
+        4
+      ],
+      "nonoff_units": 10,
+      "off_units": 5
+    }
+  },
+  "input_sha256": {
+    "artifacts/unit_s0_f0.npz": "a83feafbb85b4eb35d814e712c3a58d1a0461df13eeec627985cc00c955c0a90",
+    "artifacts/unit_s0_f1.npz": "602dedf9acd8b6efa7dace02658da3989c64c8de291636f90feb122981fe981e",
+    "artifacts/unit_s0_f2.npz": "248e56796e44eed0344aea44b1012a17f6b8cc26f70c3c9f12a593dc2d016c97",
+    "artifacts/unit_s0_f3.npz": "782fad72069081fc1439037504d24ffd2030ac07477eee63faa7a7db8f32f435",
+    "artifacts/unit_s0_f4.npz": "cd6a5c410438222b5684e659bcf53b4ffac24b16ba3baded9ef3a8b7c54ba623",
+    "artifacts/unit_s1_f0.npz": "01bff22e4432211a10412c7a3e3280df0468973b4be7dd2071cf48c7cdc8229a",
+    "artifacts/unit_s1_f1.npz": "f955a8ee0ed00d7bcbdcc7195ef5926e7b1fd16143180ec8c317a9e99c388b6b",
+    "artifacts/unit_s1_f2.npz": "5e630afd5105b1bdddc62707fd1b92b566b9fc10555d6c979107a88eb0dcf106",
+    "artifacts/unit_s1_f3.npz": "f389cc15e92f8749ceca53caea179001cad176546fa3abb1840f959a0c6b249d",
+    "artifacts/unit_s1_f4.npz": "b95cf14d0164802c5920bc6ce859e4de7eea74bd9a2e84b946a125da47240f4d",
+    "artifacts/unit_s2_f0.npz": "a36fc06b57b140ed3da47baa9cd8593a109f2076f6d9368ac30204b1cdb6263c",
+    "artifacts/unit_s2_f1.npz": "57cf1560ca273751563d35b7beeedf4dc1cbd4364249d3f6166e5a8e013a86ea",
+    "artifacts/unit_s2_f2.npz": "5d1e28e651846e8f4f6953f0befbd53e63495dcd8d454ff94307d6c1e90296f1",
+    "artifacts/unit_s2_f3.npz": "136c17ffb6e78d703e86361401d0addbde3e42546fdac85594861bd759dc9826",
+    "artifacts/unit_s2_f4.npz": "7e76403bb4744b18da6849bd206cc5e83623299b90fb0d861cba5d7de884239e",
+    "config.json": "2cef0022544ae3d6a6738566ad5f6626b24ff8e459999c4b01f1edb823a2ff01",
+    "contexts.jsonl": "2983943b8cce800c998a1b0edd0d4397074737d6d85e73e3aa9d4a642ee0e721",
+    "graphs.jsonl": "9300818901438a5d0b008b532e49980dc32b470d8da782542927b8a3b9e82c7b",
+    "memberships.jsonl": "5ef6f8386d41068ad44d682100812036872477d24900ed507c59a70544af4e9e",
+    "paired.csv": "ca1876169264eab93a1c6cc482a1e7d8badcf3f2ef85b2b8c0d24f6f75357718",
+    "predictions.csv.gz": "8759466f4a85625da58624769f7e753e4699ef9872f9e10faf059d6dd7a6fd8a",
+    "ridge_path.csv": "5b05415023ac0e547b7f1cc09169a2dca51980eb5b7a45043eb6273a0762f0d5",
+    "summary.csv": "853253822a7e110b57093d097ae6e5e95e25d30eb8bcc40bb071d410307ac6bb",
+    "units.csv": "487e2505c98f9dc18c5dd3ce42fa5825305b09a245a29bd96729a786d11dc0f8"
+  },
+  "isolation": {
+    "all_seven_graph_context_constant_masks_equal_isolates": true,
+    "anchor_occurrence_weighted_isolate_fraction": 0.01313847062297018,
+    "equal_unit_isolate_fraction": 0.01831901392847486,
+    "isolated_anchor_occurrences": 89,
+    "no_nonconstant_column_floored": true,
+    "per_unit": [
+      {
+        "fold": 0,
+        "isolate_fraction": 0.05701254275940707,
+        "isolated_anchors": 50,
+        "n_support": 877,
+        "seed": 0
+      },
+      {
+        "fold": 1,
+        "isolate_fraction": 0.006472491909385114,
+        "isolated_anchors": 2,
+        "n_support": 309,
+        "seed": 0
+      },
+      {
+        "fold": 2,
+        "isolate_fraction": 0.005747126436781609,
+        "isolated_anchors": 2,
+        "n_support": 348,
+        "seed": 0
+      },
+      {
+        "fold": 3,
+        "isolate_fraction": 0.03220035778175313,
+        "isolated_anchors": 18,
+        "n_support": 559,
+        "seed": 0
+      },
+      {
+        "fold": 4,
+        "isolate_fraction": 0.01568627450980392,
+        "isolated_anchors": 4,
+        "n_support": 255,
+        "seed": 0
+      },
+      {
+        "fold": 0,
+        "isolate_fraction": 0.0,
+        "isolated_anchors": 0,
+        "n_support": 707,
+        "seed": 1
+      },
+      {
+        "fold": 1,
+        "isolate_fraction": 0.0012195121951219512,
+        "isolated_anchors": 1,
+        "n_support": 820,
+        "seed": 1
+      },
+      {
+        "fold": 2,
+        "isolate_fraction": 0.14814814814814814,
+        "isolated_anchors": 8,
+        "n_support": 54,
+        "seed": 1
+      },
+      {
+        "fold": 3,
+        "isolate_fraction": 0.0,
+        "isolated_anchors": 0,
+        "n_support": 322,
+        "seed": 1
+      },
+      {
+        "fold": 4,
+        "isolate_fraction": 0.0,
+        "isolated_anchors": 0,
+        "n_support": 691,
+        "seed": 1
+      },
+      {
+        "fold": 0,
+        "isolate_fraction": 0.0,
+        "isolated_anchors": 0,
+        "n_support": 620,
+        "seed": 2
+      },
+      {
+        "fold": 1,
+        "isolate_fraction": 0.0,
+        "isolated_anchors": 0,
+        "n_support": 113,
+        "seed": 2
+      },
+      {
+        "fold": 2,
+        "isolate_fraction": 0.0,
+        "isolated_anchors": 0,
+        "n_support": 297,
+        "seed": 2
+      },
+      {
+        "fold": 3,
+        "isolate_fraction": 0.0,
+        "isolated_anchors": 0,
+        "n_support": 320,
+        "seed": 2
+      },
+      {
+        "fold": 4,
+        "isolate_fraction": 0.008298755186721992,
+        "isolated_anchors": 4,
+        "n_support": 482,
+        "seed": 2
+      }
+    ],
+    "total_anchor_occurrences": 6774,
+    "units_with_isolates": 8
+  },
+  "limitations": [
+    "Descriptive analysis of 15 overlapping, repeatedly inspected development units; no independent-unit inference.",
+    "Own-square orthogonality is a fitting-row property, not demonstrated on scoring rows or against all within-S functions.",
+    "Correlations and correction engagement do not establish denoising, conditional-information bounds or universal graph failure."
+  ],
+  "numpy": "2.4.6",
+  "projection_recorded_checks": {
+    "out_resid_product": {
+      "constant_square_anchor_occurrences": 0,
+      "eligible_anchor_occurrences": 6685,
+      "max_recorded_abs_own_square_correlation": 3.7537529356176435e-14,
+      "max_recorded_abs_residual_mean": 5.629579879787273e-15
+    },
+    "out_resid_product_rew0": {
+      "constant_square_anchor_occurrences": 0,
+      "eligible_anchor_occurrences": 6685,
+      "max_recorded_abs_own_square_correlation": 3.8043916305874e-14,
+      "max_recorded_abs_residual_mean": 3.760029344414896e-15
+    },
+    "out_resid_product_rew1": {
+      "constant_square_anchor_occurrences": 0,
+      "eligible_anchor_occurrences": 6685,
+      "max_recorded_abs_own_square_correlation": 2.2279816674256514e-14,
+      "max_recorded_abs_residual_mean": 4.054313056408155e-15
+    }
+  },
+  "python": "3.11.2 (main, Oct  7 2026, 12:35:07) [GCC 12.2.0]",
+  "ridge_recorded_checks": {
+    "candidate_rows": 1200,
+    "max_absolute_stationarity": 3.00454106039183e-15,
+    "max_relative_stationarity": 3.703629885087639e-14,
+    "positive_penalty_solutions": 1080
+  },
+  "run": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/graph_interaction_context_ac_codex_e8_20261108",
+  "schema": "e8-saved-diagnostics-v1",
+  "script_sha256": "dd9aec44a087b7682e3653743b51462473bbe3da3ea5f72788e8df2b3a55721f"
+}

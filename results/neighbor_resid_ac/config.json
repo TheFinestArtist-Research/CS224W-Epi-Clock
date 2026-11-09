@@ -1,0 +1,22 @@
+{
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "folds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "k": 2000,
+  "device": "cpu",
+  "out_tag": "_ac",
+  "command": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/bin/python src/neighbor_resid_ac.py --seeds 0 1 2 --device cpu --out-tag _ac",
+  "commit": "803b7d9c3501137afb2c48880cc3dff24cbf6b6b",
+  "torch": "2.14.1+cpu",
+  "runtime_min": 63.6,
+  "rows": "scoring rows = cohort group 1 of the outer-training rows; outer-test rows never loaded"
+}

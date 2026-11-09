@@ -1,0 +1,15 @@
+{
+  "valid": true,
+  "audit_sha256": "e503f7c9bfff0d2c08e4264a91ce349228060d998a7d83113f4749cad32420a8",
+  "direct_prediction_rows": 162789,
+  "cohort_metric_max_absolute_difference": 1.7763568394002505e-15,
+  "sample_metric_max_absolute_difference": 8.881784197001252e-16,
+  "fixed_screen_pass": false,
+  "primary_minus_MLP_cohort": 0.002125672864968801,
+  "primary_minus_MLP_sample": 0.046008166549419104,
+  "primary_minus_MLP_seed_cohort": {
+    "0": 0.04023000512847279,
+    "1": 0.0015620354628784305,
+    "2": -0.03541502199644482
+  }
+}

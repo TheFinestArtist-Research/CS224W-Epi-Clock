@@ -1,0 +1,19 @@
+{
+  "archive": "/tmp/codex_e14_full_completed_artifacts_20261108.tar.gz",
+  "sha256": "f19edb92eb390be1bb1f5fd934f2c6ccb992f7be38ed4e1b8f4d396e622b25ad",
+  "bytes": 337888480,
+  "file_count": 27,
+  "status": {
+    "state": "completed",
+    "started_at": "2026-11-09T01:21:03.955364+00:00",
+    "finished_at": "2026-11-09T01:30:53.433209+00:00",
+    "returncode": 0,
+    "elapsed_seconds": 589.48
+  },
+  "resources": {
+    "peak_process_rss_bytes": 8258547712,
+    "torch_cuda_peak_allocated_bytes": 84595200,
+    "torch_cuda_peak_reserved_bytes": 1690304512,
+    "elapsed_seconds": 582.5769788580074
+  }
+}

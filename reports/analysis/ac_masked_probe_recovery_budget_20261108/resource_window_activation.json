@@ -1,0 +1,21 @@
+{
+  "activated_at": "2026-11-09T04:52:36.817438+00:00",
+  "resource_window_sha256": "b0b730a6d510e27cbecc779475e832a62b5f64dddd16793b8066b35d6b4d490d",
+  "prior_resource_sha256": "09be63b068fbfe5e134840158b14257caf1409b77a234f507a50c1f4b0c7d449",
+  "cap_seconds": 17000,
+  "full_bound_seconds": 7800,
+  "audit_reserve_seconds": 6300,
+  "transition_buffer_seconds": 300,
+  "latest_launch_utc": "2026-11-09T04:58:46Z",
+  "deadline_utc": "2026-11-09T08:58:46Z",
+  "prior_caps_seconds": [
+    5400,
+    12000
+  ],
+  "root_review": true,
+  "independent_review": "retrieval_design_review exact b0b730 agreement",
+  "exact_peer_agreement": "061951ab-532d-5771-8a6a-3adb5afd8199",
+  "performance_inspected": false,
+  "checks_before_launch_required": true,
+  "prior_12000_gate_passed": false
+}

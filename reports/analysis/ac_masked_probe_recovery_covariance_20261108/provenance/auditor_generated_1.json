@@ -1,0 +1,29 @@
+{
+  "command": [
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/bin/python",
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_masked_probe_recovery_covariance_20261108/test_audit.py",
+    "-v"
+  ],
+  "returncode": 0,
+  "timed_out": false,
+  "whole_process_elapsed_seconds": 0.21751938195666298,
+  "timeout_seconds": 20,
+  "cpu_affinity": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "blas_threads": 4,
+  "passed": 10,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 0,
+  "source_sha256": {
+    "audit.py": "e010ee820dac15c6ee5fda8ccc7350f1cc951e549ba2a764a31e636ba5fc5c62",
+    "test_audit.py": "0141e21b57e864ba405358f2a4d6601d64b4754ad9ee336bab2639973d00ada4",
+    "AUDIT_AMENDMENT.draft.md": "512a20a43412d64e8a0dd0f720c39daaa7aac4d03e78b539dce5d7895a8752f8"
+  },
+  "project_data_accessed": false,
+  "model_fits": 0
+}

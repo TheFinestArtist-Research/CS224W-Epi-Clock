@@ -1,0 +1,14 @@
+{
+  "status": "complete_dependency_copy_import_check_passed",
+  "snapshot": "/home/anna_intercellular_ai/DBDS/agent_runs/codex_e16_audit_closure_20261108",
+  "source_manifest_sha256": "87b2a1443b9cd0ee2066abeba44665f0fa29546c70ca255532d17c971a4a279c",
+  "files": 119,
+  "added_source_files": {
+    "reports/analysis/ac_codex_argon_20261108/audit_e3.py": "06900d1ca2542ca9a4af995ae66a7364d3f8219f530eea77428499de94f0102e",
+    "reports/analysis/ac_codex_argon_20261108/audit_e2.py": "c9dee76b3e35a84888c0d6409a1b436c57d48c7d62a59983ac39a46d3fcf5682"
+  },
+  "audit_cli_help_returncode": 0,
+  "statistical_source_changes": false,
+  "diagnostic_snapshot": "/home/anna_intercellular_ai/DBDS/agent_runs/codex_e16_first_warning_v2_20261108",
+  "recorded_at": "2026-11-09T03:15:59.748505+00:00"
+}

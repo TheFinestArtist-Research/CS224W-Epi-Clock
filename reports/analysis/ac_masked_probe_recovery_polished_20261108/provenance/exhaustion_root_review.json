@@ -1,0 +1,14 @@
+{
+  "reviewed_at": "2026-11-09T04:00:32.198051+00:00",
+  "script_sha256": "06cfce3ccda6e2661e5d3fe06cf2ed3831a0b46ea43044a1220f9ff8593302be",
+  "full_source_review": "root and recent_diagnostics",
+  "review_result": "no blocker",
+  "external_review_prior_guard_revision": "1e246d5a-61ea-5663-bf29-3fe87254a301",
+  "runtime_guard_final_review": "exact known library filepath plus identity fields; added numerical pools permitted with four threads",
+  "generated_capture_check": "50 CD and50 rejected polish records round-trip without pickle; passed",
+  "generated_runtime_check": "passed against pinned failed-smoke metadata; no real fitting values read",
+  "max_seconds": 420,
+  "root_sole_launcher": true,
+  "new_comparison_or_solver_revision": false,
+  "query_or_accuracy_access": false
+}

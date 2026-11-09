@@ -1,0 +1,52 @@
+{
+  "valid": true,
+  "source_only": true,
+  "model_fits": 0,
+  "runner_sha256": "0d2a1791276dda0165ddf45f7e65e60e88b019b9f30fcc93976bea699aad652e",
+  "dependencies_sha256": "6448ded344afd686d395d825baca9f1af588236a83092b7b6c35a870939f2891",
+  "auditor_closure": {
+    "reports/analysis/ac_codex_argon_20261108/analyze_run.py": "060a772e8623f059eab615a974a53c5f476e3a7be3ea79148192edce56a3d0e9",
+    "reports/analysis/ac_codex_argon_20261108/audit_e2.py": "c9dee76b3e35a84888c0d6409a1b436c57d48c7d62a59983ac39a46d3fcf5682",
+    "reports/analysis/ac_codex_argon_20261108/audit_e3.py": "06900d1ca2542ca9a4af995ae66a7364d3f8219f530eea77428499de94f0102e",
+    "reports/analysis/ac_codex_argon_20261108/audit_e4.py": "6e3e201aaf665a8d05fa1d5325009cd17fa878846ec8e5b9c1c7a10549a4f9cf",
+    "reports/analysis/ac_complementary_graph_20261108/audit.py": "f024f0c26a5352a6b7f3afafc371522ea2d281f12d894c865fc2b8c45bfaecd8",
+    "reports/analysis/ac_graph_interaction_20261108/audit.py": "ce590c21bbe199f0a14f743dba8d301d8ed6d04ad0b1c4b71265b2c25da253b8",
+    "reports/analysis/ac_learned_retrieval_20261108/audit.py": "0cee5ea3a33889e85593d590642b6d5669a0334124019936fb1a7b5afc9cf2e2",
+    "reports/analysis/ac_masked_probe_recovery_20261108/audit.py": "e0a9673b7f8db4d98d230af7c076e001f588a49d05d0dfc419400ec196d0aeb0",
+    "reports/analysis/ac_masked_probe_recovery_budget_20261108/audit.py": "18709cb41b993cb3cdb7a1a23bf2a10bb9b2a3ae43fe7fed8472ed80f8faf224",
+    "reports/analysis/ac_sample_retrieval_20261108/audit.py": "b72e0c07530db9281b47cb8ed3f81505812d0b321c7866f23be9214c463d3768"
+  },
+  "continuity": {
+    "parent_auditor_sha256": "7592c9330c35f22ecad6385af2862eba6cb403199f62ef47e19fb57163b7e6f9",
+    "unchanged_function_names": [
+      "admission",
+      "audit_unit",
+      "bytes_equal",
+      "center_finite",
+      "check_certificate",
+      "direct_certificate",
+      "direct_state",
+      "execute",
+      "grouped_problems",
+      "import_closure",
+      "manifest_checks",
+      "parent_checks",
+      "parser",
+      "ragged",
+      "refinement_checks",
+      "solver_trace_checks",
+      "state_hash",
+      "trace_arrays",
+      "working_matches"
+    ],
+    "allowed_resource_provenance_function_changes": [
+      "basic_completion",
+      "main"
+    ],
+    "new_guard_functions": [
+      "continuity_checks"
+    ],
+    "scientific_function_ASTs_identical": true
+  },
+  "whole_process_seconds": 0.3550980449654162
+}

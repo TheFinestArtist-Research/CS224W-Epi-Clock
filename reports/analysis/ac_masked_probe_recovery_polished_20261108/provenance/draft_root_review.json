@@ -1,0 +1,17 @@
+{
+  "reviewed_at": "2026-11-09T03:32:01.168018+00:00",
+  "draft_sha256": "d3cb6bb569b4d0e974f4e25a8e55b78856036c16259f22a97444888ce6a9fead",
+  "reviewer": "root",
+  "independent_math_reviewer": "recent_diagnostics",
+  "review_result": "no blocker",
+  "scientific_recipe_changed": false,
+  "direct_dual_formula_checked_against_original_independent_auditor": true,
+  "numerical_change": "fixed 50 calls of 1000 cyclic CD sweeps with direct certification and one strict fixed-support Cholesky trial after an uncertified nonempty CD vector",
+  "reject_trial_leaves_CD_continuation_unchanged": true,
+  "nonfinite_factorization_other_warnings_fatal": true,
+  "same_cumulative_cap_seconds": 5400,
+  "consumed_execution_seconds": 197.14081809097434,
+  "original_E16_incomplete_preserved": true,
+  "reconstruction_accuracy_produced_or_inspected": false,
+  "exact_external_review_request_id": "5b67be47-4ffd-5ee9-b631-d4979d6632a5"
+}

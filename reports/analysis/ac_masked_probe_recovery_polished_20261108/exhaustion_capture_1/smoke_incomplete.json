@@ -1,0 +1,21 @@
+{
+  "config_sha256": "481413ea5a472884da1af2ebe30c60f5a035377b1c3cc3f8410070741973b382",
+  "diagnostic_does_not_resume_smoke": true,
+  "failure_sha256": "4bd678c401c9274c3f6706ff5643c5c16fa56b234647eb842936e8e5ffff56a8",
+  "helper_sha256": "85ed4a8d540e0c26a855fa90a40f6f10b53a86a9f9de00b6d28078a7d6cf742d",
+  "masks_sha256": "a619df13825f0aea8f379ef56d8256c79e03283dca59dc2f9ffa98feb831f650",
+  "performance_produced": false,
+  "plan_sha256": "b69d91ccea9f230d367198d13b34a41d477c362b7126cd0bb414bb255f4d0c18",
+  "provenance_sha256": "185cc3a0ac48e7b918257ab1ccee904bb88c3702a03154772805d40189ff076d",
+  "raw_fit_sha256": "0fed50bfcdc03957e91e2db56fc6e5801b6c143a3fe8450eb7f68ec939638c51",
+  "reference_sha256": "812fd9ef4d1b32f0d3c203e4119b81e206f1643b54414235d0bd9786096e22f4",
+  "runtime_command": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/bin/python /home/anna_intercellular_ai/DBDS/agent_runs/codex_argon_e16_polished_20261108/src/masked_probe_polished_context_ac.py --scope smoke --out /home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/masked_probe_polished_context_ac_codex_e16_smoke_20261108 --e14-run /home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/sample_retrieval_context_ac_codex_e14_20261108 --e14-audit /home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_sample_retrieval_20261108/full_audit/audit.json --e14-launcher-status /home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_learned_retrieval_20261108/provenance/e14_parent_launcher_status.json --input-metadata /home/anna_intercellular_ai/DBDS/agent_runs/codex_argon_e16_polished_20261108/reports/analysis/ac_masked_probe_recovery_20261108/provenance/original_input_metadata.json --processed-dir /home/anna_intercellular_ai/DBDS/Data/processed --expected-script-sha256 221357f6097026d083106f314a64908d826b31abe749e386508f9d186acba8e8 --expected-dependencies-sha256 fb4bca8bfacbccf64d7027c475a433fd9e6a59f4ac57d58408a241f7910acbfa",
+  "runtime_run": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/masked_probe_polished_context_ac_codex_e16_smoke_20261108",
+  "source_sha256": {
+    "config.py": "23ecb2aa9c1d57dcdb917de11f7dc55c6a81b87b39680cb24ebf948d0ff64bf7",
+    "masked_probe_ac.py": "b5588673049a618caa13dfde69ce82221d8310149da8259cc4d79c676a34d0ed",
+    "masked_probe_polished_ac.py": "85ed4a8d540e0c26a855fa90a40f6f10b53a86a9f9de00b6d28078a7d6cf742d",
+    "masked_probe_polished_context_ac.py": "221357f6097026d083106f314a64908d826b31abe749e386508f9d186acba8e8"
+  },
+  "status": "incomplete"
+}

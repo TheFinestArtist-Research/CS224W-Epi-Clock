@@ -1,0 +1,2746 @@
+{
+  "bitorder": "little",
+  "original_input_metadata": {
+    "files": {
+      "train_common_betas.npy": {
+        "bytes": 5350900248,
+        "device": 2049,
+        "dtype": "<f4",
+        "first_128_bytes_sha256": "2f7bfea6aba4a3d3693719c0e374568ab5064f26787b6d0dd53578b5a45a5aa6",
+        "fortran_order": false,
+        "header_bytes": 128,
+        "inode": 2763031,
+        "mtime_ns": 1791282093536000000,
+        "path": "/home/anna_intercellular_ai/DBDS/Data/processed/train_common_betas.npy",
+        "shape": [
+          7418,
+          180335
+        ]
+      },
+      "train_common_cpgs.txt": {
+        "bytes": 2164020,
+        "device": 2049,
+        "inode": 2763037,
+        "mtime_ns": 1791282095524000000,
+        "path": "/home/anna_intercellular_ai/DBDS/Data/processed/train_common_cpgs.txt",
+        "sha256": "27016e76f6122e43e133b9e88954601b14082d23dd6c38e5b36595347574f8f0"
+      },
+      "train_common_samples.tsv": {
+        "bytes": 486819,
+        "device": 2049,
+        "inode": 2763036,
+        "mtime_ns": 1791282094684000000,
+        "path": "/home/anna_intercellular_ai/DBDS/Data/processed/train_common_samples.tsv",
+        "sha256": "295abe1506e8f10dc76aa3e99f8489a1350a1372dc73d8c8a161d6fd53ae7e83"
+      }
+    },
+    "metadata_path": "/home/anna_intercellular_ai/DBDS/agent_runs/codex_argon_e16_budget_20261108/reports/analysis/ac_masked_probe_recovery_20261108/provenance/original_input_metadata.json",
+    "metadata_sha256": "77e6aeb1b45e843a064f5f04eba6e2910b20f5d0725009693831c9069353b2c8",
+    "runtime_root": "/home/anna_intercellular_ai/DBDS/Data/processed",
+    "whole_beta_file_sha256_claimed": false
+  },
+  "selected_blocks": [
+    {
+      "arrays": {
+        "cohorts": {
+          "dtype": "<U19",
+          "sha256": "2b2451b8fd6bae3bdd32c90b3ccb113920777486c11f5189fa7dbdaaf1dc6f1b",
+          "shape": [
+            4051
+          ]
+        },
+        "observed_packed": {
+          "dtype": "|u1",
+          "sha256": "056fc9d614a782da8a134efe17619d5f0d77652e216d90b4e915d806ad7c9b7d",
+          "shape": [
+            1012750
+          ]
+        },
+        "observed_shape": {
+          "dtype": "<i8",
+          "sha256": "1066f088ec15e16afe70d83d4e0832610b17462b2668abe1629ffbdafc8805f5",
+          "shape": [
+            2
+          ]
+        },
+        "raw_beta_F": {
+          "dtype": "<f4",
+          "sha256": "463ba71e5dbb77a04d036b0420263cfbbaa0e14bef6bc51f99c99122f2d06afe",
+          "shape": [
+            4051,
+            2000
+          ]
+        },
+        "rows": {
+          "dtype": "<i8",
+          "sha256": "9b195e198f4231edc4e236a76525b54fefab031d9914d45855a873fc44afa9fa",
+          "shape": [
+            4051
+          ]
+        },
+        "sample_ids": {
+          "dtype": "<U10",
+          "sha256": "e5a6c63559a944b1018d4dad84d9fb8e230c5176106623f11c156fe4dbac836d",
+          "shape": [
+            4051
+          ]
+        },
+        "screen_global_columns": {
+          "dtype": "<i8",
+          "sha256": "af16b48b213247f1a894aca94caedc1d12a8d7cc849905fb0eb0cbb66173f56d",
+          "shape": [
+            2000
+          ]
+        }
+      },
+      "bytes": 29116631,
+      "fold": 0,
+      "path": "artifacts/s0_f0/raw_fit.npz",
+      "role": "fit",
+      "seed": 0,
+      "sha256": "0fed50bfcdc03957e91e2db56fc6e5801b6c143a3fe8450eb7f68ec939638c51"
+    },
+    {
+      "arrays": {
+        "cohorts": {
+          "dtype": "<U18",
+          "sha256": "8722d195d87fad8faf9caa7dfd3bafa1002fa76a6fb295a67599d111ccdd9d41",
+          "shape": [
+            1027
+          ]
+        },
+        "observed_packed": {
+          "dtype": "|u1",
+          "sha256": "d9e1ca7218a9db28d1bff28e7ae06b846d855ff500fe25c2916b3601eb73d848",
+          "shape": [
+            256750
+          ]
+        },
+        "observed_shape": {
+          "dtype": "<i8",
+          "sha256": "8121b800da4b5513898c58bded74089cfa3cc3ccf137c279867755a58a00c91f",
+          "shape": [
+            2
+          ]
+        },
+        "raw_beta_F": {
+          "dtype": "<f4",
+          "sha256": "a849c4fa7d538703b6ad4ee07e37f5e6da461c7b5801ce5ba7c99b2a3910bdd3",
+          "shape": [
+            1027,
+            2000
+          ]
+        },
+        "rows": {
+          "dtype": "<i8",
+          "sha256": "10099fbeebab50ca6749e148c36a7cae86d3431ed1c5cc677a4c9da27c8cd51c",
+          "shape": [
+            1027
+          ]
+        },
+        "sample_ids": {
+          "dtype": "<U10",
+          "sha256": "8bf0513cebfde40803faa394411b96728518e5e878ca208963dc015df6d4a458",
+          "shape": [
+            1027
+          ]
+        },
+        "screen_global_columns": {
+          "dtype": "<i8",
+          "sha256": "af16b48b213247f1a894aca94caedc1d12a8d7cc849905fb0eb0cbb66173f56d",
+          "shape": [
+            2000
+          ]
+        }
+      },
+      "bytes": 7402233,
+      "fold": 0,
+      "path": "artifacts/s0_f0/raw_validation.npz",
+      "role": "validation",
+      "seed": 0,
+      "sha256": "3f89942256a06bea0566427deb36c8f1ec5f8b63be80fa1bb5b6af8ccffce05b"
+    },
+    {
+      "arrays": {
+        "cohorts": {
+          "dtype": "<U9",
+          "sha256": "4a0b69f3b12314a9bead0c1a12ce0310e90498e00ad2e71186e08ba10042687d",
+          "shape": [
+            825
+          ]
+        },
+        "observed_packed": {
+          "dtype": "|u1",
+          "sha256": "49afec7b38025e817fe8e67c232ed9a34150375fe1b83c4ea91c5ac560904ec7",
+          "shape": [
+            206250
+          ]
+        },
+        "observed_shape": {
+          "dtype": "<i8",
+          "sha256": "b00acb39a48f5dc7318bfaa1e78a81a1e547e1e1a2247f4ec0a9d478ebfd17a0",
+          "shape": [
+            2
+          ]
+        },
+        "raw_beta_F": {
+          "dtype": "<f4",
+          "sha256": "dc0af22bdb58f422972a23ba2ba1fd86ae1cc2b9f2d1e5787b3dc3a688205907",
+          "shape": [
+            825,
+            2000
+          ]
+        },
+        "rows": {
+          "dtype": "<i8",
+          "sha256": "718a3b7b4abb3e81dbd9b4351f0f0b8d5bebecc75d5f21c6bc926a8bc69e05ff",
+          "shape": [
+            825
+          ]
+        },
+        "sample_ids": {
+          "dtype": "<U10",
+          "sha256": "7f77eefac1745d149e9d008ee838a8fca1246fce15831ff38f66c0b7c16d5ca9",
+          "shape": [
+            825
+          ]
+        },
+        "screen_global_columns": {
+          "dtype": "<i8",
+          "sha256": "af16b48b213247f1a894aca94caedc1d12a8d7cc849905fb0eb0cbb66173f56d",
+          "shape": [
+            2000
+          ]
+        }
+      },
+      "bytes": 5952893,
+      "fold": 0,
+      "path": "artifacts/s0_f0/raw_scoring.npz",
+      "role": "scoring",
+      "seed": 0,
+      "sha256": "1a1ba3460f46081156b9fb5b960c920004b723d8427751694262ce34e152319a"
+    },
+    {
+      "arrays": {
+        "cohorts": {
+          "dtype": "<U19",
+          "sha256": "8b33430affb5f537eaaf2678348a424b3d8ca8af64af32947bac633541dcd6a7",
+          "shape": [
+            3901
+          ]
+        },
+        "observed_packed": {
+          "dtype": "|u1",
+          "sha256": "27b0b53c7e066015a9866afca7111844a9c0f36b4f604f8bed20b1e0d04bf070",
+          "shape": [
+            975250
+          ]
+        },
+        "observed_shape": {
+          "dtype": "<i8",
+          "sha256": "31150a40ab38b84dc099f272510406597d036742681dc0f3e41910b76b3a767e",
+          "shape": [
+            2
+          ]
+        },
+        "raw_beta_F": {
+          "dtype": "<f4",
+          "sha256": "ae055e96b8e483ca58b27b2620fbb6ed68b39a7cb9ec90cad6e0d5bf72180f08",
+          "shape": [
+            3901,
+            2000
+          ]
+        },
+        "rows": {
+          "dtype": "<i8",
+          "sha256": "bb7abc15119f457757c8320313aaa136f74a3f94706a5097219cbebedf1de7ce",
+          "shape": [
+            3901
+          ]
+        },
+        "sample_ids": {
+          "dtype": "<U10",
+          "sha256": "108159cbc4a34b410ffcae5fd1161faede63b1d67f0aaff426026af4b5b078c2",
+          "shape": [
+            3901
+          ]
+        },
+        "screen_global_columns": {
+          "dtype": "<i8",
+          "sha256": "5cc5ffa5324104b34ea60faab9fe9627e9eb91500da73be4c8b39b7ff11e9e17",
+          "shape": [
+            2000
+          ]
+        }
+      },
+      "bytes": 27662683,
+      "fold": 1,
+      "path": "artifacts/s0_f1/raw_fit.npz",
+      "role": "fit",
+      "seed": 0,
+      "sha256": "b66ca97eece7c696ac3b456407cd50113e8cb1e43b552d0dd549207c41f674d3"
+    },
+    {
+      "arrays": {
+        "cohorts": {
+          "dtype": "<U9",
+          "sha256": "3596995b11b8915eae3ee8c4f21655acacbfa823f3cc508d708888931ac806ed",
+          "shape": [
+            1209
+          ]
+        },
+        "observed_packed": {
+          "dtype": "|u1",
+          "sha256": "5ec8c9a5edc317857dab81036c0c67b4d9e9529a1586fd34558d095c6937d363",
+          "shape": [
+            302250
+          ]
+        },
+        "observed_shape": {
+          "dtype": "<i8",
+          "sha256": "d3a67faa0709954ed2b562e1e1a3ddaa634dba9c794817aba0ac9f2a58ad2cdb",
+          "shape": [
+            2
+          ]
+        },
+        "raw_beta_F": {
+          "dtype": "<f4",
+          "sha256": "6f94149e4065ef809d91cb139e23c251a4a580773b66d8c367e4e5932fd87c00",
+          "shape": [
+            1209,
+            2000
+          ]
+        },
+        "rows": {
+          "dtype": "<i8",
+          "sha256": "68fef705a4f2998073154b6518b19af383a847f7e1297f65d5936bed1e58444d",
+          "shape": [
+            1209
+          ]
+        },
+        "sample_ids": {
+          "dtype": "<U10",
+          "sha256": "09a5f0832233a30c0bacd9ef86770988a7922a321d29d5c3920378d8ad9c0d02",
+          "shape": [
+            1209
+          ]
+        },
+        "screen_global_columns": {
+          "dtype": "<i8",
+          "sha256": "5cc5ffa5324104b34ea60faab9fe9627e9eb91500da73be4c8b39b7ff11e9e17",
+          "shape": [
+            2000
+          ]
+        }
+      },
+      "bytes": 8589419,
+      "fold": 1,
+      "path": "artifacts/s0_f1/raw_validation.npz",
+      "role": "validation",
+      "seed": 0,
+      "sha256": "629383d16e55f75e6a70085f6e104755e409f7d5d55f2fcadade5eca5f3cff8e"
+    },
+    {
+      "arrays": {
+        "cohorts": {
+          "dtype": "<U9",
+          "sha256": "c897b1ec1dbaaa17b26f7032159b5bfed319823854e4a889ac0e3c00fa11388e",
+          "shape": [
+            880
+          ]
+        },
+        "observed_packed": {
+          "dtype": "|u1",
+          "sha256": "c36c1ba858c62a4c7b0e0e5d8f74e9352502638bd45fc8865c3849e1f70c2d8f",
+          "shape": [
+            220000
+          ]
+        },
+        "observed_shape": {
+          "dtype": "<i8",
+          "sha256": "d95e5f8ed6136666262acf2105c7d6f9fb3a9307fafdfdb2252189ddfddf4813",
+          "shape": [
+            2
+          ]
+        },
+        "raw_beta_F": {
+          "dtype": "<f4",
+          "sha256": "01bf93a339befa0b82eef0f709578e79b3d8f9c5953a85751bf825de60fb57e5",
+          "shape": [
+            880,
+            2000
+          ]
+        },
+        "rows": {
+          "dtype": "<i8",
+          "sha256": "08f758ea4c31925b11b13e97e3b8e24f0d362fc0242221877a67d054419894c6",
+          "shape": [
+            880
+          ]
+        },
+        "sample_ids": {
+          "dtype": "<U10",
+          "sha256": "5e0d1ad20e980d6f935405858c60cf469202fa1ed855bf9948d05ad97357e387",
+          "shape": [
+            880
+          ]
+        },
+        "screen_global_columns": {
+          "dtype": "<i8",
+          "sha256": "5cc5ffa5324104b34ea60faab9fe9627e9eb91500da73be4c8b39b7ff11e9e17",
+          "shape": [
+            2000
+          ]
+        }
+      },
+      "bytes": 6263467,
+      "fold": 1,
+      "path": "artifacts/s0_f1/raw_scoring.npz",
+      "role": "scoring",
+      "seed": 0,
+      "sha256": "cb45f33d8bce292938344c9641fa2d8063af6869e51797bca3235e87b0ed0ecd"
+    },
+    {
+      "arrays": {
+        "cohorts": {
+          "dtype": "<U9",
+          "sha256": "a2b83d12c27fe7f853e5f16c9a1607e071708ccb25b9d26616f9e22761f1c524",
+          "shape": [
+            3883
+          ]
+        },
+        "observed_packed": {
+          "dtype": "|u1",
+          "sha256": "157d09a5343ebece5668f22881c03ba6556d7018f01f6bfc0f5cec4d349c9ff0",
+          "shape": [
+            970750
+          ]
+        },
+        "observed_shape": {
+          "dtype": "<i8",
+          "sha256": "900310b7d0903f7599c801d08776e3cbf6f606a355f790a8687ca735e95cfea9",
+          "shape": [
+            2
+          ]
+        },
+        "raw_beta_F": {
+          "dtype": "<f4",
+          "sha256": "660c0382a599916fa63ac7987a84279d3a7524b5ee09bebcc36f7e87340a4b60",
+          "shape": [
+            3883,
+            2000
+          ]
+        },
+        "rows": {
+          "dtype": "<i8",
+          "sha256": "db4322334008235b1cb2f5a619d16b81263c8e19b07b8eb94e99db1be774c582",
+          "shape": [
+            3883
+          ]
+        },
+        "sample_ids": {
+          "dtype": "<U10",
+          "sha256": "b3820618b7e9d117cced8f36d76e6be3b7327fe6bb537088c0b820ce747d5786",
+          "shape": [
+            3883
+          ]
+        },
+        "screen_global_columns": {
+          "dtype": "<i8",
+          "sha256": "c8aefa6a37029be45e70bb311068230b577b8c4b7e65ac08f452a8ce999a6b4a",
+          "shape": [
+            2000
+          ]
+        }
+      },
+      "bytes": 27869513,
+      "fold": 2,
+      "path": "artifacts/s0_f2/raw_fit.npz",
+      "role": "fit",
+      "seed": 0,
+      "sha256": "86792e4dd6329800811426116f72d101b9178d1a3155e1286c9b4a0e97e5ffae"
+    },
+    {
+      "arrays": {
+        "cohorts": {
+          "dtype": "<U9",
+          "sha256": "fba46cc6b83c774f5fd9f6fc59a058c8685b8f52c6a030c9efa3eeab02f6d5d5",
+          "shape": [
+            1136
+          ]
+        },
+        "observed_packed": {
+          "dtype": "|u1",
+          "sha256": "05ee995ee42ef7335561ef1b4cd4888806745961995f25d8681c76495afa99cb",
+          "shape": [
+            284000
+          ]
+        },
+        "observed_shape": {
+          "dtype": "<i8",
+          "sha256": "2a001595c689cd2ade1d2f69887cdf94b36c8781295019364bf69f09471f45a2",
+          "shape": [
+            2
+          ]
+        },
+        "raw_beta_F": {
+          "dtype": "<f4",
+          "sha256": "37cfa758e4a920fb1bd93e850293a38fa7159bb6e8bbb8f5aaac67982a4194ea",
+          "shape": [
+            1136,
+            2000
+          ]
+        },
+        "rows": {
+          "dtype": "<i8",
+          "sha256": "efc6fe996cd969d1a896fc63e6bee6600ea6bb1ea61197623ad50b93065486e9",
+          "shape": [
+            1136
+          ]
+        },
+        "sample_ids": {
+          "dtype": "<U10",
+          "sha256": "9bc5612d06d7b69ba5fb9fdf5e3aeca2e854cb0de2050664a0b28ba906ad8700",
+          "shape": [
+            1136
+          ]
+        },
+        "screen_global_columns": {
+          "dtype": "<i8",
+          "sha256": "c8aefa6a37029be45e70bb311068230b577b8c4b7e65ac08f452a8ce999a6b4a",
+          "shape": [
+            2000
+          ]
+        }
+      },
+      "bytes": 8251187,
+      "fold": 2,
+      "path": "artifacts/s0_f2/raw_validation.npz",
+      "role": "validation",
+      "seed": 0,
+      "sha256": "ea4b40b5f4fb9a73c7a0ccd63d6fdcae04a49c82c697a2976446cd07e5e22be3"
+    },
+    {
+      "arrays": {
+        "cohorts": {
+          "dtype": "<U9",
+          "sha256": "45ec5e53f07744907f90527aa7ee88a29f2b21f0028888de5e038fa98178c683",
+          "shape": [
+            929
+          ]
+        },
+        "observed_packed": {
+          "dtype": "|u1",
+          "sha256": "0af9c98f8bc265a7d5c2dc8a0450986e870fa9c526e4133123b3bb07201f6411",
+          "shape": [
+            232250
+          ]
+        },
+        "observed_shape": {
+          "dtype": "<i8",
+          "sha256": "aa9d120859f7ab3662d28f6b7fee9655eb8ff13048e8d50622af9f153f1e1f4e",
+          "shape": [
+            2
+          ]
+        },
+        "raw_beta_F": {
+          "dtype": "<f4",
+          "sha256": "425ca34f8f5a648682500a27e73ece0883e9a7980e1b1112b7646533ca430caf",
+          "shape": [
+            929,
+            2000
+          ]
+        },
+        "rows": {
+          "dtype": "<i8",
+          "sha256": "15013a5ed8037206e6a98a8e051dce12a97eccdb5ad864b23d7c194d3e71e2be",
+          "shape": [
+            929
+          ]
+        },
+        "sample_ids": {
+          "dtype": "<U10",
+          "sha256": "5dba3242cbd6ea94fb4dd2952b9a6270646f85a4627acb4cab46ae120842fe12",
+          "shape": [
+            929
+          ]
+        },
+        "screen_global_columns": {
+          "dtype": "<i8",
+          "sha256": "c8aefa6a37029be45e70bb311068230b577b8c4b7e65ac08f452a8ce999a6b4a",
+          "shape": [
+            2000
+          ]
+        }
+      },
+      "bytes": 6704361,
+      "fold": 2,
+      "path": "artifacts/s0_f2/raw_scoring.npz",
+      "role": "scoring",
+      "seed": 0,
+      "sha256": "6c8bfa337877687971140a9ae2df6639374c6793968b56fc141126f0947d312f"
+    },
+    {
+      "arrays": {
+        "cohorts": {
+          "dtype": "<U19",
+          "sha256": "7d03820ab893c6e8f9bb9dc81785c76e09bbbcf7bdae94046c301eae356c85f2",
+          "shape": [
+            3799
+          ]
+        },
+        "observed_packed": {
+          "dtype": "|u1",
+          "sha256": "6a923a6a14e03810d18b425c9f8b64cd5aacca41f89d83ea991e5977447044b3",
+          "shape": [
+            949750
+          ]
+        },
+        "observed_shape": {
+          "dtype": "<i8",
+          "sha256": "8c3e110fb9ce5fa7bfeb81af52fe829ae5158ccbb1ae42a1831763d04268be4a",
+          "shape": [
+            2
+          ]
+        },
+        "raw_beta_F": {
+          "dtype": "<f4",
+          "sha256": "bb18538df311a6dd4ddbe886072f40d06bad236b4c1219d9d03c6a742ae22a7d",
+          "shape": [
+            3799,
+            2000
+          ]
+        },
+        "rows": {
+          "dtype": "<i8",
+          "sha256": "7f09c00f4924d963d411a76e0f0640238179b6b471ec020388dfa89d5f383437",
+          "shape": [
+            3799
+          ]
+        },
+        "sample_ids": {
+          "dtype": "<U10",
+          "sha256": "6d18f4e48a9ea2f0c4ac07c8b8f40e925000c354033b13114367e4c735474b81",
+          "shape": [
+            3799
+          ]
+        },
+        "screen_global_columns": {
+          "dtype": "<i8",
+          "sha256": "5dfda44f30412103e5aff63dba5dbb8de0ecc015bee91f7d61d2d039970c2a3f",
+          "shape": [
+            2000
+          ]
+        }
+      },
+      "bytes": 26837194,
+      "fold": 3,
+      "path": "artifacts/s0_f3/raw_fit.npz",
+      "role": "fit",
+      "seed": 0,
+      "sha256": "d23ace7095137e65955bd9accdf56f974e03f90c1c0d1da60adf8d2694c981ba"
+    },
+    {
+      "arrays": {
+        "cohorts": {
+          "dtype": "<U9",
+          "sha256": "04a419812e3888d42817716f6b54990cef4bda3b849b9fae9f85a4edda5abd5c",
+          "shape": [
+            1184
+          ]
+        },
+        "observed_packed": {
+          "dtype": "|u1",
+          "sha256": "1faada55c191aad24ced075201e0823d882c693eb012372d9a54ea497d790ecb",
+          "shape": [
+            296000
+          ]
+        },
+        "observed_shape": {
+          "dtype": "<i8",
+          "sha256": "c21200a5a5da4ee2646ac50d213296605c7dff1e6343eb9e01e41f5ccf88b885",
+          "shape": [
+            2
+          ]
+        },
+        "raw_beta_F": {
+          "dtype": "<f4",
+          "sha256": "b26a6f870780ba02015ccb6fd18778861f382560be986e7e7d956b2a580432f3",
+          "shape": [
+            1184,
+            2000
+          ]
+        },
+        "rows": {
+          "dtype": "<i8",
+          "sha256": "2d6736ca7303a1143a3768082c44e09413a58418228d75295a1104625245ab17",
+          "shape": [
+            1184
+          ]
+        },
+        "sample_ids": {
+          "dtype": "<U10",
+          "sha256": "1d5bc01a75cf135a6fc1af7dfcdf0248665482f95240bedd89f21aacfc73cc2a",
+          "shape": [
+            1184
+          ]
+        },
+        "screen_global_columns": {
+          "dtype": "<i8",
+          "sha256": "5dfda44f30412103e5aff63dba5dbb8de0ecc015bee91f7d61d2d039970c2a3f",
+          "shape": [
+            2000
+          ]
+        }
+      },
+      "bytes": 8447264,
+      "fold": 3,
+      "path": "artifacts/s0_f3/raw_validation.npz",
+      "role": "validation",
+      "seed": 0,
+      "sha256": "1389ab1b43664726fc333b307e4ce75d4966b5775294c6f0b6f800e5f763a6a9"
+    },
+    {
+      "arrays": {
+        "cohorts": {
+          "dtype": "<U9",
+          "sha256": "50183722d648b3e1e779bb2c4c12ebe07e68e7941654be7552b3177aefa65a9c",
+          "shape": [
+            997
+          ]
+        },
+        "observed_packed": {
+          "dtype": "|u1",
+          "sha256": "369843a1983bbaa641379f8fdfc2099016ca2798e111a900300b2f9993e15944",
+          "shape": [
+            249250
+          ]
+        },
+        "observed_shape": {
+          "dtype": "<i8",
+          "sha256": "986e50a476e0af0b5a979184552d931e49f1a5b5d32935965b9f17ae79f246ea",
+          "shape": [
+            2
+          ]
+        },
+        "raw_beta_F": {
+          "dtype": "<f4",
+          "sha256": "034f88c0fbf027f4c5eb0d0a561f718924e3ca6eae3967b2721d40a131277069",
+          "shape": [
+            997,
+            2000
+          ]
+        },
+        "rows": {
+          "dtype": "<i8",
+          "sha256": "7f0c2e6bd7f8c616a7caa822ad609500d294486b46af57483bdc5a0d2c259b64",
+          "shape": [
+            997
+          ]
+        },
+        "sample_ids": {
+          "dtype": "<U10",
+          "sha256": "6d6c31b7f8a61606c4140cf401cd6458752ea0c7677df78531a0cccd088b5091",
+          "shape": [
+            997
+          ]
+        },
+        "screen_global_columns": {
+          "dtype": "<i8",
+          "sha256": "5dfda44f30412103e5aff63dba5dbb8de0ecc015bee91f7d61d2d039970c2a3f",
+          "shape": [
+            2000
+          ]
+        }
+      },
+      "bytes": 7124806,
+      "fold": 3,
+      "path": "artifacts/s0_f3/raw_scoring.npz",
+      "role": "scoring",
+      "seed": 0,
+      "sha256": "cb26071238337fc3b4681c86b3bce07aaa614ac95f6b650b971e92b3bcdadae0"
+    },
+    {
+      "arrays": {
+        "cohorts": {
+          "dtype": "<U19",
+          "sha256": "f347e8a7bdd89affaa63af4f0643e0555f482898f4b57a850c2b06879f2c112e",
+          "shape": [
+            4009
+          ]
+        },
+        "observed_packed": {
+          "dtype": "|u1",
+          "sha256": "4e48fc2e751894747999b5663b443b8b8036d99eef42d166337b8d7496578850",
+          "shape": [
+            1002250
+          ]
+        },
+        "observed_shape": {
+          "dtype": "<i8",
+          "sha256": "2b8168a54cd46d669a21a9339fdc937a4326239ff9ab015d1c980f7aa502a03b",
+          "shape": [
+            2
+          ]
+        },
+        "raw_beta_F": {
+          "dtype": "<f4",
+          "sha256": "0642e9882bf03019621f68d0015f5180482da01303953f50af07617cb47fea67",
+          "shape": [
+            4009,
+            2000
+          ]
+        },
+        "rows": {
+          "dtype": "<i8",
+          "sha256": "01eea15ab012323842a5c10ec7c34dc2e8d75acfc7989b7e47c41de89235d406",
+          "shape": [
+            4009
+          ]
+        },
+        "sample_ids": {
+          "dtype": "<U10",
+          "sha256": "b0ed68ec959339909f9d4a0743856783896b894b368e7afe54bd26ce9320f914",
+          "shape": [
+            4009
+          ]
+        },
+        "screen_global_columns": {
+          "dtype": "<i8",
+          "sha256": "a92abba41deda9719381c012c5b68a570bedd544f8dc720a6f4fe4fad2847214",
+          "shape": [
+            2000
+          ]
+        }
+      },
+      "bytes": 28906419,
+      "fold": 4,
+      "path": "artifacts/s0_f4/raw_fit.npz",
+      "role": "fit",
+      "seed": 0,
+      "sha256": "5e65ecea9da35cc399ef9533b0a2e904f9cb3906f9b63021086dac8edda71678"
+    },
+    {
+      "arrays": {
+        "cohorts": {
+          "dtype": "<U9",
+          "sha256": "58cf71699d96477a0d5e75ca1d8574197860ff19b5958ef44d3a41172f7d399b",
+          "shape": [
+            836
+          ]
+        },
+        "observed_packed": {
+          "dtype": "|u1",
+          "sha256": "5d6aef48216d7116a99d2223ff4fcb52670d59bd6655a5af722bcbe6603bcdd5",
+          "shape": [
+            209000
+          ]
+        },
+        "observed_shape": {
+          "dtype": "<i8",
+          "sha256": "3cd11d3a31cc4a113abf6874899be0298da36ac8071a4128fb8a03b12f0a17f5",
+          "shape": [
+            2
+          ]
+        },
+        "raw_beta_F": {
+          "dtype": "<f4",
+          "sha256": "ef19a7a2af678d6d516f5fc9279492c3e3f77f2d25436428afc910a58b835438",
+          "shape": [
+            836,
+            2000
+          ]
+        },
+        "rows": {
+          "dtype": "<i8",
+          "sha256": "0115ae4d75dc053931f167b6f60162fd42a898feda0f8ac4976ce0c7ffe48610",
+          "shape": [
+            836
+          ]
+        },
+        "sample_ids": {
+          "dtype": "<U10",
+          "sha256": "ff5b17c29be4f6d8da8f263ea6db255e2d8c0358ddf17ac22a91d5e737d320c2",
+          "shape": [
+            836
+          ]
+        },
+        "screen_global_columns": {
+          "dtype": "<i8",
+          "sha256": "a92abba41deda9719381c012c5b68a570bedd544f8dc720a6f4fe4fad2847214",
+          "shape": [
+            2000
+          ]
+        }
+      },
+      "bytes": 6006168,
+      "fold": 4,
+      "path": "artifacts/s0_f4/raw_validation.npz",
+      "role": "validation",
+      "seed": 0,
+      "sha256": "834b0e01d4bea48a46663b4eaeb6adddbd3ab76277ac91b836cc1c406837d52a"
+    },
+    {
+      "arrays": {
+        "cohorts": {
+          "dtype": "<U9",
+          "sha256": "c4b1d8fb4111374d5bf0d9b440c763f227d1011a586d3dcc7c74924f782b7733",
+          "shape": [
+            1006
+          ]
+        },
+        "observed_packed": {
+          "dtype": "|u1",
+          "sha256": "4409201a909ffa814369aad6d0a35c71ab593485f42ac2bd04aaf801a56fb505",
+          "shape": [
+            251500
+          ]
+        },
+        "observed_shape": {
+          "dtype": "<i8",
+          "sha256": "3218599157722d3b112a57911be64b82a7f18aabe241417760ba3887cabcf273",
+          "shape": [
+            2
+          ]
+        },
+        "raw_beta_F": {
+          "dtype": "<f4",
+          "sha256": "7c6bcb05b46a90c3a158b2f55194972481a85f4948a79b3305ee3d809ed16afe",
+          "shape": [
+            1006,
+            2000
+          ]
+        },
+        "rows": {
+          "dtype": "<i8",
+          "sha256": "23d469abd36abc9e6461f9d4129a26cd2e427933c780155f6c6bd78c5abf7232",
+          "shape": [
+            1006
+          ]
+        },
+        "sample_ids": {
+          "dtype": "<U10",
+          "sha256": "953da876846153998eb3b01480ff9e82d3c5a0cf4fa110b84c31362de77bfd60",
+          "shape": [
+            1006
+          ]
+        },
+        "screen_global_columns": {
+          "dtype": "<i8",
+          "sha256": "a92abba41deda9719381c012c5b68a570bedd544f8dc720a6f4fe4fad2847214",
+          "shape": [
+            2000
+          ]
+        }
+      },
+      "bytes": 7233558,
+      "fold": 4,
+      "path": "artifacts/s0_f4/raw_scoring.npz",
+      "role": "scoring",
+      "seed": 0,
+      "sha256": "67e8bbd4619e6b912815b08c0d2ce3f888ea6628be4a57f58431249c3314028f"
+    },
+    {
+      "arrays": {
+        "cohorts": {
+          "dtype": "<U19",
+          "sha256": "0e3ff189c80f0d15c1616ade7be3ad4134d53047f3457d1a86a3df16cd5575bd",
+          "shape": [
+            3868
+          ]
+        },
+        "observed_packed": {
+          "dtype": "|u1",
+          "sha256": "4ab29a34a0e73add85554db12dc0c074ad471af991e5a9d2940d888997e070f0",
+          "shape": [
+            967000
+          ]
+        },
+        "observed_shape": {
+          "dtype": "<i8",
+          "sha256": "6a0b9428250bdd052881b79f92cc0463c9901d97a0734b089f6700b77a8f36e4",
+          "shape": [
+            2
+          ]
+        },
+        "raw_beta_F": {
+          "dtype": "<f4",
+          "sha256": "bf62ff0f1510224d571850958eca53fa3a748a49dcecfe62af991282861b2171",
+          "shape": [
+            3868,
+            2000
+          ]
+        },
+        "rows": {
+          "dtype": "<i8",
+          "sha256": "ff0cb5d942e7335d0b2a014777c28b441a85d86757732c852fa6c4a3abf70ca5",
+          "shape": [
+            3868
+          ]
+        },
+        "sample_ids": {
+          "dtype": "<U10",
+          "sha256": "41e8b4175127027698f4e383f91e5d9e7e770c659919277439dbecdbaf06387a",
+          "shape": [
+            3868
+          ]
+        },
+        "screen_global_columns": {
+          "dtype": "<i8",
+          "sha256": "dd5bb8e7a23021d3d2fbd8b406d59ab5ad7b2d7d5de45019e1741cd251ce45e5",
+          "shape": [
+            2000
+          ]
+        }
+      },
+      "bytes": 27581804,
+      "fold": 0,
+      "path": "artifacts/s1_f0/raw_fit.npz",
+      "role": "fit",
+      "seed": 1,
+      "sha256": "c7847bad66bbdb844145e53c3a72430eca1f52951d66015d11c2279350f12258"
+    },
+    {
+      "arrays": {
+        "cohorts": {
+          "dtype": "<U9",
+          "sha256": "1ebf30e3813d9a425e96ff880498bb97273de3f075d5efe9cefe081744e3b7c9",
+          "shape": [
+            1231
+          ]
+        },
+        "observed_packed": {
+          "dtype": "|u1",
+          "sha256": "f1d365315fd4acd22e255453faeded18ca343b079ace3a78f3a99986ba20bf61",
+          "shape": [
+            307750
+          ]
+        },
+        "observed_shape": {
+          "dtype": "<i8",
+          "sha256": "746e9a03b6ea3e9d85aabd89b6f35bdecba239f0a8736750d3a4e6d31f4cadf6",
+          "shape": [
+            2
+          ]
+        },
+        "raw_beta_F": {
+          "dtype": "<f4",
+          "sha256": "1bf73bc0abd9998775ae5b638d8f4b78baf78c0f74a418a86aa14a1329859fd6",
+          "shape": [
+            1231,
+            2000
+          ]
+        },
+        "rows": {
+          "dtype": "<i8",
+          "sha256": "5bf64ea2277df91eff6708886faaf1a9d1f9d6ddada35a681914a412f4e76b97",
+          "shape": [
+            1231
+          ]
+        },
+        "sample_ids": {
+          "dtype": "<U10",
+          "sha256": "6e081e080564dc24855e2847cf4808907f09de9daeaafda7f70c1dde39e42392",
+          "shape": [
+            1231
+          ]
+        },
+        "screen_global_columns": {
+          "dtype": "<i8",
+          "sha256": "dd5bb8e7a23021d3d2fbd8b406d59ab5ad7b2d7d5de45019e1741cd251ce45e5",
+          "shape": [
+            2000
+          ]
+        }
+      },
+      "bytes": 8868482,
+      "fold": 0,
+      "path": "artifacts/s1_f0/raw_validation.npz",
+      "role": "validation",
+      "seed": 1,
+      "sha256": "8f2ea2e06eb4532d538030a4de50eafb03f7354c095e39fcd68dba42dbc69626"
+    },
+    {
+      "arrays": {
+        "cohorts": {
+          "dtype": "<U9",
+          "sha256": "c8c0a2769a08b5087eeccec17982b9dacf6f7db39634c40a884eb926fc6c9be7",
+          "shape": [
+            856
+          ]
+        },
+        "observed_packed": {
+          "dtype": "|u1",
+          "sha256": "338f6f914c370a72f13bb1458e084ca55fd53eb835932186422bb09796ea06f8",
+          "shape": [
+            214000
+          ]
+        },
+        "observed_shape": {
+          "dtype": "<i8",
+          "sha256": "469c96a5f74ed853ab0c7e2f81de222e64d80e7f59888138d31928a4ae64149e",
+          "shape": [
+            2
+          ]
+        },
+        "raw_beta_F": {
+          "dtype": "<f4",
+          "sha256": "fc445e3b6b526b59ee6f2be5f5ae430636a56361260babe89c498e87e41016f7",
+          "shape": [
+            856,
+            2000
+          ]
+        },
+        "rows": {
+          "dtype": "<i8",
+          "sha256": "6d82269997e5135d61674a1626e1bd75e9fb77e6e9de19c0db17a1866397221e",
+          "shape": [
+            856
+          ]
+        },
+        "sample_ids": {
+          "dtype": "<U10",
+          "sha256": "3dad54242bbb220a22f9e189cd949013c9583110ec26fceea639ba769e8468e9",
+          "shape": [
+            856
+          ]
+        },
+        "screen_global_columns": {
+          "dtype": "<i8",
+          "sha256": "dd5bb8e7a23021d3d2fbd8b406d59ab5ad7b2d7d5de45019e1741cd251ce45e5",
+          "shape": [
+            2000
+          ]
+        }
+      },
+      "bytes": 6143768,
+      "fold": 0,
+      "path": "artifacts/s1_f0/raw_scoring.npz",
+      "role": "scoring",
+      "seed": 1,
+      "sha256": "ae017cbee7c4c25b50eee6d0d5943175f1bb2ebdd1e517ea3a7346372958bb71"
+    },
+    {
+      "arrays": {
+        "cohorts": {
+          "dtype": "<U18",
+          "sha256": "21c8bd3a10b703d52726c82fc4965c73764031d1dcb72e67552d7a7a5c29ec5c",
+          "shape": [
+            4049
+          ]
+        },
+        "observed_packed": {
+          "dtype": "|u1",
+          "sha256": "e1163d1f33c5f9e1e9c94f3651bb4e1bf8fca89ef72651833969494cac486138",
+          "shape": [
+            1012250
+          ]
+        },
+        "observed_shape": {
+          "dtype": "<i8",
+          "sha256": "d656feb9e282ab6ad544ab723de2bcb7371111f19272b623727769d66147cfd4",
+          "shape": [
+            2
+          ]
+        },
+        "raw_beta_F": {
+          "dtype": "<f4",
+          "sha256": "d07e555febffad419be4808eafb622a2bcfa407605f7fba5509c6624aa7e554c",
+          "shape": [
+            4049,
+            2000
+          ]
+        },
+        "rows": {
+          "dtype": "<i8",
+          "sha256": "82ed484e23a627ae87ab510883499e1eb6f8dcd5ca2216bc4bdc9841f3423633",
+          "shape": [
+            4049
+          ]
+        },
+        "sample_ids": {
+          "dtype": "<U10",
+          "sha256": "d8a548ffe1421da5ac68c699fa6b97142f3d8f143370b481d8c588aeb87afd95",
+          "shape": [
+            4049
+          ]
+        },
+        "screen_global_columns": {
+          "dtype": "<i8",
+          "sha256": "287b74f630a94f5408b869dc737d214e99baffe1162aab2df597eb25337d28d2",
+          "shape": [
+            2000
+          ]
+        }
+      },
+      "bytes": 29038169,
+      "fold": 1,
+      "path": "artifacts/s1_f1/raw_fit.npz",
+      "role": "fit",
+      "seed": 1,
+      "sha256": "20779bbb38376e058c662728b85f374728869a4adac3ba51a35b0434afb2197f"
+    },
+    {
+      "arrays": {
+        "cohorts": {
+          "dtype": "<U9",
+          "sha256": "83aa6d067b64dd5c1c06c1c35c101ecd7d6a2ce8204d75480ce8b5e8886ea7b7",
+          "shape": [
+            1015
+          ]
+        },
+        "observed_packed": {
+          "dtype": "|u1",
+          "sha256": "7d5171a196a852b60316c283806d226522203ebbef09e5ba5fbf0338a37cd7c4",
+          "shape": [
+            253750
+          ]
+        },
+        "observed_shape": {
+          "dtype": "<i8",
+          "sha256": "d0f307cdbe5b81d3e0c4e521c10456963516c9eb01123dd553ba8decb59fd263",
+          "shape": [
+            2
+          ]
+        },
+        "raw_beta_F": {
+          "dtype": "<f4",
+          "sha256": "f26747a35d5253d7e2a97c75b7de95902d94a174d6f58199ea65d56ce09547f3",
+          "shape": [
+            1015,
+            2000
+          ]
+        },
+        "rows": {
+          "dtype": "<i8",
+          "sha256": "d9d28b58467597bb8d2727578dbd7960540764cabc41d52ff7a09d7638642535",
+          "shape": [
+            1015
+          ]
+        },
+        "sample_ids": {
+          "dtype": "<U10",
+          "sha256": "b776ace02ad54756883a7387ea491cd9ef63f2976230d7e20426f2ae56740547",
+          "shape": [
+            1015
+          ]
+        },
+        "screen_global_columns": {
+          "dtype": "<i8",
+          "sha256": "287b74f630a94f5408b869dc737d214e99baffe1162aab2df597eb25337d28d2",
+          "shape": [
+            2000
+          ]
+        }
+      },
+      "bytes": 7171712,
+      "fold": 1,
+      "path": "artifacts/s1_f1/raw_validation.npz",
+      "role": "validation",
+      "seed": 1,
+      "sha256": "47aff96dfc633bc504d61b0e6896abf3801eb69fc058dff1468ec404407e7498"
+    },
+    {
+      "arrays": {
+        "cohorts": {
+          "dtype": "<U9",
+          "sha256": "1929e343846bc71a0ffd227b545dd10f1b66b915db033a262211fa192416eda1",
+          "shape": [
+            1088
+          ]
+        },
+        "observed_packed": {
+          "dtype": "|u1",
+          "sha256": "a8ce68eb551028534b4b3ebda38d17668654fa5be2760b6170aed58173e8674b",
+          "shape": [
+            272000
+          ]
+        },
+        "observed_shape": {
+          "dtype": "<i8",
+          "sha256": "002100487943fbdbba92351248dd866e1996536b6d7ba40d5cb28d3436908402",
+          "shape": [
+            2
+          ]
+        },
+        "raw_beta_F": {
+          "dtype": "<f4",
+          "sha256": "dee8f17192ad70af15ff2601374ad960a0b518222295ce9b995fca063358b364",
+          "shape": [
+            1088,
+            2000
+          ]
+        },
+        "rows": {
+          "dtype": "<i8",
+          "sha256": "9532504a59baf02683cc43230be74f70e9ea83093d57b907b37ef3bc4a0ae086",
+          "shape": [
+            1088
+          ]
+        },
+        "sample_ids": {
+          "dtype": "<U10",
+          "sha256": "ffe63afcd208b6ea73a06e2770b6b0cf9c54c9ed8151d593042f2e2cd2b5df20",
+          "shape": [
+            1088
+          ]
+        },
+        "screen_global_columns": {
+          "dtype": "<i8",
+          "sha256": "287b74f630a94f5408b869dc737d214e99baffe1162aab2df597eb25337d28d2",
+          "shape": [
+            2000
+          ]
+        }
+      },
+      "bytes": 7818109,
+      "fold": 1,
+      "path": "artifacts/s1_f1/raw_scoring.npz",
+      "role": "scoring",
+      "seed": 1,
+      "sha256": "68c6d9cf055087c4d8066b13cfb566fbc5beb4561241f776d3a38fbadb2b2fcd"
+    },
+    {
+      "arrays": {
+        "cohorts": {
+          "dtype": "<U9",
+          "sha256": "9f0573e94a47fc4ac9589e9f2cd801b1841e7ac91105d43e96a433f57f7980a0",
+          "shape": [
+            3889
+          ]
+        },
+        "observed_packed": {
+          "dtype": "|u1",
+          "sha256": "e8e22c50acaac0322f244c4691496599a1b77108ce07b1a01f384a8e148fa04d",
+          "shape": [
+            972250
+          ]
+        },
+        "observed_shape": {
+          "dtype": "<i8",
+          "sha256": "f830f4898a1830d901a219bf5c097c45557fbd0fea1322ebc980c1f3a8e154b9",
+          "shape": [
+            2
+          ]
+        },
+        "raw_beta_F": {
+          "dtype": "<f4",
+          "sha256": "b7baad5dc51e3e7f25989c2ee669c738e624a2870b08f1a3a76c060cbb622148",
+          "shape": [
+            3889,
+            2000
+          ]
+        },
+        "rows": {
+          "dtype": "<i8",
+          "sha256": "547701fb3b0c6f1c64c2ef5bccb18a4087cb088b05d9dd5030779ccb7db8a788",
+          "shape": [
+            3889
+          ]
+        },
+        "sample_ids": {
+          "dtype": "<U10",
+          "sha256": "7332ec1d30ba2a342b7ed01afda44a9ce7f7d92d642ce89760f2777253c7d42d",
+          "shape": [
+            3889
+          ]
+        },
+        "screen_global_columns": {
+          "dtype": "<i8",
+          "sha256": "ed4b8905320fc62105efc31a4ddde54c4a2ab9be299ba2a9e1ed943031fa8979",
+          "shape": [
+            2000
+          ]
+        }
+      },
+      "bytes": 27564849,
+      "fold": 2,
+      "path": "artifacts/s1_f2/raw_fit.npz",
+      "role": "fit",
+      "seed": 1,
+      "sha256": "194e0f642ca6ce5759604f70d16d8a9d4bb03c0722d27c128cb0f8a4301ef320"
+    },
+    {
+      "arrays": {
+        "cohorts": {
+          "dtype": "<U19",
+          "sha256": "de4a8eb5cc7aea6451909acd2b65cf8a42f6fc033bf781241f7dffa832328c95",
+          "shape": [
+            939
+          ]
+        },
+        "observed_packed": {
+          "dtype": "|u1",
+          "sha256": "032d4bb837b0692a147e4f90d690144ceb3f151ec83eba2bb9efc68ff6fc6a88",
+          "shape": [
+            234750
+          ]
+        },
+        "observed_shape": {
+          "dtype": "<i8",
+          "sha256": "7fcdc7d0e034d4e8cec573ef2bbc7abdb999031c408398b6f4441c90ff5e7b51",
+          "shape": [
+            2
+          ]
+        },
+        "raw_beta_F": {
+          "dtype": "<f4",
+          "sha256": "7df6ca3717550037caf5d769e8fda59854a1d25429b40f00b8e2b5d323f1f959",
+          "shape": [
+            939,
+            2000
+          ]
+        },
+        "rows": {
+          "dtype": "<i8",
+          "sha256": "59616ee6ac55edc2ab32dbc935fafe87a515948ae268b22921266a19e37a42f0",
+          "shape": [
+            939
+          ]
+        },
+        "sample_ids": {
+          "dtype": "<U10",
+          "sha256": "c20ec8cdc72f34ae3837e01aef898bacc5feb9f153f8d3031e965f207e909ff6",
+          "shape": [
+            939
+          ]
+        },
+        "screen_global_columns": {
+          "dtype": "<i8",
+          "sha256": "ed4b8905320fc62105efc31a4ddde54c4a2ab9be299ba2a9e1ed943031fa8979",
+          "shape": [
+            2000
+          ]
+        }
+      },
+      "bytes": 6707283,
+      "fold": 2,
+      "path": "artifacts/s1_f2/raw_validation.npz",
+      "role": "validation",
+      "seed": 1,
+      "sha256": "d56898898d670dc53f0d14db04dc8ab8be88fd2d61498101d22e85a1da9d13a9"
+    },
+    {
+      "arrays": {
+        "cohorts": {
+          "dtype": "<U9",
+          "sha256": "1bc5f312816c2916167bece511f4e0c620284a9ded2bcb0e0c52a18174eecf0b",
+          "shape": [
+            1184
+          ]
+        },
+        "observed_packed": {
+          "dtype": "|u1",
+          "sha256": "156c83c3c5a29f450f167f22645abfe5c68c9ad13cefe0e1ba51ce1cb3c14eae",
+          "shape": [
+            296000
+          ]
+        },
+        "observed_shape": {
+          "dtype": "<i8",
+          "sha256": "c21200a5a5da4ee2646ac50d213296605c7dff1e6343eb9e01e41f5ccf88b885",
+          "shape": [
+            2
+          ]
+        },
+        "raw_beta_F": {
+          "dtype": "<f4",
+          "sha256": "00d4e3fd95199cac17864d86e16a09ec3709b3a5ade42fefa0ef8aca920b19cb",
+          "shape": [
+            1184,
+            2000
+          ]
+        },
+        "rows": {
+          "dtype": "<i8",
+          "sha256": "3ebe325af15ba32d2e4d97558e4c81b1a53c30f66327ed599c1cf86f94b5ba85",
+          "shape": [
+            1184
+          ]
+        },
+        "sample_ids": {
+          "dtype": "<U10",
+          "sha256": "8e15b5fa00c93d54c3a9ea90f83bc66d3823a66303ecdd247e07fa557edf7520",
+          "shape": [
+            1184
+          ]
+        },
+        "screen_global_columns": {
+          "dtype": "<i8",
+          "sha256": "ed4b8905320fc62105efc31a4ddde54c4a2ab9be299ba2a9e1ed943031fa8979",
+          "shape": [
+            2000
+          ]
+        }
+      },
+      "bytes": 8460322,
+      "fold": 2,
+      "path": "artifacts/s1_f2/raw_scoring.npz",
+      "role": "scoring",
+      "seed": 1,
+      "sha256": "f396a59486ddaaccfefcaa92efeb0d19ef6774c04c1f83090e3c3debfeee926f"
+    },
+    {
+      "arrays": {
+        "cohorts": {
+          "dtype": "<U19",
+          "sha256": "562922b630c643e3e2e8cfda8010fd9b50ad5b0e00e25fd76dbcc33ff3fc5165",
+          "shape": [
+            4036
+          ]
+        },
+        "observed_packed": {
+          "dtype": "|u1",
+          "sha256": "8b1bb73dff27c21c7b71a6ce41e332837aef4fb7b5cd3bc6bf51f7352fb1d3ec",
+          "shape": [
+            1009000
+          ]
+        },
+        "observed_shape": {
+          "dtype": "<i8",
+          "sha256": "c6d8f76468e1f4e629e4852ee8aba2c104676c3cffef44fb5fb715b88650380d",
+          "shape": [
+            2
+          ]
+        },
+        "raw_beta_F": {
+          "dtype": "<f4",
+          "sha256": "0621b3b7ff1eec9a24bed443b96c5e6e5d2d132160ad96b674f15c3a86408a5e",
+          "shape": [
+            4036,
+            2000
+          ]
+        },
+        "rows": {
+          "dtype": "<i8",
+          "sha256": "17ae6cc55a72a5b599df47a2e736d6f5e5c795888f630fec64cab8400bde1d77",
+          "shape": [
+            4036
+          ]
+        },
+        "sample_ids": {
+          "dtype": "<U10",
+          "sha256": "3ab1407c2cfa3585b950f396df9a1edffb29d6755a52dcb80c42bc4e86858961",
+          "shape": [
+            4036
+          ]
+        },
+        "screen_global_columns": {
+          "dtype": "<i8",
+          "sha256": "8613071ce4fc1edc90c0e3b591f63e2eddd81dcc81cdf7600457d01613ddf03c",
+          "shape": [
+            2000
+          ]
+        }
+      },
+      "bytes": 28788857,
+      "fold": 3,
+      "path": "artifacts/s1_f3/raw_fit.npz",
+      "role": "fit",
+      "seed": 1,
+      "sha256": "ecaa861c3332fb68412c11c9de23bf585636514dbeaf361012f3f5fdd2023eb2"
+    },
+    {
+      "arrays": {
+        "cohorts": {
+          "dtype": "<U8",
+          "sha256": "08e2cc39fa1fd09be137867777580bd39872de7cc18d51a63bcad30f621bfac2",
+          "shape": [
+            924
+          ]
+        },
+        "observed_packed": {
+          "dtype": "|u1",
+          "sha256": "22161a88d5402c90b34f37d42c585007964e1687828761901ec7c2abaf2f2d8a",
+          "shape": [
+            231000
+          ]
+        },
+        "observed_shape": {
+          "dtype": "<i8",
+          "sha256": "2ac24740296a79fcc7e764be94c866dc8a1af943299bbf244fac542347a45336",
+          "shape": [
+            2
+          ]
+        },
+        "raw_beta_F": {
+          "dtype": "<f4",
+          "sha256": "54002248b407092fb494453bb59417b1e2529db9572d1a6ec9cd75193e772e92",
+          "shape": [
+            924,
+            2000
+          ]
+        },
+        "rows": {
+          "dtype": "<i8",
+          "sha256": "51f5505db5d344652caf6465a520fcc367e431335272cbe47c2b35d21586edb4",
+          "shape": [
+            924
+          ]
+        },
+        "sample_ids": {
+          "dtype": "<U10",
+          "sha256": "fc7d8b648da7ef68a00a158354e60594e115a1b3f8bebf7f7a996519609b0198",
+          "shape": [
+            924
+          ]
+        },
+        "screen_global_columns": {
+          "dtype": "<i8",
+          "sha256": "8613071ce4fc1edc90c0e3b591f63e2eddd81dcc81cdf7600457d01613ddf03c",
+          "shape": [
+            2000
+          ]
+        }
+      },
+      "bytes": 6620214,
+      "fold": 3,
+      "path": "artifacts/s1_f3/raw_validation.npz",
+      "role": "validation",
+      "seed": 1,
+      "sha256": "7a4e2a34172adf236a6b27eb3aa732f1076afc6e47a5af989567e2c2926fb537"
+    },
+    {
+      "arrays": {
+        "cohorts": {
+          "dtype": "<U9",
+          "sha256": "41aae436790581f33b59456666f75c59f4ad0e8f3d9825eb84a27a736291eb14",
+          "shape": [
+            1024
+          ]
+        },
+        "observed_packed": {
+          "dtype": "|u1",
+          "sha256": "d4517b56599452d4c8ed65a0223a6668049b215cd5988e238ac8c2388eade4e5",
+          "shape": [
+            256000
+          ]
+        },
+        "observed_shape": {
+          "dtype": "<i8",
+          "sha256": "65fa80a4c5d5426de3b519ce3614a95d67f9bdcc0477cdd2bea4c319eb9ad994",
+          "shape": [
+            2
+          ]
+        },
+        "raw_beta_F": {
+          "dtype": "<f4",
+          "sha256": "2547031d36d0a51fb0098f2fe887822e8229fe32e9f6f70731403eb4f360bbec",
+          "shape": [
+            1024,
+            2000
+          ]
+        },
+        "rows": {
+          "dtype": "<i8",
+          "sha256": "3556ab381b7933f7d898f118f6b2b7d296989b1f3fc55b95573e7394cdaee62d",
+          "shape": [
+            1024
+          ]
+        },
+        "sample_ids": {
+          "dtype": "<U10",
+          "sha256": "09ffd3a57227b0aac62ae8dd85d24e4c18a981aae537f573f30be27739733079",
+          "shape": [
+            1024
+          ]
+        },
+        "screen_global_columns": {
+          "dtype": "<i8",
+          "sha256": "8613071ce4fc1edc90c0e3b591f63e2eddd81dcc81cdf7600457d01613ddf03c",
+          "shape": [
+            2000
+          ]
+        }
+      },
+      "bytes": 7343182,
+      "fold": 3,
+      "path": "artifacts/s1_f3/raw_scoring.npz",
+      "role": "scoring",
+      "seed": 1,
+      "sha256": "b0395583f093b6c3f8c7b21a8c0aefdd3143598c95a149ed5859034964f54d7e"
+    },
+    {
+      "arrays": {
+        "cohorts": {
+          "dtype": "<U19",
+          "sha256": "0683a004d7e575a4c2a522211c9abd9b815ddaf494815f3f69ef85432ac7b9f3",
+          "shape": [
+            3692
+          ]
+        },
+        "observed_packed": {
+          "dtype": "|u1",
+          "sha256": "6d70b9b376dd48c5df5b954e5a6d4bb6904e4b217f71438c1327409e3f99eff3",
+          "shape": [
+            923000
+          ]
+        },
+        "observed_shape": {
+          "dtype": "<i8",
+          "sha256": "1b07e310215902b34d5f3c872690be8e9457608eff3e07ad99262200a0c5c60d",
+          "shape": [
+            2
+          ]
+        },
+        "raw_beta_F": {
+          "dtype": "<f4",
+          "sha256": "79282713299edd40f1b927cffccad11e087b80aded473da7bc0edff23a422c89",
+          "shape": [
+            3692,
+            2000
+          ]
+        },
+        "rows": {
+          "dtype": "<i8",
+          "sha256": "830c0cfb4e8b9ed3f4190a7e5047523e119a9ef16bcf36392f6de53bbb7c055a",
+          "shape": [
+            3692
+          ]
+        },
+        "sample_ids": {
+          "dtype": "<U10",
+          "sha256": "955cda270eaed01ac1a081026763d56d49c97319349bcb24fb0b8422e5a6b7ef",
+          "shape": [
+            3692
+          ]
+        },
+        "screen_global_columns": {
+          "dtype": "<i8",
+          "sha256": "c36b6a08fc00ec96f2b4cade9e022bf5a31c7de1b89d5aef3515db333e6ac312",
+          "shape": [
+            2000
+          ]
+        }
+      },
+      "bytes": 26556562,
+      "fold": 4,
+      "path": "artifacts/s1_f4/raw_fit.npz",
+      "role": "fit",
+      "seed": 1,
+      "sha256": "cad5950b4aacd4eb899922e5a296c36efd3cfb5a80cf0cdb5e1f525e94e84805"
+    },
+    {
+      "arrays": {
+        "cohorts": {
+          "dtype": "<U9",
+          "sha256": "ec2eb385baee535233b2594d7e7cd1ae9b70747a1903436ab39d5b8cbbbce563",
+          "shape": [
+            815
+          ]
+        },
+        "observed_packed": {
+          "dtype": "|u1",
+          "sha256": "9b64dd43d6e23217d6cc84743dec62f93c75881fbc6023bcb9326fd23de64e16",
+          "shape": [
+            203750
+          ]
+        },
+        "observed_shape": {
+          "dtype": "<i8",
+          "sha256": "92c8e737e54ebb21fe69801efc7a1cc3eaea37856c9390658935a9ebf0b8c447",
+          "shape": [
+            2
+          ]
+        },
+        "raw_beta_F": {
+          "dtype": "<f4",
+          "sha256": "81484a5222d59cce8ecf4465853a1111e5b770a4be48c528db6a9b35b6e74905",
+          "shape": [
+            815,
+            2000
+          ]
+        },
+        "rows": {
+          "dtype": "<i8",
+          "sha256": "50ab13d0750d501ff657f5680f33bd88e4ba41b3aee8d12d0792c635494faa1c",
+          "shape": [
+            815
+          ]
+        },
+        "sample_ids": {
+          "dtype": "<U10",
+          "sha256": "158bf7a8c342f66a6cb657f358ee446a4e242f1843135d1696f168e48717eab5",
+          "shape": [
+            815
+          ]
+        },
+        "screen_global_columns": {
+          "dtype": "<i8",
+          "sha256": "c36b6a08fc00ec96f2b4cade9e022bf5a31c7de1b89d5aef3515db333e6ac312",
+          "shape": [
+            2000
+          ]
+        }
+      },
+      "bytes": 5855932,
+      "fold": 4,
+      "path": "artifacts/s1_f4/raw_validation.npz",
+      "role": "validation",
+      "seed": 1,
+      "sha256": "6ac1438fed0a7a644875a9ac8d3fd2c273326494fb9067cda7357a2ab59b34a1"
+    },
+    {
+      "arrays": {
+        "cohorts": {
+          "dtype": "<U9",
+          "sha256": "2046387e618a2a8b83972280011e44341a0bf8985149434ecea02e8e7b9125e5",
+          "shape": [
+            1062
+          ]
+        },
+        "observed_packed": {
+          "dtype": "|u1",
+          "sha256": "96e085719a0e82dc0cc3fa4bea8646bf32048be7a9715b1356ddf80dc6d64795",
+          "shape": [
+            265500
+          ]
+        },
+        "observed_shape": {
+          "dtype": "<i8",
+          "sha256": "4bbb2cb984b0112ecadf4b9cfd4a02b538ced9aa30075f2832651d3c1365344f",
+          "shape": [
+            2
+          ]
+        },
+        "raw_beta_F": {
+          "dtype": "<f4",
+          "sha256": "1c26647ab9fe797a1da2a5874ad9d7f2548786bff5051a1fc4a808396236863d",
+          "shape": [
+            1062,
+            2000
+          ]
+        },
+        "rows": {
+          "dtype": "<i8",
+          "sha256": "7c5b5156c65fedd05d5e83ff6f70b20f365ba84aa3dc31bdba8e1cc6a56064f8",
+          "shape": [
+            1062
+          ]
+        },
+        "sample_ids": {
+          "dtype": "<U10",
+          "sha256": "3e7f46f841c84f5b0864cfeeec90f0e0978843000e19fb8a5c5221ee4f5385a2",
+          "shape": [
+            1062
+          ]
+        },
+        "screen_global_columns": {
+          "dtype": "<i8",
+          "sha256": "c36b6a08fc00ec96f2b4cade9e022bf5a31c7de1b89d5aef3515db333e6ac312",
+          "shape": [
+            2000
+          ]
+        }
+      },
+      "bytes": 7624961,
+      "fold": 4,
+      "path": "artifacts/s1_f4/raw_scoring.npz",
+      "role": "scoring",
+      "seed": 1,
+      "sha256": "926b67d2ab8368b20ae0d549d17cf0fb4f92d2292a84718902f3d2366ad6ca41"
+    },
+    {
+      "arrays": {
+        "cohorts": {
+          "dtype": "<U18",
+          "sha256": "595d83f3c8fcb55e407a06681a2b57b9e6298f197c664242ce57b986dfc407b0",
+          "shape": [
+            3854
+          ]
+        },
+        "observed_packed": {
+          "dtype": "|u1",
+          "sha256": "7da95be55ab1a8996828f0f3cc3b2ef554b610643fe1dec1f734f055aa0cd026",
+          "shape": [
+            963500
+          ]
+        },
+        "observed_shape": {
+          "dtype": "<i8",
+          "sha256": "a9e1ce3252d7f98abafded9f9402be6a3a6f26194b561fdcfddaad31e5bdd439",
+          "shape": [
+            2
+          ]
+        },
+        "raw_beta_F": {
+          "dtype": "<f4",
+          "sha256": "80ae62866a1e496a0125a2db423e991205caac5e6d9e34100b7c371fc8aa5fe3",
+          "shape": [
+            3854,
+            2000
+          ]
+        },
+        "rows": {
+          "dtype": "<i8",
+          "sha256": "f1907e898ab081286f01c1352c9ab61af89b86b36f0da4ab51dd001ca8d12352",
+          "shape": [
+            3854
+          ]
+        },
+        "sample_ids": {
+          "dtype": "<U10",
+          "sha256": "ce5439a1b4f81b5aea1a3d8aa620f575ff6d03879176532261f1cfd0520327e2",
+          "shape": [
+            3854
+          ]
+        },
+        "screen_global_columns": {
+          "dtype": "<i8",
+          "sha256": "b94de58a4e1602f288d8ba4173697315cef6f10dff0d490534f45f8155b29de8",
+          "shape": [
+            2000
+          ]
+        }
+      },
+      "bytes": 27632765,
+      "fold": 0,
+      "path": "artifacts/s2_f0/raw_fit.npz",
+      "role": "fit",
+      "seed": 2,
+      "sha256": "186b1515bd7337fb510aea2390f2840d0d2985e467329661ff225e326ec9bed6"
+    },
+    {
+      "arrays": {
+        "cohorts": {
+          "dtype": "<U9",
+          "sha256": "1d12ae7adf040c78b286c53c998c3588098730590b8da0df9ab8b99024b8849f",
+          "shape": [
+            1021
+          ]
+        },
+        "observed_packed": {
+          "dtype": "|u1",
+          "sha256": "50a7880dd0f072651b9e331454d9ccb3d820ea7a8730bedd3c5f3abfc6618e17",
+          "shape": [
+            255250
+          ]
+        },
+        "observed_shape": {
+          "dtype": "<i8",
+          "sha256": "0c957ca73080be1480180cec10c65f1eaca18f8a0f38b8ac30b404d44f26e094",
+          "shape": [
+            2
+          ]
+        },
+        "raw_beta_F": {
+          "dtype": "<f4",
+          "sha256": "23b10e11bd45587d0c88043863d4dd4f158ef10c4e8562c029f802233f988a63",
+          "shape": [
+            1021,
+            2000
+          ]
+        },
+        "rows": {
+          "dtype": "<i8",
+          "sha256": "8dff218f31cc4cb2a2a0306ea199f425807b4e24588a9e047eea7fef5fdbd456",
+          "shape": [
+            1021
+          ]
+        },
+        "sample_ids": {
+          "dtype": "<U10",
+          "sha256": "54164b731d42e6a171dac003411a8cbce790cefe056f70234c2a696af0a38187",
+          "shape": [
+            1021
+          ]
+        },
+        "screen_global_columns": {
+          "dtype": "<i8",
+          "sha256": "b94de58a4e1602f288d8ba4173697315cef6f10dff0d490534f45f8155b29de8",
+          "shape": [
+            2000
+          ]
+        }
+      },
+      "bytes": 7370321,
+      "fold": 0,
+      "path": "artifacts/s2_f0/raw_validation.npz",
+      "role": "validation",
+      "seed": 2,
+      "sha256": "059a89a6b75492dc7b8016311de87c301784481410d6e5b75df9679d81b4cb85"
+    },
+    {
+      "arrays": {
+        "cohorts": {
+          "dtype": "<U19",
+          "sha256": "46a60f8886acac94818b24739e3234f9118294135df930b0a79e8b649ba2354d",
+          "shape": [
+            870
+          ]
+        },
+        "observed_packed": {
+          "dtype": "|u1",
+          "sha256": "a983bdcca37bdf1b751854a0cff216644407a80a815496a5f83eb4924fadde4d",
+          "shape": [
+            217500
+          ]
+        },
+        "observed_shape": {
+          "dtype": "<i8",
+          "sha256": "7b10e2515221141fc7cf19a18f9854bcbf3a564350044ab0d8ceb3f158aca22e",
+          "shape": [
+            2
+          ]
+        },
+        "raw_beta_F": {
+          "dtype": "<f4",
+          "sha256": "8b4556c292850ae254490043cd2877e686ff36aca5575ca0a498bda147eb4337",
+          "shape": [
+            870,
+            2000
+          ]
+        },
+        "rows": {
+          "dtype": "<i8",
+          "sha256": "5710745985717acd4a4b68f0a2ac6a02437faffb6e52c16905e71f2877bc3342",
+          "shape": [
+            870
+          ]
+        },
+        "sample_ids": {
+          "dtype": "<U10",
+          "sha256": "c496eb756450f74b056a3b846630cc471218f67cad5081dd2b989e9b2d2e1d62",
+          "shape": [
+            870
+          ]
+        },
+        "screen_global_columns": {
+          "dtype": "<i8",
+          "sha256": "b94de58a4e1602f288d8ba4173697315cef6f10dff0d490534f45f8155b29de8",
+          "shape": [
+            2000
+          ]
+        }
+      },
+      "bytes": 6304869,
+      "fold": 0,
+      "path": "artifacts/s2_f0/raw_scoring.npz",
+      "role": "scoring",
+      "seed": 2,
+      "sha256": "2e28d78debf7874e7dc305a261b091f359efccf0e11e7fe612352fe6c2374506"
+    },
+    {
+      "arrays": {
+        "cohorts": {
+          "dtype": "<U19",
+          "sha256": "a56e7b6578763b8ea6117d31fced87f28c77650fccd03cbd93304f39e2c6c55d",
+          "shape": [
+            3974
+          ]
+        },
+        "observed_packed": {
+          "dtype": "|u1",
+          "sha256": "70e2e91ed8ae676dab87ff1b36a6930c6c7ee26541eb296b3d5e5db7a4fac48b",
+          "shape": [
+            993500
+          ]
+        },
+        "observed_shape": {
+          "dtype": "<i8",
+          "sha256": "5235813af11a7476eda56e47ea3f96856d8c2196e124a6cb90f0b93252b8c8d7",
+          "shape": [
+            2
+          ]
+        },
+        "raw_beta_F": {
+          "dtype": "<f4",
+          "sha256": "6018374d01409146c4723bc6807184ef44a36a66fc959dd6c8889c911ff9c77a",
+          "shape": [
+            3974,
+            2000
+          ]
+        },
+        "rows": {
+          "dtype": "<i8",
+          "sha256": "059b4810a1d6085db86fdbd78169a57cb811210328a875e942c59860a55864e2",
+          "shape": [
+            3974
+          ]
+        },
+        "sample_ids": {
+          "dtype": "<U10",
+          "sha256": "8917ebc4917f82dec888340b164807a950f0ead388829aff244ecb57dbedf0a0",
+          "shape": [
+            3974
+          ]
+        },
+        "screen_global_columns": {
+          "dtype": "<i8",
+          "sha256": "31df88eef3162eb4c4da664ef7c7aae32914707f07467205ecccdabffb70630c",
+          "shape": [
+            2000
+          ]
+        }
+      },
+      "bytes": 28652652,
+      "fold": 1,
+      "path": "artifacts/s2_f1/raw_fit.npz",
+      "role": "fit",
+      "seed": 2,
+      "sha256": "99e44574d01a6ebbf3fafeef3d5ae11220d9d61a3dd7378297f0bc48ad751640"
+    },
+    {
+      "arrays": {
+        "cohorts": {
+          "dtype": "<U9",
+          "sha256": "41aae436790581f33b59456666f75c59f4ad0e8f3d9825eb84a27a736291eb14",
+          "shape": [
+            1024
+          ]
+        },
+        "observed_packed": {
+          "dtype": "|u1",
+          "sha256": "204e4b2655b3a53a5d1c405d88e274a2d56fa15fcbaf6f13695327bc136da5e7",
+          "shape": [
+            256000
+          ]
+        },
+        "observed_shape": {
+          "dtype": "<i8",
+          "sha256": "65fa80a4c5d5426de3b519ce3614a95d67f9bdcc0477cdd2bea4c319eb9ad994",
+          "shape": [
+            2
+          ]
+        },
+        "raw_beta_F": {
+          "dtype": "<f4",
+          "sha256": "bb4df3b08bfff5a6fed4486771a971de5dbbeea4ad14ceb75531ba59b7e55f52",
+          "shape": [
+            1024,
+            2000
+          ]
+        },
+        "rows": {
+          "dtype": "<i8",
+          "sha256": "3556ab381b7933f7d898f118f6b2b7d296989b1f3fc55b95573e7394cdaee62d",
+          "shape": [
+            1024
+          ]
+        },
+        "sample_ids": {
+          "dtype": "<U10",
+          "sha256": "09ffd3a57227b0aac62ae8dd85d24e4c18a981aae537f573f30be27739733079",
+          "shape": [
+            1024
+          ]
+        },
+        "screen_global_columns": {
+          "dtype": "<i8",
+          "sha256": "31df88eef3162eb4c4da664ef7c7aae32914707f07467205ecccdabffb70630c",
+          "shape": [
+            2000
+          ]
+        }
+      },
+      "bytes": 7389152,
+      "fold": 1,
+      "path": "artifacts/s2_f1/raw_validation.npz",
+      "role": "validation",
+      "seed": 2,
+      "sha256": "1980236fa3bf2e9b3973a01b99fee0bb59e11c7f1eb3ffdcb57a006fabe59904"
+    },
+    {
+      "arrays": {
+        "cohorts": {
+          "dtype": "<U9",
+          "sha256": "c2a2472cb5613950b055fd4a007c0d69fefbcb2d3ba7786bc91213d034d64885",
+          "shape": [
+            1207
+          ]
+        },
+        "observed_packed": {
+          "dtype": "|u1",
+          "sha256": "42a9eb77f5ed0a2b46ac74f832febeafe38310026a45e57f3a68203c6ca37941",
+          "shape": [
+            301750
+          ]
+        },
+        "observed_shape": {
+          "dtype": "<i8",
+          "sha256": "dbd273391583d68be626d0e3d74a106e7aa4a89738cc93d65a00673138d387ba",
+          "shape": [
+            2
+          ]
+        },
+        "raw_beta_F": {
+          "dtype": "<f4",
+          "sha256": "b95e95f6dddb7c4eec2f91e9a5e6332e27ef9f1ab97562107a4d3298bc127c4f",
+          "shape": [
+            1207,
+            2000
+          ]
+        },
+        "rows": {
+          "dtype": "<i8",
+          "sha256": "e8df9c98912e2ef005e29a7449427c2175cf2349f587310af15ceb8c4459b7cc",
+          "shape": [
+            1207
+          ]
+        },
+        "sample_ids": {
+          "dtype": "<U10",
+          "sha256": "e3eaa78bb6b490029d7fd30a28f9995338a4679f8b69270bed8b8c4fc3f4a3a4",
+          "shape": [
+            1207
+          ]
+        },
+        "screen_global_columns": {
+          "dtype": "<i8",
+          "sha256": "31df88eef3162eb4c4da664ef7c7aae32914707f07467205ecccdabffb70630c",
+          "shape": [
+            2000
+          ]
+        }
+      },
+      "bytes": 8559987,
+      "fold": 1,
+      "path": "artifacts/s2_f1/raw_scoring.npz",
+      "role": "scoring",
+      "seed": 2,
+      "sha256": "b8d1e96b51ca519070126340c69ea0735370907c2b5aa8b8e9d7b3039e2d9ef6"
+    },
+    {
+      "arrays": {
+        "cohorts": {
+          "dtype": "<U19",
+          "sha256": "47bc42608b716a6cf30bb5411faddf6f7f222363528d34f8e5da46e05d89b4f5",
+          "shape": [
+            3813
+          ]
+        },
+        "observed_packed": {
+          "dtype": "|u1",
+          "sha256": "588d073f033af0e2d198caa06e125d0188891aae90aa64a3e55a533c961077d9",
+          "shape": [
+            953250
+          ]
+        },
+        "observed_shape": {
+          "dtype": "<i8",
+          "sha256": "33d8ed618df2536cc5ce0cf5f613ddd29c0aee698b7ad57868c1c63c2d9d5a6c",
+          "shape": [
+            2
+          ]
+        },
+        "raw_beta_F": {
+          "dtype": "<f4",
+          "sha256": "8a275c6ae3f73a7a645cc43f4c968b7bf991e907c0ec6e8382fe53b9178af63c",
+          "shape": [
+            3813,
+            2000
+          ]
+        },
+        "rows": {
+          "dtype": "<i8",
+          "sha256": "f92a89a9ff84bad7ca63d7ecd3bbbe66ff545d3077cf30cd12dcf97dc229a5a5",
+          "shape": [
+            3813
+          ]
+        },
+        "sample_ids": {
+          "dtype": "<U10",
+          "sha256": "7b7fd6521b197f143360b3b0125dad8251ce6b86214a22cce7dea8230c747a03",
+          "shape": [
+            3813
+          ]
+        },
+        "screen_global_columns": {
+          "dtype": "<i8",
+          "sha256": "20a8d3961a664f94c9728e5adde9331deec67bc999810c07e0ad6c6f89174403",
+          "shape": [
+            2000
+          ]
+        }
+      },
+      "bytes": 27538437,
+      "fold": 2,
+      "path": "artifacts/s2_f2/raw_fit.npz",
+      "role": "fit",
+      "seed": 2,
+      "sha256": "7f409deae8b2763f3fc1cc39fbf67752bbb3a8b61d888314849f9ebb71d5820a"
+    },
+    {
+      "arrays": {
+        "cohorts": {
+          "dtype": "<U9",
+          "sha256": "244c30514f3e5d59f36b273f769409c04c64f795f83a00ef9f0759af96e04a2a",
+          "shape": [
+            957
+          ]
+        },
+        "observed_packed": {
+          "dtype": "|u1",
+          "sha256": "86d5939e80c5f2f209e0b2f3672eb78d4844c01a2c4d35ca8f067b9ddb0ec3c4",
+          "shape": [
+            239250
+          ]
+        },
+        "observed_shape": {
+          "dtype": "<i8",
+          "sha256": "2b619b2b3babfe5d76b18e1fdc3bf00ae1f1b7f0f339e55fedcdefbbede74278",
+          "shape": [
+            2
+          ]
+        },
+        "raw_beta_F": {
+          "dtype": "<f4",
+          "sha256": "18138c16f7b74162af5698fc73065f99a1f7d890c6e1ec5a53d046c768939a2c",
+          "shape": [
+            957,
+            2000
+          ]
+        },
+        "rows": {
+          "dtype": "<i8",
+          "sha256": "fada8e0716507bab80ed11149660b79b41fc7c02a099f1a6aa3069fb640391be",
+          "shape": [
+            957
+          ]
+        },
+        "sample_ids": {
+          "dtype": "<U10",
+          "sha256": "10decb4a93ba60c24d1be8ed62296e253e2dd8f8de909041da3f59d82bf800a5",
+          "shape": [
+            957
+          ]
+        },
+        "screen_global_columns": {
+          "dtype": "<i8",
+          "sha256": "20a8d3961a664f94c9728e5adde9331deec67bc999810c07e0ad6c6f89174403",
+          "shape": [
+            2000
+          ]
+        }
+      },
+      "bytes": 6902872,
+      "fold": 2,
+      "path": "artifacts/s2_f2/raw_validation.npz",
+      "role": "validation",
+      "seed": 2,
+      "sha256": "3e4978810bd58d37135ef36b49769df8859b63230574b59ed7bc0ae1fa924b2c"
+    },
+    {
+      "arrays": {
+        "cohorts": {
+          "dtype": "<U9",
+          "sha256": "41aae436790581f33b59456666f75c59f4ad0e8f3d9825eb84a27a736291eb14",
+          "shape": [
+            1024
+          ]
+        },
+        "observed_packed": {
+          "dtype": "|u1",
+          "sha256": "54f22603aff5e4a38f4fd3bd2d819191b81a158ad3cefdf7ecda08500d65d467",
+          "shape": [
+            256000
+          ]
+        },
+        "observed_shape": {
+          "dtype": "<i8",
+          "sha256": "65fa80a4c5d5426de3b519ce3614a95d67f9bdcc0477cdd2bea4c319eb9ad994",
+          "shape": [
+            2
+          ]
+        },
+        "raw_beta_F": {
+          "dtype": "<f4",
+          "sha256": "a42e093249070e7327244126b13cf342e2d882bee9e7e453ddc4f125c3b99403",
+          "shape": [
+            1024,
+            2000
+          ]
+        },
+        "rows": {
+          "dtype": "<i8",
+          "sha256": "3556ab381b7933f7d898f118f6b2b7d296989b1f3fc55b95573e7394cdaee62d",
+          "shape": [
+            1024
+          ]
+        },
+        "sample_ids": {
+          "dtype": "<U10",
+          "sha256": "09ffd3a57227b0aac62ae8dd85d24e4c18a981aae537f573f30be27739733079",
+          "shape": [
+            1024
+          ]
+        },
+        "screen_global_columns": {
+          "dtype": "<i8",
+          "sha256": "20a8d3961a664f94c9728e5adde9331deec67bc999810c07e0ad6c6f89174403",
+          "shape": [
+            2000
+          ]
+        }
+      },
+      "bytes": 7428187,
+      "fold": 2,
+      "path": "artifacts/s2_f2/raw_scoring.npz",
+      "role": "scoring",
+      "seed": 2,
+      "sha256": "87e3c5f30b9e1b882af8471d2dac165e71cf44a4205cd0dde90cdb877e67a286"
+    },
+    {
+      "arrays": {
+        "cohorts": {
+          "dtype": "<U9",
+          "sha256": "9ab6e90aa1debc95361780c185deb273c29cc621db3e96ac27942d5b91ea91eb",
+          "shape": [
+            3932
+          ]
+        },
+        "observed_packed": {
+          "dtype": "|u1",
+          "sha256": "2e725a244db1f7c75759bbb67d24a6ac81b28eaf92d856e8f3a1a1c6bbd0c82b",
+          "shape": [
+            983000
+          ]
+        },
+        "observed_shape": {
+          "dtype": "<i8",
+          "sha256": "43e8b12b0f60405e9efbabeb8768329ac880ee5c06b2d39004af558a5928ed27",
+          "shape": [
+            2
+          ]
+        },
+        "raw_beta_F": {
+          "dtype": "<f4",
+          "sha256": "cbba240aec127184efb86ece2e4a4201ace383d22383e7b1fc0e92cb0397fef8",
+          "shape": [
+            3932,
+            2000
+          ]
+        },
+        "rows": {
+          "dtype": "<i8",
+          "sha256": "264668aa9990f8ff251a39762b036a8408b4df46cddedcb2e17241e4305d2480",
+          "shape": [
+            3932
+          ]
+        },
+        "sample_ids": {
+          "dtype": "<U10",
+          "sha256": "e523f7ef5e34d64f6066c033d3f0b48a45b126abec11006ed951679932478c9d",
+          "shape": [
+            3932
+          ]
+        },
+        "screen_global_columns": {
+          "dtype": "<i8",
+          "sha256": "7ecdf5072c53c418e7ddd06aa82abbb0bd0b1c7ebb917e018c7a7b3af1304f53",
+          "shape": [
+            2000
+          ]
+        }
+      },
+      "bytes": 28264898,
+      "fold": 3,
+      "path": "artifacts/s2_f3/raw_fit.npz",
+      "role": "fit",
+      "seed": 2,
+      "sha256": "d70f32ce5a0d58855fa10561d8446eb7fc78a3efeb0265fc4be5d12326b15d4d"
+    },
+    {
+      "arrays": {
+        "cohorts": {
+          "dtype": "<U9",
+          "sha256": "613273c71469cec1269d367c6342b2ae243f6f56ee1afd7b423b40581272c38d",
+          "shape": [
+            1191
+          ]
+        },
+        "observed_packed": {
+          "dtype": "|u1",
+          "sha256": "20e3da40a46fdfc31acab15965a7f99c219852c00cb9e6a1290fb594bc80f307",
+          "shape": [
+            297750
+          ]
+        },
+        "observed_shape": {
+          "dtype": "<i8",
+          "sha256": "e8cca43c7c399d64a4da29ebb953b746d550095548b57c30df5e1315e02d4466",
+          "shape": [
+            2
+          ]
+        },
+        "raw_beta_F": {
+          "dtype": "<f4",
+          "sha256": "0c92c34bb257952845c8956fdbcf3997163a0ba4ae63f28930d515001511bcd2",
+          "shape": [
+            1191,
+            2000
+          ]
+        },
+        "rows": {
+          "dtype": "<i8",
+          "sha256": "c8829540918eb5f00fcd569439910842f7a2f543357ae9077ecea6a151da133a",
+          "shape": [
+            1191
+          ]
+        },
+        "sample_ids": {
+          "dtype": "<U10",
+          "sha256": "8eaca5e23d4051c359f07a8f6f306928353075a5ef764b1e519615b04680cce8",
+          "shape": [
+            1191
+          ]
+        },
+        "screen_global_columns": {
+          "dtype": "<i8",
+          "sha256": "7ecdf5072c53c418e7ddd06aa82abbb0bd0b1c7ebb917e018c7a7b3af1304f53",
+          "shape": [
+            2000
+          ]
+        }
+      },
+      "bytes": 8566540,
+      "fold": 3,
+      "path": "artifacts/s2_f3/raw_validation.npz",
+      "role": "validation",
+      "seed": 2,
+      "sha256": "c19a9cf80580480be65b5f81f9ea5a762436caf6bf79199a02d5af4283c6ea1a"
+    },
+    {
+      "arrays": {
+        "cohorts": {
+          "dtype": "<U9",
+          "sha256": "a288d362123558750d1f26d457e2ed40b9b638e4f0a1c64911bdc513f9b80deb",
+          "shape": [
+            769
+          ]
+        },
+        "observed_packed": {
+          "dtype": "|u1",
+          "sha256": "b572778604b3bba6d593e37a80d53a9497b94a1c4b96e896a6c867a41b1d6dff",
+          "shape": [
+            192250
+          ]
+        },
+        "observed_shape": {
+          "dtype": "<i8",
+          "sha256": "273ea583ac2d8a9815df8d10dd7dca70fbc61c88cc95f62eade7cd1db9933f1e",
+          "shape": [
+            2
+          ]
+        },
+        "raw_beta_F": {
+          "dtype": "<f4",
+          "sha256": "dd28ab0024498f698debdd7cf64274653945319cb4785fe824d23b2ba34ae5e8",
+          "shape": [
+            769,
+            2000
+          ]
+        },
+        "rows": {
+          "dtype": "<i8",
+          "sha256": "22f1b6e254704774e9c8520236b6635338b72a3bf0f52721190163a2df27968c",
+          "shape": [
+            769
+          ]
+        },
+        "sample_ids": {
+          "dtype": "<U10",
+          "sha256": "f52cb327e72c29ca03ca43d532a089cbe7abdced518ff5e4ec37d8927085cd4c",
+          "shape": [
+            769
+          ]
+        },
+        "screen_global_columns": {
+          "dtype": "<i8",
+          "sha256": "7ecdf5072c53c418e7ddd06aa82abbb0bd0b1c7ebb917e018c7a7b3af1304f53",
+          "shape": [
+            2000
+          ]
+        }
+      },
+      "bytes": 5516758,
+      "fold": 3,
+      "path": "artifacts/s2_f3/raw_scoring.npz",
+      "role": "scoring",
+      "seed": 2,
+      "sha256": "bbe5710b5d8919e622de13abb8cbe9c70ad7f092eb727f6dcaf0fb9f8422c8dc"
+    },
+    {
+      "arrays": {
+        "cohorts": {
+          "dtype": "<U19",
+          "sha256": "82cbca82bd86e19787b40ef392654d3d5c14980ca0b199d57d7ad470a581b24d",
+          "shape": [
+            3971
+          ]
+        },
+        "observed_packed": {
+          "dtype": "|u1",
+          "sha256": "59d451db31a704c6d47125556725a9e4ab3e8ffc621e0d40657d4e964fc9749d",
+          "shape": [
+            992750
+          ]
+        },
+        "observed_shape": {
+          "dtype": "<i8",
+          "sha256": "5d4b6a490c54f5e6c944194d73eae56838b136216b6ec243a8c1dffc98d6b81a",
+          "shape": [
+            2
+          ]
+        },
+        "raw_beta_F": {
+          "dtype": "<f4",
+          "sha256": "b4b9b67c7ca748c024089ff2699888ef15ca924f7e0a0078cc81fe843fea19ca",
+          "shape": [
+            3971,
+            2000
+          ]
+        },
+        "rows": {
+          "dtype": "<i8",
+          "sha256": "80e5ec10a27d1e60552668510da9f0a3febf68d2d6f38046645bb4d04748b8a4",
+          "shape": [
+            3971
+          ]
+        },
+        "sample_ids": {
+          "dtype": "<U10",
+          "sha256": "19683cb89b39cc9a9391281d75a6630a17cbbf39b562e755f3eaff0c173415fa",
+          "shape": [
+            3971
+          ]
+        },
+        "screen_global_columns": {
+          "dtype": "<i8",
+          "sha256": "de1da7dab1d234fe48e3b76be949dd2a6b57ad2749945fc38084b9e7f1f747df",
+          "shape": [
+            2000
+          ]
+        }
+      },
+      "bytes": 28430093,
+      "fold": 4,
+      "path": "artifacts/s2_f4/raw_fit.npz",
+      "role": "fit",
+      "seed": 2,
+      "sha256": "34a9fc36af5c9804b3bb4f24c8d544514b1d1dbf3302552ffa188c1ad9381994"
+    },
+    {
+      "arrays": {
+        "cohorts": {
+          "dtype": "<U9",
+          "sha256": "ad24313633599c212b4aebc3c1d504837142a87a944d092f93b24dbe8afbd829",
+          "shape": [
+            987
+          ]
+        },
+        "observed_packed": {
+          "dtype": "|u1",
+          "sha256": "79cde470ce780beade34ceb99e103fb9179460ad03a7003591441f7550ce659d",
+          "shape": [
+            246750
+          ]
+        },
+        "observed_shape": {
+          "dtype": "<i8",
+          "sha256": "e982d392c05de751f128a55de8d7ca885d5bb45f387c1db8270bddb0b0c2ac05",
+          "shape": [
+            2
+          ]
+        },
+        "raw_beta_F": {
+          "dtype": "<f4",
+          "sha256": "b1370a3223698a4c133f13695cb97473887e05850496abf94b818d7ef6953d3b",
+          "shape": [
+            987,
+            2000
+          ]
+        },
+        "rows": {
+          "dtype": "<i8",
+          "sha256": "659d974a225e3addcfa47a04ad6afaff6e1637a8eee19cb33437a1b52054d81c",
+          "shape": [
+            987
+          ]
+        },
+        "sample_ids": {
+          "dtype": "<U10",
+          "sha256": "de20992cae0377d0bf58f0c990063a705990c08ba41c1878fa18a631f9eeb9fb",
+          "shape": [
+            987
+          ]
+        },
+        "screen_global_columns": {
+          "dtype": "<i8",
+          "sha256": "de1da7dab1d234fe48e3b76be949dd2a6b57ad2749945fc38084b9e7f1f747df",
+          "shape": [
+            2000
+          ]
+        }
+      },
+      "bytes": 7090517,
+      "fold": 4,
+      "path": "artifacts/s2_f4/raw_validation.npz",
+      "role": "validation",
+      "seed": 2,
+      "sha256": "b1419637f930c97e16111cacb9f9ec62209d3aebd0d8e50b7312ee53b5941060"
+    },
+    {
+      "arrays": {
+        "cohorts": {
+          "dtype": "<U9",
+          "sha256": "7494703289bddcd45109b9605a7f0b2d0fcf9dfcbf90b264982c546f467cfa90",
+          "shape": [
+            1078
+          ]
+        },
+        "observed_packed": {
+          "dtype": "|u1",
+          "sha256": "367bc86d36bd896ec513adb5e467cd29f332acf33797f829b5818a1b50fb3c81",
+          "shape": [
+            269500
+          ]
+        },
+        "observed_shape": {
+          "dtype": "<i8",
+          "sha256": "66648caed4e075555d3945443b09bcf8e150d205b4cd3e8634bd4cd178ac0e0b",
+          "shape": [
+            2
+          ]
+        },
+        "raw_beta_F": {
+          "dtype": "<f4",
+          "sha256": "0eaae7421c30e17670c82b65257b91939be48c5451186fc564f7e8e9f85932d4",
+          "shape": [
+            1078,
+            2000
+          ]
+        },
+        "rows": {
+          "dtype": "<i8",
+          "sha256": "4872a6b8853facee264c1d54e51c6119ece20ce8549c5de92cae1b6e45e38bf5",
+          "shape": [
+            1078
+          ]
+        },
+        "sample_ids": {
+          "dtype": "<U10",
+          "sha256": "dd68d63fbaa57675dfa40ea4d15eb1c1b556f3c037ccb96fa7839ff66a93e78b",
+          "shape": [
+            1078
+          ]
+        },
+        "screen_global_columns": {
+          "dtype": "<i8",
+          "sha256": "de1da7dab1d234fe48e3b76be949dd2a6b57ad2749945fc38084b9e7f1f747df",
+          "shape": [
+            2000
+          ]
+        }
+      },
+      "bytes": 7767755,
+      "fold": 4,
+      "path": "artifacts/s2_f4/raw_scoring.npz",
+      "role": "scoring",
+      "seed": 2,
+      "sha256": "5e8a8bba749ba7bc29bfd7f9ea3a72a489f96f92bf25c600c36e332e4e27db7d"
+    }
+  ],
+  "selected_cells_only": true,
+  "source_equality_independent_audit_required": true
+}

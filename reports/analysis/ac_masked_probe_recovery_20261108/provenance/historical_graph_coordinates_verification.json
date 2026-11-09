@@ -1,0 +1,669 @@
+{
+  "valid": true,
+  "metadata_only": true,
+  "python": "3.11.2",
+  "numpy": "2.4.6",
+  "verification_script": "/tmp/a035_graph_coordinates_verification.py",
+  "verification_script_sha256": "98e8097b4cb64947881fa1c7e13ab8bf7573e7ee403760469f8f39f576fc7f91",
+  "completed_E13_audit_sha256": "e503f7c9bfff0d2c08e4264a91ce349228060d998a7d83113f4749cad32420a8",
+  "E13_source_sha256": {
+    "baseline_elasticnet.py": "a26168f287c46fc7e414e5a8cbbbbfc40ec615aaea9b38ad430327f3221f00a0",
+    "bipartite_gates_ac.py": "b1f23e06d2d02440349bb1b9fce0576f4e902b1258268f04a55515eee06657ac",
+    "build_common_cpgs.py": "fcf3872605eb948f7f3dc562d105e319d5a102b80dd3b130cfb119550165b2e4",
+    "config.py": "23ecb2aa9c1d57dcdb917de11f7dc55c6a81b87b39680cb24ebf948d0ff64bf7",
+    "data.py": "0ac372ba2c8d8cd5c3846407954430e2e1c5f42d705e12f941c4d7f515d996e0",
+    "enet_gpu.py": "974f04088af923892090aa61b2cb21f555a5d1b3b43cda170f5acd4bafd03b32",
+    "enet_support_ac.py": "9142f1093b6f84952d92eab67ea66828077b609c6418f3f7b27d906e31cba997",
+    "frozen_input_denoise_ac.py": "6de8bd69814f8a2ce4d37788d5ef68a5a1a234a69514c24fcefb1b039fc648c3",
+    "gcn_subset_controls_ac.py": "bf3df5af22f0a1301e7f57a855a5fc65290010ee72337fabd06416bf637a527e",
+    "gene_graph.py": "7cc026e4ccab77cae5fd6d32bdce07a67178c05dcb6746c9f5578772793676d7",
+    "gnn_models.py": "54dbf75a5d329046d5fec3c46cfc795c5b73c318c9251bd89ba9a00dad658086",
+    "gnn_support_ac.py": "89e41aa78e79af579f7e546d60041fba862ca7f9b1d10d253e76b6f8eb842da5",
+    "graph_interaction_context_ac.py": "cf9eaad931e25f32af504ed635d85db664d0d6602cd9120f14de3e3dd1c86849",
+    "graph_linear.py": "6b2f337e37d4ded3ae2c45c95ec779a8b88f3f8cbd1f3142eaa8b1555d30a3e5",
+    "graphs.py": "335872591751f19f2ae77d18da93a625d08a29f23ad2314d684da88cba59b137",
+    "input_denoise_context_ac.py": "6937ddb099d5fd729198b09e4f4258af340d855d69a065c468218f9916f0a5a8",
+    "memmap_pages.py": "0f6178c7110e2a1cc1ec916a66d4a47c1bba811b71b59b739161aa451734a8c4",
+    "meta_summary.py": "1a92777f5d95ea688953438df72fc213b50172b68594fc4a321ea5cefc3fd8a6",
+    "metrics.py": "ad4363a324a626ed46a27a6499eef631ccf726b5bcbdea1cf8c94339bdb74ab6",
+    "outside_pc_context_ac.py": "4fbf81be6f7afd4e4e28cb8dde183c9e99ce150b6c17e1315522f8fbca62d786",
+    "plot_style.py": "4f65639033bc3de5d308c2798e43da81fe54865bce790015dc6382e00c9e0295",
+    "selection_metric_ac.py": "acb5263090eb0cac9fddf38533075c5c8542fe8e67a50f58de0235a5aaf4c8cd",
+    "splits.py": "5ffa1e7d48a02b93da9303d9a3470be1bcd945cdc5f1b6de97b0b51d0b04df73",
+    "train_gnn.py": "88253ae74b5168e9345ec4f4d2ec61b81936cc71db5ec91abc06c66d48aa5215"
+  },
+  "annotation_manifest_sha256": "b0638135a19598450627e15ddb6b65cd938a9b635bd3ddc1f1f9bd166b27b332",
+  "annotations": {
+    "HM450.hg38.manifest.gencode.v36.tsv.gz": {
+      "path": "/home/anna_intercellular_ai/DBDS/Data/external/infinium/HM450.hg38.manifest.gencode.v36.tsv.gz",
+      "sha256": "cb908b2aa8f49b2c92e3698dc04c379607850c36c329f2ff24dc765af655e483",
+      "bytes": 17667979,
+      "recorded_download_url": "https://github.com/zhou-lab/InfiniumAnnotationV1/raw/main/Anno/HM450/HM450.hg38.manifest.gencode.v36.tsv.gz",
+      "covered": 180335,
+      "missing": 0,
+      "invalid_coordinate_probes": 0,
+      "duplicate_common_probe_rows": 0
+    },
+    "EPIC.hg38.manifest.gencode.v36.tsv.gz": {
+      "path": "/home/anna_intercellular_ai/DBDS/Data/external/infinium/EPIC.hg38.manifest.gencode.v36.tsv.gz",
+      "sha256": "429823e83af3fc4b52e1725b6f0e298a5a1240f41971288d05cd93ed1bba7a1d",
+      "bytes": 29916134,
+      "recorded_download_url": "https://github.com/zhou-lab/InfiniumAnnotationV1/raw/main/Anno/EPIC/EPIC.hg38.manifest.gencode.v36.tsv.gz",
+      "covered": 180335,
+      "missing": 0,
+      "invalid_coordinate_probes": 0,
+      "duplicate_common_probe_rows": 0
+    }
+  },
+  "common_CpG_list": {
+    "path": "/home/anna_intercellular_ai/DBDS/Data/processed/train_common_cpgs.txt",
+    "sha256": "27016e76f6122e43e133b9e88954601b14082d23dd6c38e5b36595347574f8f0",
+    "unique_count": 180335
+  },
+  "coordinate_disagreements_between_manifests": 0,
+  "same_chromosome_distance_definition": "abs(CpG_beg_source-CpG_beg_target), inclusive thresholds, hg38, same chromosome required",
+  "primary_weighting": "pooled edge-unit occurrences across15units; repeats across units retained",
+  "totals": {
+    "real": {
+      "edge_occurrences": 72666,
+      "unique_unordered_CpG_pairs_across_units": 48136,
+      "counts": {
+        "same_chromosome": 5916,
+        "inter_chromosomal": 66750,
+        "same_chromosome_within_10000_bp": 1124,
+        "same_chromosome_within_100000_bp": 1290,
+        "same_chromosome_within_1000000_bp": 1484
+      },
+      "fractions_of_all_edge_occurrences": {
+        "same_chromosome": 0.08141359095037569,
+        "inter_chromosomal": 0.9185864090496243,
+        "same_chromosome_within_10000_bp": 0.015468031816805658,
+        "same_chromosome_within_100000_bp": 0.01775245644455454,
+        "same_chromosome_within_1000000_bp": 0.02042220570830925
+      },
+      "equal_unit_mean_fractions": {
+        "same_chromosome": 0.08357375423002679,
+        "inter_chromosomal": 0.916426245769973,
+        "same_chromosome_within_10000_bp": 0.01734305785710537,
+        "same_chromosome_within_100000_bp": 0.019976921476166372,
+        "same_chromosome_within_1000000_bp": 0.02254359206815476
+      }
+    },
+    "rew0": {
+      "edge_occurrences": 72666,
+      "unique_unordered_CpG_pairs_across_units": 71305,
+      "counts": {
+        "same_chromosome": 4158,
+        "inter_chromosomal": 68508,
+        "same_chromosome_within_10000_bp": 26,
+        "same_chromosome_within_100000_bp": 42,
+        "same_chromosome_within_1000000_bp": 123
+      },
+      "fractions_of_all_edge_occurrences": {
+        "same_chromosome": 0.05722070844686648,
+        "inter_chromosomal": 0.9427792915531336,
+        "same_chromosome_within_10000_bp": 0.00035780144771970385,
+        "same_chromosome_within_100000_bp": 0.0005779869540087524,
+        "same_chromosome_within_1000000_bp": 0.0016926760795970604
+      },
+      "equal_unit_mean_fractions": {
+        "same_chromosome": 0.05813729612283122,
+        "inter_chromosomal": 0.9418627038771687,
+        "same_chromosome_within_10000_bp": 0.0004358742226450758,
+        "same_chromosome_within_100000_bp": 0.000645065336982795,
+        "same_chromosome_within_1000000_bp": 0.0019153743767107974
+      }
+    },
+    "rew1": {
+      "edge_occurrences": 72666,
+      "unique_unordered_CpG_pairs_across_units": 71208,
+      "counts": {
+        "same_chromosome": 4216,
+        "inter_chromosomal": 68450,
+        "same_chromosome_within_10000_bp": 34,
+        "same_chromosome_within_100000_bp": 49,
+        "same_chromosome_within_1000000_bp": 125
+      },
+      "fractions_of_all_edge_occurrences": {
+        "same_chromosome": 0.05801888090716428,
+        "inter_chromosomal": 0.9419811190928357,
+        "same_chromosome_within_10000_bp": 0.0004678942008642281,
+        "same_chromosome_within_100000_bp": 0.0006743181130102111,
+        "same_chromosome_within_1000000_bp": 0.0017201992678831915
+      },
+      "equal_unit_mean_fractions": {
+        "same_chromosome": 0.058651085189636465,
+        "inter_chromosomal": 0.9413489148103636,
+        "same_chromosome_within_10000_bp": 0.0006333330243530243,
+        "same_chromosome_within_100000_bp": 0.0008484867786774635,
+        "same_chromosome_within_1000000_bp": 0.001838836184832969
+      }
+    }
+  },
+  "units": [
+    {
+      "seed": 0,
+      "fold": 0,
+      "kind": "real",
+      "edge_occurrences": 7687,
+      "same_chromosome": 624,
+      "inter_chromosomal": 7063,
+      "same_chromosome_within_10000_bp": 120,
+      "same_chromosome_within_100000_bp": 133,
+      "same_chromosome_within_1000000_bp": 159
+    },
+    {
+      "seed": 0,
+      "fold": 0,
+      "kind": "rew0",
+      "edge_occurrences": 7687,
+      "same_chromosome": 438,
+      "inter_chromosomal": 7249,
+      "same_chromosome_within_10000_bp": 5,
+      "same_chromosome_within_100000_bp": 7,
+      "same_chromosome_within_1000000_bp": 20
+    },
+    {
+      "seed": 0,
+      "fold": 0,
+      "kind": "rew1",
+      "edge_occurrences": 7687,
+      "same_chromosome": 455,
+      "inter_chromosomal": 7232,
+      "same_chromosome_within_10000_bp": 5,
+      "same_chromosome_within_100000_bp": 9,
+      "same_chromosome_within_1000000_bp": 24
+    },
+    {
+      "seed": 0,
+      "fold": 1,
+      "kind": "real",
+      "edge_occurrences": 3465,
+      "same_chromosome": 309,
+      "inter_chromosomal": 3156,
+      "same_chromosome_within_10000_bp": 78,
+      "same_chromosome_within_100000_bp": 84,
+      "same_chromosome_within_1000000_bp": 92
+    },
+    {
+      "seed": 0,
+      "fold": 1,
+      "kind": "rew0",
+      "edge_occurrences": 3465,
+      "same_chromosome": 173,
+      "inter_chromosomal": 3292,
+      "same_chromosome_within_10000_bp": 1,
+      "same_chromosome_within_100000_bp": 3,
+      "same_chromosome_within_1000000_bp": 8
+    },
+    {
+      "seed": 0,
+      "fold": 1,
+      "kind": "rew1",
+      "edge_occurrences": 3465,
+      "same_chromosome": 195,
+      "inter_chromosomal": 3270,
+      "same_chromosome_within_10000_bp": 1,
+      "same_chromosome_within_100000_bp": 2,
+      "same_chromosome_within_1000000_bp": 6
+    },
+    {
+      "seed": 0,
+      "fold": 2,
+      "kind": "real",
+      "edge_occurrences": 4202,
+      "same_chromosome": 376,
+      "inter_chromosomal": 3826,
+      "same_chromosome_within_10000_bp": 69,
+      "same_chromosome_within_100000_bp": 79,
+      "same_chromosome_within_1000000_bp": 92
+    },
+    {
+      "seed": 0,
+      "fold": 2,
+      "kind": "rew0",
+      "edge_occurrences": 4202,
+      "same_chromosome": 227,
+      "inter_chromosomal": 3975,
+      "same_chromosome_within_10000_bp": 0,
+      "same_chromosome_within_100000_bp": 0,
+      "same_chromosome_within_1000000_bp": 1
+    },
+    {
+      "seed": 0,
+      "fold": 2,
+      "kind": "rew1",
+      "edge_occurrences": 4202,
+      "same_chromosome": 245,
+      "inter_chromosomal": 3957,
+      "same_chromosome_within_10000_bp": 1,
+      "same_chromosome_within_100000_bp": 1,
+      "same_chromosome_within_1000000_bp": 5
+    },
+    {
+      "seed": 0,
+      "fold": 3,
+      "kind": "real",
+      "edge_occurrences": 6237,
+      "same_chromosome": 483,
+      "inter_chromosomal": 5754,
+      "same_chromosome_within_10000_bp": 72,
+      "same_chromosome_within_100000_bp": 85,
+      "same_chromosome_within_1000000_bp": 108
+    },
+    {
+      "seed": 0,
+      "fold": 3,
+      "kind": "rew0",
+      "edge_occurrences": 6237,
+      "same_chromosome": 357,
+      "inter_chromosomal": 5880,
+      "same_chromosome_within_10000_bp": 3,
+      "same_chromosome_within_100000_bp": 4,
+      "same_chromosome_within_1000000_bp": 4
+    },
+    {
+      "seed": 0,
+      "fold": 3,
+      "kind": "rew1",
+      "edge_occurrences": 6237,
+      "same_chromosome": 333,
+      "inter_chromosomal": 5904,
+      "same_chromosome_within_10000_bp": 3,
+      "same_chromosome_within_100000_bp": 5,
+      "same_chromosome_within_1000000_bp": 11
+    },
+    {
+      "seed": 0,
+      "fold": 4,
+      "kind": "real",
+      "edge_occurrences": 2850,
+      "same_chromosome": 247,
+      "inter_chromosomal": 2603,
+      "same_chromosome_within_10000_bp": 48,
+      "same_chromosome_within_100000_bp": 58,
+      "same_chromosome_within_1000000_bp": 65
+    },
+    {
+      "seed": 0,
+      "fold": 4,
+      "kind": "rew0",
+      "edge_occurrences": 2850,
+      "same_chromosome": 155,
+      "inter_chromosomal": 2695,
+      "same_chromosome_within_10000_bp": 2,
+      "same_chromosome_within_100000_bp": 2,
+      "same_chromosome_within_1000000_bp": 6
+    },
+    {
+      "seed": 0,
+      "fold": 4,
+      "kind": "rew1",
+      "edge_occurrences": 2850,
+      "same_chromosome": 173,
+      "inter_chromosomal": 2677,
+      "same_chromosome_within_10000_bp": 3,
+      "same_chromosome_within_100000_bp": 3,
+      "same_chromosome_within_1000000_bp": 5
+    },
+    {
+      "seed": 1,
+      "fold": 0,
+      "kind": "real",
+      "edge_occurrences": 7487,
+      "same_chromosome": 595,
+      "inter_chromosomal": 6892,
+      "same_chromosome_within_10000_bp": 89,
+      "same_chromosome_within_100000_bp": 99,
+      "same_chromosome_within_1000000_bp": 111
+    },
+    {
+      "seed": 1,
+      "fold": 0,
+      "kind": "rew0",
+      "edge_occurrences": 7487,
+      "same_chromosome": 419,
+      "inter_chromosomal": 7068,
+      "same_chromosome_within_10000_bp": 2,
+      "same_chromosome_within_100000_bp": 5,
+      "same_chromosome_within_1000000_bp": 19
+    },
+    {
+      "seed": 1,
+      "fold": 0,
+      "kind": "rew1",
+      "edge_occurrences": 7487,
+      "same_chromosome": 444,
+      "inter_chromosomal": 7043,
+      "same_chromosome_within_10000_bp": 1,
+      "same_chromosome_within_100000_bp": 2,
+      "same_chromosome_within_1000000_bp": 11
+    },
+    {
+      "seed": 1,
+      "fold": 1,
+      "kind": "real",
+      "edge_occurrences": 8125,
+      "same_chromosome": 653,
+      "inter_chromosomal": 7472,
+      "same_chromosome_within_10000_bp": 137,
+      "same_chromosome_within_100000_bp": 163,
+      "same_chromosome_within_1000000_bp": 183
+    },
+    {
+      "seed": 1,
+      "fold": 1,
+      "kind": "rew0",
+      "edge_occurrences": 8125,
+      "same_chromosome": 475,
+      "inter_chromosomal": 7650,
+      "same_chromosome_within_10000_bp": 1,
+      "same_chromosome_within_100000_bp": 2,
+      "same_chromosome_within_1000000_bp": 8
+    },
+    {
+      "seed": 1,
+      "fold": 1,
+      "kind": "rew1",
+      "edge_occurrences": 8125,
+      "same_chromosome": 456,
+      "inter_chromosomal": 7669,
+      "same_chromosome_within_10000_bp": 5,
+      "same_chromosome_within_100000_bp": 5,
+      "same_chromosome_within_1000000_bp": 8
+    },
+    {
+      "seed": 1,
+      "fold": 2,
+      "kind": "real",
+      "edge_occurrences": 379,
+      "same_chromosome": 34,
+      "inter_chromosomal": 345,
+      "same_chromosome_within_10000_bp": 12,
+      "same_chromosome_within_100000_bp": 14,
+      "same_chromosome_within_1000000_bp": 14
+    },
+    {
+      "seed": 1,
+      "fold": 2,
+      "kind": "rew0",
+      "edge_occurrences": 379,
+      "same_chromosome": 22,
+      "inter_chromosomal": 357,
+      "same_chromosome_within_10000_bp": 0,
+      "same_chromosome_within_100000_bp": 0,
+      "same_chromosome_within_1000000_bp": 1
+    },
+    {
+      "seed": 1,
+      "fold": 2,
+      "kind": "rew1",
+      "edge_occurrences": 379,
+      "same_chromosome": 22,
+      "inter_chromosomal": 357,
+      "same_chromosome_within_10000_bp": 1,
+      "same_chromosome_within_100000_bp": 1,
+      "same_chromosome_within_1000000_bp": 1
+    },
+    {
+      "seed": 1,
+      "fold": 3,
+      "kind": "real",
+      "edge_occurrences": 3834,
+      "same_chromosome": 313,
+      "inter_chromosomal": 3521,
+      "same_chromosome_within_10000_bp": 73,
+      "same_chromosome_within_100000_bp": 81,
+      "same_chromosome_within_1000000_bp": 95
+    },
+    {
+      "seed": 1,
+      "fold": 3,
+      "kind": "rew0",
+      "edge_occurrences": 3834,
+      "same_chromosome": 246,
+      "inter_chromosomal": 3588,
+      "same_chromosome_within_10000_bp": 2,
+      "same_chromosome_within_100000_bp": 3,
+      "same_chromosome_within_1000000_bp": 9
+    },
+    {
+      "seed": 1,
+      "fold": 3,
+      "kind": "rew1",
+      "edge_occurrences": 3834,
+      "same_chromosome": 215,
+      "inter_chromosomal": 3619,
+      "same_chromosome_within_10000_bp": 0,
+      "same_chromosome_within_100000_bp": 0,
+      "same_chromosome_within_1000000_bp": 3
+    },
+    {
+      "seed": 1,
+      "fold": 4,
+      "kind": "real",
+      "edge_occurrences": 7180,
+      "same_chromosome": 555,
+      "inter_chromosomal": 6625,
+      "same_chromosome_within_10000_bp": 102,
+      "same_chromosome_within_100000_bp": 116,
+      "same_chromosome_within_1000000_bp": 127
+    },
+    {
+      "seed": 1,
+      "fold": 4,
+      "kind": "rew0",
+      "edge_occurrences": 7180,
+      "same_chromosome": 404,
+      "inter_chromosomal": 6776,
+      "same_chromosome_within_10000_bp": 1,
+      "same_chromosome_within_100000_bp": 3,
+      "same_chromosome_within_1000000_bp": 12
+    },
+    {
+      "seed": 1,
+      "fold": 4,
+      "kind": "rew1",
+      "edge_occurrences": 7180,
+      "same_chromosome": 411,
+      "inter_chromosomal": 6769,
+      "same_chromosome_within_10000_bp": 3,
+      "same_chromosome_within_100000_bp": 4,
+      "same_chromosome_within_1000000_bp": 9
+    },
+    {
+      "seed": 2,
+      "fold": 0,
+      "kind": "real",
+      "edge_occurrences": 6828,
+      "same_chromosome": 505,
+      "inter_chromosomal": 6323,
+      "same_chromosome_within_10000_bp": 82,
+      "same_chromosome_within_100000_bp": 99,
+      "same_chromosome_within_1000000_bp": 115
+    },
+    {
+      "seed": 2,
+      "fold": 0,
+      "kind": "rew0",
+      "edge_occurrences": 6828,
+      "same_chromosome": 356,
+      "inter_chromosomal": 6472,
+      "same_chromosome_within_10000_bp": 4,
+      "same_chromosome_within_100000_bp": 4,
+      "same_chromosome_within_1000000_bp": 10
+    },
+    {
+      "seed": 2,
+      "fold": 0,
+      "kind": "rew1",
+      "edge_occurrences": 6828,
+      "same_chromosome": 365,
+      "inter_chromosomal": 6463,
+      "same_chromosome_within_10000_bp": 4,
+      "same_chromosome_within_100000_bp": 4,
+      "same_chromosome_within_1000000_bp": 10
+    },
+    {
+      "seed": 2,
+      "fold": 1,
+      "kind": "real",
+      "edge_occurrences": 1549,
+      "same_chromosome": 148,
+      "inter_chromosomal": 1401,
+      "same_chromosome_within_10000_bp": 35,
+      "same_chromosome_within_100000_bp": 41,
+      "same_chromosome_within_1000000_bp": 45
+    },
+    {
+      "seed": 2,
+      "fold": 1,
+      "kind": "rew0",
+      "edge_occurrences": 1549,
+      "same_chromosome": 118,
+      "inter_chromosomal": 1431,
+      "same_chromosome_within_10000_bp": 4,
+      "same_chromosome_within_100000_bp": 4,
+      "same_chromosome_within_1000000_bp": 8
+    },
+    {
+      "seed": 2,
+      "fold": 1,
+      "kind": "rew1",
+      "edge_occurrences": 1549,
+      "same_chromosome": 100,
+      "inter_chromosomal": 1449,
+      "same_chromosome_within_10000_bp": 2,
+      "same_chromosome_within_100000_bp": 3,
+      "same_chromosome_within_1000000_bp": 5
+    },
+    {
+      "seed": 2,
+      "fold": 2,
+      "kind": "real",
+      "edge_occurrences": 3714,
+      "same_chromosome": 312,
+      "inter_chromosomal": 3402,
+      "same_chromosome_within_10000_bp": 65,
+      "same_chromosome_within_100000_bp": 85,
+      "same_chromosome_within_1000000_bp": 95
+    },
+    {
+      "seed": 2,
+      "fold": 2,
+      "kind": "rew0",
+      "edge_occurrences": 3714,
+      "same_chromosome": 196,
+      "inter_chromosomal": 3518,
+      "same_chromosome_within_10000_bp": 0,
+      "same_chromosome_within_100000_bp": 4,
+      "same_chromosome_within_1000000_bp": 8
+    },
+    {
+      "seed": 2,
+      "fold": 2,
+      "kind": "rew1",
+      "edge_occurrences": 3714,
+      "same_chromosome": 219,
+      "inter_chromosomal": 3495,
+      "same_chromosome_within_10000_bp": 1,
+      "same_chromosome_within_100000_bp": 3,
+      "same_chromosome_within_1000000_bp": 6
+    },
+    {
+      "seed": 2,
+      "fold": 3,
+      "kind": "real",
+      "edge_occurrences": 4054,
+      "same_chromosome": 353,
+      "inter_chromosomal": 3701,
+      "same_chromosome_within_10000_bp": 70,
+      "same_chromosome_within_100000_bp": 77,
+      "same_chromosome_within_1000000_bp": 93
+    },
+    {
+      "seed": 2,
+      "fold": 3,
+      "kind": "rew0",
+      "edge_occurrences": 4054,
+      "same_chromosome": 258,
+      "inter_chromosomal": 3796,
+      "same_chromosome_within_10000_bp": 0,
+      "same_chromosome_within_100000_bp": 0,
+      "same_chromosome_within_1000000_bp": 2
+    },
+    {
+      "seed": 2,
+      "fold": 3,
+      "kind": "rew1",
+      "edge_occurrences": 4054,
+      "same_chromosome": 267,
+      "inter_chromosomal": 3787,
+      "same_chromosome_within_10000_bp": 1,
+      "same_chromosome_within_100000_bp": 2,
+      "same_chromosome_within_1000000_bp": 9
+    },
+    {
+      "seed": 2,
+      "fold": 4,
+      "kind": "real",
+      "edge_occurrences": 5075,
+      "same_chromosome": 409,
+      "inter_chromosomal": 4666,
+      "same_chromosome_within_10000_bp": 72,
+      "same_chromosome_within_100000_bp": 76,
+      "same_chromosome_within_1000000_bp": 90
+    },
+    {
+      "seed": 2,
+      "fold": 4,
+      "kind": "rew0",
+      "edge_occurrences": 5075,
+      "same_chromosome": 314,
+      "inter_chromosomal": 4761,
+      "same_chromosome_within_10000_bp": 1,
+      "same_chromosome_within_100000_bp": 1,
+      "same_chromosome_within_1000000_bp": 7
+    },
+    {
+      "seed": 2,
+      "fold": 4,
+      "kind": "rew1",
+      "edge_occurrences": 5075,
+      "same_chromosome": 316,
+      "inter_chromosomal": 4759,
+      "same_chromosome_within_10000_bp": 3,
+      "same_chromosome_within_100000_bp": 5,
+      "same_chromosome_within_1000000_bp": 12
+    }
+  ],
+  "artifact_sha256": {
+    "artifacts/unit_s0_f0.npz": "ca1b51fd9db1674b205132a1ff71ccce4c31898483961ca8b63bbb2654af2b1f",
+    "artifacts/unit_s0_f1.npz": "4df9f807aaf213495e64fbf5a03ecae3099c06b3136a86d499aaf1e3fb48a2d2",
+    "artifacts/unit_s0_f2.npz": "ab3fe0f65057f0e37514196fa7d8cafaea80798cd9951de054c142f4c706f2d0",
+    "artifacts/unit_s0_f3.npz": "b27550372fa207a0bd5a23df2d25cadd6173720478079c7e57f937716d8a8778",
+    "artifacts/unit_s0_f4.npz": "e314a539e3158fde4e001adf667799f0bfbde61cbf1bb0d66934fa45cda9e679",
+    "artifacts/unit_s1_f0.npz": "969038f5c1e6b7d006bcc218796d561e57c2e529a897a6ccf75ff4cc926792af",
+    "artifacts/unit_s1_f1.npz": "0f391905face479e6c33dd771e115093ad50ac9dd808d77c02b6acf27cddb09e",
+    "artifacts/unit_s1_f2.npz": "579c996dd42804df93e0237993e43fa52ca88ac1596cd05048e232e027f16764",
+    "artifacts/unit_s1_f3.npz": "9cc5b61346d46f6689c968c5274e749a742364bcba57dffe61c8e29803283777",
+    "artifacts/unit_s1_f4.npz": "7f39b38d51f76e92d519c02088a6391a9f8658bdbaace9e8eba1df469d8c84fd",
+    "artifacts/unit_s2_f0.npz": "ff8f88020728e04cc52c96f4c96bed5894bbda68a2d31ecbded90dcde8017124",
+    "artifacts/unit_s2_f1.npz": "2a62b93724280b074605807291aabb606a6bfa15853d7fbf88ecc2c3577f1560",
+    "artifacts/unit_s2_f2.npz": "6bcd6819e619f192ccd4783f57ff9076d37b87e20489c7228c70b4428d14cd03",
+    "artifacts/unit_s2_f3.npz": "f13f10ccf96ed44d2828d753f7b4ac6efcc4a2e5398bd2654ffe464e16dd8937",
+    "artifacts/unit_s2_f4.npz": "285707c4fbc5cb71b436baec0c73f76f6674e1902a059f2410bbb9812e299bde"
+  },
+  "loaded_NPZ_keys": [
+    "screen_cpgs",
+    "screen_global_columns",
+    "support_positions",
+    "edges_real",
+    "edges_rew0",
+    "edges_rew1"
+  ],
+  "no_methylation_values_or_outcomes_loaded": true,
+  "interpretation_limit": "Inter-chromosomal annotated edge endpoints are not evidence of co-regulation, causality or a technical mechanism.",
+  "zhang_QC_mask_status": "Unverified: first-party parser reads ICC/mean/SD, drops missing ICC rows, and stores qc_fail only for Bose.",
+  "probe_reliability_source_sha256": "7f6b3cf09d4b18cc018d85f80c9080aaea0a98fc9f981957737db831e85bd954"
+}

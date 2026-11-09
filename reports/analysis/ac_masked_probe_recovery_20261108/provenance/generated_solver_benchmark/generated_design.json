@@ -1,0 +1,14 @@
+{
+  "predictor_missing_entries": 7243,
+  "target_missing_entries": 31,
+  "n": 4051,
+  "p": 1800,
+  "targets": 8,
+  "predictor_missing_fraction": 0.0009933075509476399,
+  "target_missing_fraction": 0.0009565539372994323,
+  "design": "bounded beta values from40 shared latent blocks (fewer in small check) plus independent noise; fitting observed predictor means/SDs, mean filling",
+  "generation_and_observed_normalization_seconds": 0.4851360730244778,
+  "shared_Gram_seconds": 0.075245812011417,
+  "design_bytes": 58334400,
+  "Gram_bytes": 25920000
+}

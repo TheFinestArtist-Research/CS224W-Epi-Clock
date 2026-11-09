@@ -1,0 +1,26 @@
+{
+  "completed_units": 15,
+  "diagnostic_only": true,
+  "elapsed_seconds": 12.207646335009485,
+  "output_sha256": {
+    "diagnostic_summary.json": "7503184866ae5c28f4208af4e164afe2c85e870a5ec500d9b51648ac04831c3b",
+    "s0_f0.json": "e196020ff70b9e9bdd2d1de06194d6408d51185fae845a3379b9c0071b734de5",
+    "s0_f1.json": "53205330e23cc562637d0ce8805fac2a8010c103c09496a6fb9014c34afba71c",
+    "s0_f2.json": "4806805152e523bce97cfd9e1c6207e0862d72e1d4a47b6b93a94636657a6cea",
+    "s0_f3.json": "924895724757ad8b89228a1f21b3b52900b862708caa88e86ae3823b0ea7fc12",
+    "s0_f4.json": "bf12b51dae03545beb04953c442bb0207b99e3fc0b7f5362125c09cde73fef73",
+    "s1_f0.json": "028506450bcf6489c9a8e59bd8229e3278c2508c797b271c141e66ee66479e89",
+    "s1_f1.json": "249b3a72e267bffd1e8fea9c4bac92ababd85bf4e3f56aa0761b8e0614efdd3c",
+    "s1_f2.json": "2487d9cfab5ebb4d6c6911c3f28293b0c991e6390e6a34ffca6fa519be9a0a48",
+    "s1_f3.json": "cd1a79ec1fe556d4d0f8b9b1cd5eae36a04d88776a11f1fb36878279eb70b097",
+    "s1_f4.json": "079e8c8e1df08ea9bff1c7c85c6ae339bdf17159d1530c6f5560d33c42aefea5",
+    "s2_f0.json": "2515a31484a37524ab2d9edc6e361163be6d1c61146e0a796c22136a8e0b7f43",
+    "s2_f1.json": "f25c00bbb0afd30bb81c2eb892449bc7d7b29678cdd9b4f4293f5eec4cb60376",
+    "s2_f2.json": "e5a9da59d1ab76b2f3afbf5e61b2194641a631ca6334aa286693dfea4eb13085",
+    "s2_f3.json": "c616662b2839f55f5922e16d1cc349bb299ac22b18093c9c8396beafc332a6f2",
+    "s2_f4.json": "0c6c38f6adbd4b88e6bef513bd8da028421fdbe2621928d4b35d7a71bdbfaebc"
+  },
+  "run_manifest_sha256": "fe096919b85291cd8932b24cb3a0f160843f5ae01199a4fed2c8b2e9d0135284",
+  "script_sha256": "9b5e8b5731009da67cbc6bdc23604e24328d13f782e251174e84a764953cf404",
+  "status": "complete"
+}

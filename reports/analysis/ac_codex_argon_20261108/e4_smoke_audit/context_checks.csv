@@ -1,0 +1,5 @@
+seed,fold,trajectory,context_kind,n_S,n_O,q,source_dim,n_inputs,n_params,context_parameter_increment,cpg_sha256_S,cpg_sha256_O,basis_sha256,transform_sha256,var_explained_frac,rp_seed,basis_ortho_max_err,fit_score_max_abs_mean,fit_score_max_abs_sd_err,epochs_run,best_epoch_pooled,best_epoch_cohort,epoch_changed
+0,0,mlp_S,none,877,1123,0,0,877,242159,0,be004fd04cf2cab3,8b42da94b315c3b9,none,none,0.0,60000,0.0,0.0,0.0,30,9,22,True
+0,0,mlp_S_pc_out,pc_out,877,1123,16,1123,893,246271,4112,be004fd04cf2cab3,8b42da94b315c3b9,007d50805d11137c,350a5474a9c5e99b,0.771029,60000,2.6645352591003757e-15,5.702671117353803e-16,2.7755575615628914e-15,48,27,21,True
+0,0,mlp_S_pc_in,pc_in,877,1123,16,877,893,246271,4112,be004fd04cf2cab3,8b42da94b315c3b9,e3b1b01e6a75e1b6,63a45c9aade9ddcf,0.702067,60000,1.5543122344752192e-15,8.197726761932284e-16,2.1094237467877974e-15,53,32,32,False
+0,0,mlp_S_rp_out,rp_out,877,1123,16,1123,893,246271,4112,be004fd04cf2cab3,8b42da94b315c3b9,b3f228a524bd94f5,d744e94eedb35044,0.012983,60000,8.881784197001252e-16,7.561081961585644e-16,2.4424906541753444e-15,49,28,28,False

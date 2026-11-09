@@ -1,0 +1,10 @@
+arm,score_mae_mean,score_mae_std,score_mae_cohort_mean,score_mae_cohort_std,n_units
+enet,3.2501,0.6959,3.7592,1.074,15
+mlp_S,3.2161,0.7011,3.6031,0.9284,15
+gate_out_S,3.2595,0.6626,3.6717,0.9132,15
+gate_out_rewired_S,3.31,0.6279,3.6535,0.8931,15
+gate_in_S,3.2013,0.7343,3.6715,0.9742,15
+mlp_S_warm,3.2802,0.6929,3.6234,0.9741,15
+gate_out_S_warm,3.2021,0.6883,3.614,0.946,15
+gate_out_rewired_S_warm,3.1967,0.7699,3.6073,1.0148,15
+gate_in_S_warm,3.2241,0.713,3.5835,0.9384,15

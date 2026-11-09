@@ -1,0 +1,954 @@
+{
+  "valid": true,
+  "checks": [
+    "signed_Pearson_weights",
+    "explicit_undefined_edges",
+    "nominal_vs_effective_degree",
+    "exact_constant_first",
+    "isolated_and_zero_weight_fallback",
+    "anchor_and_backup_small_SD_fallback",
+    "blend_small_SD_fallback",
+    "tied_PCA_subspace_is_not_new_failure_gate",
+    "actual_anchor_mean_SD_recovery",
+    "blend_variance_identity",
+    "PCA16_reconstruction_and_signs",
+    "PCA_rank_failure",
+    "heldout_row_independence",
+    "immutable_fitting_statistics",
+    "exact_alpha_zero_inputs",
+    "mean_preserving_unstandardized_shrinkage",
+    "fixed_alpha_grid"
+  ],
+  "array_count": 129,
+  "diagnostic_keys": [
+    "alpha_grid",
+    "arrays_sha256",
+    "blas_threads",
+    "kinds",
+    "n_S",
+    "n_fit",
+    "n_panel",
+    "pca_rank_tolerance",
+    "prepared_fit_sha256",
+    "scale_floor"
+  ],
+  "kind_diagnostic_keys": {
+    "real": [
+      "anchor_backup_defined_columns",
+      "backup_copy_count",
+      "defined_edges",
+      "edge_count",
+      "effective_nonzero_weight_edges",
+      "eligible_anchor_backup_defined_columns",
+      "eligible_anchor_backup_mean_abs_correlation",
+      "eligible_anchor_backup_mean_correlation",
+      "eligible_backup_columns",
+      "fallback_anchor_small_sd_count",
+      "fallback_backup_small_sd_count",
+      "fallback_isolated_count",
+      "fallback_zero_correlation_count",
+      "fit_candidates",
+      "fitting_only",
+      "kind",
+      "n_inputs",
+      "n_panel",
+      "restandardizes_blends",
+      "transform_sha256",
+      "undefined_edges"
+    ],
+    "rew0": [
+      "anchor_backup_defined_columns",
+      "backup_copy_count",
+      "defined_edges",
+      "edge_count",
+      "effective_nonzero_weight_edges",
+      "eligible_anchor_backup_defined_columns",
+      "eligible_anchor_backup_mean_abs_correlation",
+      "eligible_anchor_backup_mean_correlation",
+      "eligible_backup_columns",
+      "fallback_anchor_small_sd_count",
+      "fallback_backup_small_sd_count",
+      "fallback_isolated_count",
+      "fallback_zero_correlation_count",
+      "fit_candidates",
+      "fitting_only",
+      "kind",
+      "n_inputs",
+      "n_panel",
+      "restandardizes_blends",
+      "transform_sha256",
+      "undefined_edges"
+    ],
+    "rew1": [
+      "anchor_backup_defined_columns",
+      "backup_copy_count",
+      "defined_edges",
+      "edge_count",
+      "effective_nonzero_weight_edges",
+      "eligible_anchor_backup_defined_columns",
+      "eligible_anchor_backup_mean_abs_correlation",
+      "eligible_anchor_backup_mean_correlation",
+      "eligible_backup_columns",
+      "fallback_anchor_small_sd_count",
+      "fallback_backup_small_sd_count",
+      "fallback_isolated_count",
+      "fallback_zero_correlation_count",
+      "fit_candidates",
+      "fitting_only",
+      "kind",
+      "n_inputs",
+      "n_panel",
+      "restandardizes_blends",
+      "transform_sha256",
+      "undefined_edges"
+    ],
+    "pca16": [
+      "anchor_backup_defined_columns",
+      "backup_copy_count",
+      "eligible_anchor_backup_defined_columns",
+      "eligible_anchor_backup_mean_abs_correlation",
+      "eligible_anchor_backup_mean_correlation",
+      "eligible_backup_columns",
+      "fallback_anchor_small_sd_count",
+      "fallback_backup_small_sd_count",
+      "fallback_isolated_count",
+      "fallback_zero_correlation_count",
+      "fit_candidates",
+      "fitting_only",
+      "kind",
+      "n_inputs",
+      "n_panel",
+      "pca_components",
+      "pca_orthogonality_max_abs",
+      "pca_sixteenth_minus_seventeenth_relative_gap",
+      "pca_sixteenth_minus_seventeenth_singular_gap",
+      "pca_sixteenth_to_first_singular_ratio",
+      "restandardizes_blends",
+      "transform_sha256"
+    ],
+    "shrink": [
+      "fit_candidates",
+      "fitting_only",
+      "kind",
+      "n_inputs",
+      "n_panel",
+      "restandardizes_blends",
+      "transform_sha256"
+    ]
+  },
+  "array_schema": {
+    "input_support_positions": {
+      "shape": [
+        20
+      ],
+      "dtype": "<i8"
+    },
+    "input_alpha_grid": {
+      "shape": [
+        8
+      ],
+      "dtype": "<f8"
+    },
+    "input_anchor_center": {
+      "shape": [
+        20
+      ],
+      "dtype": "<f8"
+    },
+    "input_anchor_sd": {
+      "shape": [
+        20
+      ],
+      "dtype": "<f8"
+    },
+    "input_anchor_constant": {
+      "shape": [
+        20
+      ],
+      "dtype": "|u1"
+    },
+    "input_panel_center": {
+      "shape": [
+        42
+      ],
+      "dtype": "<f8"
+    },
+    "input_panel_sd": {
+      "shape": [
+        42
+      ],
+      "dtype": "<f8"
+    },
+    "input_panel_constant": {
+      "shape": [
+        42
+      ],
+      "dtype": "|u1"
+    },
+    "input_panel_centered_l2": {
+      "shape": [
+        42
+      ],
+      "dtype": "<f8"
+    },
+    "real__edges": {
+      "shape": [
+        40,
+        2
+      ],
+      "dtype": "<i8"
+    },
+    "real__edge_target_local": {
+      "shape": [
+        40
+      ],
+      "dtype": "<i8"
+    },
+    "real__edge_correlations": {
+      "shape": [
+        40
+      ],
+      "dtype": "<f8"
+    },
+    "real__edge_defined": {
+      "shape": [
+        40
+      ],
+      "dtype": "|u1"
+    },
+    "real__edge_weights": {
+      "shape": [
+        40
+      ],
+      "dtype": "<f8"
+    },
+    "real__nominal_degree": {
+      "shape": [
+        20
+      ],
+      "dtype": "<i8"
+    },
+    "real__effective_nonzero_weight_degree": {
+      "shape": [
+        20
+      ],
+      "dtype": "<i8"
+    },
+    "real__correlation_abs_sum": {
+      "shape": [
+        20
+      ],
+      "dtype": "<f8"
+    },
+    "real__fallback_isolated": {
+      "shape": [
+        20
+      ],
+      "dtype": "|u1"
+    },
+    "real__fallback_zero_correlation": {
+      "shape": [
+        20
+      ],
+      "dtype": "|u1"
+    },
+    "real__blend_center": {
+      "shape": [
+        8,
+        20
+      ],
+      "dtype": "<f8"
+    },
+    "real__blend_sd": {
+      "shape": [
+        8,
+        20
+      ],
+      "dtype": "<f8"
+    },
+    "real__blend_constant": {
+      "shape": [
+        8,
+        20
+      ],
+      "dtype": "|u1"
+    },
+    "real__blend_copy": {
+      "shape": [
+        8,
+        20
+      ],
+      "dtype": "|u1"
+    },
+    "real__blend_small_sd": {
+      "shape": [
+        8,
+        20
+      ],
+      "dtype": "|u1"
+    },
+    "real__backup_center": {
+      "shape": [
+        20
+      ],
+      "dtype": "<f8"
+    },
+    "real__backup_sd": {
+      "shape": [
+        20
+      ],
+      "dtype": "<f8"
+    },
+    "real__backup_constant": {
+      "shape": [
+        20
+      ],
+      "dtype": "|u1"
+    },
+    "real__fallback_anchor_small_sd": {
+      "shape": [
+        20
+      ],
+      "dtype": "|u1"
+    },
+    "real__fallback_backup_small_sd": {
+      "shape": [
+        20
+      ],
+      "dtype": "|u1"
+    },
+    "real__backup_copy": {
+      "shape": [
+        20
+      ],
+      "dtype": "|u1"
+    },
+    "real__normalized_backup_center": {
+      "shape": [
+        20
+      ],
+      "dtype": "<f8"
+    },
+    "real__normalized_backup_sd": {
+      "shape": [
+        20
+      ],
+      "dtype": "<f8"
+    },
+    "real__normalized_backup_constant": {
+      "shape": [
+        20
+      ],
+      "dtype": "|u1"
+    },
+    "real__fit_anchor_backup_correlation": {
+      "shape": [
+        20
+      ],
+      "dtype": "<f8"
+    },
+    "real__fit_anchor_backup_correlation_defined": {
+      "shape": [
+        20
+      ],
+      "dtype": "|u1"
+    },
+    "real__fit_anchor_backup_covariance": {
+      "shape": [
+        20
+      ],
+      "dtype": "<f8"
+    },
+    "real__transformed_fit_center": {
+      "shape": [
+        8,
+        20
+      ],
+      "dtype": "<f8"
+    },
+    "real__transformed_fit_sd": {
+      "shape": [
+        8,
+        20
+      ],
+      "dtype": "<f8"
+    },
+    "rew0__edges": {
+      "shape": [
+        40,
+        2
+      ],
+      "dtype": "<i8"
+    },
+    "rew0__edge_target_local": {
+      "shape": [
+        40
+      ],
+      "dtype": "<i8"
+    },
+    "rew0__edge_correlations": {
+      "shape": [
+        40
+      ],
+      "dtype": "<f8"
+    },
+    "rew0__edge_defined": {
+      "shape": [
+        40
+      ],
+      "dtype": "|u1"
+    },
+    "rew0__edge_weights": {
+      "shape": [
+        40
+      ],
+      "dtype": "<f8"
+    },
+    "rew0__nominal_degree": {
+      "shape": [
+        20
+      ],
+      "dtype": "<i8"
+    },
+    "rew0__effective_nonzero_weight_degree": {
+      "shape": [
+        20
+      ],
+      "dtype": "<i8"
+    },
+    "rew0__correlation_abs_sum": {
+      "shape": [
+        20
+      ],
+      "dtype": "<f8"
+    },
+    "rew0__fallback_isolated": {
+      "shape": [
+        20
+      ],
+      "dtype": "|u1"
+    },
+    "rew0__fallback_zero_correlation": {
+      "shape": [
+        20
+      ],
+      "dtype": "|u1"
+    },
+    "rew0__blend_center": {
+      "shape": [
+        8,
+        20
+      ],
+      "dtype": "<f8"
+    },
+    "rew0__blend_sd": {
+      "shape": [
+        8,
+        20
+      ],
+      "dtype": "<f8"
+    },
+    "rew0__blend_constant": {
+      "shape": [
+        8,
+        20
+      ],
+      "dtype": "|u1"
+    },
+    "rew0__blend_copy": {
+      "shape": [
+        8,
+        20
+      ],
+      "dtype": "|u1"
+    },
+    "rew0__blend_small_sd": {
+      "shape": [
+        8,
+        20
+      ],
+      "dtype": "|u1"
+    },
+    "rew0__backup_center": {
+      "shape": [
+        20
+      ],
+      "dtype": "<f8"
+    },
+    "rew0__backup_sd": {
+      "shape": [
+        20
+      ],
+      "dtype": "<f8"
+    },
+    "rew0__backup_constant": {
+      "shape": [
+        20
+      ],
+      "dtype": "|u1"
+    },
+    "rew0__fallback_anchor_small_sd": {
+      "shape": [
+        20
+      ],
+      "dtype": "|u1"
+    },
+    "rew0__fallback_backup_small_sd": {
+      "shape": [
+        20
+      ],
+      "dtype": "|u1"
+    },
+    "rew0__backup_copy": {
+      "shape": [
+        20
+      ],
+      "dtype": "|u1"
+    },
+    "rew0__normalized_backup_center": {
+      "shape": [
+        20
+      ],
+      "dtype": "<f8"
+    },
+    "rew0__normalized_backup_sd": {
+      "shape": [
+        20
+      ],
+      "dtype": "<f8"
+    },
+    "rew0__normalized_backup_constant": {
+      "shape": [
+        20
+      ],
+      "dtype": "|u1"
+    },
+    "rew0__fit_anchor_backup_correlation": {
+      "shape": [
+        20
+      ],
+      "dtype": "<f8"
+    },
+    "rew0__fit_anchor_backup_correlation_defined": {
+      "shape": [
+        20
+      ],
+      "dtype": "|u1"
+    },
+    "rew0__fit_anchor_backup_covariance": {
+      "shape": [
+        20
+      ],
+      "dtype": "<f8"
+    },
+    "rew0__transformed_fit_center": {
+      "shape": [
+        8,
+        20
+      ],
+      "dtype": "<f8"
+    },
+    "rew0__transformed_fit_sd": {
+      "shape": [
+        8,
+        20
+      ],
+      "dtype": "<f8"
+    },
+    "rew1__edges": {
+      "shape": [
+        40,
+        2
+      ],
+      "dtype": "<i8"
+    },
+    "rew1__edge_target_local": {
+      "shape": [
+        40
+      ],
+      "dtype": "<i8"
+    },
+    "rew1__edge_correlations": {
+      "shape": [
+        40
+      ],
+      "dtype": "<f8"
+    },
+    "rew1__edge_defined": {
+      "shape": [
+        40
+      ],
+      "dtype": "|u1"
+    },
+    "rew1__edge_weights": {
+      "shape": [
+        40
+      ],
+      "dtype": "<f8"
+    },
+    "rew1__nominal_degree": {
+      "shape": [
+        20
+      ],
+      "dtype": "<i8"
+    },
+    "rew1__effective_nonzero_weight_degree": {
+      "shape": [
+        20
+      ],
+      "dtype": "<i8"
+    },
+    "rew1__correlation_abs_sum": {
+      "shape": [
+        20
+      ],
+      "dtype": "<f8"
+    },
+    "rew1__fallback_isolated": {
+      "shape": [
+        20
+      ],
+      "dtype": "|u1"
+    },
+    "rew1__fallback_zero_correlation": {
+      "shape": [
+        20
+      ],
+      "dtype": "|u1"
+    },
+    "rew1__blend_center": {
+      "shape": [
+        8,
+        20
+      ],
+      "dtype": "<f8"
+    },
+    "rew1__blend_sd": {
+      "shape": [
+        8,
+        20
+      ],
+      "dtype": "<f8"
+    },
+    "rew1__blend_constant": {
+      "shape": [
+        8,
+        20
+      ],
+      "dtype": "|u1"
+    },
+    "rew1__blend_copy": {
+      "shape": [
+        8,
+        20
+      ],
+      "dtype": "|u1"
+    },
+    "rew1__blend_small_sd": {
+      "shape": [
+        8,
+        20
+      ],
+      "dtype": "|u1"
+    },
+    "rew1__backup_center": {
+      "shape": [
+        20
+      ],
+      "dtype": "<f8"
+    },
+    "rew1__backup_sd": {
+      "shape": [
+        20
+      ],
+      "dtype": "<f8"
+    },
+    "rew1__backup_constant": {
+      "shape": [
+        20
+      ],
+      "dtype": "|u1"
+    },
+    "rew1__fallback_anchor_small_sd": {
+      "shape": [
+        20
+      ],
+      "dtype": "|u1"
+    },
+    "rew1__fallback_backup_small_sd": {
+      "shape": [
+        20
+      ],
+      "dtype": "|u1"
+    },
+    "rew1__backup_copy": {
+      "shape": [
+        20
+      ],
+      "dtype": "|u1"
+    },
+    "rew1__normalized_backup_center": {
+      "shape": [
+        20
+      ],
+      "dtype": "<f8"
+    },
+    "rew1__normalized_backup_sd": {
+      "shape": [
+        20
+      ],
+      "dtype": "<f8"
+    },
+    "rew1__normalized_backup_constant": {
+      "shape": [
+        20
+      ],
+      "dtype": "|u1"
+    },
+    "rew1__fit_anchor_backup_correlation": {
+      "shape": [
+        20
+      ],
+      "dtype": "<f8"
+    },
+    "rew1__fit_anchor_backup_correlation_defined": {
+      "shape": [
+        20
+      ],
+      "dtype": "|u1"
+    },
+    "rew1__fit_anchor_backup_covariance": {
+      "shape": [
+        20
+      ],
+      "dtype": "<f8"
+    },
+    "rew1__transformed_fit_center": {
+      "shape": [
+        8,
+        20
+      ],
+      "dtype": "<f8"
+    },
+    "rew1__transformed_fit_sd": {
+      "shape": [
+        8,
+        20
+      ],
+      "dtype": "<f8"
+    },
+    "pca16__pca_center": {
+      "shape": [
+        20
+      ],
+      "dtype": "<f8"
+    },
+    "pca16__pca_loadings": {
+      "shape": [
+        20,
+        16
+      ],
+      "dtype": "<f8"
+    },
+    "pca16__pca_singular_values": {
+      "shape": [
+        20
+      ],
+      "dtype": "<f8"
+    },
+    "pca16__pca_sign_pivots": {
+      "shape": [
+        16
+      ],
+      "dtype": "<i8"
+    },
+    "pca16__pca_applied_signs": {
+      "shape": [
+        16
+      ],
+      "dtype": "<f8"
+    },
+    "pca16__blend_center": {
+      "shape": [
+        8,
+        20
+      ],
+      "dtype": "<f8"
+    },
+    "pca16__blend_sd": {
+      "shape": [
+        8,
+        20
+      ],
+      "dtype": "<f8"
+    },
+    "pca16__blend_constant": {
+      "shape": [
+        8,
+        20
+      ],
+      "dtype": "|u1"
+    },
+    "pca16__blend_copy": {
+      "shape": [
+        8,
+        20
+      ],
+      "dtype": "|u1"
+    },
+    "pca16__blend_small_sd": {
+      "shape": [
+        8,
+        20
+      ],
+      "dtype": "|u1"
+    },
+    "pca16__backup_center": {
+      "shape": [
+        20
+      ],
+      "dtype": "<f8"
+    },
+    "pca16__backup_sd": {
+      "shape": [
+        20
+      ],
+      "dtype": "<f8"
+    },
+    "pca16__backup_constant": {
+      "shape": [
+        20
+      ],
+      "dtype": "|u1"
+    },
+    "pca16__fallback_anchor_small_sd": {
+      "shape": [
+        20
+      ],
+      "dtype": "|u1"
+    },
+    "pca16__fallback_backup_small_sd": {
+      "shape": [
+        20
+      ],
+      "dtype": "|u1"
+    },
+    "pca16__fallback_isolated": {
+      "shape": [
+        20
+      ],
+      "dtype": "|u1"
+    },
+    "pca16__fallback_zero_correlation": {
+      "shape": [
+        20
+      ],
+      "dtype": "|u1"
+    },
+    "pca16__backup_copy": {
+      "shape": [
+        20
+      ],
+      "dtype": "|u1"
+    },
+    "pca16__normalized_backup_center": {
+      "shape": [
+        20
+      ],
+      "dtype": "<f8"
+    },
+    "pca16__normalized_backup_sd": {
+      "shape": [
+        20
+      ],
+      "dtype": "<f8"
+    },
+    "pca16__normalized_backup_constant": {
+      "shape": [
+        20
+      ],
+      "dtype": "|u1"
+    },
+    "pca16__fit_anchor_backup_correlation": {
+      "shape": [
+        20
+      ],
+      "dtype": "<f8"
+    },
+    "pca16__fit_anchor_backup_correlation_defined": {
+      "shape": [
+        20
+      ],
+      "dtype": "|u1"
+    },
+    "pca16__fit_anchor_backup_covariance": {
+      "shape": [
+        20
+      ],
+      "dtype": "<f8"
+    },
+    "pca16__transformed_fit_center": {
+      "shape": [
+        8,
+        20
+      ],
+      "dtype": "<f8"
+    },
+    "pca16__transformed_fit_sd": {
+      "shape": [
+        8,
+        20
+      ],
+      "dtype": "<f8"
+    },
+    "shrink__blend_center": {
+      "shape": [
+        8,
+        20
+      ],
+      "dtype": "<f8"
+    },
+    "shrink__blend_sd": {
+      "shape": [
+        8,
+        20
+      ],
+      "dtype": "<f8"
+    },
+    "shrink__blend_constant": {
+      "shape": [
+        8,
+        20
+      ],
+      "dtype": "|u1"
+    },
+    "shrink__blend_copy": {
+      "shape": [
+        8,
+        20
+      ],
+      "dtype": "|u1"
+    },
+    "shrink__blend_small_sd": {
+      "shape": [
+        8,
+        20
+      ],
+      "dtype": "|u1"
+    },
+    "shrink__transformed_fit_center": {
+      "shape": [
+        8,
+        20
+      ],
+      "dtype": "<f8"
+    },
+    "shrink__transformed_fit_sd": {
+      "shape": [
+        8,
+        20
+      ],
+      "dtype": "<f8"
+    }
+  }
+}

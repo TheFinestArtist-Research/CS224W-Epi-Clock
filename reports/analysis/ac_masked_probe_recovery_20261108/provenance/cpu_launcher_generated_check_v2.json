@@ -1,0 +1,50 @@
+{
+  "status": "passed",
+  "generated_only": true,
+  "source_sha256": "6597628742d45ef2fdd245c004a9fc9518addcbf72c0a3ac5a79bd81a1c5b5a5",
+  "controller_elapsed_seconds": 1.3676728219725192,
+  "cases": [
+    {
+      "case": "success",
+      "passed": true,
+      "state": "completed",
+      "returncode": 0,
+      "launched": true
+    },
+    {
+      "case": "auditor",
+      "passed": true,
+      "state": "completed",
+      "returncode": 0,
+      "launched": true
+    },
+    {
+      "case": "timeout",
+      "passed": true,
+      "state": "failed",
+      "returncode": 1,
+      "launched": true
+    },
+    {
+      "case": "source_drift",
+      "passed": true,
+      "state": "failed",
+      "returncode": 1,
+      "launched": false
+    },
+    {
+      "case": "launcher_drift",
+      "passed": true,
+      "state": "failed",
+      "returncode": 1,
+      "launched": false
+    },
+    {
+      "case": "unlisted",
+      "passed": true,
+      "launched": false
+    }
+  ],
+  "artifacts": "/tmp/e16_cpu_guard_final_bhvfvmy6",
+  "reason_for_revision": "Run independent audit under the same resource/deadline supervisor; require manifest-listed entry points."
+}

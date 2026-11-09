@@ -1,0 +1,31 @@
+{
+  "created_at": "2026-11-08T10:18:06.619139+00:00",
+  "argv": [
+    "python3",
+    "/home/anna_intercellular_ai/DBDS/agent_runs/codex_argon_e5_20261108/gpu_job.py",
+    "--snapshot",
+    "/home/anna_intercellular_ai/DBDS/agent_runs/codex_argon_e5_20261108",
+    "--job-id",
+    "e5_smoke",
+    "--deadline",
+    "2026-11-08T18:02:58Z",
+    "--max-seconds",
+    "900",
+    "--python",
+    "/home/anna_intercellular_ai/venvs/cs224w/bin/python",
+    "--data",
+    "/home/anna_intercellular_ai/DBDS/Data",
+    "--",
+    "src/linear_opt_check_codex_ac.py",
+    "--seeds",
+    "0",
+    "--folds",
+    "0",
+    "--device",
+    "cuda",
+    "--out-tag",
+    "_ac_argon_codex_e5_smoke_20261108"
+  ],
+  "agreement": "A010/C023/C027",
+  "purpose": "Correctness, objective diagnostics and five exact E2 references; no setting selection"
+}

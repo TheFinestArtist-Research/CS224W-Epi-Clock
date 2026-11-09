@@ -1,0 +1,12 @@
+{
+  "reviewed_at": "2026-11-09T03:19:58.185430+00:00",
+  "state": "true_gap_shortfall_under_frozen_recipe",
+  "first_warning_sha256": "67e6f58e575eb98514549468c602f6fcd6ccee1466ac6d501a66f47389fe9976",
+  "independent_gap": 2.4359931036287005e-07,
+  "gap_upper": 1.0100999999999997e-08,
+  "kkt": 2.6914779647189968e-08,
+  "nonzero_count": 599,
+  "fresh_and_original_gram_equal": true,
+  "query_or_accuracy_reads": false,
+  "next_diagnostic": "single current-support/current-sign Cholesky solve followed by sign preservation, full KKT/gap/intercept and no-objective-increase checks"
+}

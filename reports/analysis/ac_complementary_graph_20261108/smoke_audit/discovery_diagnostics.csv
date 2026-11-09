@@ -1,0 +1,2 @@
+seed,fold,candidate_rows,outside_edges,unique_outside_sources,within_pairs,conditioning_rank,maximum_selected_source_usage
+0,0,56128,877,480,875,879,8

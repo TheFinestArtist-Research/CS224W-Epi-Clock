@@ -1,0 +1,25 @@
+{
+  "audit_artifact_limits": {
+    "neighbors_permutations_values_validation_and_selected_scoring_independently_replayed": true,
+    "no_historical_CpG_graph_continuity_required": true,
+    "source_and_continuity_provide_separate_upstream_evidence": true,
+    "upstream_preparation_and_neural_training_independently_reproduced": false
+  },
+  "cohort_concentration": "Maximum neighbor cohort share, inverse sum of squared neighbor cohort shares and represented fitting cohorts describe the fixed neighborhoods. They are not proof of technical batch matching or a causal batch effect.",
+  "cohort_mean_control": "The cohort_mean_target value is the expectation of within-fitting-cohort target permutations on the transformed scale. Nonlinear inversion, absolute error and separate alpha selection prevent identifying it with the expected selected year prediction or expected MAE.",
+  "distance_quantiles": "Quantiles are per unit and query role, using all selected edges or all boundary distances as explicitly labelled. Distances on prepared S and scalar B have different dimensions/scales and are not directly comparable magnitudes.",
+  "engagement": "Alpha zero copies the original prediction cache exactly. Nonzero alpha can still leave predictions unchanged; selection and exact output equality are reported separately.",
+  "estimator": "Fixed fitting-participant k32 retrieval on age-informed prepared S, blended with the original frozen MLP. This neither reproduces learned retrieval nor supplies new query measurements.",
+  "execution_budget_limit": "Individual launcher duration checked; cumulative 2400-second smoke/full/retry cap requires the launcher's separate shared-budget evidence.",
+  "messages": "Target-minus-MLP messages average T(j)-B(j) over S-neighbors, using original in-sample fitting predictions on the transformed scale. Reported RMS takes the square root after the declared query/cohort average of squared messages. This does not establish that earlier fitting residuals are noise dominated.",
+  "metrics": "Cohort MAE averages samples within cohort, cohorts within unit, then 15 units. Sample MAE averages samples within unit, then 15 units. Neither pools unique people across repeated splits.",
+  "neighbor_weighting": "Each query uses exactly 32 equal edges. equal_query averages query diagnostics within each unit; equal_query_cohort first averages queries within their query cohort, then cohorts. Summary rows average the resulting 15 unit means; counts repeated across weighting rows must not be added.",
+  "permutations": "Two fixed within-fitting-cohort target-assignment permutations; identity/duplicate draws are retained. These are neither degree rewires nor an estimated randomization distribution or formal permutation test.",
+  "residual_accounting": "MAE = mean-centered MAE + remainder with the same cohort/unit weights. Remainder can be negative. Absolute cohort-mean residual is separate, not an additive MAE component or a causal batch estimate.",
+  "scope": "Repeatedly inspected overlapping development units. No independent-replicate confidence interval, p-value, equivalence, untouched-test or universal graph impossibility claim.",
+  "scoring_scope": "Only selected scoring blends are reported. Saved bank/query values do not authorize constructing an unselected scoring-alpha curve or choosing a new recipe.",
+  "screen": "Sole primary is knn32_target. It must strictly improve cohort MAE overall and in all three seed means versus the original MLP and all six controls, with mean-unit sample MAE no worse than MLP. Controls are not promoted.",
+  "separate_selection": "Each arm independently selects the first minimum pooled validation MAE on the same nine-alpha grid. Primary-control contrasts compare separately selected procedures, not a label contribution at a common alpha.",
+  "standard_deviations": "Sample SD across three seed means and sample SD across 15 unit values are separate descriptive quantities, not independent-replicate uncertainty intervals.",
+  "value_scale": "All bank values, fitting-cohort means, global means and positive-alpha blends use Horvath-transformed age. Inverse transformation precedes year-MAE evaluation; no year-scale alternative is selected."
+}

@@ -1,0 +1,7 @@
+seed,fold,arm,n_additive_features,n_extension_features,selected_index,candidate_family,source_index,recorded_stationarity_max,score_prediction_change_mae_years
+0,0,mlp_S_comp_ridge_additive__sel_pooled,1358,0,2,additive,2,1.3182088913171995e-14,0.07956462780997575
+0,0,mlp_S_comp_ridge_outside__sel_pooled,1358,877,2,additive,2,2.5039302176378184e-14,0.07956462780997575
+0,0,mlp_S_comp_ridge_outside_rew0__sel_pooled,1358,877,2,additive,2,1.829185615039957e-14,0.07956462780997575
+0,0,mlp_S_comp_ridge_outside_rew1__sel_pooled,1358,877,2,additive,2,1.7614187441621577e-14,0.07956462780997575
+0,0,mlp_S_comp_ridge_endpoint_squares__sel_pooled,1358,1357,2,additive,2,1.342177979353057e-14,0.07956462780997575
+0,0,mlp_S_comp_ridge_within_S__sel_pooled,1358,875,2,additive,2,1.4273300107579907e-14,0.07956462780997575

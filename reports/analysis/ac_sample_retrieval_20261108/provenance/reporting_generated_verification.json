@@ -1,0 +1,20 @@
+{
+  "checks": [
+    "gate before performance parsing and corruption rejection",
+    "actual generated runner schema, repeated across fifteen axes",
+    "unequal cohort/sample weights and distinct seed/unit SD",
+    "strict seven-comparator screen and per-seed tie rejection",
+    "negative additive residual remainder identity",
+    "neighbor cohort weighting and message RMS",
+    "immutable idempotent writing and manifest last"
+  ],
+  "csv_tables": 20,
+  "generated_artifact_folder": "/tmp/e14_reporting_generated_final",
+  "generated_manifest_sha256": "624b6584fa95eee1875c848b5929b6ba2fdd3163395f0260e5d985b889bd79d2",
+  "generated_only": true,
+  "source_sha256": "c85cbb1ee621898838ad5e8e51e1e1302072b68cd28047383f2f94fe0840bb60",
+  "test_groups_passed": 5,
+  "test_script": "/tmp/e14_reporting_generated_check.py",
+  "test_script_sha256": "60faec081696c2a3bdacbf5aa6b97a4d350d80b17ccd3d286bb9032d51fa1755",
+  "valid": true
+}

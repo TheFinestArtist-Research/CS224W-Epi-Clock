@@ -1,0 +1,27 @@
+{
+  "accepted_polishes": 3,
+  "candidate_chunks": 3,
+  "cd_stages": 6,
+  "diagnostics": {
+    "en_actual_cd_stages": 6,
+    "en_actual_polish_stages": 6,
+    "en_final_gap": "signed independently recomputed direct full-X augmented-Lasso gap",
+    "en_max_cd_calls": 50,
+    "en_max_iter_per_call": 1000,
+    "en_trace_indexing": "global zero-based stage links; -1 absent; block_index1-based",
+    "en_warning_policy": "record ConvergenceWarning per block; every other warning is fatal",
+    "original_helper_sha256": "b5588673049a618caa13dfde69ce82221d8310149da8259cc4d79c676a34d0ed",
+    "original_plan_sha256": "d9fa3e8633430ac9b0da8444dd1cc0be5b5e591ecbac9692f28c569e39631043",
+    "plan_sha256": "b69d91ccea9f230d367198d13b34a41d477c362b7126cd0bb414bb255f4d0c18"
+  },
+  "elapsed_seconds": 0.034126939019188285,
+  "fixture": "/tmp/e16_polish_assembly_fixture/assembly_fixture.npz",
+  "fixture_sha256": "fe87e7186288145b43f559628a495a5e552fdc2885840bdc49f045affd9ad98a",
+  "generated_only": true,
+  "helper_sha256": "85ed4a8d540e0c26a855fa90a40f6f10b53a86a9f9de00b6d28078a7d6cf742d",
+  "polish_stages": 6,
+  "production_source_changed": false,
+  "rejected_polishes": 3,
+  "test_sha256": "e0bc62cd62d12552e8a9bb637029a4df3c59ebdf07b72fdd4716523af63c28d1",
+  "valid": true
+}

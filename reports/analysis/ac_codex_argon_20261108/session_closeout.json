@@ -1,0 +1,89 @@
+{
+  "status": "closed_deadline_reached",
+  "started_at_utc": "2026-11-08T08:02:58Z",
+  "deadline_utc": "2026-11-08T18:02:58Z",
+  "closeout_recorded_at_utc": "2026-11-08T18:03:26Z",
+  "monitor": {
+    "tool_session_id": 26008,
+    "orchestration_cell": "g26:397",
+    "exit_code": 0,
+    "terminal_event": {
+      "state": "deadline_reached"
+    },
+    "terminal_confirmed_at_utc": "2026-11-08T18:03:08Z",
+    "final_poll_number": 62
+  },
+  "final_gpu_check": {
+    "recorded_at_utc": "2026-11-08T18:03:26Z",
+    "host": "cs224w-gpu",
+    "compute_processes": 0,
+    "query_exit_code": 0,
+    "query_stdout": ""
+  },
+  "final_design_file_hashes": {
+    "argon.md": "ecad8efc12c92bfb3a63ee61af2ce2ffed07d1655478e66ec7c2d9c1e7875194",
+    "claude.md": "b9fb593f4ef59f33f06e314d22afad477b0c3c63a1e2193ddb6edda9e3e33139"
+  },
+  "completed_experiments": [
+    {
+      "id": "E1",
+      "independent_audit": "reports/analysis/ac_codex_argon_20261108/e1_audit/audit.json",
+      "audit_sha256": "dea08686025f62176385b5c5c6b0418f52cd7f18e0cc84429ab62c9820c53ead",
+      "valid": true,
+      "arm_unit_records": 135,
+      "prediction_occurrences": 133191
+    },
+    {
+      "id": "E2",
+      "independent_audit": "reports/analysis/ac_codex_argon_20261108/e2_audit/audit.json",
+      "audit_sha256": "c301c5e04de6358b4d50c50f62e4842cf30028a33ed7795af22c333626fd5a10",
+      "valid": true,
+      "arm_unit_records": 285,
+      "prediction_occurrences": 281181
+    },
+    {
+      "id": "E3",
+      "independent_audit": "reports/analysis/ac_codex_argon_20261108/e3_audit/audit.json",
+      "audit_sha256": "4a1da22cfa9f1f3916c20649ce01f094759418fd87208b3af8ce81aa8cb66c00",
+      "valid": true,
+      "arm_unit_records": 585,
+      "prediction_occurrences": 577161
+    },
+    {
+      "id": "E4",
+      "independent_audit": "reports/analysis/ac_codex_argon_20261108/e4_audit/audit.json",
+      "audit_sha256": "8d8a3fe0bfd4a8f452b937c5c21cb11ea078e458f925b81002455a889e21c40e",
+      "valid": true,
+      "arm_unit_records": 165,
+      "prediction_occurrences": 162789
+    },
+    {
+      "id": "E5",
+      "independent_audit": "reports/analysis/ac_codex_argon_20261108/e5_audit/audit.json",
+      "audit_sha256": "95e8c2ffca4b2b18dab232411e1d2270a7eea2b8bee65267c7cd8039da640e51",
+      "valid": true,
+      "arm_unit_records": 210,
+      "prediction_occurrences": 207186
+    }
+  ],
+  "unrun_proposals": [
+    {
+      "id": "E6",
+      "disposition": "reviewed_unrun_no_design_agreement",
+      "source_path": "src/determinism_probe_codex_ac.py",
+      "source_sha256": "4c59f108b792c9aeabebd3662d5fb795bab0bf5bcc6c1031f09e49a0fa4e553e",
+      "gpu_or_project_data_fits": 0
+    },
+    {
+      "id": "E7",
+      "disposition": "reviewed_unrun_no_design_agreement",
+      "source_path": "src/rotation_stability_codex_ac.py",
+      "source_sha256": "54eb4df569c900015b1a3d672f41ecff1df80eff2e02bbfad97b48e01c766fcf",
+      "gpu_or_project_data_fits": 0
+    }
+  ],
+  "full_session_arm_unit_records": 1380,
+  "full_session_prediction_occurrences": 1361508,
+  "evidence_scope": "Previously audited overlapping inner development units; no new fitting or prediction-level re-audit in this closeout. Counts include selectors, numerical repeats and reused baselines.",
+  "post_deadline_gpu_launches": 0
+}

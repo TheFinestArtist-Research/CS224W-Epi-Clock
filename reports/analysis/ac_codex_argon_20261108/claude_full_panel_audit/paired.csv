@@ -1,0 +1,37 @@
+scope,group,arm,reference,n_units,mean_cohort_mae_difference,arm_wins,reference_wins,ties
+all,{},mlp_S,enet,15,-0.15603013268020227,10,5,0
+all,{},bipartite_S,enet,15,-0.07356742441076716,9,6,0
+all,{},bipartite_rewired_S,enet,15,-0.09064010349414907,10,5,0
+all,{},enet,mlp_S,15,0.15603013268020227,5,10,0
+all,{},bipartite_S,mlp_S,15,0.08246270826943511,5,10,0
+all,{},bipartite_rewired_S,mlp_S,15,0.0653900291860532,7,8,0
+all,{},enet,bipartite_rewired_S,15,0.09064010349414907,5,10,0
+all,{},mlp_S,bipartite_rewired_S,15,-0.0653900291860532,8,7,0
+all,{},bipartite_S,bipartite_rewired_S,15,0.017072679083381902,6,9,0
+seed,"{""seed"": ""0""}",mlp_S,enet,5,-0.4422200735267589,5,0,0
+seed,"{""seed"": ""0""}",bipartite_S,enet,5,-0.400563308590664,5,0,0
+seed,"{""seed"": ""0""}",bipartite_rewired_S,enet,5,-0.343626911303098,5,0,0
+seed,"{""seed"": ""0""}",enet,mlp_S,5,0.4422200735267589,0,5,0
+seed,"{""seed"": ""0""}",bipartite_S,mlp_S,5,0.04165676493609487,1,4,0
+seed,"{""seed"": ""0""}",bipartite_rewired_S,mlp_S,5,0.09859316222366088,2,3,0
+seed,"{""seed"": ""0""}",enet,bipartite_rewired_S,5,0.343626911303098,0,5,0
+seed,"{""seed"": ""0""}",mlp_S,bipartite_rewired_S,5,-0.09859316222366088,3,2,0
+seed,"{""seed"": ""0""}",bipartite_S,bipartite_rewired_S,5,-0.05693639728756601,3,2,0
+seed,"{""seed"": ""1""}",mlp_S,enet,5,-0.0075120316555674195,3,2,0
+seed,"{""seed"": ""1""}",bipartite_S,enet,5,-0.018118040883654006,3,2,0
+seed,"{""seed"": ""1""}",bipartite_rewired_S,enet,5,0.06251839461725002,1,4,0
+seed,"{""seed"": ""1""}",enet,mlp_S,5,0.0075120316555674195,2,3,0
+seed,"{""seed"": ""1""}",bipartite_S,mlp_S,5,-0.010606009228086587,2,3,0
+seed,"{""seed"": ""1""}",bipartite_rewired_S,mlp_S,5,0.07003042627281744,2,3,0
+seed,"{""seed"": ""1""}",enet,bipartite_rewired_S,5,-0.06251839461725002,4,1,0
+seed,"{""seed"": ""1""}",mlp_S,bipartite_rewired_S,5,-0.07003042627281744,3,2,0
+seed,"{""seed"": ""1""}",bipartite_S,bipartite_rewired_S,5,-0.08063643550090402,3,2,0
+seed,"{""seed"": ""2""}",mlp_S,enet,5,-0.01835829285828048,2,3,0
+seed,"{""seed"": ""2""}",bipartite_S,enet,5,0.19797907624201655,1,4,0
+seed,"{""seed"": ""2""}",bipartite_rewired_S,enet,5,0.009188206203400818,4,1,0
+seed,"{""seed"": ""2""}",enet,mlp_S,5,0.01835829285828048,3,2,0
+seed,"{""seed"": ""2""}",bipartite_S,mlp_S,5,0.21633736910029705,2,3,0
+seed,"{""seed"": ""2""}",bipartite_rewired_S,mlp_S,5,0.027546499061681294,3,2,0
+seed,"{""seed"": ""2""}",enet,bipartite_rewired_S,5,-0.009188206203400818,1,4,0
+seed,"{""seed"": ""2""}",mlp_S,bipartite_rewired_S,5,-0.027546499061681294,2,3,0
+seed,"{""seed"": ""2""}",bipartite_S,bipartite_rewired_S,5,0.18879087003861575,0,5,0

@@ -1,0 +1,35 @@
+{
+  "source_sha256": "cf9eaad931e25f32af504ed635d85db664d0d6602cd9120f14de3e3dd1c86849",
+  "command": [
+    ".venv/bin/python",
+    "src/graph_interaction_context_ac.py",
+    "--self-check-only",
+    "--device",
+    "cpu"
+  ],
+  "started_at": "2026-11-08T21:40:17.387362+00:00",
+  "completed_at": "2026-11-08T21:40:24.099471+00:00",
+  "elapsed_seconds": 6.712083076010458,
+  "returncode": 0,
+  "checks": {
+    "status": "passed",
+    "generated_data_only": true,
+    "device": "cpu",
+    "output_arms": 13,
+    "synthetic_prediction_rows": 520,
+    "exact_e4_reference_arms": 5,
+    "ridge_path_rows": 80,
+    "graph_degrees_and_duplicates": true,
+    "isolated_anchor_means_zero": true,
+    "deterministic_rewiring": true,
+    "scoring_label_independence": true,
+    "npz_allow_pickle_false_roundtrip": true,
+    "projection_matches_direct_ols": true,
+    "fitting_only_transform_invariance": true,
+    "ridge_matches_n_scaled_direct_solve": true,
+    "half_mse_objective_verified": true,
+    "off_first_exact_ties": true,
+    "blas_threads_restored": true
+  },
+  "stderr": "/home/anna_intercellular_ai/.config/matplotlib is not a writable directory\nMatplotlib created a temporary cache directory at /tmp/matplotlib-pzp30p1q because there was an issue with the default path (/home/anna_intercellular_ai/.config/matplotlib); it is highly recommended to set the MPLCONFIGDIR environment variable to a writable directory, in particular to speed up the import of Matplotlib and to better support multiprocessing.\n/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/lib/python3.11/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.\n  warnings.warn(\n"
+}

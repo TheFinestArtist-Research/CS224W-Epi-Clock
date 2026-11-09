@@ -1,0 +1,20 @@
+{
+  "valid": true,
+  "generated_data_only": true,
+  "checks": {
+    "temporary_cached_reader_roundtrip_and_prefit_drift_gate": true,
+    "cached_exact_function_and_canonical_inventory_graphs": true,
+    "degree_preserving_distinct_rewires_and_invalid_edge_rejection": true,
+    "within_S_uniform_pair_order_and_fixed_budget_failure": true,
+    "full_panel_then_extraction_and_union_degree_above_ten": true,
+    "fit_only_shared_A_and_unscaled_separate_products": true,
+    "robust_exact_constants_and_no_held_transform_refit": true,
+    "valid_Pearson_defined_masks_and_linear_quantiles": true,
+    "frozen_primal_dual_scaling_direct_solve_and_rank_deficiency": true,
+    "all_off_additive_joint_modes_and_exact_cached_fallbacks": true,
+    "finite_json_and_allow_pickle_false_array_roundtrip": true
+  },
+  "new_outputs": 6,
+  "new_path_rows": 105,
+  "script_sha256": "2086bb39c440fe7e1bff6ecae6a6d08bb8b44f49f6a7285b17dffadad850db5c"
+}

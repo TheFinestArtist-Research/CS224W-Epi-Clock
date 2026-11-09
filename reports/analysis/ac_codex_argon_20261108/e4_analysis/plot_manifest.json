@@ -1,0 +1,17 @@
+{
+  "source_sha256": "be113f8003b713c9511603af50944f5a8f75544400e7ca773db4aec845280bb3",
+  "input_sha256": {
+    "manifest.json": "ddac95f4a4f1d25a7a482ac8d69e5a55b84d49deec0000c205cd0003a5525354",
+    "decision.json": "c2cad65dfef0f2e646c66bcef6153d95ff955098ee7b51712402980822196cda",
+    "arm_summary.csv": "e77b9ba25c07c34227417506c45cdeeb08004aa57d418e56c29d74f3c7a537db",
+    "paired_units.csv": "68afe4269be0e3859a010c424e27aca26134133a2c59e3be6e58e1e762bec340",
+    "paired_summary.csv": "9b8c5c7afc9eab9184000966b819efdca87b1b4b4f8b1572db4ece770358ed06"
+  },
+  "figure_files": [
+    "e4_outside_context.png",
+    "e4_outside_context.svg"
+  ],
+  "paired_points_per_contrast": 15,
+  "primary_scale": "mean unit cohort-MAE",
+  "independent_unit_CI": false
+}

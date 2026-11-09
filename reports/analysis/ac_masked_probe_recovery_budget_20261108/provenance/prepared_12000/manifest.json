@@ -1,0 +1,10 @@
+{
+  "reports/analysis/ac_masked_probe_recovery_budget_20261108/test_runner.py": {
+    "preserved_path": "reports/analysis/ac_masked_probe_recovery_budget_20261108/provenance/prepared_12000/test_runner.py",
+    "sha256": "fe0dd8e1157c06eca38909b100fc9057651366cdd5351dfcd31209f777267b96"
+  },
+  "src/masked_probe_budget_context_ac.py": {
+    "preserved_path": "reports/analysis/ac_masked_probe_recovery_budget_20261108/provenance/prepared_12000/masked_probe_budget_context_ac.py",
+    "sha256": "0803ee6d1d90b0b626754673d7646b12e625d78b56bc52e2b9cb8d7f3f213c9a"
+  }
+}

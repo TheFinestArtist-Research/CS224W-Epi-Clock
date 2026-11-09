@@ -1,0 +1,66 @@
+{
+  "valid": true,
+  "generated_only": true,
+  "project_data_read": false,
+  "optimizer_refits": false,
+  "auditor_sha256": "e0a9673b7f8db4d98d230af7c076e001f588a49d05d0dfc419400ec196d0aeb0",
+  "test_sha256": "322f24e71b8e67bd87a32656120a9549f8294ab53932a33fae36efc7d10c1545",
+  "final_group_count": 13,
+  "final_unittest_seconds": 7.612,
+  "final_output": ".............\n----------------------------------------------------------------------\nRan 13 tests in 7.612s\n\nOK\n",
+  "command": "OPENBLAS_NUM_THREADS=4 .venv/bin/python reports/analysis/ac_masked_probe_recovery_20261108/test_audit.py",
+  "retained_generated_capture": "/tmp/e16_runner_generated_final/masked_probe_context_ac_generated_full",
+  "actual_runner_schema_coverage": {
+    "units": 15,
+    "target_panel_tasks": 135,
+    "selection_path_rows": 525,
+    "selections": 105,
+    "scoring_prediction_values": 6300
+  },
+  "recorded_passing_test_executions": [
+    {
+      "groups": 8,
+      "unittest_seconds": 0.046
+    },
+    {
+      "groups": 8,
+      "unittest_seconds": 0.043
+    },
+    {
+      "groups": 8,
+      "unittest_seconds": 0.041
+    },
+    {
+      "groups": 9,
+      "unittest_seconds": 3.577
+    },
+    {
+      "groups": 13,
+      "unittest_seconds": 7.677
+    },
+    {
+      "groups": 13,
+      "unittest_seconds": 7.612
+    }
+  ],
+  "sum_reported_unittest_seconds": 18.996000000000002,
+  "separate_single_unit_replay_seconds": 0.24360923998756334,
+  "known_numerical_test_seconds": 19.239609239987566,
+  "conservative_total_charge_seconds_excluding_benchmark": 25,
+  "timing_limit": "Unittest elapsed times and a separately timed single-unit replay were recorded. Exact aggregate Python startup/tool overhead was not measured;25s is a conservative charge, not a measured value. Root separately charged the numerical benchmark5s.",
+  "checks": [
+    "all candidate coefficient objectives/KKT and independent EN dual gaps",
+    "all original fitting moments/PCA spectrum/leading basis and observed-only query solves",
+    "fixed real graph and deterministic simple bipartite rewires",
+    "original float32/NaN block equality and role identities",
+    "all validation predictions and first-minimum choices",
+    "all selected scoring predictions and clipping",
+    "cohort-target-panel-unit metric and coverage reconstruction",
+    "six fixed screen comparisons",
+    "changed coefficients/dual gap/alpha/observed masks/centers/graph degrees and endpoints rejected",
+    "stale source/manifest/parent and early scoring barrier rejected",
+    "unsafe object arrays/symlinks/derivedNaNs/malformed table counts rejected",
+    "exact means/ties/emptyquery/missingtruth handling",
+    "actual execute serialization failure leaves no success marker"
+  ]
+}

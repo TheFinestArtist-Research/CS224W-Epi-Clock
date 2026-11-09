@@ -1,0 +1,108 @@
+{
+  "analysis_sha256": "a056a04011766129f53020503f83b331d370d8d25e243b4bb29b5e59c74477e9",
+  "run": "results/selection_metric_ac_argon_codex_e2_20261108",
+  "source_files": {
+    "units.csv": {
+      "path": "results/selection_metric_ac_argon_codex_e2_20261108/units.csv",
+      "sha256": "fa079942d4e43d038717e084b1b746e694e3a257ffeb789cd5db9ade4326f4c6"
+    },
+    "predictions.csv.gz": {
+      "path": "results/selection_metric_ac_argon_codex_e2_20261108/predictions.csv.gz",
+      "sha256": "c3418c005266b98e9cfe3c9801edae72f9db6bd7d96346a1981eb258a189c63c"
+    },
+    "config.json": {
+      "path": "results/selection_metric_ac_argon_codex_e2_20261108/config.json",
+      "sha256": "77541e43e0c21d733933b640589d17668e125a4029fe888425d9eb1bcb34aa1f"
+    }
+  },
+  "source_code_sha256": "acb5263090eb0cac9fddf38533075c5c8542fe8e67a50f58de0235a5aaf4c8cd",
+  "source_config": {
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "folds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "k": 2000,
+    "device": "cuda",
+    "out_tag": "_ac_argon_codex_e2_20261108",
+    "self_check_only": false,
+    "command": "/home/anna_intercellular_ai/venvs/cs224w/bin/python /home/anna_intercellular_ai/DBDS/agent_runs/codex_argon_e2_20261108/src/selection_metric_ac.py --seeds 0 1 2 --device cuda --out-tag _ac_argon_codex_e2_20261108",
+    "commit": "unknown",
+    "script_sha256": "acb5263090eb0cac9fddf38533075c5c8542fe8e67a50f58de0235a5aaf4c8cd",
+    "bipartite_gates_ac_sha256": "b1f23e06d2d02440349bb1b9fce0576f4e902b1258268f04a55515eee06657ac",
+    "torch": "2.14.1+cu130",
+    "cuda_device_name": "NVIDIA A100-SXM4-40GB",
+    "matmul_allow_tf32": false,
+    "cudnn_allow_tf32": true,
+    "float32_matmul_precision": "highest",
+    "design_dtype": "float32",
+    "arms": [
+      "enet__sel_pooled_mse",
+      "enet__sel_pooled_mae",
+      "enet__sel_cohort_mae",
+      "mlp_S__sel_pooled",
+      "mlp_S__sel_cohort",
+      "gate_out_S__sel_pooled",
+      "gate_out_S__sel_cohort",
+      "gate_out_rewired_S__sel_pooled",
+      "gate_out_rewired_S__sel_cohort",
+      "gcn_empty_S__sel_pooled",
+      "gcn_empty_S__sel_cohort",
+      "gcn_S_rep0__sel_pooled",
+      "gcn_S_rep0__sel_cohort",
+      "gcn_S_rep1__sel_pooled",
+      "gcn_S_rep1__sel_cohort",
+      "gcn_rewired_S_rep0__sel_pooled",
+      "gcn_rewired_S_rep0__sel_cohort",
+      "gcn_rewired_S_rep1__sel_pooled",
+      "gcn_rewired_S_rep1__sel_cohort"
+    ],
+    "output_arms": [
+      "enet__sel_pooled_mse",
+      "enet__sel_pooled_mae",
+      "enet__sel_cohort_mae",
+      "mlp_S__sel_pooled",
+      "mlp_S__sel_cohort",
+      "gate_out_S__sel_pooled",
+      "gate_out_S__sel_cohort",
+      "gate_out_rewired_S__sel_pooled",
+      "gate_out_rewired_S__sel_cohort",
+      "gcn_empty_S__sel_pooled",
+      "gcn_empty_S__sel_cohort",
+      "gcn_S_rep0__sel_pooled",
+      "gcn_S_rep0__sel_cohort",
+      "gcn_S_rep1__sel_pooled",
+      "gcn_S_rep1__sel_cohort",
+      "gcn_rewired_S_rep0__sel_pooled",
+      "gcn_rewired_S_rep0__sel_cohort",
+      "gcn_rewired_S_rep1__sel_pooled",
+      "gcn_rewired_S_rep1__sel_cohort"
+    ],
+    "self_check": {
+      "fit_nn_pooled_exact_parity": true,
+      "single_cohort_selector_identity": true,
+      "diverging_cohort_vs_pooled_toy_check": true,
+      "enet_capture_and_fit_one_parity": true,
+      "toy_best_epoch_pooled": -1,
+      "toy_best_epoch_cohort": 0
+    },
+    "runtime_min": 18.58,
+    "rows": "scoring rows = cohort group 1 of the outer-training rows; outer-test rows never loaded"
+  },
+  "checks": [
+    "All repeat comparisons have 15 matching units and 14,799 matched sample appearances.",
+    "Model seeds and split/support/edge-count metadata match across repeats.",
+    "Paired SampleID, cohort and age values match exactly.",
+    "Reported MAEs reconstruct from predictions within 1e-10.",
+    "Mean of three equally sized seed summaries equals the mean of 15 units.",
+    "MAE differences obey the corresponding prediction-difference bounds.",
+    "Inputs unchanged during analysis; recorded source hash matches reviewed code."
+  ]
+}

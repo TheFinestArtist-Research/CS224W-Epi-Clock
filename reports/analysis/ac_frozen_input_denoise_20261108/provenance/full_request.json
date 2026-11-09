@@ -1,0 +1,44 @@
+{
+  "requested_at": "2026-11-09T00:42:42.004815+00:00",
+  "job_id": "e13_full",
+  "argv": [
+    "/home/anna_intercellular_ai/venvs/cs224w/bin/python",
+    "/home/anna_intercellular_ai/DBDS/agent_runs/codex_argon_e13_20261108/gpu_job.py",
+    "--snapshot",
+    "/home/anna_intercellular_ai/DBDS/agent_runs/codex_argon_e13_20261108",
+    "--job-id",
+    "e13_full",
+    "--deadline",
+    "2026-11-09T08:58:46Z",
+    "--max-seconds",
+    "1674",
+    "--python",
+    "/home/anna_intercellular_ai/venvs/cs224w/bin/python",
+    "--data",
+    "/home/anna_intercellular_ai/DBDS/Data",
+    "--",
+    "src/input_denoise_context_ac.py",
+    "--device",
+    "cuda",
+    "--out-tag",
+    "_ac_codex_e13_20261108",
+    "--expected-script-sha256",
+    "6937ddb099d5fd729198b09e4f4258af340d855d69a065c468218f9916f0a5a8",
+    "--expected-dependencies-sha256",
+    "1c2d71133c9ba90db34901bd12421dd9c238e344b4e30aa6dbe2710cda34c6a5"
+  ],
+  "preflight": {
+    "compute_processes": "",
+    "memory_bytes": {
+      "MemTotal": 89614286848,
+      "MemAvailable": 87321980928
+    }
+  },
+  "smoke_audit_sha256": "de2a8467547dccf8d824a5a9cddce40c1deadd2bebc494b747817988e71e8ba5",
+  "smoke_consumed_seconds": 95.71,
+  "smoke_scaled_full_estimate_seconds": 1435.6499999999999,
+  "max_seconds": 1674,
+  "termination_and_supervision_reserve_seconds": 30,
+  "aggregate_cap_seconds": 1800,
+  "no_smoke_performance_used": true
+}

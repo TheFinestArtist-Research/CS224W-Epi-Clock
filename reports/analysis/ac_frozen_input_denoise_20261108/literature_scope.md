@@ -1,0 +1,7 @@
+# What published neighbor denoising does and does not support
+
+The [GP-age paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC10545910/) reports an input-denoising example in whole-genome bisulfite sequencing. Within predefined homogeneous methylation blocks, it replaces target CpGs with distance-weighted neighborhood averages. In two small sequencing datasets (7 and 23 donors), reported median absolute errors improve from 3.00 to 1.75 years and from 3.55 to 2.29 years. The stated motivation is limited sequencing coverage.
+
+This is a relevant precedent for improving measured inputs before applying a clock. It does not establish that the array measurements in our project have the same noise structure, or that fitting-correlation partners supply independent measurement errors. Genomic block neighbors, measurement platforms, sample sizes, predictor and metrics differ. The values above are median absolute errors, not our mean-unit cohort MAE, and are not performance targets for E13. They do not alter its fixed graph, normalization, alpha grid, comparator set or screen.
+
+Sample-similarity prediction is a separate idea. The [retrieval scope review](../ac_graph_failure_synthesis_20261108/retrieval_scope_draft.md) distinguishes TabR and GP-age from a frozen-MLP residual smoother, records counterevidence under distribution shift, and explains why a negative residual-smoother experiment would not reject sample retrieval generally. No retrieval experiment is accepted by that note.

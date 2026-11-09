@@ -1,0 +1,43 @@
+{
+  "check_count": 13,
+  "checks": [
+    "fixed_target_cohort_weighting_and_unscorable_guard",
+    "means_first_and_numerical_exact_ties",
+    "original_helper_and_revised_transitive_sources_bound",
+    "source_metadata_preflight_does_not_extract_beta",
+    "frozen_source_gate_precedes_output",
+    "all_parent_files_and_lexical_symlinks_fail_closed",
+    "actual_full_main_15_units_serialization_and_marker_last",
+    "ragged_solver_stages_and_final_acceptance_serialize_without_pickle",
+    "global_all_choices_before_any_scoring_prediction",
+    "query_truth_and_all_comasked_values_excluded_exact_means",
+    "input_metadata_pin_and_selected_values_independently_bound",
+    "completed_output_is_immutable",
+    "failure_has_structural_status_and_no_completion_marker"
+  ],
+  "completion_sha256": "44552059daf1492e1a7a238b8301690fd2d1e20a0b314a4b66d34f0248487438",
+  "elapsed_seconds": 13.25402796297567,
+  "fixture": "/tmp/e16_polished_runner_generated_initial",
+  "generated_only": true,
+  "helper_sha256": "85ed4a8d540e0c26a855fa90a40f6f10b53a86a9f9de00b6d28078a7d6cf742d",
+  "original_helper_sha256": "b5588673049a618caa13dfde69ce82221d8310149da8259cc4d79c676a34d0ed",
+  "run": "/tmp/e16_polished_runner_generated_initial/masked_probe_polished_context_ac_generated_full",
+  "runner_sha256": "221357f6097026d083106f314a64908d826b31abe749e386508f9d186acba8e8",
+  "test_only_overrides": {
+    "E14_AUDIT_SHA": "c146fabeb4ae99afa600c250679d218581c0bdb1214d275225424726c6f44107",
+    "E14_DEPENDENCIES_SHA": "8c8872aa03b11f0029f1239c0c69402c886ef24561b9699f2f94324c99cbe4f5",
+    "EXPECTED_SCORING_VALUES": {
+      "full": 6300,
+      "smoke": 420
+    },
+    "EXPECTED_TARGETS": {
+      "full": 135,
+      "smoke": 9
+    },
+    "INPUT_METADATA_SHA": "d244750bd99c10d903f98f99e2c598f257ca5109a15ce2e54a3979c265bf75b3",
+    "N_MASK": 3,
+    "N_SCREEN": 24
+  },
+  "test_sha256": "45268a6dc919eabd1edcbbabd841a5cebe18fce9773148517b18e401cfe21ca7",
+  "valid": true
+}

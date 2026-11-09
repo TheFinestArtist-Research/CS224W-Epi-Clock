@@ -1,0 +1,15 @@
+{
+  "generated_only": true,
+  "project_inputs_read": false,
+  "optimization_refit": false,
+  "threads": 4,
+  "shape": [
+    4051,
+    2000
+  ],
+  "spectrum_seconds": 2.168544483021833,
+  "five_dense_residual_gradient_seconds": 0.02145382994785905,
+  "rough_15_spectra_seconds": 32.528167245327495,
+  "rough_2037_targets_9_paths_seconds": 78.66261288681999,
+  "limitations": "Isolated numerical operations only, excludes source/artifact reads, repeated normalization/correlation, graph/PCA prediction replay and output bookkeeping."
+}

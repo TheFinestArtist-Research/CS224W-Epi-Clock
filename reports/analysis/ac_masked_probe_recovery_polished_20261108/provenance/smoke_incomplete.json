@@ -1,0 +1,21 @@
+{
+  "recorded_at": "2026-11-09T03:52:13.631291+00:00",
+  "run": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/masked_probe_polished_context_ac_codex_e16_smoke_20261108",
+  "job_status": "/home/anna_intercellular_ai/DBDS/agent_runs/codex_argon_e16_polished_20261108/job_status/e16_polished_smoke/status.json",
+  "state": "incomplete",
+  "reason": "ElasticNet candidate uncertified after50 CD blocks",
+  "elapsed_seconds": 303.53,
+  "completion_marker_exists": false,
+  "panel0_model_exists": false,
+  "validation_predictions_produced": false,
+  "scoring_predictions_produced": false,
+  "interpretation": "Numerical failure before reconstruction prediction; no graph accuracy result.",
+  "fitting_evidence_sha256": {
+    "config.json": "481413ea5a472884da1af2ebe30c60f5a035377b1c3cc3f8410070741973b382",
+    "inputs.json": "6d4bed20aacd0e3df2275c909d5375247ecd9da50a5d354f7096dedf9d4637f1",
+    "masks.jsonl": "a619df13825f0aea8f379ef56d8256c79e03283dca59dc2f9ffa98feb831f650",
+    "failure.json": "4bd678c401c9274c3f6706ff5643c5c16fa56b234647eb842936e8e5ffff56a8",
+    "artifacts/s0_f0/raw_fit.npz": "0fed50bfcdc03957e91e2db56fc6e5801b6c143a3fe8450eb7f68ec939638c51",
+    "artifacts/s0_f0/reference.npz": "812fd9ef4d1b32f0d3c203e4119b81e206f1643b54414235d0bd9786096e22f4"
+  }
+}

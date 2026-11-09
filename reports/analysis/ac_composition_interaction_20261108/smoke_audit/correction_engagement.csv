@@ -1,0 +1,8 @@
+seed,fold,arm,n_additive_features,n_extension_features,selected_index,candidate_family,primitive_kind,source_index,recorded_stationarity_max,score_prediction_change_mae_years
+0,0,mlp_S_context_ridge_A0__sel_pooled,878,0,0,off,off,0,1.498027797127153e-14,0.0
+0,0,mlp_S_context_ridge_Ac__sel_pooled,883,0,10,Ac,Ac,1,1.588875595415844e-14,0.006529243893683036
+0,0,mlp_S_context_ridge_Afull__sel_pooled,888,0,19,Afull,Afull,1,1.3661066283946638e-13,0.006547487133884891
+0,0,mlp_S_context_ridge_cell_products__sel_pooled,888,4385,29,joint,cell_products,2,1.6802488600512905e-11,0.06402103781523989
+0,0,mlp_S_context_ridge_cell_perm0__sel_pooled,888,4385,19,Afull,Afull,1,7.288765526123262e-11,0.006547487133884891
+0,0,mlp_S_context_ridge_cell_perm1__sel_pooled,888,4385,28,joint,cell_perm1,1,4.3865712498700496e-11,0.007304907044394235
+0,0,mlp_S_context_ridge_pc_products__sel_pooled,888,4385,28,joint,pc_products,1,2.3701202595963965e-11,0.01030560685588358

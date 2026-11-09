@@ -1,0 +1,53 @@
+{
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "folds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "arms": [
+    "enet",
+    "mlp_S",
+    "gate_out_S",
+    "gate_out_rewired_S",
+    "gate_in_S",
+    "mlp_S_warm",
+    "gate_out_S_warm",
+    "gate_out_rewired_S_warm",
+    "gate_in_S_warm"
+  ],
+  "k": 2000,
+  "device": "cuda",
+  "out_tag": "_ac_argon_codex_e1_20261108",
+  "self_check_only": false,
+  "command": "/home/anna_intercellular_ai/venvs/cs224w/bin/python /home/anna_intercellular_ai/DBDS/agent_runs/codex_argon_e1_20261108/src/bipartite_gates_ac.py --seeds 0 1 2 --device cuda --out-tag _ac_argon_codex_e1_20261108",
+  "commit": "unknown",
+  "script_sha256": "b1f23e06d2d02440349bb1b9fce0576f4e902b1258268f04a55515eee06657ac",
+  "torch": "2.14.1+cu130",
+  "cuda_device_name": "NVIDIA A100-SXM4-40GB",
+  "matmul_allow_tf32": false,
+  "cudnn_allow_tf32": true,
+  "float32_matmul_precision": "highest",
+  "design_dtype": "float32",
+  "warm_seed_offset": 500000,
+  "self_check": {
+    "zero_gate_forward_exact_match": true,
+    "step0_mlp_grad_max_abs_diff": 0.0,
+    "step0_active_gate_grad_min_abs": 0.02671455219388008,
+    "isolated_anchor_invariance_exact": true,
+    "synthetic_bipartite_rewire": {
+      "out_edges": 69,
+      "swaps_tried": 690,
+      "swaps_accepted": 593,
+      "real_edge_overlap_frac": 0.1449
+    }
+  },
+  "runtime_min": 10.49,
+  "rows": "scoring rows = cohort group 1 of the outer-training rows; outer-test rows never loaded"
+}

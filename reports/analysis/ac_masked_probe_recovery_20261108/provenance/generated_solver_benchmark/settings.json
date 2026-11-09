@@ -1,0 +1,67 @@
+{
+  "generated_only": true,
+  "source_sha256": "7a5aca9da333ecd453e8be33f73ea7d15d22e3997a823b10e4cb5dd9070c99e5",
+  "seed": 913701,
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "sklearn": "1.7.2",
+  "cpu_affinity": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "threadpools": [
+    {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "num_threads": 4,
+      "prefix": "libscipy_openblas",
+      "filepath": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/lib/python3.11/site-packages/scipy.libs/libscipy_openblas-6cdc3b4a.so",
+      "version": "0.3.30",
+      "threading_layer": "pthreads",
+      "architecture": "SkylakeX"
+    },
+    {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "num_threads": 4,
+      "prefix": "libscipy_openblas",
+      "filepath": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/lib/python3.11/site-packages/numpy.libs/libscipy_openblas64_-32a4b2a6.so",
+      "version": "0.3.31.188.0",
+      "threading_layer": "pthreads",
+      "architecture": "SkylakeX"
+    },
+    {
+      "user_api": "openmp",
+      "internal_api": "openmp",
+      "num_threads": 4,
+      "prefix": "libgomp",
+      "filepath": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/lib/python3.11/site-packages/scikit_learn.libs/libgomp-a34b3233.so.1.0.0",
+      "version": null
+    }
+  ],
+  "ridge_grid": [
+    0.001,
+    0.03,
+    1.0,
+    30.0
+  ],
+  "enet_alpha_max_fractions": [
+    0.9,
+    0.5,
+    0.1,
+    0.01
+  ],
+  "enet_l1_ratio": 0.5,
+  "enet_tol": 1e-08,
+  "enet_max_iter": 10000,
+  "enet_selection": "cyclic",
+  "enet_warm_start": true,
+  "enet_precompute": "target-observed-row centered Gram, unnormalized for sklearn",
+  "intercept": "unpenalized via target-specific observed-row centering",
+  "ridge_objective": "||yc-Xc*b||^2/(2*n_observed)+lambda*||b||^2/2",
+  "enet_objective": "||yc-Xc*b||^2/(2*n_observed)+lambda*(.5*||b||1+.25*||b||^2)",
+  "alpha_max": "max(abs(Xc.T@yc))/(n_observed*.5)",
+  "target_standardization": true
+}

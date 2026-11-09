@@ -1,0 +1,13 @@
+{
+  "auditor_sha256": "67afe2f6aa54a31aa70d727975e8f8fc76b87833dc5369198fde16b233d596ba",
+  "tests_sha256": "49e7580aa95e1622301a4018b54a0825e206fba5d94ed9ea54453c43997d4586",
+  "full_source_and_tests_read": true,
+  "groups_passed": 15,
+  "generated_complete_pipeline_replay": true,
+  "nonempty_production_polish_trace_replay": true,
+  "numerical_recurrence_corruption_rejected": true,
+  "transitive_auditor_import_closure_bound": true,
+  "reviewed_at": "2026-11-09T03:44:11.521259+00:00",
+  "reviewer": "root",
+  "no_blocker": true
+}

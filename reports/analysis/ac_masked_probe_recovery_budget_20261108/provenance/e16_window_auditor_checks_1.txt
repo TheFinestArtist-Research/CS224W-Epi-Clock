@@ -1,0 +1,18 @@
+test_6000_and_17000_seconds_accepted_but_larger_or_late_rejected (__main__.BudgetAuditChecks.test_6000_and_17000_seconds_accepted_but_larger_or_late_rejected)
+The amendment extends cumulative allowance while preserving the absolute deadline. ... ok
+test_all_scientific_asts_and_plan_bytes_identical (__main__.BudgetAuditChecks.test_all_scientific_asts_and_plan_bytes_identical)
+Every inherited function except provenance/runtime gates remains exact AST identity. ... ok
+test_budget_reset_wrong_helper_and_missing_provenance_rejected (__main__.BudgetAuditChecks.test_budget_reset_wrong_helper_and_missing_provenance_rejected)
+Budget metadata cannot relax helper identity or omit historical accounting. ... ok
+test_cli_bound_acceptance_without_scientific_execution (__main__.BudgetAuditChecks.test_cli_bound_acceptance_without_scientific_execution)
+CLI permits the new bound but rejects larger requests before execution. ... ok
+test_incomplete_and_failed_launcher_stop_before_original_inputs (__main__.BudgetAuditChecks.test_incomplete_and_failed_launcher_stop_before_original_inputs)
+No budget extension permits reading outcomes from an incomplete or failed run. ... ok
+test_modified_scientific_ast_rejected (__main__.BudgetAuditChecks.test_modified_scientific_ast_rejected)
+A changed scientific function cannot pass the continuity guard. ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.123s
+
+OK
+{"valid": true, "counts": {}, "elapsed_seconds": 0.0, "output": "/tmp/generated_no_output"}

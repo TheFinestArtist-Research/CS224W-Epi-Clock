@@ -1,0 +1,33 @@
+scope,group,arm,reference,n_units,mean_cohort_mae_difference,arm_wins,reference_wins,ties
+all,{},gate_in_S_warm,enet,15,-0.17568621052111363,9,6,0
+all,{},gate_out_S,mlp_S,15,0.06859265847227271,5,10,0
+all,{},gate_in_S_warm,mlp_S,15,-0.01965607784091136,3,3,9
+all,{},gate_out_S_warm,mlp_S_warm,15,-0.009380779298329322,5,2,8
+all,{},gate_in_S_warm,mlp_S_warm,15,-0.039894199245571,4,3,8
+all,{},gate_out_S,gate_out_rewired_S,15,0.018209620154553186,6,9,0
+all,{},gate_out_S_warm,gate_out_rewired_S_warm,15,0.006745052675071713,4,3,8
+all,{},gate_in_S_warm,gate_in_S,15,-0.08803536176165766,12,3,0
+seed,"{""seed"": ""0""}",gate_in_S_warm,enet,5,-0.36008969301135696,4,1,0
+seed,"{""seed"": ""0""}",gate_out_S,mlp_S,5,0.0828151917923993,1,4,0
+seed,"{""seed"": ""0""}",gate_in_S_warm,mlp_S,5,0.08213038051540193,0,2,3
+seed,"{""seed"": ""0""}",gate_out_S_warm,mlp_S_warm,5,-0.1245434625510586,3,0,2
+seed,"{""seed"": ""0""}",gate_in_S_warm,mlp_S_warm,5,-0.06047464661937685,2,1,2
+seed,"{""seed"": ""0""}",gate_out_S,gate_out_rewired_S,5,-0.006285758867992009,2,3,0
+seed,"{""seed"": ""0""}",gate_out_S_warm,gate_out_rewired_S_warm,5,-0.15994832823169913,3,0,2
+seed,"{""seed"": ""0""}",gate_in_S_warm,gate_in_S,5,-0.002140797146744067,3,2,0
+seed,"{""seed"": ""1""}",gate_in_S_warm,enet,5,-0.1848704604416814,4,1,0
+seed,"{""seed"": ""1""}",gate_out_S,mlp_S,5,0.017459918500374892,2,3,0
+seed,"{""seed"": ""1""}",gate_in_S_warm,mlp_S,5,-0.177358428786114,3,0,2
+seed,"{""seed"": ""1""}",gate_out_S_warm,mlp_S_warm,5,0.1753520790094072,1,2,2
+seed,"{""seed"": ""1""}",gate_in_S_warm,mlp_S_warm,5,-0.016516811511977546,1,2,2
+seed,"{""seed"": ""1""}",gate_out_S,gate_out_rewired_S,5,0.051250503756538016,2,3,0
+seed,"{""seed"": ""1""}",gate_out_S_warm,gate_out_rewired_S_warm,5,0.19298062276765843,0,3,2
+seed,"{""seed"": ""1""}",gate_in_S_warm,gate_in_S,5,-0.1949782461412167,5,0,0
+seed,"{""seed"": ""2""}",gate_in_S_warm,enet,5,0.017901521889697493,1,4,0
+seed,"{""seed"": ""2""}",gate_out_S,mlp_S,5,0.10550286512404394,2,3,0
+seed,"{""seed"": ""2""}",gate_in_S_warm,mlp_S,5,0.03625981474797797,0,1,4
+seed,"{""seed"": ""2""}",gate_out_S_warm,mlp_S_warm,5,-0.07895095435333657,1,0,4
+seed,"{""seed"": ""2""}",gate_in_S_warm,mlp_S_warm,5,-0.0426911396053586,1,0,4
+seed,"{""seed"": ""2""}",gate_out_S,gate_out_rewired_S,5,0.009664115575113551,2,3,0
+seed,"{""seed"": ""2""}",gate_out_S_warm,gate_out_rewired_S_warm,5,-0.012797136510744166,1,0,4
+seed,"{""seed"": ""2""}",gate_in_S_warm,gate_in_S,5,-0.06698704199701222,4,1,0

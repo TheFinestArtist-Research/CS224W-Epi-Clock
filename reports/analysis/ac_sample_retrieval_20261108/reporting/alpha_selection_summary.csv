@@ -1,0 +1,8 @@
+arm,n_units,alpha_zero_units,nonzero_alpha_units,selected_scoring_predictions_exact_baseline_units,nonzero_alpha_exact_scoring_baseline_units,multiple_minimum_tie_units,mean_prediction_change_mae_years_equal_unit_validation,mean_prediction_change_mae_years_equal_unit_scoring,maximum_prediction_change_years_scoring,selected_alpha_0_units,selected_alpha_0.02_units,selected_alpha_0.05_units,selected_alpha_0.1_units,selected_alpha_0.15_units,selected_alpha_0.2_units,selected_alpha_0.3_units,selected_alpha_0.5_units,selected_alpha_1_units
+mlp_S_global_target_mean__sel_pooled,15,8,7,8,0,0,0.20974744706033324,0.31227390387513282,3.2707838205890347,8,5,1,1,0,0,0,0,0
+mlp_S_knn32_cohort_mean_target__sel_pooled,15,9,6,9,0,0,0.23421729635855143,0.25692577948209516,4.4200090539672274,9,3,2,0,1,0,0,0,0
+mlp_S_knn32_mlp_pred__sel_pooled,15,5,10,5,0,0,0.30166480802311907,0.24860007482630195,8.276249246349062,5,4,4,1,0,0,0,1,0
+mlp_S_knn32_scalar_b_target__sel_pooled,15,7,8,7,0,0,0.13308540232171051,0.15691961003957114,9.1108238960035379,7,0,0,0,1,2,2,2,1
+mlp_S_knn32_target__sel_pooled,15,4,11,4,0,0,0.31006179299142994,0.29040663303825398,8.5179876366260725,4,5,4,1,0,0,0,1,0
+mlp_S_knn32_target_perm0__sel_pooled,15,9,6,9,0,0,0.2420469779071128,0.25944798514429229,4.7814990351346562,9,3,2,0,1,0,0,0,0
+mlp_S_knn32_target_perm1__sel_pooled,15,9,6,9,0,0,0.26353602625862033,0.3180525050636358,4.7222244061431837,9,2,3,0,1,0,0,0,0

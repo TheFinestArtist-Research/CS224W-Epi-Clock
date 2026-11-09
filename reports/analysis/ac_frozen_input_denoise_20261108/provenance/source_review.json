@@ -1,0 +1,14 @@
+{
+  "runner_sha256": "6937ddb099d5fd729198b09e4f4258af340d855d69a065c468218f9916f0a5a8",
+  "helper_sha256": "6de8bd69814f8a2ce4d37788d5ef68a5a1a234a69514c24fcefb1b039fc648c3",
+  "dependencies_sha256": "1c2d71133c9ba90db34901bd12421dd9c238e344b4e30aa6dbe2710cda34c6a5",
+  "plan_sha256": "5518ba8ba9e374aec624d72ae815e88ee857388a35a9b87e8533d59102093d1b",
+  "archive_sha256": "3f2b14700ea1d4a6882dcab6673df40a5f62fd3a3edd586b152535618e3231af",
+  "source_manifest_sha256": "4e3339ee52ec1a566252e0f9252cac216ad00724b288309fcc1f3236d782d486",
+  "source_files": 83,
+  "root_review": "Reviewed full numerical helper and core runner/data/selection/immutable-completion paths. No material issue found.",
+  "independent_integration_review": "Helper agent independently reviewed final runner6937ddb0; fitting-only helper and all40 validation candidates precede5 selected scoring transforms.",
+  "generated_check_scope": "17 helper math checks plus complete generated-unit E8 parity, scoring-label independence, exact off/minimum/tie handling, numeric states, actual main artifact schema, immutable output and completion drift rejection.",
+  "auditor_state": "Ready: root independent review and all8generatedtestgroups pass before fitting.",
+  "auditor_sha256": "c411a7dd54afcaf9f1d9dcb80e0ea2ed574e282d6d12e918efcccc60a9aadec4"
+}

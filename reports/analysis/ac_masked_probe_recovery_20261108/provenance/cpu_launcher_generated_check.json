@@ -1,0 +1,37 @@
+{
+  "status": "passed",
+  "generated_only": true,
+  "source_sha256": "37f9443eeba25d1d37f67bb66beab9d1229bfa745cb2144ad60c9b9eec90a81f",
+  "controller_elapsed_seconds": 1.2362935990095139,
+  "cases": [
+    {
+      "case": "success",
+      "passed": true,
+      "state": "completed",
+      "returncode": 0,
+      "launched": true
+    },
+    {
+      "case": "timeout",
+      "passed": true,
+      "state": "failed",
+      "returncode": 1,
+      "launched": true
+    },
+    {
+      "case": "source_drift",
+      "passed": true,
+      "state": "failed",
+      "returncode": 1,
+      "launched": false
+    },
+    {
+      "case": "launcher_drift",
+      "passed": true,
+      "state": "failed",
+      "returncode": 1,
+      "launched": false
+    }
+  ],
+  "artifacts": "/tmp/e16_cpu_guard_5malnu3p"
+}

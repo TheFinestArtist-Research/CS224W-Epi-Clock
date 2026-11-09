@@ -1,0 +1,8 @@
+{
+  "returncode": 1,
+  "elapsed_seconds": 1.612828446959611,
+  "stdout": "",
+  "stderr": "Traceback (most recent call last):\n  File \"/tmp/e16_exhaustion_generated_check.py\", line 81, in <module>\n    main()\n  File \"/tmp/e16_exhaustion_generated_check.py\", line 37, in main\n    runtime = diagnostic.verify_runtime(json.loads(config.read_text())['environment'])\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_masked_probe_recovery_polished_20261108/diagnose_exhaustion.py\", line 104, in verify_runtime\n    require(len(matches) == 1, \"known numerical library is missing or ambiguous\")\n  File \"/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_masked_probe_recovery_polished_20261108/diagnose_exhaustion.py\", line 39, in require\n    raise ValueError(message)\nValueError: known numerical library is missing or ambiguous\n",
+  "generated_only": true,
+  "bound_seconds": 30
+}

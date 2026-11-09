@@ -1,0 +1,16 @@
+{
+  "generated_only": true,
+  "returncode": 0,
+  "elapsed_seconds": 0.31184143299469724,
+  "wall_bound_seconds": 60,
+  "command": [
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/bin/python",
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_masked_probe_recovery_active_20261108/test_audit.py",
+    "InheritedNumericalChecks",
+    "ActiveTraceChecks",
+    "-v"
+  ],
+  "audit_sha256": "2f6f8983dc420c2523f315232cba55081ead0662c5756973c73e8e3d918b7839",
+  "test_sha256": "a72698e55bfd95aa40fbab2871f44742f9ec69e469f006a5304fd248d8845849",
+  "output_path": "/tmp/e16_active_auditor_checks_run1.txt"
+}

@@ -1,0 +1,60 @@
+{
+  "auditor_path": "/home/anna_intercellular_ai/DBDS/agent_runs/codex_e16_audit_closure_20261108/reports/analysis/ac_masked_probe_recovery_20261108/audit.py",
+  "auditor_sha256": "e0a9673b7f8db4d98d230af7c076e001f588a49d05d0dfc419400ec196d0aeb0",
+  "config_sha256": "c7d29bc48b0f02a9edf78905123d461627cfa6e59157586b52454a52209db98e",
+  "environment": {
+    "blas_threads": 4,
+    "packages": {
+      "numpy": "2.4.6",
+      "scikit-learn": "1.7.2",
+      "scipy": "1.17.1",
+      "threadpoolctl": "3.7.0"
+    },
+    "threadpools": [
+      {
+        "architecture": "SkylakeX",
+        "filepath": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/lib/python3.11/site-packages/scipy.libs/libscipy_openblas-6cdc3b4a.so",
+        "internal_api": "openblas",
+        "num_threads": 4,
+        "prefix": "libscipy_openblas",
+        "threading_layer": "pthreads",
+        "user_api": "blas",
+        "version": "0.3.30"
+      },
+      {
+        "filepath": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/lib/python3.11/site-packages/scikit_learn.libs/libgomp-a34b3233.so.1.0.0",
+        "internal_api": "openmp",
+        "num_threads": 4,
+        "prefix": "libgomp",
+        "user_api": "openmp",
+        "version": null
+      },
+      {
+        "architecture": "SkylakeX",
+        "filepath": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/lib/python3.11/site-packages/numpy.libs/libscipy_openblas64_-32a4b2a6.so",
+        "internal_api": "openblas",
+        "num_threads": 4,
+        "prefix": "libscipy_openblas",
+        "threading_layer": "pthreads",
+        "user_api": "blas",
+        "version": "0.3.31.188.0"
+      }
+    ]
+  },
+  "failed_run": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/masked_probe_context_ac_codex_e16_smoke_20261108",
+  "fitting_cache_sha256": "0fed50bfcdc03957e91e2db56fc6e5801b6c143a3fe8450eb7f68ec939638c51",
+  "fitting_raw_array_sha256": "463ba71e5dbb77a04d036b0420263cfbbaa0e14bef6bc51f99c99122f2d06afe",
+  "helper_path": "/home/anna_intercellular_ai/DBDS/agent_runs/codex_e16_audit_closure_20261108/src/masked_probe_ac.py",
+  "helper_sha256": "b5588673049a618caa13dfde69ce82221d8310149da8259cc4d79c676a34d0ed",
+  "input_verification": "saved fitting cache file and every array match pinned input manifest plus frozen source provenance",
+  "inputs_sha256": "38265d46a864c0afdf92412d7ba648b84213aa4ee62238f8ef7e3e6a661c29a8",
+  "masks_sha256": "a619df13825f0aea8f379ef56d8256c79e03283dca59dc2f9ffa98feb831f650",
+  "objective_or_solver_settings_changed": false,
+  "original_source_cells_reloaded": false,
+  "pca_refitted": false,
+  "plan_sha256": "d9fa3e8633430ac9b0da8444dd1cc0be5b5e591ecbac9692f28c569e39631043",
+  "reference_sha256": "812fd9ef4d1b32f0d3c203e4119b81e206f1643b54414235d0bd9786096e22f4",
+  "runner_sha256": "3b76a97915b0d575d8a4cdfef6aaa3152f654619a97d5d93a2e4f5c6faafa690",
+  "script_sha256": "914ba5f505313e4edec3b25b38f563375687a1facdffb28de826218d4f529568",
+  "validation_or_scoring_caches_opened": false
+}

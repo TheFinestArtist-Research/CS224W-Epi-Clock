@@ -1,0 +1,21 @@
+{
+  "check_count": 10,
+  "checks": [
+    "real CD acceptance and independent signed full-objective/gap expression",
+    "one signed solve after one CD call certifies; reported warning/gap cannot substitute",
+    "exact tied boundary removal and maximal inactive ties use permuted global IDs",
+    "exact stationary admission/reuse passes; one-ulp H=2I stationary movement fails strict guard",
+    "wrong zero-entrant direction, repeated-state guard and finite refinement cap are fatal",
+    "negative quadratic descent and direct objective nonincrease are independent mandatory guards",
+    "invalid IDs, nonfinite coefficients, factorization errors and non-CD warnings fail closed",
+    "complete fixed four-alpha path begins at zero and reuses accepted coefficients",
+    "multi-target nonempty active ragged offsets/acceptance links; unchanged non-EN states exactly match",
+    "all10 inherited observed-target/masking/PCA/rewire/portable-query checks pass"
+  ],
+  "elapsed_seconds": 2.69079409702681,
+  "generated_only": true,
+  "helper_sha256": "de7115992250a93175cbcac26fe8cbab5df7704693b8999bf599fece5082faa7",
+  "plan_sha256": "cb07f1215e479842b2b4a1e373c654c1d0bd70e78ba36af5ca83acbde20173f9",
+  "test_sha256": "f36fee44f5dda2db21428656234fdedb8279d5ae3d06bef0506c40ad9133c053",
+  "valid": true
+}

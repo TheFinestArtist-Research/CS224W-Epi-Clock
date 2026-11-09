@@ -1,0 +1,41 @@
+{
+  "created_at": "2026-11-08T23:46:18.625028+00:00",
+  "argv": [
+    "/home/anna_intercellular_ai/venvs/cs224w/bin/python",
+    "/home/anna_intercellular_ai/DBDS/agent_runs/codex_argon_e11_20261108/gpu_job.py",
+    "--snapshot",
+    "/home/anna_intercellular_ai/DBDS/agent_runs/codex_argon_e11_20261108",
+    "--job-id",
+    "e11_full",
+    "--deadline",
+    "2026-11-09T08:58:46Z",
+    "--max-seconds",
+    "3543",
+    "--python",
+    "/home/anna_intercellular_ai/venvs/cs224w/bin/python",
+    "--data",
+    "/home/anna_intercellular_ai/DBDS/Data",
+    "--",
+    "src/composition_interaction_ac.py",
+    "--device",
+    "cuda",
+    "--out-tag",
+    "_ac_codex_e11_20261108",
+    "--expected-script-sha256",
+    "4ecfce429bbebf6ab31bf62ec23edecfbda8cd4ccdf3a7871bc361341652a3bc",
+    "--expected-dependencies-sha256",
+    "1c25a0bc4e00e75694536d8ab9bfaced65dc8fa67543c3729a1543992110d75f"
+  ],
+  "ssh_command": "'ssh' '-i' '/home/anna_intercellular_ai/.ssh/google_compute_engine' '-o' 'IdentitiesOnly=yes' '-o' 'BatchMode=yes' '-o' 'ConnectTimeout=10' '-o' 'StrictHostKeyChecking=yes' '-o' 'UserKnownHostsFile=/home/anna_intercellular_ai/.ssh/google_compute_known_hosts' '-o' 'HostKeyAlias=compute.9148964888276865167' 'cs224w-gpu' ''\\''/home/anna_intercellular_ai/venvs/cs224w/bin/python'\\'' '\\''/home/anna_intercellular_ai/DBDS/agent_runs/codex_argon_e11_20261108/gpu_job.py'\\'' '\\''--snapshot'\\'' '\\''/home/anna_intercellular_ai/DBDS/agent_runs/codex_argon_e11_20261108'\\'' '\\''--job-id'\\'' '\\''e11_full'\\'' '\\''--deadline'\\'' '\\''2026-11-09T08:58:46Z'\\'' '\\''--max-seconds'\\'' '\\''3543'\\'' '\\''--python'\\'' '\\''/home/anna_intercellular_ai/venvs/cs224w/bin/python'\\'' '\\''--data'\\'' '\\''/home/anna_intercellular_ai/DBDS/Data'\\'' '\\''--'\\'' '\\''src/composition_interaction_ac.py'\\'' '\\''--device'\\'' '\\''cuda'\\'' '\\''--out-tag'\\'' '\\''_ac_codex_e11_20261108'\\'' '\\''--expected-script-sha256'\\'' '\\''4ecfce429bbebf6ab31bf62ec23edecfbda8cd4ccdf3a7871bc361341652a3bc'\\'' '\\''--expected-dependencies-sha256'\\'' '\\''1c25a0bc4e00e75694536d8ab9bfaced65dc8fa67543c3729a1543992110d75f'\\'''",
+  "max_seconds": 3543,
+  "deadline": "2026-11-09T08:58:46Z",
+  "runtime_estimate_seconds": 844.8,
+  "estimate_basis": "15 times 56.32-second smoke; smoke has largest inherited S=877, conservative estimate but not a guarantee. Fixed cap enforced independently.",
+  "smoke_resources": {
+    "peak_process_rss_bytes": 8642686976,
+    "torch_cuda_peak_allocated_bytes": 96720384,
+    "torch_cuda_peak_reserved_bytes": 1688207360,
+    "elapsed_seconds": 49.347189110005274
+  },
+  "memory_available_bytes_before_full": 87314247680
+}

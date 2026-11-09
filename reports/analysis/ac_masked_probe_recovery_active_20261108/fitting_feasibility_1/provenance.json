@@ -1,0 +1,190 @@
+{
+  "captured_coefficients_loaded": false,
+  "dependencies_sha256": "59461ed5dac31c14d6521fa962e3c927a5d7fe9dd502d0401889a36d81d7d173",
+  "fitting_preparation": {
+    "actual_paths": {
+      "auditor_path": "/home/anna_intercellular_ai/DBDS/agent_runs/codex_argon_e16_active_20261108/reports/analysis/ac_masked_probe_recovery_20261108/audit.py",
+      "failed_run": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/masked_probe_polished_context_ac_codex_e16_smoke_20261108",
+      "helper_path": "/home/anna_intercellular_ai/DBDS/agent_runs/codex_argon_e16_active_20261108/src/masked_probe_polished_ac.py",
+      "plan": "/home/anna_intercellular_ai/DBDS/agent_runs/codex_argon_e16_active_20261108/reports/analysis/ac_masked_probe_recovery_polished_20261108/PLAN.md",
+      "raw_fit": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/masked_probe_polished_context_ac_codex_e16_smoke_20261108/artifacts/s0_f0/raw_fit.npz",
+      "reference": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/masked_probe_polished_context_ac_codex_e16_smoke_20261108/artifacts/s0_f0/reference.npz"
+    },
+    "auditor_sha256": "e0a9673b7f8db4d98d230af7c076e001f588a49d05d0dfc419400ec196d0aeb0",
+    "blas_threads": 4,
+    "config_sha256": "481413ea5a472884da1af2ebe30c60f5a035377b1c3cc3f8410070741973b382",
+    "environment": {
+      "CUDA_VISIBLE_DEVICES": "",
+      "additional_loaded_pools_allowed": true,
+      "blas_threads": 4,
+      "cpu_affinity": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "device": "cpu",
+      "known_pool_entries_matched": 1,
+      "packages": {
+        "numpy": "2.4.6",
+        "scikit-learn": "1.7.2",
+        "scipy": "1.17.1",
+        "threadpoolctl": "3.7.0"
+      },
+      "python": "3.11.2",
+      "threadpools": [
+        {
+          "filepath": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/lib/python3.11/site-packages/scikit_learn.libs/libgomp-a34b3233.so.1.0.0",
+          "internal_api": "openmp",
+          "num_threads": 4,
+          "prefix": "libgomp",
+          "user_api": "openmp",
+          "version": null
+        },
+        {
+          "architecture": "SkylakeX",
+          "filepath": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/lib/python3.11/site-packages/scipy.libs/libscipy_openblas-6cdc3b4a.so",
+          "internal_api": "openblas",
+          "num_threads": 4,
+          "prefix": "libscipy_openblas",
+          "threading_layer": "pthreads",
+          "user_api": "blas",
+          "version": "0.3.30"
+        },
+        {
+          "architecture": "SkylakeX",
+          "filepath": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/lib/python3.11/site-packages/numpy.libs/libscipy_openblas64_-32a4b2a6.so",
+          "internal_api": "openblas",
+          "num_threads": 4,
+          "prefix": "libscipy_openblas",
+          "threading_layer": "pthreads",
+          "user_api": "blas",
+          "version": "0.3.31.188.0"
+        }
+      ]
+    },
+    "failed_smoke_command": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/bin/python /home/anna_intercellular_ai/DBDS/agent_runs/codex_argon_e16_polished_20261108/src/masked_probe_polished_context_ac.py --scope smoke --out /home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/masked_probe_polished_context_ac_codex_e16_smoke_20261108 --e14-run /home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/sample_retrieval_context_ac_codex_e14_20261108 --e14-audit /home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_sample_retrieval_20261108/full_audit/audit.json --e14-launcher-status /home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_learned_retrieval_20261108/provenance/e14_parent_launcher_status.json --input-metadata /home/anna_intercellular_ai/DBDS/agent_runs/codex_argon_e16_polished_20261108/reports/analysis/ac_masked_probe_recovery_20261108/provenance/original_input_metadata.json --processed-dir /home/anna_intercellular_ai/DBDS/Data/processed --expected-script-sha256 221357f6097026d083106f314a64908d826b31abe749e386508f9d186acba8e8 --expected-dependencies-sha256 fb4bca8bfacbccf64d7027c475a433fd9e6a59f4ac57d58408a241f7910acbfa",
+    "failed_smoke_created_at": "2026-11-09T03:45:01.997636+00:00",
+    "failed_smoke_run": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/masked_probe_polished_context_ac_codex_e16_smoke_20261108",
+    "failure_sha256": "4bd678c401c9274c3f6706ff5643c5c16fa56b234647eb842936e8e5ffff56a8",
+    "helper_sha256": "85ed4a8d540e0c26a855fa90a40f6f10b53a86a9f9de00b6d28078a7d6cf742d",
+    "independent_fitting_moments_verified": true,
+    "masks_sha256": "a619df13825f0aea8f379ef56d8256c79e03283dca59dc2f9ffa98feb831f650",
+    "no_PCA_ridge_or_graph_fit": true,
+    "no_query_caches_or_outcomes_read": true,
+    "original_and_revised_smokes_incomplete": true,
+    "original_helper_sha256": "b5588673049a618caa13dfde69ce82221d8310149da8259cc4d79c676a34d0ed",
+    "packages": {
+      "numpy": "2.4.6",
+      "scikit-learn": "1.7.2",
+      "scipy": "1.17.1",
+      "threadpoolctl": "3.7.0"
+    },
+    "plan_sha256": "b69d91ccea9f230d367198d13b34a41d477c362b7126cd0bb414bb255f4d0c18",
+    "raw_fit_sha256": "0fed50bfcdc03957e91e2db56fc6e5801b6c143a3fe8450eb7f68ec939638c51",
+    "read_allowlist": [
+      "config.json",
+      "failure.json",
+      "masks.jsonl",
+      "raw_fit.npz",
+      "reference.npz",
+      "pinned source closure"
+    ],
+    "reference_sha256": "812fd9ef4d1b32f0d3c203e4119b81e206f1643b54414235d0bd9786096e22f4",
+    "runtime_matches_failed_smoke": true,
+    "script_sha256": "06cfce3ccda6e2661e5d3fe06cf2ed3831a0b46ea43044a1220f9ff8593302be",
+    "source_sha256_from_failed_smoke": {
+      "config.py": "23ecb2aa9c1d57dcdb917de11f7dc55c6a81b87b39680cb24ebf948d0ff64bf7",
+      "masked_probe_ac.py": "b5588673049a618caa13dfde69ce82221d8310149da8259cc4d79c676a34d0ed",
+      "masked_probe_polished_ac.py": "85ed4a8d540e0c26a855fa90a40f6f10b53a86a9f9de00b6d28078a7d6cf742d",
+      "masked_probe_polished_context_ac.py": "221357f6097026d083106f314a64908d826b31abe749e386508f9d186acba8e8"
+    },
+    "threadpools": [
+      {
+        "filepath": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/lib/python3.11/site-packages/scikit_learn.libs/libgomp-a34b3233.so.1.0.0",
+        "internal_api": "openmp",
+        "num_threads": 4,
+        "prefix": "libgomp",
+        "user_api": "openmp",
+        "version": null
+      },
+      {
+        "architecture": "SkylakeX",
+        "filepath": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/lib/python3.11/site-packages/scipy.libs/libscipy_openblas-6cdc3b4a.so",
+        "internal_api": "openblas",
+        "num_threads": 4,
+        "prefix": "libscipy_openblas",
+        "threading_layer": "pthreads",
+        "user_api": "blas",
+        "version": "0.3.30"
+      },
+      {
+        "architecture": "SkylakeX",
+        "filepath": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/lib/python3.11/site-packages/numpy.libs/libscipy_openblas64_-32a4b2a6.so",
+        "internal_api": "openblas",
+        "num_threads": 4,
+        "prefix": "libscipy_openblas",
+        "threading_layer": "pthreads",
+        "user_api": "blas",
+        "version": "0.3.31.188.0"
+      }
+    ]
+  },
+  "input_pins": {
+    "exhaustion_summary": {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_masked_probe_recovery_polished_20261108/exhaustion_capture_1/diagnostic_summary.json",
+      "sha256": "60f5de43272cba0aafb90cee5a60e75e220b6b0486b4ce741c91993eb328ead4"
+    },
+    "failed_run/config.json": {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/masked_probe_polished_context_ac_codex_e16_smoke_20261108/config.json",
+      "sha256": "481413ea5a472884da1af2ebe30c60f5a035377b1c3cc3f8410070741973b382"
+    },
+    "failed_run/failure.json": {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/masked_probe_polished_context_ac_codex_e16_smoke_20261108/failure.json",
+      "sha256": "4bd678c401c9274c3f6706ff5643c5c16fa56b234647eb842936e8e5ffff56a8"
+    },
+    "failed_run/masks.jsonl": {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/masked_probe_polished_context_ac_codex_e16_smoke_20261108/masks.jsonl",
+      "sha256": "a619df13825f0aea8f379ef56d8256c79e03283dca59dc2f9ffa98feb831f650"
+    },
+    "first_capture_summary": {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_masked_probe_recovery_20261108/fitting_diagnostic_2/diagnostic_summary.json",
+      "sha256": "4b0839852ec079795113eef4d4f004e96ede21fc4cacefbae0bead33815c61c0"
+    },
+    "first_capture_warning": {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_masked_probe_recovery_20261108/fitting_diagnostic_2/first_warning.json",
+      "sha256": "67e6f58e575eb98514549468c602f6fcd6ccee1466ac6d501a66f47389fe9976"
+    },
+    "plan": {
+      "path": "/home/anna_intercellular_ai/DBDS/agent_runs/codex_argon_e16_active_20261108/reports/analysis/ac_masked_probe_recovery_active_20261108/PLAN.md",
+      "sha256": "cb07f1215e479842b2b4a1e373c654c1d0bd70e78ba36af5ca83acbde20173f9"
+    },
+    "prior_plan": {
+      "path": "/home/anna_intercellular_ai/DBDS/agent_runs/codex_argon_e16_active_20261108/reports/analysis/ac_masked_probe_recovery_polished_20261108/PLAN.md",
+      "sha256": "b69d91ccea9f230d367198d13b34a41d477c362b7126cd0bb414bb255f4d0c18"
+    },
+    "raw_fit": {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/masked_probe_polished_context_ac_codex_e16_smoke_20261108/artifacts/s0_f0/raw_fit.npz",
+      "sha256": "0fed50bfcdc03957e91e2db56fc6e5801b6c143a3fe8450eb7f68ec939638c51"
+    },
+    "reference": {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/masked_probe_polished_context_ac_codex_e16_smoke_20261108/artifacts/s0_f0/reference.npz",
+      "sha256": "812fd9ef4d1b32f0d3c203e4119b81e206f1643b54414235d0bd9786096e22f4"
+    }
+  },
+  "no_query_caches_or_outcomes_read": true,
+  "plan_sha256": "cb07f1215e479842b2b4a1e373c654c1d0bd70e78ba36af5ca83acbde20173f9",
+  "source_sha256": {
+    "reports/analysis/ac_complementary_graph_20261108/audit.py": "f024f0c26a5352a6b7f3afafc371522ea2d281f12d894c865fc2b8c45bfaecd8",
+    "reports/analysis/ac_graph_interaction_20261108/audit.py": "ce590c21bbe199f0a14f743dba8d301d8ed6d04ad0b1c4b71265b2c25da253b8",
+    "reports/analysis/ac_learned_retrieval_20261108/audit.py": "0cee5ea3a33889e85593d590642b6d5669a0334124019936fb1a7b5afc9cf2e2",
+    "reports/analysis/ac_masked_probe_recovery_20261108/audit.py": "e0a9673b7f8db4d98d230af7c076e001f588a49d05d0dfc419400ec196d0aeb0",
+    "reports/analysis/ac_masked_probe_recovery_active_20261108/diagnose_two_targets.py": "2a5a841ccb120f4757ca2e96562bd2fce0f832c32b7cd7b1c8a4541ecf0756fa",
+    "reports/analysis/ac_masked_probe_recovery_polished_20261108/diagnose_exhaustion.py": "06cfce3ccda6e2661e5d3fe06cf2ed3831a0b46ea43044a1220f9ff8593302be",
+    "reports/analysis/ac_sample_retrieval_20261108/audit.py": "b72e0c07530db9281b47cb8ed3f81505812d0b321c7866f23be9214c463d3768",
+    "src/diagnose_masked_probe_active_ac.py": "b94825643964ae9483602f9ce365e381a6b3a7179bf9749df1ddead77d07689b",
+    "src/masked_probe_ac.py": "b5588673049a618caa13dfde69ce82221d8310149da8259cc4d79c676a34d0ed",
+    "src/masked_probe_active_ac.py": "de7115992250a93175cbcac26fe8cbab5df7704693b8999bf599fece5082faa7",
+    "src/masked_probe_polished_ac.py": "85ed4a8d540e0c26a855fa90a40f6f10b53a86a9f9de00b6d28078a7d6cf742d"
+  }
+}

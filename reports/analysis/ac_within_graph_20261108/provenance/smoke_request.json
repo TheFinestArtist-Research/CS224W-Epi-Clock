@@ -1,0 +1,43 @@
+{
+  "job_id": "e9_smoke",
+  "max_seconds": 600,
+  "argv": [
+    "/home/anna_intercellular_ai/venvs/cs224w/bin/python",
+    "/home/anna_intercellular_ai/DBDS/agent_runs/codex_argon_e9_20261108/gpu_job.py",
+    "--snapshot",
+    "/home/anna_intercellular_ai/DBDS/agent_runs/codex_argon_e9_20261108",
+    "--job-id",
+    "e9_smoke",
+    "--deadline",
+    "2026-11-09T04:49:59Z",
+    "--max-seconds",
+    "600",
+    "--python",
+    "/home/anna_intercellular_ai/venvs/cs224w/bin/python",
+    "--data",
+    "/home/anna_intercellular_ai/DBDS/Data",
+    "--",
+    "src/within_graph_context_ac.py",
+    "--device",
+    "cuda",
+    "--seeds",
+    "0",
+    "--folds",
+    "0",
+    "--out-tag",
+    "_ac_codex_e9_smoke_20261108",
+    "--expected-script-sha256",
+    "51aebc1a56bb4df551da39c1a88e6d572a94d365a727850132634e646a3c045a",
+    "--expected-dependencies-sha256",
+    "4ce7f0f9964983d29c82530f26e64e3a4d609f337634223abc6978438d225254"
+  ],
+  "aggregate_runtime_cap_seconds": 1800,
+  "source_manifest_sha256": "fa1c4b69fd0caad6f32f172b24f42f8efc92526fbc2fef07f32a2136ea791c1f",
+  "remote_environment": {
+    "python": "/home/anna_intercellular_ai/venvs/cs224w/bin/python",
+    "numpy": "2.4.6",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "CS224W_DATA": "/home/anna_intercellular_ai/DBDS/Data"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "analysis_date_utc": "2026-11-08",
+  "scope": "Exploratory fixed-contrast transfer analysis of completed E2; no new training or recipe selection",
+  "source_experiment_sha256": "acb5263090eb0cac9fddf38533075c5c8542fe8e67a50f58de0235a5aaf4c8cd",
+  "source_files": {
+    "results/selection_metric_ac_argon_codex_e2_20261108/config.json": "77541e43e0c21d733933b640589d17668e125a4029fe888425d9eb1bcb34aa1f",
+    "results/selection_metric_ac_argon_codex_e2_20261108/units.csv": "fa079942d4e43d038717e084b1b746e694e3a257ffeb789cd5db9ade4326f4c6",
+    "results/selection_metric_ac_argon_codex_e2_20261108/predictions.csv.gz": "c3418c005266b98e9cfe3c9801edae72f9db6bd7d96346a1981eb258a189c63c"
+  },
+  "analysis_script_sha256": "284c367cbd024666c6f1aa2a6bba3169c3e0fb9dc9ae63ef7a85cd29487b3763",
+  "gain_definition": "MLP-S MAE minus candidate MAE; positive favors candidate",
+  "difference_definition": "candidate MAE minus MLP-S MAE; positive means candidate worse",
+  "sign_tolerance_years": 1e-10,
+  "gcn_primary_numerical_repeat": 0,
+  "gcn_sensitivity_numerical_repeat": 1,
+  "n_overlapping_units": 15,
+  "n_unit_contrasts": 480,
+  "n_summary_contrasts": 32,
+  "no_inferential_tests_or_ci": true,
+  "no_oracle_selection": true
+}

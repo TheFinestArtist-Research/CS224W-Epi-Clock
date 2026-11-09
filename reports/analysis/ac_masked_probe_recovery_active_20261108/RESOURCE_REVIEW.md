@@ -1,0 +1,13 @@
+# Resource review before any active-set comparison
+
+The fixed-support recipe cannot complete the current comparison: a required candidate exhausted its fixed solver limit. No reconstruction accuracy was produced. This note summarizes the independent read-only assessment by `e12_result_report`; it does not assert that a revised solver will fit the budget.
+
+The completed fitting-only diagnostic took 301.305 seconds internally: 291 certified candidates used 240.398 seconds, the failed candidate and exception capture used 48.879 seconds, and preparation/Gram/logging/serialization used 12.027 seconds. The launcher charged 301.78 seconds. The 72 complete four-penalty targets averaged 3.335 seconds (median 1.739; maximum 23.552). The weakest penalty accounted for 88.36% of successful candidate time. This is an ordered, nonrandom successful prefix that excludes the unresolved failure and all graph/ridge/PCA/query/audit work.
+
+Multiplying that mean by 2,037 target-panel tasks gives roughly 6,794 seconds for EN alone; a speculative fitting-row adjustment gives 6,570 seconds. Neither number is a bound or a full-run prediction. The shared 5,400-second allocation has 4,547.739192 seconds remaining after the diagnostic. Even reserving only 600 seconds for auditing and zero for every other operation would require EN below 1.938 seconds per target, about 1.72 times faster than the observed prefix.
+
+There are 15 reference/PCA fits, 45 panel fits, 703 validation targets and 1,334 scoring targets. The runner permits up to about 24.05 million row-wise regression reductions before mean/fallback shortcuts, and auditing replays numerical traces. Their runtime remains unmeasured because neither smoke reached prediction. The 7.35 target-count ratio must not multiply total smoke runtime; per-unit and query overhead have different scaling.
+
+The proposed solver can reduce repeated CD blocks and reuse the existing full Gram/cross inside restricted solves. Existing CD already precomputes a Gram; that alone is not a new optimization. Query vectorization or shared PCA decomposition caches remain unimplemented separate proposals. The complete revised smoke and its audit must supply timings before a full launch decision. Exhaustion of the original cumulative cap leaves the comparison incomplete; it does not permit a smaller scientific scope or accuracy interpretation.
+
+Evidence: `../ac_masked_probe_recovery_polished_20261108/exhaustion_capture_1/diagnostic_summary.json` (SHA256 `60f5de43272cba0aafb90cee5a60e75e220b6b0486b4ce741c91993eb328ead4`) and `prefix_progress.jsonl` (SHA256 prefix `4c2f1f3971d884df`). No query outcomes were inspected for this assessment.

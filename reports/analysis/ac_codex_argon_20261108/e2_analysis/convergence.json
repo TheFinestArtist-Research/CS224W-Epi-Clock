@@ -1,0 +1,10 @@
+{
+  "distinct_full_fit_alpha_paths": 15,
+  "alpha_values_per_path": 40,
+  "total_full_fit_alpha_solutions": 600,
+  "unconverged_full_fit_alpha_solutions": 1,
+  "paths_with_any_unconverged_solution": 1,
+  "selector_outputs_with_unconverged_chosen_alpha": 0,
+  "max_chosen_relative_gap": 9.953224071068689e-05,
+  "max_any_path_relative_gap": 0.00016344485629815608
+}

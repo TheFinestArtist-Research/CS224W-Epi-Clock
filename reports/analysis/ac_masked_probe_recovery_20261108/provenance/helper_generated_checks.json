@@ -1,0 +1,21 @@
+{
+  "check_count": 10,
+  "checks": [
+    "observed fitting moments, exact constants, tiny SD and predictor mean fill",
+    "target-specific observed rows, direct Pearson math and independent ridge least squares",
+    "ElasticNet alpha_max, independent cold-start fit, objective and realized support",
+    "simple rewires preserve source usage and target degree, fixed attempts and unchanged graphs",
+    "every candidate: exact means/fallbacks, co-masked query exclusion and batch/permutation/layout independence",
+    "conditional PCA observed-only least squares/ridge, rank-deficient cutoff and empty exact means",
+    "lossless numeric/Unicode NPZ replay without fitting matrices or Reference object",
+    "exact correlation ties at16 boundary use global column index, constants stay isolated",
+    "zero PCA spectrum, exact-zero correlations and alpha_max0 mean routes",
+    "invalid observed betas, empty fitting columns, overlapping masks/rows and wrong query vocabulary fail"
+  ],
+  "elapsed_seconds": 2.080511751002632,
+  "generated_only": true,
+  "plan_sha256": "d9fa3e8633430ac9b0da8444dd1cc0be5b5e591ecbac9692f28c569e39631043",
+  "source_sha256": "b5588673049a618caa13dfde69ce82221d8310149da8259cc4d79c676a34d0ed",
+  "success": true,
+  "test_sha256": "5dac98adcba10be61ab520bade3b395280cd8b9af98580a0323657c8ffcfc0cd"
+}

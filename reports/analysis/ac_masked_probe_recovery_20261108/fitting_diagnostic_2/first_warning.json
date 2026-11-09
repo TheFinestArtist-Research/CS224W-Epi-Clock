@@ -1,0 +1,84 @@
+{
+  "X_centered_sha256": "c8fc41df203766e6063e635dd2876600a401b60c01e43545f91c92613724c16c",
+  "alpha": 0.009869547744179974,
+  "alpha_max": 0.9869547744179974,
+  "attempt": 11,
+  "candidate_index": 4,
+  "coefficient_array_hashes": {
+    "available_global_columns": "818adaa91cbced19d2d0f219fdc9dab5db090763a3e7dc5012a0a0435d99bae9",
+    "available_positions": "d0a113e99ed86f5bfd43863d68fc9288df895fe82d573c0fa3aaed0bc058ec63",
+    "coefficient": "6068684aad6f79d6f4549fcbcfda97b7e7a1d12170e6aae8574768a63ac75658",
+    "fit_observed_rows": "9b195e198f4231edc4e236a76525b54fefab031d9914d45855a873fc44afa9fa",
+    "initial_coefficient": "0b59b3fbf51f7cb55bc0c12625e7ef2a3771a6a83a4eab75223317a4b9c45989",
+    "intercept": "e5fd35703086d5d3c68beee9c2bed6ee8a7e6cf3502c995a98bc49f439d583dd",
+    "source_center": "2fe0e008ce894df83c9eaf7f5da45688489976b9b849a882cbcb9c94aa824282",
+    "target_center": "b497e59e70cf11bdad2ae47d3abb8c07c4acc3a867f8a61bc2317f4795244ded",
+    "target_observed": "45a19c71a920a7933fbea6ec48610c5e0fc5d889fce3c9e627cf8aab881ea31e",
+    "target_y_centered": "f5f38748b56ee5e63136301d1d940c8b8278270b179204214ddad989489041d4"
+  },
+  "coefficient_artifact_sha256": "cdb5333a3efd533c16a7134c0cfae74b87fe08ff1c9afc15e5f8262ebf84b96d",
+  "declared_dual_gap_upper": 1.0100999999999997e-08,
+  "declared_independent_gap_pass": false,
+  "declared_intercept_pass": true,
+  "declared_kkt_pass": true,
+  "declared_sklearn_gap_pass": false,
+  "elapsed_before_fit_seconds": 16.270046516961884,
+  "fit_elapsed_seconds": 34.076526277989615,
+  "fraction": 0.01,
+  "fresh_gram_optimality": {
+    "coefficient_squared_norm": 0.23548085784308698,
+    "dual_gap": 2.435993113494914e-07,
+    "dual_norm_unnormalized": 19.99087798760929,
+    "dual_scale": 0.9999945459237547,
+    "kkt_max_abs": 2.6914779746936568e-08,
+    "residual_squared_norm_by_subtraction": 1834.910030546426
+  },
+  "group_id": 1,
+  "independent_optimality": {
+    "dual_gap": 2.4359931036287005e-07,
+    "dual_gap_upper": 1.0100999999999997e-08,
+    "fit_data_loss": 0.2264761824915361,
+    "fit_objective": 0.27168306904407086,
+    "fit_penalty": 0.045206886552534756,
+    "intercept_gradient_abs": 1.4908944097657e-17,
+    "kkt_max_abs": 2.6914779647189968e-08,
+    "nonzero_count": 599
+  },
+  "iterations": 50000,
+  "matrix_diagnostics": {
+    "direct_residual_squared_norm": 1834.9100305464253,
+    "fresh_cross_sha256": "31cf98dd7955f3ea52b2f6b408ab309e7620912d7a707d3101a5e441ec3472c9",
+    "fresh_gram_sha256": "86d9125f59858000aeecaef9c7a4841af3a69a033f9095ba2ecd2ddd2f74fd39",
+    "fresh_minus_production_gram_frobenius": 0.0,
+    "fresh_minus_production_gram_max_abs": 0.0,
+    "production_gram_sha256": "86d9125f59858000aeecaef9c7a4841af3a69a033f9095ba2ecd2ddd2f74fd39",
+    "y_squared_norm": 4051.0
+  },
+  "n_observed_target": 4051,
+  "n_sources": 1800,
+  "production_gram_optimality_at_returned_coefficients": {
+    "coefficient_squared_norm": 0.23548085784308698,
+    "dual_gap": 2.435993113494914e-07,
+    "dual_norm_unnormalized": 19.99087798760929,
+    "dual_scale": 0.9999945459237547,
+    "kkt_max_abs": 2.6914779746936568e-08,
+    "residual_squared_norm_by_subtraction": 1834.910030546426
+  },
+  "production_warnings_fatal": true,
+  "sklearn_dual_gap": 2.4359931304889173e-07,
+  "sklearn_dual_gap_unnormalized": 0.0009868208171610604,
+  "sklearn_warning_tolerance_unnormalized": 4.050999999999999e-05,
+  "target_cpg": "cg01097384",
+  "target_global_column": 9227,
+  "target_index": 4,
+  "target_observed_mask_sha256": "45a19c71a920a7933fbea6ec48610c5e0fc5d889fce3c9e627cf8aab881ea31e",
+  "target_position": 91,
+  "target_y_sha256": "f5f38748b56ee5e63136301d1d940c8b8278270b179204214ddad989489041d4",
+  "warm_start_coefficient_present": true,
+  "warnings": [
+    {
+      "category": "ConvergenceWarning",
+      "message": "Objective did not converge. You might want to increase the number of iterations, check the scale of the features or consider increasing regularisation. Duality gap: 9.868e-04, tolerance: 4.051e-05"
+    }
+  ]
+}

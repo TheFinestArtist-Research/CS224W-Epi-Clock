@@ -1,0 +1,43 @@
+{
+  "status": "root_source_and_evidence_review_passed",
+  "reviewed_at": "2026-11-09T02:35:38.391416+00:00",
+  "generated_only_solver_data": true,
+  "root_reviewed_full_harness": true,
+  "source_sha256": "7a5aca9da333ecd453e8be33f73ea7d15d22e3997a823b10e4cb5dd9070c99e5",
+  "controller_sha256": "ac109787d1ffbdad1761254b4c015c22207d57352d1ff3c8af5de6b5fc3ecdcd",
+  "all_controller_artifact_hashes_verified": true,
+  "complete_candidate_fits": 64,
+  "worker_ceiling_seconds": 120,
+  "consumed_execution_seconds": 12.920143163006287,
+  "numerical_checks": "Independent augmented least-squares ridge check, target-row Gram equality, EN warm/cold agreement, finite objective and residual KKT/gap certificates; inverse-scale check separately bound.",
+  "full_target_panel_tasks": 2037,
+  "base_model_only_projection_seconds": 2745.3101368934367,
+  "additional_fifth_ridge_candidate_estimate_per_target_seconds": 0.16123371847243106,
+  "additional_fifth_ridge_candidate_estimate_total_seconds": 328.4330845283421,
+  "five_ridge_model_only_projection_seconds": 3073.743221421779,
+  "fifth_ridge_candidate_timed": false,
+  "proposed_total_execution_cap_seconds": 5400,
+  "scope_decision": "Prefer all15units/allmaskedS; preserve remaining convergence and pipeline overhead uncertainty.",
+  "limitations": [
+    "Benchmark has four ridge candidates; appendedlambda300cost is estimated from existing per-candidate operations, not separately timed.",
+    "Benchmark ENceiling10000; proposed50000ceiling does not alter already-converged paths but allows longer real cases.",
+    "Projection excludes PCA/localgraph/heldquery/artifact/auditwork and is not a worst-case guarantee.",
+    "No project methylation values or reconstruction outcomes informed scope."
+  ],
+  "artifact_sha256": {
+    "generated_solver_benchmark/controller.json": "ac109787d1ffbdad1761254b4c015c22207d57352d1ff3c8af5de6b5fc3ecdcd",
+    "generated_solver_benchmark/resource_benchmark.py": "7a5aca9da333ecd453e8be33f73ea7d15d22e3997a823b10e4cb5dd9070c99e5",
+    "generated_solver_benchmark/scope_summary.json": "9c97e643dd8959712a02c181771736aad11e4af11c2f9022b070609030e2df53",
+    "generated_solver_benchmark/inverse_scale_check.json": "2a7f80431edeb5e7a47b5858716bf77ae6ea81cda4fc96fb2e473e1567aa60f2",
+    "mask_scope_preview.json": "95a7b0977554ea049b4bd2964bf0ad1ec0369f19b34fc2f1b29ba6c88a40f383",
+    "historical_graph_coordinates_verification.json": "6f05ca82cb53b4aa0b38e57330603230bacb096a66b286234833e396c491d3db",
+    "generated_solver_benchmark/coefficients.npz": "9df956f454f76c9d5a66d5e73f9a7bdec3ef1dff05500a6cf71078b9145d98da",
+    "generated_solver_benchmark/events.jsonl": "29c9e1668a90d010fb6f90f28838c1e1587daf030b65a772f52db8ad43c048db",
+    "generated_solver_benchmark/worker.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "generated_solver_benchmark/generated_design.json": "8c326c64a787c36b4853db90c3f36fc12c683c11836c3dc4a8ee96117afeb7fe",
+    "generated_solver_benchmark/worker_report.json": "b3972595e5b35ffb75e61a73d1c5abb1b2b93296dca9263a90a46c5bd8945c4f",
+    "generated_solver_benchmark/settings.json": "e995e34105adc95dac18ef0360740469d174ff3443ec05685a1210f742c9575c",
+    "generated_solver_benchmark/worker.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "generated_solver_benchmark/small_correctness.json": "39f046e2c65d69dcd13f18b0f6df8ba327db1d7d4a259b590a365ff68a02064f"
+  }
+}

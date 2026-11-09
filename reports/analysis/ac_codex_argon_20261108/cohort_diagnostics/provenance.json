@@ -1,0 +1,200 @@
+{
+  "analysis_sha256": "aa388ed8010cf5b7961ed78c1e6b3c01d48bd03a2b86ed34670d99ae4d23da53",
+  "runs": [
+    {
+      "run": "gnn_support_ac_rep2",
+      "source_config": {
+        "seeds": [
+          0,
+          1,
+          2
+        ],
+        "folds": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "arms": [
+          "enet",
+          "mlp_S",
+          "gcn_S",
+          "gcn_rewired_S",
+          "gcn_empty_S"
+        ],
+        "k": 2000,
+        "device": "cuda",
+        "out_tag": "_ac_rep2",
+        "command": "/home/anna_intercellular_ai/venvs/cs224w/bin/python src/gnn_support_ac.py --seeds 0 1 2 --arms enet mlp_S gcn_S gcn_rewired_S gcn_empty_S --out-tag _ac_rep2",
+        "commit": "803b7d9c3501137afb2c48880cc3dff24cbf6b6b",
+        "torch": "2.14.1+cu130",
+        "runtime_min": 11.7,
+        "rows": "scoring rows = cohort group 1 of the outer-training rows; outer-test rows never loaded"
+      },
+      "sources": {
+        "predictions.csv.gz": {
+          "path": "results/gnn_support_ac_rep2/predictions.csv.gz",
+          "sha256": "7ab8781e768969a69dd659e52637240da8758a5cbf4c07e7f89bb5227d92688a"
+        },
+        "units.csv": {
+          "path": "results/gnn_support_ac_rep2/units.csv",
+          "sha256": "2c79752635c6111e205ddc59cebddcb493dd17516a01d62e04e6455e55289d46"
+        },
+        "config.json": {
+          "path": "results/gnn_support_ac_rep2/config.json",
+          "sha256": "1e776c91ab09cb13b26f0286e1132ce00864c1bd7be574fc8400b234e4d5366f"
+        }
+      },
+      "prediction_rows": 73995,
+      "sample_appearances_per_arm": 14799,
+      "unique_scoring_samples": 7002,
+      "scoring_cohorts": 38,
+      "scoring_cohort_appearances": 74,
+      "n_units": 15,
+      "min_cohorts_per_unit": 1,
+      "max_cohorts_per_unit": 9,
+      "validation": "Exact paired rows/ages within run; all reported unit MAEs reproduced within 1e-10; weights and contributions reconstruct original target within 1e-12."
+    },
+    {
+      "run": "gnn_mlphead_ac",
+      "source_config": {
+        "seeds": [
+          0,
+          1,
+          2
+        ],
+        "folds": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "arms": [
+          "enet",
+          "mlp_S",
+          "gcn_S",
+          "mlphead_S",
+          "mlphead_rewired_S",
+          "mlphead_empty_S"
+        ],
+        "k": 2000,
+        "device": "cuda",
+        "out_tag": "_ac",
+        "command": "/home/anna_intercellular_ai/venvs/cs224w/bin/python src/gnn_mlphead_ac.py --seeds 0 1 2 --out-tag _ac",
+        "commit": "803b7d9c3501137afb2c48880cc3dff24cbf6b6b",
+        "torch": "2.14.1+cu130",
+        "references": [
+          "mlp_S",
+          "gcn_S",
+          "mlphead_empty_S"
+        ],
+        "runtime_min": 13.6,
+        "rows": "scoring rows = cohort group 1 of the outer-training rows; outer-test rows never loaded"
+      },
+      "sources": {
+        "predictions.csv.gz": {
+          "path": "results/gnn_mlphead_ac/predictions.csv.gz",
+          "sha256": "169c88513730ec616e3674f4237c8a066d5aab8eb43894beebf9d7c921a702e6"
+        },
+        "units.csv": {
+          "path": "results/gnn_mlphead_ac/units.csv",
+          "sha256": "00100851368dc0dcd2450a982c4912f9fef1cd61ea76446abad45cccd5f0722a"
+        },
+        "config.json": {
+          "path": "results/gnn_mlphead_ac/config.json",
+          "sha256": "0affd26ca43eb1d9a0135dcf739d48b3d7e04d1fde54e1fb463042e1cc9b9e05"
+        }
+      },
+      "prediction_rows": 88794,
+      "sample_appearances_per_arm": 14799,
+      "unique_scoring_samples": 7002,
+      "scoring_cohorts": 38,
+      "scoring_cohort_appearances": 74,
+      "n_units": 15,
+      "min_cohorts_per_unit": 1,
+      "max_cohorts_per_unit": 9,
+      "validation": "Exact paired rows/ages within run; all reported unit MAEs reproduced within 1e-10; weights and contributions reconstruct original target within 1e-12."
+    },
+    {
+      "run": "bipartite_gates_ac_argon_codex_e1_20261108",
+      "source_config": {
+        "seeds": [
+          0,
+          1,
+          2
+        ],
+        "folds": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "arms": [
+          "enet",
+          "mlp_S",
+          "gate_out_S",
+          "gate_out_rewired_S",
+          "gate_in_S",
+          "mlp_S_warm",
+          "gate_out_S_warm",
+          "gate_out_rewired_S_warm",
+          "gate_in_S_warm"
+        ],
+        "k": 2000,
+        "device": "cuda",
+        "out_tag": "_ac_argon_codex_e1_20261108",
+        "self_check_only": false,
+        "command": "/home/anna_intercellular_ai/venvs/cs224w/bin/python /home/anna_intercellular_ai/DBDS/agent_runs/codex_argon_e1_20261108/src/bipartite_gates_ac.py --seeds 0 1 2 --device cuda --out-tag _ac_argon_codex_e1_20261108",
+        "commit": "unknown",
+        "script_sha256": "b1f23e06d2d02440349bb1b9fce0576f4e902b1258268f04a55515eee06657ac",
+        "torch": "2.14.1+cu130",
+        "cuda_device_name": "NVIDIA A100-SXM4-40GB",
+        "matmul_allow_tf32": false,
+        "cudnn_allow_tf32": true,
+        "float32_matmul_precision": "highest",
+        "design_dtype": "float32",
+        "warm_seed_offset": 500000,
+        "self_check": {
+          "zero_gate_forward_exact_match": true,
+          "step0_mlp_grad_max_abs_diff": 0.0,
+          "step0_active_gate_grad_min_abs": 0.02671455219388008,
+          "isolated_anchor_invariance_exact": true,
+          "synthetic_bipartite_rewire": {
+            "out_edges": 69,
+            "swaps_tried": 690,
+            "swaps_accepted": 593,
+            "real_edge_overlap_frac": 0.1449
+          }
+        },
+        "runtime_min": 10.49,
+        "rows": "scoring rows = cohort group 1 of the outer-training rows; outer-test rows never loaded"
+      },
+      "sources": {
+        "predictions.csv.gz": {
+          "path": "results/bipartite_gates_ac_argon_codex_e1_20261108/predictions.csv.gz",
+          "sha256": "becca04aaa6a51343dcbd3c92a90d05f3d830bcbc22bdf8a03ba359b519b07e5"
+        },
+        "units.csv": {
+          "path": "results/bipartite_gates_ac_argon_codex_e1_20261108/units.csv",
+          "sha256": "bd81cf75f8ee6522ba92faf367e364151ab6d8a07cf241d8815551f579cbe57f"
+        },
+        "config.json": {
+          "path": "results/bipartite_gates_ac_argon_codex_e1_20261108/config.json",
+          "sha256": "a5f434c4b8dbf6f181f4371b3740946500d738e87cac96fc14e328d19f5f3f0d"
+        }
+      },
+      "prediction_rows": 133191,
+      "sample_appearances_per_arm": 14799,
+      "unique_scoring_samples": 7002,
+      "scoring_cohorts": 38,
+      "scoring_cohort_appearances": 74,
+      "n_units": 15,
+      "min_cohorts_per_unit": 1,
+      "max_cohorts_per_unit": 9,
+      "validation": "Exact paired rows/ages within run; all reported unit MAEs reproduced within 1e-10; weights and contributions reconstruct original target within 1e-12."
+    }
+  ]
+}

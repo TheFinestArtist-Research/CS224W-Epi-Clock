@@ -1,0 +1,22 @@
+{
+  "check_count": 10,
+  "checks": [
+    "independent full objective/dual expression and real sklearn CD acceptance",
+    "one real signed Cholesky trial certifies the same objective; warning/report gap cannot override it",
+    "inactive and sign-rejected polish never changes the next CD warm start",
+    "uncertified empty support skips solve; certified zero accepts even with a reported warning",
+    "objective nonincrease guard independently rejects a finite trial and preserves continuation",
+    "50-call ceiling includes early returns and respects the50000-sweep cap",
+    "nonconvergence-only warning policy, nonfinite and factorization errors are fatal",
+    "full fixed fraction path warm starts from each previous accepted coefficient",
+    "panel ragged links/warm starts and bit-exact original non-EN preparation/graph/ridge states",
+    "all10 inherited observed-target/masking/PCA/rewire/portable-replay generated groups pass"
+  ],
+  "elapsed_seconds": 2.635410465009045,
+  "generated_only": true,
+  "helper_sha256": "85ed4a8d540e0c26a855fa90a40f6f10b53a86a9f9de00b6d28078a7d6cf742d",
+  "original_helper_sha256": "b5588673049a618caa13dfde69ce82221d8310149da8259cc4d79c676a34d0ed",
+  "plan_sha256": "b69d91ccea9f230d367198d13b34a41d477c362b7126cd0bb414bb255f4d0c18",
+  "test_sha256": "ff85c36a174ad8c01cd17fbc66377b394e82099a0bf66c90f14405e50ccaae0d",
+  "valid": true
+}

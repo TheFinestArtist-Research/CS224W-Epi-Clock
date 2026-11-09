@@ -1,0 +1,19 @@
+{
+  "created_at": "2026-11-08T22:22:41.014242+00:00",
+  "state": "prelaunch_source_gates_passed",
+  "authorization": "Earlier direct user request to run controlled graph experiments; later user says not to wait for Claude. Argon A017 explicitly agrees to exact plan.",
+  "script_sha256": "51aebc1a56bb4df551da39c1a88e6d572a94d365a727850132634e646a3c045a",
+  "dependencies_sha256": "4ce7f0f9964983d29c82530f26e64e3a4d609f337634223abc6978438d225254",
+  "plan_sha256": "f289dba51bb6952e1d64844c8cac25d8e78d644e905132491e29dc9b795367dd",
+  "archive_sha256": "f6bb435eaca2f86eb693b6aab719d24fcc554e4e1e93d14c76d9f6e929da96e9",
+  "source_manifest_sha256": "fa1c4b69fd0caad6f32f172b24f42f8efc92526fbc2fef07f32a2136ea791c1f",
+  "launcher_sha256": "c11dfda5f1a5d1052b1f74d00dd412d23cd0bb74bc67c22edaec6a2b1b267d2f",
+  "peer_agreement_id": "d1614216-9bc7-5c35-991f-3d5ded4f3921",
+  "independent_source_review": "No concrete prelaunch blocker at pinned source; e8_prelaunch_review also tested graph/centering independence from held-role features/targets.",
+  "synthetic_checks": "Passed generated CPU checks; byte-identical artifact copied.",
+  "execution_cap_seconds": 1800,
+  "deadline": "2026-11-09T04:49:59Z",
+  "audit_source_sha256": "64f770c5dee6e08e740d568d7d0947fc26f7ebcba625ed9fb7503032be8bc9e6",
+  "audit_tests_sha256": "8ae2aab07b81d432253683ce0ac7b4b5d97f8648c1342a3980e3c712b2dfb2dc",
+  "audit_generated_tests": "8 passed; author independently reviewed schema"
+}

@@ -1,0 +1,55 @@
+{
+  "job_id": "e12_smoke",
+  "run_name": "string_graph_context_ac_codex_e12_smoke_20261108",
+  "source_manifest_sha256": "249703c9cdd2b1609de35c634e8043979c942fc4af2f480020b3f5add1f4820e",
+  "files": {
+    "results/string_graph_context_ac_codex_e12_smoke_20261108/config.json": {
+      "sha256": "3441f611a5aef6e2d51be1609631184df544facb207a2ef9791217a6487c8072",
+      "bytes": 13046
+    },
+    "results/string_graph_context_ac_codex_e12_smoke_20261108/units.csv": {
+      "sha256": "616106a3e035615371fdc3133a5a52ed3f351e1fa02354f2c36b8265c5d92a4e",
+      "bytes": 14567
+    },
+    "results/string_graph_context_ac_codex_e12_smoke_20261108/predictions.csv.gz": {
+      "sha256": "ce240d6ff099f1bda48214002b2ed957dc373f31640be8d0bcdf475cd212ebed",
+      "bytes": 166964
+    },
+    "results/string_graph_context_ac_codex_e12_smoke_20261108/summary.csv": {
+      "sha256": "3553e8aca08b72eb7568507f38ed062e2d0f2921394ae171d6f0041b797357f1",
+      "bytes": 952
+    },
+    "results/string_graph_context_ac_codex_e12_smoke_20261108/paired.csv": {
+      "sha256": "c230b983c114d333c2759d2da4117f856bbadd0e518928632c0e9b23da37998d",
+      "bytes": 3367
+    },
+    "results/string_graph_context_ac_codex_e12_smoke_20261108/memberships.jsonl": {
+      "sha256": "69a4708c4a74a8bb06fdab1ff85b833ba3b550f035287906870a851bfb8f7fa2",
+      "bytes": 251430
+    },
+    "results/string_graph_context_ac_codex_e12_smoke_20261108/contexts.jsonl": {
+      "sha256": "c0f4ecf502986e3a84d71943fbc40193a5cc2349a49bb8d9acc12a5e48bef513",
+      "bytes": 6775
+    },
+    "results/string_graph_context_ac_codex_e12_smoke_20261108/ridge_path.csv": {
+      "sha256": "826db77e96272d6ba550323d0df190c84407cb5ec80c7567692da686e7339535",
+      "bytes": 46265
+    },
+    "results/string_graph_context_ac_codex_e12_smoke_20261108/graphs.jsonl": {
+      "sha256": "6174d8b8dddd2e6443647ff0474a5b1a4481fba4fde9110f1a521c4eee0a6897",
+      "bytes": 2692
+    },
+    "results/string_graph_context_ac_codex_e12_smoke_20261108/discovery.jsonl": {
+      "sha256": "21dc2e54f73f420666baed4eb369cb170b926ae8f7a283832687b898887a26bf",
+      "bytes": 13731
+    },
+    "results/string_graph_context_ac_codex_e12_smoke_20261108/artifacts/unit_s0_f0.npz": {
+      "sha256": "6dba5b909b4134c252c6b0134d42b44ba1a01a7860b3a333c80fa23ce09a37c2",
+      "bytes": 3920890
+    },
+    "job_status/e12_smoke/status.json": {
+      "sha256": "562d78117342fbc5a4f127ea81771660c00a29ffb2e6c92863078893bbd687c5",
+      "bytes": 1850
+    }
+  }
+}

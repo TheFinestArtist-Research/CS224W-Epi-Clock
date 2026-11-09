@@ -1,0 +1,21 @@
+{
+  "audit_artifact_limits": {
+    "exact_historical_graph_arrays_and_degrees_verified": true,
+    "fitting_correlations_moments_PCA_fit_and_neural_inference_independently_replayed": false,
+    "frozen_parameter_hash_recomputed_from_saved_tensors": true,
+    "reason": "Prepared CpG matrices are not saved; recorded fitting/input statistics and hashes are consistency certificates.",
+    "selection_before_scoring_is_source_reviewed_order_certificate_not_execution_trace": true,
+    "validation_choices_and_scoring_metrics_recomputed": true,
+    "weights_recomputed_from_saved_correlations": true
+  },
+  "backup_correlation": "Fitting anchor/backup correlations partly reflect graph construction on the same rows; they are not evidence of independent probe noise or transferable denoising.",
+  "engagement": "A nonzero selected alpha need not change predictions. Input perturbation and exact output equality are separate records; alpha 0 takes the original cache.",
+  "metrics": "Cohort MAE averages samples within cohort, cohorts within unit, then 15 units; sample MAE averages samples within unit, then 15 units. Neither pools unique people.",
+  "pca": "PCA16 reconstructs all support inputs including each anchor itself; it is not leave-one-out prediction. Fitting marginal normalization does not equalize covariance or held-out distribution shift.",
+  "residual_accounting": "MAE equals mean-centered MAE plus remainder with the same weights; remainder can be negative. Absolute cohort-mean residual is separate, not an additive component or causal estimate.",
+  "scope": "Repeatedly inspected overlapping development units; no independent-unit inference or untouched-test claim.",
+  "scoring_curve": "Only the selected scoring input candidate exists; unselected scoring alpha curves cannot be reported or reconstructed from saved artifacts.",
+  "shrinkage": "Backup fallback and backup-correlation statistics are not defined for the amplitude-only shrinkage control; absent entries are not zero evidence.",
+  "standard_deviations": "Sample SD across 3 seed means and sample SD across 15 unit values are separately labelled; neither is an independent-replicate uncertainty interval.",
+  "transform_certificates": "Unsaved prepared inputs prevent independent reconstruction of fitting correlations, marginal transforms, input perturbations and neural inference. Reporting uses audited recorded certificates for these quantities."
+}

@@ -1,0 +1,20 @@
+{
+  "created_at": "2026-11-08T21:49:55.733664+00:00",
+  "state": "prelaunch_gates_passed",
+  "authorization": "User explicitly requested starting work to improve on MLP using graphs; both peers agree to this fixed plan.",
+  "plan_sha256": "b564e6d06e9c67ee03e8f1420b9fd7a35a008f04005e0d60d4c21b59a3b32f86",
+  "script_sha256": "cf9eaad931e25f32af504ed635d85db664d0d6602cd9120f14de3e3dd1c86849",
+  "dependencies_sha256": "0b08fff5c26a6fd270c344b7565e4e8232d2d5a5ac0c6a31d1dea764923c04d8",
+  "archive_sha256": "ac3b6860e46419d15e5d439431f846af032ffad0f688b59422f2c1cf1a7c7063",
+  "source_manifest_sha256": "a6f6205b62ad0d762c5c2cb54f99340b495bf74d4d5ae5654b99bf52a88bba46",
+  "launcher_sha256": "c11dfda5f1a5d1052b1f74d00dd412d23cd0bb74bc67c22edaec6a2b1b267d2f",
+  "audit_sha256": "ce590c21bbe199f0a14f743dba8d301d8ed6d04ad0b1c4b71265b2c25da253b8",
+  "peer_agreement_ids": [
+    "57d134e1-bb2c-56e3-859e-8131b888b102",
+    "7f1ba56f-5a43-5433-9bf5-0f3588b039f0"
+  ],
+  "synthetic_checks": "passed generated-only checks; copied byte-for-byte",
+  "independent_source_review": "e8_prelaunch_review: no prelaunch blocker at pinned runner",
+  "aggregate_runtime_cap_seconds": 3600,
+  "deadline": "2026-11-09T04:49:59Z"
+}

@@ -1,0 +1,45 @@
+{
+  "accuracy_choices_rankings_read": false,
+  "caveats": [
+    "Target scaling for complete panel fitting assumes similar target difficulty and observed-row-group costs; it is not a bound.",
+    "Validation phase includes all candidates, selection and serialization; maxima of count ratios are conservative workload proxies, not measured full timing.",
+    "Scoring allowance uses complete validation-path cost per scoring panel to avoid reading or extrapolating selected candidates.",
+    "Residual derives from root rounded process wall time and includes global work inflated at the15.08 unit/cell ratio.",
+    "No full-audit time or planning margin chosen here; root must add measured audit reserve and positive margin before launch."
+  ],
+  "events_sha256": "b8f8d618a03e4d9f9891e252ec971653d1eeca469a6d9a5d85e2bf4cf768a727",
+  "planning_components_seconds": {
+    "metrics_final_rechecks": 62.69781565441301,
+    "panel_fit_and_serialization": 5625.380472205777,
+    "reference_and_serialization": 53.558325,
+    "scoring_all_candidates_proxy": 811.7916,
+    "startup_extraction_final_manifest_residual": 95.79323459257972,
+    "validation_all_candidates": 408.29349670886074
+  },
+  "planning_total_before_margin_audit_seconds": 7057.5149441616295,
+  "ratios": {
+    "raw_role_cells": 15.079789937320006,
+    "scoring_panels": 30.0,
+    "scoring_rows": 17.938181818181818,
+    "scoring_target_queries": 8.514951714951716,
+    "targets": 7.353790613718411,
+    "units": 15.0,
+    "validation_rows": 15.08860759493671,
+    "validation_target_queries": 7.540890688259109
+  },
+  "same_selected_scoring_mix_proxy_seconds": 165.8598194072727,
+  "smoke_stages_seconds": {
+    "metrics_final_rechecks": 4.157738,
+    "panels": [
+      277.76395,
+      239.990809,
+      247.208614
+    ],
+    "reference": 3.570555,
+    "selected_scoring": 9.246189,
+    "unassigned_residual": 6.352424999999979,
+    "validation": 27.05972
+  },
+  "smoke_wall_seconds_supplied_by_root_rounded": 815.35,
+  "structural_only": true
+}

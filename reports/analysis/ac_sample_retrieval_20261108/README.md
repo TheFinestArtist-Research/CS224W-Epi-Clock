@@ -1,0 +1,80 @@
+# E14: fitting-participant retrieval — completed result
+
+The fixed development screen **failed**. Retrieving transformed ages from the 32 nearest fitting participants and blending them with the frozen MLP produced **3.623616 years** mean-unit cohort MAE, versus **3.603146** for the original pooled-selected MLP-S: **+0.020470 years**. Mean-unit sample MAE increased from **3.216079** to **3.227520**, a difference of **+0.011441 years**. No new arm improved overall cohort MAE over MLP. The primary also lost to retrieving the same neighbors' frozen MLP predictions in all three seed means.
+
+The [completed full audit](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_sample_retrieval_20261108/full_audit/audit.json) passed before interpretation. Root's [independent prediction-level verification](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_sample_retrieval_20261108/provenance/root_result_verification.json) reproduced the metrics and failed screen; maximum metric disagreement was 8.89e−16 years. This report was written on 2026-11-09 UTC from the full run; the smoke is not an additional analysis unit.
+
+The [agreed plan](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_sample_retrieval_20261108/PLAN.md) preserved seeds 0–2, folds 0–4, fitting-only preparation, the original 2,000-CpG screen, native ElasticNet support S and MLP trajectory. Within each outer-training set, inner groups 2–5 fitted models, group 0 selected settings, and group 1 supplied scoring rows; outer-test rows remained excluded. The bank contained only fitting participants. Queries had no row or cohort overlap with the bank. Neighbors used direct float64 squared distances on prepared S, global-row tie breaking and uniform weights of 1/32. This is a participant graph on age-informed features; it supplies no new query measurements and is not a biological CpG graph.
+
+All 13 outputs appear below. Entries are equal-unit means in years **± sample SD across three seed means**, each averaging five folds. Cohort MAE averages samples within cohort, cohorts within unit, then 15 units. Sample MAE averages samples within unit, then the same 15 units. Neither pools unique participants. [Arm summaries](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_sample_retrieval_20261108/reporting/arm_summary.csv) separately retain SD across 15 unit values; [seed means](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_sample_retrieval_20261108/reporting/seed_means.csv) retain all individual means. Both SDs are descriptive, not independent-replicate uncertainty intervals.
+
+| Output | Cohort MAE ± seed SD | Sample MAE ± seed SD |
+| --- | --- | --- |
+| ElasticNet, pooled MSE selector | 3.759176 ± 0.813358 | 3.250118 ± 0.260191 |
+| ElasticNet, pooled MAE selector | 3.693893 ± 0.819744 | 3.191163 ± 0.346597 |
+| ElasticNet, cohort MAE selector | 3.763312 ± 0.811332 | 3.255526 ± 0.242105 |
+| MLP-S, pooled selector | 3.603146 ± 0.566149 | 3.216079 ± 0.198589 |
+| MLP-S, cohort selector | 3.728394 ± 0.577998 | 3.256016 ± 0.430039 |
+| MLP-S + legacy square ridge | 3.612553 ± 0.564777 | 3.217308 ± 0.215412 |
+| S-neighbor targets, primary | 3.623616 ± 0.556236 | 3.227520 ± 0.165462 |
+| Same S-neighbor MLP predictions | 3.615882 ± 0.559014 | 3.222863 ± 0.171034 |
+| Scalar-B-neighbor targets | 3.610078 ± 0.571818 | 3.231145 ± 0.223118 |
+| S-neighbor cohort-mean targets | 3.615994 ± 0.565111 | 3.224835 ± 0.180010 |
+| S-neighbor permuted targets 0 | 3.616894 ± 0.565325 | 3.225759 ± 0.179381 |
+| S-neighbor permuted targets 1 | 3.610985 ± 0.568476 | 3.213699 ± 0.201143 |
+| Global fitting-target mean | 3.634620 ± 0.559098 | 3.257972 ± 0.130119 |
+
+The sole primary had to beat MLP and all six controls on cohort MAE overall **and in every seed**, while mean-unit sample MAE could not worsen versus MLP. Every difference below is primary minus reference; negative favors the primary. Counts are lower / exactly equal / higher across 15 paired units. All seven paired medians were zero.
+
+| Reference | Mean Δ | Unit counts | Seed 0 Δ | Seed 1 Δ | Seed 2 Δ |
+| --- | --- | --- | --- | --- | --- |
+| MLP-S, pooled selector | +0.020470 | 6/4/5 | +0.003206 | +0.074377 | −0.016173 |
+| Same S-neighbor MLP predictions | +0.007734 | 5/4/6 | +0.002830 | +0.020295 | +0.000079 |
+| Scalar-B-neighbor targets | +0.013538 | 6/4/5 | −0.010604 | +0.075199 | −0.023980 |
+| S-neighbor cohort-mean targets | +0.007622 | 7/4/4 | −0.006224 | +0.037983 | −0.008893 |
+| S-neighbor permuted targets 0 | +0.006722 | 7/4/4 | −0.007260 | +0.036249 | −0.008823 |
+| S-neighbor permuted targets 1 | +0.012631 | 6/4/5 | −0.006225 | +0.055229 | −0.011110 |
+| Global fitting-target mean | −0.011004 | 6/4/5 | −0.010946 | −0.028562 | +0.006497 |
+
+The primary beat global shrinkage overall but failed its seed-2 comparison. It failed the overall cohort comparison with every other fixed reference and also failed the sample-MAE safeguard. Permutation 1's lower sample MAE does not replace the primary or the cohort criterion. Exact comparisons, dispersions and unit differences are in [fixed_screen.csv](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_sample_retrieval_20261108/reporting/fixed_screen.csv), [primary_comparisons.csv](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_sample_retrieval_20261108/reporting/primary_comparisons.csv) and [paired_unit_differences.csv](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_sample_retrieval_20261108/reporting/paired_unit_differences.csv).
+
+Each arm independently selected alpha by first minimum pooled validation MAE in years. Counts below follow the fixed grid **`[0, .02, .05, .10, .15, .20, .30, .50, 1]`**. All seven choices preceded selected scoring predictions. Prediction change averages within-unit absolute changes from MLP, then 15 units, including off units.
+
+| Method | Counts in grid order | Changed scoring units | Mean absolute prediction change, years |
+| --- | --- | --- | --- |
+| S-neighbor targets, primary | 4, 5, 4, 1, 0, 0, 0, 1, 0 | 11 | 0.290407 |
+| Same S-neighbor MLP predictions | 5, 4, 4, 1, 0, 0, 0, 1, 0 | 10 | 0.248600 |
+| Scalar-B-neighbor targets | 7, 0, 0, 0, 1, 2, 2, 2, 1 | 8 | 0.156920 |
+| S-neighbor cohort-mean targets | 9, 3, 2, 0, 1, 0, 0, 0, 0 | 6 | 0.256926 |
+| S-neighbor permuted targets 0 | 9, 3, 2, 0, 1, 0, 0, 0, 0 | 6 | 0.259448 |
+| S-neighbor permuted targets 1 | 9, 2, 3, 0, 1, 0, 0, 0, 0 | 6 | 0.318053 |
+| Global fitting-target mean | 8, 5, 1, 1, 0, 0, 0, 0, 0 | 7 | 0.312274 |
+
+All selected minima were unique. Alpha zero copied the original cache exactly, and no nonzero-alpha selection had exactly unchanged scoring predictions. The primary was therefore exercised in 11 units and off in four. [Selection details](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_sample_retrieval_20261108/reporting/selected_retrieval.csv) and [alpha summaries](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_sample_retrieval_20261108/reporting/alpha_selection_summary.csv) retain every unit and engagement flag. No scoring-alpha curve was computed or used.
+
+Targets T, frozen predictions B, cohort/global means and positive-alpha blends all used **Horvath-transformed age**, followed by inverse transformation before year-MAE evaluation. The same-neighbor B control measures prediction smoothing; scalar-B neighbors provide a one-dimensional calibration control; global mean uses the sample-weighted fitting target mean. Bank B values are in-sample predictions, not cross-fitted errors. Because each procedure chooses alpha separately, primary-control differences are not an algebraic target contribution at a common strength.
+
+The cohort-mean control replaces each S-neighbor's target with its fitting-cohort mean. It equals the expectation of within-cohort target permutations **on the transformed scale**; nonlinear inversion, absolute error and separate selection prevent equating it with an expected selected year prediction or MAE. The two fixed PCG64 permutations preserve fitting-cohort assignments. Neither produced an identity map, and their maps and target-value arrays differed in every unit. These are assignment controls, not degree rewires or a randomization distribution. [Permutation records](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_sample_retrieval_20261108/reporting/permutation_diagnostics_by_unit.csv) retain the draws and unchanged-target counts.
+
+Scoring neighborhoods were more concentrated in fitting cohorts under S distance than scalar-B distance. The table first averages queries within their query cohort, then query cohorts within unit, then the 15 units. “Effective cohorts” is `1 / sum(neighbor cohort share²)` for each query.
+
+| Geometry | Maximum fitting-cohort share | Effective fitting cohorts | Represented fitting cohorts |
+| --- | --- | --- | --- |
+| Prepared S | 0.634436 | 2.488491 | 4.373105 |
+| Scalar B | 0.389807 | 4.874587 | 8.572621 |
+
+This is a descriptive association, not proof of technical batch matching or a causal explanation for the error difference. Equal-query summaries, cohort-balanced summaries and individual query-cohort aggregates are separately available in [neighbor summaries](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_sample_retrieval_20261108/reporting/neighbor_diagnostics_summary.csv), [unit diagnostics](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_sample_retrieval_20261108/reporting/neighbor_diagnostics_by_unit.csv) and [cohort diagnostics](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_sample_retrieval_20261108/reporting/neighbor_diagnostics_by_cohort.csv).
+
+Across units, scoring medians of selected squared distances ranged **28.007954–787.357118** for S and **0.000039864–0.000222777** for B. These geometries have different dimensions and scales, so their distance magnitudes are not directly comparable. Neither geometry had a tied scoring boundary across 14,799 repeated scoring queries. Among 15,496 validation queries, scalar B had one tie crossing the 32nd-neighbor boundary; S had none. The prescribed global-row tie rule was replayed independently. [Distance quantiles](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_sample_retrieval_20261108/reporting/neighbor_distance_quantiles_by_unit.csv) retain all unit/role distributions.
+
+The S-neighbor message `mean(T(j) − B(j))` had a scoring mean of **+0.013621** and mean unit RMS **0.050182** on the transformed scale, using the same query-cohort/unit weighting. RMS takes the square root after averaging squared messages within each unit. These describe the actual messages; they do not establish that fitting residuals in earlier experiments were noise dominated. [Message summaries](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_sample_retrieval_20261108/reporting/retrieved_messages_summary.csv) include both query weightings and validation results.
+
+Descriptive residual accounting uses `prediction − age`. Within each scoring cohort, subtract its mean residual and calculate centered MAE; define the remainder as original MAE minus centered MAE. Apply the same cohort/unit weights. For primary minus MLP, the identity in years is **+0.020470158 = −0.010614362 centered +0.031084520 remainder**. Absolute cohort-mean residual separately increased by **0.104522076**; it is not an additive MAE component. Remainders can be negative. This is observed-error accounting, not an inference-time correction, technical-batch estimate or cell-mixture diagnosis. All cohorts are retained in the [residual summary](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_sample_retrieval_20261108/reporting/residual_summary.csv), [paired accounting](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_sample_retrieval_20261108/reporting/residual_differences.csv), [cohort residual records](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_sample_retrieval_20261108/reporting/cohort_residual_accounting.csv) and [cohort contributions](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_sample_retrieval_20261108/reporting/cohort_contributions.csv).
+
+The audit verified **195 arm-unit outputs, 192,387 scoring predictions, 945 new validation-alpha rows and 150 legacy square-path rows**. All six historical references matched E8; saved S inputs and baseline transformed predictions matched the completed E13 parent. Successful launcher/config completion and source bindings preceded performance parsing. Lossless prepared matrices allowed independent replay of distances, sorted neighbors, uniform weights, cohort assignments, both permutations, retrieved values, validation paths, first-minimum choices and selected scoring blends. Numeric model tensors reproduced frozen parameter hashes. Upstream preparation and neural training were not independently refitted; their evidence is pinned source, generated checks and historical continuity. The saved selection-order flag is not an execution trace. [Full limits](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_sample_retrieval_20261108/reporting/limits.json) distinguish these claims.
+
+Full execution ran from **01:21:03.955364 to 01:30:53.433209 UTC on 2026-11-09**, taking **589.48 seconds** by the launcher. The smoke took **63.09 seconds**, for **652.57 seconds total**, below the shared **2,400-second cap** and 08:58:46 UTC deadline. Full-process peak RSS was **8,258,547,712 bytes**; PyTorch CUDA peak allocated/reserved memory was **84,595,200 / 1,690,304,512 bytes**. RSS includes imports/loading; CUDA allocator statistics exclude non-PyTorch device allocations. [Full launch accounting](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_sample_retrieval_20261108/provenance/full_export_summary.json), [smoke accounting in the full request](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_sample_retrieval_20261108/provenance/full_request.json), and the [full](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_sample_retrieval_20261108/provenance/e14_full_export_manifest.json) and [smoke export manifests](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_sample_retrieval_20261108/provenance/e14_smoke_export_manifest.json) supply the separate cumulative-budget evidence; the audit's individual-launch check alone does not.
+
+The full audit SHA256 is `a31014bd9eba227d2dc6391212370ab614458f5866a8744de3df05b245259662`. The [source review](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_sample_retrieval_20261108/provenance/source_review.json) binds the [runner](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/src/sample_retrieval_context_ac.py), [numerical helper](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/src/sample_retrieval_ac.py), [auditor](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_sample_retrieval_20261108/audit.py) and plan. The [reporting script](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_sample_retrieval_20261108/reporting/build_tables.py) requires the completed full-audit hash and verifies every bound run input before parsing predictions. All 20 table hashes and the interpretation notes were checked against the [reporting manifest](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_sample_retrieval_20261108/reporting/manifest.json).
+
+This result concerns the fixed, validation-selected raw-S k32 estimator on repeatedly inspected, overlapping development units. It supports no independent-unit confidence interval, p-value, equivalence, untouched-test claim or universal impossibility conclusion about graphs, learned metrics or kernels. E15 learned-retrieval design discussion began before E14 outcome inspection; its exact plan remained pending when this report was written.

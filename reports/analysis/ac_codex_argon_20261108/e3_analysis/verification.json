@@ -1,0 +1,25 @@
+{
+  "valid": true,
+  "prediction_rows": 577161,
+  "validated_arm_units": 585,
+  "expected_units": 15,
+  "max_unit_metric_difference": 3.552713678800501e-15,
+  "max_summary_metric_difference": 4.981800059766783e-05,
+  "source_sha256": "bf3df5af22f0a1301e7f57a855a5fc65290010ee72337fabd06416bf637a527e",
+  "primary_rule": "C017: both real-GCN numerical repeats must have lower mean unit cohort-MAE than their repeat-matched rewired control, the same subset's empty control, and mlp_S__sel_cohort. All three comparisons use cohort-selected checkpoints. Strict negative aggregate differences are required; pooled selection is sensitivity only.",
+  "runtime_min": 37.69,
+  "original_pooled_MLP_mean_unit_cohort_MAE": 3.6031460674233964,
+  "output_arms": 39,
+  "neural_trajectories_per_unit": 18,
+  "neural_trajectories_total": 270,
+  "fold_seeds": [
+    "0",
+    "1",
+    "2"
+  ],
+  "gate_difference_threshold": 0.0,
+  "per_unit_tie_tolerance": 1e-07,
+  "inference": "Descriptive on overlapping reused development units; no independent-unit CIs or p-values.",
+  "run": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/gcn_subset_controls_ac_argon_codex_e3_20261108",
+  "independent_audit": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_codex_argon_20261108/e3_audit/audit.json"
+}

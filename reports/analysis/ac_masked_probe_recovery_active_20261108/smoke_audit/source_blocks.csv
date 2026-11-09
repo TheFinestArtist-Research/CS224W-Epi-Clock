@@ -1,0 +1,4 @@
+seed,fold,role,raw_beta_sha256,rows,columns,original_block_equal
+0,0,fit,463ba71e5dbb77a04d036b0420263cfbbaa0e14bef6bc51f99c99122f2d06afe,4051,2000,True
+0,0,validation,a849c4fa7d538703b6ad4ee07e37f5e6da461c7b5801ce5ba7c99b2a3910bdd3,1027,2000,True
+0,0,scoring,dc0af22bdb58f422972a23ba2ba1fd86ae1cc2b9f2d1e5787b3dc3a688205907,825,2000,True

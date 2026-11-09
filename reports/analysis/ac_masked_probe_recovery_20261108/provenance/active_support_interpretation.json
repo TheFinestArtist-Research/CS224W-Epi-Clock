@@ -1,0 +1,12 @@
+{
+  "reviewed_at": "2026-11-09T03:22:21.884010+00:00",
+  "summary_sha256": "1ce4729b0170e2c6d95440872e5cea2feffe043aa8027b73edeea6573af6d118",
+  "single_problem_same_objective_certificate_pass": true,
+  "objective_nonincrease_roundoff_tolerance": 1e-12,
+  "full_objective_change": -2.555178291174798e-13,
+  "after_dual_gap": 1.2910926339393058e-14,
+  "after_kkt": 1.429412144204889e-15,
+  "general_solver_or_accuracy_claim": false,
+  "original_e16_status": "incomplete",
+  "next_step": "prospective numerical revision under independent review; no new comparison yet"
+}

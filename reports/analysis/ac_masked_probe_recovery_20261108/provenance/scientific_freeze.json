@@ -1,0 +1,11 @@
+{
+  "status": "science_frozen_execution_gates_pending",
+  "recorded_at": "2026-11-09T02:44:54.860406+00:00",
+  "accepted_draft_sha256": "4cf3b3627ff825cb26ad5d61de829155c3356de32be7ec273622b9e2f3b3781e",
+  "plan_sha256": "d9fa3e8633430ac9b0da8444dd1cc0be5b5e591ecbac9692f28c569e39631043",
+  "external_agreement_id": "299bf10e-498a-5ddc-97d4-1c9b502dc0dc",
+  "internal_independent_review": "recent_diagnostics: no scientific blocker; root confirms equal-panel clarification present",
+  "root_reviewed_final_scientific_content": true,
+  "e15_full_held": true,
+  "real_data_fitting_started": false
+}

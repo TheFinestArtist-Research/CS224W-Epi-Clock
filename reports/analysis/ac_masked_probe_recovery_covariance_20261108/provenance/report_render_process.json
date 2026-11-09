@@ -1,0 +1,29 @@
+{
+  "command": [
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/bin/python",
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_masked_probe_recovery_covariance_20261108/render_result.py",
+    "--run",
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/masked_probe_budget_context_ac_codex_e16_full_20261108",
+    "--audit",
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_masked_probe_recovery_covariance_20261108/full_audit/audit.json",
+    "--audit-sha256",
+    "4da335556ec1fe09881745c100c5d7ae4306cea07e64c96ca6eaab05b4ea1945",
+    "--source-manifest",
+    "/home/anna_intercellular_ai/DBDS/agent_runs/codex_argon_e16_budget_20261108/source_manifest.json",
+    "--audit-source-manifest",
+    "/home/anna_intercellular_ai/DBDS/agent_runs/codex_e16_covariance_audit_20261108/source_manifest.json",
+    "--audit-launcher-status",
+    "/home/anna_intercellular_ai/DBDS/agent_runs/codex_e16_covariance_audit_20261108/job_status/e16_covariance_full_audit/status.json",
+    "--audit-launcher-status-sha256",
+    "607ffba57c57fda97fe111013eac03193d4b200a2337d7ef874baf3c4fddea69",
+    "--out",
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_masked_probe_recovery_covariance_20261108/full_result_report"
+  ],
+  "started_at": "2026-11-09T07:33:35.926917+00:00",
+  "finished_at": "2026-11-09T07:33:35.994585+00:00",
+  "external_elapsed_seconds": 0.06764128198847175,
+  "returncode": 0,
+  "max_seconds": 120,
+  "stdout": "{\n  \"complete\": true,\n  \"output\": \"/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_masked_probe_recovery_covariance_20261108/full_result_report\",\n  \"report_manifest_sha256\": \"7843036695838a43440f1dba1c9fedb9e7cec84470c01d491149178fa90be744\"\n}\n",
+  "stderr": ""
+}

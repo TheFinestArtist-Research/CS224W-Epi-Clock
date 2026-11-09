@@ -1,0 +1,16 @@
+{
+  "reviewed_at": "2026-11-09T03:03:32.455449+00:00",
+  "status": "root_and_independent_source_review_passed",
+  "source_sha256": {
+    "src/masked_probe_context_ac.py": "3b76a97915b0d575d8a4cdfef6aaa3152f654619a97d5d93a2e4f5c6faafa690",
+    "reports/analysis/ac_masked_probe_recovery_20261108/test_runner.py": "631d73aeb1f303216ca7d3b5f1b63281332dd495b0b800463a30b59735c081f7",
+    "reports/analysis/ac_masked_probe_recovery_20261108/ENGINEERING.md": "3c2d2751521bdfb078fc51e361dbda76a3e95d8584cceabc61442c4fc0149801"
+  },
+  "independent_reviewer": "retrieval_design_review",
+  "root_review_scope": "Runner data/provenance loading, fitting/selection and prediction separation, aggregation, complete/failure serialization and generated tests; independent agent read full final runner.",
+  "generated_check_groups": 11,
+  "generated_numerical_elapsed_seconds": 19.2457,
+  "generated_execution_charge_seconds": 25,
+  "metadata_only_project_preflight": "passed; all15units/45panels/2037targets; no beta values read",
+  "project_data_fitting_started": false
+}

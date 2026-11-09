@@ -1,0 +1,15 @@
+{
+  "activated_at": "2026-11-09T04:45:56.754682+00:00",
+  "draft_and_frozen_sha256": "09be63b068fbfe5e134840158b14257caf1409b77a234f507a50c1f4b0c7d449",
+  "old_cumulative_cap_seconds": 5400,
+  "new_cumulative_cap_seconds": 12000,
+  "deadline_utc": "2026-11-09T08:58:46Z",
+  "root_review": true,
+  "independent_review": "/root/recent_diagnostics final09be approval",
+  "exact_peer_agreement": "ae7c77ff-d5e9-5807-b883-324fb075a4d0",
+  "prior_draft_peer_agreement": "7adaa565-c533-5a25-aa89-509e369e85d4",
+  "helper_sha256": "de7115992250a93175cbcac26fe8cbab5df7704693b8999bf599fece5082faa7",
+  "performance_inspected": false,
+  "scope": "resource-only extension, no scientific or numerical change",
+  "historical_draft_wording": "Copied exactly to retain reviewed bytes; this record activates its resource provisions. Smoke completed815.35s and independent audit running at activation."
+}

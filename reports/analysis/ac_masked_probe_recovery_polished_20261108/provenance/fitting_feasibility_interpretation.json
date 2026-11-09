@@ -1,0 +1,12 @@
+{
+  "reviewed_at": "2026-11-09T03:41:25.322894+00:00",
+  "summary_sha256": "f9407c52ee2d9b85c46ef5bded6fb20850c3cf0fc70047373fb19101ce45c5f0",
+  "status_path": "/home/anna_intercellular_ai/DBDS/agent_runs/codex_e16_polished_feasibility_20261108/job_status/e16_polished_feasibility/status.json",
+  "all_four_fitting_candidates_independently_certified": true,
+  "full_path_started_at_zero": true,
+  "hardest_fraction_cd_sweeps": 5000,
+  "hardest_fraction_solver_seconds": 4.510858157009352,
+  "launcher_elapsed_seconds": 8.15,
+  "scope": "one previously failing fitting target only; no reconstruction accuracy or general runtime guarantee",
+  "next_gate": "full unchanged seed0/fold0 smoke after independent auditor and global polish trace checks"
+}

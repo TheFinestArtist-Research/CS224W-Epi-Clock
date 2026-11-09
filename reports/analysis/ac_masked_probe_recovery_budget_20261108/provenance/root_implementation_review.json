@@ -1,0 +1,17 @@
+{
+  "reviewed_at": "2026-11-09T04:54:45.792142+00:00",
+  "root_review": true,
+  "independent_source_reviewer": "retrieval_design_review",
+  "runner_sha256": "0d2a1791276dda0165ddf45f7e65e60e88b019b9f30fcc93976bea699aad652e",
+  "auditor_sha256": "18709cb41b993cb3cdb7a1a23bf2a10bb9b2a3ae43fe7fed8472ed80f8faf224",
+  "helper_sha256": "de7115992250a93175cbcac26fe8cbab5df7704693b8999bf599fece5082faa7",
+  "runner_scientific_functions_exact_bytes_and_AST": 33,
+  "auditor_scientific_function_ASTs_identical": true,
+  "runner_checks": 8,
+  "auditor_checks": 6,
+  "failed_or_skipped_checks": 0,
+  "resource_window_sha256": "b0b730a6d510e27cbecc779475e832a62b5f64dddd16793b8066b35d6b4d490d",
+  "performance_inspected": false,
+  "prior_prepared_auditor_note": "Preserved12000 auditor134e555b includes additional completion-marker guards after earlier f1cfa5e6 review; it is not a copy of f1cfa5e6. No12000 auditor tests or model runs executed. Final source scientific calculations unchanged.",
+  "cumulative_ledger_before_packaging_seconds": 2149.0162832479214
+}

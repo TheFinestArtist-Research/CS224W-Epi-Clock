@@ -1,0 +1,7 @@
+arm,off,additive,joint
+mlp_S_string_ridge_A__sel_pooled,7,8,0
+mlp_S_string_ridge_endpoint_squares__sel_pooled,5,5,5
+mlp_S_string_ridge_products__sel_pooled,6,2,7
+mlp_S_string_ridge_products_rew0__sel_pooled,6,3,6
+mlp_S_string_ridge_products_rew1__sel_pooled,6,3,6
+mlp_S_string_ridge_within_s_products__sel_pooled,6,4,5

@@ -1,0 +1,12 @@
+{
+  "command": [
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/bin/python",
+    "reports/analysis/ac_masked_probe_recovery_polished_20261108/test_polish_assembly.py",
+    "--out",
+    "/tmp/e16_polish_assembly_fixture"
+  ],
+  "process_wall_seconds": 1.5678520170040429,
+  "returncode": 0,
+  "timed_out": false,
+  "bound_seconds": 30
+}

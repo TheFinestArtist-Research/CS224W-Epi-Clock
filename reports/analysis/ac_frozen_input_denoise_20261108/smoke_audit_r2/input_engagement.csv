@@ -1,0 +1,6 @@
+seed,fold,arm,context_kind,selected_alpha_index,selected_alpha,minimum_tie_count,selected_off,fit_prediction_exact_baseline,validation_prediction_exact_baseline,scoring_prediction_exact_baseline,selected_scoring_input_perturbation_rms_certificate
+0,0,mlp_S_input_backup_real__sel_pooled,real,1,0.02,1,False,False,False,False,0.014944002475311049
+0,0,mlp_S_input_backup_rew0__sel_pooled,rew0,0,0.0,1,True,True,True,True,0.0
+0,0,mlp_S_input_backup_rew1__sel_pooled,rew1,0,0.0,1,True,True,True,True,0.0
+0,0,mlp_S_input_pca16__sel_pooled,pca16,3,0.1,1,False,False,False,False,0.07873050725580967
+0,0,mlp_S_input_shrink__sel_pooled,shrink,0,0.0,1,True,True,True,True,0.0

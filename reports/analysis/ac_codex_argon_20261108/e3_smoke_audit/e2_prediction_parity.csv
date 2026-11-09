@@ -1,0 +1,8 @@
+arm,seed,fold,matched_rows,missing_rows,extra_rows,sample_metadata_errors,different_predictions,max_absolute_difference,exact_match
+enet__sel_pooled_mse,0,0,825,0,0,0,0,0.0,True
+enet__sel_pooled_mae,0,0,825,0,0,0,0,0.0,True
+enet__sel_cohort_mae,0,0,825,0,0,0,0,0.0,True
+mlp_S__sel_pooled,0,0,825,0,0,0,0,0.0,True
+mlp_S__sel_cohort,0,0,825,0,0,0,0,0.0,True
+gcn_empty_S__sel_pooled,0,0,825,0,0,0,0,0.0,True
+gcn_empty_S__sel_cohort,0,0,825,0,0,0,0,0.0,True

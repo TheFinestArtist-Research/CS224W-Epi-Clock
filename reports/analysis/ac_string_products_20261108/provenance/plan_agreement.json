@@ -1,0 +1,11 @@
+{
+  "recorded_at": "2026-11-08T23:55:48.431520+00:00",
+  "peer_reviewed_plan_sha256": "49d924810a2a0edd23dbdcd9e6c0dbb5cd46366cb5d7a1a94923acfc597477c2",
+  "fixed_plan_sha256": "1a7053695a9dd781c6346dc083edaf9ea029ac805943b2472b55976657846a15",
+  "change": "Agreement/status wording only; scientific recipe unchanged.",
+  "peer_agreement_ids": [
+    "94bf429d-422c-5f48-afb2-f3f3e957bfc3",
+    "ae60c0bc-e084-5ac6-8649-145804af5eae"
+  ],
+  "fit_gate": "E11 full run must complete and pass independent audit first."
+}

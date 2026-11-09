@@ -1,0 +1,28 @@
+{
+  "valid": true,
+  "generated_data_only": true,
+  "checks": {
+    "direct_projection_score_equality": true,
+    "multiple_256_column_batches": true,
+    "duplicate_outside_backbone_rank_handling": true,
+    "additive_target_null_and_S_only_backbone_duplicate_counterexample": true,
+    "another_support_main_effect_is_conditioned": true,
+    "deterministic_pools_and_ID_ties": true,
+    "canonical_panel_permutation": true,
+    "independent_interaction_selected": true,
+    "inherited_anchor_order_and_small_pools": true,
+    "within_S_unordered_deduplication": true,
+    "zero_constant_and_empty_within_cases": true,
+    "raw_product_basis_preserved": true,
+    "fit_only_transforms": true,
+    "simple_degree_preserving_rewires": true,
+    "full_path_decision_equality": true,
+    "joint_raw_ridge_coefficients": true,
+    "exact_shared_A_and_off_predictions": true,
+    "zero_width_extension": true,
+    "path_rows": 105,
+    "candidate_rows": 312,
+    "conditioning_rank": 10
+  },
+  "script_sha256": "d4d6797c6e9885ccda8f9b1d406a43b82fea88f54303e7db444829d6a4ae9f67"
+}

@@ -1,0 +1,30 @@
+{
+  "command": [
+    "/usr/bin/python3",
+    "/home/anna_intercellular_ai/DBDS/agent_runs/codex_argon_e1_20261108/gpu_job.py",
+    "--snapshot",
+    "/home/anna_intercellular_ai/DBDS/agent_runs/codex_argon_e1_20261108",
+    "--job-id",
+    "e1_full",
+    "--deadline",
+    "2026-11-08T18:02:58Z",
+    "--max-seconds",
+    "3600",
+    "--python",
+    "/home/anna_intercellular_ai/venvs/cs224w/bin/python",
+    "--data",
+    "/home/anna_intercellular_ai/DBDS/Data",
+    "--",
+    "src/bipartite_gates_ac.py",
+    "--seeds",
+    "0",
+    "1",
+    "2",
+    "--device",
+    "cuda",
+    "--out-tag",
+    "_ac_argon_codex_e1_20261108"
+  ],
+  "requested_at": "2026-11-08T08:25:01.005608+00:00",
+  "agreement": "C003/A003; S001 review addressed in C007; C008 duplicate smoke checks all passed"
+}

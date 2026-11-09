@@ -1,0 +1,223 @@
+{
+  "status": "completed_generated_only_resource_evidence_not_frozen_science_or_real_performance",
+  "harness": {
+    "path": "/tmp/masked_probe_cpu_resource_benchmark.py",
+    "sha256": "7a5aca9da333ecd453e8be33f73ea7d15d22e3997a823b10e4cb5dd9070c99e5"
+  },
+  "binding": {
+    "controller_path": "/tmp/masked_probe_cpu_resource_20261109_v1/controller.json",
+    "controller_sha256": "ac109787d1ffbdad1761254b4c015c22207d57352d1ff3c8af5de6b5fc3ecdcd",
+    "worker_report_sha256": "b3972595e5b35ffb75e61a73d1c5abb1b2b93296dca9263a90a46c5bd8945c4f",
+    "scope_preview_path": "/tmp/missing_probe_mask_scope_preview.json",
+    "scope_preview_sha256": "95a7b0977554ea049b4bd2964bf0ad1ec0369f19b34fc2f1b29ba6c88a40f383",
+    "all_original_artifact_hashes_verified": true
+  },
+  "settings": {
+    "generated_only": true,
+    "source_sha256": "7a5aca9da333ecd453e8be33f73ea7d15d22e3997a823b10e4cb5dd9070c99e5",
+    "seed": 913701,
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "sklearn": "1.7.2",
+    "cpu_affinity": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "threadpools": [
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 4,
+        "prefix": "libscipy_openblas",
+        "filepath": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/lib/python3.11/site-packages/scipy.libs/libscipy_openblas-6cdc3b4a.so",
+        "version": "0.3.30",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      },
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 4,
+        "prefix": "libscipy_openblas",
+        "filepath": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/lib/python3.11/site-packages/numpy.libs/libscipy_openblas64_-32a4b2a6.so",
+        "version": "0.3.31.188.0",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      },
+      {
+        "user_api": "openmp",
+        "internal_api": "openmp",
+        "num_threads": 4,
+        "prefix": "libgomp",
+        "filepath": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/lib/python3.11/site-packages/scikit_learn.libs/libgomp-a34b3233.so.1.0.0",
+        "version": null
+      }
+    ],
+    "ridge_grid": [
+      0.001,
+      0.03,
+      1.0,
+      30.0
+    ],
+    "enet_alpha_max_fractions": [
+      0.9,
+      0.5,
+      0.1,
+      0.01
+    ],
+    "enet_l1_ratio": 0.5,
+    "enet_tol": 1e-08,
+    "enet_max_iter": 10000,
+    "enet_selection": "cyclic",
+    "enet_warm_start": true,
+    "enet_precompute": "target-observed-row centered Gram, unnormalized for sklearn",
+    "intercept": "unpenalized via target-specific observed-row centering",
+    "ridge_objective": "||yc-Xc*b||^2/(2*n_observed)+lambda*||b||^2/2",
+    "enet_objective": "||yc-Xc*b||^2/(2*n_observed)+lambda*(.5*||b||1+.25*||b||^2)",
+    "alpha_max": "max(abs(Xc.T@yc))/(n_observed*.5)",
+    "target_standardization": true
+  },
+  "correctness": {
+    "small_candidate_cases": 16,
+    "ridge_augmented_lstsq": true,
+    "observed_Gram_matches_direct": true,
+    "enet_warm_cold_agree": true,
+    "large_candidate_cases": 64,
+    "all_large_certified": true
+  },
+  "resources": {
+    "controller_wall_seconds": 12.920143163006287,
+    "worker_wall_seconds": 12.605576014961116,
+    "worker_cpu_seconds": 39.523284014,
+    "peak_RSS_bytes": 592998400,
+    "peak_RSS_MiB": 565.52734375,
+    "target_time_seconds": {
+      "minimum": 1.1466151779750362,
+      "median": 1.3426091115106829,
+      "mean": 1.3460599289901438,
+      "maximum": 1.5413884299923666
+    },
+    "shared_Gram_seconds": 0.075245812011417,
+    "generation_and_normalization_seconds": 0.4851360730244778
+  },
+  "solver_summary": {
+    "ridge": {
+      "candidate_count": 32,
+      "total_solve_seconds": 3.9488892951630987,
+      "total_certificate_seconds": 1.2105896959546953,
+      "max_kkt": 2.022904413423454e-15,
+      "kkt_tolerance": 1e-08,
+      "max_intercept_gradient": 5.814409121060602e-17,
+      "max_dual_gap": 0,
+      "iteration_min": 0,
+      "iteration_max": 0
+    },
+    "enet": {
+      "candidate_count": 32,
+      "total_solve_seconds": 4.394593177305069,
+      "total_certificate_seconds": 0.1446360059781,
+      "max_kkt": 5.340536311793098e-09,
+      "kkt_tolerance": 1e-06,
+      "max_intercept_gradient": 4.388233298913662e-17,
+      "max_dual_gap": 3.901882569887863e-09,
+      "iteration_min": 114,
+      "iteration_max": 2380
+    }
+  },
+  "enet_support_by_fraction": {
+    "0.9": {
+      "all_eight": [
+        24,
+        22,
+        23,
+        21,
+        23,
+        17,
+        23,
+        21
+      ],
+      "min": 17,
+      "median": 22.5,
+      "max": 24
+    },
+    "0.5": {
+      "all_eight": [
+        42,
+        43,
+        43,
+        43,
+        44,
+        41,
+        45,
+        45
+      ],
+      "min": 41,
+      "median": 43.0,
+      "max": 45
+    },
+    "0.1": {
+      "all_eight": [
+        44,
+        43,
+        43,
+        43,
+        45,
+        43,
+        45,
+        44
+      ],
+      "min": 43,
+      "median": 43.5,
+      "max": 45
+    },
+    "0.01": {
+      "all_eight": [
+        116,
+        113,
+        115,
+        113,
+        117,
+        122,
+        110,
+        122
+      ],
+      "min": 110,
+      "median": 115.5,
+      "max": 122
+    }
+  },
+  "scope_projection": {
+    "pilot": {
+      "target_panel_tasks": 120,
+      "panels": 15,
+      "model_only_seconds": {
+        "minimum": 138.7225085371756,
+        "mean": 162.6558786589885,
+        "maximum": 186.09529877925524
+      }
+    },
+    "full": {
+      "target_panel_tasks": 2037,
+      "panels": 45,
+      "model_only_seconds": {
+        "minimum": 2339.0411790756625,
+        "mean": 2745.3101368934367,
+        "maximum": 3143.1942934349645
+      }
+    }
+  },
+  "interpretation": "The two measured model families make full scope computationally plausible on this four-core host if a prospective budget of roughly an hour or more is available. These timings alone do not certify total runtime; root must allow unmeasured pipeline work and convergence headroom before freezing scope.",
+  "limits": [
+    "Resource evidence uses one generated correlated panel and eight targets; it does not estimate real prediction accuracy or compare scientific methods.",
+    "The min/max projections propagate the observed eight target runtimes, not a confidence interval or worst-case guarantee.",
+    "The prospective full target count 2037 comes only from the independently supplied metadata scope preview; it is not a frozen mask plan.",
+    "Projection includes target-specific observed-row centering/Gram downdates, four ridge fits, four warm-start EN fits and all KKT/gap certificates; shared Gram is added once per panel.",
+    "Projection excludes fitting 15 PCA models, constructing/loading/normalizing 45 real panels, graph discovery/rewires/local models, heldout prediction, exports and independent audits.",
+    "Serial target/panel processing can reuse bounded working memory. This benchmark is not an end-to-end full-artifact memory estimate.",
+    "Real target sparsity, Gram conditioning and solver convergence can differ; a different host or simultaneous workloads can change runtime.",
+    "ElasticNet paths use convex convergence checks and warm-start/cold-start agreement on small data; the grid does not impose exactly 16 selected predictors.",
+    "The original immutable worker report retains its earlier draft expectation of 2032 tasks. This separately bound summary replaces only that projection count with 2037, without rerunning or overwriting evidence."
+  ]
+}

@@ -1,0 +1,141 @@
+scope,group,arm,reference,n_units,mean_cohort_mae_difference,arm_wins,reference_wins,ties
+all,{},enet__sel_pooled_mae,enet__sel_pooled_mse,1,0.0,0,0,1
+all,{},enet__sel_cohort_mae,enet__sel_pooled_mse,1,0.0,0,0,1
+all,{},mlp_S__sel_pooled,enet__sel_pooled_mse,1,-0.41776288319460075,1,0,0
+all,{},mlp_S__sel_cohort,enet__sel_pooled_mse,1,0.05398756250347514,0,1,0
+all,{},mlp_S_pc_out__sel_pooled,enet__sel_pooled_mse,1,-0.327974409691822,1,0,0
+all,{},mlp_S_pc_out__sel_cohort,enet__sel_pooled_mse,1,0.16554490775123654,0,1,0
+all,{},mlp_S_pc_in__sel_pooled,enet__sel_pooled_mse,1,-0.4661048497199438,1,0,0
+all,{},mlp_S_pc_in__sel_cohort,enet__sel_pooled_mse,1,-0.4661048497199438,1,0,0
+all,{},mlp_S_rp_out__sel_pooled,enet__sel_pooled_mse,1,0.5013159036285009,0,1,0
+all,{},mlp_S_rp_out__sel_cohort,enet__sel_pooled_mse,1,0.5013159036285009,0,1,0
+all,{},enet__sel_pooled_mse,mlp_S__sel_pooled,1,0.41776288319460075,0,1,0
+all,{},enet__sel_pooled_mae,mlp_S__sel_pooled,1,0.41776288319460075,0,1,0
+all,{},enet__sel_cohort_mae,mlp_S__sel_pooled,1,0.41776288319460075,0,1,0
+all,{},mlp_S__sel_cohort,mlp_S__sel_pooled,1,0.4717504456980759,0,1,0
+all,{},mlp_S_pc_out__sel_pooled,mlp_S__sel_pooled,1,0.08978847350277874,0,1,0
+all,{},mlp_S_pc_out__sel_cohort,mlp_S__sel_pooled,1,0.5833077909458373,0,1,0
+all,{},mlp_S_pc_in__sel_pooled,mlp_S__sel_pooled,1,-0.04834196652534306,1,0,0
+all,{},mlp_S_pc_in__sel_cohort,mlp_S__sel_pooled,1,-0.04834196652534306,1,0,0
+all,{},mlp_S_rp_out__sel_pooled,mlp_S__sel_pooled,1,0.9190787868231016,0,1,0
+all,{},mlp_S_rp_out__sel_cohort,mlp_S__sel_pooled,1,0.9190787868231016,0,1,0
+all,{},enet__sel_pooled_mse,mlp_S__sel_cohort,1,-0.05398756250347514,1,0,0
+all,{},enet__sel_pooled_mae,mlp_S__sel_cohort,1,-0.05398756250347514,1,0,0
+all,{},enet__sel_cohort_mae,mlp_S__sel_cohort,1,-0.05398756250347514,1,0,0
+all,{},mlp_S__sel_pooled,mlp_S__sel_cohort,1,-0.4717504456980759,1,0,0
+all,{},mlp_S_pc_out__sel_pooled,mlp_S__sel_cohort,1,-0.38196197219529715,1,0,0
+all,{},mlp_S_pc_out__sel_cohort,mlp_S__sel_cohort,1,0.1115573452477614,0,1,0
+all,{},mlp_S_pc_in__sel_pooled,mlp_S__sel_cohort,1,-0.520092412223419,1,0,0
+all,{},mlp_S_pc_in__sel_cohort,mlp_S__sel_cohort,1,-0.520092412223419,1,0,0
+all,{},mlp_S_rp_out__sel_pooled,mlp_S__sel_cohort,1,0.44732834112502573,0,1,0
+all,{},mlp_S_rp_out__sel_cohort,mlp_S__sel_cohort,1,0.44732834112502573,0,1,0
+all,{},enet__sel_pooled_mse,mlp_S_pc_in__sel_pooled,1,0.4661048497199438,0,1,0
+all,{},enet__sel_pooled_mae,mlp_S_pc_in__sel_pooled,1,0.4661048497199438,0,1,0
+all,{},enet__sel_cohort_mae,mlp_S_pc_in__sel_pooled,1,0.4661048497199438,0,1,0
+all,{},mlp_S__sel_pooled,mlp_S_pc_in__sel_pooled,1,0.04834196652534306,0,1,0
+all,{},mlp_S__sel_cohort,mlp_S_pc_in__sel_pooled,1,0.520092412223419,0,1,0
+all,{},mlp_S_pc_out__sel_pooled,mlp_S_pc_in__sel_pooled,1,0.1381304400281218,0,1,0
+all,{},mlp_S_pc_out__sel_cohort,mlp_S_pc_in__sel_pooled,1,0.6316497574711804,0,1,0
+all,{},mlp_S_pc_in__sel_cohort,mlp_S_pc_in__sel_pooled,1,0.0,0,0,1
+all,{},mlp_S_rp_out__sel_pooled,mlp_S_pc_in__sel_pooled,1,0.9674207533484447,0,1,0
+all,{},mlp_S_rp_out__sel_cohort,mlp_S_pc_in__sel_pooled,1,0.9674207533484447,0,1,0
+all,{},enet__sel_pooled_mse,mlp_S_pc_in__sel_cohort,1,0.4661048497199438,0,1,0
+all,{},enet__sel_pooled_mae,mlp_S_pc_in__sel_cohort,1,0.4661048497199438,0,1,0
+all,{},enet__sel_cohort_mae,mlp_S_pc_in__sel_cohort,1,0.4661048497199438,0,1,0
+all,{},mlp_S__sel_pooled,mlp_S_pc_in__sel_cohort,1,0.04834196652534306,0,1,0
+all,{},mlp_S__sel_cohort,mlp_S_pc_in__sel_cohort,1,0.520092412223419,0,1,0
+all,{},mlp_S_pc_out__sel_pooled,mlp_S_pc_in__sel_cohort,1,0.1381304400281218,0,1,0
+all,{},mlp_S_pc_out__sel_cohort,mlp_S_pc_in__sel_cohort,1,0.6316497574711804,0,1,0
+all,{},mlp_S_pc_in__sel_pooled,mlp_S_pc_in__sel_cohort,1,0.0,0,0,1
+all,{},mlp_S_rp_out__sel_pooled,mlp_S_pc_in__sel_cohort,1,0.9674207533484447,0,1,0
+all,{},mlp_S_rp_out__sel_cohort,mlp_S_pc_in__sel_cohort,1,0.9674207533484447,0,1,0
+all,{},enet__sel_pooled_mse,mlp_S_rp_out__sel_pooled,1,-0.5013159036285009,1,0,0
+all,{},enet__sel_pooled_mae,mlp_S_rp_out__sel_pooled,1,-0.5013159036285009,1,0,0
+all,{},enet__sel_cohort_mae,mlp_S_rp_out__sel_pooled,1,-0.5013159036285009,1,0,0
+all,{},mlp_S__sel_pooled,mlp_S_rp_out__sel_pooled,1,-0.9190787868231016,1,0,0
+all,{},mlp_S__sel_cohort,mlp_S_rp_out__sel_pooled,1,-0.44732834112502573,1,0,0
+all,{},mlp_S_pc_out__sel_pooled,mlp_S_rp_out__sel_pooled,1,-0.8292903133203229,1,0,0
+all,{},mlp_S_pc_out__sel_cohort,mlp_S_rp_out__sel_pooled,1,-0.33577099587726433,1,0,0
+all,{},mlp_S_pc_in__sel_pooled,mlp_S_rp_out__sel_pooled,1,-0.9674207533484447,1,0,0
+all,{},mlp_S_pc_in__sel_cohort,mlp_S_rp_out__sel_pooled,1,-0.9674207533484447,1,0,0
+all,{},mlp_S_rp_out__sel_cohort,mlp_S_rp_out__sel_pooled,1,0.0,0,0,1
+all,{},enet__sel_pooled_mse,mlp_S_rp_out__sel_cohort,1,-0.5013159036285009,1,0,0
+all,{},enet__sel_pooled_mae,mlp_S_rp_out__sel_cohort,1,-0.5013159036285009,1,0,0
+all,{},enet__sel_cohort_mae,mlp_S_rp_out__sel_cohort,1,-0.5013159036285009,1,0,0
+all,{},mlp_S__sel_pooled,mlp_S_rp_out__sel_cohort,1,-0.9190787868231016,1,0,0
+all,{},mlp_S__sel_cohort,mlp_S_rp_out__sel_cohort,1,-0.44732834112502573,1,0,0
+all,{},mlp_S_pc_out__sel_pooled,mlp_S_rp_out__sel_cohort,1,-0.8292903133203229,1,0,0
+all,{},mlp_S_pc_out__sel_cohort,mlp_S_rp_out__sel_cohort,1,-0.33577099587726433,1,0,0
+all,{},mlp_S_pc_in__sel_pooled,mlp_S_rp_out__sel_cohort,1,-0.9674207533484447,1,0,0
+all,{},mlp_S_pc_in__sel_cohort,mlp_S_rp_out__sel_cohort,1,-0.9674207533484447,1,0,0
+all,{},mlp_S_rp_out__sel_pooled,mlp_S_rp_out__sel_cohort,1,0.0,0,0,1
+seed,"{""seed"": ""0""}",enet__sel_pooled_mae,enet__sel_pooled_mse,1,0.0,0,0,1
+seed,"{""seed"": ""0""}",enet__sel_cohort_mae,enet__sel_pooled_mse,1,0.0,0,0,1
+seed,"{""seed"": ""0""}",mlp_S__sel_pooled,enet__sel_pooled_mse,1,-0.41776288319460075,1,0,0
+seed,"{""seed"": ""0""}",mlp_S__sel_cohort,enet__sel_pooled_mse,1,0.05398756250347514,0,1,0
+seed,"{""seed"": ""0""}",mlp_S_pc_out__sel_pooled,enet__sel_pooled_mse,1,-0.327974409691822,1,0,0
+seed,"{""seed"": ""0""}",mlp_S_pc_out__sel_cohort,enet__sel_pooled_mse,1,0.16554490775123654,0,1,0
+seed,"{""seed"": ""0""}",mlp_S_pc_in__sel_pooled,enet__sel_pooled_mse,1,-0.4661048497199438,1,0,0
+seed,"{""seed"": ""0""}",mlp_S_pc_in__sel_cohort,enet__sel_pooled_mse,1,-0.4661048497199438,1,0,0
+seed,"{""seed"": ""0""}",mlp_S_rp_out__sel_pooled,enet__sel_pooled_mse,1,0.5013159036285009,0,1,0
+seed,"{""seed"": ""0""}",mlp_S_rp_out__sel_cohort,enet__sel_pooled_mse,1,0.5013159036285009,0,1,0
+seed,"{""seed"": ""0""}",enet__sel_pooled_mse,mlp_S__sel_pooled,1,0.41776288319460075,0,1,0
+seed,"{""seed"": ""0""}",enet__sel_pooled_mae,mlp_S__sel_pooled,1,0.41776288319460075,0,1,0
+seed,"{""seed"": ""0""}",enet__sel_cohort_mae,mlp_S__sel_pooled,1,0.41776288319460075,0,1,0
+seed,"{""seed"": ""0""}",mlp_S__sel_cohort,mlp_S__sel_pooled,1,0.4717504456980759,0,1,0
+seed,"{""seed"": ""0""}",mlp_S_pc_out__sel_pooled,mlp_S__sel_pooled,1,0.08978847350277874,0,1,0
+seed,"{""seed"": ""0""}",mlp_S_pc_out__sel_cohort,mlp_S__sel_pooled,1,0.5833077909458373,0,1,0
+seed,"{""seed"": ""0""}",mlp_S_pc_in__sel_pooled,mlp_S__sel_pooled,1,-0.04834196652534306,1,0,0
+seed,"{""seed"": ""0""}",mlp_S_pc_in__sel_cohort,mlp_S__sel_pooled,1,-0.04834196652534306,1,0,0
+seed,"{""seed"": ""0""}",mlp_S_rp_out__sel_pooled,mlp_S__sel_pooled,1,0.9190787868231016,0,1,0
+seed,"{""seed"": ""0""}",mlp_S_rp_out__sel_cohort,mlp_S__sel_pooled,1,0.9190787868231016,0,1,0
+seed,"{""seed"": ""0""}",enet__sel_pooled_mse,mlp_S__sel_cohort,1,-0.05398756250347514,1,0,0
+seed,"{""seed"": ""0""}",enet__sel_pooled_mae,mlp_S__sel_cohort,1,-0.05398756250347514,1,0,0
+seed,"{""seed"": ""0""}",enet__sel_cohort_mae,mlp_S__sel_cohort,1,-0.05398756250347514,1,0,0
+seed,"{""seed"": ""0""}",mlp_S__sel_pooled,mlp_S__sel_cohort,1,-0.4717504456980759,1,0,0
+seed,"{""seed"": ""0""}",mlp_S_pc_out__sel_pooled,mlp_S__sel_cohort,1,-0.38196197219529715,1,0,0
+seed,"{""seed"": ""0""}",mlp_S_pc_out__sel_cohort,mlp_S__sel_cohort,1,0.1115573452477614,0,1,0
+seed,"{""seed"": ""0""}",mlp_S_pc_in__sel_pooled,mlp_S__sel_cohort,1,-0.520092412223419,1,0,0
+seed,"{""seed"": ""0""}",mlp_S_pc_in__sel_cohort,mlp_S__sel_cohort,1,-0.520092412223419,1,0,0
+seed,"{""seed"": ""0""}",mlp_S_rp_out__sel_pooled,mlp_S__sel_cohort,1,0.44732834112502573,0,1,0
+seed,"{""seed"": ""0""}",mlp_S_rp_out__sel_cohort,mlp_S__sel_cohort,1,0.44732834112502573,0,1,0
+seed,"{""seed"": ""0""}",enet__sel_pooled_mse,mlp_S_pc_in__sel_pooled,1,0.4661048497199438,0,1,0
+seed,"{""seed"": ""0""}",enet__sel_pooled_mae,mlp_S_pc_in__sel_pooled,1,0.4661048497199438,0,1,0
+seed,"{""seed"": ""0""}",enet__sel_cohort_mae,mlp_S_pc_in__sel_pooled,1,0.4661048497199438,0,1,0
+seed,"{""seed"": ""0""}",mlp_S__sel_pooled,mlp_S_pc_in__sel_pooled,1,0.04834196652534306,0,1,0
+seed,"{""seed"": ""0""}",mlp_S__sel_cohort,mlp_S_pc_in__sel_pooled,1,0.520092412223419,0,1,0
+seed,"{""seed"": ""0""}",mlp_S_pc_out__sel_pooled,mlp_S_pc_in__sel_pooled,1,0.1381304400281218,0,1,0
+seed,"{""seed"": ""0""}",mlp_S_pc_out__sel_cohort,mlp_S_pc_in__sel_pooled,1,0.6316497574711804,0,1,0
+seed,"{""seed"": ""0""}",mlp_S_pc_in__sel_cohort,mlp_S_pc_in__sel_pooled,1,0.0,0,0,1
+seed,"{""seed"": ""0""}",mlp_S_rp_out__sel_pooled,mlp_S_pc_in__sel_pooled,1,0.9674207533484447,0,1,0
+seed,"{""seed"": ""0""}",mlp_S_rp_out__sel_cohort,mlp_S_pc_in__sel_pooled,1,0.9674207533484447,0,1,0
+seed,"{""seed"": ""0""}",enet__sel_pooled_mse,mlp_S_pc_in__sel_cohort,1,0.4661048497199438,0,1,0
+seed,"{""seed"": ""0""}",enet__sel_pooled_mae,mlp_S_pc_in__sel_cohort,1,0.4661048497199438,0,1,0
+seed,"{""seed"": ""0""}",enet__sel_cohort_mae,mlp_S_pc_in__sel_cohort,1,0.4661048497199438,0,1,0
+seed,"{""seed"": ""0""}",mlp_S__sel_pooled,mlp_S_pc_in__sel_cohort,1,0.04834196652534306,0,1,0
+seed,"{""seed"": ""0""}",mlp_S__sel_cohort,mlp_S_pc_in__sel_cohort,1,0.520092412223419,0,1,0
+seed,"{""seed"": ""0""}",mlp_S_pc_out__sel_pooled,mlp_S_pc_in__sel_cohort,1,0.1381304400281218,0,1,0
+seed,"{""seed"": ""0""}",mlp_S_pc_out__sel_cohort,mlp_S_pc_in__sel_cohort,1,0.6316497574711804,0,1,0
+seed,"{""seed"": ""0""}",mlp_S_pc_in__sel_pooled,mlp_S_pc_in__sel_cohort,1,0.0,0,0,1
+seed,"{""seed"": ""0""}",mlp_S_rp_out__sel_pooled,mlp_S_pc_in__sel_cohort,1,0.9674207533484447,0,1,0
+seed,"{""seed"": ""0""}",mlp_S_rp_out__sel_cohort,mlp_S_pc_in__sel_cohort,1,0.9674207533484447,0,1,0
+seed,"{""seed"": ""0""}",enet__sel_pooled_mse,mlp_S_rp_out__sel_pooled,1,-0.5013159036285009,1,0,0
+seed,"{""seed"": ""0""}",enet__sel_pooled_mae,mlp_S_rp_out__sel_pooled,1,-0.5013159036285009,1,0,0
+seed,"{""seed"": ""0""}",enet__sel_cohort_mae,mlp_S_rp_out__sel_pooled,1,-0.5013159036285009,1,0,0
+seed,"{""seed"": ""0""}",mlp_S__sel_pooled,mlp_S_rp_out__sel_pooled,1,-0.9190787868231016,1,0,0
+seed,"{""seed"": ""0""}",mlp_S__sel_cohort,mlp_S_rp_out__sel_pooled,1,-0.44732834112502573,1,0,0
+seed,"{""seed"": ""0""}",mlp_S_pc_out__sel_pooled,mlp_S_rp_out__sel_pooled,1,-0.8292903133203229,1,0,0
+seed,"{""seed"": ""0""}",mlp_S_pc_out__sel_cohort,mlp_S_rp_out__sel_pooled,1,-0.33577099587726433,1,0,0
+seed,"{""seed"": ""0""}",mlp_S_pc_in__sel_pooled,mlp_S_rp_out__sel_pooled,1,-0.9674207533484447,1,0,0
+seed,"{""seed"": ""0""}",mlp_S_pc_in__sel_cohort,mlp_S_rp_out__sel_pooled,1,-0.9674207533484447,1,0,0
+seed,"{""seed"": ""0""}",mlp_S_rp_out__sel_cohort,mlp_S_rp_out__sel_pooled,1,0.0,0,0,1
+seed,"{""seed"": ""0""}",enet__sel_pooled_mse,mlp_S_rp_out__sel_cohort,1,-0.5013159036285009,1,0,0
+seed,"{""seed"": ""0""}",enet__sel_pooled_mae,mlp_S_rp_out__sel_cohort,1,-0.5013159036285009,1,0,0
+seed,"{""seed"": ""0""}",enet__sel_cohort_mae,mlp_S_rp_out__sel_cohort,1,-0.5013159036285009,1,0,0
+seed,"{""seed"": ""0""}",mlp_S__sel_pooled,mlp_S_rp_out__sel_cohort,1,-0.9190787868231016,1,0,0
+seed,"{""seed"": ""0""}",mlp_S__sel_cohort,mlp_S_rp_out__sel_cohort,1,-0.44732834112502573,1,0,0
+seed,"{""seed"": ""0""}",mlp_S_pc_out__sel_pooled,mlp_S_rp_out__sel_cohort,1,-0.8292903133203229,1,0,0
+seed,"{""seed"": ""0""}",mlp_S_pc_out__sel_cohort,mlp_S_rp_out__sel_cohort,1,-0.33577099587726433,1,0,0
+seed,"{""seed"": ""0""}",mlp_S_pc_in__sel_pooled,mlp_S_rp_out__sel_cohort,1,-0.9674207533484447,1,0,0
+seed,"{""seed"": ""0""}",mlp_S_pc_in__sel_cohort,mlp_S_rp_out__sel_cohort,1,-0.9674207533484447,1,0,0
+seed,"{""seed"": ""0""}",mlp_S_rp_out__sel_pooled,mlp_S_rp_out__sel_cohort,1,0.0,0,0,1

@@ -1,0 +1,14 @@
+{
+  "fixed_before_any_project_reconstruction_fit": true,
+  "plan_sha256": "d9fa3e8633430ac9b0da8444dd1cc0be5b5e591ecbac9692f28c569e39631043",
+  "primary_equivalent_description": "per-target fitting-correlation-screened ridge regression",
+  "supported_if_passes": "Utility of the fixed sparse correlation neighborhoods for observed-probe recovery under the specified synthetic column loss, relative to the six fixed controls.",
+  "not_established": [
+    "necessity of graph software or message passing",
+    "GNN or nonlinear-model superiority",
+    "better age prediction",
+    "actual assay transfer",
+    "independent confirmatory evidence"
+  ],
+  "followup_decisions": "A pass permits separately planned confirmation and downstream robustness comparisons; no replacement success metric for a failed first stage."
+}

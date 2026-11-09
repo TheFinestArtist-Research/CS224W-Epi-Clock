@@ -1,0 +1,8 @@
+seed,fold,arm,context_kind,selected_alpha_index,selected_alpha,minimum_tie_count,selected_off,validation_prediction_exact_baseline,scoring_prediction_exact_baseline
+0,0,mlp_S_knn32_target__sel_pooled,target,0,0.0,1,True,True,True
+0,0,mlp_S_knn32_mlp_pred__sel_pooled,mlp_pred,0,0.0,1,True,True,True
+0,0,mlp_S_knn32_scalar_b_target__sel_pooled,scalar_b_target,0,0.0,1,True,True,True
+0,0,mlp_S_knn32_cohort_mean_target__sel_pooled,cohort_mean_target,0,0.0,1,True,True,True
+0,0,mlp_S_knn32_target_perm0__sel_pooled,perm0,0,0.0,1,True,True,True
+0,0,mlp_S_knn32_target_perm1__sel_pooled,perm1,0,0.0,1,True,True,True
+0,0,mlp_S_global_target_mean__sel_pooled,global_target_mean,0,0.0,1,True,True,True

@@ -1,0 +1,65 @@
+{
+  "auditor_sha256": "e0a9673b7f8db4d98d230af7c076e001f588a49d05d0dfc419400ec196d0aeb0",
+  "blas_threads": 4,
+  "capture_coefficients_sha256": "cdb5333a3efd533c16a7134c0cfae74b87fe08ff1c9afc15e5f8262ebf84b96d",
+  "capture_script_sha256": "914ba5f505313e4edec3b25b38f563375687a1facdffb28de826218d4f529568",
+  "capture_summary_sha256": "4b0839852ec079795113eef4d4f004e96ede21fc4cacefbae0bead33815c61c0",
+  "capture_warning_sha256": "67e6f58e575eb98514549468c602f6fcd6ccee1466ac6d501a66f47389fe9976",
+  "centered_X_sha256": "c8fc41df203766e6063e635dd2876600a401b60c01e43545f91c92613724c16c",
+  "centered_y_sha256": "f5f38748b56ee5e63136301d1d940c8b8278270b179204214ddad989489041d4",
+  "helper_sha256": "b5588673049a618caa13dfde69ce82221d8310149da8259cc4d79c676a34d0ed",
+  "no_query_caches_or_outcomes_read": true,
+  "objective_or_penalty_changed": false,
+  "original_study_complete": false,
+  "packages": {
+    "numpy": "2.4.6",
+    "scikit-learn": "1.7.2",
+    "scipy": "1.17.1",
+    "threadpoolctl": "3.7.0"
+  },
+  "paths": {
+    "auditor_path": "/home/anna_intercellular_ai/DBDS/agent_runs/codex_e16_audit_closure_20261108/reports/analysis/ac_masked_probe_recovery_20261108/audit.py",
+    "capture_coefficients": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_masked_probe_recovery_20261108/fitting_diagnostic_2/first_warning_coefficients.npz",
+    "capture_summary": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_masked_probe_recovery_20261108/fitting_diagnostic_2/diagnostic_summary.json",
+    "capture_warning": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/analysis/ac_masked_probe_recovery_20261108/fitting_diagnostic_2/first_warning.json",
+    "helper_path": "/home/anna_intercellular_ai/DBDS/agent_runs/codex_e16_audit_closure_20261108/src/masked_probe_ac.py",
+    "raw_fit": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/masked_probe_context_ac_codex_e16_smoke_20261108/artifacts/s0_f0/raw_fit.npz",
+    "reference": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/masked_probe_context_ac_codex_e16_smoke_20261108/artifacts/s0_f0/reference.npz"
+  },
+  "pca_refitted": false,
+  "plan_sha256": "d9fa3e8633430ac9b0da8444dd1cc0be5b5e591ecbac9692f28c569e39631043",
+  "raw_fit_sha256": "0fed50bfcdc03957e91e2db56fc6e5801b6c143a3fe8450eb7f68ec939638c51",
+  "reference_sha256": "812fd9ef4d1b32f0d3c203e4119b81e206f1643b54414235d0bd9786096e22f4",
+  "script_sha256": "3bfb60bba8917c5ae1cf38f75bb605a595717d37f405387786f662e9b686bc7e",
+  "support_rule": "exactly nonzero captured coefficient; no adaptation",
+  "threadpools": [
+    {
+      "architecture": "SkylakeX",
+      "filepath": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/lib/python3.11/site-packages/scipy.libs/libscipy_openblas-6cdc3b4a.so",
+      "internal_api": "openblas",
+      "num_threads": 4,
+      "prefix": "libscipy_openblas",
+      "threading_layer": "pthreads",
+      "user_api": "blas",
+      "version": "0.3.30"
+    },
+    {
+      "filepath": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/lib/python3.11/site-packages/scikit_learn.libs/libgomp-a34b3233.so.1.0.0",
+      "internal_api": "openmp",
+      "num_threads": 4,
+      "prefix": "libgomp",
+      "user_api": "openmp",
+      "version": null
+    },
+    {
+      "architecture": "SkylakeX",
+      "filepath": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/lib/python3.11/site-packages/numpy.libs/libscipy_openblas64_-32a4b2a6.so",
+      "internal_api": "openblas",
+      "num_threads": 4,
+      "prefix": "libscipy_openblas",
+      "threading_layer": "pthreads",
+      "user_api": "blas",
+      "version": "0.3.31.188.0"
+    }
+  ]
+}

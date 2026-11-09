@@ -1,0 +1,9 @@
+seed,fold,arm,selected_candidate_index,enabled,recorded_stationarity_max,prediction_change_mae_years
+0,0,mlp_S_wc_ridge_neigh_linear__sel_pooled,2,True,1.247954884796784e-14,0.05698855046044729
+0,0,mlp_S_wc_ridge_neigh_product__sel_pooled,0,False,5.521071623122517e-15,0.0
+0,0,mlp_S_wc_ridge_neigh_resid_product__sel_pooled,0,False,3.057781447487858e-15,0.0
+0,0,mlp_S_wc_ridge_neigh_product_rew0__sel_pooled,0,False,7.466800094296262e-15,0.0
+0,0,mlp_S_wc_ridge_neigh_product_rew1__sel_pooled,0,False,1.082146373984728e-14,0.0
+0,0,mlp_S_wc_ridge_neigh_resid_product_rew0__sel_pooled,0,False,3.868981236059694e-15,0.0
+0,0,mlp_S_wc_ridge_neigh_resid_product_rew1__sel_pooled,0,False,4.606560024579025e-15,0.0
+0,0,mlp_S_ridge_square__sel_pooled,0,False,3.943110929726309e-15,0.0

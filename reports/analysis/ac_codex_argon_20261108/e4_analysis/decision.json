@@ -1,0 +1,69 @@
+{
+  "rule": "C021: cohort-selected candidate mean unit cohort-MAE strictly below both matched MLP-S and inside-PC control",
+  "scale": "equal mean across 15 units of each unit's equal-cohort MAE, in years",
+  "difference_sign": "candidate minus reference; negative favors candidate",
+  "primary_candidates": [
+    {
+      "candidate": "pc_out",
+      "selector": "cohort",
+      "mean_unit_cohort_mae": 3.657347910264076,
+      "difference_vs_matched_MLP": -0.07104625082998028,
+      "difference_vs_inside_PC": -0.0050264342817634144,
+      "lower_than_matched_MLP": true,
+      "lower_than_inside_PC": true,
+      "below_both": true,
+      "difference_vs_original_pooled_MLP": 0.054201842840679415,
+      "lower_than_original_pooled_MLP": false
+    },
+    {
+      "candidate": "rp_out",
+      "selector": "cohort",
+      "mean_unit_cohort_mae": 3.851859301360123,
+      "difference_vs_matched_MLP": 0.1234651402660667,
+      "difference_vs_inside_PC": 0.18948495681428357,
+      "lower_than_matched_MLP": false,
+      "lower_than_inside_PC": false,
+      "below_both": false,
+      "difference_vs_original_pooled_MLP": 0.2487132339367264,
+      "lower_than_original_pooled_MLP": false
+    }
+  ],
+  "retained_candidates_in_prespecified_order": [
+    "pc_out"
+  ],
+  "branch": "eligible_to_propose_frozen_rotation_check",
+  "both_candidates_retained_if_both_qualify": true,
+  "pc_out_minus_rp_out": -0.19451139109604698,
+  "pc_out_below_rp_out": true,
+  "PCA_specific_development_criterion_met": true,
+  "pooled_selector_sensitivity_not_used_for_advancement": [
+    {
+      "candidate": "pc_out",
+      "selector": "pooled",
+      "mean_unit_cohort_mae": 3.716811056711679,
+      "difference_vs_matched_MLP": 0.11366498928828284,
+      "difference_vs_inside_PC": 0.06633227830180832,
+      "lower_than_matched_MLP": false,
+      "lower_than_inside_PC": false,
+      "below_both": false,
+      "difference_vs_original_pooled_MLP": 0.11366498928828284,
+      "lower_than_original_pooled_MLP": false
+    },
+    {
+      "candidate": "rp_out",
+      "selector": "pooled",
+      "mean_unit_cohort_mae": 3.9105324845129954,
+      "difference_vs_matched_MLP": 0.307386417089599,
+      "difference_vs_inside_PC": 0.2600537061031245,
+      "lower_than_matched_MLP": false,
+      "lower_than_inside_PC": false,
+      "below_both": false,
+      "difference_vs_original_pooled_MLP": 0.307386417089599,
+      "lower_than_original_pooled_MLP": false
+    }
+  ],
+  "original_pooled_MLP_mean_unit_cohort_mae": 3.6031460674233964,
+  "original_pooled_MLP_is_additional_reference_not_new_advancement_rule": true,
+  "scope": "Overlapping reused development units. Advancement inequalities are not statistical significance or confirmation of generalization.",
+  "next_step_requires_separate_agreement": true
+}

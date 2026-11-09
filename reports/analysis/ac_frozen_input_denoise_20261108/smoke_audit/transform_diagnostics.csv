@@ -1,0 +1,4 @@
+seed,fold,context_kind,n_inputs,edge_count,defined_edges,undefined_edges,effective_nonzero_weight_edges,backup_copy_count,eligible_backup_columns,anchor_backup_defined_columns,eligible_anchor_backup_defined_columns,eligible_anchor_backup_mean_correlation,eligible_anchor_backup_mean_abs_correlation,fallback_isolated_count,fallback_zero_correlation_count,fallback_anchor_small_sd_count,fallback_backup_small_sd_count,transform_sha256
+0,0,real,877,7687,7687,0,7687,50,827,877,827,0.8134503039501491,0.8134503039501491,50,0,0,0,a14c7695b716c45eb7586eb095ebbe860073b6ce260c8c65ed256d1d1056d65a
+0,0,rew0,877,7687,7687,0,7687,50,827,877,827,0.6254593491747578,0.6254593491747578,50,0,0,0,892cd829dab3602954e7ad3928992a6e12e2c32b6dc533d76bb839624c20b14d
+0,0,rew1,877,7687,7687,0,7687,50,827,877,827,0.6293759149039586,0.6293759149039586,50,0,0,0,beb74aee3925b11963e1efa05710e6fb4cc01b9dc7ca98a50880e8f1659ba7a6

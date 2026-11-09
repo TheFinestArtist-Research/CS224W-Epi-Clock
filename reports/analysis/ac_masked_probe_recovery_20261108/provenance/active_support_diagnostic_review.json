@@ -1,0 +1,9 @@
+{
+  "source_sha256": "3bfb60bba8917c5ae1cf38f75bb605a595717d37f405387786f662e9b686bc7e",
+  "root_read_entire_source": true,
+  "independent_math_review": "recent_diagnostics: same convex objective; require sign preservation, full certificates and no objective increase; failure does not trigger support adaptation",
+  "max_seconds": 60,
+  "cpu_threads": 4,
+  "no_query_or_accuracy_reads": true,
+  "original_study_complete": false
+}

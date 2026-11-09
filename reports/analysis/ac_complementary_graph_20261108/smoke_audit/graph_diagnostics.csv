@@ -1,0 +1,4 @@
+seed,fold,graph_kind,edge_count,real_edge_overlap_frac,rew0_rew1_overlap_frac,swaps_tried,swaps_accepted,isolated_anchors
+0,0,real,877,1.0,0.0011402508551881414,0,0,0
+0,0,rew0,877,0.0011402508551881414,0.0011402508551881414,8770,8732,0
+0,0,rew1,877,0.0,0.0011402508551881414,8770,8739,0

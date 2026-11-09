@@ -1,0 +1,6 @@
+{
+  "source_sha256": "9544bbc7c94993ca3cbb8e2d2d189b454a86055dfe792888bb942afc550a8857",
+  "archive_sha256": "e708336048fb749c86193e07a0f42c94e2bf2c4ff1c8834c09e820bb4df07d7e",
+  "snapshot": "/home/anna_intercellular_ai/DBDS/agent_runs/codex_argon_e5_20261108",
+  "review": "Author, recipe child and independent objective/native-path review passed. Synthetic CPU only; no project-data fitting or GPU job yet."
+}

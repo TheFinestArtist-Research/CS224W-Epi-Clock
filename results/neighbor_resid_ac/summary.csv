@@ -1,0 +1,8 @@
+arm,score_mae_mean,score_mae_std,score_mae_cohort_mean,score_mae_cohort_std,n_units
+enet,3.2615,0.6912,3.7702,1.0651,15
+enet_S,3.2606,0.6902,3.767,1.0654,15
+mlp_S,3.3297,0.7064,3.7132,0.9213,15
+enet_sub,5.2843,1.4149,5.6915,1.2433,15
+mlp_sub,5.2177,1.3074,5.6621,1.1712,15
+enet_sub_rewired,3.487,0.4971,3.9343,0.7488,15
+mlp_sub_rewired,3.2806,0.6861,3.7953,0.8436,15

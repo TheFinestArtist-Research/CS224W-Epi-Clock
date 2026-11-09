@@ -1,0 +1,17 @@
+{
+  "activated_at": "2026-11-09T06:49:50.583063+00:00",
+  "document_sha256": "9bcdc649d8e523e7119411e8184dd6d72596a7a21e5c7cec464d6625c624f07b",
+  "auditor_sha256": "e010ee820dac15c6ee5fda8ccc7350f1cc951e549ba2a764a31e636ba5fc5c62",
+  "test_sha256": "2a66d1b9a33a63bd9b8b7c803c33a1d9ac03dcd734f89e4b2d964b8a9b03c98b",
+  "root_review": true,
+  "independent_review": "retrieval_design_review exact9bcdc649 ande010ee82 agreement",
+  "exact_peer_agreement": "193549da-9457-5c2e-9a42-3a2235cff47b",
+  "additional_concept_and_diagnostic_review": "989589de-3ec1-5d41-9ef7-10559b031694",
+  "diagnostic_summary_sha256": "7503184866ae5c28f4208af4e164afe2c85e870a5ec500d9b51648ac04831c3b",
+  "failed_prior_audit_status_sha256": "a2a44fe47e6d9fda31766a894d488e80e0f7b1d08bdd463bf73240cc2530f42a",
+  "performance_inspected": false,
+  "one_certificate_correction_only": true,
+  "full_replay_required": true,
+  "full_audit_bound_seconds": 6300,
+  "deadline_utc": "2026-11-09T08:58:46Z"
+}

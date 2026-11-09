@@ -1,0 +1,443 @@
+{
+  "valid": true,
+  "note": "Descriptive mean of paired unit cohort-MAE differences; negative favors the arm. Units overlap and are not independent. No inferential CI, p-value, equivalence claim, or outer-test conclusion is supplied.",
+  "axes": {
+    "seed": [
+      "0",
+      "1",
+      "2"
+    ],
+    "fold": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4"
+    ]
+  },
+  "arms": [
+    "enet",
+    "mlp_S",
+    "bipartite_S",
+    "bipartite_rewired_S"
+  ],
+  "references": [
+    "enet",
+    "mlp_S",
+    "bipartite_rewired_S"
+  ],
+  "expected_units": 15,
+  "validated_arm_units": 60,
+  "prediction_rows": 59196,
+  "checks": {
+    "unique_predictions": true,
+    "finite_ages_and_predictions": true,
+    "complete_configured_coverage": true,
+    "matched_sample_cohort_age_rows": true,
+    "unit_and_summary_mae_agree": true
+  },
+  "unit_atol": 1e-07,
+  "summary_atol": 5.1e-05,
+  "max_unit_metric_difference": 8.881784197001252e-16,
+  "max_summary_metric_difference": 4.606742339641201e-05,
+  "paired_comparisons": [
+    {
+      "scope": "all",
+      "group": "{}",
+      "arm": "mlp_S",
+      "reference": "enet",
+      "n_units": 15,
+      "mean_cohort_mae_difference": -0.15603013268020227,
+      "arm_wins": 10,
+      "reference_wins": 5,
+      "ties": 0
+    },
+    {
+      "scope": "all",
+      "group": "{}",
+      "arm": "bipartite_S",
+      "reference": "enet",
+      "n_units": 15,
+      "mean_cohort_mae_difference": -0.07356742441076716,
+      "arm_wins": 9,
+      "reference_wins": 6,
+      "ties": 0
+    },
+    {
+      "scope": "all",
+      "group": "{}",
+      "arm": "bipartite_rewired_S",
+      "reference": "enet",
+      "n_units": 15,
+      "mean_cohort_mae_difference": -0.09064010349414907,
+      "arm_wins": 10,
+      "reference_wins": 5,
+      "ties": 0
+    },
+    {
+      "scope": "all",
+      "group": "{}",
+      "arm": "enet",
+      "reference": "mlp_S",
+      "n_units": 15,
+      "mean_cohort_mae_difference": 0.15603013268020227,
+      "arm_wins": 5,
+      "reference_wins": 10,
+      "ties": 0
+    },
+    {
+      "scope": "all",
+      "group": "{}",
+      "arm": "bipartite_S",
+      "reference": "mlp_S",
+      "n_units": 15,
+      "mean_cohort_mae_difference": 0.08246270826943511,
+      "arm_wins": 5,
+      "reference_wins": 10,
+      "ties": 0
+    },
+    {
+      "scope": "all",
+      "group": "{}",
+      "arm": "bipartite_rewired_S",
+      "reference": "mlp_S",
+      "n_units": 15,
+      "mean_cohort_mae_difference": 0.0653900291860532,
+      "arm_wins": 7,
+      "reference_wins": 8,
+      "ties": 0
+    },
+    {
+      "scope": "all",
+      "group": "{}",
+      "arm": "enet",
+      "reference": "bipartite_rewired_S",
+      "n_units": 15,
+      "mean_cohort_mae_difference": 0.09064010349414907,
+      "arm_wins": 5,
+      "reference_wins": 10,
+      "ties": 0
+    },
+    {
+      "scope": "all",
+      "group": "{}",
+      "arm": "mlp_S",
+      "reference": "bipartite_rewired_S",
+      "n_units": 15,
+      "mean_cohort_mae_difference": -0.0653900291860532,
+      "arm_wins": 8,
+      "reference_wins": 7,
+      "ties": 0
+    },
+    {
+      "scope": "all",
+      "group": "{}",
+      "arm": "bipartite_S",
+      "reference": "bipartite_rewired_S",
+      "n_units": 15,
+      "mean_cohort_mae_difference": 0.017072679083381902,
+      "arm_wins": 6,
+      "reference_wins": 9,
+      "ties": 0
+    },
+    {
+      "scope": "seed",
+      "group": "{\"seed\": \"0\"}",
+      "arm": "mlp_S",
+      "reference": "enet",
+      "n_units": 5,
+      "mean_cohort_mae_difference": -0.4422200735267589,
+      "arm_wins": 5,
+      "reference_wins": 0,
+      "ties": 0
+    },
+    {
+      "scope": "seed",
+      "group": "{\"seed\": \"0\"}",
+      "arm": "bipartite_S",
+      "reference": "enet",
+      "n_units": 5,
+      "mean_cohort_mae_difference": -0.400563308590664,
+      "arm_wins": 5,
+      "reference_wins": 0,
+      "ties": 0
+    },
+    {
+      "scope": "seed",
+      "group": "{\"seed\": \"0\"}",
+      "arm": "bipartite_rewired_S",
+      "reference": "enet",
+      "n_units": 5,
+      "mean_cohort_mae_difference": -0.343626911303098,
+      "arm_wins": 5,
+      "reference_wins": 0,
+      "ties": 0
+    },
+    {
+      "scope": "seed",
+      "group": "{\"seed\": \"0\"}",
+      "arm": "enet",
+      "reference": "mlp_S",
+      "n_units": 5,
+      "mean_cohort_mae_difference": 0.4422200735267589,
+      "arm_wins": 0,
+      "reference_wins": 5,
+      "ties": 0
+    },
+    {
+      "scope": "seed",
+      "group": "{\"seed\": \"0\"}",
+      "arm": "bipartite_S",
+      "reference": "mlp_S",
+      "n_units": 5,
+      "mean_cohort_mae_difference": 0.04165676493609487,
+      "arm_wins": 1,
+      "reference_wins": 4,
+      "ties": 0
+    },
+    {
+      "scope": "seed",
+      "group": "{\"seed\": \"0\"}",
+      "arm": "bipartite_rewired_S",
+      "reference": "mlp_S",
+      "n_units": 5,
+      "mean_cohort_mae_difference": 0.09859316222366088,
+      "arm_wins": 2,
+      "reference_wins": 3,
+      "ties": 0
+    },
+    {
+      "scope": "seed",
+      "group": "{\"seed\": \"0\"}",
+      "arm": "enet",
+      "reference": "bipartite_rewired_S",
+      "n_units": 5,
+      "mean_cohort_mae_difference": 0.343626911303098,
+      "arm_wins": 0,
+      "reference_wins": 5,
+      "ties": 0
+    },
+    {
+      "scope": "seed",
+      "group": "{\"seed\": \"0\"}",
+      "arm": "mlp_S",
+      "reference": "bipartite_rewired_S",
+      "n_units": 5,
+      "mean_cohort_mae_difference": -0.09859316222366088,
+      "arm_wins": 3,
+      "reference_wins": 2,
+      "ties": 0
+    },
+    {
+      "scope": "seed",
+      "group": "{\"seed\": \"0\"}",
+      "arm": "bipartite_S",
+      "reference": "bipartite_rewired_S",
+      "n_units": 5,
+      "mean_cohort_mae_difference": -0.05693639728756601,
+      "arm_wins": 3,
+      "reference_wins": 2,
+      "ties": 0
+    },
+    {
+      "scope": "seed",
+      "group": "{\"seed\": \"1\"}",
+      "arm": "mlp_S",
+      "reference": "enet",
+      "n_units": 5,
+      "mean_cohort_mae_difference": -0.0075120316555674195,
+      "arm_wins": 3,
+      "reference_wins": 2,
+      "ties": 0
+    },
+    {
+      "scope": "seed",
+      "group": "{\"seed\": \"1\"}",
+      "arm": "bipartite_S",
+      "reference": "enet",
+      "n_units": 5,
+      "mean_cohort_mae_difference": -0.018118040883654006,
+      "arm_wins": 3,
+      "reference_wins": 2,
+      "ties": 0
+    },
+    {
+      "scope": "seed",
+      "group": "{\"seed\": \"1\"}",
+      "arm": "bipartite_rewired_S",
+      "reference": "enet",
+      "n_units": 5,
+      "mean_cohort_mae_difference": 0.06251839461725002,
+      "arm_wins": 1,
+      "reference_wins": 4,
+      "ties": 0
+    },
+    {
+      "scope": "seed",
+      "group": "{\"seed\": \"1\"}",
+      "arm": "enet",
+      "reference": "mlp_S",
+      "n_units": 5,
+      "mean_cohort_mae_difference": 0.0075120316555674195,
+      "arm_wins": 2,
+      "reference_wins": 3,
+      "ties": 0
+    },
+    {
+      "scope": "seed",
+      "group": "{\"seed\": \"1\"}",
+      "arm": "bipartite_S",
+      "reference": "mlp_S",
+      "n_units": 5,
+      "mean_cohort_mae_difference": -0.010606009228086587,
+      "arm_wins": 2,
+      "reference_wins": 3,
+      "ties": 0
+    },
+    {
+      "scope": "seed",
+      "group": "{\"seed\": \"1\"}",
+      "arm": "bipartite_rewired_S",
+      "reference": "mlp_S",
+      "n_units": 5,
+      "mean_cohort_mae_difference": 0.07003042627281744,
+      "arm_wins": 2,
+      "reference_wins": 3,
+      "ties": 0
+    },
+    {
+      "scope": "seed",
+      "group": "{\"seed\": \"1\"}",
+      "arm": "enet",
+      "reference": "bipartite_rewired_S",
+      "n_units": 5,
+      "mean_cohort_mae_difference": -0.06251839461725002,
+      "arm_wins": 4,
+      "reference_wins": 1,
+      "ties": 0
+    },
+    {
+      "scope": "seed",
+      "group": "{\"seed\": \"1\"}",
+      "arm": "mlp_S",
+      "reference": "bipartite_rewired_S",
+      "n_units": 5,
+      "mean_cohort_mae_difference": -0.07003042627281744,
+      "arm_wins": 3,
+      "reference_wins": 2,
+      "ties": 0
+    },
+    {
+      "scope": "seed",
+      "group": "{\"seed\": \"1\"}",
+      "arm": "bipartite_S",
+      "reference": "bipartite_rewired_S",
+      "n_units": 5,
+      "mean_cohort_mae_difference": -0.08063643550090402,
+      "arm_wins": 3,
+      "reference_wins": 2,
+      "ties": 0
+    },
+    {
+      "scope": "seed",
+      "group": "{\"seed\": \"2\"}",
+      "arm": "mlp_S",
+      "reference": "enet",
+      "n_units": 5,
+      "mean_cohort_mae_difference": -0.01835829285828048,
+      "arm_wins": 2,
+      "reference_wins": 3,
+      "ties": 0
+    },
+    {
+      "scope": "seed",
+      "group": "{\"seed\": \"2\"}",
+      "arm": "bipartite_S",
+      "reference": "enet",
+      "n_units": 5,
+      "mean_cohort_mae_difference": 0.19797907624201655,
+      "arm_wins": 1,
+      "reference_wins": 4,
+      "ties": 0
+    },
+    {
+      "scope": "seed",
+      "group": "{\"seed\": \"2\"}",
+      "arm": "bipartite_rewired_S",
+      "reference": "enet",
+      "n_units": 5,
+      "mean_cohort_mae_difference": 0.009188206203400818,
+      "arm_wins": 4,
+      "reference_wins": 1,
+      "ties": 0
+    },
+    {
+      "scope": "seed",
+      "group": "{\"seed\": \"2\"}",
+      "arm": "enet",
+      "reference": "mlp_S",
+      "n_units": 5,
+      "mean_cohort_mae_difference": 0.01835829285828048,
+      "arm_wins": 3,
+      "reference_wins": 2,
+      "ties": 0
+    },
+    {
+      "scope": "seed",
+      "group": "{\"seed\": \"2\"}",
+      "arm": "bipartite_S",
+      "reference": "mlp_S",
+      "n_units": 5,
+      "mean_cohort_mae_difference": 0.21633736910029705,
+      "arm_wins": 2,
+      "reference_wins": 3,
+      "ties": 0
+    },
+    {
+      "scope": "seed",
+      "group": "{\"seed\": \"2\"}",
+      "arm": "bipartite_rewired_S",
+      "reference": "mlp_S",
+      "n_units": 5,
+      "mean_cohort_mae_difference": 0.027546499061681294,
+      "arm_wins": 3,
+      "reference_wins": 2,
+      "ties": 0
+    },
+    {
+      "scope": "seed",
+      "group": "{\"seed\": \"2\"}",
+      "arm": "enet",
+      "reference": "bipartite_rewired_S",
+      "n_units": 5,
+      "mean_cohort_mae_difference": -0.009188206203400818,
+      "arm_wins": 1,
+      "reference_wins": 4,
+      "ties": 0
+    },
+    {
+      "scope": "seed",
+      "group": "{\"seed\": \"2\"}",
+      "arm": "mlp_S",
+      "reference": "bipartite_rewired_S",
+      "n_units": 5,
+      "mean_cohort_mae_difference": -0.027546499061681294,
+      "arm_wins": 2,
+      "reference_wins": 3,
+      "ties": 0
+    },
+    {
+      "scope": "seed",
+      "group": "{\"seed\": \"2\"}",
+      "arm": "bipartite_S",
+      "reference": "bipartite_rewired_S",
+      "n_units": 5,
+      "mean_cohort_mae_difference": 0.18879087003861575,
+      "arm_wins": 0,
+      "reference_wins": 5,
+      "ties": 0
+    }
+  ],
+  "run": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/gnn_bipartite_ac",
+  "config_commit": "803b7d9c3501137afb2c48880cc3dff24cbf6b6b"
+}
