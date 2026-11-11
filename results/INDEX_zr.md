@@ -1,6 +1,6 @@
 # Results index (zr)
 
-Snapshot source commit: `63840b45eb0d0d725a2d26f135b8d9fecb7c379b`. Built by `src/build_results_index_zr.py`; local working-tree sources are hashed in the audit.
+Snapshot source commit: `193ec1fc4e460224562a23627f6d9db856c40427`. Built by `src/build_results_index_zr.py`; local working-tree sources are hashed in the audit.
 
 ## How to use this index
 
@@ -27,6 +27,7 @@ Snapshot source commit: `63840b45eb0d0d725a2d26f135b8d9fecb7c379b`. Built by `sr
 | [cpg/](cpg/) | P0 frozen input | src/build_common_cpgs.py | Common-CpG presence/missingness; no predictive MAE. | 46 table records, not an MAE. [presence_curve.csv](cpg/presence_curve.csv) |
 | [elasticnet/](elasticnet/) | pilot baseline / P0 precursor | src/baseline_elasticnet.py | ComputAgeBench original ElasticNet baseline; seeds [0, 1, 2]; random and LSO. Distinct from same-run train_gnn ElasticNet and the Kaggle P6/refit versions. | ElasticNet 3.164 +/- 0.060 years (LSO pooled MAE; mean +/- SD when supplied). [metrics_summary.csv](elasticnet/metrics_summary.csv) |
 | [explain/](explain/) | P9 precursor / exploratory | src/explain.py | Existing seed-averaged gene ranking, top-N enrichment; not completion of the pending P9 control/sweep task. | 16 table records, not an MAE. [gene_enrichment.csv](explain/gene_enrichment.csv) |
+| [explain_zr_enrichment/](explain_zr_enrichment/) | P9 precursor / exploratory explanation extension | src/explain_enrichment_zr.py | Cached final-fit GCN real/rewired/empty attributions; seeds 0-2; per-seed and aggregate top-N sweep and ranking stability. Not LSO performance; historical attribution checkpoint identity unverified. | 120 table records, not an MAE. [enrichment_zr.csv](explain_zr_enrichment/enrichment_zr.csv) |
 | [gnn_final/](gnn_final/) | pilot / final-fit precursor | src/train_gnn.py --final | ComputAgeBench final training/validation fits; seeds [0,1,2]; models: enet, genet, genet_rewired, lgbm, mlp, gcn, gcn_rewired, gcn_empty, enet+gcn. Saved models/benchmark predictions, not outer-CV test results; CLI folds/protocols are not a final-fit evaluation. | 27 table records, not an MAE. [fits.csv](gnn_final/fits.csv) |
 | [gnn_final_cell/](gnn_final_cell/) | pilot / final-fit precursor | src/train_gnn.py --final | ComputAgeBench final training/validation fits; seeds [0,1,2]; models: enet, enet@cell=1, lgbm, lgbm@cell=1. Saved models/benchmark predictions, not outer-CV test results; CLI folds/protocols are not a final-fit evaluation. | 12 table records, not an MAE. [fits.csv](gnn_final_cell/fits.csv) |
 | [gnn_final_k10k/](gnn_final_k10k/) | pilot / final-fit precursor | src/train_gnn.py --final | ComputAgeBench final training/validation fits; seeds [0,1,2]; models: enet. Saved models/benchmark predictions, not outer-CV test results; CLI folds/protocols are not a final-fit evaluation. | 3 table records, not an MAE. [fits.csv](gnn_final_k10k/fits.csv) |

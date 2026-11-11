@@ -1,0 +1,2779 @@
+{
+  "source_commit": "63840b45eb0d0d725a2d26f135b8d9fecb7c379b",
+  "entries": [
+    {
+      "folder": "results/benchmark",
+      "step": "P9 precursor / exploratory benchmark",
+      "generator": "src/benchmark_eval.py",
+      "scope": "ComputAgeBench AA1/AA2 and healthy-control evaluation; Saved final clocks and published reference clocks. Headline: healthy-control pooled MAE, mean +/- SD over available fit seeds (not LSO). AA scores are separate from MAE; full P9 is still pending.",
+      "headline": "lgbm [cell] 5.111 +/- 0.375; lgbm 5.111 +/- 0.375; enet [k10k] 4.865 +/- 0.171; enet 5.273 +/- 0.285; enet [cell] 5.273 +/- 0.285; mlp 6.068 +/- 1.078; gcn 7.171 +/- 0.824 years. [scores_summary.csv](benchmark/scores_summary.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/benchmark_qnorm",
+      "step": "P9 precursor / exploratory benchmark",
+      "generator": "src/benchmark_eval.py",
+      "scope": "ComputAgeBench AA1/AA2 and healthy-control evaluation; Quantile-normalization secondary analysis. Headline: healthy-control pooled MAE, mean +/- SD over available fit seeds (not LSO). AA scores are separate from MAE; full P9 is still pending.",
+      "headline": "lgbm 4.708 +/- 0.412; lgbm [qnorm] 4.044 +/- 0.108; enet [qnorm] 4.899 +/- 0.152; enet 4.929 +/- 0.314; mlp 5.805 +/- 1.144; gcn [qnorm] 6.638 +/- 0.912; mlp [qnorm] 5.886 +/- 0.535; gcn 6.974 +/- 0.863 years. [scores_summary.csv](benchmark_qnorm/scores_summary.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/benchmark_qnorm_parts",
+      "step": "P9 precursor / exploratory benchmark",
+      "generator": "src/benchmark_eval.py",
+      "scope": "ComputAgeBench AA1/AA2 and healthy-control evaluation; Selection-only/validation-only normalization secondary analysis. Headline: healthy-control pooled MAE, mean +/- SD over available fit seeds (not LSO). AA scores are separate from MAE; full P9 is still pending.",
+      "headline": "lgbm [qnorm_sel] 4.470 +/- 0.331; lgbm 4.708 +/- 0.412; lgbm [qnorm] 4.044 +/- 0.108; lgbm [qnorm_val] 4.295 +/- 0.287; enet [qnorm_sel] 4.565 +/- 0.180; enet [qnorm] 4.899 +/- 0.152; enet [qnorm_val] 5.100 +/- 0.397; enet 4.929 +/- 0.314; mlp [qnorm_sel] 4.918 +/- 0.040; mlp 5.805 +/- 1.144; mlp [qnorm_val] 5.848 +/- 0.710; mlp [qnorm] 5.886 +/- 0.535 years. [scores_summary.csv](benchmark_qnorm_parts/scores_summary.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/cell_composition",
+      "step": "exploratory inputs",
+      "generator": "src/cell_composition.py",
+      "scope": "Blood-cell reference coverage and composition checks; not a new clock run.",
+      "headline": "2 table records, not an MAE. [coverage.csv](cell_composition/coverage.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/clock_consistency",
+      "step": "exploratory analysis",
+      "generator": "src/clock_consistency.py",
+      "scope": "Out-of-fold clock agreement for duplicate/replicate pairs; pair metrics differ from full-cohort MAE.",
+      "headline": "780 table records, not an MAE. [summary.csv](clock_consistency/summary.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/cpg",
+      "step": "P0 frozen input",
+      "generator": "src/build_common_cpgs.py",
+      "scope": "Common-CpG presence/missingness; no predictive MAE.",
+      "headline": "46 table records, not an MAE. [presence_curve.csv](cpg/presence_curve.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/elasticnet",
+      "step": "pilot baseline / P0 precursor",
+      "generator": "src/baseline_elasticnet.py",
+      "scope": "ComputAgeBench original ElasticNet baseline; seeds [0, 1, 2]; random and LSO. Distinct from same-run train_gnn ElasticNet and the Kaggle P6/refit versions.",
+      "headline": "ElasticNet 3.164 +/- 0.060 years (LSO pooled MAE; mean +/- SD when supplied). [metrics_summary.csv](elasticnet/metrics_summary.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/explain",
+      "step": "P9 precursor / exploratory",
+      "generator": "src/explain.py",
+      "scope": "Existing seed-averaged gene ranking, top-N enrichment; not completion of the pending P9 control/sweep task.",
+      "headline": "16 table records, not an MAE. [gene_enrichment.csv](explain/gene_enrichment.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/gnn_final",
+      "step": "pilot / final-fit precursor",
+      "generator": "src/train_gnn.py --final",
+      "scope": "ComputAgeBench final training/validation fits; seeds [0,1,2]; models: enet, genet, genet_rewired, lgbm, mlp, gcn, gcn_rewired, gcn_empty, enet+gcn. Saved models/benchmark predictions, not outer-CV test results; CLI folds/protocols are not a final-fit evaluation.",
+      "headline": "27 table records, not an MAE. [fits.csv](gnn_final/fits.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/gnn_final_cell",
+      "step": "pilot / final-fit precursor",
+      "generator": "src/train_gnn.py --final",
+      "scope": "ComputAgeBench final training/validation fits; seeds [0,1,2]; models: enet, enet@cell=1, lgbm, lgbm@cell=1. Saved models/benchmark predictions, not outer-CV test results; CLI folds/protocols are not a final-fit evaluation.",
+      "headline": "12 table records, not an MAE. [fits.csv](gnn_final_cell/fits.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/gnn_final_k10k",
+      "step": "pilot / final-fit precursor",
+      "generator": "src/train_gnn.py --final",
+      "scope": "ComputAgeBench final training/validation fits; seeds [0,1,2]; models: enet. Saved models/benchmark predictions, not outer-CV test results; CLI folds/protocols are not a final-fit evaluation.",
+      "headline": "3 table records, not an MAE. [fits.csv](gnn_final_k10k/fits.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/gnn_final_qnorm",
+      "step": "pilot / final-fit precursor",
+      "generator": "src/train_gnn.py --final",
+      "scope": "ComputAgeBench final training/validation fits; seeds [0,1,2]; models: enet, lgbm, mlp, gcn. Saved models/benchmark predictions, not outer-CV test results; CLI folds/protocols are not a final-fit evaluation.",
+      "headline": "12 table records, not an MAE. [fits.csv](gnn_final_qnorm/fits.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/gnn_final_qnorm_sel",
+      "step": "pilot / final-fit precursor",
+      "generator": "src/train_gnn.py --final",
+      "scope": "ComputAgeBench final training/validation fits; seeds [0,1,2]; models: enet, lgbm, mlp. Saved models/benchmark predictions, not outer-CV test results; CLI folds/protocols are not a final-fit evaluation.",
+      "headline": "9 table records, not an MAE. [fits.csv](gnn_final_qnorm_sel/fits.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/gnn_final_qnorm_val",
+      "step": "pilot / final-fit precursor",
+      "generator": "src/train_gnn.py --final",
+      "scope": "ComputAgeBench final training/validation fits; seeds [0,1,2]; models: enet, lgbm, mlp. Saved models/benchmark predictions, not outer-CV test results; CLI folds/protocols are not a final-fit evaluation.",
+      "headline": "9 table records, not an MAE. [fits.csv](gnn_final_qnorm_val/fits.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/gnn_final_raw_now",
+      "step": "pilot / final-fit precursor",
+      "generator": "src/train_gnn.py --final",
+      "scope": "ComputAgeBench final training/validation fits; seeds [0,1,2]; models: mlp, gcn. Saved models/benchmark predictions, not outer-CV test results; CLI folds/protocols are not a final-fit evaluation.",
+      "headline": "6 table records, not an MAE. [fits.csv](gnn_final_raw_now/fits.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/gnn_pilot",
+      "step": "pilot / exploratory",
+      "generator": "src/train_gnn.py",
+      "scope": "ComputAgeBench; protocols random,lso; seeds [0,1,2]; outer folds [0,1,2,3,4]; k=2000; corr threshold=0.45, partner cap=10; sample_norm=none; models: enet, mlp, gcn, gcn_rewired, gcn_er, gcn_empty, enet+mlp, enet+gcn.",
+      "headline": "enet 3.419 +/- 0.173; gcn 4.889 +/- 0.448; mlp 4.228 +/- 0.147 years (LSO pooled MAE; mean +/- SD when supplied). [metrics_summary.csv](gnn_pilot/metrics_summary.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/gnn_pilot_archs",
+      "step": "pilot / exploratory",
+      "generator": "src/train_gnn.py",
+      "scope": "ComputAgeBench; protocols random,lso; seeds [0]; outer folds [0,1,2,3,4]; k=2000; corr threshold=0.45, partner cap=10; sample_norm=none; models: enet, gat, gat_rewired, gin, gin_rewired, sage, sage_rewired.",
+      "headline": "enet 3.225; gat 4.369; gin 4.961; sage 4.535 years (LSO pooled MAE; mean +/- SD when supplied). [metrics_summary.csv](gnn_pilot_archs/metrics_summary.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/gnn_pilot_cell",
+      "step": "pilot / exploratory",
+      "generator": "src/train_gnn.py",
+      "scope": "ComputAgeBench; protocols random,lso; seeds [0,1,2]; outer folds [0,1,2,3,4]; k=2000; corr threshold=0.45, partner cap=10; sample_norm=none; models: enet, enet@cell=1, lgbm, lgbm@cell=1, mlp, mlp@cell=1, gcn, gcn@cell=1.",
+      "headline": "enet 3.419 +/- 0.173; enet@cell=1 3.432 +/- 0.168; gcn 4.267 +/- 0.164; gcn@cell=1 4.880 +/- 0.413; lgbm 4.057 +/- 0.122; lgbm@cell=1 4.067 +/- 0.157; mlp 4.134 +/- 0.347; mlp@cell=1 4.367 +/- 0.348 years (LSO pooled MAE; mean +/- SD when supplied). [metrics_summary.csv](gnn_pilot_cell/metrics_summary.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/gnn_pilot_cell_salas",
+      "step": "pilot / exploratory",
+      "generator": "src/train_gnn.py",
+      "scope": "ComputAgeBench; protocols random,lso; seeds [0,1,2]; outer folds [0,1,2,3,4]; k=2000; corr threshold=0.45, partner cap=10; sample_norm=none; models: enet, enet@cell=1, lgbm, lgbm@cell=1.",
+      "headline": "enet 3.419 +/- 0.173; enet@cell=1 3.426 +/- 0.171; lgbm 4.057 +/- 0.122; lgbm@cell=1 4.085 +/- 0.145 years (LSO pooled MAE; mean +/- SD when supplied). [metrics_summary.csv](gnn_pilot_cell_salas/metrics_summary.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/gnn_pilot_cell_v2",
+      "step": "pilot / exploratory",
+      "generator": "src/train_gnn.py",
+      "scope": "ComputAgeBench; protocols random,lso; seeds [0,1,2]; outer folds [0,1,2,3,4]; k=2000; corr threshold=0.45, partner cap=10; sample_norm=none; models: enet, enet@cell=1, lgbm, lgbm@cell=1, mlp, mlp@cell=1, gcn, gcn@cell=1, gcn@cell=skip.",
+      "headline": "enet 3.419 +/- 0.173; enet@cell=1 3.428 +/- 0.159; gcn 4.902 +/- 1.239; gcn@cell=1 5.130 +/- 0.829; gcn@cell=skip 4.898 +/- 0.446; lgbm 4.057 +/- 0.122; lgbm@cell=1 4.068 +/- 0.145; mlp 4.134 +/- 0.347; mlp@cell=1 4.323 +/- 0.473 years (LSO pooled MAE; mean +/- SD when supplied). [metrics_summary.csv](gnn_pilot_cell_v2/metrics_summary.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/gnn_pilot_icc_gcn",
+      "step": "pilot / exploratory",
+      "generator": "src/train_gnn.py",
+      "scope": "ComputAgeBench; protocols random,lso; seeds [0,1,2]; outer folds [0,1,2,3,4]; k=2000; corr threshold=0.45, partner cap=10; sample_norm=none; models: enet, gcn, gcn@lr=1e-3, gcn@icc=real, gcn@icc=shuffled.",
+      "headline": "enet 3.419 +/- 0.173; gcn 5.145 +/- 1.020; gcn@icc=real 4.776 +/- 0.482; gcn@icc=shuffled 4.708 +/- 0.358; gcn@lr=1e-3 4.983 +/- 0.845 years (LSO pooled MAE; mean +/- SD when supplied). [metrics_summary.csv](gnn_pilot_icc_gcn/metrics_summary.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/gnn_pilot_icc_linear",
+      "step": "pilot / exploratory",
+      "generator": "src/train_gnn.py",
+      "scope": "ComputAgeBench; protocols random,lso; seeds [0,1,2]; outer folds [0,1,2,3,4]; k=2000; corr threshold=0.45, partner cap=10; sample_norm=none; models: enet, enet@icc=real, enet@icc=shuffled, senet, senet@icc=real, senet@icc=shuffled, senet_rewired, senet_rewired@icc=real.",
+      "headline": "enet 3.419 +/- 0.173; enet@icc=real 3.404 +/- 0.147; enet@icc=shuffled 3.420 +/- 0.170; senet 3.448 +/- 0.165; senet@icc=real 3.415 +/- 0.151; senet@icc=shuffled 3.431 +/- 0.174 years (LSO pooled MAE; mean +/- SD when supplied). [metrics_summary.csv](gnn_pilot_icc_linear/metrics_summary.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/gnn_pilot_linear",
+      "step": "pilot / exploratory",
+      "generator": "src/train_gnn.py",
+      "scope": "ComputAgeBench; protocols random,lso; seeds [0,1,2]; outer folds [0,1,2,3,4]; k=2000; corr threshold=0.45, partner cap=10; sample_norm=none; models: enet, genet, genet_rewired, genet_er, genet_empty, genet_prior, genet_prior_rewired, lgbm. Prior arms use same-gene/STRING graphs; correlation thresholds describe co-methylation arms.",
+      "headline": "enet 3.419 +/- 0.173; genet 3.413 +/- 0.186; genet_prior 3.397 +/- 0.161; lgbm 4.057 +/- 0.122 years (LSO pooled MAE; mean +/- SD when supplied). [metrics_summary.csv](gnn_pilot_linear/metrics_summary.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/gnn_pilot_lk_p7_rgcn",
+      "step": "P7",
+      "generator": "src/train_gnn.py",
+      "scope": "ComputAgeBench; protocols lso; seeds [0,1,2]; outer folds [0,1,2,3,4]; k=2000; corr threshold=0.45, partner cap=10; sample_norm=none; models: enet, rgcn, rgcn_typed_rewired, rgcn_typed_er, rgcn_typed_empty, rgcn_typed_shuffled. RGCN uses typed co-methylation, same-gene and STRING relations.",
+      "headline": "enet 3.419 +/- 0.173; rgcn 4.625 +/- 0.561 years (LSO pooled MAE; mean +/- SD when supplied). [metrics_summary.csv](gnn_pilot_lk_p7_rgcn/metrics_summary.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/gnn_pilot_lk_p7_sweep_t045_k03",
+      "step": "P7",
+      "generator": "src/train_gnn.py",
+      "scope": "ComputAgeBench; protocols lso; seeds [0,1,2,3,4,5,6,7,8,9]; outer folds [0,1,2,3,4]; k=2000; corr threshold=0.45, partner cap=3; sample_norm=none; models: enet, gcn, gcn_rewired, gcn_er, gcn_empty.",
+      "headline": "enet 3.353 +/- 0.120; gcn 4.501 +/- 0.437 years (LSO pooled MAE; mean +/- SD when supplied). [metrics_summary.csv](gnn_pilot_lk_p7_sweep_t045_k03/metrics_summary.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/gnn_pilot_lk_p7_sweep_t045_k30",
+      "step": "P7",
+      "generator": "src/train_gnn.py",
+      "scope": "ComputAgeBench; protocols lso; seeds [0,1,2,3,4,5,6,7,8,9]; outer folds [0,1,2,3,4]; k=2000; corr threshold=0.45, partner cap=30; sample_norm=none; models: enet, gcn, gcn_rewired, gcn_er, gcn_empty.",
+      "headline": "enet 3.353 +/- 0.120; gcn 4.590 +/- 0.582 years (LSO pooled MAE; mean +/- SD when supplied). [metrics_summary.csv](gnn_pilot_lk_p7_sweep_t045_k30/metrics_summary.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/gnn_pilot_lk_p7_sweep_t080_k10",
+      "step": "P7",
+      "generator": "src/train_gnn.py",
+      "scope": "ComputAgeBench; protocols lso; seeds [0,1,2,3,4,5,6,7,8,9]; outer folds [0,1,2,3,4]; k=2000; corr threshold=0.8, partner cap=10; sample_norm=none; models: enet, gcn, gcn_rewired, gcn_er, gcn_empty.",
+      "headline": "enet 3.353 +/- 0.120; gcn 4.624 +/- 0.523 years (LSO pooled MAE; mean +/- SD when supplied). [metrics_summary.csv](gnn_pilot_lk_p7_sweep_t080_k10/metrics_summary.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/gnn_pilot_p1",
+      "step": "P1",
+      "generator": "src/train_gnn.py",
+      "scope": "ComputAgeBench; protocols lso; seeds [0,1,2,3,4,5,6,7,8,9]; outer folds [0,1,2,3,4]; k=2000; corr threshold=0.45, partner cap=10; sample_norm=none; models: enet, mlp, gcn, gcn_rewired, gcn_er, gcn_empty.",
+      "headline": "enet 3.353 +/- 0.120; gcn 4.416 +/- 0.349; mlp 4.158 +/- 0.404 years (LSO pooled MAE; mean +/- SD when supplied). [metrics_summary.csv](gnn_pilot_p1/metrics_summary.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/gnn_pilot_p1_linear",
+      "step": "P1",
+      "generator": "src/train_gnn.py",
+      "scope": "ComputAgeBench; protocols lso; seeds [0,1,2,3,4,5,6,7,8,9]; outer folds [0,1,2,3,4]; k=2000; corr threshold=0.45, partner cap=10; sample_norm=none; models: enet, lgbm, genet, genet_rewired.",
+      "headline": "enet 3.353 +/- 0.120; genet 3.351 +/- 0.127; lgbm 4.080 +/- 0.138 years (LSO pooled MAE; mean +/- SD when supplied). [metrics_summary.csv](gnn_pilot_p1_linear/metrics_summary.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/gnn_pilot_p2",
+      "step": "P2",
+      "generator": "src/train_gnn.py",
+      "scope": "ComputAgeBench; protocols lso; seeds [0,1,2]; outer folds [0,1,2,3,4]; k=2000; corr threshold=0.45, partner cap=10; sample_norm=none; models: enet, pna, pna_rewired, pna_er, pna_empty.",
+      "headline": "enet 3.419 +/- 0.173; pna 4.724 +/- 0.071 years (LSO pooled MAE; mean +/- SD when supplied). [metrics_summary.csv](gnn_pilot_p2/metrics_summary.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/gnn_pilot_p7",
+      "step": "P7",
+      "generator": "src/train_gnn.py",
+      "scope": "ComputAgeBench; protocols lso; seeds [0,1,2]; outer folds [0,1,2,3,4]; k=2000; corr threshold=0.45, partner cap=10; sample_norm=none; models: enet, gat, gat_rewired, gat_er, gat_empty, gin, gin_rewired, gin_er, gin_empty, sage, sage_rewired, sage_er, sage_empty.",
+      "headline": "enet 3.419 +/- 0.173; gat 4.913 +/- 0.502; gin 4.566 +/- 0.085; sage 4.754 +/- 0.562 years (LSO pooled MAE; mean +/- SD when supplied). [metrics_summary.csv](gnn_pilot_p7/metrics_summary.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/gnn_pilot_prior",
+      "step": "pilot / exploratory",
+      "generator": "src/train_gnn.py",
+      "scope": "ComputAgeBench; protocols random,lso; seeds [0]; outer folds [0,1,2,3,4]; k=2000; corr threshold=0.45, partner cap=10; sample_norm=none; models: enet, gcn, gcn_prior, gcn_prior_rewired, rgcn, rgcn_typed_rewired. RGCN uses typed co-methylation, same-gene and STRING relations. Prior arms use same-gene/STRING graphs; correlation thresholds describe co-methylation arms.",
+      "headline": "enet 3.225; gcn 5.265; gcn_prior 5.422; rgcn 4.739 years (LSO pooled MAE; mean +/- SD when supplied). [metrics_summary.csv](gnn_pilot_prior/metrics_summary.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/gnn_pilot_prior_s12",
+      "step": "pilot / exploratory",
+      "generator": "src/train_gnn.py",
+      "scope": "ComputAgeBench; protocols random,lso; seeds [1,2]; outer folds [0,1,2,3,4]; k=2000; corr threshold=0.45, partner cap=10; sample_norm=none; models: enet, gcn_prior. Prior arms use same-gene/STRING graphs; correlation thresholds describe co-methylation arms.",
+      "headline": "enet 3.516 +/- 0.059; gcn_prior 4.764 +/- 0.727 years (LSO pooled MAE; mean +/- SD when supplied). [metrics_summary.csv](gnn_pilot_prior_s12/metrics_summary.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/gnn_pilot_qnorm",
+      "step": "pilot / exploratory",
+      "generator": "src/train_gnn.py",
+      "scope": "ComputAgeBench; protocols random,lso; seeds [0,1,2]; outer folds [0,1,2,3,4]; k=2000; corr threshold=0.45, partner cap=10; sample_norm=quantile; models: enet, lgbm, mlp, gcn, gcn_rewired, gcn_prior. Prior arms use same-gene/STRING graphs; correlation thresholds describe co-methylation arms.",
+      "headline": "enet 3.106 +/- 0.027; gcn 4.137 +/- 0.217; gcn_prior 4.136 +/- 0.081; lgbm 3.628 +/- 0.059; mlp 3.847 +/- 0.150 years (LSO pooled MAE; mean +/- SD when supplied). [metrics_summary.csv](gnn_pilot_qnorm/metrics_summary.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/gnn_pilot_qnorm_sel",
+      "step": "pilot / exploratory",
+      "generator": "src/train_gnn.py",
+      "scope": "ComputAgeBench; protocols random,lso; seeds [0,1,2]; outer folds [0,1,2,3,4]; k=2000; corr threshold=0.45, partner cap=10; sample_norm=quantile; models: enet, lgbm, mlp.",
+      "headline": "enet 3.357 +/- 0.094; lgbm 4.008 +/- 0.150; mlp 4.561 +/- 0.792 years (LSO pooled MAE; mean +/- SD when supplied). [metrics_summary.csv](gnn_pilot_qnorm_sel/metrics_summary.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/gnn_pilot_qnorm_val",
+      "step": "pilot / exploratory",
+      "generator": "src/train_gnn.py",
+      "scope": "ComputAgeBench; protocols random,lso; seeds [0,1,2]; outer folds [0,1,2,3,4]; k=2000; corr threshold=0.45, partner cap=10; sample_norm=quantile; models: enet, lgbm, mlp.",
+      "headline": "enet 3.090 +/- 0.044; lgbm 3.842 +/- 0.134; mlp 3.915 +/- 0.190 years (LSO pooled MAE; mean +/- SD when supplied). [metrics_summary.csv](gnn_pilot_qnorm_val/metrics_summary.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/gnn_pilot_thr03",
+      "step": "pilot / exploratory",
+      "generator": "src/train_gnn.py",
+      "scope": "ComputAgeBench; protocols random,lso; seeds [0]; outer folds [0,1,2,3,4]; k=2000; corr threshold=0.3, partner cap=10; sample_norm=none; models: enet, gcn, gcn_rewired, genet, genet_rewired.",
+      "headline": "enet 3.225; gcn 4.141; genet 3.207 years (LSO pooled MAE; mean +/- SD when supplied). [metrics_summary.csv](gnn_pilot_thr03/metrics_summary.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/gnn_pilot_tune_gcn",
+      "step": "pilot / exploratory tuning",
+      "generator": "src/train_gnn.py + src/select_configs.py",
+      "scope": "ComputAgeBench; protocols random,lso; seeds [0]; outer folds [0,1,2,3,4]; k=2000; corr threshold=0.45, partner cap=10; sample_norm=none; models: enet, gcn@lr=1e-3,weight_decay=1e-4,layers=1, gcn@lr=1e-3,weight_decay=1e-4,layers=2, gcn@lr=1e-3,weight_decay=1e-2,layers=1, gcn@lr=1e-3,weight_decay=1e-2,layers=2, gcn@lr=3e-3,weight_decay=1e-4,layers=1, gcn@lr=3e-3,weight_decay=1e-4,layers=2, gcn@lr=3e-3,weight_decay=1e-2,layers=1, gcn@lr=3e-3,weight_decay=1e-2,layers=2. Headline includes nested per-fold validation tuning and the untuned baseline only; the global mean-validation best_fixed reference is not shown.",
+      "headline": "enet 3.225; gcn_tuned 4.872 years (LSO pooled MAE; mean +/- SD when supplied). [tuned_metrics_summary.csv](gnn_pilot_tune_gcn/tuned_metrics_summary.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/gnn_pilot_tune_mlp",
+      "step": "pilot / exploratory tuning",
+      "generator": "src/train_gnn.py + src/select_configs.py",
+      "scope": "ComputAgeBench; protocols random,lso; seeds [0,1,2]; outer folds [0,1,2,3,4]; k=2000; corr threshold=0.45, partner cap=10; sample_norm=none; models: enet, mlp@lr=3e-4,weight_decay=1e-4,dropout=0.2, mlp@lr=3e-4,weight_decay=1e-4,dropout=0.5, mlp@lr=3e-4,weight_decay=1e-2,dropout=0.2, mlp@lr=3e-4,weight_decay=1e-2,dropout=0.5, mlp@lr=3e-4,weight_decay=1e-1,dropout=0.2, mlp@lr=3e-4,weight_decay=1e-1,dropout=0.5, mlp@lr=1e-3,weight_decay=1e-4,dropout=0.2, mlp@lr=1e-3,weight_decay=1e-4,dropout=0.5, mlp@lr=1e-3,weight_decay=1e-2,dropout=0.2, mlp@lr=1e-3,weight_decay=1e-2,dropout=0.5, mlp@lr=1e-3,weight_decay=1e-1,dropout=0.2, mlp@lr=1e-3,weight_decay=1e-1,dropout=0.5, mlp@lr=3e-3,weight_decay=1e-4,dropout=0.2, mlp@lr=3e-3,weight_decay=1e-4,dropout=0.5, mlp@lr=3e-3,weight_decay=1e-2,dropout=0.2, mlp@lr=3e-3,weight_decay=1e-2,dropout=0.5, mlp@lr=3e-3,weight_decay=1e-1,dropout=0.2, mlp@lr=3e-3,weight_decay=1e-1,dropout=0.5. Headline includes nested per-fold validation tuning and the untuned baseline only; the global mean-validation best_fixed reference is not shown.",
+      "headline": "enet 3.419 +/- 0.173; mlp_tuned 3.915 +/- 0.232 years (LSO pooled MAE; mean +/- SD when supplied). [tuned_metrics_summary.csv](gnn_pilot_tune_mlp/tuned_metrics_summary.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/gnn_pilot_zr_smoke",
+      "step": "smoke only",
+      "generator": "src/train_gnn.py",
+      "scope": "ComputAgeBench; protocols lso; seeds [0]; outer folds [0]; k=2000; corr threshold=0.45, partner cap=10; sample_norm=none; models: enet, mlp, gcn.",
+      "headline": "Execution check only; three-epoch results are not research evidence. No smoke MAE copied (user instruction).",
+      "evidence": []
+    },
+    {
+      "folder": "results/graphage_lso_baselines",
+      "step": "P6",
+      "generator": "src/baselines_graphage_lso.py",
+      "scope": "Kaggle all-organs4; fixed seed-0 outer split, five held-out study folds. MLP fit seeds 0-2; seed -1 denotes their prediction ensemble. P6 ElasticNet and outer-train refit are named separately.",
+      "headline": "AltumAge-style MLP [fit seed 0] 6.550; AltumAge-style MLP [fit seed 1] 7.487; AltumAge-style MLP [fit seed 2] 6.947; AltumAge-style MLP, seed ensemble [fit seed -1] 6.812; ElasticNet [fit seed 0] 5.396; ElasticNet (outer-train rows, inner 5-fold CV, refit) [fit seed 0] 6.246; LightGBM [fit seed 0] 6.156 years (pooled MAE, not SD across outer-split seeds). [metrics.csv](graphage_lso_baselines/metrics.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/graphage_split",
+      "step": "pilot / earlier Kaggle baseline",
+      "generator": "src/baselines_graphage_split.py",
+      "scope": "Kaggle within-study and LSO baselines; headline is LSO only. ElasticNet split seeds [0,1,2]; LightGBM split seeds [0]. SD is reported only when supplied. See metrics_cv.csv; do not conflate split-seed averages with one-split P3-P6 results.",
+      "headline": "ElasticNet 5.815 +/- 0.561; LightGBM 6.170 years (LSO pooled MAE; mean +/- SD when supplied). [metrics_cv_summary.csv](graphage_split/metrics_cv_summary.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/index_audit_zr",
+      "step": "catalog support",
+      "generator": "src/build_results_index_zr.py",
+      "scope": "Source hashes, exact numeric citations and catalog validation for this index; no experiment.",
+      "headline": "No predictive headline; support artifacts only.",
+      "evidence": []
+    },
+    {
+      "folder": "results/input_ideas",
+      "step": "exploratory analysis",
+      "generator": "src/compare_inputs.py",
+      "scope": "Input-idea comparisons across named saved runs; no settings selected by this index.",
+      "headline": "70 table records, not an MAE. [comparisons.csv](input_ideas/comparisons.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/meta",
+      "step": "P0 frozen input",
+      "generator": "src/meta_summary.py",
+      "scope": "ComputAgeBench training/benchmark inventory; counts are not predictive errors.",
+      "headline": "Training samples 7,418; benchmark samples 10,404. [overview.csv](meta/overview.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/probe_reliability",
+      "step": "exploratory inputs",
+      "generator": "src/probe_reliability.py",
+      "scope": "Per-probe reliability resource coverage; includes team-internal CC BY-NC-derived inputs.",
+      "headline": "32 table records, not an MAE. [coverage.csv](probe_reliability/coverage.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/qc",
+      "step": "P0 frozen input",
+      "generator": "src/find_duplicates.py",
+      "scope": "Duplicate-person links and cohort grouping shared across models; no predictive MAE.",
+      "headline": "414 table records, not an MAE. [duplicate_links.csv](qc/duplicate_links.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/solver_check",
+      "step": "exploratory solver validation",
+      "generator": "src/validate_enet_gpu.py",
+      "scope": "Historical GPU ElasticNet validation/profile text artifacts; no aggregate CSV, no numbers transcribed.",
+      "headline": "No predictive headline; support artifacts only.",
+      "evidence": []
+    },
+    {
+      "folder": "results/splits",
+      "step": "P0 frozen input",
+      "generator": "src/baseline_elasticnet.py + src/extend_folds.py",
+      "scope": "Fixed sample-level outer fold assignments; not one independent observation per seed.",
+      "headline": "7418 table records, not an MAE. [outer_folds.csv](splits/outer_folds.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/subsets_zr",
+      "step": "P1/P2/P7 descriptive figures",
+      "generator": "src/plot_subsets_zr.py + src/verify_subsets_zr.py",
+      "scope": "Audit of subgroup pooled MAE per seed, averaged across seeds; repeated baselines are panel-specific.",
+      "headline": "500 table records, not an MAE. [plotted_values_zr.csv](subsets_zr/plotted_values_zr.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/third_party",
+      "step": "P3/P4/P5 + reproduction metadata",
+      "generator": "Leonardo's third_party/ runners",
+      "scope": "Parent only; child folders listed separately. No authors' code was executed.",
+      "headline": "Restricted catalog: only permitted summaries, stalled records and LSO analysis tables were inventoried.",
+      "evidence": []
+    },
+    {
+      "folder": "results/third_party/file_orders",
+      "step": "reproduction metadata",
+      "generator": "third_party/recover_file_orders.py",
+      "scope": "Historical input-file ordering; restricted files not opened.",
+      "headline": "No permitted aggregate CSV headline.",
+      "evidence": []
+    },
+    {
+      "folder": "results/third_party/graphage",
+      "step": "within-study reproduction; not LSO",
+      "generator": "third_party/run_graphage.py",
+      "scope": "Authors' within-study split. Never use these outputs to make LSO decisions.",
+      "headline": "Summary/stalled JSON names only were inventoried; no within-study metric transcribed.",
+      "evidence": []
+    },
+    {
+      "folder": "results/third_party/graphage_lso",
+      "step": "P3",
+      "generator": "third_party/run_graphage.py",
+      "scope": "Kaggle all-organs4 LSO; one run per arm/fold, fixed five-fold split; inner-study validation only.",
+      "headline": "See [permitted pooled metrics](third_party/graphage_lso/analysis/metrics.csv) and the separate analysis entry; stalled arms are not equivalence.",
+      "evidence": []
+    },
+    {
+      "folder": "results/third_party/graphage_lso/analysis",
+      "step": "P3 analysis",
+      "generator": "src/analyze_third_party_lso.py",
+      "scope": "Kaggle LSO; pooled MAE of concatenated held-out predictions, one run per arm/fold; not a seed mean. See paired.csv for fixed-rule study-mean comparisons and fold coverage.",
+      "headline": "GraphAge (real graph) 6.201; GraphAge (rewired graph) 6.383 years (pooled MAE). [metrics.csv](third_party/graphage_lso/analysis/metrics.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/third_party/graphage_seq",
+      "step": "within-study reproduction; not LSO",
+      "generator": "third_party/run_graphage_seq.py",
+      "scope": "Authors' within-study split. Never use these outputs to make LSO decisions.",
+      "headline": "Summary/stalled JSON names only were inventoried; no within-study metric transcribed.",
+      "evidence": []
+    },
+    {
+      "folder": "results/third_party/graphage_seq_lso",
+      "step": "P5",
+      "generator": "third_party/run_graphage_seq_lso.py",
+      "scope": "Kaggle all-organs4 LSO; one run per arm/fold, fixed five-fold split; inner-study validation only.",
+      "headline": "See [permitted pooled metrics](third_party/graphage_seq_lso/analysis/metrics.csv) and the separate analysis entry; stalled arms are not equivalence.",
+      "evidence": []
+    },
+    {
+      "folder": "results/third_party/graphage_seq_lso/analysis",
+      "step": "P5 analysis",
+      "generator": "src/analyze_third_party_lso.py",
+      "scope": "Kaggle LSO; pooled MAE of concatenated held-out predictions, one run per arm/fold; not a seed mean. See paired.csv for fixed-rule study-mean comparisons and fold coverage.",
+      "headline": "graphage-seq (real graph) 5.753; graphage-seq (no edges) 10.050 years (pooled MAE). [metrics.csv](third_party/graphage_seq_lso/analysis/metrics.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/third_party/relage_lso",
+      "step": "P4",
+      "generator": "third_party/run_relage.py",
+      "scope": "Kaggle all-organs4 LSO; one run per arm/fold, fixed five-fold split; inner-study validation only.",
+      "headline": "See [permitted pooled metrics](third_party/relage_lso/analysis/metrics.csv) and the separate analysis entry; stalled arms are not equivalence.",
+      "evidence": []
+    },
+    {
+      "folder": "results/third_party/relage_lso/analysis",
+      "step": "P4 analysis",
+      "generator": "src/analyze_third_party_lso.py",
+      "scope": "Kaggle LSO; pooled MAE of concatenated held-out predictions, one run per arm/fold; not a seed mean. See paired.csv for fixed-rule study-mean comparisons and fold coverage.",
+      "headline": "RelAge-GNN (real graph) 6.136; RelAge-GNN (no edges) 11.305 years (pooled MAE). [metrics.csv](third_party/relage_lso/analysis/metrics.csv)",
+      "evidence": []
+    }
+  ],
+  "loose_tables": [
+    {
+      "source": "results/paired_controls.csv",
+      "role": "Per-fold paired descriptive analysis; src/analyze_controls.py",
+      "headline": "86 table records, not an MAE. [paired_controls.csv](paired_controls.csv)"
+    },
+    {
+      "source": "results/paired_controls_cohort_aa_check.csv",
+      "role": "Cohort-scale paired analysis; src/analyze_controls.py --cohort",
+      "headline": "10 table records, not an MAE. [paired_controls_cohort_aa_check.csv](paired_controls_cohort_aa_check.csv)"
+    },
+    {
+      "source": "results/paired_controls_cohort_lk_p7_rgcn.csv",
+      "role": "Cohort-scale paired analysis; src/analyze_controls.py --cohort",
+      "headline": "18 table records, not an MAE. [paired_controls_cohort_lk_p7_rgcn.csv](paired_controls_cohort_lk_p7_rgcn.csv)"
+    },
+    {
+      "source": "results/paired_controls_cohort_lk_p7_rgcn_s12.csv",
+      "role": "Cohort-scale paired analysis; src/analyze_controls.py --cohort",
+      "headline": "18 table records, not an MAE. [paired_controls_cohort_lk_p7_rgcn_s12.csv](paired_controls_cohort_lk_p7_rgcn_s12.csv)"
+    },
+    {
+      "source": "results/paired_controls_cohort_lk_p7_sweep_t045_k03.csv",
+      "role": "Cohort-scale paired analysis; src/analyze_controls.py --cohort",
+      "headline": "14 table records, not an MAE. [paired_controls_cohort_lk_p7_sweep_t045_k03.csv](paired_controls_cohort_lk_p7_sweep_t045_k03.csv)"
+    },
+    {
+      "source": "results/paired_controls_cohort_lk_p7_sweep_t045_k30.csv",
+      "role": "Cohort-scale paired analysis; src/analyze_controls.py --cohort",
+      "headline": "14 table records, not an MAE. [paired_controls_cohort_lk_p7_sweep_t045_k30.csv](paired_controls_cohort_lk_p7_sweep_t045_k30.csv)"
+    },
+    {
+      "source": "results/paired_controls_cohort_lk_p7_sweep_t080_k10.csv",
+      "role": "Cohort-scale paired analysis; src/analyze_controls.py --cohort",
+      "headline": "14 table records, not an MAE. [paired_controls_cohort_lk_p7_sweep_t080_k10.csv](paired_controls_cohort_lk_p7_sweep_t080_k10.csv)"
+    },
+    {
+      "source": "results/paired_controls_cohort_p1.csv",
+      "role": "Cohort-scale paired analysis; src/analyze_controls.py --cohort",
+      "headline": "30 table records, not an MAE. [paired_controls_cohort_p1.csv](paired_controls_cohort_p1.csv)"
+    },
+    {
+      "source": "results/paired_controls_cohort_p2.csv",
+      "role": "Cohort-scale paired analysis; src/analyze_controls.py --cohort",
+      "headline": "14 table records, not an MAE. [paired_controls_cohort_p2.csv](paired_controls_cohort_p2.csv)"
+    },
+    {
+      "source": "results/paired_controls_cohort_p7.csv",
+      "role": "Cohort-scale paired analysis; src/analyze_controls.py --cohort",
+      "headline": "42 table records, not an MAE. [paired_controls_cohort_p7.csv](paired_controls_cohort_p7.csv)"
+    },
+    {
+      "source": "results/paired_controls_cohort_pilot.csv",
+      "role": "Cohort-scale paired analysis; src/analyze_controls.py --cohort",
+      "headline": "48 table records, not an MAE. [paired_controls_cohort_pilot.csv](paired_controls_cohort_pilot.csv)"
+    },
+    {
+      "source": "results/paired_controls_lk_p7_rgcn.csv",
+      "role": "Per-fold paired descriptive analysis; src/analyze_controls.py",
+      "headline": "9 table records, not an MAE. [paired_controls_lk_p7_rgcn.csv](paired_controls_lk_p7_rgcn.csv)"
+    },
+    {
+      "source": "results/paired_controls_lk_p7_sweep_t045_k03.csv",
+      "role": "Per-fold paired descriptive analysis; src/analyze_controls.py",
+      "headline": "7 table records, not an MAE. [paired_controls_lk_p7_sweep_t045_k03.csv](paired_controls_lk_p7_sweep_t045_k03.csv)"
+    },
+    {
+      "source": "results/paired_controls_lk_p7_sweep_t045_k30.csv",
+      "role": "Per-fold paired descriptive analysis; src/analyze_controls.py",
+      "headline": "7 table records, not an MAE. [paired_controls_lk_p7_sweep_t045_k30.csv](paired_controls_lk_p7_sweep_t045_k30.csv)"
+    },
+    {
+      "source": "results/paired_controls_lk_p7_sweep_t080_k10.csv",
+      "role": "Per-fold paired descriptive analysis; src/analyze_controls.py",
+      "headline": "7 table records, not an MAE. [paired_controls_lk_p7_sweep_t080_k10.csv](paired_controls_lk_p7_sweep_t080_k10.csv)"
+    },
+    {
+      "source": "results/paired_controls_p1.csv",
+      "role": "Per-fold paired descriptive analysis; src/analyze_controls.py",
+      "headline": "12 table records, not an MAE. [paired_controls_p1.csv](paired_controls_p1.csv)"
+    },
+    {
+      "source": "results/paired_controls_p2.csv",
+      "role": "Per-fold paired descriptive analysis; src/analyze_controls.py",
+      "headline": "7 table records, not an MAE. [paired_controls_p2.csv](paired_controls_p2.csv)"
+    },
+    {
+      "source": "results/paired_controls_p7.csv",
+      "role": "Per-fold paired descriptive analysis; src/analyze_controls.py",
+      "headline": "21 table records, not an MAE. [paired_controls_p7.csv](paired_controls_p7.csv)"
+    },
+    {
+      "source": "results/sweep_lk_p7_sweep.csv",
+      "role": "P7 graph-construction sweep / sensitivity summary; src/summarize_sweep.py",
+      "headline": "32 table records, not an MAE. [sweep_lk_p7_sweep.csv](sweep_lk_p7_sweep.csv)"
+    }
+  ],
+  "sources": {
+    "results/benchmark/scores_summary.csv": "885f25d3d4118614e28d3556fca0fa0473ec0ad7949b6cc6a81afb54837c13eb",
+    "results/benchmark_qnorm/scores_summary.csv": "ef1c9eb634056693d58c31dacaa1681557991365693dc1d587ad445431f2104e",
+    "results/benchmark_qnorm_parts/scores_summary.csv": "8e555349a1c27ecc072560f4048bc753151c669a9733f02ee940883e8caa6590",
+    "results/cell_composition/coverage.csv": "40d92661d933bc1f9e02f1011860229677b36bb2f9ec02da7ba7a24adb7c8c3c",
+    "results/clock_consistency/summary.csv": "401ee3a58c423b85915a41521c30bfed72155c87695c50d81872c48c7e68071b",
+    "results/cpg/presence_curve.csv": "3f5b82bb56cffbccd1b1ca5fdbee64ca626a3fd42c75ff5602ce0d98dd48c05d",
+    "results/elasticnet/config.json": "999dc81e7bf1bc74430d82ab6c880d6f0a9715f3927ff822753df6f06e907e94",
+    "results/elasticnet/metrics_summary.csv": "b319b1861f7cbb2e414699cec40b0df293dce20568e1288d7161f9350a892922",
+    "results/explain/gene_enrichment.csv": "a0812a6488861426cb6cd3872d97e69a4f4b9eb4cc9796a5ea629c3e5c74c973",
+    "results/gnn_final/config.json": "05041026daca87ad338dc2065a0c69691cb7b37c38f30990685e6ee9bdb3d449",
+    "results/gnn_final/fits.csv": "97f764d3c30e4911554c997e1aa1a803fe5214ada1d6764455e4caefc8208588",
+    "results/gnn_final_cell/config.json": "5e01a7e57dd627465e716cff0d78a47f1de30db0372a0fa9deb51c4b31bdf5cb",
+    "results/gnn_final_cell/fits.csv": "658896334e7c2be86c261fc766181887cc351ce4372aace7404c0cc5d089da64",
+    "results/gnn_final_k10k/config.json": "8ae269b622e9f1c2a9894e5274bea70941a2a4614481676d8b394197b0928431",
+    "results/gnn_final_k10k/fits.csv": "d63be21b197356092e504577bccc56e401a27a7abd9d95c077f68360e6bca37d",
+    "results/gnn_final_qnorm/config.json": "5f0b415b7d3fdf012736d4ec45c83de2b0fd8d576791c16e707ad5b1e6e875f5",
+    "results/gnn_final_qnorm/fits.csv": "4f6fb99724369bb72c94308de44a8e6a05a7cc7ba109acff77b78ea2cd70fead",
+    "results/gnn_final_qnorm_sel/config.json": "6bde8eaec5b53d6be14de408b95c5797767b6aff22f77a85ce3da2c33b8b9579",
+    "results/gnn_final_qnorm_sel/fits.csv": "daff706b0a134609785ab161b5745c65deab8e98a77bcc1332246ac2d5e0559d",
+    "results/gnn_final_qnorm_val/config.json": "c897d7a64c914804e04b3f15bb8cd260f91281cd1fef38a9aad37fdf49eff29b",
+    "results/gnn_final_qnorm_val/fits.csv": "413ce28dc822c59dc179d18bc2e650ec6fe6be3069df61b08d817ca52ac4620f",
+    "results/gnn_final_raw_now/config.json": "4bb3aafa9dbcbc7b19c3fe38f4ee4d198c5b5a16f285cb027a76af84df696242",
+    "results/gnn_final_raw_now/fits.csv": "686d51df646809bc03a4b1392dc16d8292dd9a85212b15c88262fe836a763225",
+    "results/gnn_pilot/config.json": "84958c55ac2f25fc9accfb453ae21b5d628b27b38874f9d501dd4452c775989f",
+    "results/gnn_pilot/metrics_summary.csv": "2567c532d03c41857d4ebdf8783378f800e543b3a0616310a1826093003f9084",
+    "results/gnn_pilot_archs/config.json": "d678a32c74d6e707ec3324deb6ee39a15de576bd233372a5ce3c9b27c416f33f",
+    "results/gnn_pilot_archs/metrics_summary.csv": "d21e4d4fc9d60003096fff8826f1c92f15e7eb51d8d4c05d2333f0f0a5ac486b",
+    "results/gnn_pilot_cell/config.json": "c05c7c28b4b4625ce55e0325d6c4d74a368b5250bfd43ff3f2a91175684c1a82",
+    "results/gnn_pilot_cell/metrics_summary.csv": "b5d311e101a0c8b27eb48950aeb3fa0c52f4de44a14f763511ec6f0346a728e1",
+    "results/gnn_pilot_cell_salas/config.json": "86c776e090b75f13504f7ce92505fd9f5db2e6285363b3b79eb9dfa0ee6f8073",
+    "results/gnn_pilot_cell_salas/metrics_summary.csv": "15e2c9ce8adfef3e91a742ac84566e4c50c99e970d160935b96b8ee08516c6e8",
+    "results/gnn_pilot_cell_v2/config.json": "a6283ba21c276e3cbaaa2943073acc170d2811516373e708a4723ca8f987c59e",
+    "results/gnn_pilot_cell_v2/metrics_summary.csv": "faad6bfcb572042bc37a00687a65543247b4defae7ea1d16ba28464cbe41a37c",
+    "results/gnn_pilot_icc_gcn/config.json": "6114daf6a264cb08566896853dc8fb9abef7b83000219c68e4d8857a708bbcf7",
+    "results/gnn_pilot_icc_gcn/metrics_summary.csv": "40d2010c024c7dc3c5e5d34dfb06e9d5cefb8eeb29a13ee3bc142e8279cf2e57",
+    "results/gnn_pilot_icc_linear/config.json": "abe81479c5d871c524dc0c36d3ecc97e389f48097853023fa799f6e4d3cbbf3e",
+    "results/gnn_pilot_icc_linear/metrics_summary.csv": "8f8f08fab74140ab20f2dfca4b4838fa43aa25495f4763a31cc1772ce09f761c",
+    "results/gnn_pilot_linear/config.json": "cb64c321e67dd3c1ed30668e4c74a15d60e2de6205159c92c6a84623a839c3bd",
+    "results/gnn_pilot_linear/metrics_summary.csv": "cccd7b24c474ec22069066322f9b2604b9a6576c763797400e44f715b06798a5",
+    "results/gnn_pilot_lk_p7_rgcn/config.json": "4eaf0f938318246fe9e55332ab379c7bb2ca2871bd54b0ab71943ad449b87b4c",
+    "results/gnn_pilot_lk_p7_rgcn/metrics_summary.csv": "c99345d91ec21c78d574708e7d5a2c9308f1a19f0815323fec21ce019ae37594",
+    "results/gnn_pilot_lk_p7_sweep_t045_k03/config.json": "cf54eb6ae1f00820294ad22eaa54617c723fd45aec3ae0f773f703897aa9a5fa",
+    "results/gnn_pilot_lk_p7_sweep_t045_k03/metrics_summary.csv": "e63e89171f8281abf3459533b47558eba5190497f8ebb817512e965eb46fe2c2",
+    "results/gnn_pilot_lk_p7_sweep_t045_k30/config.json": "40331505e16776e0d3510927d768ff7bf8f62e44fab46b5f05e71d5a06d30e9c",
+    "results/gnn_pilot_lk_p7_sweep_t045_k30/metrics_summary.csv": "75919d68ee3d15e57b36c2035c5e50cbf06d5125679378f14ce72070086bba3d",
+    "results/gnn_pilot_lk_p7_sweep_t080_k10/config.json": "1dc62821325cb11ae48a9daef0b888d70045988f4d1a133ad2d8d34d1d98f4a6",
+    "results/gnn_pilot_lk_p7_sweep_t080_k10/metrics_summary.csv": "1cc6a123d28321dec83f2ba5f20380a3bd8da0ecf4ee33b6a01ed87810d5dab5",
+    "results/gnn_pilot_p1/config.json": "8ea68afbeb90de1aa2e993e5e632c8d348493b1b4624832697c6e3be9e5d8279",
+    "results/gnn_pilot_p1/metrics_summary.csv": "50301ef477e427226998107ec760363974a20822f2cfaff190939f0d757bc885",
+    "results/gnn_pilot_p1_linear/config.json": "b118fd58bc8c94e56b168cf9af27d02920a578335426088b811311b1097c3dce",
+    "results/gnn_pilot_p1_linear/metrics_summary.csv": "b50fc0cdd10c925e2127e1332259c8650fb1681cd8ef5b762d606172825c74ee",
+    "results/gnn_pilot_p2/config.json": "240edaae6571345a9e0bb9e76e0ccd6f8491cafe11b6938ac9ac98e9bd1317ae",
+    "results/gnn_pilot_p2/metrics_summary.csv": "8b2f34da5f9973bb8b2dd8a1fd90cff60b732842d3bd1bc07bf14624af77640a",
+    "results/gnn_pilot_p7/config.json": "81ba6a9d1892f7d20ef9fe07a618d3eed20897b7fbaa5f3eb5500b9d6bc45fd5",
+    "results/gnn_pilot_p7/metrics_summary.csv": "93dc337db3d854251bb11fedb451526c509d965992f475805b949290d4056795",
+    "results/gnn_pilot_prior/config.json": "0b5e5251012b1e4c6b5ef0c3cd567321bd5e8fac9cc8dbce4929c584c39d9333",
+    "results/gnn_pilot_prior/metrics_summary.csv": "33013f2dc506065ad7586d96368881baac9970a9720b23d8c52b1fc14aefc733",
+    "results/gnn_pilot_prior_s12/config.json": "c4b3bb86434af016befb1094a4fdad3f792c55445d75782aef18668eb6be0327",
+    "results/gnn_pilot_prior_s12/metrics_summary.csv": "4a9f850232f810d752e2075d49b2a574c5029841dc31f27bf7fae8028651f1d3",
+    "results/gnn_pilot_qnorm/config.json": "3a9f38568e76354c71846a060023f279b17e47ebb4c10a300002e3e8c4e79404",
+    "results/gnn_pilot_qnorm/metrics_summary.csv": "050febd18c5497fcb3c81337d8d7a1c99edf26c6c288bf8fc6fe0daaa4c037ed",
+    "results/gnn_pilot_qnorm_sel/config.json": "1a6c43a4b1dec97dd9d265b2ea80cf19a82962a327784c49b7d9d80a62c2ddce",
+    "results/gnn_pilot_qnorm_sel/metrics_summary.csv": "b6ebb88f59ca15162d97f16f1156b65b792889ff5b2f2ed04ec54d0da16f0a68",
+    "results/gnn_pilot_qnorm_val/config.json": "333cf3204d170615cb677195a68b41c07f921590ef84650b5056c6cfa1e64367",
+    "results/gnn_pilot_qnorm_val/metrics_summary.csv": "926eff9b3fc5f5c948055b7cd81d905a0478ce0d79673bbdde74e09619526b0d",
+    "results/gnn_pilot_thr03/config.json": "3057f9d26b55a1f5a2a3884182c59dad957f72ae508cbf8138d8cde4fe939286",
+    "results/gnn_pilot_thr03/metrics_summary.csv": "d32e7e9071e10a92de486ce66121faf666519af68d3b48ac9d8a23df30251b8b",
+    "results/gnn_pilot_tune_gcn/config.json": "160d7dbbc30f97e97ac601c45170416b6262d9535242c19c208e9f90530e5893",
+    "results/gnn_pilot_tune_gcn/tuned_metrics_summary.csv": "95d103d78a2e455ea6339354bdae03d73b3348d89269bd7d757d7ef55b3a05b5",
+    "results/gnn_pilot_tune_mlp/config.json": "0f75f7be68213e429ee351910ee44defa712912078f4ae7fd6b26ccffdf6195a",
+    "results/gnn_pilot_tune_mlp/tuned_metrics_summary.csv": "766e1e828c6665462931845e334835daa30d7935b4f9f988bd3961538d9d52ae",
+    "results/gnn_pilot_zr_smoke/config.json": "83a338cd5972abc5a9294fea16164119e1ac09445f37280839e38bd41ff030c6",
+    "results/graphage_lso_baselines/metrics.csv": "126ce792bc81c4d3537ce3872928cb600b0124290ff9d7fcbfb3a202dfa892e5",
+    "results/graphage_split/metrics_cv.csv": "e3836295bad22925bc62035ffd2978463d702f2bdc77752f0bbcf104f88a3a92",
+    "results/graphage_split/metrics_cv_summary.csv": "c6835141f19f1d7ac99e27d85901ccc051c84fc39052c8a9c7be51583adba6c5",
+    "results/input_ideas/comparisons.csv": "54f583d8c746864e3648391cc2a305d2092aae26b3e690844a3c506141995f00",
+    "results/meta/overview.csv": "af13de3d0ee0b5c2402fde311a2bf93e56b7668d27e15d363801154ea7243cea",
+    "results/paired_controls.csv": "081d770e6f21f5ad977061c280f7b4af4e5a865f7cdbfbb0f9bfc567949b3041",
+    "results/paired_controls_cohort_aa_check.csv": "1a3159de551b855a40206939e0465bacd1b64838aebf7d1e9d20992ab0d5f4ab",
+    "results/paired_controls_cohort_lk_p7_rgcn.csv": "294fd71a7fc48eaeb54dc8ec9667598e667f417310ff15102aed6bc2925b7017",
+    "results/paired_controls_cohort_lk_p7_rgcn_s12.csv": "23ff022d131d4636d7b604ebd9e8095e346f1cfd5a882c14c34c767401d9114b",
+    "results/paired_controls_cohort_lk_p7_sweep_t045_k03.csv": "150ff8ca75ebf4bc068566ff749115bab22115e8e99fd0db85c749e08af9697e",
+    "results/paired_controls_cohort_lk_p7_sweep_t045_k30.csv": "f829b3364b1830bb69250519fdb9ca26433bb773c56c68bb86ee757b98759015",
+    "results/paired_controls_cohort_lk_p7_sweep_t080_k10.csv": "5de1e4a9145d02e38dbcf2dacc45b7e73659a58295966f87877cf2aeab387ce9",
+    "results/paired_controls_cohort_p1.csv": "ac5ace3033022f33fe241fbb4d1e37886d89b2c0e26cd84b47d2c4ac39a1176b",
+    "results/paired_controls_cohort_p2.csv": "c4af112170d454b6f40dd925d37a13ab08b91eef4438d5156f7dca89ec73bb30",
+    "results/paired_controls_cohort_p7.csv": "d167b9675febfca9995d6e643c0e4c58f5a7201de742eba05be95a76513ef65b",
+    "results/paired_controls_cohort_pilot.csv": "6dd347bebe5570f00d7b4d474682e12f428c98b3dd40aa2e61f5b996ab8cb8be",
+    "results/paired_controls_lk_p7_rgcn.csv": "e0e22d692f43e6c611c8839ddae98b94831fcabe5f8455755634e3e2bb3a5f95",
+    "results/paired_controls_lk_p7_sweep_t045_k03.csv": "8500a42413a7cdd5296db2b3fa850ca8630bdfcb2d2b0a6431d22c81a30f5502",
+    "results/paired_controls_lk_p7_sweep_t045_k30.csv": "c6f3afc7c5cb56d313674dcf82579b50836afb00b0966d3fefe5486529f1a46a",
+    "results/paired_controls_lk_p7_sweep_t080_k10.csv": "ab52b8d3cf2042c1ca8ad54d07396916d58e36cd9b6afa85c78955ed2f4243c1",
+    "results/paired_controls_p1.csv": "250595615d5350d0c13a92c138dccf1ad6fa1cfe87771ba819ee1b32593a64b7",
+    "results/paired_controls_p2.csv": "da4dcaa5b7c6485f0b6e5455fbc5d796c14b3b7fe6d36e8220928fff4e3d4770",
+    "results/paired_controls_p7.csv": "541ae8f9d2e111d779984bfe7a53de10b99c98a0e77094fd4f7801f50cc60392",
+    "results/probe_reliability/coverage.csv": "b317b05c9f78e90df3e66927d77385935d92415886f598f8dc8504af69096fd4",
+    "results/qc/duplicate_links.csv": "e212efff55b1b86b153b2cec0caf742651fede3a88265e224d8448549d5eddcf",
+    "results/splits/outer_folds.csv": "5b9b8b76758e5c9603d1ccbf61cc4f367806b00d48a468ca9388cdc5a9f890fc",
+    "results/subsets_zr/plotted_values_zr.csv": "e5acdb1720e7da107a8b1ca1aa0138a29bbe178203bf46b5be848766c3c09a3b",
+    "results/sweep_lk_p7_sweep.csv": "f764114f13d0519d2ca7a2a48abf4080e3124f542f063ceeaba2fd70ef9c970d",
+    "results/third_party/graphage_lso/analysis/metrics.csv": "e003bc9689570770a324ac5fdebd45e9ee091242229db1ea5d222639cc2f5bef",
+    "results/third_party/graphage_seq_lso/analysis/metrics.csv": "58b4179ffe7ff1e50bbcac4fdeeb987dfddf7f9663231134b3a04b491d4a4740",
+    "results/third_party/relage_lso/analysis/metrics.csv": "8ab0efd0d39f7fcba1a0776e3f61f45309daf4c0f8a245cb9512dad17abf6050"
+  },
+  "claims": [
+    {
+      "kind": "cell",
+      "source": "results/benchmark/scores_summary.csv",
+      "record": 1,
+      "field": "hc_mae_mean",
+      "raw": "5.111176643694713",
+      "display": "5.111"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark/scores_summary.csv",
+      "record": 1,
+      "field": "hc_mae_std",
+      "raw": "0.37538045053979446",
+      "display": "0.375"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark/scores_summary.csv",
+      "record": 2,
+      "field": "hc_mae_mean",
+      "raw": "5.111176643694713",
+      "display": "5.111"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark/scores_summary.csv",
+      "record": 2,
+      "field": "hc_mae_std",
+      "raw": "0.37538045053979446",
+      "display": "0.375"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark/scores_summary.csv",
+      "record": 6,
+      "field": "hc_mae_mean",
+      "raw": "4.864649629675312",
+      "display": "4.865"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark/scores_summary.csv",
+      "record": 6,
+      "field": "hc_mae_std",
+      "raw": "0.1710568056453675",
+      "display": "0.171"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark/scores_summary.csv",
+      "record": 9,
+      "field": "hc_mae_mean",
+      "raw": "5.272551298870421",
+      "display": "5.273"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark/scores_summary.csv",
+      "record": 9,
+      "field": "hc_mae_std",
+      "raw": "0.2853892842696608",
+      "display": "0.285"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark/scores_summary.csv",
+      "record": 10,
+      "field": "hc_mae_mean",
+      "raw": "5.272551298870421",
+      "display": "5.273"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark/scores_summary.csv",
+      "record": 10,
+      "field": "hc_mae_std",
+      "raw": "0.2853892842696608",
+      "display": "0.285"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark/scores_summary.csv",
+      "record": 14,
+      "field": "hc_mae_mean",
+      "raw": "6.068290553404283",
+      "display": "6.068"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark/scores_summary.csv",
+      "record": 14,
+      "field": "hc_mae_std",
+      "raw": "1.0783848428113298",
+      "display": "1.078"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark/scores_summary.csv",
+      "record": 16,
+      "field": "hc_mae_mean",
+      "raw": "7.1710080063019435",
+      "display": "7.171"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark/scores_summary.csv",
+      "record": 16,
+      "field": "hc_mae_std",
+      "raw": "0.8238880468310493",
+      "display": "0.824"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark_qnorm/scores_summary.csv",
+      "record": 2,
+      "field": "hc_mae_mean",
+      "raw": "4.707821053452925",
+      "display": "4.708"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark_qnorm/scores_summary.csv",
+      "record": 2,
+      "field": "hc_mae_std",
+      "raw": "0.4121022462175333",
+      "display": "0.412"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark_qnorm/scores_summary.csv",
+      "record": 3,
+      "field": "hc_mae_mean",
+      "raw": "4.0436645834114",
+      "display": "4.044"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark_qnorm/scores_summary.csv",
+      "record": 3,
+      "field": "hc_mae_std",
+      "raw": "0.10798881881676956",
+      "display": "0.108"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark_qnorm/scores_summary.csv",
+      "record": 5,
+      "field": "hc_mae_mean",
+      "raw": "4.899167794469146",
+      "display": "4.899"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark_qnorm/scores_summary.csv",
+      "record": 5,
+      "field": "hc_mae_std",
+      "raw": "0.1519132749272832",
+      "display": "0.152"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark_qnorm/scores_summary.csv",
+      "record": 8,
+      "field": "hc_mae_mean",
+      "raw": "4.928837567975599",
+      "display": "4.929"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark_qnorm/scores_summary.csv",
+      "record": 8,
+      "field": "hc_mae_std",
+      "raw": "0.3137024187627907",
+      "display": "0.314"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark_qnorm/scores_summary.csv",
+      "record": 11,
+      "field": "hc_mae_mean",
+      "raw": "5.805057537657433",
+      "display": "5.805"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark_qnorm/scores_summary.csv",
+      "record": 11,
+      "field": "hc_mae_std",
+      "raw": "1.1435285712714731",
+      "display": "1.144"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark_qnorm/scores_summary.csv",
+      "record": 12,
+      "field": "hc_mae_mean",
+      "raw": "6.637723508765787",
+      "display": "6.638"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark_qnorm/scores_summary.csv",
+      "record": 12,
+      "field": "hc_mae_std",
+      "raw": "0.9121355104357443",
+      "display": "0.912"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark_qnorm/scores_summary.csv",
+      "record": 13,
+      "field": "hc_mae_mean",
+      "raw": "5.88604765119923",
+      "display": "5.886"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark_qnorm/scores_summary.csv",
+      "record": 13,
+      "field": "hc_mae_std",
+      "raw": "0.5351089534519292",
+      "display": "0.535"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark_qnorm/scores_summary.csv",
+      "record": 14,
+      "field": "hc_mae_mean",
+      "raw": "6.974290406204733",
+      "display": "6.974"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark_qnorm/scores_summary.csv",
+      "record": 14,
+      "field": "hc_mae_std",
+      "raw": "0.8627728902336779",
+      "display": "0.863"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark_qnorm_parts/scores_summary.csv",
+      "record": 2,
+      "field": "hc_mae_mean",
+      "raw": "4.469797868497632",
+      "display": "4.470"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark_qnorm_parts/scores_summary.csv",
+      "record": 2,
+      "field": "hc_mae_std",
+      "raw": "0.3313339128517887",
+      "display": "0.331"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark_qnorm_parts/scores_summary.csv",
+      "record": 3,
+      "field": "hc_mae_mean",
+      "raw": "4.707821053452925",
+      "display": "4.708"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark_qnorm_parts/scores_summary.csv",
+      "record": 3,
+      "field": "hc_mae_std",
+      "raw": "0.4121022462175333",
+      "display": "0.412"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark_qnorm_parts/scores_summary.csv",
+      "record": 4,
+      "field": "hc_mae_mean",
+      "raw": "4.0436645834114",
+      "display": "4.044"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark_qnorm_parts/scores_summary.csv",
+      "record": 4,
+      "field": "hc_mae_std",
+      "raw": "0.10798881881676956",
+      "display": "0.108"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark_qnorm_parts/scores_summary.csv",
+      "record": 5,
+      "field": "hc_mae_mean",
+      "raw": "4.295104577628609",
+      "display": "4.295"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark_qnorm_parts/scores_summary.csv",
+      "record": 5,
+      "field": "hc_mae_std",
+      "raw": "0.286743350982901",
+      "display": "0.287"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark_qnorm_parts/scores_summary.csv",
+      "record": 7,
+      "field": "hc_mae_mean",
+      "raw": "4.564570698166868",
+      "display": "4.565"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark_qnorm_parts/scores_summary.csv",
+      "record": 7,
+      "field": "hc_mae_std",
+      "raw": "0.17978644333301916",
+      "display": "0.180"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark_qnorm_parts/scores_summary.csv",
+      "record": 8,
+      "field": "hc_mae_mean",
+      "raw": "4.899167794469146",
+      "display": "4.899"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark_qnorm_parts/scores_summary.csv",
+      "record": 8,
+      "field": "hc_mae_std",
+      "raw": "0.1519132749272832",
+      "display": "0.152"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark_qnorm_parts/scores_summary.csv",
+      "record": 9,
+      "field": "hc_mae_mean",
+      "raw": "5.099760328962686",
+      "display": "5.100"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark_qnorm_parts/scores_summary.csv",
+      "record": 9,
+      "field": "hc_mae_std",
+      "raw": "0.39681955163758975",
+      "display": "0.397"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark_qnorm_parts/scores_summary.csv",
+      "record": 10,
+      "field": "hc_mae_mean",
+      "raw": "4.928837567975599",
+      "display": "4.929"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark_qnorm_parts/scores_summary.csv",
+      "record": 10,
+      "field": "hc_mae_std",
+      "raw": "0.3137024187627907",
+      "display": "0.314"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark_qnorm_parts/scores_summary.csv",
+      "record": 11,
+      "field": "hc_mae_mean",
+      "raw": "4.918451739924692",
+      "display": "4.918"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark_qnorm_parts/scores_summary.csv",
+      "record": 11,
+      "field": "hc_mae_std",
+      "raw": "0.0398517414848099",
+      "display": "0.040"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark_qnorm_parts/scores_summary.csv",
+      "record": 12,
+      "field": "hc_mae_mean",
+      "raw": "5.805057537657433",
+      "display": "5.805"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark_qnorm_parts/scores_summary.csv",
+      "record": 12,
+      "field": "hc_mae_std",
+      "raw": "1.1435285712714731",
+      "display": "1.144"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark_qnorm_parts/scores_summary.csv",
+      "record": 13,
+      "field": "hc_mae_mean",
+      "raw": "5.847744067522434",
+      "display": "5.848"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark_qnorm_parts/scores_summary.csv",
+      "record": 13,
+      "field": "hc_mae_std",
+      "raw": "0.7096276704158274",
+      "display": "0.710"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark_qnorm_parts/scores_summary.csv",
+      "record": 14,
+      "field": "hc_mae_mean",
+      "raw": "5.88604765119923",
+      "display": "5.886"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark_qnorm_parts/scores_summary.csv",
+      "record": 14,
+      "field": "hc_mae_std",
+      "raw": "0.5351089534519292",
+      "display": "0.535"
+    },
+    {
+      "kind": "count",
+      "source": "results/cell_composition/coverage.csv",
+      "value": 2,
+      "display": "2"
+    },
+    {
+      "kind": "count",
+      "source": "results/clock_consistency/summary.csv",
+      "value": 780,
+      "display": "780"
+    },
+    {
+      "kind": "count",
+      "source": "results/cpg/presence_curve.csv",
+      "value": 46,
+      "display": "46"
+    },
+    {
+      "kind": "cell",
+      "source": "results/elasticnet/metrics_summary.csv",
+      "record": 1,
+      "field": "mae_mean",
+      "raw": "3.1644335489014424",
+      "display": "3.164"
+    },
+    {
+      "kind": "cell",
+      "source": "results/elasticnet/metrics_summary.csv",
+      "record": 1,
+      "field": "mae_std",
+      "raw": "0.0596447607368413",
+      "display": "0.060"
+    },
+    {
+      "kind": "count",
+      "source": "results/explain/gene_enrichment.csv",
+      "value": 16,
+      "display": "16"
+    },
+    {
+      "kind": "count",
+      "source": "results/gnn_final/fits.csv",
+      "value": 27,
+      "display": "27"
+    },
+    {
+      "kind": "count",
+      "source": "results/gnn_final_cell/fits.csv",
+      "value": 12,
+      "display": "12"
+    },
+    {
+      "kind": "count",
+      "source": "results/gnn_final_k10k/fits.csv",
+      "value": 3,
+      "display": "3"
+    },
+    {
+      "kind": "count",
+      "source": "results/gnn_final_qnorm/fits.csv",
+      "value": 12,
+      "display": "12"
+    },
+    {
+      "kind": "count",
+      "source": "results/gnn_final_qnorm_sel/fits.csv",
+      "value": 9,
+      "display": "9"
+    },
+    {
+      "kind": "count",
+      "source": "results/gnn_final_qnorm_val/fits.csv",
+      "value": 9,
+      "display": "9"
+    },
+    {
+      "kind": "count",
+      "source": "results/gnn_final_raw_now/fits.csv",
+      "value": 6,
+      "display": "6"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot/metrics_summary.csv",
+      "record": 0,
+      "field": "mae_mean",
+      "raw": "3.4187858299298988",
+      "display": "3.419"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot/metrics_summary.csv",
+      "record": 0,
+      "field": "mae_std",
+      "raw": "0.17285960320842897",
+      "display": "0.173"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot/metrics_summary.csv",
+      "record": 6,
+      "field": "mae_mean",
+      "raw": "4.88853319662431",
+      "display": "4.889"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot/metrics_summary.csv",
+      "record": 6,
+      "field": "mae_std",
+      "raw": "0.4475024623242932",
+      "display": "0.448"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot/metrics_summary.csv",
+      "record": 14,
+      "field": "mae_mean",
+      "raw": "4.228463751695089",
+      "display": "4.228"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot/metrics_summary.csv",
+      "record": 14,
+      "field": "mae_std",
+      "raw": "0.14680118331069744",
+      "display": "0.147"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_archs/metrics_summary.csv",
+      "record": 0,
+      "field": "mae_mean",
+      "raw": "3.225171281934333",
+      "display": "3.225"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_archs/metrics_summary.csv",
+      "record": 2,
+      "field": "mae_mean",
+      "raw": "4.368628261746928",
+      "display": "4.369"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_archs/metrics_summary.csv",
+      "record": 6,
+      "field": "mae_mean",
+      "raw": "4.9612288137256755",
+      "display": "4.961"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_archs/metrics_summary.csv",
+      "record": 10,
+      "field": "mae_mean",
+      "raw": "4.535085937792085",
+      "display": "4.535"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_cell/metrics_summary.csv",
+      "record": 0,
+      "field": "mae_mean",
+      "raw": "3.4187857141413467",
+      "display": "3.419"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_cell/metrics_summary.csv",
+      "record": 0,
+      "field": "mae_std",
+      "raw": "0.17285954815815766",
+      "display": "0.173"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_cell/metrics_summary.csv",
+      "record": 2,
+      "field": "mae_mean",
+      "raw": "3.431543804359096",
+      "display": "3.432"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_cell/metrics_summary.csv",
+      "record": 2,
+      "field": "mae_std",
+      "raw": "0.16821974639045248",
+      "display": "0.168"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_cell/metrics_summary.csv",
+      "record": 4,
+      "field": "mae_mean",
+      "raw": "4.266552727254588",
+      "display": "4.267"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_cell/metrics_summary.csv",
+      "record": 4,
+      "field": "mae_std",
+      "raw": "0.16353752544168407",
+      "display": "0.164"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_cell/metrics_summary.csv",
+      "record": 6,
+      "field": "mae_mean",
+      "raw": "4.879875206375243",
+      "display": "4.880"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_cell/metrics_summary.csv",
+      "record": 6,
+      "field": "mae_std",
+      "raw": "0.41321230361725564",
+      "display": "0.413"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_cell/metrics_summary.csv",
+      "record": 8,
+      "field": "mae_mean",
+      "raw": "4.057218831509476",
+      "display": "4.057"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_cell/metrics_summary.csv",
+      "record": 8,
+      "field": "mae_std",
+      "raw": "0.12155350336689841",
+      "display": "0.122"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_cell/metrics_summary.csv",
+      "record": 10,
+      "field": "mae_mean",
+      "raw": "4.066947517771015",
+      "display": "4.067"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_cell/metrics_summary.csv",
+      "record": 10,
+      "field": "mae_std",
+      "raw": "0.15668752134445646",
+      "display": "0.157"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_cell/metrics_summary.csv",
+      "record": 12,
+      "field": "mae_mean",
+      "raw": "4.133883713966305",
+      "display": "4.134"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_cell/metrics_summary.csv",
+      "record": 12,
+      "field": "mae_std",
+      "raw": "0.3467190409032968",
+      "display": "0.347"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_cell/metrics_summary.csv",
+      "record": 14,
+      "field": "mae_mean",
+      "raw": "4.366976256679723",
+      "display": "4.367"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_cell/metrics_summary.csv",
+      "record": 14,
+      "field": "mae_std",
+      "raw": "0.3480777959086225",
+      "display": "0.348"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_cell_salas/metrics_summary.csv",
+      "record": 0,
+      "field": "mae_mean",
+      "raw": "3.4187857141413467",
+      "display": "3.419"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_cell_salas/metrics_summary.csv",
+      "record": 0,
+      "field": "mae_std",
+      "raw": "0.17285954815815766",
+      "display": "0.173"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_cell_salas/metrics_summary.csv",
+      "record": 2,
+      "field": "mae_mean",
+      "raw": "3.426266584480079",
+      "display": "3.426"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_cell_salas/metrics_summary.csv",
+      "record": 2,
+      "field": "mae_std",
+      "raw": "0.17113712584528284",
+      "display": "0.171"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_cell_salas/metrics_summary.csv",
+      "record": 4,
+      "field": "mae_mean",
+      "raw": "4.057218831509476",
+      "display": "4.057"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_cell_salas/metrics_summary.csv",
+      "record": 4,
+      "field": "mae_std",
+      "raw": "0.12155350336689841",
+      "display": "0.122"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_cell_salas/metrics_summary.csv",
+      "record": 6,
+      "field": "mae_mean",
+      "raw": "4.084836353326499",
+      "display": "4.085"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_cell_salas/metrics_summary.csv",
+      "record": 6,
+      "field": "mae_std",
+      "raw": "0.14545313795785364",
+      "display": "0.145"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_cell_v2/metrics_summary.csv",
+      "record": 0,
+      "field": "mae_mean",
+      "raw": "3.4187857141413467",
+      "display": "3.419"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_cell_v2/metrics_summary.csv",
+      "record": 0,
+      "field": "mae_std",
+      "raw": "0.17285954815815766",
+      "display": "0.173"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_cell_v2/metrics_summary.csv",
+      "record": 2,
+      "field": "mae_mean",
+      "raw": "3.4278444845602856",
+      "display": "3.428"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_cell_v2/metrics_summary.csv",
+      "record": 2,
+      "field": "mae_std",
+      "raw": "0.15915375080185726",
+      "display": "0.159"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_cell_v2/metrics_summary.csv",
+      "record": 4,
+      "field": "mae_mean",
+      "raw": "4.901968221736165",
+      "display": "4.902"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_cell_v2/metrics_summary.csv",
+      "record": 4,
+      "field": "mae_std",
+      "raw": "1.2388344106138238",
+      "display": "1.239"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_cell_v2/metrics_summary.csv",
+      "record": 6,
+      "field": "mae_mean",
+      "raw": "5.129783587448092",
+      "display": "5.130"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_cell_v2/metrics_summary.csv",
+      "record": 6,
+      "field": "mae_std",
+      "raw": "0.8292708788182206",
+      "display": "0.829"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_cell_v2/metrics_summary.csv",
+      "record": 8,
+      "field": "mae_mean",
+      "raw": "4.898083534725237",
+      "display": "4.898"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_cell_v2/metrics_summary.csv",
+      "record": 8,
+      "field": "mae_std",
+      "raw": "0.4464150950225397",
+      "display": "0.446"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_cell_v2/metrics_summary.csv",
+      "record": 10,
+      "field": "mae_mean",
+      "raw": "4.057218831509476",
+      "display": "4.057"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_cell_v2/metrics_summary.csv",
+      "record": 10,
+      "field": "mae_std",
+      "raw": "0.12155350336689841",
+      "display": "0.122"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_cell_v2/metrics_summary.csv",
+      "record": 12,
+      "field": "mae_mean",
+      "raw": "4.068154163012404",
+      "display": "4.068"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_cell_v2/metrics_summary.csv",
+      "record": 12,
+      "field": "mae_std",
+      "raw": "0.14537285989270043",
+      "display": "0.145"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_cell_v2/metrics_summary.csv",
+      "record": 14,
+      "field": "mae_mean",
+      "raw": "4.133883713966305",
+      "display": "4.134"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_cell_v2/metrics_summary.csv",
+      "record": 14,
+      "field": "mae_std",
+      "raw": "0.3467190409032968",
+      "display": "0.347"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_cell_v2/metrics_summary.csv",
+      "record": 16,
+      "field": "mae_mean",
+      "raw": "4.322647504915371",
+      "display": "4.323"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_cell_v2/metrics_summary.csv",
+      "record": 16,
+      "field": "mae_std",
+      "raw": "0.47298925312063494",
+      "display": "0.473"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_icc_gcn/metrics_summary.csv",
+      "record": 0,
+      "field": "mae_mean",
+      "raw": "3.4187857141413467",
+      "display": "3.419"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_icc_gcn/metrics_summary.csv",
+      "record": 0,
+      "field": "mae_std",
+      "raw": "0.17285954815815766",
+      "display": "0.173"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_icc_gcn/metrics_summary.csv",
+      "record": 2,
+      "field": "mae_mean",
+      "raw": "5.145249957589344",
+      "display": "5.145"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_icc_gcn/metrics_summary.csv",
+      "record": 2,
+      "field": "mae_std",
+      "raw": "1.0201412236837697",
+      "display": "1.020"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_icc_gcn/metrics_summary.csv",
+      "record": 4,
+      "field": "mae_mean",
+      "raw": "4.776067043349275",
+      "display": "4.776"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_icc_gcn/metrics_summary.csv",
+      "record": 4,
+      "field": "mae_std",
+      "raw": "0.48151161424803895",
+      "display": "0.482"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_icc_gcn/metrics_summary.csv",
+      "record": 6,
+      "field": "mae_mean",
+      "raw": "4.708151402657022",
+      "display": "4.708"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_icc_gcn/metrics_summary.csv",
+      "record": 6,
+      "field": "mae_std",
+      "raw": "0.35753435832097913",
+      "display": "0.358"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_icc_gcn/metrics_summary.csv",
+      "record": 8,
+      "field": "mae_mean",
+      "raw": "4.98336005085837",
+      "display": "4.983"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_icc_gcn/metrics_summary.csv",
+      "record": 8,
+      "field": "mae_std",
+      "raw": "0.8452194365056397",
+      "display": "0.845"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_icc_linear/metrics_summary.csv",
+      "record": 0,
+      "field": "mae_mean",
+      "raw": "3.4187857141413467",
+      "display": "3.419"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_icc_linear/metrics_summary.csv",
+      "record": 0,
+      "field": "mae_std",
+      "raw": "0.17285954815815766",
+      "display": "0.173"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_icc_linear/metrics_summary.csv",
+      "record": 2,
+      "field": "mae_mean",
+      "raw": "3.404283621048053",
+      "display": "3.404"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_icc_linear/metrics_summary.csv",
+      "record": 2,
+      "field": "mae_std",
+      "raw": "0.14667079160803437",
+      "display": "0.147"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_icc_linear/metrics_summary.csv",
+      "record": 4,
+      "field": "mae_mean",
+      "raw": "3.420134556860539",
+      "display": "3.420"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_icc_linear/metrics_summary.csv",
+      "record": 4,
+      "field": "mae_std",
+      "raw": "0.17029085854904835",
+      "display": "0.170"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_icc_linear/metrics_summary.csv",
+      "record": 6,
+      "field": "mae_mean",
+      "raw": "3.4476461911117373",
+      "display": "3.448"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_icc_linear/metrics_summary.csv",
+      "record": 6,
+      "field": "mae_std",
+      "raw": "0.16475180200839143",
+      "display": "0.165"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_icc_linear/metrics_summary.csv",
+      "record": 8,
+      "field": "mae_mean",
+      "raw": "3.4152416294892856",
+      "display": "3.415"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_icc_linear/metrics_summary.csv",
+      "record": 8,
+      "field": "mae_std",
+      "raw": "0.1506894332100816",
+      "display": "0.151"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_icc_linear/metrics_summary.csv",
+      "record": 10,
+      "field": "mae_mean",
+      "raw": "3.43066028126003",
+      "display": "3.431"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_icc_linear/metrics_summary.csv",
+      "record": 10,
+      "field": "mae_std",
+      "raw": "0.17405329604137118",
+      "display": "0.174"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_linear/metrics_summary.csv",
+      "record": 0,
+      "field": "mae_mean",
+      "raw": "3.4187857141413467",
+      "display": "3.419"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_linear/metrics_summary.csv",
+      "record": 0,
+      "field": "mae_std",
+      "raw": "0.17285954815815766",
+      "display": "0.173"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_linear/metrics_summary.csv",
+      "record": 2,
+      "field": "mae_mean",
+      "raw": "3.4131773761131234",
+      "display": "3.413"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_linear/metrics_summary.csv",
+      "record": 2,
+      "field": "mae_std",
+      "raw": "0.1858798435251919",
+      "display": "0.186"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_linear/metrics_summary.csv",
+      "record": 8,
+      "field": "mae_mean",
+      "raw": "3.3969819707320794",
+      "display": "3.397"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_linear/metrics_summary.csv",
+      "record": 8,
+      "field": "mae_std",
+      "raw": "0.16146428185745532",
+      "display": "0.161"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_linear/metrics_summary.csv",
+      "record": 14,
+      "field": "mae_mean",
+      "raw": "4.057218831509476",
+      "display": "4.057"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_linear/metrics_summary.csv",
+      "record": 14,
+      "field": "mae_std",
+      "raw": "0.12155350336689841",
+      "display": "0.122"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_lk_p7_rgcn/metrics_summary.csv",
+      "record": 0,
+      "field": "mae_mean",
+      "raw": "3.4187857141413467",
+      "display": "3.419"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_lk_p7_rgcn/metrics_summary.csv",
+      "record": 0,
+      "field": "mae_std",
+      "raw": "0.17285954815815766",
+      "display": "0.173"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_lk_p7_rgcn/metrics_summary.csv",
+      "record": 1,
+      "field": "mae_mean",
+      "raw": "4.6252729200113265",
+      "display": "4.625"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_lk_p7_rgcn/metrics_summary.csv",
+      "record": 1,
+      "field": "mae_std",
+      "raw": "0.5609989856565833",
+      "display": "0.561"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_lk_p7_sweep_t045_k03/metrics_summary.csv",
+      "record": 0,
+      "field": "mae_mean",
+      "raw": "3.3534924589515556",
+      "display": "3.353"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_lk_p7_sweep_t045_k03/metrics_summary.csv",
+      "record": 0,
+      "field": "mae_std",
+      "raw": "0.11958566704484391",
+      "display": "0.120"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_lk_p7_sweep_t045_k03/metrics_summary.csv",
+      "record": 1,
+      "field": "mae_mean",
+      "raw": "4.501072414141403",
+      "display": "4.501"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_lk_p7_sweep_t045_k03/metrics_summary.csv",
+      "record": 1,
+      "field": "mae_std",
+      "raw": "0.43717861849433814",
+      "display": "0.437"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_lk_p7_sweep_t045_k30/metrics_summary.csv",
+      "record": 0,
+      "field": "mae_mean",
+      "raw": "3.3534924589515556",
+      "display": "3.353"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_lk_p7_sweep_t045_k30/metrics_summary.csv",
+      "record": 0,
+      "field": "mae_std",
+      "raw": "0.11958566704484391",
+      "display": "0.120"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_lk_p7_sweep_t045_k30/metrics_summary.csv",
+      "record": 1,
+      "field": "mae_mean",
+      "raw": "4.590357846868551",
+      "display": "4.590"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_lk_p7_sweep_t045_k30/metrics_summary.csv",
+      "record": 1,
+      "field": "mae_std",
+      "raw": "0.5819197193772729",
+      "display": "0.582"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_lk_p7_sweep_t080_k10/metrics_summary.csv",
+      "record": 0,
+      "field": "mae_mean",
+      "raw": "3.3534924589515556",
+      "display": "3.353"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_lk_p7_sweep_t080_k10/metrics_summary.csv",
+      "record": 0,
+      "field": "mae_std",
+      "raw": "0.11958566704484391",
+      "display": "0.120"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_lk_p7_sweep_t080_k10/metrics_summary.csv",
+      "record": 1,
+      "field": "mae_mean",
+      "raw": "4.623784598031538",
+      "display": "4.624"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_lk_p7_sweep_t080_k10/metrics_summary.csv",
+      "record": 1,
+      "field": "mae_std",
+      "raw": "0.5232200688706297",
+      "display": "0.523"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_p1/metrics_summary.csv",
+      "record": 0,
+      "field": "mae_mean",
+      "raw": "3.3534924589515556",
+      "display": "3.353"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_p1/metrics_summary.csv",
+      "record": 0,
+      "field": "mae_std",
+      "raw": "0.11958566704484391",
+      "display": "0.120"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_p1/metrics_summary.csv",
+      "record": 1,
+      "field": "mae_mean",
+      "raw": "4.41553270311086",
+      "display": "4.416"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_p1/metrics_summary.csv",
+      "record": 1,
+      "field": "mae_std",
+      "raw": "0.34925050158689863",
+      "display": "0.349"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_p1/metrics_summary.csv",
+      "record": 5,
+      "field": "mae_mean",
+      "raw": "4.158008591573686",
+      "display": "4.158"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_p1/metrics_summary.csv",
+      "record": 5,
+      "field": "mae_std",
+      "raw": "0.404020407530348",
+      "display": "0.404"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_p1_linear/metrics_summary.csv",
+      "record": 0,
+      "field": "mae_mean",
+      "raw": "3.3534924589515556",
+      "display": "3.353"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_p1_linear/metrics_summary.csv",
+      "record": 0,
+      "field": "mae_std",
+      "raw": "0.11958566704484391",
+      "display": "0.120"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_p1_linear/metrics_summary.csv",
+      "record": 1,
+      "field": "mae_mean",
+      "raw": "3.35139525876739",
+      "display": "3.351"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_p1_linear/metrics_summary.csv",
+      "record": 1,
+      "field": "mae_std",
+      "raw": "0.12681216919881153",
+      "display": "0.127"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_p1_linear/metrics_summary.csv",
+      "record": 3,
+      "field": "mae_mean",
+      "raw": "4.0796351182056405",
+      "display": "4.080"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_p1_linear/metrics_summary.csv",
+      "record": 3,
+      "field": "mae_std",
+      "raw": "0.1384776610588346",
+      "display": "0.138"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_p2/metrics_summary.csv",
+      "record": 0,
+      "field": "mae_mean",
+      "raw": "3.4187857141413467",
+      "display": "3.419"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_p2/metrics_summary.csv",
+      "record": 0,
+      "field": "mae_std",
+      "raw": "0.17285954815815766",
+      "display": "0.173"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_p2/metrics_summary.csv",
+      "record": 1,
+      "field": "mae_mean",
+      "raw": "4.723525655744164",
+      "display": "4.724"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_p2/metrics_summary.csv",
+      "record": 1,
+      "field": "mae_std",
+      "raw": "0.07124624007062877",
+      "display": "0.071"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_p7/metrics_summary.csv",
+      "record": 0,
+      "field": "mae_mean",
+      "raw": "3.4187857141413467",
+      "display": "3.419"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_p7/metrics_summary.csv",
+      "record": 0,
+      "field": "mae_std",
+      "raw": "0.17285954815815766",
+      "display": "0.173"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_p7/metrics_summary.csv",
+      "record": 1,
+      "field": "mae_mean",
+      "raw": "4.913167755476526",
+      "display": "4.913"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_p7/metrics_summary.csv",
+      "record": 1,
+      "field": "mae_std",
+      "raw": "0.5020019667609432",
+      "display": "0.502"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_p7/metrics_summary.csv",
+      "record": 5,
+      "field": "mae_mean",
+      "raw": "4.56560150861053",
+      "display": "4.566"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_p7/metrics_summary.csv",
+      "record": 5,
+      "field": "mae_std",
+      "raw": "0.08500215408248647",
+      "display": "0.085"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_p7/metrics_summary.csv",
+      "record": 9,
+      "field": "mae_mean",
+      "raw": "4.754170942673691",
+      "display": "4.754"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_p7/metrics_summary.csv",
+      "record": 9,
+      "field": "mae_std",
+      "raw": "0.5623830669830653",
+      "display": "0.562"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_prior/metrics_summary.csv",
+      "record": 0,
+      "field": "mae_mean",
+      "raw": "3.225171281934333",
+      "display": "3.225"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_prior/metrics_summary.csv",
+      "record": 2,
+      "field": "mae_mean",
+      "raw": "5.265192437150725",
+      "display": "5.265"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_prior/metrics_summary.csv",
+      "record": 4,
+      "field": "mae_mean",
+      "raw": "5.421900676436121",
+      "display": "5.422"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_prior/metrics_summary.csv",
+      "record": 8,
+      "field": "mae_mean",
+      "raw": "4.739260577959863",
+      "display": "4.739"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_prior_s12/metrics_summary.csv",
+      "record": 0,
+      "field": "mae_mean",
+      "raw": "3.515592930244854",
+      "display": "3.516"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_prior_s12/metrics_summary.csv",
+      "record": 0,
+      "field": "mae_std",
+      "raw": "0.05942242203594817",
+      "display": "0.059"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_prior_s12/metrics_summary.csv",
+      "record": 2,
+      "field": "mae_mean",
+      "raw": "4.763624864241065",
+      "display": "4.764"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_prior_s12/metrics_summary.csv",
+      "record": 2,
+      "field": "mae_std",
+      "raw": "0.7269073501758816",
+      "display": "0.727"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_qnorm/metrics_summary.csv",
+      "record": 0,
+      "field": "mae_mean",
+      "raw": "3.1059242192626546",
+      "display": "3.106"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_qnorm/metrics_summary.csv",
+      "record": 0,
+      "field": "mae_std",
+      "raw": "0.027237432739806663",
+      "display": "0.027"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_qnorm/metrics_summary.csv",
+      "record": 2,
+      "field": "mae_mean",
+      "raw": "4.137342301278277",
+      "display": "4.137"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_qnorm/metrics_summary.csv",
+      "record": 2,
+      "field": "mae_std",
+      "raw": "0.21743127797010517",
+      "display": "0.217"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_qnorm/metrics_summary.csv",
+      "record": 4,
+      "field": "mae_mean",
+      "raw": "4.135842999423608",
+      "display": "4.136"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_qnorm/metrics_summary.csv",
+      "record": 4,
+      "field": "mae_std",
+      "raw": "0.08079300813499973",
+      "display": "0.081"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_qnorm/metrics_summary.csv",
+      "record": 8,
+      "field": "mae_mean",
+      "raw": "3.6278059902800206",
+      "display": "3.628"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_qnorm/metrics_summary.csv",
+      "record": 8,
+      "field": "mae_std",
+      "raw": "0.0589984135926353",
+      "display": "0.059"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_qnorm/metrics_summary.csv",
+      "record": 10,
+      "field": "mae_mean",
+      "raw": "3.846751307479788",
+      "display": "3.847"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_qnorm/metrics_summary.csv",
+      "record": 10,
+      "field": "mae_std",
+      "raw": "0.14979381479581702",
+      "display": "0.150"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_qnorm_sel/metrics_summary.csv",
+      "record": 0,
+      "field": "mae_mean",
+      "raw": "3.356501957606173",
+      "display": "3.357"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_qnorm_sel/metrics_summary.csv",
+      "record": 0,
+      "field": "mae_std",
+      "raw": "0.09399044447895696",
+      "display": "0.094"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_qnorm_sel/metrics_summary.csv",
+      "record": 2,
+      "field": "mae_mean",
+      "raw": "4.008151045124583",
+      "display": "4.008"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_qnorm_sel/metrics_summary.csv",
+      "record": 2,
+      "field": "mae_std",
+      "raw": "0.1499687512773019",
+      "display": "0.150"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_qnorm_sel/metrics_summary.csv",
+      "record": 4,
+      "field": "mae_mean",
+      "raw": "4.560943315142315",
+      "display": "4.561"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_qnorm_sel/metrics_summary.csv",
+      "record": 4,
+      "field": "mae_std",
+      "raw": "0.791908454576012",
+      "display": "0.792"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_qnorm_val/metrics_summary.csv",
+      "record": 0,
+      "field": "mae_mean",
+      "raw": "3.0904294505168353",
+      "display": "3.090"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_qnorm_val/metrics_summary.csv",
+      "record": 0,
+      "field": "mae_std",
+      "raw": "0.043741883214224245",
+      "display": "0.044"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_qnorm_val/metrics_summary.csv",
+      "record": 2,
+      "field": "mae_mean",
+      "raw": "3.8423476202208193",
+      "display": "3.842"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_qnorm_val/metrics_summary.csv",
+      "record": 2,
+      "field": "mae_std",
+      "raw": "0.13444846351864026",
+      "display": "0.134"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_qnorm_val/metrics_summary.csv",
+      "record": 4,
+      "field": "mae_mean",
+      "raw": "3.915387134182657",
+      "display": "3.915"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_qnorm_val/metrics_summary.csv",
+      "record": 4,
+      "field": "mae_std",
+      "raw": "0.1901810195050161",
+      "display": "0.190"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_thr03/metrics_summary.csv",
+      "record": 0,
+      "field": "mae_mean",
+      "raw": "3.225171281934333",
+      "display": "3.225"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_thr03/metrics_summary.csv",
+      "record": 2,
+      "field": "mae_mean",
+      "raw": "4.141490053743675",
+      "display": "4.141"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_thr03/metrics_summary.csv",
+      "record": 6,
+      "field": "mae_mean",
+      "raw": "3.2068433069518623",
+      "display": "3.207"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_tune_gcn/tuned_metrics_summary.csv",
+      "record": 0,
+      "field": "mae_mean",
+      "raw": "3.225171281934333",
+      "display": "3.225"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_tune_gcn/tuned_metrics_summary.csv",
+      "record": 4,
+      "field": "mae_mean",
+      "raw": "4.871564084741329",
+      "display": "4.872"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_tune_mlp/tuned_metrics_summary.csv",
+      "record": 0,
+      "field": "mae_mean",
+      "raw": "3.4187857141413467",
+      "display": "3.419"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_tune_mlp/tuned_metrics_summary.csv",
+      "record": 0,
+      "field": "mae_std",
+      "raw": "0.17285954815815766",
+      "display": "0.173"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_tune_mlp/tuned_metrics_summary.csv",
+      "record": 4,
+      "field": "mae_mean",
+      "raw": "3.914639551468454",
+      "display": "3.915"
+    },
+    {
+      "kind": "cell",
+      "source": "results/gnn_pilot_tune_mlp/tuned_metrics_summary.csv",
+      "record": 4,
+      "field": "mae_std",
+      "raw": "0.23176871518396258",
+      "display": "0.232"
+    },
+    {
+      "kind": "cell",
+      "source": "results/graphage_lso_baselines/metrics.csv",
+      "record": 0,
+      "field": "mae",
+      "raw": "6.5503892780663655",
+      "display": "6.550"
+    },
+    {
+      "kind": "cell",
+      "source": "results/graphage_lso_baselines/metrics.csv",
+      "record": 1,
+      "field": "mae",
+      "raw": "7.486807032241934",
+      "display": "7.487"
+    },
+    {
+      "kind": "cell",
+      "source": "results/graphage_lso_baselines/metrics.csv",
+      "record": 2,
+      "field": "mae",
+      "raw": "6.947032620754762",
+      "display": "6.947"
+    },
+    {
+      "kind": "cell",
+      "source": "results/graphage_lso_baselines/metrics.csv",
+      "record": 3,
+      "field": "mae",
+      "raw": "6.812468657504632",
+      "display": "6.812"
+    },
+    {
+      "kind": "cell",
+      "source": "results/graphage_lso_baselines/metrics.csv",
+      "record": 4,
+      "field": "mae",
+      "raw": "5.396401572606512",
+      "display": "5.396"
+    },
+    {
+      "kind": "cell",
+      "source": "results/graphage_lso_baselines/metrics.csv",
+      "record": 5,
+      "field": "mae",
+      "raw": "6.2461692336561905",
+      "display": "6.246"
+    },
+    {
+      "kind": "cell",
+      "source": "results/graphage_lso_baselines/metrics.csv",
+      "record": 6,
+      "field": "mae",
+      "raw": "6.156394468590639",
+      "display": "6.156"
+    },
+    {
+      "kind": "cell",
+      "source": "results/graphage_split/metrics_cv_summary.csv",
+      "record": 0,
+      "field": "mae_mean",
+      "raw": "5.815221691297981",
+      "display": "5.815"
+    },
+    {
+      "kind": "cell",
+      "source": "results/graphage_split/metrics_cv_summary.csv",
+      "record": 0,
+      "field": "mae_std",
+      "raw": "0.5605247039600841",
+      "display": "0.561"
+    },
+    {
+      "kind": "cell",
+      "source": "results/graphage_split/metrics_cv_summary.csv",
+      "record": 2,
+      "field": "mae_mean",
+      "raw": "6.170280397369765",
+      "display": "6.170"
+    },
+    {
+      "kind": "count",
+      "source": "results/input_ideas/comparisons.csv",
+      "value": 70,
+      "display": "70"
+    },
+    {
+      "kind": "text",
+      "source": "results/meta/overview.csv",
+      "record": 0,
+      "field": "train",
+      "raw": "7,418",
+      "display": "7,418"
+    },
+    {
+      "kind": "text",
+      "source": "results/meta/overview.csv",
+      "record": 0,
+      "field": "benchmark",
+      "raw": "10,404",
+      "display": "10,404"
+    },
+    {
+      "kind": "count",
+      "source": "results/probe_reliability/coverage.csv",
+      "value": 32,
+      "display": "32"
+    },
+    {
+      "kind": "count",
+      "source": "results/qc/duplicate_links.csv",
+      "value": 414,
+      "display": "414"
+    },
+    {
+      "kind": "count",
+      "source": "results/splits/outer_folds.csv",
+      "value": 7418,
+      "display": "7418"
+    },
+    {
+      "kind": "count",
+      "source": "results/subsets_zr/plotted_values_zr.csv",
+      "value": 500,
+      "display": "500"
+    },
+    {
+      "kind": "cell",
+      "source": "results/third_party/graphage_lso/analysis/metrics.csv",
+      "record": 0,
+      "field": "mae",
+      "raw": "6.200963806811716",
+      "display": "6.201"
+    },
+    {
+      "kind": "cell",
+      "source": "results/third_party/graphage_lso/analysis/metrics.csv",
+      "record": 1,
+      "field": "mae",
+      "raw": "6.383404106214895",
+      "display": "6.383"
+    },
+    {
+      "kind": "cell",
+      "source": "results/third_party/graphage_seq_lso/analysis/metrics.csv",
+      "record": 0,
+      "field": "mae",
+      "raw": "5.7529010408040895",
+      "display": "5.753"
+    },
+    {
+      "kind": "cell",
+      "source": "results/third_party/graphage_seq_lso/analysis/metrics.csv",
+      "record": 1,
+      "field": "mae",
+      "raw": "10.05033258020614",
+      "display": "10.050"
+    },
+    {
+      "kind": "cell",
+      "source": "results/third_party/relage_lso/analysis/metrics.csv",
+      "record": 0,
+      "field": "mae",
+      "raw": "6.136469930095533",
+      "display": "6.136"
+    },
+    {
+      "kind": "cell",
+      "source": "results/third_party/relage_lso/analysis/metrics.csv",
+      "record": 1,
+      "field": "mae",
+      "raw": "11.305011422723672",
+      "display": "11.305"
+    },
+    {
+      "kind": "count",
+      "source": "results/paired_controls.csv",
+      "value": 86,
+      "display": "86"
+    },
+    {
+      "kind": "count",
+      "source": "results/paired_controls_cohort_aa_check.csv",
+      "value": 10,
+      "display": "10"
+    },
+    {
+      "kind": "count",
+      "source": "results/paired_controls_cohort_lk_p7_rgcn.csv",
+      "value": 18,
+      "display": "18"
+    },
+    {
+      "kind": "count",
+      "source": "results/paired_controls_cohort_lk_p7_rgcn_s12.csv",
+      "value": 18,
+      "display": "18"
+    },
+    {
+      "kind": "count",
+      "source": "results/paired_controls_cohort_lk_p7_sweep_t045_k03.csv",
+      "value": 14,
+      "display": "14"
+    },
+    {
+      "kind": "count",
+      "source": "results/paired_controls_cohort_lk_p7_sweep_t045_k30.csv",
+      "value": 14,
+      "display": "14"
+    },
+    {
+      "kind": "count",
+      "source": "results/paired_controls_cohort_lk_p7_sweep_t080_k10.csv",
+      "value": 14,
+      "display": "14"
+    },
+    {
+      "kind": "count",
+      "source": "results/paired_controls_cohort_p1.csv",
+      "value": 30,
+      "display": "30"
+    },
+    {
+      "kind": "count",
+      "source": "results/paired_controls_cohort_p2.csv",
+      "value": 14,
+      "display": "14"
+    },
+    {
+      "kind": "count",
+      "source": "results/paired_controls_cohort_p7.csv",
+      "value": 42,
+      "display": "42"
+    },
+    {
+      "kind": "count",
+      "source": "results/paired_controls_cohort_pilot.csv",
+      "value": 48,
+      "display": "48"
+    },
+    {
+      "kind": "count",
+      "source": "results/paired_controls_lk_p7_rgcn.csv",
+      "value": 9,
+      "display": "9"
+    },
+    {
+      "kind": "count",
+      "source": "results/paired_controls_lk_p7_sweep_t045_k03.csv",
+      "value": 7,
+      "display": "7"
+    },
+    {
+      "kind": "count",
+      "source": "results/paired_controls_lk_p7_sweep_t045_k30.csv",
+      "value": 7,
+      "display": "7"
+    },
+    {
+      "kind": "count",
+      "source": "results/paired_controls_lk_p7_sweep_t080_k10.csv",
+      "value": 7,
+      "display": "7"
+    },
+    {
+      "kind": "count",
+      "source": "results/paired_controls_p1.csv",
+      "value": 12,
+      "display": "12"
+    },
+    {
+      "kind": "count",
+      "source": "results/paired_controls_p2.csv",
+      "value": 7,
+      "display": "7"
+    },
+    {
+      "kind": "count",
+      "source": "results/paired_controls_p7.csv",
+      "value": 21,
+      "display": "21"
+    },
+    {
+      "kind": "count",
+      "source": "results/sweep_lk_p7_sweep.csv",
+      "value": 32,
+      "display": "32"
+    }
+  ]
+}

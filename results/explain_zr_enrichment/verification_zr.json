@@ -1,0 +1,12 @@
+{
+  "enrichment_rows_independently_checked": 120,
+  "seed_overlaps_checked": 45,
+  "arm_overlaps_checked": 60,
+  "hypergeometric_method": "exact combinatorial tail, independent of scipy",
+  "bh_method": "explicit sorted suffix minima",
+  "top100_cache_checks": 6,
+  "original_explain_files_unchanged": true,
+  "figure_visually_inspected": true,
+  "min_raw_p": 0.0937666222929104,
+  "min_q_bh_all_120": 1.0
+}
