@@ -17,7 +17,7 @@
   README.
 - `reports/milestone/lk/proposed_directions.md` (new): the paragraph "Proposed directions toward
   a GNN that beats ElasticNet" for the milestone report (294 words), with the source of each
-  number. The team Google Doc was not edited.
+  number. The team Google Doc was not edited on 2026-11-10 (see the follow-up of 2026-11-11).
 - This log.
 
 ## How it was done
@@ -91,4 +91,16 @@
   proposals too. The same file now says so: section 3 would hold five proposals in two groups,
   the paragraph opens with "Besides the two directions above" (281 words), and the list of places
   to check has two more items, one for each new direction.
+- 19:21 PST (from `date`): Leonardo asked whether the Google Doc was updated. It was not; its
+  last change was still the one of 2026-11-09.
+- 19:24 PST (from `date`): Leonardo then asked for a direct insert. The agent appended the
+  paragraph to the end of section 3 of `CS224W_Milestone_Report_AC` with the Google Docs
+  connector, in one batch guarded by the revision id: one text insert and three style requests.
+  - Checks, done by 19:25 PST: the paragraph in the Doc equals the repo text (1,755 characters,
+    with the title as a bold lead and a colon); the outline before the insert point is unchanged;
+    the paragraph style equals that of the draft's lead paragraphs; the PDF export has 3 pages
+    before and after.
+  - Nothing else in the Doc was changed. The four places to check with Anna are still open.
+  - This is the only edit of a shared Google Doc in this session. Leonardo's OK was for this
+    insert only.
 - No run and no new result. No closed file was opened.

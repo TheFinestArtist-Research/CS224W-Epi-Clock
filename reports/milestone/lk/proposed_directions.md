@@ -1,8 +1,11 @@
 # Milestone paragraph: proposed directions toward a GNN that beats ElasticNet
 
-Draft by lk for the milestone report (due 2026-11-11). It is text to paste into the team Google
-Doc; the Doc itself was not edited. It lists proposals, not results.
+Draft by lk for the milestone report (due 2026-11-11). It lists proposals, not results.
 Background and sources: `reports/plan/gnn_win_ideas.md`.
+
+Status: on 2026-11-11 at 19:24 PST the agent inserted the version for section 3 into the team
+Google Doc `CS224W_Milestone_Report_AC`, after Leonardo asked for that in chat. Nothing else in
+the Doc was changed. Until then this file was only text to paste.
 
 ## Where it goes
 
@@ -19,6 +22,10 @@ Background and sources: `reports/plan/gnn_win_ideas.md`.
   This paragraph is the matched-budget test of our current GNNs on the original task, with a
   blend and an ensemble. The groups do not overlap. The words "Besides the two directions above"
   tie them together.
+- How it sits in the Doc: the title is a bold lead at the start of the paragraph, followed by a
+  colon, like the draft's lead "Two new directions motivated by our milestone findings:". The
+  paragraph has that lead paragraph's style (Times New Roman, 11 pt, justified, no indent). It is
+  the last paragraph of the Doc. The PDF export has 3 pages before and after the insert.
 
 ## Text to paste (version for section 3, 281 words)
 
