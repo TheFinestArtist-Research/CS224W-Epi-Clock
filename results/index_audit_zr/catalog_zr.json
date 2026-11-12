@@ -1,5 +1,5 @@
 {
-  "source_commit": "193ec1fc4e460224562a23627f6d9db856c40427",
+  "source_commit": "2a3022f47b958cf23adc085d69a6b3b2b00967e8",
   "entries": [
     {
       "folder": "results/benchmark",
@@ -362,6 +362,14 @@
       "evidence": []
     },
     {
+      "folder": "results/laplacian_check_zr_s012",
+      "step": "exploratory diagnostic (validation rows only)",
+      "generator": "src/laplacian_check_zr.py",
+      "scope": "ComputAgeBench LSO; seeds [0, 1, 2]; outer folds [0, 1, 2, 3, 4]; k=2000; corr threshold=0.45, partner cap=10. Batch share and ElasticNet validation MAE of neighbour-difference features; validation rows inside the training studies only, no outer test fold read. Draft go/no-go rule awaiting approval (log/2026-11-11_zr_laplacian_check.md).",
+      "headline": "75 table records, not an MAE. [val_mae.csv](laplacian_check_zr_s012/val_mae.csv)",
+      "evidence": []
+    },
+    {
       "folder": "results/meta",
       "step": "P0 frozen input",
       "generator": "src/meta_summary.py",
@@ -597,6 +605,7 @@
     "results/elasticnet/config.json": "999dc81e7bf1bc74430d82ab6c880d6f0a9715f3927ff822753df6f06e907e94",
     "results/elasticnet/metrics_summary.csv": "b319b1861f7cbb2e414699cec40b0df293dce20568e1288d7161f9350a892922",
     "results/explain/gene_enrichment.csv": "a0812a6488861426cb6cd3872d97e69a4f4b9eb4cc9796a5ea629c3e5c74c973",
+    "results/explain_zr_enrichment/enrichment_zr.csv": "c6b3c66928e473cba4e52b47813b104502f3b74205029f63df85ed529fc270da",
     "results/gnn_final/config.json": "05041026daca87ad338dc2065a0c69691cb7b37c38f30990685e6ee9bdb3d449",
     "results/gnn_final/fits.csv": "97f764d3c30e4911554c997e1aa1a803fe5214ada1d6764455e4caefc8208588",
     "results/gnn_final_cell/config.json": "5e01a7e57dd627465e716cff0d78a47f1de30db0372a0fa9deb51c4b31bdf5cb",
@@ -664,6 +673,8 @@
     "results/graphage_split/metrics_cv.csv": "e3836295bad22925bc62035ffd2978463d702f2bdc77752f0bbcf104f88a3a92",
     "results/graphage_split/metrics_cv_summary.csv": "c6835141f19f1d7ac99e27d85901ccc051c84fc39052c8a9c7be51583adba6c5",
     "results/input_ideas/comparisons.csv": "54f583d8c746864e3648391cc2a305d2092aae26b3e690844a3c506141995f00",
+    "results/laplacian_check_zr_s012/config.json": "bd5a421ea0dedf4270a6765fb78f9e7753675d0206fe6edeec584bb12f51c6d5",
+    "results/laplacian_check_zr_s012/val_mae.csv": "6df443ff5b7b80257a7d3f5efdb50d8b0eb9f906fceeadebc58b9a7298281d40",
     "results/meta/overview.csv": "af13de3d0ee0b5c2402fde311a2bf93e56b7668d27e15d363801154ea7243cea",
     "results/paired_controls.csv": "081d770e6f21f5ad977061c280f7b4af4e5a865f7cdbfbb0f9bfc567949b3041",
     "results/paired_controls_cohort_aa_check.csv": "1a3159de551b855a40206939e0465bacd1b64838aebf7d1e9d20992ab0d5f4ab",
@@ -690,8 +701,7 @@
     "results/sweep_lk_p7_sweep.csv": "f764114f13d0519d2ca7a2a48abf4080e3124f542f063ceeaba2fd70ef9c970d",
     "results/third_party/graphage_lso/analysis/metrics.csv": "e003bc9689570770a324ac5fdebd45e9ee091242229db1ea5d222639cc2f5bef",
     "results/third_party/graphage_seq_lso/analysis/metrics.csv": "58b4179ffe7ff1e50bbcac4fdeeb987dfddf7f9663231134b3a04b491d4a4740",
-    "results/third_party/relage_lso/analysis/metrics.csv": "8ab0efd0d39f7fcba1a0776e3f61f45309daf4c0f8a245cb9512dad17abf6050",
-    "results/explain_zr_enrichment/enrichment_zr.csv": "c6b3c66928e473cba4e52b47813b104502f3b74205029f63df85ed529fc270da"
+    "results/third_party/relage_lso/analysis/metrics.csv": "8ab0efd0d39f7fcba1a0776e3f61f45309daf4c0f8a245cb9512dad17abf6050"
   },
   "claims": [
     {
@@ -1165,6 +1175,12 @@
       "source": "results/explain/gene_enrichment.csv",
       "value": 16,
       "display": "16"
+    },
+    {
+      "kind": "count",
+      "source": "results/explain_zr_enrichment/enrichment_zr.csv",
+      "value": 120,
+      "display": "120"
     },
     {
       "kind": "count",
@@ -2583,6 +2599,12 @@
       "display": "70"
     },
     {
+      "kind": "count",
+      "source": "results/laplacian_check_zr_s012/val_mae.csv",
+      "value": 75,
+      "display": "75"
+    },
+    {
       "kind": "text",
       "source": "results/meta/overview.csv",
       "record": 0,
@@ -2783,12 +2805,6 @@
       "source": "results/sweep_lk_p7_sweep.csv",
       "value": 32,
       "display": "32"
-    },
-    {
-      "kind": "count",
-      "source": "results/explain_zr_enrichment/enrichment_zr.csv",
-      "value": 120,
-      "display": "120"
     }
   ]
 }

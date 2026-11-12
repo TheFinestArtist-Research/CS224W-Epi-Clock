@@ -126,6 +126,38 @@ fold was read or scored.
   0.35-year bar that P3-P5 use. A real test needs a protocol entry first: weight chosen on
   validation rows, outer test fold scored once.
 
+## Continued (2026-11-11, about 21:50-22:10 PST): CI failure and results-index rebuild
+
+- Zhiyun pushed `2a3022f`. GitHub Actions run #37 (run 43163173037) failed: 3 failed, 507
+  passed, 1 skipped.
+  - `test_results_index_zr.py::test_zr_all_tracked_directories_are_covered_once` and
+    `::test_zr_snapshot_validates`: caused by `a7fc37e`, which added
+    `results/laplacian_check_zr_s012/` without rebuilding the zr results index. My earlier local
+    run (508 passed) was made before that commit, and the `rg`-based index tests were failing
+    locally only for lack of `rg`, which hid this.
+  - `test_relage_lso.py::test_main_stops_and_logs_when_the_file_order_hook_is_off`: "DID NOT
+    RAISE RuntimeError". Not from these commits (the test and `third_party/` are unchanged since
+    run #34 passed); its captured output shows the unhooked file order matched the requested one
+    on that runner. Cause not verified (the run notes an `ubuntu-latest` migration to Ubuntu 26).
+    It passes on Zhiyun's PC. Leonardo's test: not edited; to report to him.
+- Fix:
+  - Installed ripgrep 15.2.0 on Zhiyun's PC (`winget install BurntSushi.ripgrep.MSVC`).
+  - `src/build_results_index_zr.py`: new rule for `laplacian_check_zr*` folders (exploratory
+    diagnostic, validation rows only; headline = record count of `val_mae.csv`, no MAE).
+  - Moved the untracked `results/laplacian_check_zr_smoke_s0f0/` out of the repo (to the session
+    scratchpad), so the local inventory matches CI's checkout.
+  - Deleted and rebuilt `results/INDEX_zr.md`, `results/index_audit_zr/catalog_zr.json` and
+    `verification_zr.json` (snapshot commit `193ec1f` -> `2a3022f`). Compared with the old
+    snapshot: 1 folder added, 0 entries changed, 2 sources added (`config.json`, `val_mae.csv`
+    of the new folder), 0 hashes changed, 1 claim added (record count 75), root tables equal.
+  - Found during the check: `src/laplacian_check_zr.py` wrote `config.json` with CRLF on
+    Windows, so the working copy hashed differently from the committed (LF) file. The script now
+    writes `\n`; the working copy was converted to LF (content unchanged in git) before the final
+    rebuild. The catalog hash now equals the committed file's.
+- Checks (Zhiyun's PC, `rg` on PATH, `MKL_CBWR=COMPATIBLE`, empty `CS224W_DATA`):
+  `tests/test_results_index_zr.py tests/test_laplacian_check_zr.py`: 16 passed. Full CI subset:
+  510 passed, 1 skipped, 42 deselected, 8 subtests passed, in 262 s (no failures).
+
 ## Protocol notes
 
 Draft entry for `reports/plan/protocol_p1.md` section 8, for Leonardo to approve or change

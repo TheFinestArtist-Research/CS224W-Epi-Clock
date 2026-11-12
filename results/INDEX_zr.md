@@ -1,6 +1,6 @@
 # Results index (zr)
 
-Snapshot source commit: `193ec1fc4e460224562a23627f6d9db856c40427`. Built by `src/build_results_index_zr.py`; local working-tree sources are hashed in the audit.
+Snapshot source commit: `2a3022f47b958cf23adc085d69a6b3b2b00967e8`. Built by `src/build_results_index_zr.py`; local working-tree sources are hashed in the audit.
 
 ## How to use this index
 
@@ -64,6 +64,7 @@ Snapshot source commit: `193ec1fc4e460224562a23627f6d9db856c40427`. Built by `sr
 | [graphage_split/](graphage_split/) | pilot / earlier Kaggle baseline | src/baselines_graphage_split.py | Kaggle within-study and LSO baselines; headline is LSO only. ElasticNet split seeds [0,1,2]; LightGBM split seeds [0]. SD is reported only when supplied. See metrics_cv.csv; do not conflate split-seed averages with one-split P3-P6 results. | ElasticNet 5.815 +/- 0.561; LightGBM 6.170 years (LSO pooled MAE; mean +/- SD when supplied). [metrics_cv_summary.csv](graphage_split/metrics_cv_summary.csv) |
 | [index_audit_zr/](index_audit_zr/) | catalog support | src/build_results_index_zr.py | Source hashes, exact numeric citations and catalog validation for this index; no experiment. | No predictive headline; support artifacts only. |
 | [input_ideas/](input_ideas/) | exploratory analysis | src/compare_inputs.py | Input-idea comparisons across named saved runs; no settings selected by this index. | 70 table records, not an MAE. [comparisons.csv](input_ideas/comparisons.csv) |
+| [laplacian_check_zr_s012/](laplacian_check_zr_s012/) | exploratory diagnostic (validation rows only) | src/laplacian_check_zr.py | ComputAgeBench LSO; seeds [0, 1, 2]; outer folds [0, 1, 2, 3, 4]; k=2000; corr threshold=0.45, partner cap=10. Batch share and ElasticNet validation MAE of neighbour-difference features; validation rows inside the training studies only, no outer test fold read. Draft go/no-go rule awaiting approval (log/2026-11-11_zr_laplacian_check.md). | 75 table records, not an MAE. [val_mae.csv](laplacian_check_zr_s012/val_mae.csv) |
 | [meta/](meta/) | P0 frozen input | src/meta_summary.py | ComputAgeBench training/benchmark inventory; counts are not predictive errors. | Training samples 7,418; benchmark samples 10,404. [overview.csv](meta/overview.csv) |
 | [probe_reliability/](probe_reliability/) | exploratory inputs | src/probe_reliability.py | Per-probe reliability resource coverage; includes team-internal CC BY-NC-derived inputs. | 32 table records, not an MAE. [coverage.csv](probe_reliability/coverage.csv) |
 | [qc/](qc/) | P0 frozen input | src/find_duplicates.py | Duplicate-person links and cohort grouping shared across models; no predictive MAE. | 414 table records, not an MAE. [duplicate_links.csv](qc/duplicate_links.csv) |

@@ -305,6 +305,14 @@ def entry(folder: str, files: list[str], sources: Sources) -> dict:
             " Headline: healthy-control pooled MAE, mean +/- SD over available fit seeds (not LSO). "
             "AA scores are separate from MAE; full P9 is still pending.",
             "; ".join(pieces) + " years. " + link(path))
+    if name.startswith("laplacian_check_zr"):
+        cfg = sources.read(folder + "/config.json")
+        return set_fields("exploratory diagnostic (validation rows only)", "src/laplacian_check_zr.py",
+            f"ComputAgeBench LSO; seeds {cfg['seeds']}; outer folds {cfg['folds']}; k={cfg['k']}; "
+            f"corr threshold={cfg['threshold']}, partner cap={cfg['max_degree']}. Batch share and ElasticNet "
+            "validation MAE of neighbour-difference features; validation rows inside the training studies "
+            "only, no outer test fold read. Draft go/no-go rule awaiting approval (log/2026-11-11_zr_laplacian_check.md).",
+            row_count(sources, folder + "/val_mae.csv"))
     if name in SUPPORT:
         step, script, scope, csv_name = SUPPORT[name]
         headline = row_count(sources, folder + "/" + csv_name) if csv_name and name != "meta" else "No predictive headline; support artifacts only."

@@ -230,8 +230,9 @@ def main() -> None:
     out.mkdir(parents=True)
     pd.DataFrame(share).to_csv(out / "batch_share.csv", index=False, lineterminator="\n")
     pd.DataFrame(mae).to_csv(out / "val_mae.csv", index=False, lineterminator="\n")
+    # "\n" line ends on every system, so the file hashes the same in git and on Windows (results index).
     (out / "config.json").write_text(json.dumps({**vars(args), "runtime_min": round((time.time() - t0) / 60, 1)},
-                                                indent=2))
+                                                indent=2), newline="\n")
     print(pd.DataFrame(share).groupby(["graph", "feature"])["share_median"].mean().round(3).to_string())
     print(pd.DataFrame(mae).groupby("features")["val_mae"].mean().round(3).to_string())
 
