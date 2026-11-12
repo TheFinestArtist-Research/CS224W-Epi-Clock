@@ -143,3 +143,40 @@ Draft entry for `reports/plan/protocol_p1.md` section 8, for Leonardo to approve
 
 (Written and committed in `a4390c6` before any run. The runs above were made before Leonardo saw
 it; nothing in it has been changed since.)
+
+Second draft entry, for the ElasticNet + `mlp_S` average (written 2026-11-11 about 21:45 PST,
+before any code or outer-test run exists; for Leonardo and Anna to approve or change):
+
+> **Ensemble test (zr; proposed 2026-11-11).** Does a fixed average of ElasticNet and an MLP on
+> ElasticNet's CpGs beat ElasticNet under LSO?
+>
+> - What had been seen: only the exploratory numbers in `log/2026-11-11_zr_laplacian_check.md`
+>   ("Continued" section), computed from `results/enet_support_ac/` on branch `ac/enet-support`:
+>   predictions on scoring rows (held-out cohorts inside the training studies) of seeds 0-2. The
+>   same cohorts are outer-test cohorts in other folds, but no outer-test prediction of these
+>   arms has been made or seen. The 0.5 weight was picked after seeing those scoring-row numbers
+>   (the weight chosen there was 0.5 or 0.6).
+> - Data, folds, CpGs: as sections 1-2. Seeds 0-9 (`lso_s0` to `lso_s9`), LSO only. Inner-train
+>   and validation rows as `train_gnn.run_fold` (group 0 of 6 = validation).
+> - Arms, all on the same rows:
+>   - `enet`: `train_gnn`'s in-run ElasticNet on the k = 2,000 screened CpGs (section 3), the
+>     ElasticNet version for every comparison here.
+>   - `mlp_S`: the P1 `MLPClock` (section 3 settings) on S, the CpGs with non-zero `enet`
+>     weights in that fold, epoch chosen on validation rows (as `src/enet_support_ac.py`).
+>   - `ens`: 0.5 x `enet` + 0.5 x `mlp_S`, on the transformed-age scale, then mapped back to
+>     years. The weight is fixed at 0.5 now; it is not tuned.
+> - Primary test: `ens` vs `enet` with the section 4 statistic: d_sc = MAE_sc(`enet`) -
+>   MAE_sc(`ens`) per (seed, cohort) cell, mean over cells, two-way cluster-robust SE (50 (seed,
+>   fold) units, 44 cohorts), t with 43 df (`analyze_controls.py --cohort`). One comparison, so
+>   no Holm correction.
+> - Reading: **the average helps** if p < 0.05 and mean d > 0; **it hurts** if p < 0.05 and mean
+>   d < 0; **no useful difference** if neither holds and the 90% CI of mean d lies inside +-0.3
+>   years; otherwise **inconclusive**. Checked in that order, as in section 4.
+> - Secondary, reported, not used to decide: `ens` vs `mlp_S` and `mlp_S` vs `enet` (same
+>   statistic); pooled MAE (mean and SD over 10 seeds); the weight chosen on validation rows from
+>   the grid 0, 0.1, ..., 1 instead of 0.5; the same test without GSE147740.
+> - Each outer test fold is scored once, with the models chosen on validation rows. No
+>   per-epoch test metric is computed, printed or saved.
+> - Code: does not exist yet. It must reuse `train_gnn.prepare_fold` and `fit_one` (as
+>   `enet_support_ac.py` does), write `results/ensemble_zr<tag>/` in the `train_gnn`
+>   predictions format, and be reviewed before the run. Runs on CPU (no GNN).
