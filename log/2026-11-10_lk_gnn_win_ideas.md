@@ -87,4 +87,8 @@
   section 3 of `CS224W_Milestone_Report_AC`), a version for that section that names the three
   proposed steps (275 words), a table of what is approved and what is new, and two places in the
   draft to check with Anna. The 294-word version stays in the file as the long version.
+- 18:59 PST (from `date`): Leonardo pointed out that the two "new directions" of the draft are
+  proposals too. The same file now says so: section 3 would hold five proposals in two groups,
+  the paragraph opens with "Besides the two directions above" (281 words), and the list of places
+  to check has two more items, one for each new direction.
 - No run and no new result. No closed file was opened.

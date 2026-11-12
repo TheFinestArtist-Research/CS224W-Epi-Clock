@@ -14,14 +14,20 @@ Background and sources: `reports/plan/gnn_win_ideas.md`.
   2026-10-31 (`reports/plan/plan_gnn_push.md`). This paragraph adds it.
 - Use the first version below there. Section 2 of that draft already explains why the GNNs
   trail ElasticNet, so this version does not repeat it and names the proposed steps one by one.
+- Section 3 then holds two groups of proposals, five in all. The two "new directions" of the
+  draft change the setting (probes missing across platforms) or the edges (pathways, modules).
+  This paragraph is the matched-budget test of our current GNNs on the original task, with a
+  blend and an ensemble. The groups do not overlap. The words "Besides the two directions above"
+  tie them together.
 
-## Text to paste (version for section 3, 275 words)
+## Text to paste (version for section 3, 281 words)
 
 <!-- short:start -->
 **Proposed directions toward a GNN that beats ElasticNet**
 
-These are proposals, not results. Our GNNs so far ran with default settings, so we propose three
-steps for the final report. (1) Matched-budget tuning. We tune GCN, GIN and GraphSAGE, each with a
+These are proposals, not results. Besides the two directions above, we propose three steps on
+the original age-prediction task, because our GNNs so far ran with default settings.
+(1) Matched-budget tuning. We tune GCN, GIN and GraphSAGE, each with a
 linear skip, and give ElasticNet and an MLP the same search budget. Every choice is made on inner
 validation cohorts. (2) A GNN-ElasticNet blend. We report a weighted average of the tuned GNN and
 ElasticNet next to an MLP-ElasticNet blend and a blend of ElasticNet with a second linear model,
@@ -53,7 +59,7 @@ controls.
 - The new parts passed the adversarial review with conditions (`gnn_win_ideas.md` section 5).
   None of them uses the graph.
 - The sentences from "We also listed" to "add accuracy" are not proposals. They say why no
-  further GNN design is added. They can be cut if space is short (83 of the 275 words).
+  further GNN design is added. They can be cut if space is short (83 of the 281 words).
 - Step 3 needs a dated entry in protocol section 8 before any S1 or S2 result, and about three
   times the nested S5 fits. If that is not decided, change "as a secondary result" to "which we
   may add as a secondary result".
@@ -61,9 +67,10 @@ controls.
   ElasticNet with a second linear model".
 - "So we expect a small gain at best" is a judgment from the review, not a measurement.
 
-## Two places in that draft to check when pasting
+## Four places in that draft to check when pasting
 
-Both are in Anna's part of the draft. They are questions for Anna, not edits made here.
+All are in Anna's part of the draft. They are questions for Anna, not edits made here. Items 3
+and 4 are about the two new directions, which are proposals too.
 
 1. "beats ElasticNet" for the MLP on S: section 1, last sentence; section 2, the heading "How we
    beat ElasticNet", finding 1 and the first row of Table 2.
@@ -83,6 +90,28 @@ Both are in Anna's part of the draft. They are questions for Anna, not edits mad
    - The reading that the GCN on S is behind the MLP on S (3.60) does not change. But the row now
      reads "rewired is 0.46 years better than real". The logs show the other sign: real minus
      rewired is -0.21 years (SD 0.74 over the 15 units), and the sign changes with the selector.
+3. New direction 1 (probe reconstruction across platforms). The draft says "graph-based probe
+   reconstruction" and cites that the real graph beats random graphs.
+   - Finding 3 of the same draft says that graph-local reconstruction loses to ElasticNet
+     reconstruction in 15 of 15 splits (MSE 0.00170 against 0.00133; development).
+   - Anna's write-up of this direction uses an ElasticNet bridge from the available probes to S,
+     not a graph (`reports/milestone/graph_exploration_and_pivot.md` section 4, direction A, on
+     `origin/ac/enet-support`). Which one is proposed?
+   - It is a new setting (probes missing by design), not a GNN that beats ElasticNet on the
+     original task. In `gnn_win_ideas.md` it is W13, not reviewed.
+4. New direction 2 (pathway or module edges with study-level centering).
+   - Edges from outside knowledge ran twice. The typed RGCN had same-gene and STRING relations
+     next to co-methylation: pooled MAE 4.63 real, 4.67 rewired, 4.58 no edges, with the
+     same-run 2,000-CpG ElasticNet at 3.42 (LSO test, 3 seeds; reading "inconclusive"). STRING
+     context in development gave 3.608 against 3.603 for the MLP on S (cohort-mean MAE, 15 inner
+     units).
+   - The text could say what is different this time (curated modules; centering).
+   - It is close to two designs that failed our mechanism review: module sub-clocks (W8) and a
+     cohort-bias penalty (W7). That review asked only about beating ElasticNet in accuracy, not
+     about interpretation.
+   - If the centering is also applied to a held-out study, it uses that study's unlabeled rows.
+     The leakage rule in `AGENTS.md` (normalization is fitted on the training studies of each
+     fold only) does not allow that today.
 
 ## Long version (294 words)
 
