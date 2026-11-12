@@ -1,10 +1,93 @@
 # Milestone paragraph: proposed directions toward a GNN that beats ElasticNet
 
 Draft by lk for the milestone report (due 2026-11-11). It is text to paste into the team Google
-Doc; the Doc itself was not edited. The paragraph has 294 words. It lists proposals, not results.
+Doc; the Doc itself was not edited. It lists proposals, not results.
 Background and sources: `reports/plan/gnn_win_ideas.md`.
 
-## Text to paste
+## Where it goes
+
+- Draft: the Google Doc `CS224W_Milestone_Report_AC` (Anna's report draft; last changed
+  2026-11-09, read again on 2026-11-11).
+- Place: the end of section 3, "Remaining Work and New Directions for Final Report (By Dec 10)",
+  after the two new directions (probe reconstruction; pathway or module edges).
+- Nothing is deleted. Section 3 of that draft does not mention the GNN push that was approved on
+  2026-10-31 (`reports/plan/plan_gnn_push.md`). This paragraph adds it.
+- Use the first version below there. Section 2 of that draft already explains why the GNNs
+  trail ElasticNet, so this version does not repeat it and names the proposed steps one by one.
+
+## Text to paste (version for section 3, 275 words)
+
+<!-- short:start -->
+**Proposed directions toward a GNN that beats ElasticNet**
+
+These are proposals, not results. Our GNNs so far ran with default settings, so we propose three
+steps for the final report. (1) Matched-budget tuning. We tune GCN, GIN and GraphSAGE, each with a
+linear skip, and give ElasticNet and an MLP the same search budget. Every choice is made on inner
+validation cohorts. (2) A GNN-ElasticNet blend. We report a weighted average of the tuned GNN and
+ElasticNet next to an MLP-ElasticNet blend and a blend of ElasticNet with a second linear model,
+so that a gain from plain averaging is not credited to the graph. Before training we measure on
+inner predictions how similar the errors of the two models are. (3) A cohort-rotation ensemble,
+as a secondary result. We average models that were each stopped on a different held-out cohort
+group, for every model type, to reduce fit noise. We also listed thirteen candidate designs from
+the course lectures and from papers on organ-specific and cell-type-specific clocks, and AI
+reviewers tried to refute the seven strongest. Only the check in (2) and the ensemble in (3)
+passed. Five did not, among them an ElasticNet-anchored GNN with one shared correction function
+and a graph with messages from age-invariant reference CpGs. Their expected gains were small, or
+ElasticNet would gain as much, and none showed a way for the graph itself to add accuracy. So we
+expect a small gain at best, most likely from the blend. A loss after matched tuning would still
+be stronger evidence than today's untuned comparison. The test folds are scored once under the
+pre-registered nested test, and every graph model keeps its rewired, no-edge and same-input MLP
+controls.
+<!-- short:end -->
+
+## What is a proposal in this text
+
+| Step | What | Status |
+|---|---|---|
+| 1 | Matched-budget tuning of GCN, GIN and GraphSAGE | approved 2026-10-31 (F1a); not new |
+| 2, first part | GNN-ElasticNet blend next to an MLP-ElasticNet blend | approved 2026-10-31 |
+| 2, second part | Check before training; blend with a second linear model | new; needs an OK |
+| 3 | Cohort-rotation ensemble as a secondary result | new; needs an OK |
+
+- Steps 1 and 2 (first part) are the approved push: R\*, H\* and H_MLP in the plan.
+- The new parts passed the adversarial review with conditions (`gnn_win_ideas.md` section 5).
+  None of them uses the graph.
+- The sentences from "We also listed" to "add accuracy" are not proposals. They say why no
+  further GNN design is added. They can be cut if space is short (83 of the 275 words).
+- Step 3 needs a dated entry in protocol section 8 before any S1 or S2 result, and about three
+  times the nested S5 fits. If that is not decided, change "as a secondary result" to "which we
+  may add as a secondary result".
+- The blend with a second linear model is new too. If it is not wanted, delete "and a blend of
+  ElasticNet with a second linear model".
+- "So we expect a small gain at best" is a judgment from the review, not a measurement.
+
+## Two places in that draft to check when pasting
+
+Both are in Anna's part of the draft. They are questions for Anna, not edits made here.
+
+1. "beats ElasticNet" for the MLP on S: section 1, last sentence; section 2, the heading "How we
+   beat ElasticNet", finding 1 and the first row of Table 2.
+   - These are development numbers: mean-unit cohort MAE on 15 inner units. The MLP on S has
+     3.60 and the native 2,000-CpG ElasticNet 3.69 (pooled-MAE selector); with the cohort-MAE
+     selector they have 3.73 and 3.76. Nothing was scored on the test folds.
+   - One wording should hold in the whole report. Suggested: "is slightly ahead of ElasticNet on
+     inner development splits (not test folds)".
+2. Table 2, first row, and finding 1: "GCN on S (4.17 yr)" under "Real Graph", with "3.71" under
+   "Rewired".
+   - In Anna's logs 4.17 is the GCN on S with no edges. With the real graph it has 3.88 and with
+     the rewired graph 4.09 (cohort-mean MAE, 15 inner units, development;
+     `log/2026-11-06_ac_gnn_support.md` on `origin/ac/enet-support`).
+   - The later run E3 gives 3.89 real, 4.07 rewired and 4.16 no edges with the cohort-MAE
+     selector (`reports/analysis/ac_codex_argon_20261108/e3_analysis/RESULTS.md`, same branch).
+   - We could not find which model the 3.71 belongs to.
+   - The reading that the GCN on S is behind the MLP on S (3.60) does not change. But the row now
+     reads "rewired is 0.46 years better than real". The logs show the other sign: real minus
+     rewired is -0.21 years (SD 0.74 over the 15 units), and the sign changes with the selector.
+
+## Long version (294 words)
+
+Use this one only in a draft that has no section on why the GNNs trail ElasticNet. It repeats
+that part and names fewer steps.
 
 **Proposed directions toward a GNN that beats ElasticNet**
 
@@ -29,7 +112,7 @@ development checks with stop rules fixed in advance. All choices are made on inn
 rows, the test folds are scored once under the pre-registered nested test, and every graph model
 keeps its rewired, no-edge and same-input MLP controls.
 
-## Where each number comes from
+## Where each number comes from (long version)
 
 | Statement | Scale and data | Source |
 |---|---|---|
@@ -43,7 +126,6 @@ Notes for whoever pastes it:
 - The ElasticNet in the first number is the same-run 2,000-CpG ElasticNet of P1. The ElasticNet in
   "3.60 vs 3.69" is the native 2,000-CpG ElasticNet refit on inner rows (pooled-MAE selector).
   They are different fits on different rows; do not compare 3.945 with 3.69.
-- "Reviewers" were AI agents told to refute each design. Say so if the report describes methods.
-- If the report must be shorter, the two sentences on the five designs that did not pass can go.
-- An earlier draft of this paragraph (four directions) is replaced by this one: three of its
-  four directions did not pass the review.
+- "Reviewers" were AI agents told to refute each design. The version for section 3 says so.
+- The first draft of this paragraph (four directions, 2026-11-10) is replaced: three of its four
+  directions did not pass the review.

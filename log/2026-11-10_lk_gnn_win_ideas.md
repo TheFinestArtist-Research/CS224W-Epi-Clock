@@ -74,3 +74,17 @@
   touched.
 - Several candidates are informed by test results that F1a lists as seen (the
   quantile-normalization runs, per-study test errors). The main document labels them.
+
+## Follow-up on 2026-11-11 (same session)
+
+- Time: 18:34-18:42 PST (both from `date`).
+- Leonardo asked where the milestone draft changes, which items are proposals, and whether a new
+  method was found.
+- Read again, read only: the two milestone drafts in Google Docs (not edited; last changed
+  2026-11-09 and 2026-11-07) and, for one table row, Anna's logs exported from
+  `origin/ac/enet-support`.
+- `reports/milestone/lk/proposed_directions.md` changed: where the paragraph goes (end of
+  section 3 of `CS224W_Milestone_Report_AC`), a version for that section that names the three
+  proposed steps (275 words), a table of what is approved and what is new, and two places in the
+  draft to check with Anna. The 294-word version stays in the file as the long version.
+- No run and no new result. No closed file was opened.
