@@ -96,6 +96,36 @@ fold was read or scored.
 - Open: the rewired graph's differences also lower the batch share (0.44 vs 0.56 for the CpGs),
   so part of the drop is generic averaging over 10 partners, not graph structure.
 
+## Continued (2026-11-11, about 21:30-21:40 PST): ElasticNet + mlp_S average, exploratory
+
+- Read Anna's branch `ac/enet-support` (commit `70dc496`, not merged): `src/enet_support_ac.py`
+  and `results/enet_support_ac/` (run at `98c8983`, seeds 0-2, 5 folds = 15 units). Its
+  predictions file holds every arm's predictions on "scoring rows": cohort group 1 of the
+  outer-training rows (held-out cohorts inside the training studies). Outer-test rows are never
+  loaded there. The ElasticNet arm `enet` is `train_gnn`'s in-run ElasticNet on the k = 2000
+  screened CpGs; `mlp_S` is the P1 MLP on ElasticNet's non-zero CpGs (451 on average).
+- Reproduced their summary from the predictions file: `enet` pooled 3.2615 / cohort-mean 3.7702,
+  `mlp_S` 3.3297 / 3.7132 (same as their `summary.csv`). So `mlp_S` beats `enet` on the
+  cohort-mean scale but not on the pooled scale.
+- New numbers (computed in this session from that file, nothing rerun; exploratory, no protocol
+  rule applies). Scoring rows, 15 units, mean over units:
+
+  | Arm | Pooled MAE | Cohort-mean MAE |
+  |---|---|---|
+  | `enet` | 3.262 | 3.770 |
+  | `mlp_S` | 3.330 | 3.713 |
+  | 0.5 `enet` + 0.5 `mlp_S` (fixed, no tuning) | 3.077 | 3.545 |
+  | weight from the other 14 units (grid 0-1, step 0.1; chose 0.5 or 0.6) | 3.096 | 3.565 |
+
+  Fixed 50/50 average minus each arm, per unit (positive = average better; t interval over 15
+  units): pooled vs `enet` +0.185 [+0.046, +0.325], 12/15 units; pooled vs `mlp_S` +0.253
+  [+0.092, +0.414], 13/15; cohort-mean vs `enet` +0.225 [+0.093, +0.357], 13/15; cohort-mean vs
+  `mlp_S` +0.168 [+0.016, +0.320], 10/15.
+- Limits: the 15 units are not independent (the 3 seeds re-split the same cohorts), so these
+  intervals are too narrow. Scoring rows are not the outer test folds. The gains are under the
+  0.35-year bar that P3-P5 use. A real test needs a protocol entry first: weight chosen on
+  validation rows, outer test fold scored once.
+
 ## Protocol notes
 
 Draft entry for `reports/plan/protocol_p1.md` section 8, for Leonardo to approve or change
