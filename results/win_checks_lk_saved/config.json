@@ -1,0 +1,46 @@
+{
+  "pred_root": "C:\\Users\\Leonardo\\AppData\\Local\\Temp\\claude\\061567a54e2566e2\\346874d8-e214-4991-836f-3f3fa9dbf161\\scratchpad\\ac_export\\results",
+  "inputs_sha256": {
+    "selection_metric_ac_argon_codex_e2_20261108": "c3418c005266b98e9cfe3c9801edae72f9db6bd7d96346a1981eb258a189c63c",
+    "gcn_subset_controls_ac_argon_codex_e3_20261108": "0a1d56069affe4678a4045a56af1bb376694a52be25e3583191809749ac5de90",
+    "linear_opt_check_codex_ac_argon_codex_e5_20261108": "219c3d6996931b0e12dfe1bc4c05a19a86dc1b8ee95aacdedeaf084a03ec367b"
+  },
+  "command": "C:\\venvs\\cs224w\\Scripts\\python.exe src/win_checks_saved_lk.py --pred-root C:/Users/Leonardo/AppData/Local/Temp/claude/061567a54e2566e2/346874d8-e214-4991-836f-3f3fa9dbf161/scratchpad/ac_export/results --out-tag _lk_saved",
+  "commit": "5d62efcead08065fe974f6289be0314d4b79e8ce",
+  "grid": [
+    0.0,
+    0.05,
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.35,
+    0.4,
+    0.45,
+    0.5,
+    0.55,
+    0.6,
+    0.65,
+    0.7,
+    0.75,
+    0.8,
+    0.85,
+    0.9,
+    0.95,
+    1.0
+  ],
+  "c1_rule": {
+    "gain_enet": 0.15,
+    "gain_best": 0.05,
+    "linear_share": 0.6666666666666666
+  },
+  "c2_noise": 0.1,
+  "c4": {
+    "stop": 0.2,
+    "min_n": 4,
+    "splits": 200,
+    "seed": 20261114
+  },
+  "rows": "scoring rows of the 15 inner units (cohort group 1 of the outer-training rows); no outer-test row"
+}

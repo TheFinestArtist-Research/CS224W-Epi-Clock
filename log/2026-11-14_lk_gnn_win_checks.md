@@ -71,3 +71,126 @@ C4 step 1, split-half ceiling of a cohort offset (no new fit)
   does not use them. It is not a method.
 
 Rules for the checks with training (C2 step 1, C3, C4 step 2) are added below before each run.
+
+## Results of the checks without training (run 08:18 PST)
+
+Run: `results/win_checks_lk_saved/`, commit 5d62efc plus the new script (committed with these
+results), `python src/win_checks_saved_lk.py --pred-root <export of origin/ac/enet-support
+results> --out-tag _lk_saved`, run by lk's agent on Leonardo's machine (CPU, under 1 minute).
+
+All numbers: mean-unit cohort MAE in years, 15 inner units, scoring rows, development only (not
+test results). "ElasticNet" = Anna's native 2,000-CpG ElasticNet refit on inner rows, with alpha
+chosen by pooled validation MAE unless the cohort-MAE selector is named.
+
+Code check against Anna's reports
+- Single models match her tables: ElasticNet 3.694 (cohort-MAE selector 3.763), MLP on S 3.603
+  (3.728), GCN on S 3.887 and 3.897, no-edge GCN on S 4.175.
+- The ElasticNet predictions are identical in the E2, E3 and E5 files (largest difference 0).
+- In-sample removal of each scoring cohort's mean residual gives 3.013 for ElasticNet and 3.168
+  for the MLP on S, as in her E13 report.
+
+C1, blend check: "stop" for every partner under the fixed rule
+- No partner reaches a gain of 0.15 years on ElasticNet in all three fold-seed groups.
+- Averages over the 15 units are not zero, though. ElasticNet alone: 3.694.
+
+| Partner | Alone | Blend w=0.5 | Blend, fitted w | Gain on ElasticNet |
+|---|---|---|---|---|
+| MLP on S | 3.603 | 3.497 | 3.523 | 0.171 |
+| GCN on S, repeat 0 | 3.887 | 3.603 | 3.619 | 0.075 |
+| GCN on S, repeat 1 | 3.897 | 3.554 | 3.550 | 0.144 |
+| No-edge GCN on S | 4.175 | 3.738 | 3.750 | -0.056 |
+| MLP, top-correlation panel | 4.347 | 3.745 | 3.693 | 0.001 |
+| MLP, random panel | 4.500 | 3.733 | 3.623 | 0.071 |
+| Linear, AdamW, on S (control) | 3.834 | 3.697 | 3.703 | -0.009 |
+| ElasticNet refit on S (control) | 3.761 | 3.713 | 3.694 | 0.000 |
+| Linear, AdamW + penalty (control) | 3.945 | 3.653 | 3.630 | 0.064 |
+
+Gain on ElasticNet with the fitted weight, by fold seed (0, 1, 2):
+
+| Partner | Seed 0 | Seed 1 | Seed 2 |
+|---|---|---|---|
+| MLP on S | 0.304 | 0.037 | 0.172 |
+| GCN on S, repeat 0 | 0.154 | 0.014 | 0.055 |
+| GCN on S, repeat 1 | 0.169 | 0.141 | 0.122 |
+| Linear, AdamW + penalty (control) | 0.042 | 0.124 | 0.026 |
+
+- MLP on S: the gain on the better member (the MLP itself) is -0.078, 0.197 and 0.122 by fold
+  seed, so that part of the rule fails too. The linear share is 0.37 (0.064 / 0.171).
+- With the cohort-MAE selector (ElasticNet 3.763): MLP on S blend 3.590 (gain 0.173; by fold
+  seed 0.276, 0.235, 0.009); GCN on S repeat 0 blend 3.650 (0.113; 0.262, 0.186, -0.109); GCN on S
+  repeat 1 blend 3.856 (-0.093).
+- Error relation to ElasticNet (mean of per-unit values, pooled-MAE selector): MLP on S has RMS
+  ratio 1.03, error correlation 0.81 on samples and 0.77 on cohort means. The GCN on S repeats
+  have 1.06 and 1.11, 0.80 and 0.73, and 0.65 and 0.46. The ElasticNet refit on S has 0.98 on
+  samples: a second linear model on the same CpGs adds nothing.
+- Reading: a blend with a neural partner lowers the development error by about 0.1-0.2 years on
+  average, and a linear partner does not (0.00-0.06). But the gain is not stable across fold
+  seeds (0.04 to 0.30 for the MLP on S), so the fixed rule says stop. No partner is added "for
+  the blend". The planned H* and H_MLP stay as planned.
+- The two GCN repeats are reruns of one seed, and their blends differ by 0.07 years. The blend
+  of a single GCN fit is noisy.
+
+C2 step 0, rerun noise
+- GCN on S, pooled selector: 3.887 and 3.897 alone, 3.809 for the average of the two reruns. Gap
+  0.083 years (under 0.10: "adds little" by the fixed reading). Cohort selector: gap 0.112.
+- In the E3 file the same model has gaps of 0.123 (pooled) and 0.091 (cohort). The rewired arms
+  have 0.09-0.39. So the gap sits at the 0.10 line; two reruns differ by 0.29-0.70 years per unit.
+- A gap is never negative (the absolute error of an average is at most the mean absolute error).
+- Step 1 runs as planned.
+
+C4 step 1, split-half ceiling of a cohort offset: go on to step 2
+- ElasticNet: 3.694 raw, 3.137 after the split-half correction. Ceiling 0.556 years (by fold
+  seed 0.740, 0.551, 0.378). Cohort-MAE selector: 3.763 to 3.158, ceiling 0.606.
+- MLP on S: 3.603 to 3.289, ceiling 0.314 (cohort selector: 0.442).
+- All are above the 0.2-year stop line. This is an upper bound that uses the scoring cohorts'
+  ages. It says that a cohort offset is worth up to about 0.6 years for ElasticNet.
+
+## Rules for the run with training, fixed before it starts (08:24 PST)
+
+One fitting script (`src/win_checks_fit_lk.py`) serves C2 step 1 and C3. The details below
+complete the stop rules of section 8.
+
+Layout (Anna's E7 proposal, never run before)
+- The 15 units and the six cohort groups of each unit as above. Scoring rows: group 1, in every
+  rotation. Rotation 0 validates on group 0 and fits groups 2-5. Rotation 1 validates on group 2
+  and fits groups 0, 3, 4, 5. Rotation 2 validates on group 3 and fits groups 0, 2, 4, 5.
+- Every rotation refits the CpG screen, the scaling, the ElasticNet and its support S.
+- Models: the native 2,000-CpG ElasticNet (alpha by validation MSE, the P1 rule of
+  `train_gnn.fit_enet`), and on S the P1 MLP, the P1 GCN with the P1 graph rule among S, the
+  same GCN on a rewired graph and with no edges. All settings are `train_gnn` defaults.
+  The models on S are used because they are the best development models and are cheap; the P1
+  GCN on 2,000 CpGs is not in this check.
+- Model seeds: reps 0-2 in every rotation, and reps 3-8 in rotation 0.
+
+C2 step 1 readout
+- Single-rotation clock: the mean prediction of reps 0-2 of one rotation (ElasticNet: its fit).
+- Rotation ensemble: the mean of the three single-rotation clocks (9 fits; ElasticNet 3 fits).
+- Seed ensemble: the mean of reps 0-8 of rotation 0 (networks only).
+- G(model) = mean MAE of the three single-rotation clocks - MAE of the rotation ensemble.
+- D(model) = MAE of the seed ensemble - MAE of the rotation ensemble.
+- Stop W2 if G(GCN on S) - G(ElasticNet) is under 0.10 years, or has different signs in the
+  three fold-seed groups, or if D(GCN on S) is under 0.05 years. The MLP on S and the two graph
+  controls are reported the same way.
+
+Blends with ensembles (an extension of C1 on the new predictions; same rule as C1)
+- ElasticNet reference: the rotation-0 ElasticNet.
+- Partners: for each model on S, the 3-seed clock of rotation 0, the 9-seed ensemble and the
+  rotation ensemble. Linear controls: the ElasticNet rotation ensemble, the ElasticNet refit on
+  S and the K2 model below.
+- Weights and the "go on" rule as in C1. The differences between the GCN arms and the MLP are
+  reported as descriptions only: a blend cannot show a graph effect.
+
+C3 readout (rotation 0 only; reference: the rotation-0 ElasticNet)
+- K1: ridge regression of the leave-cohort-out ElasticNet residual on pooled statistics of S,
+  sum over CpGs v of a_v x f(z_v, m_v), with a_v the ElasticNet coefficient, z_v the
+  standardized value and m_v the mean of z over the neighbours of v. Node terms: z^2, relu(z),
+  z^3. Graph terms: m, m^2, z m, relu(m), (z - m)^2, relu(z - m), |z - m|. Arms: node terms only
+  ("no edges"), all ten with the real graph on S, all ten with each of two rewired graphs. The
+  ridge strength is chosen on validation rows (pooled MAE in years; "no correction" is a choice).
+- K2: native ElasticNet on S with the columns z, z^2 and relu(z) of every CpG.
+- K3: `enet+mlp` on S: the P1 residual MLP on the CpGs of S, trained on leave-cohort-out
+  ElasticNet residuals, with the 2,000-CpG ElasticNet as the exact offset. Mean of reps 0-2.
+- Stop W1 if no arm lowers the mean-unit cohort MAE below ElasticNet by at least 0.05 years with
+  a positive gain in all three fold-seed groups. A gain of K2 belongs to the ElasticNet bar.
+- Stop the graph claim if K1 real minus the mean of the two rewired arms is under 0.02 years in
+  favour of the real graph, or changes sign between the fold-seed groups.
