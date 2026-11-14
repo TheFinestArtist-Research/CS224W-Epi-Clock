@@ -1,0 +1,38 @@
+{
+  "runs": [
+    {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "folds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "k": 2000,
+      "device": "cuda",
+      "out_tag": "_lk_refnorm",
+      "out_dir": null,
+      "command": "C:\\venvs\\cs224w\\Scripts\\python.exe src/win_checks_refnorm_lk.py --out-tag _lk_refnorm",
+      "commit": "c0c4f4498a2a362c933fa10cfad86ae8940ae438",
+      "torch": "2.14.1+cu130",
+      "n_ref": 5000,
+      "k_local": 20,
+      "age_top": 20000,
+      "r_within": 0.05,
+      "r_between": 0.3,
+      "lambdas": [
+        0.001,
+        0.01,
+        0.1,
+        1.0,
+        10.0
+      ],
+      "rows": "rotation 0 of the 15 inner units; outer-test rows never loaded"
+    }
+  ]
+}

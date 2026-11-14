@@ -289,3 +289,61 @@ changes a number. Points that matter for reading the results:
   ensembles average 3 or 9 graphs while the real arm has one. Single fits are paired.
 - The C4 step 2 docstring said that outer-test rows are never loaded. The script holds the
   whole matrix in RAM and never selects those rows; the sentence was corrected (a018a81).
+
+## Results of C4 step 2 (run ended 10:03 PST after 82.6 minutes; read at 10:04 PST)
+
+All numbers: mean-unit cohort MAE in years, 15 inner units, scoring rows, rotation 0, development
+only (not test results). "ElasticNet" here = the in-run native 2,000-CpG ElasticNet of
+`train_gnn.py` with alpha chosen by validation MSE (the P1 rule): 3.759. This is not the
+selector of the C1 tables above (pooled validation MAE: 3.694).
+
+Code check
+- The `raw` arm equals the in-run ElasticNet in all 15 units (largest difference 0.0 years).
+- It equals Anna's saved ElasticNet with the same selector (`enet__sel_pooled_mse` in her E2
+  file): 3.759 against 3.759. Largest difference: 0.0001 years per unit, 0.005 years per sample.
+- The three selectors in her E2 file give 3.759 (validation MSE), 3.694 (pooled validation MAE)
+  and 3.763 (cohort-mean validation MAE). Most of the 0.065 between the first two comes from
+  two units: (1, 2) with 2.880 against 2.062, and (0, 1) with 4.365 against 4.064.
+
+C4 step 2: "stop W4" and "drop the graph" under the fixed rules
+
+| Arm | MAE | Gain on `raw` | SD of unit gains | Units better | Seed 0 | Seed 1 | Seed 2 |
+|---|---|---|---|---|---|---|---|
+| `raw` | 3.759 | | | | | | |
+| `pc2` | 3.821 | -0.062 | 0.365 | 8 of 15 | 0.071 | -0.302 | 0.045 |
+| `pc5` | 3.879 | -0.120 | 0.505 | 7 of 15 | -0.043 | -0.391 | 0.074 |
+| `strata10` | 3.838 | -0.079 | 0.360 | 8 of 15 | 0.059 | -0.328 | 0.032 |
+| `dense` | 3.923 | -0.164 | 0.374 | 6 of 15 | -0.171 | -0.185 | -0.135 |
+| `near20` | 3.762 | -0.003 | 0.355 | 7 of 15 | 0.045 | 0.037 | -0.093 |
+| `rand20` | 3.958 | -0.198 | 0.469 | 7 of 15 | 0.098 | -0.671 | -0.022 |
+| `qnorm` (comparison) | 3.454 | 0.305 | 0.742 | 10 of 15 | 0.747 | 0.284 | -0.117 |
+
+- The best reference arm is `near20`, and it is level with `raw` (gain -0.003). No reference arm
+  reaches 0.15 years, and none has a positive gain in all three fold-seed groups. Stop W4.
+- `near20` is 0.058 years below the best global arm (`pc2`), under the 0.10 line. Drop the graph.
+- The reading does not hang on one unit. Unit (1, 2) has only two scoring cohorts and moves the
+  most (`raw` 2.88, `pc2` 4.15, `near20` 2.17). Without it the mean gains are 0.025 (`pc2`),
+  0.001 (`pc5`), 0.007 (`strata10`), -0.223 (`dense`), -0.055 (`near20`) and -0.109 (`rand20`).
+  The median unit gains are between -0.21 and 0.05.
+- `near20` against `rand20`: 0.195 years better on average, but -0.052, 0.708 and -0.071 by
+  fold seed. That is unit (1, 2) again; there is no stable local effect.
+- Stage 1 does explain the clock CpGs. Its leave-cohort-out R2 on the fitting rows is 0.09-0.54
+  (`pc2`), 0.31-0.63 (`pc5`), 0.30-0.57 (`strata10`), 0.54-0.73 (`dense`), 0.32-0.59 (`near20`)
+  and 0.24-0.53 (`rand20`). So the references share a large part of the clock CpGs' variation,
+  but taking that part out does not make ElasticNet better on unseen cohorts.
+- Ridge strengths: `dense` chose 1 in all units; `near20`, `rand20` and `pc5` chose 0.01 or 0.1;
+  `pc2` 0.001 to 0.1; `strata10` the lowest value 0.001 in 13 units (ten features, so the
+  penalty hardly matters). No arm chose the largest value.
+- Against C4 step 1: an offset per cohort is worth up to about 0.56 years (with the scoring
+  cohorts' ages). These corrections without those ages get none of it.
+- The units have few scoring cohorts (1 to 9 per unit; two units have one, three have two), so
+  every unit value is noisy. That is why the SD of the unit gains is 0.35-0.74.
+
+`qnorm` (the pilot's per-sample quantile normalization; not a new idea)
+- 3.454 against 3.759: a gain of 0.305 years on these units (10 of 15 units; by fold seed 0.747,
+  0.284 and -0.117; 0.246 without unit (1, 2)). It is not stable across fold seeds either.
+- Known from `LOG.md`: the pilot found +0.313 years for ElasticNet under leave-study-out (pooled
+  test MAE of the pilot, mean of 3 seeds: 3.419 to 3.106), and the benchmark check found no
+  change (healthy-control MAE 4.93 to 4.90: -0.03 [-0.37, +0.19]). The inner units here hold the
+  same cohorts as the pilot, so this is not a new confirmation.
+- It lowers the ElasticNet bar too. It is not a way for a GNN to win.

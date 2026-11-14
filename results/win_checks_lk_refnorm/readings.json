@@ -1,0 +1,8 @@
+{
+  "n_units": 15,
+  "best_reference_arm": "near20",
+  "its_gain_on_raw": -0.003295828066509158,
+  "c4_step2_rule": "stop W4",
+  "near20_below_best_global": 0.058362204716913,
+  "graph_rule": "drop the graph"
+}
