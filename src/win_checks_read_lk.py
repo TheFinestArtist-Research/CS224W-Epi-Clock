@@ -214,15 +214,22 @@ def check_c3(wide: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
         unit_rows.append(pd.DataFrame({"column": col, "mae_enet": m_en, "mae_arm": m})
                          .rename_axis(["seed", "fold"]).reset_index())
     table = pd.DataFrame(rows)
-    k_rows = table[table.column.str.startswith(("k1", "k2", "k3"))]
     seed_cols = [c for c in table.columns if re.fullmatch(r"gain_s\d", c)]
-    passed = k_rows[(k_rows["gain"] >= C3_GAIN) & (k_rows[seed_cols] > 0).all(axis=1)]
+    table["passes"] = (table["gain"] >= C3_GAIN) & (table[seed_cols] > 0).all(axis=1)
+    passing = set(table.loc[table["passes"], "column"])
+    # Arms of the anchored head itself. K2 is a model of ElasticNet's class: its gain raises the
+    # ElasticNet bar (section 8). The rewired K1 arms are controls for the graph reading only.
+    w1 = sorted(passing & {"k1_none|r0", "k1_real|r0", "k3_enet+mlp_S@r0"})
+    k2 = "k2_basis|r0" in passing
+    rule = "go on" if w1 else ("stop W1 (only K2 passes: it raises the ElasticNet bar)" if k2 else "stop W1")
     graph = maes["k1_real|r0"] - (maes["k1_rew0|r0"] + maes["k1_rew1|r0"]) / 2      # negative: real is better
     parts = by_seed(graph)
     graph_stop = (-graph.mean() < K1_GRAPH) or len({np.sign(v) for v in parts.values()}) > 1
-    reading = {"arms_passing": passed["arm"].tolist(), "c3_rule": "go on" if len(passed) else "stop W1",
-               "k1_real_minus_rewired": float(graph.mean()), "k1_by_fold_seed": parts,
-               "k1_graph_rule": "stop the graph claim" if graph_stop else "go on"}
+    vs_k2 = {col: float((maes["k2_basis|r0"] - maes[col]).mean())
+             for col in ("k1_none|r0", "k1_real|r0", "k3_enet+mlp_S@r0")}
+    reading = {"arms_passing": sorted(passing), "w1_arms_passing": w1, "k2_passes": k2, "c3_rule": rule,
+               "gain_of_w1_arms_on_k2": vs_k2, "k1_real_minus_rewired": float(graph.mean()),
+               "k1_by_fold_seed": parts, "k1_graph_rule": "stop the graph claim" if graph_stop else "go on"}
     return table, pd.concat(unit_rows, ignore_index=True), reading
 
 
@@ -256,6 +263,9 @@ def main() -> None:
                         ("blend_units", blend_units), ("graph_arms", arms), ("three_way", three), ("c3", c3),
                         ("c3_units", c3_units), ("fit_info", fit_info)):
         table.round(4).to_csv(out / f"{name}.csv", index=False)
+    k3 = info[info.arm == "k3_enet+mlp_S"]
+    c3_reading["units_lco_refit_other_alpha"] = int((~k3.groupby(["seed", "fold"])["lco_same_alpha"].first()
+                                                      .astype(bool)).sum())
     (out / "readings.json").write_text(json.dumps(
         {"n_units": n_units, "c2_step1": c2_reading, "c3": c3_reading,
          "blend_rule": pairs.set_index("partner")["c1_rule"].to_dict(),

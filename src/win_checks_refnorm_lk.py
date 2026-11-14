@@ -4,7 +4,8 @@ The check and its stop rule are in ``reports/plan/gnn_win_ideas.md`` section 8 (
 reference-anchor offset graph); the details were fixed in ``log/2026-11-14_lk_gnn_win_checks.md``
 before this script ran. Inner rows only: the 15 units of ``win_checks_fit_lk.py`` at rotation 0
 (validation group 0, scoring group 1, fitting groups 2-5 of the outer-training rows). No
-outer-test row is loaded.
+outer-test row enters a fit, a statistic or a score. (The matrix is held in RAM as a whole, so
+the rows are in memory; they are never selected.)
 
 Stage 2 is the native ElasticNet in every arm (2,000 CpGs screened on raw values, alpha by
 validation MSE). Only its inputs change. Stage 1 predicts, for every clock CpG, the part of its
