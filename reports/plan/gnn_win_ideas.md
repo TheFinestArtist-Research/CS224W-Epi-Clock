@@ -61,21 +61,28 @@ Update of 2026-11-14: what the checks C1-C4 showed
 - All numbers in this update: mean-unit cohort MAE in years on the 15 inner development units.
   They are not test results. "ElasticNet" is the in-run 2,000-CpG ElasticNet with alpha chosen
   by validation MSE (3.759 for a single fit). Tables and rules are in section 8 and in the log.
+- "Stop" means "not shown" on 15 noisy units. It does not prove that an idea cannot work.
 - C1 (W3, blend): stop. No blend passes the fixed rule. Where a network is below ElasticNet,
-  the blend is no better than the network alone.
-- C2 (W2, rotation ensemble): not stopped. The rotation ensemble lowers the error of every
-  model: ElasticNet from 3.759 to 3.547, the networks on S by more.
-- C3 (W1, anchored head): stop. No ElasticNet-anchored head lowers the ElasticNet error.
-- C4 (W4, reference CpGs): stop. No correction from reference CpGs helps ElasticNet (best arm
-  3.762 against 3.759).
+  the blend is level with the network alone.
+- C2 (W2, rotation ensemble): not stopped, for the models on S that were checked. The rotation
+  ensemble lowers the error of every model: ElasticNet from 3.727 (mean of its three single
+  rotations; rotation 0 alone 3.759) to 3.547, the networks on S by more.
+- C3 (W1, anchored head): stop. None of three cheap stand-ins for the anchored head lowers the
+  ElasticNet error. The full head was not built.
+- C4 (W4, reference CpGs): stop. No linear correction from reference CpGs helps ElasticNet
+  (best arm 3.762 against 3.759).
 - With rotation ensembles on both sides, the MLP on S (3.305), the no-edge GCN on S (3.379) and
   the GCN on S (3.398) are below ElasticNet (3.547). This comparison was not a fixed rule. It
   is the only comparison so far with the same procedure on both sides in which a GCN is below
   ElasticNet in all three fold-seed groups.
+- That margin is weak for the GCN. A network has 9 fits in its rotation ensemble and
+  ElasticNet 3. With one seed per rotation the GCN on S is 0.057 years below ElasticNet and not
+  in every fold-seed group; the MLP on S stays 0.174 below.
 - The bold sentence above still holds. The GCN with the real graph is level with the GCN
   without edges and behind the MLP on the same CpGs. The checks show no graph effect.
 - What changes for the push: nothing by itself. W2 as a labeled secondary readout is now a
-  real option (section 9, item 3). The other three ideas stay closed.
+  real option (section 9, item 3), but it is untested for the models of the grid, which have a
+  fixed number of CpGs. The other three ideas stay closed.
 
 ## 2. Where we start
 
@@ -410,9 +417,16 @@ Check outcome (2026-11-14; development units; details in section 8)
   rotation 0.
 - Rotation ensembles: ElasticNet 3.547 (single fit 3.759), MLP on S 3.305, GCN on S 3.398,
   no-edge GCN on S 3.379, rewired GCN on S 3.446.
-- So "ElasticNet gains from the rotation too" holds (0.21 years), and the networks gain more.
-- The check cannot say how much of this is "more cohorts in the fits". The members of a
-  rotation ensemble fit on all cohort groups between them; the nine seeds fit on the same four.
+- So "ElasticNet gains from the rotation too" holds (G = 0.18 years), and the networks gain
+  more (G = 0.31-0.52).
+- D mixes three things that the check cannot separate. The members of a rotation ensemble fit
+  on all cohort groups between them (the nine seeds on the same four); they stop on three
+  groups; and each rotation has its own CpG set S (2.6 times apart in size in the median unit).
+- With disjoint members (six seeds of rotation 0 against the six fits of rotations 1 and 2)
+  the rotations are not ahead in fold seed 0 for any network. The effect rests on fold seeds
+  1 and 2.
+- The check used models on S. Whether a rotation ensemble helps the models of the grid was not
+  checked.
 - The conditions above stay. The check is exploratory. It cannot confirm the idea.
 
 ## 6. The candidates that failed the mechanism review
@@ -466,6 +480,8 @@ Check outcome (2026-11-14; development units; details in section 8)
   3.787 (rewired graphs 3.807 and 3.896), K2 3.937, K3 3.779. No arm gains 0.05 years.
 - Validation chose "no correction" in 6 of the 15 units for K1 and in 8 of 15 for K3.
 - K1 real against rewired changes sign between the fold-seed groups. No graph claim.
+- K1-K3 are cheap stand-ins. The head described above was not built, so this is "not reopened"
+  and not a test of the full design.
 - W1 stays closed.
 
 ### W4. Reference-anchor offset graph ("RefNorm")
@@ -528,10 +544,14 @@ Check outcome (2026-11-14; development units; details in section 8)
 - C4 step 2 says stop. Against the raw ElasticNet at 3.759: nearest references 3.762, random
   references 3.958, 2 and 5 principal components 3.821 and 3.879, stratum means 3.838, dense
   ridge 3.923. The nearest-reference arm is not 0.10 years below the best global arm.
+- One cohort, GSE147740, has 18% of the weight of these means. Without it the nearest-reference
+  arm gains 0.097 years (still under 0.15) and is 0.147 below the best global arm. So "stop W4"
+  stands, and the graph line is not shown either way.
 - Stage 1 explains 9-73% of the clock CpGs' variation in left-out cohorts (by arm and unit),
   but taking that part out does not help the clock.
 - Per-sample quantile normalization, the comparison arm, gives 3.454 (0.305 lower; by fold seed
-  0.747, 0.284, -0.117). It repeats the pilot's finding on the same cohorts. It is not new.
+  0.747, 0.284, -0.117). It repeats the pilot's finding on the same cohorts. It is not new. Its
+  loss in fold seed 2 is the cohort GSE147740, as in the pilot.
 - W4 stays closed.
 
 ### W6, W7 and W8
@@ -680,9 +700,9 @@ How they were run
 | C1 | stop, every partner | blend gain with the MLP on S 0.171 (0.304, 0.037, 0.172 by fold seed) |
 | C2 step 0 | gap at the 0.10 line | GCN on S 3.887 and 3.897 alone, 3.809 averaged: gap 0.083 |
 | C2 step 1 | go on | G difference 0.245 (0.179, 0.339, 0.219); D 0.353 |
-| C3 | stop W1; no graph claim | best arm K3 3.779 against ElasticNet 3.759 |
+| C3 | stop W1 (three stand-ins); no graph claim | best arm K3 3.779 against ElasticNet 3.759 |
 | C4 step 1 | go on | ceiling 0.556 (0.740, 0.551, 0.378) |
-| C4 step 2 | stop W4; drop the graph | best reference arm 3.762 against ElasticNet 3.759 |
+| C4 step 2 | stop W4; graph line not shown | best reference arm 3.762 against ElasticNet 3.759 |
 
 C2 step 1 in detail (3 rotations x 3 seeds, and 9 seeds of rotation 0)
 
@@ -698,18 +718,33 @@ C2 step 1 in detail (3 rotations x 3 seeds, and 9 seeds of rotation 0)
   below ElasticNet by 0.242 (MLP on S; 12 of 15 units), 0.168 (no-edge GCN; 13), 0.150 (GCN on
   S; 11) and 0.102 (rewired GCN; 11), with the same sign in all three fold-seed groups.
 - With single-rotation clocks the GCN on S is not below ElasticNet: it is 0.011, 0.073 and
-  0.203 above the ElasticNet of rotations 0, 1 and 2.
+  0.203 above the ElasticNet of rotations 0, 1 and 2. The MLP on S is 0.108 below on average.
+- A network has 9 fits in its rotation ensemble and ElasticNet 3. With one seed per rotation
+  (3 against 3) the margins are 0.174 (MLP on S; by fold seed 0.319, 0.164, 0.039), 0.057 (GCN
+  on S; 0.212, 0.026, -0.069), 0.048 (no-edge GCN) and 0.044 (rewired GCN).
+- The margins do not come from one seed or one cohort: without rep 0 of rotation 0 (the seed of
+  the earlier work) they are 0.22-0.25 (MLP on S) and 0.12-0.18 (GCN on S); without the cohort
+  GSE147740 they are 0.214 and 0.155.
 - Post hoc: a half-half blend of the two rotation ensembles is 0.12-0.22 years below the
   ElasticNet rotation ensemble (13 or 14 of 15 units) and level with the network alone.
 - The graph: the GCN on S is 0.018 above the no-edge GCN and 0.048 below the rewired GCN
-  (rotation ensembles). No graph effect.
+  (rotation ensembles). In 15 paired single fits it is 0.020 above no edges and 0.111 below
+  rewired (unit SD 0.24). Real edges add nothing over no edges; effects under about 0.1 years
+  cannot be seen here.
+- The earlier single-seed gap between the real graph and no edges (3.88 against 4.17) does not
+  repeat: it holds for the seed of the earlier work (0.381 below) and not for eight new seeds
+  (0.065 above on average).
 
 Limits
 - Development units only. Every scoring cohort is a test cohort of another fold of the same
   fold seed, and the 15 units were inspected many times.
 - The models on S were picked on these units (E1-E5), so their level here is optimistic.
 - A unit has 1 to 9 scoring cohorts. Unit differences have an SD of 0.2-0.3 years.
-- D mixes two things: more cohorts in the fits, and different stopping groups.
+- The three fold-seed groups share scoring cohorts (38 distinct cohorts in 74 scorings). One
+  cohort, GSE147740, has 18% of the weight of every mean.
+- D mixes three things: more cohorts in the fits, different stopping groups and different CpG
+  sets.
+- Models on S are not rows of the push grid.
 - A passed check does not confirm an idea. Only the approved push on outer test folds can.
 
 ## 9. What Leonardo needs to decide
@@ -722,9 +757,10 @@ Limits
 3. W2: add the rotation ensemble as a labeled secondary readout (needs a section-8 entry before
    any S1 or S2 result and about 3 times the nested S5 fits), or leave it out?
    - Update of 2026-11-14: C2 did not stop it (section 8). In development it is the largest
-     effect of the four checks, and it moves the ElasticNet bar too (3.759 to 3.547). This is
-     still Leonardo's decision. If yes, the ElasticNet, the MLP and every graph arm must get
-     the same rotation ensemble, and the conditions of section 5 apply.
+     effect of the four checks, and it moves the ElasticNet bar too (3.727 to 3.547). It was
+     checked on models on S only, not on the models of the grid. This is still Leonardo's
+     decision. If yes, the ElasticNet, the MLP and every graph arm must get the same rotation
+     ensemble, and the conditions of section 5 apply.
 4. Spend time on C3 and C4? They are optional. Their value is the report's "why" section.
    - Done on 2026-11-14: both say stop (section 8). They can be cited in the "why" section as
      development results.
