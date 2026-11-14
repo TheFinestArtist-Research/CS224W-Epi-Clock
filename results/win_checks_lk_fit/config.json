@@ -1,0 +1,40 @@
+{
+  "runs": [
+    {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "folds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "reps": 3,
+      "reps_rot0": 9,
+      "k": 2000,
+      "device": "cuda",
+      "out_tag": "_lk_fit",
+      "out_dir": null,
+      "command": "C:\\venvs\\cs224w\\Scripts\\python.exe src/win_checks_fit_lk.py --out-tag _lk_fit",
+      "commit": "54a2f38871ac1bec72112b01bc5e249a656cd209",
+      "torch": "2.14.1+cu130",
+      "rotations": {
+        "0": {
+          "validation_group": 0
+        },
+        "1": {
+          "validation_group": 2
+        },
+        "2": {
+          "validation_group": 3
+        }
+      },
+      "scoring_group": 1,
+      "rows": "scoring rows = cohort group 1 of the outer-training rows; outer-test rows never loaded"
+    }
+  ]
+}

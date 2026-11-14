@@ -1,0 +1,28 @@
+clock,scope,comparison,mean_diff,sd_diff,units_real_better,n_units,diff_s0,diff_s1,diff_s2
+r0,alone,gcn_S - gcn_rewired_S,-0.048,0.417,10,15,0.0538,-0.0343,-0.1636
+r0,alone,gcn_S - gcn_empty_S,-0.0028,0.3135,8,15,0.1719,-0.0128,-0.1674
+r0,alone,gcn_S - mlp_S,0.2698,0.3695,4,15,0.3025,0.3479,0.1589
+r0,blend w=0.5,gcn_S - gcn_rewired_S,-0.0041,0.1747,8,15,0.0335,-0.0006,-0.0453
+r0,blend w=0.5,gcn_S - gcn_empty_S,0.0146,0.1578,8,15,0.106,-0.0223,-0.0399
+r0,blend w=0.5,gcn_S - mlp_S,0.1355,0.2043,3,15,0.1396,0.1501,0.1168
+r0,blend fitted w,gcn_S - gcn_rewired_S,-0.0165,0.1571,10,15,-0.0121,0.0205,-0.0579
+r0,blend fitted w,gcn_S - gcn_empty_S,-0.0159,0.1559,7,15,0.0326,-0.0108,-0.0696
+r0,blend fitted w,gcn_S - mlp_S,0.1702,0.2248,4,15,0.2332,0.1924,0.0851
+seeds9,alone,gcn_S - gcn_rewired_S,-0.0218,0.3579,7,15,0.0419,0.0455,-0.1529
+seeds9,alone,gcn_S - gcn_empty_S,0.0238,0.4023,8,15,0.2441,-0.0953,-0.0773
+seeds9,alone,gcn_S - mlp_S,0.2843,0.446,5,15,0.276,0.2936,0.2832
+seeds9,blend w=0.5,gcn_S - gcn_rewired_S,0.0091,0.1221,7,15,0.0226,0.0141,-0.0093
+seeds9,blend w=0.5,gcn_S - gcn_empty_S,0.0311,0.1976,6,15,0.1386,-0.0576,0.0124
+seeds9,blend w=0.5,gcn_S - mlp_S,0.1362,0.2461,5,15,0.1227,0.1331,0.1528
+seeds9,blend fitted w,gcn_S - gcn_rewired_S,-0.0024,0.1356,10,15,-0.0021,0.0279,-0.0331
+seeds9,blend fitted w,gcn_S - gcn_empty_S,-0.0199,0.2113,8,15,0.0476,-0.0866,-0.0207
+seeds9,blend fitted w,gcn_S - mlp_S,0.1857,0.2624,4,15,0.2502,0.1306,0.1764
+rot,alone,gcn_S - gcn_rewired_S,-0.0483,0.1792,9,15,-0.0763,-0.0497,-0.019
+rot,alone,gcn_S - gcn_empty_S,0.0182,0.2194,10,15,-0.0479,0.0912,0.0114
+rot,alone,gcn_S - mlp_S,0.0923,0.2614,6,15,0.1187,0.1062,0.0519
+rot,blend w=0.5,gcn_S - gcn_rewired_S,-0.039,0.1093,9,15,-0.0385,-0.0958,0.0174
+rot,blend w=0.5,gcn_S - gcn_empty_S,-0.0111,0.0746,10,15,-0.0212,-0.0256,0.0135
+rot,blend w=0.5,gcn_S - mlp_S,0.0357,0.1185,6,15,0.0575,-0.0126,0.0621
+rot,blend fitted w,gcn_S - gcn_rewired_S,-0.0285,0.1434,7,15,-0.0509,-0.0388,0.0043
+rot,blend fitted w,gcn_S - gcn_empty_S,0.0249,0.1799,8,15,-0.0228,0.0781,0.0194
+rot,blend fitted w,gcn_S - mlp_S,0.0897,0.2139,6,15,0.1169,0.0895,0.0626
