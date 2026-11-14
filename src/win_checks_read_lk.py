@@ -150,6 +150,33 @@ def check_blends(wide: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     return pairs, pd.concat(unit_rows, ignore_index=True)
 
 
+def three_way(wide: pd.DataFrame) -> pd.DataFrame:
+    """Fixed-weight blends of ElasticNet, the MLP on S and a GCN on S (description only).
+
+    Added after C1 was read and before the fits were read. Weights are fixed in advance: equal
+    thirds, and one half for ElasticNet with one quarter for each network. Each row also gives the
+    two-member blend of ElasticNet and the MLP with the same ElasticNet weight, so the last columns
+    say what the GCN adds to an ElasticNet-MLP blend.
+    """
+    m_en = unit_maes(wide, "enet@r0")
+    rows = []
+    for kind in ("r0", "seeds9", "rot"):
+        for w_en, label in ((1 / 3, "thirds"), (0.5, "half-quarter-quarter")):
+            w = (1 - w_en) / 2
+            two = wide[["age", "cohort"]].assign(p=w_en * wide["enet@r0"] + (1 - w_en) * wide[f"mlp_S@{kind}"])
+            m_two = unit_maes(two, "p")
+            for gcn in ("gcn_S", "gcn_rewired_S", "gcn_empty_S"):
+                mix = wide[["age", "cohort"]].assign(
+                    p=w_en * wide["enet@r0"] + w * wide[f"mlp_S@{kind}"] + w * wide[f"{gcn}@{kind}"])
+                m = unit_maes(mix, "p")
+                rows.append({"clock": kind, "weights": label, "gcn_arm": gcn, "mae_enet": m_en.mean(),
+                             "mae_enet_mlp": m_two.mean(), "mae_three_way": m.mean(), "gain_on_enet": (m_en - m).mean(),
+                             **{f"gain_on_enet_{k}": v for k, v in by_seed(m_en - m).items()},
+                             "gain_on_enet_mlp": (m_two - m).mean(),
+                             **{f"gain_on_enet_mlp_{k}": v for k, v in by_seed(m_two - m).items()}})
+    return pd.DataFrame(rows)
+
+
 def graph_arms(wide: pd.DataFrame, blend_units: pd.DataFrame) -> pd.DataFrame:
     """GCN on S against its controls, alone and inside the blend (paired per unit; description only)."""
     rows = []
@@ -219,14 +246,15 @@ def main() -> None:
     c2, c2_units, c2_reading = check_c2(wide, opts.reps)
     pairs, blend_units = check_blends(wide)
     arms = graph_arms(wide, blend_units)
+    three = three_way(wide)
     c3, c3_units, c3_reading = check_c3(wide)
     fit_info = (info.groupby(["arm", "rotation"], sort=False)
                 .agg(fits=("arm", "size"), fit_s=("fit_s", "mean"), best_epoch=("best_epoch", "mean"),
                      no_training_chosen=("best_epoch", lambda s: int((s == -1).sum())), n_S=("n_S", "mean"))
                 .reset_index())
     for name, table in (("c2_step1", c2), ("c2_step1_units", c2_units), ("blend_pairs", pairs),
-                        ("blend_units", blend_units), ("graph_arms", arms), ("c3", c3), ("c3_units", c3_units),
-                        ("fit_info", fit_info)):
+                        ("blend_units", blend_units), ("graph_arms", arms), ("three_way", three), ("c3", c3),
+                        ("c3_units", c3_units), ("fit_info", fit_info)):
         table.round(4).to_csv(out / f"{name}.csv", index=False)
     (out / "readings.json").write_text(json.dumps(
         {"n_units": n_units, "c2_step1": c2_reading, "c3": c3_reading,
@@ -243,6 +271,8 @@ def main() -> None:
     print(pairs[show].to_string(index=False))
     print("\nGCN on S against its controls (negative: the real graph has the lower error)")
     print(arms.to_string(index=False))
+    print("\nThree-way blends with fixed weights (description only)")
+    print(three.to_string(index=False))
     print("\nC3")
     print(c3.to_string(index=False))
     print(json.dumps(c3_reading, indent=1))

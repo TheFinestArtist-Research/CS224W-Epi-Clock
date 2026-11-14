@@ -179,6 +179,9 @@ Blends with ensembles (an extension of C1 on the new predictions; same rule as C
   S and the K2 model below.
 - Weights and the "go on" rule as in C1. The differences between the GCN arms and the MLP are
   reported as descriptions only: a blend cannot show a graph effect.
+- Added after C1 was read and while the fits ran (no fit result had been read): three-way
+  blends of ElasticNet, the MLP on S and a GCN on S (real, rewired or no edges) with fixed
+  weights: one third each, and 1/2, 1/4, 1/4. Description only; no rule.
 
 C3 readout (rotation 0 only; reference: the rotation-0 ElasticNet)
 - K1: ridge regression of the leave-cohort-out ElasticNet residual on pooled statistics of S,
