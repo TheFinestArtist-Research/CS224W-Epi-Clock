@@ -248,3 +248,44 @@ Reading
   not at least 0.15 years below `raw` with a positive gain in all three fold-seed groups.
 - Drop the graph if `near20` is not at least 0.10 years below the best global arm (`pc2`, `pc5`,
   `strata10`, `dense`).
+
+C4 step 2 run: `results/win_checks_lk_refnorm/`, commit c0c4f44,
+`python src/win_checks_refnorm_lk.py --out-tag _lk_refnorm` with `CS224W_REQUIRE_CUDA=1`, started
+08:41 PST by lk's agent on Leonardo's machine (the GPU is shared with the fit run).
+
+## Code review while the runs were going (two AI reviewers, read-only)
+
+One reviewer looked for leakage and row mistakes, one checked the formulas (derivations and
+tests on synthetic data). Neither opened a results file. Outcome: no leak and no bug that
+changes a number. Points that matter for reading the results:
+
+- The fitted blend weight leaves out a fold seed, but the fold seeds split the same cohorts
+  again, so that weight is not out of sample. It is one number on a 21-value grid. A "stop" is
+  safe; a "go on" would be weaker than it looks. The fixed weights (0.25, 0.5) have no such
+  issue.
+- Every scoring row of a unit is an outer-test row of another fold of the same fold seed. A
+  design decision taken from all 15 units has therefore seen those ages. This is the known limit
+  of the inner-unit layout and one reason why a passed check is only exploratory.
+- C3: the reading first said "go on" when any K arm passed, K2 and the rewired K1 controls
+  included. The rule of 2026-11-10 gives a K2 gain to the ElasticNet bar. The reader was changed
+  (a018a81) before the fit results were read: it now names the arms of the anchored head (K1
+  node terms, K1 real graph, K3), K2 and the controls apart.
+- K1: the ten statistics have rank nine ((z - m)^2 is a combination of z^2, z m and m^2). The
+  graph term sum a_v m_v is linear in z, so the graph arms can re-weight the linear model in a
+  way the node-only arm cannot. Real against rewired is still like for like.
+- C3: the leave-cohort-out ElasticNet residuals are out of cohort for the weights only. The CpG
+  screen, the scaling and the alpha path use all fitting rows, as in the `enet+` path of
+  `train_gnn.py`.
+- C4 step 2: the references, the principal components, the strata, the nearest lists and the
+  age slopes come from all fitting rows; only the ridge weights are cross-fitted by cohort. So
+  the fitting rows are corrected a little better than scoring rows can be. No scoring or
+  validation row is involved.
+- C4 step 2: a missing clock value counts as "at the fitting mean" in stage 1 and is corrected
+  like an observed value. Measured for two units: 0.001% to 0.12% of the clock values are
+  missing (at most 2.2% in one cohort), so this cannot move an arm by a visible amount.
+- C4 step 2: the 20,000 CpGs with the largest |r| are taken before the missing-value filter,
+  and CpGs with almost no variance are dropped from the pool. Both were not named in the rules.
+- The rewired GCN arm draws a new graph for every model seed (the plan's rule), so its
+  ensembles average 3 or 9 graphs while the real arm has one. Single fits are paired.
+- The C4 step 2 docstring said that outer-test rows are never loaded. The script holds the
+  whole matrix in RAM and never selects those rows; the sentence was corrected (a018a81).
