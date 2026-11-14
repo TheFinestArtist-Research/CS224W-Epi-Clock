@@ -4,7 +4,7 @@
 - Agent: Claude Code, Claude Fable 5.2
 - Branch: `ideas-gnn-win` (local only, not pushed)
 - Commits: listed at the end of this file
-- Time: started 08:16 PST on 2026-11-14 (from `date`)
+- Time: 08:16-12:02 PST on 2026-11-14 (from `date`)
 
 Leonardo asked the agent to try the new ideas that are worth trying. This lifts the "no
 experiments" rule of the 2026-11-10 session for these checks. All other rules stay.
@@ -802,10 +802,25 @@ done by 11:45 PST)
 - The text above was changed in 21 places after it. The outcomes under the fixed rules did not
   change.
 
-Tests: `python -m pytest -m "not thirdparty and not needs_data and not gpu" -q` at 4192858:
-502 passed, 2 failed, 1 skipped, 42 deselected. Both failures are Zhiyun's results-index tests
-(`tests/test_results_index_zr.py`): the new folders under `results/` are not in her catalog,
-and her builder refuses folders it does not know. Her files were not changed.
+Independent recomputation 3 (an AI agent with its own code; it did not read the repo's `src/`;
+done by 11:59 PST)
+- Scope: every number of the ElasticNet control (the variants, the comparison with the network
+  rotation ensembles, the reading) and the margins with one seed per rotation, from the
+  per-unit prediction and info files of the two runs.
+- Outcome: every number matches (largest difference to the tables 0.00005, which is rounding).
+  Its values with one seed per rotation equal mine (0.158, 0.041, 0.028 and 0.032 against the
+  strongest ElasticNet).
+- It notes that the "strongest" ElasticNet leads the pooled-MAE rotation ensemble by 0.0005
+  years only (a near-tie; both are given above), and that the units of one fold seed share
+  scoring samples (14,799 scored rows, 7,002 distinct samples, 38 distinct cohorts).
+
+Tests: `python -m pytest -m "not thirdparty and not needs_data and not gpu" -q`
+- At 4192858: 502 passed, 2 failed, 1 skipped, 42 deselected.
+- At e2c0421 (all scripts and results folders of this session): 502 passed, 2 failed, 1
+  skipped, 42 deselected.
+- The failures are Zhiyun's results-index tests (`tests/test_results_index_zr.py`): the new
+  folders under `results/` are not in her catalog, and her builder refuses folders it does not
+  know. Her files were not changed.
 
 ## What changed
 
@@ -902,3 +917,19 @@ All by lk's agent on Leonardo's machine (RTX 5070 Ti), 2026-11-14.
 - If Leonardo wants W2 in the push: write the section-8 entry first (rule for a failed member
   and for a single-cohort validation group; ElasticNet, MLP and every graph arm get the same
   rotation ensemble; the F1a clock stays primary).
+
+## Commits of this session
+
+All on the local branch `ideas-gnn-win`; none is pushed.
+- 5d62efc: log with the rules for C1, C2 step 0 and C4 step 1
+- 54a2f38: checks on saved predictions (script, results); rules for the fit run; fit script
+- c0c4f44: rules and script for C4 step 2; reader for the fit run
+- fde70dc, 09e8a68, a018a81: reader (index fix; three-way blends; C3 reading)
+- df9e05c: log (run commands; outcome of the code review)
+- c3021e8: C4 step 2 results
+- c78fc2c: log (first independent recomputation; text slips corrected)
+- 4192858: fit-run results (C2 step 1, blends, C3)
+- ce91eb1: reader tie fix; ideas document updated; rules and script of the ElasticNet control
+- ecd6476: log and ideas document after the skeptic review
+- e2c0421: ElasticNet control results
+- and the commit that adds this list.
