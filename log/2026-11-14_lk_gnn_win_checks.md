@@ -145,7 +145,7 @@ C4 step 1, split-half ceiling of a cohort offset: go on to step 2
 - All are above the 0.2-year stop line. This is an upper bound that uses the scoring cohorts'
   ages. It says that a cohort offset is worth up to about 0.6 years for ElasticNet.
 
-## Rules for the run with training, fixed before it starts (08:24 PST)
+## Rules for the run with training, fixed before it starts (between 08:20 and 08:29 PST)
 
 One fitting script (`src/win_checks_fit_lk.py`) serves C2 step 1 and C3. The details below
 complete the stop rules of section 8.
@@ -194,3 +194,54 @@ C3 readout (rotation 0 only; reference: the rotation-0 ElasticNet)
   a positive gain in all three fold-seed groups. A gain of K2 belongs to the ElasticNet bar.
 - Stop the graph claim if K1 real minus the mean of the two rewired arms is under 0.02 years in
   favour of the real graph, or changes sign between the fold-seed groups.
+
+Fit run: `results/win_checks_lk_fit/`, commit 54a2f38,
+`python src/win_checks_fit_lk.py --out-tag _lk_fit` with `CS224W_REQUIRE_CUDA=1`, started 08:29
+PST by lk's agent on Leonardo's machine (RTX 5070 Ti). A one-unit smoke run before it (2 and 1
+reps, written to a scratch folder) gave the same ElasticNet error, |S| and edge count as Anna's
+files for unit (0, 0): 5.568 years, 877 CpGs, 6,886 edges.
+
+## Rules for C4 step 2, fixed before it runs (between 08:30 and 08:40 PST)
+
+These rules were written before the script existed. They were committed after a one-unit smoke
+run of the script (unit (0, 0), written to a scratch folder, done by 08:40 PST), unchanged. The
+smoke run's numbers for that unit were seen before the full run: its `raw` arm gave 5.568
+years, the in-run ElasticNet of that unit.
+
+Script: `src/win_checks_refnorm_lk.py`. Units: the 15 units, rotation 0 only (validation group 0,
+fitting groups 2-5, scoring group 1). Stage 2 is the native ElasticNet in every arm (the P1 rule:
+2,000 CpGs screened on raw values, alpha by validation MSE). Only the inputs change.
+
+Reference CpGs (chosen on fitting rows only)
+- Pool: CpGs of the 180,335 panel with at most 10% missing values that are outside the 20,000
+  CpGs with the largest |r| with age, have a within-cohort correlation with age of at most 0.05
+  in absolute value and a between-cohort correlation (cohort means against cohort mean ages,
+  weighted by cohort size) of at most 0.30 in absolute value.
+- References: 5,000 CpGs drawn at random from the pool (seed 5000 + 1000 x fold seed + fold).
+
+Stage 1 (no scoring-row information; ages of fitting rows only)
+- Values are on the raw beta scale, as deviations from the fitting mean.
+- Target for clock CpG v: its deviation minus slope_v x (transformed age - mean), with the slope
+  from the fitting rows. So the target keeps cohort offsets and loses the pooled age trend.
+- Correction = ridge prediction of that target from features of the same sample's references.
+  The ridge strength is one of 0.001, 0.01, 0.1, 1 and 10 times the mean feature variance; the
+  value with the lowest leave-cohort-out error on the fitting rows is used (mean over the clock
+  CpGs).
+- Fitting rows get leave-cohort-out corrections; validation and scoring rows get the correction
+  fitted on all fitting rows. Each sample is corrected from its own reference values only.
+
+Arms
+- `raw`: no correction (must reproduce the in-run ElasticNet).
+- `pc2`, `pc5`: the first 2 or 5 principal components of the references (global factors).
+- `strata10`: mean reference deviation in each of 10 strata of the references' mean level.
+- `dense`: all 5,000 reference deviations.
+- `near20`: for each clock CpG, the 20 references nearest in mean level (the local, graph arm).
+- `rand20`: for each clock CpG, 20 references drawn at random (the rewired control).
+- `qnorm`: per-sample quantile normalization as in the pilot (`--sample-norm quantile`), where
+  the CpG screen uses the normalized values too. It is a comparison arm, not a reference arm.
+
+Reading
+- Stop W4 if the best reference arm (`pc2`, `pc5`, `strata10`, `dense`, `near20`, `rand20`) is
+  not at least 0.15 years below `raw` with a positive gain in all three fold-seed groups.
+- Drop the graph if `near20` is not at least 0.10 years below the best global arm (`pc2`, `pc5`,
+  `strata10`, `dense`).
