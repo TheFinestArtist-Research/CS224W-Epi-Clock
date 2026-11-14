@@ -120,21 +120,27 @@ Gain on ElasticNet with the fitted weight, by fold seed (0, 1, 2):
   seed 0.276, 0.235, 0.009); GCN on S repeat 0 blend 3.650 (0.113; 0.262, 0.186, -0.109); GCN on S
   repeat 1 blend 3.856 (-0.093).
 - Error relation to ElasticNet (mean of per-unit values, pooled-MAE selector): MLP on S has RMS
-  ratio 1.03, error correlation 0.81 on samples and 0.77 on cohort means. The GCN on S repeats
-  have 1.06 and 1.11, 0.80 and 0.73, and 0.65 and 0.46. The ElasticNet refit on S has 0.98 on
+  ratio 1.02, error correlation 0.81 on samples and 0.77 on cohort means. The GCN on S repeats
+  have 1.06 and 1.11, 0.80 and 0.73, and 0.64 and 0.46. The ElasticNet refit on S has 0.98 on
   samples: a second linear model on the same CpGs adds nothing.
-- Reading: a blend with a neural partner lowers the development error by about 0.1-0.2 years on
-  average, and a linear partner does not (0.00-0.06). But the gain is not stable across fold
-  seeds (0.04 to 0.30 for the MLP on S), so the fixed rule says stop. No partner is added "for
-  the blend". The planned H* and H_MLP stay as planned.
+- Two units have one scoring cohort, so their cohort-mean correlation can only be +1 or -1.
+  Without them (13 units) the cohort-mean values are 0.73 (MLP on S), 0.74 and 0.68 (GCN
+  repeats). The low 0.46 of repeat 1 comes from those two units.
+- Reading: a blend with the MLP on S or a GCN on S lowers the development error by 0.07-0.17
+  years on average. The other neural partners (no-edge GCN, the two panel MLPs) give -0.06 to
+  0.07, like the linear partners (-0.01 to 0.06). The gain is not stable across fold seeds
+  (0.04 to 0.30 for the MLP on S), so the fixed rule says stop. No partner is added "for the
+  blend". The planned H* and H_MLP stay as planned.
 - The two GCN repeats are reruns of one seed, and their blends differ by 0.07 years. The blend
   of a single GCN fit is noisy.
 
 C2 step 0, rerun noise
 - GCN on S, pooled selector: 3.887 and 3.897 alone, 3.809 for the average of the two reruns. Gap
   0.083 years (under 0.10: "adds little" by the fixed reading). Cohort selector: gap 0.112.
-- In the E3 file the same model has gaps of 0.123 (pooled) and 0.091 (cohort). The rewired arms
-  have 0.09-0.39. So the gap sits at the 0.10 line; two reruns differ by 0.29-0.70 years per unit.
+- In the E3 file the same model has gaps of 0.123 (pooled) and 0.091 (cohort). The rewired GCN
+  on S has 0.09-0.39 (four pairs in E2 and E3). So the gap sits at the 0.10 line.
+- The unit MAEs of two reruns of a GCN on S differ by 0.29-0.70 years (mean absolute difference
+  over the 15 units; the four pairs with the real graph).
 - A gap is never negative (the absolute error of an average is at most the mean absolute error).
 - Step 1 runs as planned.
 
@@ -144,6 +150,7 @@ C4 step 1, split-half ceiling of a cohort offset: go on to step 2
 - MLP on S: 3.603 to 3.289, ceiling 0.314 (cohort selector: 0.442).
 - All are above the 0.2-year stop line. This is an upper bound that uses the scoring cohorts'
   ages. It says that a cohort offset is worth up to about 0.6 years for ElasticNet.
+- The smallest scoring cohort has 6 samples, so the "fewer than 4 samples" rule never applied.
 
 ## Rules for the run with training, fixed before it starts (between 08:20 and 08:29 PST)
 
@@ -336,7 +343,7 @@ C4 step 2: "stop W4" and "drop the graph" under the fixed rules
   penalty hardly matters). No arm chose the largest value.
 - Against C4 step 1: an offset per cohort is worth up to about 0.56 years (with the scoring
   cohorts' ages). These corrections without those ages get none of it.
-- The units have few scoring cohorts (1 to 9 per unit; two units have one, three have two), so
+- The units have few scoring cohorts (1 to 9 per unit; two units have one, two have two), so
   every unit value is noisy. That is why the SD of the unit gains is 0.35-0.74.
 
 `qnorm` (the pilot's per-sample quantile normalization; not a new idea)
@@ -347,3 +354,26 @@ C4 step 2: "stop W4" and "drop the graph" under the fixed rules
   change (healthy-control MAE 4.93 to 4.90: -0.03 [-0.37, +0.19]). The inner units here hold the
   same cohorts as the pilot, so this is not a new confirmation.
 - It lowers the ElasticNet bar too. It is not a way for a GNN to win.
+
+## Checks
+
+Independent recomputation 1 (an AI agent with its own code; it did not read the repo's `src/`;
+done by 10:17 PST)
+- Scope: every number in the results of C1, C2 step 0, C4 step 1 and C4 step 2 above, from the
+  prediction files. For C4 step 1 it drew its own 4,000 random splits per cohort.
+- Outcome: all table values match to the third decimal. C4 step 1 matches within Monte Carlo
+  error (a 200-split value has a standard error of about 0.002 years). The readings match:
+  "stop" for all nine partners with both selectors, "stop W4" and "drop the graph".
+- It found slips in the text of this file. All are corrected above:
+  - the RMS ratio of the MLP on S is 1.02 (it said 1.03) and one cohort-mean correlation is
+    0.64 (it said 0.65): values rounded twice;
+  - two units have two scoring cohorts (it said three);
+  - two ranges in C2 step 0 did not say which arms and which statistic they cover;
+  - "0.1-0.2 years for a neural partner" held for the MLP on S and one GCN repeat only. The
+    reading now gives the range for each group of partners.
+- It also showed that the cohort-mean correlations depend on the two one-cohort units (added
+  above), and that the 0.005-year sample difference between `raw` and Anna's file comes from
+  unit (2, 4) alone (the other units: at most 0.0002 years).
+- Not covered, because no prediction file holds them: the identity of `raw` and the in-run
+  ElasticNet inside the run (read from the run's info files), the stage-1 R2 values and ridge
+  strengths (same), and the wording of Anna's reports.
