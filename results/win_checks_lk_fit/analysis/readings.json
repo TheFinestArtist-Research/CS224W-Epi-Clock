@@ -48,7 +48,7 @@
     "k2_basis|r0": "control"
   },
   "command": "C:\\venvs\\cs224w\\Scripts\\python.exe src/win_checks_read_lk.py --fit-tag _lk_fit",
-  "commit": "c78fc2cae322a157709c9af2f89a51f376559437",
+  "commit": "4192858dfbeb7f22d00e4f3536b312295748518a+dirty",
   "grid": [
     0.0,
     0.05,

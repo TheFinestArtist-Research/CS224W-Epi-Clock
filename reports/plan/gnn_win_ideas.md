@@ -5,6 +5,10 @@ Status:
   plan and not a protocol change.
 - It was written on 2026-11-10 in a reading-only session: lectures, papers and existing reports.
   No experiment, training, GPU job or data download was run. No new test result was seen.
+- Update of 2026-11-14: Leonardo asked for the checks of section 8. C1-C4 were run on the 15
+  inner development units. No test fold was scored. The outcomes are at the end of sections 1
+  and 8, with a note under each idea in sections 5 and 6. Everything else in this file is the
+  text of 2026-11-10. Log: `log/2026-11-14_lk_gnn_win_checks.md`.
 - Every item needs Leonardo's OK before it enters the push grid or the protocol.
 - The binding rules stay in `reports/plan/protocol_p1.md` section 8 (entry F1a) and in
   `reports/plan/plan_gnn_push.md`. Where this file and those differ, they win.
@@ -52,6 +56,26 @@ How this list was made:
      themselves, but they are good material for "why the graph does not help".
 - The review also found errors in our own notes (section 7). One touches the approved plan: the
   AltumAge numbers there are median absolute errors, not pooled mean absolute errors.
+
+Update of 2026-11-14: what the checks C1-C4 showed
+- All numbers in this update: mean-unit cohort MAE in years on the 15 inner development units.
+  They are not test results. "ElasticNet" is the in-run 2,000-CpG ElasticNet with alpha chosen
+  by validation MSE (3.759 for a single fit). Tables and rules are in section 8 and in the log.
+- C1 (W3, blend): stop. No blend passes the fixed rule. Where a network is below ElasticNet,
+  the blend is no better than the network alone.
+- C2 (W2, rotation ensemble): not stopped. The rotation ensemble lowers the error of every
+  model: ElasticNet from 3.759 to 3.547, the networks on S by more.
+- C3 (W1, anchored head): stop. No ElasticNet-anchored head lowers the ElasticNet error.
+- C4 (W4, reference CpGs): stop. No correction from reference CpGs helps ElasticNet (best arm
+  3.762 against 3.759).
+- With rotation ensembles on both sides, the MLP on S (3.305), the no-edge GCN on S (3.379) and
+  the GCN on S (3.398) are below ElasticNet (3.547). This comparison was not a fixed rule. It
+  is the only comparison so far with the same procedure on both sides in which a GCN is below
+  ElasticNet in all three fold-seed groups.
+- The bold sentence above still holds. The GCN with the real graph is level with the GCN
+  without edges and behind the MLP on the same CpGs. The checks show no graph effect.
+- What changes for the push: nothing by itself. W2 as a labeled secondary readout is now a
+  real option (section 9, item 3). The other three ideas stay closed.
 
 ## 2. Where we start
 
@@ -325,6 +349,14 @@ Conditions from the review
    between graph arms by about w. Read the graph on the partner alone, and add an A/A blend (two
    refits of the same partner) as the noise floor for H* minus H_MLP.
 
+Check outcome (2026-11-14; development units; details in section 8)
+- C1 says stop for every partner, on Anna's saved predictions and on the new ensembles.
+- On the saved predictions a blend of ElasticNet with the MLP on S or a GCN on S gains 0.07-0.17
+  years on average, but not in every fold-seed group (0.04 to 0.30 for the MLP on S).
+- Where the partner alone is below ElasticNet (the MLP on S; every network rotation ensemble),
+  the blend is level with the partner (within 0.02 years).
+- So no partner is added "for the blend". H* and H_MLP stay as planned.
+
 ### W2. Cohort-rotation ensemble
 
 Review: passed both reviews with conditions. Chance to beat ElasticNet alone: very low. The
@@ -372,6 +404,17 @@ Conditions from the review
    handled; and say that each random-graph arm then averages 9 redrawn graphs while the real arm
    has 3, so the graph reading is no longer the same quantity.
 
+Check outcome (2026-11-14; development units; details in section 8)
+- C2 does not stop it. G(GCN on S) - G(ElasticNet) is 0.245 years and positive in all three
+  fold-seed groups. The rotation ensemble of the GCN on S is 0.353 years below nine seeds of
+  rotation 0.
+- Rotation ensembles: ElasticNet 3.547 (single fit 3.759), MLP on S 3.305, GCN on S 3.398,
+  no-edge GCN on S 3.379, rewired GCN on S 3.446.
+- So "ElasticNet gains from the rotation too" holds (0.21 years), and the networks gain more.
+- The check cannot say how much of this is "more cohorts in the fits". The members of a
+  rotation ensemble fit on all cohort groups between them; the nine seeds fit on the same four.
+- The conditions above stay. The check is exploratory. It cannot confirm the idea.
+
 ## 6. The candidates that failed the mechanism review
 
 "Failed" means: the reviewer found no credible mechanism for a gain over a matched ElasticNet,
@@ -417,6 +460,13 @@ What could reopen it: check C3 (section 8).
 What it is still good for: an attribution ladder for the final report. A native additive model
 on S, the ElasticNet-offset MLP on S and graph-local terms say where the small nonlinear gain
 comes from, without any graph claim.
+
+Check outcome (2026-11-14; development units; details in section 8)
+- C3 says stop. Against ElasticNet at 3.759: K1 with node terms 3.974, K1 with the real graph
+  3.787 (rewired graphs 3.807 and 3.896), K2 3.937, K3 3.779. No arm gains 0.05 years.
+- Validation chose "no correction" in 6 of the 15 units for K1 and in 8 of 15 for K3.
+- K1 real against rewired changes sign between the fold-seed groups. No graph claim.
+- W1 stays closed.
 
 ### W4. Reference-anchor offset graph ("RefNorm")
 
@@ -471,6 +521,18 @@ What the repo review adds
 What could reopen it: check C4 (section 8).
 What it is still good for: as an input correction for all clocks, if C4 passes. That would lower
 every model's error. It would not be a GNN result.
+
+Check outcome (2026-11-14; development units; details in section 8)
+- C4 step 1: the split-half ceiling of a cohort offset is 0.556 years for ElasticNet (it uses
+  the scoring cohorts' ages). It is above the 0.2-year line, so step 2 ran.
+- C4 step 2 says stop. Against the raw ElasticNet at 3.759: nearest references 3.762, random
+  references 3.958, 2 and 5 principal components 3.821 and 3.879, stratum means 3.838, dense
+  ridge 3.923. The nearest-reference arm is not 0.10 years below the best global arm.
+- Stage 1 explains 9-73% of the clock CpGs' variation in left-out cohorts (by arm and unit),
+  but taking that part out does not help the clock.
+- Per-sample quantile normalization, the comparison arm, gives 3.454 (0.305 lower; by fold seed
+  0.747, 0.284, -0.117). It repeats the pilot's finding on the same cohorts. It is not new.
+- W4 stays closed.
 
 ### W6, W7 and W8
 
@@ -539,8 +601,10 @@ Errors the reviewers found in our notes and cards (all corrected in this file)
 ## 8. Checks before any new run
 
 All checks use the 15 inner development units only, never a test fold. Thresholds are written
-down before any number is read. Every check needs Leonardo's OK and a session log. This session
-ran none of them. A passed check is exploratory: it can stop an idea, not confirm it.
+down before any number is read. Every check needs Leonardo's OK and a session log. The session
+of 2026-11-10 ran none of them. They were run on 2026-11-14 at Leonardo's request; the outcomes
+are at the end of this section. A passed check is exploratory: it can stop an idea, not confirm
+it.
 
 | ID | For | Check | Stop rule (from the reviews) | Cost |
 |---|---|---|---|---|
@@ -592,15 +656,78 @@ C4, offset checks
   with the same sign in all three fold seeds. Drop the graph if the nearest-reference arm is not
   at least 0.1 years below the best global arm.
 
+### Outcomes of the checks (run on 2026-11-14)
+
+How they were run
+- Rules: the stop rules above. Their details were written into the log before each number was
+  read (`log/2026-11-14_lk_gnn_win_checks.md`).
+- Data: the 15 inner units. The scoring rows of a unit are one cohort group that no model of
+  that unit saw. No outer-test row was used. These are development numbers, not test results.
+- Scale: mean-unit cohort MAE in years (per unit, the mean of the scoring cohorts' MAEs; then
+  the mean over the 15 units). "By fold seed" gives the mean of the 5 units of each fold seed.
+- ElasticNet: always the native 2,000-CpG ElasticNet refit on the inner rows. C1 and C4 step 1
+  use Anna's saved fit with alpha chosen by pooled validation MAE (3.694). C2 step 1, C3 and
+  C4 step 2 use the in-run fit with alpha chosen by validation MSE (3.759). The two differ only
+  in the alpha rule.
+- Models "on S" use the CpGs with non-zero weights in the ElasticNet of the same fit.
+- Deviations from the text above: C2 step 1 used the models on S (MLP, GCN, rewired GCN, no-edge
+  GCN), not the P1 models on 2,000 CpGs. C4 step 2 ran on the GPU.
+- Files: `results/win_checks_lk_saved/`, `results/win_checks_lk_fit/` and
+  `results/win_checks_lk_refnorm/`; scripts `src/win_checks_*_lk.py`.
+
+| Check | Outcome | Main numbers |
+|---|---|---|
+| C1 | stop, every partner | blend gain with the MLP on S 0.171 (0.304, 0.037, 0.172 by fold seed) |
+| C2 step 0 | gap at the 0.10 line | GCN on S 3.887 and 3.897 alone, 3.809 averaged: gap 0.083 |
+| C2 step 1 | go on | G difference 0.245 (0.179, 0.339, 0.219); D 0.353 |
+| C3 | stop W1; no graph claim | best arm K3 3.779 against ElasticNet 3.759 |
+| C4 step 1 | go on | ceiling 0.556 (0.740, 0.551, 0.378) |
+| C4 step 2 | stop W4; drop the graph | best reference arm 3.762 against ElasticNet 3.759 |
+
+C2 step 1 in detail (3 rotations x 3 seeds, and 9 seeds of rotation 0)
+
+| Model | Single-rotation clocks | Rotation ensemble | G | 9-seed ensemble | D |
+|---|---|---|---|---|---|
+| ElasticNet | 3.759, 3.801, 3.622 | 3.547 | 0.180 | | |
+| MLP on S | 3.500, 3.847, 3.511 | 3.305 | 0.314 | 3.466 | 0.161 |
+| GCN on S | 3.770, 3.874, 3.825 | 3.398 | 0.426 | 3.750 | 0.353 |
+| GCN on S, rewired | 3.818, 4.209, 3.866 | 3.446 | 0.518 | 3.772 | 0.326 |
+| GCN on S, no edges | 3.773, 3.863, 3.765 | 3.379 | 0.421 | 3.727 | 0.347 |
+
+- Not a fixed rule, read after the run: with rotation ensembles on both sides the networks are
+  below ElasticNet by 0.242 (MLP on S; 12 of 15 units), 0.168 (no-edge GCN; 13), 0.150 (GCN on
+  S; 11) and 0.102 (rewired GCN; 11), with the same sign in all three fold-seed groups.
+- With single-rotation clocks the GCN on S is not below ElasticNet: it is 0.011, 0.073 and
+  0.203 above the ElasticNet of rotations 0, 1 and 2.
+- Post hoc: a half-half blend of the two rotation ensembles is 0.12-0.22 years below the
+  ElasticNet rotation ensemble (13 or 14 of 15 units) and level with the network alone.
+- The graph: the GCN on S is 0.018 above the no-edge GCN and 0.048 below the rewired GCN
+  (rotation ensembles). No graph effect.
+
+Limits
+- Development units only. Every scoring cohort is a test cohort of another fold of the same
+  fold seed, and the 15 units were inspected many times.
+- The models on S were picked on these units (E1-E5), so their level here is optimistic.
+- A unit has 1 to 9 scoring cohorts. Unit differences have an SD of 0.2-0.3 years.
+- D mixes two things: more cohorts in the fits, and different stopping groups.
+- A passed check does not confirm an idea. Only the approved push on outer test folds can.
+
 ## 9. What Leonardo needs to decide
 
 1. Accept the review outcome? Then no new family enters the primary grid, and the push runs as
    approved once F1b fixes the ranges.
 2. Run C1 (blend check, no training) on Anna's saved inner predictions? It informs the planned
    H* and H_MLP whatever it shows. It needs her prediction files from `origin/ac/enet-support`.
+   - Done on 2026-11-14: stop for every partner (section 8). Nothing left to decide here.
 3. W2: add the rotation ensemble as a labeled secondary readout (needs a section-8 entry before
    any S1 or S2 result and about 3 times the nested S5 fits), or leave it out?
+   - Update of 2026-11-14: C2 did not stop it (section 8). In development it is the largest
+     effect of the four checks, and it moves the ElasticNet bar too (3.759 to 3.547). This is
+     still Leonardo's decision. If yes, the ElasticNet, the MLP and every graph arm must get
+     the same rotation ensemble, and the conditions of section 5 apply.
 4. Spend time on C3 and C4? They are optional. Their value is the report's "why" section.
+   - Done on 2026-11-14: both say stop (section 8). They can be cited in the "why" section as
+     development results.
 5. Correct the AltumAge label in `reports/plan/plan_gnn_push.md` section 1 (median absolute
    error; aggregation not stated)? The plan is approved, so the edit needs an OK.
 6. Small external files, only if W4, W5 or W9 are ever run: the Illumina manifest with probe
@@ -762,6 +889,9 @@ From Anna's ledger (E1-E16), the earlier runs in `LOG.md`, and the prior-work in
 | Value minus co-methylation neighbour mean | 3.71 -> 5.66 (cohort-mean, development) |
 | Value minus rewired neighbour mean | 3.71 -> 3.80 (cohort-mean, development) |
 | E16 missing-probe reconstruction | Real beats rewired by 36.9%; loses to ElasticNet |
+| C1: blend of ElasticNet with a network on S | No blend passed the fixed rule (development) |
+| C3: ElasticNet-anchored heads K1, K2, K3 on S | 3.78-3.97 vs 3.759 (cohort-mean, development) |
+| C4: reference-CpG corrections before ElasticNet | 3.76-3.96 vs 3.759 (cohort-mean, development) |
 
 Exploratory and secondary (chosen after seeing LSO test folds; `LOG.md` sessions 5-6):
 - Per-sample quantile normalization changed the 3-seed pilot ElasticNet's pooled LSO MAE from

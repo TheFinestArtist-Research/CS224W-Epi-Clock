@@ -371,7 +371,8 @@ Code check
 - The networks are new fits with other seeds, so they do not repeat her predictions. Rep 0
   alone gives 3.579 for the MLP on S (hers 3.603), 3.780 for the GCN on S (hers 3.887 and
   3.897), 4.161 for the no-edge GCN (4.175) and 3.997 for the rewired GCN (4.212).
-- No network fit chose the untrained state, and none reached the limit of 150 epochs.
+- None of the 900 fits of the four networks on S chose the untrained state, and none reached
+  the limit of 150 epochs.
 - The support S changes a lot with the rotation: 54 to 877 CpGs, because the ElasticNet alpha
   depends on the validation group.
 
@@ -406,7 +407,7 @@ Rotation ensembles against the ElasticNet rotation ensemble (description, not a 
   procedure (three rotations; the networks three seeds per rotation).
 - "Below ElasticNet" = MAE of the ElasticNet rotation ensemble (3.547) minus the model's MAE.
 
-| Rotation ensemble | MAE | Below ElasticNet | SD (units) | Units better | Seed 0 | Seed 1 | Seed 2 |
+| Rotation ensemble | MAE | Below ElasticNet | Unit SD | Units better | Seed 0 | Seed 1 | Seed 2 |
 |---|---|---|---|---|---|---|---|
 | MLP on S | 3.305 | 0.242 | 0.282 | 12 of 15 | 0.373 | 0.233 | 0.120 |
 | GCN on S | 3.398 | 0.150 | 0.295 | 11 of 15 | 0.255 | 0.127 | 0.068 |
@@ -446,9 +447,9 @@ Blends with ensembles: "stop" for every partner under the C1 rule
 | K2 basis ElasticNet (control) | 3.937 | 3.738 | 3.760 | -0.001 (-0.039, -0.010, 0.045) | -0.001 |
 
 - The rule fails for every partner, for two different reasons.
-  - MLP on S (all three forms) and every rotation ensemble: the gain on ElasticNet is at least
-    0.15 years in all three fold-seed groups, but the blend is no better than the partner
-    alone (-0.02 to 0.02). The partner wins there, not the blend.
+  - MLP on S (all three forms) and every network rotation ensemble: the gain on ElasticNet is
+    at least 0.15 years in all three fold-seed groups, but the blend is level with the partner
+    alone (-0.015 to 0.019 years). The partner wins there, not the blend.
   - GCN arms of rotation 0 (3 or 9 seeds): the blend gains 0.07-0.10 years on average and
     under 0.15 in two of the three fold-seed groups, as in C1.
 - The strongest linear control is the ElasticNet rotation ensemble (0.212). The linear share is
@@ -469,7 +470,7 @@ Blends of two rotation ensembles (post hoc: computed after the results above wer
 | GCN on S, no edges | 3.386 | 0.161 | 14 of 15 | 0.159, 0.224, 0.100 | -0.007 |
 
 - With rotation ensembles on both sides, the half-half blend is 0.12-0.22 years below
-  ElasticNet in 13 or 14 of the 15 units. It is no better than the network alone.
+  ElasticNet in 13 or 14 of the 15 units. It is level with the network alone (-0.02 to 0.03).
 
 Three-way blends (fixed weights; description only)
 - Adding a GCN on S to an ElasticNet-MLP blend does not help. The change is -0.06 to -0.03
@@ -491,7 +492,7 @@ C3: "stop W1" and "stop the graph claim" under the fixed rules
 |---|---|---|---|---|---|---|---|
 | ElasticNet refit on S | 3.767 | -0.008 | 0.045 | 9 of 15 | 0.005 | -0.034 | 0.006 |
 | K2, basis ElasticNet on S | 3.937 | -0.178 | 0.695 | 7 of 15 | -0.315 | -0.391 | 0.172 |
-| K3, residual MLP on S | 3.779 | -0.020 | 0.110 | 6 of 15 | -0.021 | 0.000 | -0.038 |
+| K3, residual MLP on S | 3.779 | -0.020 | 0.110 | 4 of 15 | -0.021 | 0.000 | -0.038 |
 | K1, node terms | 3.974 | -0.215 | 0.786 | 4 of 15 | -0.693 | 0.012 | 0.035 |
 | K1, real graph | 3.787 | -0.028 | 0.182 | 5 of 15 | -0.137 | 0.004 | 0.048 |
 | K1, rewired 0 | 3.807 | -0.048 | 0.136 | 5 of 15 | -0.110 | 0.005 | -0.040 |
@@ -501,9 +502,12 @@ C3: "stop W1" and "stop the graph claim" under the fixed rules
   groups. Stop W1.
 - K1 real minus the mean of the two rewired arms: -0.064 years (real lower), by fold seed
   0.028, -0.037, -0.184. The sign changes. Stop the graph claim.
-- K1: validation chose "no correction" in 6 of the 15 units, in all four arms. Where it chose
-  a correction, the correction did not carry over to the scoring cohorts. The node-terms arm
-  fails in unit (0, 0): 3.0 years above ElasticNet, with one prediction of 222 years.
+- "Units better" counts units with a real gain. Units where the arm equals ElasticNet are ties:
+  6 units for each K1 arm and 8 units for K3.
+- K1: validation chose "no correction" in 6 of the 15 units, in all four arms. In the other 9
+  units the scoring error rose on average (by 0.05 to 0.36 years, by arm). The node-terms arm
+  fails in unit (0, 0): 3.0 years above ElasticNet, with three predictions above 150 years (up
+  to 222) in one cohort of 37 samples.
 - K3: all three seeds chose the untrained state in 8 of the 15 units, so K3 equals ElasticNet
   there.
 - The leave-cohort-out ElasticNet chose the same alpha as the full fit in all 15 units.
@@ -526,7 +530,9 @@ C3: "stop W1" and "stop the graph claim" under the fixed rules
   of every model, and of the networks more than of ElasticNet.
 - With rotation ensembles on both sides, the MLP on S, the no-edge GCN on S and the GCN on S
   are 0.24, 0.17 and 0.15 years below ElasticNet (3.305, 3.379 and 3.398 against 3.547). This
-  is the only like-for-like comparison of this session in which a GCN is below ElasticNet.
+  is the only comparison of this session with the same procedure on both sides in which a GCN
+  is below ElasticNet in all three fold-seed groups. (Nine seeds of the GCN on S against the
+  single ElasticNet of rotation 0: 0.009 below on average, and above in two of the groups.)
 - It is not a graph effect. The GCN with the real graph is level with the GCN without edges
   and behind the MLP on the same CpGs.
 - Limits of this evidence:
@@ -540,6 +546,40 @@ C3: "stop W1" and "stop the graph claim" under the fixed rules
     large as the mean differences.
   - On outer test folds every network so far is behind its ElasticNet (see
     `reports/plan/gnn_win_ideas.md` section 5 for the numbers on file).
+
+## Post-hoc control for C2 step 1: a stronger ElasticNet (rules fixed at 11:28 PST)
+
+These rules were written before the control ran and before its script was tried on one unit.
+The control was added after the results above were read. It is not part of section 8.
+
+Why
+- The comparison of rotation ensembles is the one place today where a network is below
+  ElasticNet. Two things could make the ElasticNet side too weak there.
+- Its alpha is chosen by validation MSE on the transformed age scale (the P1 rule). The networks
+  stop on validation MAE in years. In Anna's E2 file the pooled-MAE selector is 0.065 years
+  better than the MSE selector for a single fit (3.694 against 3.759).
+- A rotation ensemble uses all five non-scoring groups between its members. The usual way for
+  ElasticNet to use them is cross-validation for alpha and one fit on all rows. No such fit was
+  in the check.
+
+Script: `src/win_checks_enet_lk.py`. Same 15 units, rotations and scoring rows as the fit run.
+ElasticNet only: the native solver, 2,000 CpGs screened on the fitting rows of each fit, the P1
+alpha grid of 40 values. Variants:
+- `enet_<sel>|r<k>`: the ElasticNet of rotation k with alpha chosen on its validation group by
+  `mse` (the P1 rule; it must equal the fit run's ElasticNet), `pmae` (pooled MAE in years) or
+  `cmae` (cohort-mean MAE in years). A rotation ensemble is the mean of the three fits.
+- `enet5_<sel>`: one ElasticNet on all five non-scoring groups. Each rotation's fitting rows are
+  solved on this fit's alpha grid, and the alpha with the lowest mean validation value over the
+  three rotations is used (the same three selectors).
+
+Reading (a description; no stop rule of section 8 depends on it)
+- "Strongest ElasticNet" = the lowest mean-unit cohort MAE among the three rotation ensembles
+  and the three five-group fits. It is picked on the scoring rows, which favours ElasticNet.
+- For each network rotation ensemble of the fit run: its difference to the strongest
+  ElasticNet, the SD over units, the number of units where the network is lower, and the values
+  by fold seed.
+- If a network is not below the strongest ElasticNet in all three fold-seed groups, this log
+  says that its rotation-ensemble advantage does not hold against a stronger ElasticNet.
 
 ## Checks
 

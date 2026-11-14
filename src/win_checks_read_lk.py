@@ -36,6 +36,7 @@ from win_checks_saved_lk import (GAIN_BEST, GAIN_ENET, GRID, LINEAR_SHARE, blend
 
 NETS = ("mlp_S", "gcn_S", "gcn_rewired_S", "gcn_empty_S")
 G_STOP, D_STOP, C3_GAIN, K1_GRAPH = 0.10, 0.05, 0.05, 0.02       # stop lines of section 8
+TIE = 1e-9                                                       # unit differences below this count as ties
 
 
 def load_fit(folder) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -192,7 +193,7 @@ def graph_arms(wide: pd.DataFrame, blend_units: pd.DataFrame) -> pd.DataFrame:
             for other in ("gcn_rewired_S", "gcn_empty_S", "mlp_S"):
                 d = (real - mae(other)).dropna()
                 rows.append({"clock": kind, "scope": scope, "comparison": f"gcn_S - {other}", "mean_diff": d.mean(),
-                             "sd_diff": d.std(), "units_real_better": int((d < 0).sum()), "n_units": len(d),
+                             "sd_diff": d.std(), "units_real_better": int((d < -TIE).sum()), "n_units": len(d),
                              **{f"diff_{k}": v for k, v in by_seed(d).items()}})
     return pd.DataFrame(rows)
 
@@ -209,7 +210,8 @@ def check_c3(wide: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
         maes[col] = m
         gain = m_en - m
         rows.append({"arm": label, "column": col, "mae_enet": m_en.mean(), "mae_arm": m.mean(), "gain": gain.mean(),
-                     "sd_gain": gain.std(), "units_better": int((gain > 0).sum()),
+                     "sd_gain": gain.std(), "units_better": int((gain > TIE).sum()),
+                     "units_tied": int((gain.abs() <= TIE).sum()),
                      **{f"gain_{k}": v for k, v in by_seed(gain).items()}})
         unit_rows.append(pd.DataFrame({"column": col, "mae_enet": m_en, "mae_arm": m})
                          .rename_axis(["seed", "fold"]).reset_index())

@@ -1,8 +1,8 @@
-arm,column,mae_enet,mae_arm,gain,sd_gain,units_better,gain_s0,gain_s1,gain_s2,passes
-ElasticNet refit on S,enet_S|r0,3.7592,3.767,-0.0079,0.0446,9,0.0047,-0.0344,0.0061,False
-K2 basis ElasticNet on S,k2_basis|r0,3.7592,3.9367,-0.1776,0.6947,7,-0.3145,-0.3905,0.1723,False
-K3 residual MLP on S (3 seeds),k3_enet+mlp_S@r0,3.7592,3.7787,-0.0195,0.1095,6,-0.0206,0.0,-0.0379,False
-K1 node terms,k1_none|r0,3.7592,3.9744,-0.2152,0.7856,4,-0.6927,0.0119,0.0352,False
-K1 real graph,k1_real|r0,3.7592,3.7874,-0.0283,0.1817,5,-0.1371,0.0039,0.0485,False
-K1 rewired 0,k1_rew0|r0,3.7592,3.8075,-0.0483,0.136,5,-0.1096,0.005,-0.0404,False
-K1 rewired 1,k1_rew1|r0,3.7592,3.8963,-0.1372,0.2813,3,-0.1093,-0.0708,-0.2314,False
+arm,column,mae_enet,mae_arm,gain,sd_gain,units_better,units_tied,gain_s0,gain_s1,gain_s2,passes
+ElasticNet refit on S,enet_S|r0,3.7592,3.767,-0.0079,0.0446,9,0,0.0047,-0.0344,0.0061,False
+K2 basis ElasticNet on S,k2_basis|r0,3.7592,3.9367,-0.1776,0.6947,7,0,-0.3145,-0.3905,0.1723,False
+K3 residual MLP on S (3 seeds),k3_enet+mlp_S@r0,3.7592,3.7787,-0.0195,0.1095,4,8,-0.0206,0.0,-0.0379,False
+K1 node terms,k1_none|r0,3.7592,3.9744,-0.2152,0.7856,4,6,-0.6927,0.0119,0.0352,False
+K1 real graph,k1_real|r0,3.7592,3.7874,-0.0283,0.1817,5,6,-0.1371,0.0039,0.0485,False
+K1 rewired 0,k1_rew0|r0,3.7592,3.8075,-0.0483,0.136,5,6,-0.1096,0.005,-0.0404,False
+K1 rewired 1,k1_rew1|r0,3.7592,3.8963,-0.1372,0.2813,3,6,-0.1093,-0.0708,-0.2314,False
