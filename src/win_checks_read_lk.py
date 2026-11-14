@@ -120,9 +120,10 @@ def check_blends(wide: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     pairs, unit_rows = [], []
     for name, kind in partners.items():
         table = blend_table(wide, enet, name)
+        table.index = pd.MultiIndex.from_tuples(list(table.index), names=["seed", "fold"])
         m_en, m_p = table[0.0], table[1.0]
         w_fit = fitted_weights(table)
-        fit = pd.Series({u: table.loc[[u], w_fit[u[0]]].iloc[0] for u in table.index})
+        fit = pd.Series([table.loc[u, w_fit[u[0]]] for u in table.index], index=table.index)
         best = m_en if m_en.mean() <= m_p.mean() else m_p
         stats = pd.DataFrame([pair_stats(g, enet, name) for _, g in units_of(wide)]).mean()
         row = {"partner": name, "kind": kind, "mae_enet": m_en.mean(), "mae_partner": m_p.mean(),
@@ -135,8 +136,7 @@ def check_blends(wide: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
                **{f"gain_enet_w050_{k}": v for k, v in by_seed(m_en - table[0.5]).items()}, **stats.to_dict()}
         pairs.append(row)
         unit_rows.append(pd.DataFrame({"partner": name, "mae_enet": m_en, "mae_partner": m_p,
-                                       "mae_blend_w050": table[0.5], "mae_blend_fitted": fit})
-                         .rename_axis(["seed", "fold"]).reset_index())
+                                       "mae_blend_w050": table[0.5], "mae_blend_fitted": fit}).reset_index())
     pairs = pd.DataFrame(pairs)
     lin_gain = pairs.loc[pairs.kind == "linear", "gain_enet_fitted"].max()
     seeds = sorted(c.split("_")[-1] for c in pairs.columns if c.startswith("w_fit_"))
