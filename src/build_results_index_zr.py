@@ -313,6 +313,12 @@ def entry(folder: str, files: list[str], sources: Sources) -> dict:
             "validation MAE of neighbour-difference features; validation rows inside the training studies "
             "only, no outer test fold read. Draft go/no-go rule awaiting approval (log/2026-11-11_zr_laplacian_check.md).",
             row_count(sources, folder + "/val_mae.csv"))
+    if name.startswith("graph_ideas_zr"):
+        return set_fields("exploratory diagnostic (validation rows only)", "src/graph_ideas_zr/exp1.py ... exp8.py",
+            "ComputAgeBench LSO; seeds 0-2; outer folds 0-4; validation rows inside the training studies only, "
+            "no outer test fold read. Graph and non-graph variants against ElasticNet on 2,000 CpGs; exp3 and exp6 "
+            "stopped early (2 and 1 units). No protocol rule fixed before the runs (log/2026-11-19_zr_graph_limits.md).",
+            row_count(sources, folder + "/exp8.csv"))
     if name in SUPPORT:
         step, script, scope, csv_name = SUPPORT[name]
         headline = row_count(sources, folder + "/" + csv_name) if csv_name and name != "meta" else "No predictive headline; support artifacts only."

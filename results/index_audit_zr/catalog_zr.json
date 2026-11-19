@@ -1,5 +1,5 @@
 {
-  "source_commit": "2a3022f47b958cf23adc085d69a6b3b2b00967e8",
+  "source_commit": "b5389d072a17ecb48f19e73d025961fbc15394cd",
   "entries": [
     {
       "folder": "results/benchmark",
@@ -327,6 +327,14 @@
       "generator": "src/train_gnn.py",
       "scope": "ComputAgeBench; protocols lso; seeds [0]; outer folds [0]; k=2000; corr threshold=0.45, partner cap=10; sample_norm=none; models: enet, mlp, gcn.",
       "headline": "Execution check only; three-epoch results are not research evidence. No smoke MAE copied (user instruction).",
+      "evidence": []
+    },
+    {
+      "folder": "results/graph_ideas_zr",
+      "step": "exploratory diagnostic (validation rows only)",
+      "generator": "src/graph_ideas_zr/exp1.py ... exp8.py",
+      "scope": "ComputAgeBench LSO; seeds 0-2; outer folds 0-4; validation rows inside the training studies only, no outer test fold read. Graph and non-graph variants against ElasticNet on 2,000 CpGs; exp3 and exp6 stopped early (2 and 1 units). No protocol rule fixed before the runs (log/2026-11-19_zr_graph_limits.md).",
+      "headline": "150 table records, not an MAE. [exp8.csv](graph_ideas_zr/exp8.csv)",
       "evidence": []
     },
     {
@@ -669,6 +677,7 @@
     "results/gnn_pilot_tune_mlp/config.json": "0f75f7be68213e429ee351910ee44defa712912078f4ae7fd6b26ccffdf6195a",
     "results/gnn_pilot_tune_mlp/tuned_metrics_summary.csv": "766e1e828c6665462931845e334835daa30d7935b4f9f988bd3961538d9d52ae",
     "results/gnn_pilot_zr_smoke/config.json": "83a338cd5972abc5a9294fea16164119e1ac09445f37280839e38bd41ff030c6",
+    "results/graph_ideas_zr/exp8.csv": "47be6cdb5cdf71df0a7ac3bb1f65b0b832da9d65288fffe8cec994ad4de89cdf",
     "results/graphage_lso_baselines/metrics.csv": "126ce792bc81c4d3537ce3872928cb600b0124290ff9d7fcbfb3a202dfa892e5",
     "results/graphage_split/metrics_cv.csv": "e3836295bad22925bc62035ffd2978463d702f2bdc77752f0bbcf104f88a3a92",
     "results/graphage_split/metrics_cv_summary.csv": "c6835141f19f1d7ac99e27d85901ccc051c84fc39052c8a9c7be51583adba6c5",
@@ -2511,6 +2520,12 @@
       "field": "mae_std",
       "raw": "0.23176871518396258",
       "display": "0.232"
+    },
+    {
+      "kind": "count",
+      "source": "results/graph_ideas_zr/exp8.csv",
+      "value": 150,
+      "display": "150"
     },
     {
       "kind": "cell",

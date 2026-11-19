@@ -3,7 +3,7 @@
 - Author: Zhiyun Ren (zr)
 - Agent: Claude Code, Opus 5.5
 - Branch: zr
-- Commits: none yet (working tree only)
+- Commits: `b5389d0` (scripts, results, report, log), then the index commit
 - Time: about 00:00-02:20 PST on 2026-11-19 (`date` readings 00:47, 01:31, 02:17)
 
 ## Why
@@ -22,8 +22,10 @@ effect; the GCN trails ElasticNet by about 1 year cohort-mean (P1); the neighbou
 - `src/graph_ideas_zr/` (new): the exploratory scripts of this session, run as they are (see its
   `README.md`). `results/graph_ideas_zr/` (new): their outputs (`exp1.csv` ... `exp8.csv`,
   `exp8_pred.csv.gz`, 2.3 MB, validation-row predictions only).
-- Not done: `results/INDEX_zr.md` has no entry for `results/graph_ideas_zr/` yet (needed before
-  a commit of that folder; `build_results_index_zr.py` needs a rule for it).
+- `src/build_results_index_zr.py`: rule for `graph_ideas_zr*` folders (exploratory, validation rows
+  only, record-count headline). `results/INDEX_zr.md`, `index_audit_zr/catalog_zr.json` and
+  `verification_zr.json` rebuilt (snapshot `2a3022f` -> `b5389d0`): 1 folder, 1 source and 1
+  count claim added, nothing else changed.
 
 ## Checks
 
@@ -32,7 +34,8 @@ effect; the GCN trails ElasticNet by about 1 year cohort-mean (P1); the neighbou
   `MKL_CBWR=COMPATIBLE`): 513 passed, 1 failed, 1 skipped, 42 deselected, in 502 s. The failure is
   `test_results_index_zr.py::test_zr_snapshot_validates` ("Directory coverage is incomplete"),
   caused by the new untracked `results/graph_ideas_zr/`: with that folder moved out,
-  `tests/test_results_index_zr.py` gives 10 passed. It needs the index rule (Next steps).
+  `tests/test_results_index_zr.py` gives 10 passed. After the index rebuild the CI subset gives
+  514 passed, 1 skipped, 42 deselected, in 498 s.
 - Independent recheck of the exp8 headline from `exp8_pred.csv.gz` with plain numpy/pandas (not
   `common.metrics`): ElasticNet-2k pooled 3.2730 / cohort-mean 3.4611, 4-way average 3.0847 /
   3.2806, the same as the run's own table. Averaging in years instead of the transformed scale
@@ -127,7 +130,6 @@ and here at most by about 0.36 years even with an oracle.
   It fits plan_gnn_push's H_MLP comparison; it is not a graph result.
 - Cohort-context (transductive) methods use the test study's unlabelled samples. They need a
   protocol decision before any test-fold use; the oracle bound above says the gain is small.
-- Before committing `results/graph_ideas_zr/`: add an index rule and rebuild `results/INDEX_zr.md`.
 - Fix the `max_iter` comment bug in `src/laplacian_check_zr.py` (and say so in a log) if that
   script is rerun.
 
