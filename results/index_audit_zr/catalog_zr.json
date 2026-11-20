@@ -1,5 +1,5 @@
 {
-  "source_commit": "b5389d072a17ecb48f19e73d025961fbc15394cd",
+  "source_commit": "15838d1b1ea57fcae6ee3644e60844a61ef0624f",
   "entries": [
     {
       "folder": "results/benchmark",
@@ -386,6 +386,22 @@
       "evidence": []
     },
     {
+      "folder": "results/methyl_dynamics_sim_zr_s012",
+      "step": "synthetic simulation (no project data)",
+      "generator": "src/methyl_dynamics_sim_zr.py",
+      "scope": "Cell-level methylation drift simulation; seeds [0, 1, 2]; collaboration [0.0, 0.5, 0.9]; array SD 0.03. Leave-cohort-out ElasticNet MAE in simulated years with true-region, co-methylation and rewired neighbour means (log/2026-11-19_zr_seqgraph.md).",
+      "headline": "36 table records, not an MAE. [sim_heldout_mae.csv](methyl_dynamics_sim_zr_s012/sim_heldout_mae.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/methyl_dynamics_sim_zr_s012_noisy",
+      "step": "synthetic simulation (no project data)",
+      "generator": "src/methyl_dynamics_sim_zr.py",
+      "scope": "Cell-level methylation drift simulation; seeds [0, 1, 2]; collaboration [0.0, 0.5, 0.9]; array SD 0.08. Leave-cohort-out ElasticNet MAE in simulated years with true-region, co-methylation and rewired neighbour means (log/2026-11-19_zr_seqgraph.md).",
+      "headline": "36 table records, not an MAE. [sim_heldout_mae.csv](methyl_dynamics_sim_zr_s012_noisy/sim_heldout_mae.csv)",
+      "evidence": []
+    },
+    {
       "folder": "results/probe_reliability",
       "step": "exploratory inputs",
       "generator": "src/probe_reliability.py",
@@ -399,6 +415,14 @@
       "generator": "src/find_duplicates.py",
       "scope": "Duplicate-person links and cohort grouping shared across models; no predictive MAE.",
       "headline": "414 table records, not an MAE. [duplicate_links.csv](qc/duplicate_links.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/seqgraph_check_zr_s012",
+      "step": "exploratory diagnostic (validation rows only)",
+      "generator": "src/seqgraph_check_zr.py",
+      "scope": "ComputAgeBench LSO; seeds [0, 1, 2]; outer folds [0, 1, 2, 3, 4]; k=2000; genomic window=1000 bp, sequence kNN=10. Sequence prior for |r(age)| and ElasticNet validation MAE with genomic-region, sequence-kNN and co-methylation neighbour means; validation rows inside the training studies only, no outer test fold read. No protocol rule (log/2026-11-19_zr_seqgraph.md).",
+      "headline": "105 table records, not an MAE. [val_mae.csv](seqgraph_check_zr_s012/val_mae.csv)",
       "evidence": []
     },
     {
@@ -685,6 +709,10 @@
     "results/laplacian_check_zr_s012/config.json": "bd5a421ea0dedf4270a6765fb78f9e7753675d0206fe6edeec584bb12f51c6d5",
     "results/laplacian_check_zr_s012/val_mae.csv": "6df443ff5b7b80257a7d3f5efdb50d8b0eb9f906fceeadebc58b9a7298281d40",
     "results/meta/overview.csv": "af13de3d0ee0b5c2402fde311a2bf93e56b7668d27e15d363801154ea7243cea",
+    "results/methyl_dynamics_sim_zr_s012/config.json": "f3b2b210cfdae4fd23d9e76ca7679e54f69519b84f0c1e667c4e54f5198845c3",
+    "results/methyl_dynamics_sim_zr_s012/sim_heldout_mae.csv": "c8940603a1ca650f2e234e181fe7aafbdb51219c1abc2c8c79da2521c5c36de6",
+    "results/methyl_dynamics_sim_zr_s012_noisy/config.json": "be79b4e3d790d720a6abc51605be51137309931d5cb941c0c4a0e676d7ffb8e4",
+    "results/methyl_dynamics_sim_zr_s012_noisy/sim_heldout_mae.csv": "9b59771fea2a6d74f7413bcdeae89b5590ef3b9c32994accfbc29dddb1d09e93",
     "results/paired_controls.csv": "081d770e6f21f5ad977061c280f7b4af4e5a865f7cdbfbb0f9bfc567949b3041",
     "results/paired_controls_cohort_aa_check.csv": "1a3159de551b855a40206939e0465bacd1b64838aebf7d1e9d20992ab0d5f4ab",
     "results/paired_controls_cohort_lk_p7_rgcn.csv": "294fd71a7fc48eaeb54dc8ec9667598e667f417310ff15102aed6bc2925b7017",
@@ -705,6 +733,8 @@
     "results/paired_controls_p7.csv": "541ae8f9d2e111d779984bfe7a53de10b99c98a0e77094fd4f7801f50cc60392",
     "results/probe_reliability/coverage.csv": "b317b05c9f78e90df3e66927d77385935d92415886f598f8dc8504af69096fd4",
     "results/qc/duplicate_links.csv": "e212efff55b1b86b153b2cec0caf742651fede3a88265e224d8448549d5eddcf",
+    "results/seqgraph_check_zr_s012/config.json": "dd27371b00bf601a827d1b00a98cbb47992f10ef27d4505c8beb62742c730884",
+    "results/seqgraph_check_zr_s012/val_mae.csv": "c9e965855c39bd7d5723492677d34167d5849bf390df4562e48d8d6043aece1e",
     "results/splits/outer_folds.csv": "5b9b8b76758e5c9603d1ccbf61cc4f367806b00d48a468ca9388cdc5a9f890fc",
     "results/subsets_zr/plotted_values_zr.csv": "e5acdb1720e7da107a8b1ca1aa0138a29bbe178203bf46b5be848766c3c09a3b",
     "results/sweep_lk_p7_sweep.csv": "f764114f13d0519d2ca7a2a48abf4080e3124f542f063ceeaba2fd70ef9c970d",
@@ -2637,6 +2667,18 @@
     },
     {
       "kind": "count",
+      "source": "results/methyl_dynamics_sim_zr_s012/sim_heldout_mae.csv",
+      "value": 36,
+      "display": "36"
+    },
+    {
+      "kind": "count",
+      "source": "results/methyl_dynamics_sim_zr_s012_noisy/sim_heldout_mae.csv",
+      "value": 36,
+      "display": "36"
+    },
+    {
+      "kind": "count",
       "source": "results/probe_reliability/coverage.csv",
       "value": 32,
       "display": "32"
@@ -2646,6 +2688,12 @@
       "source": "results/qc/duplicate_links.csv",
       "value": 414,
       "display": "414"
+    },
+    {
+      "kind": "count",
+      "source": "results/seqgraph_check_zr_s012/val_mae.csv",
+      "value": 105,
+      "display": "105"
     },
     {
       "kind": "count",
