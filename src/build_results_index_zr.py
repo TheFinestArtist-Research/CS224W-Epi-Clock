@@ -337,6 +337,15 @@ def entry(folder: str, files: list[str], sources: Sources) -> dict:
             "strong-mQTL CpGs (random-drop control); validation rows inside the training studies only, "
             "no outer test fold read. No protocol rule (log/2026-11-19_zr_seqgraph.md).",
             row_count(sources, folder + "/val_mae.csv"))
+    if name.startswith("learning_curve_zr"):
+        cfg = sources.read(folder + "/config.json")
+        return set_fields("exploratory diagnostic (validation rows only)", "src/learning_curve_zr.py",
+            f"ComputAgeBench LSO; seeds {cfg['seeds']}; outer folds {cfg['folds']}; k={cfg['k']}; "
+            f"training fractions {cfg['fractions']}. ElasticNet validation MAE learning curves (random rows, "
+            "whole cohorts, within-study holdout) with power-law fits; validation rows inside the training "
+            "studies only, no outer test fold read. Rule logged before the run; no protocol rule "
+            "(log/2026-11-19_zr_seqgraph.md).",
+            row_count(sources, folder + "/val_mae.csv"))
     if name.startswith("methyl_dynamics_sim_zr"):
         cfg = sources.read(folder + "/config.json")
         return set_fields("synthetic simulation (no project data)", "src/methyl_dynamics_sim_zr.py",

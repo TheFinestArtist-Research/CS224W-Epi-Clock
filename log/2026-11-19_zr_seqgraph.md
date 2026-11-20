@@ -267,6 +267,88 @@ any analysis.
 - Key: personal, from alphagenome.google/api; passed only through `ALPHA_GENOME_API_KEY`.
   Pilot commands are in the script's docstring.
 
+## Learning curve: how much error is left to remove? (rule fixed 2026-11-19 23:44 PST, before the run)
+
+Question: how far could ElasticNet's validation MAE fall with more training data, and how much of
+the error comes from the study shift? Script `src/learning_curve_zr.py`, ComputAgeBench, seeds 0-2
+x outer folds 0-4 (15 cells), inner-train and validation rows as `train_gnn.run_fold`. The outer
+test fold is never read.
+
+- Three curves, each at training fractions 0.10, 0.20, 0.35, 0.50, 0.70 and 1.00 (nested draws,
+  one draw per fraction and cell):
+  - `rows`: random inner-train rows, scored on the usual validation cohorts (unseen studies).
+  - `cohorts`: random whole inner-train cohorts (a fraction of the cohorts), same validation
+    cohorts. A fraction is skipped in a cell when it leaves fewer than 5 cohorts (inner CV needs 5).
+  - `within`: 1/6 of the inner-train donors are held out as within-study validation rows; the
+    curve trains on fractions of the other rows. This gives the error without the study shift.
+- Each fit redoes the screen on its own training rows: missing share <= 0.10, top 2,000 CpGs by
+  |r| with the transformed age, inside a pool of 20,000 CpGs. The pool is ranked on the cell's
+  full training rows of that curve (inner-train rows for `rows`/`cohorts`, the within-train rows
+  for `within`), so the smallest fractions get a slightly better screen than they would alone
+  (stated limitation). ElasticNet as in `seqgraph_check_zr.enet_mae` (l1_ratio 0.5, 20 alphas,
+  5-fold inner CV grouped by cohort; grouped by donor for `within`).
+- Reading: per curve, fit MAE(n) = a + b * n^(-c) (c between 0.05 and 2) to the mean MAE over
+  the 15 cells at each fraction; also per seed (mean over folds) for the spread. Report a (the
+  asymptote: the error left with unlimited data of the same mix), the predicted MAE at 2x the
+  data, and the MAE at fraction 1.00. The gap `rows` minus `within` at fraction 1.00 is the cost
+  of the study shift. `cohorts` worse than `rows` at a matched n means study diversity matters
+  beyond sample count. Extrapolation beyond 2x the data is only a rough guide.
+- Sanity check: `rows` at fraction 1.00 should match the earlier `x` validation MAE (3.272)
+  within about 0.01 years; if not, stop and look before reading anything.
+- Exploratory; no protocol rule; decides nothing for the LSO test folds.
+
+### Learning curve: run and results (2026-11-20 00:43 PST)
+
+Command (commit to be named at commit time; from this worktree, `CS224W_DATA` set):
+`py -3.11 -B src/learning_curve_zr.py --out-tag _s012 --seeds 0 1 2 --jobs 4`, 2026-11-19
+23:46 to 2026-11-20 00:43 PST (57 min). Output `results/learning_curve_zr_s012/`. 255 fits;
+`cohorts` at fraction 0.10 was skipped in every cell (fewer than 5 cohorts), as the rule says.
+Some ElasticNet fits gave `ConvergenceWarning`s (`max_iter` 2000).
+
+Sanity check passed: `rows` at fraction 1.00 equals the earlier `x` validation MAE in every one
+of the 15 cells (largest difference 6e-15; mean 3.272).
+
+Validation MAE (years), mean over 15 cells (seeds 0-2 x 5 folds); n = mean training rows:
+
+| Fraction | `rows` (unseen studies) | `cohorts` (fewer studies) | `within` (same studies) |
+|---|---|---|---|
+| 0.10 | 3.887 (n 490) | skipped | 3.473 (n 409) |
+| 0.20 | 3.611 (n 980) | 5.636 (n 728) | 3.179 (n 817) |
+| 0.35 | 3.461 (n 1,715) | 4.245 (n 1,593) | 3.028 (n 1,430) |
+| 0.50 | 3.430 (n 2,450) | 3.887 (n 2,347) | 2.913 (n 2,042) |
+| 0.70 | 3.356 (n 3,431) | 3.584 (n 3,366) | 2.844 (n 2,859) |
+| 1.00 | 3.272 (n 4,901) | 3.272 (n 4,901) | 2.788 (n 4,084) |
+
+Power-law fits MAE(n) = a + b n^(-c) to the mean curves:
+
+| Curve | a (asymptote) | c | Predicted MAE at 2x data | a per seed |
+|---|---|---|---|---|
+| `rows` | 3.053 | 0.54 | 3.218 | 3.31, 3.07, 0.00 |
+| `cohorts` | 2.514 | 0.72 | 2.993 | 3.05, 0.00, 0.00 |
+| `within` | 2.411 | 0.45 | 2.683 | 2.44, 2.47, 2.27 |
+
+- Paired per cell, `cohorts` minus `rows` at a matched fraction: +0.457 years at 0.50 and +0.227
+  at 0.70; `cohorts` worse in 12 of 15 cells at each. With the same number of rows, fewer
+  studies give a clearly larger error: study diversity matters beyond sample count.
+- `rows` minus `within` at fraction 1.00 (the study-shift cost): mean +0.484 years, SD 0.853,
+  range -0.615 to +2.145, positive in 9 of 15 cells. It varies a lot with which cohorts are the
+  validation rows, and `within` trains on fewer rows (4,084 vs 4,901), so the mean gap is a rough
+  figure. It also mixes the study shift with differences in age mix between the two
+  validation sets.
+- Reading under the rule: the `within` asymptote is stable across seeds (2.27-2.47), so about
+  2.3-2.5 years is the error this ElasticNet setup would still make within studies with
+  unlimited data. The `rows` and `cohorts` asymptotes are not stable (two of three per-seed fits
+  go to 0), so the data do not pin them down; only the within-2x predictions are read. Doubling
+  rows from the same studies is predicted to give 3.22 (-0.05); doubling studies of the same
+  kind 2.99 (-0.28, an extrapolation of a curve built by removing studies).
+- Independent recompute (plain Python `csv`, grid search on c with least squares for a and b):
+  the same 17 curve means, the same fits (a 3.053 / 2.515 / 2.411; 2x 3.218 / 2.994 / 2.683)
+  and the same paired gaps.
+- Limitation: the 20,000-CpG pool is ranked on the full training rows of each curve, so the
+  small fractions are slightly optimistic. This flattens the curves at small n a little.
+- Exploratory, 3 seeds, one ElasticNet setup (2,000 screened CpGs), ComputAgeBench inner
+  validation rows. No outer test fold was read.
+
 ## Protocol notes
 
 No per-epoch test metric was seen. No outer test fold was read. No protocol rule exists for these
