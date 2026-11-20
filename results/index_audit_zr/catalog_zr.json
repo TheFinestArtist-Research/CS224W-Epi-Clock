@@ -1,5 +1,5 @@
 {
-  "source_commit": "15838d1b1ea57fcae6ee3644e60844a61ef0624f",
+  "source_commit": "257d935722ade0afab6b6ad80e416159c076b16c",
   "entries": [
     {
       "folder": "results/benchmark",
@@ -402,6 +402,14 @@
       "evidence": []
     },
     {
+      "folder": "results/mqtl_check_zr_villicana_s012",
+      "step": "exploratory diagnostic (validation rows only)",
+      "generator": "src/mqtl_check_zr.py",
+      "scope": "ComputAgeBench LSO; seeds [0, 1, 2]; outer folds [0, 1, 2, 3, 4]; k=2000; Villicana 2023 cis-meQTL r2 >= 0.1. ElasticNet validation MAE with and without strong-mQTL CpGs (random-drop control); validation rows inside the training studies only, no outer test fold read. No protocol rule (log/2026-11-19_zr_seqgraph.md).",
+      "headline": "45 table records, not an MAE. [val_mae.csv](mqtl_check_zr_villicana_s012/val_mae.csv)",
+      "evidence": []
+    },
+    {
       "folder": "results/probe_reliability",
       "step": "exploratory inputs",
       "generator": "src/probe_reliability.py",
@@ -713,6 +721,8 @@
     "results/methyl_dynamics_sim_zr_s012/sim_heldout_mae.csv": "c8940603a1ca650f2e234e181fe7aafbdb51219c1abc2c8c79da2521c5c36de6",
     "results/methyl_dynamics_sim_zr_s012_noisy/config.json": "be79b4e3d790d720a6abc51605be51137309931d5cb941c0c4a0e676d7ffb8e4",
     "results/methyl_dynamics_sim_zr_s012_noisy/sim_heldout_mae.csv": "9b59771fea2a6d74f7413bcdeae89b5590ef3b9c32994accfbc29dddb1d09e93",
+    "results/mqtl_check_zr_villicana_s012/config.json": "b32304aedd12bb5490d49b730eeb7c146fb1d2b564bb332a04e4174ceec58ec9",
+    "results/mqtl_check_zr_villicana_s012/val_mae.csv": "fc4fbb2911cb99ec63d377a9da3853591eac016f3aa8bdca3abc7fce442dfd24",
     "results/paired_controls.csv": "081d770e6f21f5ad977061c280f7b4af4e5a865f7cdbfbb0f9bfc567949b3041",
     "results/paired_controls_cohort_aa_check.csv": "1a3159de551b855a40206939e0465bacd1b64838aebf7d1e9d20992ab0d5f4ab",
     "results/paired_controls_cohort_lk_p7_rgcn.csv": "294fd71a7fc48eaeb54dc8ec9667598e667f417310ff15102aed6bc2925b7017",
@@ -2676,6 +2686,12 @@
       "source": "results/methyl_dynamics_sim_zr_s012_noisy/sim_heldout_mae.csv",
       "value": 36,
       "display": "36"
+    },
+    {
+      "kind": "count",
+      "source": "results/mqtl_check_zr_villicana_s012/val_mae.csv",
+      "value": 45,
+      "display": "45"
     },
     {
       "kind": "count",
