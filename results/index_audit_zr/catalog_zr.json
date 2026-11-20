@@ -1,6 +1,14 @@
 {
-  "source_commit": "eb5b37933c0071261cdf15db6b4780b913002e47",
+  "source_commit": "51cce4de398a7d2dad16ae749ee2e354816932d5",
   "entries": [
+    {
+      "folder": "results/alphagenome_prior_zr_blood3_s012",
+      "step": "exploratory diagnostic (validation rows only)",
+      "generator": "src/alphagenome_prior_zr.py",
+      "scope": "ComputAgeBench LSO; seeds [0, 1, 2]; outer folds [0, 1, 2, 3, 4]; k=2000; AlphaGenome run 'blood3'. Priors for |r(age)|, top-k membership and the sign of r from hand sequence, AlphaGenome and observed-level features, and ElasticNet validation MAE with prior-scaled columns; validation rows inside the training studies only, no outer test fold read. Rule logged before the run; no protocol rule (log/2026-11-19_zr_seqgraph.md).",
+      "headline": "60 table records, not an MAE. [val_mae.csv](alphagenome_prior_zr_blood3_s012/val_mae.csv)",
+      "evidence": []
+    },
     {
       "folder": "results/benchmark",
       "step": "P9 precursor / exploratory benchmark",
@@ -644,6 +652,8 @@
     }
   ],
   "sources": {
+    "results/alphagenome_prior_zr_blood3_s012/config.json": "2e21f50b1285f5bcefa5ab3a9d2abb4959eb6b11ef36e63a2a6b7a7e657cfe54",
+    "results/alphagenome_prior_zr_blood3_s012/val_mae.csv": "e38a5f627acc0be19d357a50ae02cb87ef36cbe2c54c145ce9f91f6fed7d754b",
     "results/benchmark/scores_summary.csv": "885f25d3d4118614e28d3556fca0fa0473ec0ad7949b6cc6a81afb54837c13eb",
     "results/benchmark_qnorm/scores_summary.csv": "ef1c9eb634056693d58c31dacaa1681557991365693dc1d587ad445431f2104e",
     "results/benchmark_qnorm_parts/scores_summary.csv": "8e555349a1c27ecc072560f4048bc753151c669a9733f02ee940883e8caa6590",
@@ -763,6 +773,12 @@
     "results/third_party/relage_lso/analysis/metrics.csv": "8ab0efd0d39f7fcba1a0776e3f61f45309daf4c0f8a245cb9512dad17abf6050"
   },
   "claims": [
+    {
+      "kind": "count",
+      "source": "results/alphagenome_prior_zr_blood3_s012/val_mae.csv",
+      "value": 60,
+      "display": "60"
+    },
     {
       "kind": "cell",
       "source": "results/benchmark/scores_summary.csv",
