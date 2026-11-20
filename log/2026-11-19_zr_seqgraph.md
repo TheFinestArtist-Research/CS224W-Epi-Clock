@@ -446,6 +446,19 @@ No per-epoch test metric was seen. No outer test fold was read. No protocol rule
 checks; none of these numbers can be used to choose anything for the LSO test folds without an
 entry in `protocol_p1.md` section 8 first.
 
+## CI failure on 0e4110d (found 2026-11-20)
+
+GitHub Actions run #42 (`zr`, `0e4110d`) failed in `test_zr_snapshot_validates`: "Source
+changed: results/mqtl_check_zr_villicana_s012/config.json". Cause: after the path in that file
+was hand-edited (to remove the local Drive path), the working copy had CRLF line endings (522
+bytes). Git stores it with LF (494 bytes, `.gitattributes` `eol=lf`), but the index builder
+hashed the CRLF working file, so the hash in `catalog_zr.json` did not match the file CI checks
+out. The local test passed because it reads the same CRLF file. Fix: the working copy was
+rewritten from the committed blob (LF; no content change) and the index rebuilt; the catalog
+now holds the LF hash (`4f433fb0...`). No other tracked file under `results/`, `src/`, `tests/`,
+`log/`, `reports/` or `figures/` (closed patterns and `results/third_party/` excluded) has CRLF
+line endings.
+
 ## Side note
 
 `src/laplacian_check_zr.py` line 110: the `max_iter=args.max_iter,` argument sits inside a

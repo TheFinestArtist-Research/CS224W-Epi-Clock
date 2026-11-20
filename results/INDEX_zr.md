@@ -1,6 +1,6 @@
 # Results index (zr)
 
-Snapshot source commit: `51cce4de398a7d2dad16ae749ee2e354816932d5`. Built by `src/build_results_index_zr.py`; local working-tree sources are hashed in the audit.
+Snapshot source commit: `40163521ec652123ace52bf65949c585b699705b`. Built by `src/build_results_index_zr.py`; local working-tree sources are hashed in the audit.
 
 ## How to use this index
 
