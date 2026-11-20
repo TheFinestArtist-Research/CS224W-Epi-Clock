@@ -459,6 +459,24 @@ now holds the LF hash (`4f433fb0...`). No other tracked file under `results/`, `
 `log/`, `reports/` or `figures/` (closed patterns and `results/third_party/` excluded) has CRLF
 line endings.
 
+## AlphaGenome 2 downloadable predictions (2026-11-20)
+
+Zhiyun downloaded `alphagenome2_predictions.zip` (3,168,108,594 bytes, sha256 `175c38fd...3b11`)
+from the AlphaGenome downloads page in the browser. It was saved at the Data root by mistake; at
+14:38 PST it was moved (same Drive, sha256 checked again) to
+`Data/team/zr/alphagenome2_predictions/`, with `manifest.json` and
+`LEGALLY_BINDING_TERMS_OF_USE.txt`. It stays zipped; only the entry list and the README inside
+were read. Contents: a 7M-variant panel, single-cell expression and ATAC variant effect scores
+(510 conditions, filtered) and predicted enhancer-gene links (`e2g_links.parquet`, 640
+conditions).
+
+Terms: the AlphaGenome Services Additional Terms (pre-computed datasets) and Output Terms. Use is
+non-commercial; no training of variant-effect predictors like AlphaGenome; no clinical use; any
+shared output or derivative needs the notice and a note of what was changed. An age clock, a
+prior or graph edges built from these files are not a variant-effect predictor. Not for git, the
+blog or public places without the notice. No analysis yet; possible uses are an enhancer-gene
+graph and a model-based meQTL check, each with a rule written here before any run.
+
 ## Side note
 
 `src/laplacian_check_zr.py` line 110: the `max_iter=args.max_iter,` argument sits inside a
