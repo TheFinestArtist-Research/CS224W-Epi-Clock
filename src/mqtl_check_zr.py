@@ -4,10 +4,10 @@ Idea: a CpG whose level depends on a nearby common variant differs between cohor
 different allele frequencies, which looks like a study offset to an age clock. If so, dropping
 such CpGs from the screen could help leave-study-out prediction.
 
-Input: ``godmc_cpg_summary.csv`` (per-CpG summary of the public GoDMC meta-analysis, Min et al.
-2021 Nat Genet; made by streaming ``assoc_meta_all.csv.gz`` through a filter, see the session log
-``log/2026-11-19_zr_seqgraph.md``). A CpG is ``mqtl`` if it has a cis association with
-p < 1e-8 and |beta| >= ``--min-beta`` (SD of rank-normalized methylation per allele).
+Input (``--godmc``): a per-CpG summary, either from the GoDMC API (Min et al. 2021 Nat Genet;
+``godmc_api_zr.py``) or from Villicana et al. 2023 (``villicana_mqtl_zr.py``). A CpG is ``mqtl``
+if it has a significant cis association with ``--effect-col`` >= ``--min-beta``: GoDMC
+|beta| >= 0.5 SD per allele (p < 1e-8), or Villicana r2 >= 0.10 (FDR < 0.05).
 
 Per outer LSO fold (``outer_folds.csv``), from the training-study rows only, inner-train and
 validation rows as ``train_gnn.run_fold``:
@@ -23,6 +23,8 @@ before this run. Outputs: ``results/mqtl_check_zr<tag>/`` (``val_mae.csv``, ``ov
 ``config.json``).
 
     python src/mqtl_check_zr.py --godmc <path>/godmc_cpg_summary.csv --out-tag _s012 --seeds 0 1 2
+    python src/mqtl_check_zr.py --godmc <villicana folder>/villicana_cpg_summary_zr.csv.gz \
+        --effect-col max_r2_cis --min-beta 0.10 --out-tag _villicana_s012 --seeds 0 1 2
 """
 
 from __future__ import annotations
@@ -30,22 +32,28 @@ from __future__ import annotations
 import argparse
 import json
 import time
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 from baseline_elasticnet import nested_feature_stats, prepare_design
-from config import ADULT_AGE, RESULTS_DIR
+from config import ADULT_AGE, DATA_DIR, RESULTS_DIR
 from data import donor_ids, horvath_transform, study_groups
 from laplacian_check_zr import between_fraction, summary
 from seqgraph_check_zr import enet_mae
 from splits import make_folds
 
 
-def mqtl_flags(godmc: pd.DataFrame, cpgs: list[str], min_beta: float) -> np.ndarray:
-    """Boolean per matrix CpG: strong cis-mQTL in GoDMC (p < 1e-8 and |beta| >= min_beta)."""
+def mqtl_flags(godmc: pd.DataFrame, cpgs: list[str], min_beta: float,
+               effect_col: str = "max_abs_beta_cis") -> np.ndarray:
+    """Boolean per matrix CpG: a significant cis-mQTL with ``effect_col`` >= ``min_beta``.
+
+    GoDMC: |beta| in SD per allele (``max_abs_beta_cis``). Villicana 2023: variance explained
+    (``max_r2_cis``, from ``villicana_mqtl_zr.py``).
+    """
     g = godmc.set_index("cpg")
-    strong = g.index[(g["n_cis_sig"] > 0) & (g["max_abs_beta_cis"] >= min_beta)]
+    strong = g.index[(g["n_cis_sig"] > 0) & (g[effect_col] >= min_beta)]
     return pd.Index(cpgs).isin(strong)
 
 
@@ -82,8 +90,14 @@ def fold_check(X, flags, age, cohorts, donors, fold_ids, seed, fold, args, looke
     miss, r = miss[-1], corr[-1]
     p = len(r)
     everything = np.ones(p, bool)
+    n_unlooked = 0
+    if looked_up is not None and getattr(args, "restrict_to_looked_up", False):
+        # how many CpGs of the usual screen were never analysed by the mQTL source; then screen
+        # only among analysed CpGs, so "no mQTL found" never stands in for "not analysed"
+        n_unlooked = int((~looked_up[ranked_screen(miss, r, args.max_missing, everything, args.k)]).sum())
+        everything = looked_up.copy()
     screens = {"all": ranked_screen(miss, r, args.max_missing, everything, args.k),
-               "no_mqtl": ranked_screen(miss, r, args.max_missing, ~flags, args.k)}
+               "no_mqtl": ranked_screen(miss, r, args.max_missing, everything & ~flags, args.k)}
     n_drop = int(flags[screens["all"]].sum())
     rng = np.random.default_rng(9000 + 1000 * seed + fold)
     drop = rng.choice(screens["all"], n_drop, replace=False)
@@ -96,9 +110,10 @@ def fold_check(X, flags, age, cohorts, donors, fold_ids, seed, fold, args, looke
                 raise RuntimeError(f"s{seed} f{fold} {name}: {int((~looked_up[c]).sum())} CpGs not looked up")
 
     key = {"seed": seed, "fold": fold, "n_inner_train": len(tr), "n_val": len(va), "k": args.k}
-    eligible = miss <= args.max_missing
+    eligible = (miss <= args.max_missing) & everything
     overlap = {**key, "mqtl_share_screened": float(flags[screens["all"]].mean()),
-               "mqtl_share_eligible": float(flags[eligible].mean()), "n_mqtl_screened": n_drop}
+               "mqtl_share_eligible": float(flags[eligible].mean()), "n_mqtl_screened": n_drop,
+               "n_usual_screen_not_analysed": n_unlooked}
     cols = screens["all"]
     A_tr = prepare_design(X, tr, cols, mean[cols], device="cpu")[0].double().numpy()
     g_tr = cohorts[tr]
@@ -134,7 +149,12 @@ def main() -> None:
     ap.add_argument("--folds", type=int, nargs="+", default=[0, 1, 2, 3, 4])
     ap.add_argument("--k", type=int, default=2000)
     ap.add_argument("--max-missing", type=float, default=0.10)
-    ap.add_argument("--min-beta", type=float, default=0.5)
+    ap.add_argument("--min-beta", type=float, default=0.5, help="threshold on --effect-col")
+    ap.add_argument("--effect-col", default="max_abs_beta_cis",
+                    help="effect column: max_abs_beta_cis (GoDMC) or max_r2_cis (Villicana 2023)")
+    ap.add_argument("--restrict-to-looked-up", action="store_true",
+                    help="screen only CpGs the mQTL source analysed (needed for Villicana: 4,098 matrix "
+                         "CpGs were not analysed); without it, an unanalysed screened CpG stops the run")
     ap.add_argument("--n-alphas", type=int, default=20)
     ap.add_argument("--cv-folds", type=int, default=5)
     ap.add_argument("--max-iter", type=int, default=2000)
@@ -165,7 +185,7 @@ def main() -> None:
     if out.exists():
         raise SystemExit(f"{out} exists; pick a new --out-tag")
     godmc = pd.read_csv(args.godmc)
-    flags = mqtl_flags(godmc, cpgs, args.min_beta)
+    flags = mqtl_flags(godmc, cpgs, args.min_beta, args.effect_col)
     looked_up = pd.Index(cpgs).isin(godmc.loc[godmc["fetched"] == 1, "cpg"])
     print(f"{flags.sum()} of {looked_up.sum()} looked-up CpGs flagged as strong cis-mQTL", flush=True)
     ov, mae = [], []
@@ -178,7 +198,12 @@ def main() -> None:
     out.mkdir(parents=True)
     pd.DataFrame(ov).to_csv(out / "overlap.csv", index=False, lineterminator="\n")
     pd.DataFrame(mae).to_csv(out / "val_mae.csv", index=False, lineterminator="\n")
-    (out / "config.json").write_text(json.dumps({**vars(args), "n_flagged": int(flags.sum()),
+    saved = vars(args).copy()
+    try:                              # store a Data-relative path, never the local folder name
+        saved["godmc"] = "<CS224W_DATA>/" + Path(args.godmc).resolve().relative_to(DATA_DIR.resolve()).as_posix()
+    except ValueError:
+        saved["godmc"] = Path(args.godmc).name
+    (out / "config.json").write_text(json.dumps({**saved, "n_flagged": int(flags.sum()),
                                                  "runtime_min": round((time.time() - t0) / 60, 1)}, indent=2),
                                      newline="\n")
     print(pd.DataFrame(ov).mean(numeric_only=True).round(3).to_string())

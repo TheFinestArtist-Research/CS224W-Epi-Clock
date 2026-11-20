@@ -211,6 +211,24 @@ def test_godmc_summary_thresholds():
     assert gd.summarize("cgY", [])["n_cis_sig"] == 0
 
 
+def test_villicana_summary_r2_and_chunk_merge():
+    """r2 = z^2/(z^2+n); FDR filter; cis and trans counted apart; a CpG split across chunks merges."""
+    import villicana_mqtl_zr as vm
+    rows = pd.DataFrame({"CpG": ["a", "a", "a", "b", "c"], "type": ["cis", "cis", "trans", "cis", "trans"],
+                         "beta": [0.3, -2.0, 0.1, 1.0, 0.5], "se": [0.1, 0.1, 0.01, 0.1, 0.01],
+                         "p-value": [1e-9, 1e-80, 1e-20, 1e-15, 1e-30], "n_samples": [91, 400, 100, 100, 100],
+                         "FDR": [0.01, 0.001, 0.01, 0.2, 0.01]})
+    one = vm.combine([vm.summarize_chunk(rows)])
+    two = vm.combine([vm.summarize_chunk(rows.iloc[:2]), vm.summarize_chunk(rows.iloc[2:])])
+    pd.testing.assert_frame_equal(one.sort_index(), two.sort_index(), check_dtype=False)
+    assert one.loc["a", "n_cis_sig"] == 2 and one.loc["a", "n_trans_sig"] == 1
+    assert np.isclose(one.loc["a", "max_r2_cis"], 400 / 800) and one.loc["a", "max_abs_beta_cis"] == 2.0
+    assert "b" not in one.index                                         # FDR 0.2 is dropped
+    assert one.loc["c", "n_cis_sig"] == 0 and one.loc["c", "n_trans_sig"] == 1
+    flags = mq.mqtl_flags(one.rename_axis("cpg").reset_index(), ["a", "b", "c"], 0.10, "max_r2_cis")
+    assert flags.tolist() == [True, False, False]
+
+
 def test_mqtl_fold_check_never_reads_the_outer_test_fold():
     """Outer-test rows set to inf (and their ages to NaN) give identical outputs."""
     X, _, age, cohorts, donors, fold_ids = toy_inputs(1)
@@ -222,3 +240,29 @@ def test_mqtl_fold_check_never_reads_the_outer_test_fold():
     X2[fold_ids == 0], age2[fold_ids == 0] = np.inf, np.nan
     b = mq.fold_check(X2, flags, age2, cohorts, donors, fold_ids, 0, 0, args)
     assert a[0] == b[0] and a[1] == b[1]
+
+
+def test_mqtl_restrict_to_looked_up():
+    """Unanalysed CpGs stop the run by default; with the option they are left out of every screen."""
+    X, _, age, cohorts, donors, fold_ids = toy_inputs(2)
+    flags = np.zeros(X.shape[1], bool)
+    flags[::7] = True
+    looked = np.ones(X.shape[1], bool)
+    looked[::5] = False
+    args = SimpleNamespace(k=30, max_missing=1.0, n_alphas=5, cv_folds=3, max_iter=500, jobs=1)
+    try:
+        mq.fold_check(X, flags, age, cohorts, donors, fold_ids, 0, 0, args, looked)
+        raise AssertionError("an unanalysed screened CpG should stop the run")
+    except RuntimeError:
+        pass
+    args.restrict_to_looked_up = True
+    seen = []
+    orig = mq.ranked_screen
+    mq.ranked_screen = lambda *a: seen.append(orig(*a)) or seen[-1]
+    try:
+        ov, mae = mq.fold_check(X, flags, age, cohorts, donors, fold_ids, 0, 0, args, looked)
+    finally:
+        mq.ranked_screen = orig
+    assert all(looked[c].all() for c in seen[1:]) and ov["n_usual_screen_not_analysed"] > 0
+    assert {m["screen"] for m in mae} == {"all", "no_mqtl", "random_drop"}
+    assert next(m for m in mae if m["screen"] == "no_mqtl")["n_mqtl"] == 0

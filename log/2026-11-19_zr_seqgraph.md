@@ -139,13 +139,63 @@ real shared signal, but not more than the screened CpGs already have.
 
 ### Idea 4: mQTL check
 
-(see "Continued" below)
+See the two "Idea 4" sections below (GoDMC API down; done with Villicana et al. 2023 instead).
 
 ### Idea 4: status (2026-11-19 19:50 PST)
 
 The GoDMC API stopped answering during the lookup (calls time out after 60 s; also a single
 manual call). 248 of the 13,178 candidate CpGs were fetched; the four workers were stopped. The
 mQTL check was not run: it refuses to run unless every screened CpG was looked up.
+
+### Idea 4 with Villicana et al. 2023 instead of GoDMC (rules fixed 21:17 PST, before the run)
+
+BIOS (Bonder 2017) was also unreachable (HTTP 503; mirror refused). Zhiyun approved the
+Villicana et al. 2023 EPIC blood meQTL results instead (Zenodo 8047777, CC BY 4.0), full file
+kept: `Data/team/zr/villicana2023_meqtl/` (`meQTL_full.txt.gz` 1,942,169,026 bytes,
+`ACE.txt.gz`, `README.md`; MD5s equal Zenodo's; SHA-256 in `manifest.json`), downloaded
+20:59-21:09 PST. Adds 1.97 GB to Data.
+
+`src/villicana_mqtl_zr.py` (21:10-21:13, rerun 21:15) summarized the 39,915,447 significant pairs
+per CpG: 723,427 CpGs in ACE, 244,491 (33.8%; paper 34.2%) with a cis pair at FDR < 0.05,
+47,831 with cis r2 >= 0.10. "Analysed" = in ACE or with a significant pair. Of the 180,335
+matrix CpGs, 176,237 were analysed; 5.3% of those are strong.
+
+Rules, fixed before the check was run:
+
+- Strong cis-meQTL: a cis pair with FDR < 0.05 and r2 = z^2 / (z^2 + n) >= 0.10 (z = beta / se,
+  n = meta-analysis samples). Unit-free; about the GoDMC rule |beta| >= 0.5 SD per allele at
+  MAF 0.25 (2 * 0.25 * 0.75 * 0.25 = 0.094).
+- All three screens (`all`, `no_mqtl`, `random_drop`) use only analysed CpGs
+  (`--restrict-to-looked-up`); `overlap.csv` records how many CpGs of the unrestricted usual
+  screen were not analysed.
+- Reading: as for the other checks, exploratory. `no_mqtl` vs `all` and vs `random_drop`, paired
+  per cell over 15 cells (seeds 0-2, 5 folds), validation MAE. Nothing is decided from it.
+
+Run: `py -3.11 -W ignore src/mqtl_check_zr.py --godmc <Data>/team/zr/villicana2023_meqtl/villicana_cpg_summary_zr.csv.gz --effect-col max_r2_cis --min-beta 0.10 --restrict-to-looked-up --out-tag _villicana_s012 --seeds 0 1 2 --jobs 8`,
+2026-11-19 21:17-21:32 PST, same PC and settings as above. Output
+`results/mqtl_check_zr_villicana_s012/`. Its `config.json` first held the full local Drive path
+(which contains a personal account name); that one value was replaced by
+`<CS224W_DATA>/team/zr/villicana2023_meqtl/villicana_cpg_summary_zr.csv.gz` after the run, and
+the script now stores a Data-relative path. Numbers below recomputed from its CSVs with plain
+pandas/scipy (they equal the script's printout).
+
+- Screen overlap (mean [min, max] over 15 cells): strong-meQTL share 0.096 [0.060, 0.126] among
+  the 2,000 screened CpGs vs 0.053 among all eligible analysed CpGs, so age-screened CpGs are
+  enriched for strong meQTLs (about 1.8x); 193 [121, 252] screened CpGs are strong meQTLs. The
+  unrestricted usual screen had 32 [17, 46] CpGs that Villicana did not analyse.
+- Batch share (median eta^2 by cohort, inner-train rows): strong-meQTL CpGs 0.540, other screened
+  CpGs 0.564; lower for meQTL CpGs in 11/15 cells. So strong meQTL CpGs do not carry more
+  between-cohort offset here; the hypothesis behind idea 4 is not supported.
+- Validation MAE (years, mean over 15 cells): `all` 3.260, `no_mqtl` 3.278, `random_drop` 3.252.
+  Paired, positive = first arm better (t interval over 15 non-independent cells, too narrow):
+  `no_mqtl` vs `all` -0.018 [-0.065, +0.028], 7/15; `no_mqtl` vs `random_drop` -0.026
+  [-0.063, +0.011], 5/15; `random_drop` vs `all` +0.007 [-0.036, +0.051], 9/15.
+
+Reading (exploratory, no rule): no clear difference. Dropping strong cis-meQTL CpGs from the
+screen does not help leave-study-out validation MAE, and those CpGs have a slightly lower, not
+higher, batch share. Scope: one ElasticNet, k = 2,000, ComputAgeBench LSO validation rows, 3
+seeds, Villicana 2023 blood meQTLs (EPIC, European-ancestry UK cohorts), r2 >= 0.10. Not tested:
+other thresholds, trans effects, or GoDMC flags.
 
 ### AlphaGenome 2 pilot (2026-11-19 19:58-20:02 PST)
 
@@ -187,6 +237,14 @@ AlphaGenome Output Terms; team-internal.
   chr22 CpGs): run 1 made 3 calls, run 2 made 0 and reused 3 parts; the chr16 values equal the
   pilot's exactly (max difference 0.0); the shifted chr22 window (ending at the chromosome end,
   50,818,468) was accepted.
+
+### AlphaGenome full run (started about 21:15 PST, running)
+
+`<venv>/python src/alphagenome_probe_zr.py --tag blood3 --conditions UBERON:0000178_CL:0000094 UBERON:0000178_CL:0000624 UBERON:0000178_CL:0001054 --max-intervals 0`
+(blood granulocyte, CD4 T cell, CD14 monocyte; all 180,335 CpGs; 2,527 windows x 3 = 7,581
+calls; about 3 s per part, so about 6 h). Approved by Zhiyun in chat. Output
+`Data/team/zr/alphagenome/blood3/`. Key from Zhiyun's user environment variable. Not yet used for
+any analysis.
 
 ### AlphaGenome 2 (explored)
 
@@ -232,4 +290,12 @@ zr session's graph-limits work) before anything was pushed, and `zr` fast-forwar
    folders and this log.
 2. Rebuild of the zr results index (`results/INDEX_zr.md`, `results/index_audit_zr/`).
 
-Not done: idea 4 (GoDMC API down); the full AlphaGenome run (needs agreement on scale).
+Later the same evening (about 21:50 PST), on `zr-seqgraph` again and fast-forwarded into `zr`:
+
+3. Idea 4 with Villicana 2023 meQTLs: `src/villicana_mqtl_zr.py`, `mqtl_check_zr.py` options
+   (`--effect-col`, `--restrict-to-looked-up`, Data-relative path in `config.json`), two tests,
+   `results/mqtl_check_zr_villicana_s012/`, index rule text, this log.
+4. Rebuild of the zr results index for that folder.
+
+Still running at the time of commit 3: the full AlphaGenome run (`blood3`); its analysis is not
+done.

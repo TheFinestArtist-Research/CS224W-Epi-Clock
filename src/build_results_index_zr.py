@@ -332,7 +332,8 @@ def entry(folder: str, files: list[str], sources: Sources) -> dict:
         cfg = sources.read(folder + "/config.json")
         return set_fields("exploratory diagnostic (validation rows only)", "src/mqtl_check_zr.py",
             f"ComputAgeBench LSO; seeds {cfg['seeds']}; outer folds {cfg['folds']}; k={cfg['k']}; "
-            f"GoDMC cis-mQTL |beta| >= {cfg['min_beta']}. ElasticNet validation MAE with and without "
+            + ("Villicana 2023 cis-meQTL r2 >= " if cfg.get("effect_col") == "max_r2_cis" else "GoDMC cis-mQTL |beta| >= ")
+            + f"{cfg['min_beta']}. ElasticNet validation MAE with and without "
             "strong-mQTL CpGs (random-drop control); validation rows inside the training studies only, "
             "no outer test fold read. No protocol rule (log/2026-11-19_zr_seqgraph.md).",
             row_count(sources, folder + "/val_mae.csv"))
