@@ -1,5 +1,5 @@
 {
-  "source_commit": "257d935722ade0afab6b6ad80e416159c076b16c",
+  "source_commit": "eb5b37933c0071261cdf15db6b4780b913002e47",
   "entries": [
     {
       "folder": "results/benchmark",
@@ -378,6 +378,14 @@
       "evidence": []
     },
     {
+      "folder": "results/learning_curve_zr_s012",
+      "step": "exploratory diagnostic (validation rows only)",
+      "generator": "src/learning_curve_zr.py",
+      "scope": "ComputAgeBench LSO; seeds [0, 1, 2]; outer folds [0, 1, 2, 3, 4]; k=2000; training fractions [0.1, 0.2, 0.35, 0.5, 0.7, 1.0]. ElasticNet validation MAE learning curves (random rows, whole cohorts, within-study holdout) with power-law fits; validation rows inside the training studies only, no outer test fold read. Rule logged before the run; no protocol rule (log/2026-11-19_zr_seqgraph.md).",
+      "headline": "255 table records, not an MAE. [val_mae.csv](learning_curve_zr_s012/val_mae.csv)",
+      "evidence": []
+    },
+    {
       "folder": "results/meta",
       "step": "P0 frozen input",
       "generator": "src/meta_summary.py",
@@ -716,6 +724,8 @@
     "results/input_ideas/comparisons.csv": "54f583d8c746864e3648391cc2a305d2092aae26b3e690844a3c506141995f00",
     "results/laplacian_check_zr_s012/config.json": "bd5a421ea0dedf4270a6765fb78f9e7753675d0206fe6edeec584bb12f51c6d5",
     "results/laplacian_check_zr_s012/val_mae.csv": "6df443ff5b7b80257a7d3f5efdb50d8b0eb9f906fceeadebc58b9a7298281d40",
+    "results/learning_curve_zr_s012/config.json": "c92996422c2ed2e7c8836689ff9da3e189f675e8abc3c39d9b2448d5b77d0bb8",
+    "results/learning_curve_zr_s012/val_mae.csv": "95580c0cfa09ad83871c8ac30f46bd88e8144f690a45b41944434acf87d23be6",
     "results/meta/overview.csv": "af13de3d0ee0b5c2402fde311a2bf93e56b7668d27e15d363801154ea7243cea",
     "results/methyl_dynamics_sim_zr_s012/config.json": "f3b2b210cfdae4fd23d9e76ca7679e54f69519b84f0c1e667c4e54f5198845c3",
     "results/methyl_dynamics_sim_zr_s012/sim_heldout_mae.csv": "c8940603a1ca650f2e234e181fe7aafbdb51219c1abc2c8c79da2521c5c36de6",
@@ -2658,6 +2668,12 @@
       "source": "results/laplacian_check_zr_s012/val_mae.csv",
       "value": 75,
       "display": "75"
+    },
+    {
+      "kind": "count",
+      "source": "results/learning_curve_zr_s012/val_mae.csv",
+      "value": 255,
+      "display": "255"
     },
     {
       "kind": "text",
