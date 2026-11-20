@@ -349,6 +349,97 @@ Power-law fits MAE(n) = a + b n^(-c) to the mean curves:
 - Exploratory, 3 seeds, one ElasticNet setup (2,000 screened CpGs), ComputAgeBench inner
   validation rows. No outer test fold was read.
 
+## AlphaGenome full run (finished) and AlphaGenome prior: rule fixed 2026-11-20 01:57 PST, before the analysis
+
+The `blood3` run finished at 2026-11-20 01:55 PST: 7,581 calls, no failures, no reused parts.
+`Data/team/zr/alphagenome/blood3/methylation_at_cpgs.csv.gz` has 1,082,010 rows = all 180,335
+matrix CpGs x 3 conditions (blood granulocyte CL:0000094, CD4 T cell CL:0000624, CD14 monocyte
+CL:0001054) x 2 tracks (WGBS, snmC-seq3), no missing values; values 0.002-0.991.
+
+Question: do AlphaGenome's predicted methylation levels predict a CpG's age association better
+than the hand sequence features of idea 3, and do they add anything beyond the CpG's observed
+mean level? Script `src/alphagenome_prior_zr.py`, ComputAgeBench, seeds 0-2 x outer folds 0-4
+(15 cells), inner-train and validation rows as `train_gnn.run_fold`. The outer test fold is
+never read.
+
+- Targets, from inner-train rows only (as `seqgraph_check_zr.fold_check`): |r| with the
+  transformed age, being one of the k = 2,000 screened CpGs, and the sign of r among the top 10%
+  by |r|.
+- AlphaGenome features (9, label-free, no project rows): per condition and track, the mean of the
+  values at the C and the G (6); their overall mean; the SD of the three condition means (cell
+  type spread); min(mean, 1 - mean) (how intermediate the level is).
+- Observed features (2, label-free, inner-train rows, no age): the CpG's inner-train mean beta
+  and min(mean, 1 - mean).
+- Feature sets: `hand` (the 10 `SEQ_COLS`), `ag`, `hand+ag`, `obs`, `hand+obs`, `hand+obs+ag`.
+  Each prior is fitted as `seqgraph_check_zr.fit_prior` (gradient boosting, odd vs even
+  chromosomes, so no CpG's own target is used for its own prior).
+- Metrics per cell: Spearman rho (predicted vs actual |r|), AUC for top-k, AUC for the sign.
+  ElasticNet validation MAE for `x` and for `x_prior_<set>` (columns scaled by the prior, as
+  `x_prior` in idea 3) for `hand`, `hand+ag` and `hand+obs+ag`.
+- Reading, fixed now. Two comparisons, paired over the 15 cells: `ag` vs `hand` (primary: is
+  AlphaGenome better than the hand features?), and `hand+obs+ag` vs `hand+obs` (does
+  AlphaGenome add anything beyond what the data already give for free?). A comparison counts as
+  "better" only if the rho gain is >= 0.03 and the AUC top-k gain is >= 0.01, both positive in
+  >= 12 of 15 cells; "worse" by the mirror rule; otherwise "no clear difference". MAE: mean
+  paired difference with a 95% t interval over the 15 cells (cells share rows, so the interval
+  is too narrow), read as a difference only if it excludes 0 and |difference| >= 0.05 years.
+- Exploratory; no protocol rule; decides nothing for the LSO test folds.
+
+### AlphaGenome prior: run and results (2026-11-20 02:40 PST)
+
+Command (commit to be named at commit time; `CS224W_DATA` set):
+`py -3.11 -B src/alphagenome_prior_zr.py --out-tag _blood3_s012 --seeds 0 1 2 --jobs 4`,
+02:00-02:39 PST. Output `results/alphagenome_prior_zr_blood3_s012/`. First test run of the
+toy test failed (`mean[-1]` used on a 1-D array); fixed before the real run.
+
+Checks: `x` validation MAE and the `hand` rho equal the idea-3 run in every cell (difference 0).
+
+Prior quality, mean over 15 cells:
+
+| Features | rho with \|r\| | AUC top-k | AUC sign (top 10%) |
+|---|---|---|---|
+| `hand` | 0.251 | 0.649 | 0.774 |
+| `obs` | 0.374 | 0.809 | 0.718 |
+| `ag` | 0.388 | 0.805 | 0.827 |
+| `hand+ag` | 0.431 | 0.834 | 0.899 |
+| `hand+obs` | 0.442 | 0.839 | 0.845 |
+| `hand+obs+ag` | 0.488 | 0.857 | 0.911 |
+
+Paired differences over the 15 cells (95% t interval, too narrow because cells share rows):
+
+| Comparison | rho | AUC top-k | AUC sign |
+|---|---|---|---|
+| `ag` - `hand` (primary) | +0.136 [+0.088, +0.185], 14/15 | +0.156 [+0.118, +0.194], 14/15 | +0.053 [+0.005, +0.102], 8/15 |
+| `hand+obs+ag` - `hand+obs` | +0.046 [+0.035, +0.058], 15/15 | +0.019 [+0.010, +0.027], 13/15 | +0.066 [+0.049, +0.083], 15/15 |
+| `ag` - `obs` (not in the rule) | +0.014 [-0.017, +0.044], 8/15 | -0.004 [-0.026, +0.018], 5/15 | +0.109 [+0.075, +0.142], 14/15 |
+
+Validation MAE (years), mean over 15 cells, and paired difference from `x`:
+
+| Design | MAE | minus `x` | worse in |
+|---|---|---|---|
+| `x` | 3.272 | | |
+| `x_prior_hand` | 3.283 | +0.010 [-0.024, +0.045] | 9/15 |
+| `x_prior_hand+ag` | 3.342 | +0.070 [-0.007, +0.147] | 11/15 |
+| `x_prior_hand+obs+ag` | 3.346 | +0.074 [+0.005, +0.143] | 11/15 |
+
+Reading under the rule fixed at 01:57:
+- `ag` vs `hand`: **better** (rho +0.136 and AUC top-k +0.156, each positive in 14/15 cells).
+  AlphaGenome's predicted levels pick out age-linked CpGs much better than the hand sequence
+  features.
+- `hand+obs+ag` vs `hand+obs`: **better**, but small (rho +0.046, 15/15; AUC top-k +0.019,
+  13/15). Most of AlphaGenome's gain in picking age CpGs comes from the methylation level
+  itself, which the data already give (`ag` and `obs` have about the same rho and AUC top-k).
+  Where AlphaGenome adds most is the direction of the age change (sign AUC 0.827 vs 0.718 for
+  `obs`; +0.066 on top of `hand+obs`).
+- MAE: `x_prior_hand+obs+ag` is **worse** than `x` (+0.074 years; interval excludes 0 and
+  |d| >= 0.05). `x_prior_hand+ag`: no clear difference (interval includes 0). A better prior
+  did not give a better clock: scaling the 2,000 columns by the prior made ElasticNet's
+  validation MAE slightly worse.
+- Independent recompute (plain Python `csv`): the same six means, the same paired differences
+  and intervals, and the same MAE table.
+- Exploratory, 3 seeds, one ElasticNet setup, ComputAgeBench inner validation rows,
+  AlphaGenome 2 with 3 blood cell types. No outer test fold was read.
+
 ## Protocol notes
 
 No per-epoch test metric was seen. No outer test fold was read. No protocol rule exists for these

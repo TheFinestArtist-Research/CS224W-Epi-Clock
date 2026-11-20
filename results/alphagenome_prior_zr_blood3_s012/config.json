@@ -1,0 +1,34 @@
+{
+  "out_tag": "_blood3_s012",
+  "ag_tag": "blood3",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "folds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "k": 2000,
+  "max_missing": 0.1,
+  "n_alphas": 20,
+  "cv_folds": 5,
+  "max_iter": 2000,
+  "jobs": 4,
+  "ag_features": [
+    "ag_WGBS",
+    "ag_snmC-seq3",
+    "ag_WGBS",
+    "ag_snmC-seq3",
+    "ag_WGBS",
+    "ag_snmC-seq3",
+    "ag_mean",
+    "ag_celltype_sd",
+    "ag_intermediate"
+  ],
+  "runtime_min": 39.3
+}

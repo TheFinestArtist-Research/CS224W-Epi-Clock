@@ -266,3 +266,53 @@ def test_mqtl_restrict_to_looked_up():
     assert all(looked[c].all() for c in seen[1:]) and ov["n_usual_screen_not_analysed"] > 0
     assert {m["screen"] for m in mae} == {"all", "no_mqtl", "random_drop"}
     assert next(m for m in mae if m["screen"] == "no_mqtl")["n_mqtl"] == 0
+
+
+def toy_ag_long(cpgs, seed: int = 0) -> pd.DataFrame:
+    """A long AlphaGenome table: 3 conditions x 2 tracks per CpG, values at the C and the G."""
+    rng = np.random.default_rng(seed)
+    rows = []
+    for cond in ("UBERON:0000178_CL:0000094", "UBERON:0000178_CL:0000624", "UBERON:0000178_CL:0001054"):
+        for assay in ("WGBS", "snmC-seq3"):
+            v = rng.random(len(cpgs))
+            rows.append(pd.DataFrame({"cpg": cpgs, "condition": cond, "track": f"{cond}_{assay}",
+                                      "strand": ".", "at_c": v, "at_g": v + 0.01}))
+    return pd.concat(rows, ignore_index=True)
+
+
+def test_ag_prior_features_match_the_sequence_prior():
+    """9 features in matrix order; the 'hand' prior equals seqgraph's fit_prior; missing CpGs stop."""
+    import alphagenome_prior_zr as apz
+    _, tab, *_ = toy_inputs()
+    cpgs = [f"cg{j:05d}" for j in range(len(tab))]
+    long = toy_ag_long(cpgs)
+    ag = apz.ag_features(long.sample(frac=1, random_state=0), cpgs)
+    assert list(ag.index) == cpgs and ag.shape[1] == 9 and not ag.isna().any().any()
+    one = long[long["cpg"] == cpgs[3]]
+    cond_means = one.assign(v=(one.at_c + one.at_g) / 2).groupby("condition")["v"].mean()
+    assert np.isclose(ag.loc[cpgs[3], "ag_mean"], cond_means.mean())
+    assert np.isclose(ag.loc[cpgs[3], "ag_celltype_sd"], cond_means.std(ddof=0))
+    target, eligible = np.random.default_rng(1).random(len(tab)), np.ones(len(tab), bool)
+    a = apz.fit_prior_cols(tab[sg.SEQ_COLS].to_numpy(np.float64), tab["chrom_num"].to_numpy(), target, eligible, 0)
+    assert np.allclose(a, sg.fit_prior(tab, target, eligible, 0))
+    try:
+        apz.ag_features(long[long["cpg"] != cpgs[0]], cpgs)
+        raise AssertionError("a CpG without AlphaGenome values should stop the run")
+    except RuntimeError:
+        pass
+
+
+def test_ag_prior_never_reads_the_outer_test_fold():
+    """Outer-test rows set to inf (ages NaN) give identical prior metrics and MAE."""
+    import alphagenome_prior_zr as apz
+    X, tab, age, cohorts, donors, fold_ids = toy_inputs()
+    cpgs = [f"cg{j:05d}" for j in range(len(tab))]
+    ag = apz.ag_features(toy_ag_long(cpgs), cpgs)
+    args = SimpleNamespace(k=30, max_missing=0.1, n_alphas=5, cv_folds=3, max_iter=500, jobs=1)
+    a = apz.fold_check(X, tab, ag, age, cohorts, donors, fold_ids, 0, 0, args)
+    X2, age2 = X.copy(), age.copy()
+    X2[fold_ids == 0], age2[fold_ids == 0] = np.inf, np.nan
+    b = apz.fold_check(X2, tab, ag, age2, cohorts, donors, fold_ids, 0, 0, args)
+    assert pd.DataFrame(a[0]).equals(pd.DataFrame(b[0])) and pd.DataFrame(a[1]).equals(pd.DataFrame(b[1]))
+    assert {r["features"] for r in a[0]} == set(apz.SETS)
+    assert {m["features"] for m in a[1]} == {"x"} | {f"x_prior_{s}" for s in apz.MAE_SETS}
