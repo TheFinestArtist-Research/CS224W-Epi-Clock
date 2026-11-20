@@ -1,0 +1,24 @@
+{
+  "out_tag": "_s012",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "collab": [
+    0.0,
+    0.5,
+    0.9
+  ],
+  "regions": 60,
+  "region_size": 5,
+  "cells": 60,
+  "train_cohorts": 30,
+  "test_cohorts": 15,
+  "per_cohort": 40,
+  "rate_sd": 0.15,
+  "batch_sd": 0.02,
+  "array_sd": 0.03,
+  "jobs": 8,
+  "runtime_min": 7.8
+}

@@ -1,0 +1,235 @@
+# 2026-11-19 zr: sequence graphs, sequence priors, mQTL check, methylation simulation, AlphaGenome
+
+- Author: Zhiyun Ren (zr)
+- Agent: Claude Code, Opus 5.5
+- Branch: `zr-seqgraph` (a separate git worktree, `.claude/worktrees/zr-seqgraph`, cut from `zr` at
+  `e152af7`, so this work cannot clash with the other zr session working in the main checkout)
+- Commits: see the end of this file
+- Time: about 01:20-20:20 PST (from `date`), with a long wait for the GoDMC lookup
+
+## Why
+
+Literature follow-up (verified in chat): Higham et al. 2022 (Genome Biology) show that local CpG
+density shapes age trajectories; Meyer & Schumacher 2024 and Tarkhov et al. 2024 (Nature Aging)
+show that much of epigenetic ageing is stochastic drift; GoDMC (Min et al. 2021) maps genetic
+control of methylation; AlphaGenome 2 (DeepMind, 2026-11-11) predicts CpG methylation from
+sequence. Four ideas came out of that, each tested here cheaply, before any GNN run:
+
+1. Synthetic: when can a CpG graph help a clock at all (independent drift vs collaborative
+   maintenance)?
+2. Graphs built from the genome instead of the data (genomic proximity, sequence similarity).
+3. Is a CpG's age association predictable from its sequence context, and does that prior help?
+4. Do CpGs under strong genetic control (cis-mQTL) hurt leave-study-out transfer?
+
+All real-data checks use the training-study rows of the ComputAgeBench LSO folds only, with
+inner-train and validation rows as `train_gnn.run_fold`. No outer test fold was read, scored or
+printed. They are exploratory: no protocol rule was fixed before the runs, so they decide
+nothing; they only say what may be worth a protocol entry.
+
+## Downloads and new data (all public)
+
+- `Data/team/zr/hg38/hg38.2bit` (UCSC GRCh38, 835,393,456 bytes, sha256 `1f67aaa1...acec0`, server
+  Last-Modified 2015-04-30), downloaded 2026-11-19 01:42 PST with `curl`, `manifest.json` next to
+  it. Approved by Zhiyun in chat (location: `Data/team/zr` on Drive). Adds 0.8 GB to Data.
+- `Data/team/zr/seq_context/seq_context_zr.csv.gz` + `manifest.json`: per-CpG sequence context
+  for the 180,335 matrix CpGs (no sample data), made by `src/seq_context_zr.py` (01:45-01:50
+  PST). Check: the reference has "CG" at the annotated position for 180,335 / 180,335 CpGs (all
+  autosomal), which validates the 2bit reader and the coordinates.
+- GoDMC: Zhiyun approved streaming the 6.3 GB `assoc_meta_all.csv.gz` without storing it. The
+  server closed the first stream after 12 MB and then sent about 35 KB/s (two days for the file),
+  so it was stopped; nothing from it was kept. Instead `src/godmc_api_zr.py` queries the public
+  GoDMC API (`api.godmc.org.uk/v0.1/assoc_meta/cpg/<cpg>`) for the candidate CpGs only (see idea
+  4). Output stays outside the repo and Drive: `C:\Users\zyren\cs224w_zr_cache\godmc\`.
+- Python package `alphagenome` 2.0.0, installed only in a private venv in the session scratchpad
+  (no shared environment changed). No API call made (no key yet).
+
+## What changed (code)
+
+- `src/methyl_dynamics_sim_zr.py`: cell-level simulation (binary state per cell and CpG, yearly
+  flips; `c = 0` independent drift, `c > 0` collaborative maintenance within 5-CpG regions after
+  Haerter et al. 2014), per-person ageing-speed multiplier, cohort batch offsets, array noise.
+  Leave-cohort-out ElasticNet with true-region, co-methylation and rewired neighbour means.
+  Distinct from the other session's `src/graph_limits_sim_zr.py` (linear-Gaussian batch model),
+  which this session did not edit.
+- `src/seq_context_zr.py`: own UCSC 2bit reader (no third-party package) and per-CpG features
+  (CG count in +-100/500/2000 bp, GC and CpG o/e in +-500 bp, probe density, CGI class, distance
+  to TSS).
+- `src/seqgraph_check_zr.py`: ideas 2 and 3 on validation rows (method in its docstring).
+- `src/mqtl_check_zr.py`, `src/godmc_api_zr.py`: idea 4.
+- `src/alphagenome_probe_zr.py`: ready-to-run AlphaGenome 2 query (reference hg38 intervals ->
+  METHYLATION tracks at our CpGs); not run.
+- `src/build_results_index_zr.py`: index rules for the three new results folder types.
+- `tests/test_seqgraph_zr.py`: 10 toy-data tests (2bit round trip, window counts and o/e by hand,
+  rewiring keeps degrees, drift direction, genomic neighbours, AlphaGenome tiling covers every
+  CpG once, GoDMC thresholds, and for both real-data checks: outer-test rows set to inf with
+  ages NaN give identical outputs).
+
+## Runs
+
+Zhiyun's PC (Windows, Intel i9-14900F, CPU only, Python 3.11.9, scikit-learn 1.7.2,
+`MKL_CBWR=COMPATIBLE`), `CS224W_DATA` = the shared Drive Data folder (streamed), run by zr
+through Claude Code. The code was run from the worktree before it was committed; the committed
+files are the ones run, except that `methyl_dynamics_sim_zr.py` was later changed to name its
+output `sim_heldout_mae.csv` (the two run folders' `test_mae.csv` were renamed to match; the
+values are synthetic held-out cohorts, not project test data).
+
+- `results/methyl_dynamics_sim_zr_s012/` and `..._s012_noisy/`:
+  `py -3.11 -W ignore src/methyl_dynamics_sim_zr.py --out-tag _s012 --seeds 0 1 2 --collab 0 0.5 0.9 --jobs 8`
+  and the same with `--out-tag _s012_noisy --array-sd 0.08`, 2026-11-19 01:44-01:59 PST.
+- `results/seqgraph_check_zr_s012/`:
+  `py -3.11 -W ignore src/seqgraph_check_zr.py --out-tag _s012 --seeds 0 1 2 --jobs 8`,
+  2026-11-19 01:59-03:53 PST. A one-fold smoke run (seed 0, fold 0, same numbers as that cell)
+  was moved out of the repo.
+
+## Results
+
+### Idea 1: simulation (synthetic data only; 3 seeds; 30 training and 15 held-out cohorts)
+
+ElasticNet MAE in simulated years, gain of each arm over `x` (positive = better), mean [min,
+max] over 3 seeds:
+
+| Regime | true region graph | co-methylation graph | rewired region graph |
+|---|---|---|---|
+| independent drift (c = 0), array SD 0.03 | +0.09 [+0.06, +0.15] | -0.03 | -0.02 |
+| c = 0.5 | +0.06 [-0.03, +0.11] | -0.03 | +0.01 |
+| collaborative (c = 0.9) | +0.03 [-0.24, +0.23] | -0.08 | -0.17 |
+| independent drift, array SD 0.08 | +0.11 [+0.10, +0.14] | -0.04 | -0.06 |
+
+`x` alone: 5.60 (c = 0), 5.75 (0.5), 9.53 (0.9) years. Reading: even the true genomic-region
+graph, built into the simulation, gives at most about 0.1 simulated years, and a graph learnt
+from the data (co-methylation) or a wrong one (rewired) does not help. In this model
+collaborative maintenance makes regions bistable, so they drift less with age: the clock gets
+worse (fewer independent signals) and the within-region correlation of bulk values drops (0.19
+to 0.09); it does not create the strongly shared noise a graph could average out. Scope: this
+simulator, ElasticNet only, these settings.
+
+### Ideas 2 and 3: real data, validation rows (ComputAgeBench LSO, seeds 0-2, 5 folds = 15 cells, k = 2000)
+
+Sequence prior (idea 3), mean [min, max] over 15 cells, CpGs of the held-out chromosome parity:
+
+- Spearman rho between predicted and actual |r(age)| on inner-train rows: 0.25 [0.14, 0.37].
+- AUC for being among the 2,000 screened CpGs: 0.65 [0.56, 0.76].
+- AUC for the sign of r (gain vs loss with age) among the top 10% |r| CpGs: 0.77 [0.60, 0.94].
+
+So sequence context predicts the direction of age change fairly well but the strength only
+weakly. (The literature says CpG-island CpGs tend to gain and open-sea CpGs to lose methylation
+with age; this run did not break the AUC down by CGI class.)
+
+Validation MAE in years (ElasticNet, mean over 15 cells; recomputed from `val_mae.csv` with
+plain pandas): `x` 3.272; `x+comethyl` 3.268; `x+seqknn` 3.273; `x+seqknn_rewired` 3.272;
+`x+region` 3.288; `x+region_random` 3.327; `x_prior` 3.283. Paired, per cell (positive = first
+arm better; t interval over 15 cells, which are not independent, so too narrow):
+
+- `x+region` vs `x`: -0.015 [-0.118, +0.088], better in 11/15 cells (median +0.025), two cells
+  much worse (-0.44, -0.40).
+- `x+region` vs `x+region_random`: +0.040 [-0.014, +0.094], 9/15.
+- `x+seqknn` vs `x+seqknn_rewired`: 0.000 (ElasticNet ignores the kNN means).
+- `x_prior` vs `x`: -0.010 [-0.045, +0.024], 6/15.
+- `x+comethyl` vs `x`: +0.004 [-0.012, +0.021], 8/15.
+
+Batch share (median between-cohort variance share, inner-train rows, mean over cells): `x` 0.56;
+genomic region mean 0.69; random-CpG mean 0.80; sequence-kNN mean 0.69; co-methylation mean 0.71.
+Averaging over neighbours of any kind raises the batch share, as in the 2026-11-11 Laplacian
+check.
+
+Reading (exploratory, no rule): no clear gain from any genome- or sequence-derived graph or from
+the sequence prior, for this diagnostic (one ElasticNet, k = 2000, these graphs, 3 seeds). The
+genomic-region mean is a little better than a random-CpG mean, so genomic neighbours carry some
+real shared signal, but not more than the screened CpGs already have.
+
+### Idea 4: mQTL check
+
+(see "Continued" below)
+
+### Idea 4: status (2026-11-19 19:50 PST)
+
+The GoDMC API stopped answering during the lookup (calls time out after 60 s; also a single
+manual call). 248 of the 13,178 candidate CpGs were fetched; the four workers were stopped. The
+mQTL check was not run: it refuses to run unless every screened CpG was looked up.
+
+### AlphaGenome 2 pilot (2026-11-19 19:58-20:02 PST)
+
+Zhiyun's personal key, read from a local file into the process environment only (never printed
+or written elsewhere). Outputs in `Data/team/zr/alphagenome/pilot/` (`conditions.csv`,
+`observed_tracks.csv`, `methylation_at_cpgs.csv.gz`, `calls.csv`, `README.json`), subject to the
+AlphaGenome Output Terms; team-internal.
+
+- `--list-conditions`: 2,799 conditions; METHYLATION is `observed` for 185 of them (190
+  observed tracks: 75 WGBS, 115 snmC-seq3). Blood types with observed methylation include
+  granulocyte, CD4/CD8 T cells, B cells, NK cells and CD14 monocyte; whole "blood" is only
+  `imputed_exploratory`.
+- `--conditions UBERON:0000178_CL:0000094 UBERON:0000178_CL:0000624 UBERON:0000178_CL:0001054
+  --max-intervals 2` (blood granulocyte, CD4 T cell, CD14 monocyte): 6 calls, about 1.6 s each,
+  1-bp resolution, 2 tracks (WGBS, snmC-seq3) per condition, 1,015 CpGs on chr16.
+- Sanity check (scratch script, not in the repo): predicted methylation vs observed mean beta on
+  the training-study rows of `lso_s0` fold 0 (no ages): Pearson 0.96, Spearman 0.87, mean
+  absolute difference 0.10, for each of the three cell types. The value at the C and at the G
+  agree. Mean SD across the three cell types: 0.03. So the coordinates are right and the model
+  reproduces blood methylation levels well; most of that correlation is the island / non-island
+  split. Nothing about age was looked at.
+- Cost of a full run (all 180,335 CpGs): 2,527 windows of 1 Mb per condition, about 1.9 h
+  per condition (1.6 s per call plus the 1 s pause), so about 5.5 h for the three; not started (the terms ask for small-scale use; to be agreed first).
+
+### AlphaGenome script made resumable (after the pilot)
+
+- `alphagenome_probe_zr.py` now saves each (window, condition) result to `parts/` at once
+  (temporary file, then rename), appends to `calls.csv`, retries a failed call `--tries` times
+  (default 5, waits 30, 60, ... s), and stops cleanly if it still fails; rerunning the same
+  command skips saved parts. `methylation_at_cpgs.csv.gz` is written when all parts exist.
+  `--max-intervals 0` means all windows. A folder from the old version (no `parts/`) is refused.
+- Windows are now shifted to stay inside the chromosome (hg38 lengths from the 2bit file): 22
+  of the 2,527 full-run windows ran past a chromosome end before (21 at the q end, one at the
+  chr2 start). The pilot's two windows are unchanged by this.
+- Tests: a fake client that fails from its 4th call; the stopped run keeps 3 parts, the rerun
+  makes only the missing calls, and the combined file equals an uninterrupted run; window
+  shifting and 2bit lengths on toy data.
+- Real check (`--tag resume_check`, granulocyte, the pilot's 1,015 chr16 CpGs plus the 3 last
+  chr22 CpGs): run 1 made 3 calls, run 2 made 0 and reused 3 parts; the chr16 values equal the
+  pilot's exactly (max difference 0.0); the shifted chr22 window (ending at the chromosome end,
+  50,818,468) was accepted.
+
+### AlphaGenome 2 (explored)
+
+- The v2 client (`alphagenome` 2.0.0) has `OutputType.METHYLATION` ("CpG methylation
+  probabilities"), `predict_interval(interval, requested_outputs=..., condition=...)` on 16 kb to
+  1 Mb hg38 windows, `supported_conditions()`, `observed_metadata()`, and a
+  `MethylationScorer` for variant effects on CpG methylation. Track resolution is not documented;
+  `alphagenome_probe_zr.py` reads it from the returned `TrackData`.
+- Terms (deepmind.google.com/science/alphagenome/terms, modified 2026-11-06): non-commercial and
+  academic use is allowed; outputs must not be used to train models that predict genetic-variant
+  effects similar to AlphaGenome (our age clocks are not that); outputs may be shared with a
+  notice that the AlphaGenome Output Terms apply; keys are personal and must not be shared.
+  Live predictions are meant for small-scale use, so start with a pilot.
+- What it could do for us: (a) a label-free node feature per CpG (predicted blood methylation)
+  and a sequence-derived graph (CpGs with similar predicted profiles across cell types); (b) a
+  better sequence prior than the hand features of idea 3, which already predict the sign of age
+  change (AUC 0.77) but not its size; (c) with the `MethylationScorer`, which array CpGs are
+  most sensitive to nearby variants (a model-based version of idea 4). Given the null results
+  of ideas 2-3, (b) and (c) look more promising than (a).
+- Key: personal, from alphagenome.google/api; passed only through `ALPHA_GENOME_API_KEY`.
+  Pilot commands are in the script's docstring.
+
+## Protocol notes
+
+No per-epoch test metric was seen. No outer test fold was read. No protocol rule exists for these
+checks; none of these numbers can be used to choose anything for the LSO test folds without an
+entry in `protocol_p1.md` section 8 first.
+
+## Side note
+
+`src/laplacian_check_zr.py` line 110: the `max_iter=args.max_iter,` argument sits inside a
+comment, so that script's ElasticNet used scikit-learn's default `max_iter` (1000), not 2000.
+This may explain the 64 `ConvergenceWarning`s logged on 2026-11-11. Not changed here (that file
+is not part of this work); its `x` MAE (3.274) and this run's (3.272, `max_iter` 2000) agree.
+
+## Commits
+
+Made on `zr-seqgraph` at 2026-11-19 about 20:20 PST, then rebased onto `zr` (`9416a3c`, the other
+zr session's graph-limits work) before anything was pushed, and `zr` fast-forwarded to it. See
+`git log` for the hashes:
+
+1. Sequence graphs, sequence prior, simulation, mQTL and AlphaGenome scripts with tests, run
+   folders and this log.
+2. Rebuild of the zr results index (`results/INDEX_zr.md`, `results/index_audit_zr/`).
+
+Not done: idea 4 (GoDMC API down); the full AlphaGenome run (needs agreement on scale).

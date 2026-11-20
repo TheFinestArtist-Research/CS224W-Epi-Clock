@@ -319,6 +319,30 @@ def entry(folder: str, files: list[str], sources: Sources) -> dict:
             "no outer test fold read. Graph and non-graph variants against ElasticNet on 2,000 CpGs; exp3 and exp6 "
             "stopped early (2 and 1 units). No protocol rule fixed before the runs (log/2026-11-19_zr_graph_limits.md).",
             row_count(sources, folder + "/exp8.csv"))
+    if name.startswith("seqgraph_check_zr"):
+        cfg = sources.read(folder + "/config.json")
+        return set_fields("exploratory diagnostic (validation rows only)", "src/seqgraph_check_zr.py",
+            f"ComputAgeBench LSO; seeds {cfg['seeds']}; outer folds {cfg['folds']}; k={cfg['k']}; "
+            f"genomic window={cfg['window']} bp, sequence kNN={cfg['knn']}. Sequence prior for |r(age)| and "
+            "ElasticNet validation MAE with genomic-region, sequence-kNN and co-methylation neighbour means; "
+            "validation rows inside the training studies only, no outer test fold read. No protocol rule "
+            "(log/2026-11-19_zr_seqgraph.md).",
+            row_count(sources, folder + "/val_mae.csv"))
+    if name.startswith("mqtl_check_zr"):
+        cfg = sources.read(folder + "/config.json")
+        return set_fields("exploratory diagnostic (validation rows only)", "src/mqtl_check_zr.py",
+            f"ComputAgeBench LSO; seeds {cfg['seeds']}; outer folds {cfg['folds']}; k={cfg['k']}; "
+            f"GoDMC cis-mQTL |beta| >= {cfg['min_beta']}. ElasticNet validation MAE with and without "
+            "strong-mQTL CpGs (random-drop control); validation rows inside the training studies only, "
+            "no outer test fold read. No protocol rule (log/2026-11-19_zr_seqgraph.md).",
+            row_count(sources, folder + "/val_mae.csv"))
+    if name.startswith("methyl_dynamics_sim_zr"):
+        cfg = sources.read(folder + "/config.json")
+        return set_fields("synthetic simulation (no project data)", "src/methyl_dynamics_sim_zr.py",
+            f"Cell-level methylation drift simulation; seeds {cfg['seeds']}; collaboration {cfg['collab']}; "
+            f"array SD {cfg['array_sd']}. Leave-cohort-out ElasticNet MAE in simulated years with true-region, "
+            "co-methylation and rewired neighbour means (log/2026-11-19_zr_seqgraph.md).",
+            row_count(sources, folder + "/sim_heldout_mae.csv"))
     if name in SUPPORT:
         step, script, scope, csv_name = SUPPORT[name]
         headline = row_count(sources, folder + "/" + csv_name) if csv_name and name != "meta" else "No predictive headline; support artifacts only."
