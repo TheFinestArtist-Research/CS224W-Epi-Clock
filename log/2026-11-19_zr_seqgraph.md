@@ -477,6 +477,129 @@ prior or graph edges built from these files are not a variant-effect predictor. 
 blog or public places without the notice. No analysis yet; possible uses are an enhancer-gene
 graph and a model-based meQTL check, each with a rule written here before any run.
 
+Coverage count (15:40 PST; no ages, no samples, descriptive only). Only `e2g_links.parquet` was
+extracted, to a scratchpad folder outside Drive and git (48,475,671 links, 640 conditions). The
+CpG positions are those in `team/zr/seq_context/seq_context_zr.csv.gz` (180,335 CpGs, 0-based C
+of the CG). "Inside" means `enhancer_start <= pos < enhancer_end`. Blood means the 26
+`UBERON:0000178_*` conditions; "proximal" is the file's flag (midpoint within 500 bp of the TSS).
+CpG pairs are joined when their enhancers link to the same gene.
+
+| Conditions | CpGs inside | Share | Genome share of the enhancers | CpG pairs | CpGs with an edge | Median degree (max) |
+|---|---|---|---|---|---|---|
+| All 640 | 120,191 | 66.7% | 20.2% | 3,372,020 | 120,094 | 45 (425) |
+| Blood 26 | 41,215 | 22.9% | 2.7% | 252,616 | 40,715 | 10 (110) |
+| Blood, distal | 33,722 | 18.7% | | 187,545 | 32,875 | 9 (110) |
+| Blood, proximal | 20,403 | 11.3% | | 23,323 | 17,129 | 2 (11) |
+
+Check: a brute-force recount on chr21 (blood) gives the same 384 of 1,596 CpGs. Array CpGs are
+about 8x enriched in blood enhancers compared with random positions (22.9% vs 2.7%). The scripts
+are scratch tools, not committed.
+
+### Enhancer-gene graph check: rule fixed 2026-11-20 15:42 PST, before any code or run
+
+Question: do neighbours on AlphaGenome 2's predicted blood enhancer-gene graph add age signal
+beyond the k screened CpGs, and is any gain due to the graph itself rather than to averaging
+more CpGs? Same design as the genomic-region arm of idea 2 (`x+region` in
+`seqgraph_check_zr.py`), with enhancer-gene neighbours instead of genomic neighbours. Nothing
+about age, samples or validation MAE has been computed with this graph yet; the only numbers
+seen are the coverage counts above.
+
+- **Graph (label-free, no project rows, fixed before any fold).** From `e2g_links.parquet`, the
+  26 blood conditions (`UBERON:0000178_*`), proximal and distal links together. A CpG belongs to
+  gene g when its position (0-based C) lies in `[enhancer_start, enhancer_end)` of any blood link
+  to g. Two CpGs are neighbours when they share at least one gene. No edge weights, no score
+  threshold beyond the file's own. The CpG-gene table is written once to
+  `Data/team/zr/alphagenome2_e2g_blood/` (CpG, gene_id, number of blood conditions), with
+  `manifest.json` and the AlphaGenome terms notice; it stays out of git.
+- **Data and rows.** ComputAgeBench, `results/splits/outer_folds.csv`, seeds 0-2 x outer folds
+  0-4 (15 cells), inner-train and validation rows as `train_gnn.run_fold`, k = 2,000 CpGs
+  screened on inner-train rows, ElasticNet as `seqgraph_check_zr.enet_mae` (l1_ratio 0.5, alpha
+  by grouped inner CV). The outer test fold is never read, scored or printed.
+- **Arms** (each screened CpG's neighbours come from all 180,335 matrix CpGs, as `x+region`;
+  CpGs without neighbours keep their own value):
+  - `x`: the k CpGs (must equal the idea-2 `x` in every cell).
+  - `x+e2g`: plus, for each screened CpG, the mean of its enhancer-gene neighbours.
+  - `x+e2g_relabelled` (graph control): the same graph with CpG identities permuted at random
+    among the CpGs that sit in a blood enhancer (a fixed permutation per cell, seed
+    `8000 + 1000*seed + fold`). Gene sizes, the degree sequence and coverage stay the same; only
+    which CpG is where changes.
+  - `x+e2g_random` (averaging control): the mean of as many CpGs drawn at random from the
+    eligible CpGs, as `x+region_random`.
+  - `x+region` (reference only): the idea-2 genomic +-1 kb arm, to compare the two genome graphs.
+- **Also reported, not read as results:** the number of screened CpGs with at least one
+  neighbour per cell; the batch share (between-cohort variance, inner-train rows) of each mean,
+  as idea 2; a sensitivity arm `x+e2g_all640` with all 640 conditions.
+- **Reading, fixed now.** Two primary comparisons, paired over the 15 cells: `x+e2g` vs `x`
+  (does the graph add anything?) and `x+e2g` vs `x+e2g_relabelled` (is it the graph?). For each,
+  the mean paired MAE difference with a 95% t interval over the 15 cells (cells share rows, so
+  the interval is too narrow), read as a difference only if it excludes 0 and
+  |difference| >= 0.05 years; otherwise "no clear difference". "The enhancer-gene graph helps
+  ElasticNet" only if `x+e2g` is better than both `x` and `x+e2g_relabelled` by this rule.
+  `x+e2g_random`, `x+region` and the sensitivity arm are descriptive.
+- **Checks before reading:** `x` and `x+region` equal the idea-2 run in every cell; the CpG-gene
+  table reproduces the coverage counts above (41,215 CpGs, 252,616 pairs); toy tests that the
+  outer test fold is never read and that relabelling keeps the degree sequence.
+- **Scope:** ElasticNet with neighbour-mean features only, no GNN; one graph (AlphaGenome 2 blood
+  enhancer-gene links); ComputAgeBench inner validation rows; 3 seeds. Exploratory: no protocol
+  rule, decides nothing for the LSO test folds. A GCN run on this graph would need its own rule.
+
+### Enhancer-gene graph check: run and results (2026-11-20 16:55 PST)
+
+Script `src/e2g_graph_zr.py` (written after the rule). Build:
+`py -3.11 -B src/e2g_graph_zr.py --build`, about 15:50 PST, wrote
+`Data/team/zr/alphagenome2_e2g_blood/` (`cpg_gene_blood_zr.csv.gz`, 79,324 CpG-gene rows;
+`cpg_gene_all640_zr.csv.gz`, 479,231 rows; `manifest.json` with sha256s; terms notice). It
+reproduces the coverage counts above with a sparse-matrix method (41,215 CpGs, 252,616 pairs;
+all 640: 120,191 and 3,372,020). A one-fold smoke run (seed 0, fold 0, 5.8 min) was moved out of
+the repo. Full run, `CS224W_DATA` set:
+`py -3.11 -B -W ignore src/e2g_graph_zr.py --out-tag _blood_s012 --seeds 0 1 2 --jobs 8`,
+16:02-16:54 PST (52.6 min), output `results/e2g_graph_zr_blood_s012/`. Three toy tests added to
+`tests/test_seqgraph_zr.py` (19 pass). The first try of the blocked-mean test failed because the
+test computed its fill means in float32; the test was fixed, not the script.
+
+Checks: `x` equals the idea-2 run in every cell (difference 0); `x+region` too (max 9e-15
+years).
+
+Coverage: on average 474 of the 2,000 screened CpGs (24%) have a blood enhancer-gene neighbour
+(median 10 members); 1,577 with all 640 conditions (median 44).
+
+Validation MAE (years), mean over 15 cells, and paired differences (95% t interval over the 15
+cells, too narrow because cells share rows; negative = `x+e2g` better):
+
+| Design | MAE |
+|---|---|
+| `x` | 3.272 |
+| `x+e2g` | 3.277 |
+| `x+e2g_relabelled` | 3.291 |
+| `x+e2g_random` | 3.280 |
+| `x+region` | 3.288 |
+| `x+e2g_all640` | 3.268 |
+
+| Comparison | Difference | `x+e2g` better in |
+|---|---|---|
+| `x+e2g` - `x` (primary) | +0.005 [-0.101, +0.111] | 12/15 |
+| `x+e2g` - `x+e2g_relabelled` (primary) | -0.014 [-0.042, +0.015] | 8/15 |
+| `x+e2g` - `x+e2g_random` | -0.003 [-0.040, +0.034] | 9/15 |
+| `x+e2g_all640` - `x` | -0.004 [-0.077, +0.068] | 10/15 (all640 better) |
+| `x+e2g` - `x+region` | -0.010 [-0.068, +0.047] | 7/15 |
+
+Reading under the rule fixed at 15:42: both primary comparisons are **no clear difference**
+(each interval includes 0 and |d| < 0.05). So, by the rule, the enhancer-gene graph does not help
+ElasticNet. Descriptive, not in the rule: the per-cell `x+e2g` - `x` differences have median
+-0.045, and one cell (seed 2, fold 1, +0.644) and another (seed 2, fold 3, +0.173) pull the
+mean up; the relabelled graph is about as good, so even the small typical gain is not specific
+to the graph's wiring. Batch share (median eta squared, inner-train rows): `x` 0.562, mean over
+e2g neighbours 0.778, relabelled 0.794, random 0.861, region 0.686, all640 0.850: averages over
+enhancer-gene neighbours carry more between-cohort variance than single CpGs.
+
+Independent recompute (plain Python `csv` and `statistics`, no repo code): the same six means,
+the same paired differences, intervals and counts, and the two checks above.
+
+Scope: ElasticNet with one neighbour-mean feature per CpG; AlphaGenome 2 blood enhancer-gene
+links (all 640 as sensitivity); ComputAgeBench inner validation rows; 3 seeds x 5 folds; k =
+2,000. Exploratory, no protocol rule, no outer test fold read. Derived files carry the
+AlphaGenome Output Terms notice.
+
 ## Side note
 
 `src/laplacian_check_zr.py` line 110: the `max_iter=args.max_iter,` argument sits inside a
@@ -503,3 +626,10 @@ Later the same evening (about 21:50 PST), on `zr-seqgraph` again and fast-forwar
 
 Still running at the time of commit 3: the full AlphaGenome run (`blood3`); its analysis is not
 done.
+
+On 2026-11-20, on `zr-seqgraph` (see `git log` for all hashes): the learning curve and its index
+rebuild (`eb5b379`, `0e4110d`); the AlphaGenome prior and its index rebuild (`51cce4d`,
+`4016352`); the CI fix (`5990925`); the AlphaGenome 2 download note (`0840d8b`); then the
+enhancer-gene graph check (`src/e2g_graph_zr.py`, three tests, index rule,
+`results/e2g_graph_zr_blood_s012/`, this log) and its index rebuild, committed about 17:00 PST
+and not pushed at that time.

@@ -346,6 +346,16 @@ def entry(folder: str, files: list[str], sources: Sources) -> dict:
             "prior-scaled columns; validation rows inside the training studies only, no outer test fold read. "
             "Rule logged before the run; no protocol rule (log/2026-11-19_zr_seqgraph.md).",
             row_count(sources, folder + "/val_mae.csv"))
+    if name.startswith("e2g_graph_zr"):
+        cfg = sources.read(folder + "/config.json")
+        return set_fields("exploratory diagnostic (validation rows only)", "src/e2g_graph_zr.py",
+            f"ComputAgeBench LSO; seeds {cfg['seeds']}; outer folds {cfg['folds']}; k={cfg['k']}; "
+            "AlphaGenome 2 predicted enhancer-gene graph (26 blood conditions; all 640 as sensitivity). "
+            "ElasticNet validation MAE with neighbour-mean features, relabelled-graph and random-average "
+            "controls, genomic-region reference; validation rows inside the training studies only, no outer "
+            "test fold read. Derived from AlphaGenome Output (non-commercial terms). Rule logged before the "
+            "run; no protocol rule (log/2026-11-19_zr_seqgraph.md).",
+            row_count(sources, folder + "/val_mae.csv"))
     if name.startswith("learning_curve_zr"):
         cfg = sources.read(folder + "/config.json")
         return set_fields("exploratory diagnostic (validation rows only)", "src/learning_curve_zr.py",

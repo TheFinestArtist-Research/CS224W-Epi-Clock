@@ -316,3 +316,81 @@ def test_ag_prior_never_reads_the_outer_test_fold():
     assert pd.DataFrame(a[0]).equals(pd.DataFrame(b[0])) and pd.DataFrame(a[1]).equals(pd.DataFrame(b[1]))
     assert {r["features"] for r in a[0]} == set(apz.SETS)
     assert {m["features"] for m in a[1]} == {"x"} | {f"x_prior_{s}" for s in apz.MAE_SETS}
+
+
+def toy_e2g_graphs(tab: pd.DataFrame, seed: int = 0) -> dict:
+    """Blood and all640 toy graphs: CpGs sit in enhancers of a few genes on their chromosome."""
+    import e2g_graph_zr as eg
+    rng = np.random.default_rng(seed)
+    links = []
+    for c in tab["chrom"].unique():
+        for g in range(4):
+            s = int(rng.integers(0, 18_000))
+            for cond in ("UBERON:0000178_CL:1", "UBERON:0000178_CL:2", "UBERON:0002048_CL:3"):
+                links.append({"condition": cond, "chromosome": c, "enhancer_start": s, "enhancer_end": s + 1500,
+                              "gene_id": f"G{c}_{g}"})
+    links = pd.DataFrame(links)
+    out = {}
+    for name, sub in (("blood", links[links["condition"].str.startswith(eg.BLOOD)]), ("all640", links)):
+        M = eg.membership(eg.cpg_gene_table(sub, tab), len(tab))
+        out[name] = (M, eg.neighbours(M))
+    return out
+
+
+def test_e2g_table_relabel_and_members():
+    """CpGs map to enhancers by [start, end); relabelling keeps the degree sequence and coverage."""
+    import e2g_graph_zr as eg
+    tab = pd.DataFrame({"chrom": ["chr1"] * 5 + ["chr2"], "pos": [10, 99, 100, 150, 300, 120]})
+    links = pd.DataFrame({"condition": ["a", "b", "a", "a"], "chromosome": ["chr1", "chr1", "chr1", "chr2"],
+                          "enhancer_start": [100, 100, 140, 0], "enhancer_end": [151, 151, 301, 50],
+                          "gene_id": ["g1", "g1", "g2", "g3"]})
+    t = eg.cpg_gene_table(links, tab)
+    assert list(map(tuple, t[["row", "gene_id", "n_conditions"]].to_numpy())) == \
+        [(2, "g1", 2), (3, "g1", 2), (3, "g2", 1), (4, "g2", 1)]
+    A = eg.neighbours(eg.membership(t, len(tab)))
+    assert eg.members_of(A, np.array([2, 3, 4, 0])) [1].tolist() == [2, 4]
+    _, tab2, *_ = toy_inputs()
+    M, A = toy_e2g_graphs(tab2)["blood"]
+    covered = np.flatnonzero(np.diff(M.indptr) > 0)
+    perm = eg.relabel(A, covered, np.random.default_rng(0))
+    assert sorted(perm[covered]) == sorted(covered) and (perm[np.setdiff1d(np.arange(len(tab2)), covered)]
+                                                         == np.setdiff1d(np.arange(len(tab2)), covered)).all()
+    allc = np.arange(len(tab2))
+    deg = [len(m) for m in eg.members_of(A, allc)]
+    deg_rel = [len(m) for m in eg.members_of(A, allc, perm)]
+    assert sorted(deg) == sorted(deg_rel) and deg != deg_rel
+    rel = eg.members_of(A, allc, perm)
+    assert all(j not in m for j, m in enumerate(rel))
+
+
+def test_e2g_check_never_reads_the_outer_test_fold():
+    """Outer-test rows set to inf (ages NaN) give identical outputs; all arms are scored."""
+    import e2g_graph_zr as eg
+    X, tab, age, cohorts, donors, fold_ids = toy_inputs()
+    graphs = toy_e2g_graphs(tab)
+    args = SimpleNamespace(k=30, max_missing=0.1, window=2000, n_alphas=5, cv_folds=3, max_iter=500, jobs=1)
+    a = eg.fold_check(X, tab, graphs, age, cohorts, donors, fold_ids, 0, 0, args)
+    X2, age2 = X.copy(), age.copy()
+    X2[fold_ids == 0], age2[fold_ids == 0] = np.inf, np.nan
+    b = eg.fold_check(X2, tab, graphs, age2, cohorts, donors, fold_ids, 0, 0, args)
+    assert pd.DataFrame(a[0]).equals(pd.DataFrame(b[0])) and pd.DataFrame(a[1]).equals(pd.DataFrame(b[1]))
+    pd.testing.assert_frame_equal(pd.DataFrame(a[2]).drop(columns="time_s"), pd.DataFrame(b[2]).drop(columns="time_s"))
+    assert {m["features"] for m in a[2]} == {"x"} | {f"x+{n}" for n in eg.ARMS}
+    assert next(c for c in a[1] if c["arm"] == "e2g")["n_with_neighbours"] > 0
+
+
+def test_e2g_region_arm_matches_seqgraph():
+    """The blocked neighbour means equal seqgraph's group_mean for the region arm."""
+    import e2g_graph_zr as eg
+    from baseline_elasticnet import prepare_design
+    X, tab, *_ = toy_inputs()
+    rows, cols = np.arange(0, 200), np.arange(0, 300, 7)
+    fill = np.nanmean(X[rows].astype(np.float64), axis=0)   # float64, as nested_feature_stats
+    mem = sg.region_members(tab, cols, 2000)
+    means = eg.blocked_means(X, rows, fill, {"region": mem}, chunk=64)[0]["region"]
+    allc = np.unique(np.concatenate(mem + [cols]))
+    A = prepare_design(X, rows, allc, fill[allc], device="cpu")[0].double().numpy()
+    own = A[:, np.searchsorted(allc, cols)]
+    ref = sg.group_mean(A, {c: i for i, c in enumerate(allc)}, mem, own)
+    has = np.array([len(m) > 0 for m in mem])
+    assert has.any() and np.allclose(means[:, has], ref[:, has], atol=1e-10)

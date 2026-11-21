@@ -1,0 +1,41 @@
+{
+  "build": false,
+  "out_tag": "_blood_s012",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "folds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "k": 2000,
+  "max_missing": 0.1,
+  "window": 1000,
+  "n_alphas": 20,
+  "cv_folds": 5,
+  "max_iter": 2000,
+  "jobs": 8,
+  "graphs": {
+    "blood": {
+      "cpgs_in_enhancer": 41215,
+      "cpg_pairs": 252616,
+      "cpgs_with_an_edge": 40715,
+      "median_degree_connected": 10.0,
+      "max_degree": 110
+    },
+    "all640": {
+      "cpgs_in_enhancer": 120191,
+      "cpg_pairs": 3372020,
+      "cpgs_with_an_edge": 120094,
+      "median_degree_connected": 45.0,
+      "max_degree": 425
+    }
+  },
+  "graph_dir": "team/zr/alphagenome2_e2g_blood",
+  "runtime_min": 52.6
+}
