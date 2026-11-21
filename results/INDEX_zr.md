@@ -1,6 +1,6 @@
 # Results index (zr)
 
-Snapshot source commit: `40163521ec652123ace52bf65949c585b699705b`. Built by `src/build_results_index_zr.py`; local working-tree sources are hashed in the audit.
+Snapshot source commit: `e512d3ef8e53c7d49532946fc59821fab473b0d2`. Built by `src/build_results_index_zr.py`; local working-tree sources are hashed in the audit.
 
 ## How to use this index
 
@@ -26,6 +26,7 @@ Snapshot source commit: `40163521ec652123ace52bf65949c585b699705b`. Built by `sr
 | [cell_composition/](cell_composition/) | exploratory inputs | src/cell_composition.py | Blood-cell reference coverage and composition checks; not a new clock run. | 2 table records, not an MAE. [coverage.csv](cell_composition/coverage.csv) |
 | [clock_consistency/](clock_consistency/) | exploratory analysis | src/clock_consistency.py | Out-of-fold clock agreement for duplicate/replicate pairs; pair metrics differ from full-cohort MAE. | 780 table records, not an MAE. [summary.csv](clock_consistency/summary.csv) |
 | [cpg/](cpg/) | P0 frozen input | src/build_common_cpgs.py | Common-CpG presence/missingness; no predictive MAE. | 46 table records, not an MAE. [presence_curve.csv](cpg/presence_curve.csv) |
+| [e2g_graph_zr_blood_s012/](e2g_graph_zr_blood_s012/) | exploratory diagnostic (validation rows only) | src/e2g_graph_zr.py | ComputAgeBench LSO; seeds [0, 1, 2]; outer folds [0, 1, 2, 3, 4]; k=2000; AlphaGenome 2 predicted enhancer-gene graph (26 blood conditions; all 640 as sensitivity). ElasticNet validation MAE with neighbour-mean features, relabelled-graph and random-average controls, genomic-region reference; validation rows inside the training studies only, no outer test fold read. Derived from AlphaGenome Output (non-commercial terms). Rule logged before the run; no protocol rule (log/2026-11-19_zr_seqgraph.md). | 90 table records, not an MAE. [val_mae.csv](e2g_graph_zr_blood_s012/val_mae.csv) |
 | [elasticnet/](elasticnet/) | pilot baseline / P0 precursor | src/baseline_elasticnet.py | ComputAgeBench original ElasticNet baseline; seeds [0, 1, 2]; random and LSO. Distinct from same-run train_gnn ElasticNet and the Kaggle P6/refit versions. | ElasticNet 3.164 +/- 0.060 years (LSO pooled MAE; mean +/- SD when supplied). [metrics_summary.csv](elasticnet/metrics_summary.csv) |
 | [explain/](explain/) | P9 precursor / exploratory | src/explain.py | Existing seed-averaged gene ranking, top-N enrichment; not completion of the pending P9 control/sweep task. | 16 table records, not an MAE. [gene_enrichment.csv](explain/gene_enrichment.csv) |
 | [explain_zr_enrichment/](explain_zr_enrichment/) | P9 precursor / exploratory explanation extension | src/explain_enrichment_zr.py | Cached final-fit GCN real/rewired/empty attributions; seeds 0-2; per-seed and aggregate top-N sweep and ranking stability. Not LSO performance; historical attribution checkpoint identity unverified. | 120 table records, not an MAE. [enrichment_zr.csv](explain_zr_enrichment/enrichment_zr.csv) |
