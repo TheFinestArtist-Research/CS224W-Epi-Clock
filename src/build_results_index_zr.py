@@ -52,6 +52,10 @@ SUPPORT = {
         "Audit of subgroup pooled MAE per seed, averaged across seeds; repeated baselines are panel-specific.", "plotted_values_zr.csv"),
     "subsets_zr_p9": ("P9 subset tables (descriptive, exploratory)", "src/subset_tables_zr.py",
         "P1/P2/P7 and P7 RGCN LSO pilots; real graph vs each control and vs in-run ElasticNet per age group, platform and cell type; cohort-mean MAE differences with two-way cluster 95% CIs (none below 5 cohorts); uncorrected, no reading rule.", "subset_pairs_zr.csv"),
+    "explain_zr_p9": ("P9 explanations (descriptive, exploratory)", "src/explain_p9_zr.py",
+        "gnn_final_zr_p9 bundles (zr RTX 4070), seeds 0-2, 256 validation rows per seed: graph reliance, GNNExplainer-style edge mask with top-10% vs random-10% fidelity (not RGCN), integrated-gradient CpG overlap with the real-graph model and |ElasticNet coef|; no reading rule.", "reliance_zr.csv"),
+    "enrichment_zr_p9": ("P9 GenAge/CellAge enrichment (descriptive, exploratory)", "src/enrichment_p9_zr.py",
+        "Integrated-gradient (GNN) and |coef| (ElasticNet) gene rankings of explain_zr_p9, per seed, top 25-500 genes; one-sided hypergeometric, BH over all rows; real vs control hit differences; no reading rule.", "enrichment_zr.csv"),
     "index_audit_zr": ("catalog support", "src/build_results_index_zr.py",
         "Source hashes, exact numeric citations and catalog validation for this index; no experiment.", None),
 }
@@ -291,7 +295,8 @@ def entry(folder: str, files: list[str], sources: Sources) -> dict:
     if name.startswith("benchmark"):
         note = {"benchmark": "Saved final clocks and published reference clocks.",
                 "benchmark_qnorm": "Quantile-normalization secondary analysis.",
-                "benchmark_qnorm_parts": "Selection-only/validation-only normalization secondary analysis."}[name]
+                "benchmark_qnorm_parts": "Selection-only/validation-only normalization secondary analysis.",
+                "benchmark_zr_p9": "P9 final fits of the P7 GNNs and controls (gnn_final_zr_p9, zr RTX 4070; do not mix with other GPUs' fits)."}[name]
         path = folder + "/scores_summary.csv"
         rows = sources.read(path)
         pieces = []

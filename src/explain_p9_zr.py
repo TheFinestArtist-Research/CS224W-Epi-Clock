@@ -56,7 +56,10 @@ from explain import integrated_gradients
 from train_gnn import build_model, load_bundle, parse_model
 
 EDGE_SIZE, EDGE_ENT = 0.005, 1.0      # PyG GNNExplainer defaults
-EPOCHS, LR = 100, 0.01                # PyG GNNExplainer defaults
+# PyG's defaults (100 epochs, lr 0.01) left the mask at 0.5. Chosen on validation rows of the
+# seed-0 GAT smoke bundle (mask fitted on 64 rows, scored on 128 others; lowest fid_top among
+# 100/300 epochs x lr 0.01 and 100/300/1000 epochs x lr 0.1): log/2026-11-29_zr_p9_start.md.
+EPOCHS, LR = 1000, 0.1
 KEEP = 0.10                           # share of edges kept in the fidelity check
 N_RANDOM = 20                         # random edge subsets for the fidelity reference
 TOP_CPGS = 100
