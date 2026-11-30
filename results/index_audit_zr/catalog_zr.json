@@ -1,5 +1,5 @@
 {
-  "source_commit": "295052693993c91abb3f378248ca20706d22b9d4",
+  "source_commit": "75bde2e6270db954aa67d82cf05c5ba430327e41",
   "entries": [
     {
       "folder": "results/alphagenome_prior_zr_blood3_s012",
@@ -31,6 +31,14 @@
       "generator": "src/benchmark_eval.py",
       "scope": "ComputAgeBench AA1/AA2 and healthy-control evaluation; Selection-only/validation-only normalization secondary analysis. Headline: healthy-control pooled MAE, mean +/- SD over available fit seeds (not LSO). AA scores are separate from MAE; full P9 is still pending.",
       "headline": "lgbm [qnorm_sel] 4.470 +/- 0.331; lgbm 4.708 +/- 0.412; lgbm [qnorm] 4.044 +/- 0.108; lgbm [qnorm_val] 4.295 +/- 0.287; enet [qnorm_sel] 4.565 +/- 0.180; enet [qnorm] 4.899 +/- 0.152; enet [qnorm_val] 5.100 +/- 0.397; enet 4.929 +/- 0.314; mlp [qnorm_sel] 4.918 +/- 0.040; mlp 5.805 +/- 1.144; mlp [qnorm_val] 5.848 +/- 0.710; mlp [qnorm] 5.886 +/- 0.535 years. [scores_summary.csv](benchmark_qnorm_parts/scores_summary.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/benchmark_zr_p9",
+      "step": "P9 precursor / exploratory benchmark",
+      "generator": "src/benchmark_eval.py",
+      "scope": "ComputAgeBench AA1/AA2 and healthy-control evaluation; P9 final fits of the P7 GNNs and controls (gnn_final_zr_p9, zr RTX 4070; do not mix with other GPUs' fits). Headline: healthy-control pooled MAE, mean +/- SD over available fit seeds (not LSO). AA scores are separate from MAE; full P9 is still pending.",
+      "headline": "enet [zr_p9] 5.273 +/- 0.285 years. [scores_summary.csv](benchmark_zr_p9/scores_summary.csv)",
       "evidence": []
     },
     {
@@ -74,6 +82,14 @@
       "evidence": []
     },
     {
+      "folder": "results/enrichment_zr_p9",
+      "step": "P9 GenAge/CellAge enrichment (descriptive, exploratory)",
+      "generator": "src/enrichment_p9_zr.py",
+      "scope": "Integrated-gradient (GNN) and |coef| (ElasticNet) gene rankings of explain_zr_p9, per seed, top 25-500 genes; one-sided hypergeometric, BH over all rows; real vs control hit differences; no reading rule.",
+      "headline": "540 table records, not an MAE. [enrichment_zr.csv](enrichment_zr_p9/enrichment_zr.csv)",
+      "evidence": []
+    },
+    {
       "folder": "results/explain",
       "step": "P9 precursor / exploratory",
       "generator": "src/explain.py",
@@ -87,6 +103,14 @@
       "generator": "src/explain_enrichment_zr.py",
       "scope": "Cached final-fit GCN real/rewired/empty attributions; seeds 0-2; per-seed and aggregate top-N sweep and ranking stability. Not LSO performance; historical attribution checkpoint identity unverified.",
       "headline": "120 table records, not an MAE. [enrichment_zr.csv](explain_zr_enrichment/enrichment_zr.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/explain_zr_p9",
+      "step": "P9 explanations (descriptive, exploratory)",
+      "generator": "src/explain_p9_zr.py",
+      "scope": "gnn_final_zr_p9 bundles (zr RTX 4070), seeds 0-2, 256 validation rows per seed: graph reliance, GNNExplainer-style edge mask with top-10% vs random-10% fidelity (not RGCN), integrated-gradient CpG overlap with the real-graph model and |ElasticNet coef|; no reading rule.",
+      "headline": "51 table records, not an MAE. [reliance_zr.csv](explain_zr_p9/reliance_zr.csv)",
       "evidence": []
     },
     {
@@ -143,6 +167,14 @@
       "generator": "src/train_gnn.py --final",
       "scope": "ComputAgeBench final training/validation fits; seeds [0,1,2]; models: mlp, gcn. Saved models/benchmark predictions, not outer-CV test results; CLI folds/protocols are not a final-fit evaluation.",
       "headline": "6 table records, not an MAE. [fits.csv](gnn_final_raw_now/fits.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/gnn_final_zr_p9",
+      "step": "pilot / final-fit precursor",
+      "generator": "src/train_gnn.py --final",
+      "scope": "ComputAgeBench final training/validation fits; seeds [0,1,2]; models: enet, gat, gat_rewired, gat_er, gat_empty, gin, gin_rewired, gin_er, gin_empty, sage, sage_rewired, sage_er, sage_empty, rgcn, rgcn_typed_rewired, rgcn_typed_er, rgcn_typed_empty, rgcn_typed_shuffled. Saved models/benchmark predictions, not outer-CV test results; CLI folds/protocols are not a final-fit evaluation.",
+      "headline": "54 table records, not an MAE. [fits.csv](gnn_final_zr_p9/fits.csv)",
       "evidence": []
     },
     {
@@ -673,6 +705,7 @@
     "results/benchmark/scores_summary.csv": "885f25d3d4118614e28d3556fca0fa0473ec0ad7949b6cc6a81afb54837c13eb",
     "results/benchmark_qnorm/scores_summary.csv": "ef1c9eb634056693d58c31dacaa1681557991365693dc1d587ad445431f2104e",
     "results/benchmark_qnorm_parts/scores_summary.csv": "8e555349a1c27ecc072560f4048bc753151c669a9733f02ee940883e8caa6590",
+    "results/benchmark_zr_p9/scores_summary.csv": "97ec6246f73cd36cb3c106ae5b6ddeda5b47fbad614ea0cbb2e26e7cf4c2f2d6",
     "results/cell_composition/coverage.csv": "40d92661d933bc1f9e02f1011860229677b36bb2f9ec02da7ba7a24adb7c8c3c",
     "results/clock_consistency/summary.csv": "401ee3a58c423b85915a41521c30bfed72155c87695c50d81872c48c7e68071b",
     "results/cpg/presence_curve.csv": "3f5b82bb56cffbccd1b1ca5fdbee64ca626a3fd42c75ff5602ce0d98dd48c05d",
@@ -680,8 +713,10 @@
     "results/e2g_graph_zr_blood_s012/val_mae.csv": "30b3819cb7a7c597a8625c2ef98d24343592b4f9370bf675974c1d5b96169a43",
     "results/elasticnet/config.json": "999dc81e7bf1bc74430d82ab6c880d6f0a9715f3927ff822753df6f06e907e94",
     "results/elasticnet/metrics_summary.csv": "b319b1861f7cbb2e414699cec40b0df293dce20568e1288d7161f9350a892922",
+    "results/enrichment_zr_p9/enrichment_zr.csv": "f6dead209be91b9c02bee08467265e156bde5e56ffc4686e3493c282f7fde8bd",
     "results/explain/gene_enrichment.csv": "a0812a6488861426cb6cd3872d97e69a4f4b9eb4cc9796a5ea629c3e5c74c973",
     "results/explain_zr_enrichment/enrichment_zr.csv": "c6b3c66928e473cba4e52b47813b104502f3b74205029f63df85ed529fc270da",
+    "results/explain_zr_p9/reliance_zr.csv": "0c350ed035f571b08879b81e7ed17e51db43907ac33a0c5cd80f3d3355b2c8b7",
     "results/gnn_final/config.json": "05041026daca87ad338dc2065a0c69691cb7b37c38f30990685e6ee9bdb3d449",
     "results/gnn_final/fits.csv": "97f764d3c30e4911554c997e1aa1a803fe5214ada1d6764455e4caefc8208588",
     "results/gnn_final_cell/config.json": "5e01a7e57dd627465e716cff0d78a47f1de30db0372a0fa9deb51c4b31bdf5cb",
@@ -696,6 +731,8 @@
     "results/gnn_final_qnorm_val/fits.csv": "413ce28dc822c59dc179d18bc2e650ec6fe6be3069df61b08d817ca52ac4620f",
     "results/gnn_final_raw_now/config.json": "4bb3aafa9dbcbc7b19c3fe38f4ee4d198c5b5a16f285cb027a76af84df696242",
     "results/gnn_final_raw_now/fits.csv": "686d51df646809bc03a4b1392dc16d8292dd9a85212b15c88262fe836a763225",
+    "results/gnn_final_zr_p9/config.json": "00e10dd2a05c22c7f9cf32b90cac818ac7b039d9b8c01aa813e9f3434f0aac4b",
+    "results/gnn_final_zr_p9/fits.csv": "1bcca95147f3159e94eb89b6897450947684b55b38fd93ee6e5b31daac18763e",
     "results/gnn_pilot/config.json": "84958c55ac2f25fc9accfb453ae21b5d628b27b38874f9d501dd4452c775989f",
     "results/gnn_pilot/metrics_summary.csv": "2567c532d03c41857d4ebdf8783378f800e543b3a0616310a1826093003f9084",
     "results/gnn_pilot_archs/config.json": "d678a32c74d6e707ec3324deb6ee39a15de576bd233372a5ce3c9b27c416f33f",
@@ -1231,6 +1268,22 @@
       "display": "0.535"
     },
     {
+      "kind": "cell",
+      "source": "results/benchmark_zr_p9/scores_summary.csv",
+      "record": 3,
+      "field": "hc_mae_mean",
+      "raw": "5.272556640048922",
+      "display": "5.273"
+    },
+    {
+      "kind": "cell",
+      "source": "results/benchmark_zr_p9/scores_summary.csv",
+      "record": 3,
+      "field": "hc_mae_std",
+      "raw": "0.2853810579345263",
+      "display": "0.285"
+    },
+    {
       "kind": "count",
       "source": "results/cell_composition/coverage.csv",
       "value": 2,
@@ -1272,6 +1325,12 @@
     },
     {
       "kind": "count",
+      "source": "results/enrichment_zr_p9/enrichment_zr.csv",
+      "value": 540,
+      "display": "540"
+    },
+    {
+      "kind": "count",
       "source": "results/explain/gene_enrichment.csv",
       "value": 16,
       "display": "16"
@@ -1281,6 +1340,12 @@
       "source": "results/explain_zr_enrichment/enrichment_zr.csv",
       "value": 120,
       "display": "120"
+    },
+    {
+      "kind": "count",
+      "source": "results/explain_zr_p9/reliance_zr.csv",
+      "value": 51,
+      "display": "51"
     },
     {
       "kind": "count",
@@ -1323,6 +1388,12 @@
       "source": "results/gnn_final_raw_now/fits.csv",
       "value": 6,
       "display": "6"
+    },
+    {
+      "kind": "count",
+      "source": "results/gnn_final_zr_p9/fits.csv",
+      "value": 54,
+      "display": "54"
     },
     {
       "kind": "cell",
