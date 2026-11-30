@@ -1,6 +1,6 @@
 # Results index (zr)
 
-Snapshot source commit: `e512d3ef8e53c7d49532946fc59821fab473b0d2`. Built by `src/build_results_index_zr.py`; local working-tree sources are hashed in the audit.
+Snapshot source commit: `295052693993c91abb3f378248ca20706d22b9d4`. Built by `src/build_results_index_zr.py`; local working-tree sources are hashed in the audit.
 
 ## How to use this index
 
@@ -79,6 +79,7 @@ Snapshot source commit: `e512d3ef8e53c7d49532946fc59821fab473b0d2`. Built by `sr
 | [solver_check/](solver_check/) | exploratory solver validation | src/validate_enet_gpu.py | Historical GPU ElasticNet validation/profile text artifacts; no aggregate CSV, no numbers transcribed. | No predictive headline; support artifacts only. |
 | [splits/](splits/) | P0 frozen input | src/baseline_elasticnet.py + src/extend_folds.py | Fixed sample-level outer fold assignments; not one independent observation per seed. | 7418 table records, not an MAE. [outer_folds.csv](splits/outer_folds.csv) |
 | [subsets_zr/](subsets_zr/) | P1/P2/P7 descriptive figures | src/plot_subsets_zr.py + src/verify_subsets_zr.py | Audit of subgroup pooled MAE per seed, averaged across seeds; repeated baselines are panel-specific. | 500 table records, not an MAE. [plotted_values_zr.csv](subsets_zr/plotted_values_zr.csv) |
+| [subsets_zr_p9/](subsets_zr_p9/) | P9 subset tables (descriptive, exploratory) | src/subset_tables_zr.py | P1/P2/P7 and P7 RGCN LSO pilots; real graph vs each control and vs in-run ElasticNet per age group, platform and cell type; cohort-mean MAE differences with two-way cluster 95% CIs (none below 5 cohorts); uncorrected, no reading rule. | 900 table records, not an MAE. [subset_pairs_zr.csv](subsets_zr_p9/subset_pairs_zr.csv) |
 | [third_party/](third_party/) | P3/P4/P5 + reproduction metadata | Leonardo's third_party/ runners | Parent only; child folders listed separately. No authors' code was executed. | Restricted catalog: only permitted summaries, stalled records and LSO analysis tables were inventoried. |
 | [third_party/file_orders/](third_party/file_orders/) | reproduction metadata | third_party/recover_file_orders.py | Historical input-file ordering; restricted files not opened. | No permitted aggregate CSV headline. |
 | [third_party/graphage/](third_party/graphage/) | within-study reproduction; not LSO | third_party/run_graphage.py | Authors' within-study split. Never use these outputs to make LSO decisions. | Summary/stalled JSON names only were inventoried; no within-study metric transcribed. |

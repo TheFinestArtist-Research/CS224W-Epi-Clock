@@ -1,5 +1,5 @@
 {
-  "source_commit": "e512d3ef8e53c7d49532946fc59821fab473b0d2",
+  "source_commit": "295052693993c91abb3f378248ca20706d22b9d4",
   "entries": [
     {
       "folder": "results/alphagenome_prior_zr_blood3_s012",
@@ -482,6 +482,14 @@
       "evidence": []
     },
     {
+      "folder": "results/subsets_zr_p9",
+      "step": "P9 subset tables (descriptive, exploratory)",
+      "generator": "src/subset_tables_zr.py",
+      "scope": "P1/P2/P7 and P7 RGCN LSO pilots; real graph vs each control and vs in-run ElasticNet per age group, platform and cell type; cohort-mean MAE differences with two-way cluster 95% CIs (none below 5 cohorts); uncorrected, no reading rule.",
+      "headline": "900 table records, not an MAE. [subset_pairs_zr.csv](subsets_zr_p9/subset_pairs_zr.csv)",
+      "evidence": []
+    },
+    {
       "folder": "results/third_party",
       "step": "P3/P4/P5 + reproduction metadata",
       "generator": "Leonardo's third_party/ runners",
@@ -777,6 +785,7 @@
     "results/seqgraph_check_zr_s012/val_mae.csv": "c9e965855c39bd7d5723492677d34167d5849bf390df4562e48d8d6043aece1e",
     "results/splits/outer_folds.csv": "5b9b8b76758e5c9603d1ccbf61cc4f367806b00d48a468ca9388cdc5a9f890fc",
     "results/subsets_zr/plotted_values_zr.csv": "e5acdb1720e7da107a8b1ca1aa0138a29bbe178203bf46b5be848766c3c09a3b",
+    "results/subsets_zr_p9/subset_pairs_zr.csv": "ad45636207c8891e5a00aaff1646dde3e415bfa859226cf3769ad87659463378",
     "results/sweep_lk_p7_sweep.csv": "f764114f13d0519d2ca7a2a48abf4080e3124f542f063ceeaba2fd70ef9c970d",
     "results/third_party/graphage_lso/analysis/metrics.csv": "e003bc9689570770a324ac5fdebd45e9ee091242229db1ea5d222639cc2f5bef",
     "results/third_party/graphage_seq_lso/analysis/metrics.csv": "58b4179ffe7ff1e50bbcac4fdeeb987dfddf7f9663231134b3a04b491d4a4740",
@@ -2770,6 +2779,12 @@
       "source": "results/subsets_zr/plotted_values_zr.csv",
       "value": 500,
       "display": "500"
+    },
+    {
+      "kind": "count",
+      "source": "results/subsets_zr_p9/subset_pairs_zr.csv",
+      "value": 900,
+      "display": "900"
     },
     {
       "kind": "cell",

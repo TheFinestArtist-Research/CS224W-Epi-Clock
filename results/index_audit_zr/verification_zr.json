@@ -1,8 +1,8 @@
 {
-  "directories": 70,
+  "directories": 71,
   "root_csvs": 19,
-  "csv_citations_checked": 280,
-  "sources_hashed": 121,
+  "csv_citations_checked": 281,
+  "sources_hashed": 122,
   "complete_unique_directory_coverage": true,
   "all_links_exist": true,
   "csv_claims_match": true,
