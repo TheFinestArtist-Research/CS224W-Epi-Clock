@@ -50,6 +50,8 @@ SUPPORT = {
         "Fixed sample-level outer fold assignments; not one independent observation per seed.", "outer_folds.csv"),
     "subsets_zr": ("P1/P2/P7 descriptive figures", "src/plot_subsets_zr.py + src/verify_subsets_zr.py",
         "Audit of subgroup pooled MAE per seed, averaged across seeds; repeated baselines are panel-specific.", "plotted_values_zr.csv"),
+    "subsets_zr_p9": ("P9 subset tables (descriptive, exploratory)", "src/subset_tables_zr.py",
+        "P1/P2/P7 and P7 RGCN LSO pilots; real graph vs each control and vs in-run ElasticNet per age group, platform and cell type; cohort-mean MAE differences with two-way cluster 95% CIs (none below 5 cohorts); uncorrected, no reading rule.", "subset_pairs_zr.csv"),
     "index_audit_zr": ("catalog support", "src/build_results_index_zr.py",
         "Source hashes, exact numeric citations and catalog validation for this index; no experiment.", None),
 }

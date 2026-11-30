@@ -1,0 +1,15 @@
+{
+  "script": "src/subset_tables_zr.py",
+  "commit": "663c09b7aa2bb07772c6953c5ae51a89475f63bb",
+  "scale": "cohort-mean MAE",
+  "difference": "MAE(reference) - MAE(model); positive = model better",
+  "status": "descriptive, exploratory; no reading rule, no multiplicity correction",
+  "min_cohorts_for_ci": 5,
+  "inputs": {
+    "results/gnn_pilot_p1/predictions.csv.gz": "271f1a8c9e033ce20b991a985e4fefedb9b654188f2846ffd389a7b8a4a41a3d",
+    "results/gnn_pilot_p2/predictions.csv.gz": "0433b184b66585bea1c6f2595b20bc677c6e8934de0d1a9d98b8d81068a37898",
+    "results/gnn_pilot_p7/predictions.csv.gz": "d32b5ebe98c22a08d87eac9356d2ba589e49f27089595ec7f9fafb2b827a7392",
+    "results/gnn_pilot_lk_p7_rgcn/predictions.csv.gz": "81dedc38e96f7fee4cd3911ec8241b2792eff06b24771f3ca8c14c4a4aa53d23"
+  },
+  "rows": 900
+}
