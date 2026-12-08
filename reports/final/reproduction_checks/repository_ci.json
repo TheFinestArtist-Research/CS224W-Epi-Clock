@@ -1,0 +1,11 @@
+{
+  "command": "PATH=/tmp/cs224w-push-tools.C7nMAm/extracted/usr/bin:$PATH MKL_CBWR=COMPATIBLE .venv/bin/python -m pytest -m 'not thirdparty and not needs_data and not gpu' -q",
+  "passed": 601,
+  "skipped": 1,
+  "deselected": 42,
+  "subtests_passed": 8,
+  "warnings": 41,
+  "duration_seconds": 361.4,
+  "exit_code": 0,
+  "scope": "Final source helpers and repository CI subset; subsequent Drive transport edits are notebook-only and have separate focused checks."
+}

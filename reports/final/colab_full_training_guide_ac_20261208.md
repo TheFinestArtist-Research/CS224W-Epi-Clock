@@ -1,0 +1,57 @@
+# Full training in the Colab runner
+
+The notebook offers three different jobs: a small public-data teaching example, exact table replay from saved predictions, and new training with the frozen research settings. The new first-party launcher is `src/colab_full_training_ac.py`. It defaults to a read-only plan. Set `START_FULL_TRAINING=True` in the notebook, or add `--execute` below, to begin downloading and training.
+
+## Runnable research tracks
+
+| Selector | Frozen source | What one unit runs |
+|---|---|---|
+| `t3` | `6758b83300e6d1497be5f8f714946d21373210ad` | The original matched tuning runner: ElasticNet plus five neural arms, four configurations, three model repetitions, validation-selected and fixed blends; k=2,000 and original stopping rules. |
+| `t3-rotations` | `80d67afe351f7fad2ef4d537fdd7a20a5ef6c221` | The original `--only-rotations` runner: five fixed validation rotations, config 0/model repetition 0, the prescribed arms and fixed averaging. |
+
+Default seeds `[0]` and folds `[0]` run one complete scientific unit. They do not reduce its data, feature selection, configurations or epochs. Seeds `[0,1,2]` and folds `[0,1,2,3,4]` select all 15 units of that track. A completed grid covers that track only; it does not reproduce the full article or its historical experiments.
+
+A CUDA GPU, such as a T4, is required. There is no TPU or automatic CPU fallback. The launcher verifies dependency imports and CUDA allocation before downloading. Actual end-to-end training on a fresh Colab T4 has not yet been verified; no T4 runtime or memory guarantee is made.
+
+## Data, source and output ownership
+
+Only the verified source-support archive is needed. The saved-results archive is not used for fresh training. The launcher hard-pins its `SUPPORT_MANIFEST.json` SHA256 and verifies all bytes of the selected frozen source, including its Git identity and frozen split/donor/cohort files. It copies only manifest-listed members into its own working directory. The extracted package remains unchanged.
+
+The unchanged first-party downloader retrieves the public `computage/computage_bench` training split at revision `3cf52681537b303a5b7e21df03a3ae0a94ed497e`, checking the upstream file sizes and hashes. An observed complete download was 18,652,735,961 bytes: 46 training parquet files plus metadata. The original matrix builder then prepares the complete training matrix and checks its sample order against the frozen folds. Plan for at least 45 GB of free disk for raw data, processed data and outputs. Full tuning can take hours per unit and exceed a Colab session; the launcher does not reduce settings to fit a session.
+
+Choose a new personal scratch folder, for example `/content/cs224w_full_research`. For persistence, use a dedicated personal mounted volume or a new personal Drive folder; do not select shared `Projects/Data`, an existing data directory, or the source-package directory. All data goes inside `<work-dir>/data`, and all experiment outputs go inside the launcher's copied sources. Existing nonempty folders without its ownership marker and paths containing symlinks are refused. The inherited `CS224W_DATA` and `PYTHONPATH` are not used.
+
+## Commands
+
+Preview one complete unit without downloads, GPU use, or filesystem writes:
+
+```bash
+python src/colab_full_training_ac.py \
+  --package-root /content/private_source/cs224w_private_reproduction \
+  --work-dir /content/cs224w_full_research \
+  --track t3 --seeds 0 --folds 0
+```
+
+After reviewing the plan, append `--execute`. To run all tuning units after validating the first, use the same owned directory and `--seeds 0 1 2 --folds 0 1 2 3 4 --execute`. For rotation ensembles, set `--track t3-rotations`; the launcher uses a separate frozen source copy and the same verified full training matrix.
+
+The JSON plan displays the source commit, exact preparation and per-unit commands, data/disk expectations, selected coverage and missing prerequisites. The original primary wrapper is invoked with `--device cuda --k 2000 --n-reps 3`. The rotation runner gets `--only-rotations --device cuda --k 2000`. Scientific grids and defaults are not patched.
+
+## Interrupted sessions
+
+Reuse the same owned directory and selector. Completed units have an atomic `DONE.json`; the launcher reruns the frozen validator, checks settings and source identity, and verifies its own output-hash receipt before skipping them. The original wrapper and launcher agree on attempt names: the original unit, `_r1`, then `_r2`. Failed/incomplete folders are preserved. A retry starts the whole unit in a new folder; there is no epoch-level resume. Multiple completed attempts or three exhausted attempts require inspection rather than silently choosing or overwriting an outcome.
+
+Receipts are `<work-dir>/COLAB_TRAINING_OWNER.json`, `DATA_READY.json`, and `receipts/<track>_s<seed>f<fold>.json`. `DATA_READY.json` pins the processed inputs for later runs. Outputs are new training results, and differences across hardware/library versions must not be presented as exact numerical replay of the original result tables.
+
+## Tracks that remain unavailable
+
+`t1`, `t2` and `t4` return prerequisite-only plans and refuse execution. The source archive lacks the external resources below and an approved manifest pinning their historical bytes. Supplying arbitrary files or calculating new hashes would not establish that provenance.
+
+- **Track 1:** GPL8490 probe annotation, AltumAge CpG-list data, the ComputAge 0.1.7 wheel's clock CSVs, and the CpG-to-gene map or its HM450/EPIC Infinium inputs.
+- **Track 2:** HM450 CGI/TSS annotation, GenAge and CellAge archives, CpG-to-gene map, and processed STRING gene edges.
+- **Track 4:** the Track 1 probe/annotation inputs, gene sets, benchmark matrix/sample metadata, and the ComputAge wheel's `BenchBSB_table.csv`; the frozen two-phase fit/save/reload verification must precede benchmark scoring.
+
+No third-party model code, closed historical training logs, pre-existing model weights, shared Data or cloud GPU provisioning is used by this launcher.
+
+## Validation
+
+Eighteen synthetic tests cover exact command plans, all 15 units, unsupported resources, invalid selections, shared-directory and symlink refusal, owned-directory resume, fresh retry folders, immutable receipts, interrupted receipt publication recovery, processed-input corruption, frozen-source tampering, and the CUDA gate. Real-package checks validate both immutable source copies, import each actual runner through `--help`, check original wrapper shell syntax, and recheck source bytes afterward. These checks do not claim a completed full Colab GPU training run.

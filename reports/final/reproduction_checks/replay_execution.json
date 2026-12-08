@@ -1,0 +1,22 @@
+{
+  "notebook_sha256": "801ddc9db3f44873385addc557a708ed3c129c417ec185d4d367f7baf99da0e9",
+  "status": "passed_authenticated_saved_result_replay_fresh_kernel",
+  "python": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/bin/python",
+  "delivered_code_cells": 14,
+  "verification_cells": 1,
+  "scope": "replay mode; local Linux fresh kernel, not Google Colab.",
+  "mode": "replay",
+  "documented_execution_copy_overrides": [
+    "RUN_MODE=replay",
+    "Hidden prompt obtains existing gh credential in memory; no credential literal recorded",
+    "FULL_WORK_DIR points to fresh execution-local path; START_FULL_TRAINING remains false"
+  ],
+  "elapsed_seconds": 76.38408479327336,
+  "notebook_unchanged": true,
+  "all_35_csvs_byte_identical": true,
+  "public_lesson_skipped": true,
+  "replay_receipt": "/tmp/cs224w_teaching_whz6emm3/private_replay_k9j81cya/saved_research_replay_1796772394869824749/execution_receipt.json",
+  "replay_receipt_sha256": "669d172ea0879298cefc033c8ae530a49584db0c9580d3a04c8fc7f35bf9006c",
+  "teaching_root": "/tmp/cs224w_teaching_whz6emm3",
+  "kernel_shutdown": true
+}

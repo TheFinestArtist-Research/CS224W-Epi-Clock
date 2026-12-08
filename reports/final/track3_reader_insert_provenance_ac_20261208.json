@@ -1,0 +1,264 @@
+{
+  "status": "reader_insert_ready_for_root_review",
+  "source_commit": "6758b83300e6d1497be5f8f714946d21373210ad",
+  "reader_sha256": "243f51d55ab9aeba68bdf2152af0d1f40fed1f565e249da911d7602aea0185d7",
+  "word_count": 172,
+  "word_count_definition": "Whitespace words after replacing Markdown links with labels and removing bold markers.",
+  "numeric_cells": [
+    {
+      "location": "paragraph1_cohort_mean",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/summary/selected_standalone_summary.csv",
+      "csv_line": 16,
+      "row_key": {
+        "track": "t3",
+        "family": "selected_standalone",
+        "block": "primary",
+        "arm": "mlp_S",
+        "metric": "score_cohort_mae"
+      },
+      "column": "unit_mean_mae",
+      "source_value": "3.54896893333",
+      "displayed_value": "3.549"
+    },
+    {
+      "location": "paragraph1_cohort_seed_sd",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/summary/selected_standalone_summary.csv",
+      "csv_line": 16,
+      "row_key": {
+        "track": "t3",
+        "family": "selected_standalone",
+        "block": "primary",
+        "arm": "mlp_S",
+        "metric": "score_cohort_mae"
+      },
+      "column": "seed_mean_sd",
+      "source_value": "0.695311923154",
+      "displayed_value": "0.695"
+    },
+    {
+      "location": "paragraph1_cohort_mean",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/summary/selected_standalone_summary.csv",
+      "csv_line": 4,
+      "row_key": {
+        "track": "t3",
+        "family": "selected_standalone",
+        "block": "baseline",
+        "arm": "enet",
+        "metric": "score_cohort_mae"
+      },
+      "column": "unit_mean_mae",
+      "source_value": "3.75917666667",
+      "displayed_value": "3.759"
+    },
+    {
+      "location": "paragraph1_cohort_seed_sd",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/summary/selected_standalone_summary.csv",
+      "csv_line": 4,
+      "row_key": {
+        "track": "t3",
+        "family": "selected_standalone",
+        "block": "baseline",
+        "arm": "enet",
+        "metric": "score_cohort_mae"
+      },
+      "column": "seed_mean_sd",
+      "source_value": "0.813359193002",
+      "displayed_value": "0.813"
+    },
+    {
+      "location": "paragraph1_cohort_mean",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/summary/selected_standalone_summary.csv",
+      "csv_line": 20,
+      "row_key": {
+        "track": "t3",
+        "family": "selected_standalone",
+        "block": "primary",
+        "arm": "gcn_S",
+        "metric": "score_cohort_mae"
+      },
+      "column": "unit_mean_mae",
+      "source_value": "3.75300853333",
+      "displayed_value": "3.753"
+    },
+    {
+      "location": "paragraph1_cohort_seed_sd",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/summary/selected_standalone_summary.csv",
+      "csv_line": 20,
+      "row_key": {
+        "track": "t3",
+        "family": "selected_standalone",
+        "block": "primary",
+        "arm": "gcn_S",
+        "metric": "score_cohort_mae"
+      },
+      "column": "seed_mean_sd",
+      "source_value": "0.611735038908",
+      "displayed_value": "0.612"
+    },
+    {
+      "location": "paragraph1_within_unit_pooled_mean",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/summary/selected_standalone_summary.csv",
+      "csv_line": 17,
+      "row_key": {
+        "track": "t3",
+        "family": "selected_standalone",
+        "block": "primary",
+        "arm": "mlp_S",
+        "metric": "score_pooled_mae"
+      },
+      "column": "unit_mean_mae",
+      "source_value": "3.12866946667",
+      "displayed_value": "3.129"
+    },
+    {
+      "location": "paragraph1_within_unit_pooled_mean",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/summary/selected_standalone_summary.csv",
+      "csv_line": 5,
+      "row_key": {
+        "track": "t3",
+        "family": "selected_standalone",
+        "block": "baseline",
+        "arm": "enet",
+        "metric": "score_pooled_mae"
+      },
+      "column": "unit_mean_mae",
+      "source_value": "3.2501188",
+      "displayed_value": "3.250"
+    },
+    {
+      "location": "paragraph1_within_unit_pooled_mean",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/summary/selected_standalone_summary.csv",
+      "csv_line": 21,
+      "row_key": {
+        "track": "t3",
+        "family": "selected_standalone",
+        "block": "primary",
+        "arm": "gcn_S",
+        "metric": "score_pooled_mae"
+      },
+      "column": "unit_mean_mae",
+      "source_value": "3.29808846667",
+      "displayed_value": "3.298"
+    },
+    {
+      "location": "paragraph2_cohort_blends",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/summary/blends_summary.csv",
+      "csv_line": 12,
+      "row_key": {
+        "track": "t3",
+        "family": "blends",
+        "mode": "val_selected",
+        "component": "mlp_S",
+        "metric": "score_cohort_mae"
+      },
+      "column": "unit_mean_mae",
+      "source_value": "3.49744133333",
+      "displayed_value": "3.497"
+    },
+    {
+      "location": "paragraph2_cohort_blends",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/summary/blends_summary.csv",
+      "csv_line": 20,
+      "row_key": {
+        "track": "t3",
+        "family": "blends",
+        "mode": "val_selected",
+        "component": "gcn_S",
+        "metric": "score_cohort_mae"
+      },
+      "column": "unit_mean_mae",
+      "source_value": "3.624979",
+      "displayed_value": "3.625"
+    },
+    {
+      "location": "paragraph2_cohort_blends",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/summary/blends_summary.csv",
+      "csv_line": 16,
+      "row_key": {
+        "track": "t3",
+        "family": "blends",
+        "mode": "fixed_50_50",
+        "component": "mlp_S",
+        "metric": "score_cohort_mae"
+      },
+      "column": "unit_mean_mae",
+      "source_value": "3.52673706667",
+      "displayed_value": "3.527"
+    },
+    {
+      "location": "paragraph2_cohort_blends",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/summary/blends_summary.csv",
+      "csv_line": 24,
+      "row_key": {
+        "track": "t3",
+        "family": "blends",
+        "mode": "fixed_50_50",
+        "component": "gcn_S",
+        "metric": "score_cohort_mae"
+      },
+      "column": "unit_mean_mae",
+      "source_value": "3.6108042",
+      "displayed_value": "3.611"
+    },
+    {
+      "location": "paragraph2_validation_selected_component_weight",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/paired/blend_metadata_summary.csv",
+      "csv_line": 4,
+      "row_key": {
+        "mode": "val_selected",
+        "component": "mlp_S"
+      },
+      "column": "mean_component_weight",
+      "source_value": "0.72000000000000008",
+      "displayed_value": "0.720"
+    },
+    {
+      "location": "paragraph2_validation_selected_component_weight",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/paired/blend_metadata_summary.csv",
+      "csv_line": 6,
+      "row_key": {
+        "mode": "val_selected",
+        "component": "gcn_S"
+      },
+      "column": "mean_component_weight",
+      "source_value": "0.67333333333333323",
+      "displayed_value": "0.673"
+    },
+    {
+      "location": "paragraph2_real_minus_rewired_fixed_blend",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/paired/paired_summary.csv",
+      "csv_line": 74,
+      "row_key": {
+        "track": "t3",
+        "arm": "blend_fixed_50_50__enet_plus_gcn_S",
+        "comparison_id": "blend_graph_controls__blend_fixed_50_50__enet_plus_gcn_S__minus__blend_fixed_50_50__enet_plus_gcn_rewired_S",
+        "metric": "score_cohort_mae"
+      },
+      "column": "unit_mean_difference_years",
+      "source_value": "-0.0012245999999999904",
+      "displayed_value": "-0.001"
+    }
+  ],
+  "source_files": {
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/summary/selected_standalone_summary.csv": "7588b60275d0cbe54fb7801db75dcefcce5b158edc64633861625c6d954b50d5",
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/summary/blends_summary.csv": "b7d9155511e7ccab41ec7378920a250096c49cc2edbeb96ac48989b4988b7770",
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/paired/blend_metadata_summary.csv": "1ac159cd5ec0ae3d413cb57b1b4d84b77c316d74a94572dfa8af122ca2acc5ec",
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/paired/paired_summary.csv": "6398c3712645dd1069f9ec2ef1efc08273808fd4be120c60cf4d03d3f6cfd146",
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/overnight_methods_ac_20261208.md": "7530f7c2ca0f795fed7ebc4f77ae1eac0481f9e331b589deb66d1aaac993b970",
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_results_insert_provenance_ac_20261208.json": "35984176f70cff77952da1b6093dbd804c7e047f7864fa6f6ca56bdb8eb05820",
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_results_tables_provenance_ac_20261208.json": "363ce0043adcd054b9c3a911e12c5fa7a1862f07cc6773ceb4215c1e97e8f192"
+  },
+  "count_sources": {
+    "15_units_three_fold_seeds_five_folds": {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/summary/completeness.json",
+      "sha256": "895d3ee291e19b1fc67536627374468c3ca3ab620c3928917da382705efde959"
+    },
+    "45_contrasts_per_scale": {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/paired/comparison_plan.json",
+      "sha256": "4f110fd40b14a9d54761ffb10f6d986016d93a23ecbe9f8de759aca1cce33826"
+    },
+    "four_graph_topologies_three_model_repetitions": "Frozen methods Track 3 paragraph; topology arms also enumerated in complete standalone summary."
+  },
+  "scope": "Complete 15 overlapping exploratory development units. Each displayed SD is across three five-fold seed means. Pooled means average within-unit pooled MAEs. Historical MLP remains separate; linear and neural searches differ. All controls and blend modes remain in linked complete tables. No new inferential claim, weight-optimality claim, outer-test result or scientific rerun.",
+  "writer_sha256": "c68585ddadf72eb6c0bba73a7d093870d034a5188867b9798be77950d2e9134b"
+}

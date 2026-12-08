@@ -1,0 +1,56 @@
+{
+  "status": "complete_locally_verified_not_google_colab",
+  "files": {
+    "notebooks/ac_final_reproduction_20261208.ipynb": {
+      "sha256": "09393ba69e7dac61a584dfef48c8910f04baee8d53c0ff815218f8c805d9361b",
+      "bytes": 48905
+    },
+    "notebooks/README_ac_final_reproduction_20261208.md": {
+      "sha256": "61518af0e775858498f73b1d987b3da3f5fe0cd9e343a2038b3709f066a65736",
+      "bytes": 8798
+    },
+    "notebooks/ac_research_replay_archive_20261208.ipynb": {
+      "sha256": "494a4991c140ccc8558f06f4c4a57faa723f51e85bc917f062d66e47ced4495c",
+      "bytes": 87419
+    }
+  },
+  "cells": 26,
+  "code_cells": 14,
+  "checks": {
+    "quick": {
+      "receipt_path": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_tutorial_revision_20261208/execution3/execution_receipt.json",
+      "status": "passed_default_real_data_fresh_kernel",
+      "elapsed_seconds": 19.80006384011358,
+      "notebook_sha256": "801ddc9db3f44873385addc557a708ed3c129c417ec185d4d367f7baf99da0e9"
+    },
+    "replay": {
+      "receipt_path": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_tutorial_revision_20261208/execution4/execution_receipt.json",
+      "status": "passed_authenticated_saved_result_replay_fresh_kernel",
+      "elapsed_seconds": 76.38408479327336,
+      "notebook_sha256": "801ddc9db3f44873385addc557a708ed3c129c417ec185d4d367f7baf99da0e9"
+    },
+    "full_plan": {
+      "receipt_path": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_tutorial_revision_20261208/execution7/execution_receipt.json",
+      "status": "passed_authenticated_full_plan_fresh_kernel",
+      "elapsed_seconds": 6.715122797060758,
+      "notebook_sha256": "09393ba69e7dac61a584dfef48c8910f04baee8d53c0ff815218f8c805d9361b"
+    }
+  },
+  "pin_only_change_receipt": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_tutorial_revision_20261208/final_pin_only_change_receipt.json",
+  "article_snippet_identity_receipt": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_tutorial_revision_20261208/snippets_guard_receipt_final.json",
+  "bootstrap_security_tests": 7,
+  "full_runner_safety_tests": 18,
+  "actual_google_colab_executed": false,
+  "full_research_training_executed_in_colab": false,
+  "unsupported_training_tracks": [
+    "t1",
+    "t2",
+    "t4"
+  ],
+  "supported_training_tracks": [
+    "t3",
+    "t3-rotations"
+  ],
+  "original_notebook_preserved_exactly": true,
+  "commit_push_upload_performed_by_this_agent": false
+}

@@ -1,0 +1,16 @@
+{
+  "status": "passed_four_loader_regressions",
+  "tests": 4,
+  "notebook_sha256": "19046bfa55e73635952f0ccca9e372d601943bb3e32805b5af4a3e74c52d760d",
+  "preserved_tested_notebook_sha256": "a443a3598d9c9bb494b75599d2b2a41388cc4fd6dfa5e5fcd00273b429925309",
+  "only_changed_cell": "submission-actual-clock-models",
+  "checks": [
+    "exact frozen classes load without creating pycache when sys.dont_write_bytecode is false",
+    "valid poisoned timestamp pyc ignored and unchanged",
+    "modified source rejected by external SHA",
+    "modified manifest rejected by external SHA"
+  ],
+  "exact_model_source_sha256_same_as_fresh_combined_run": "54dbf75a5d329046d5fec3c46cfc795c5b73c318c9251bd89ba9a00dad658086",
+  "full_fit_or_replay_repeated": false,
+  "test_script_sha256": "961ae709309cecb269977095765c41236fbb5572cc392e4fb91d3311445c46d4"
+}

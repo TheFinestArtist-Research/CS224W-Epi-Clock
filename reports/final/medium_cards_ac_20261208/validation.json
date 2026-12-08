@@ -1,0 +1,33 @@
+{
+  "source_article_unchanged": true,
+  "source_article_sha256": "f6dd7824cf1e2e5da61d34a4d20b00cb90631546755ba51b005476ba3cf30257",
+  "two_equations_exact": true,
+  "reproduction_command": "python reports/final/medium_cards_ac_20261208/generate_equation_cards.py --output-dir /tmp/cs224w-equation-card-reproduction",
+  "reproduction_exact_files": [
+    "equation_01_node_update.png",
+    "equation_01_node_update.svg",
+    "equation_01_node_update.tex",
+    "equation_01_node_update.caption.md",
+    "equation_02_readout_age.png",
+    "equation_02_readout_age.svg",
+    "equation_02_readout_age.tex",
+    "equation_02_readout_age.caption.md"
+  ],
+  "modified_source_rejected": true,
+  "visual_review": {
+    "method": "Assistant inspected both rendered cards with view_image at 740-pixel reading width",
+    "reading_width_px": 740,
+    "checks": [
+      "All symbols and punctuation legible",
+      "No cropped glyphs or overlapping text",
+      "Balanced parentheses and original mathematical expressions retained",
+      "White background and sufficient contrast"
+    ],
+    "passed": true
+  },
+  "provenance_sha256": "84b4e09e1a9ccf0fbf568ece09975c273ca9dd9d213e32130eae9429a7c295c7",
+  "export_guide_sha256": "c514fe553c43489dce83b0d62fc4bd582f3932f44b9684d8d3a463fc1a751f86",
+  "generator_sha256": "6a3cc60e820946cfe4cd3f08d74719efa55e4374c6a9d7767f23297fee3b74f2",
+  "no_article_or_ledger_edits": true,
+  "no_new_data_numbers_models_gpu_or_network_work": true
+}

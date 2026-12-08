@@ -1,0 +1,682 @@
+{
+  "status": "review_ready_not_integrated",
+  "source_commit": "6758b83300e6d1497be5f8f714946d21373210ad",
+  "first_outcome_read_after_observed_clock": "2026-12-08 05:11:59 PST",
+  "narrative_word_count": 526,
+  "narrative": [
+    {
+      "claim_id": "T3N01",
+      "text": "Track 3 completed all 15 predefined inner units: three fold seeds \u00d7 five folds. Each unit excludes its designated outer-test fold and separates fitting, validation and scoring cohorts inside the remaining data. The support MLP and four GCN graph arms received the same four learning-rate/weight-decay configurations and three model repetitions. Checkpoints and configuration choices used validation cohort-mean MAE. ElasticNet and Ridge retained their different linear searches; the historical pooled-selector MLP is a separate one-repetition reference. These are exploratory development comparisons on previously used cohorts."
+    },
+    {
+      "claim_id": "T3N02",
+      "text": "The tuned support MLP gave a mean of within-unit cohort-mean age MAEs of 3.549 years, compared with 3.759 for the in-run ElasticNet, 3.749 for Ridge, and 3.753 for the real support GCN. The MLP-minus-ElasticNet paired difference was -0.210 years, with lower error in 12/15 units. The historical MLP gave 3.635 years. Its comparison with the tuned ensemble changes both selection and fitting budget, so it does not isolate the validation metric."
+    },
+    {
+      "claim_id": "T3N03",
+      "text": "The real GCN\u2019s paired differences against rewired, ER and empty-edge GCNs were -0.060, -0.030 and -0.328 years, with lower error in 6/15, 9/15 and 9/15 units. Differences are arm minus reference, so negative favors the arm. Against the tuned MLP, the real GCN\u2019s difference was +0.204 years, with higher error in 11/15 units. The MLP is an alternative architecture; the within-GCN controls are the direct graph comparisons."
+    },
+    {
+      "claim_id": "T3N04",
+      "text": "Validation-weight EN+MLP and EN+real-GCN blends gave 3.497 and 3.625 years. Their fixed 50/50 counterparts gave 3.527 and 3.611 years. The GCN-blend-minus-MLP-blend differences were +0.128 and +0.084 years, respectively, with the GCN blend higher in 12/15 units in each mode. The validation-weight EN+MLP blend\u2019s difference from ElasticNet was -0.262 years, with lower error in 13/15 units."
+    },
+    {
+      "claim_id": "T3N05",
+      "text": "The fixed-weight rewired-GCN blend also had lower mean error than ElasticNet: 3.612 years, with a paired difference of -0.147 years. The real-GCN-minus-rewired-GCN blend differences were -0.077 years with validation weights and -0.001 with fixed 50/50 weights. The latter is a small descriptive mean difference, not an equivalence result. Both modes, every graph control, and the Ridge blends remain in the figures and complete tables."
+    },
+    {
+      "claim_id": "T3N06",
+      "text": "Mean validation-selected component weights were 0.720 for MLP and 0.673 for the real GCN; each had 0/15 zero-weight units. The companion retains all 180 unit/component/mode weight records. An independent replay also verified all 180 distinct Pearson/Spearman validation-error coefficients; their two blend-mode copies gave 360 passing comparisons, with none undefined. These are correlations of validation residuals, not scoring-row correlations. Nonzero weights and correlated errors do not by themselves establish graph-specific or biological complementarity, and the arithmetic audit does not certify weight optimality."
+    },
+    {
+      "claim_id": "T3N07",
+      "text": "The separate mean of within-unit pooled MAEs was 3.250 years for ElasticNet, 3.129 for the tuned MLP, and 3.298 for the real GCN. This is not a global pooled-sample estimate. The tables retain the original descriptive SD across 15 units, all three five-fold seed means and their separate SD, plus all 45 fixed paired contrasts on both scales. Overlapping units do not support independent-replicate confidence intervals or equivalence claims. Within this search space, the tuned MLP and its ElasticNet blends had lower mean errors than the corresponding real-GCN models; unselected candidate scores and the separately run five-rotation block supply no findings in this section."
+    }
+  ],
+  "numeric_cells": [
+    {
+      "location": "T3N02",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/summary/selected_standalone_summary.csv",
+      "csv_line": 16,
+      "row_key": {
+        "track": "t3",
+        "family": "selected_standalone",
+        "block": "primary",
+        "arm": "mlp_S",
+        "metric": "score_cohort_mae"
+      },
+      "column": "unit_mean_mae",
+      "source_value": "3.54896893333",
+      "displayed_value": "3.549"
+    },
+    {
+      "location": "T3N02",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/summary/selected_standalone_summary.csv",
+      "csv_line": 4,
+      "row_key": {
+        "track": "t3",
+        "family": "selected_standalone",
+        "block": "baseline",
+        "arm": "enet",
+        "metric": "score_cohort_mae"
+      },
+      "column": "unit_mean_mae",
+      "source_value": "3.75917666667",
+      "displayed_value": "3.759"
+    },
+    {
+      "location": "T3N02",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/summary/selected_standalone_summary.csv",
+      "csv_line": 8,
+      "row_key": {
+        "track": "t3",
+        "family": "selected_standalone",
+        "block": "baseline",
+        "arm": "ridge",
+        "metric": "score_cohort_mae"
+      },
+      "column": "unit_mean_mae",
+      "source_value": "3.7486916",
+      "displayed_value": "3.749"
+    },
+    {
+      "location": "T3N02",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/summary/selected_standalone_summary.csv",
+      "csv_line": 20,
+      "row_key": {
+        "track": "t3",
+        "family": "selected_standalone",
+        "block": "primary",
+        "arm": "gcn_S",
+        "metric": "score_cohort_mae"
+      },
+      "column": "unit_mean_mae",
+      "source_value": "3.75300853333",
+      "displayed_value": "3.753"
+    },
+    {
+      "location": "T3N02",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/paired/paired_summary.csv",
+      "csv_line": 6,
+      "row_key": {
+        "track": "t3",
+        "arm": "mlp_S",
+        "comparison_id": "standalone_vs_enet__mlp_S__minus__enet",
+        "metric": "score_cohort_mae"
+      },
+      "column": "unit_mean_difference_years",
+      "source_value": "-0.21020773333333334",
+      "displayed_value": "-0.210"
+    },
+    {
+      "location": "T3N02",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/paired/paired_summary.csv",
+      "csv_line": 6,
+      "row_key": {
+        "track": "t3",
+        "arm": "mlp_S",
+        "comparison_id": "standalone_vs_enet__mlp_S__minus__enet",
+        "metric": "score_cohort_mae"
+      },
+      "column": "wins",
+      "source_value": "12",
+      "displayed_value": "12"
+    },
+    {
+      "location": "T3N02",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/summary/selected_standalone_summary.csv",
+      "csv_line": 12,
+      "row_key": {
+        "track": "t3",
+        "family": "selected_standalone",
+        "block": "historical_ref",
+        "arm": "mlp_S_hist_pooled_rep0",
+        "metric": "score_cohort_mae"
+      },
+      "column": "unit_mean_mae",
+      "source_value": "3.63477866667",
+      "displayed_value": "3.635"
+    },
+    {
+      "location": "T3N03",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/paired/paired_summary.csv",
+      "csv_line": 16,
+      "row_key": {
+        "track": "t3",
+        "arm": "gcn_S",
+        "comparison_id": "standalone_graph_controls__gcn_S__minus__gcn_rewired_S",
+        "metric": "score_cohort_mae"
+      },
+      "column": "unit_mean_difference_years",
+      "source_value": "-0.060194533333333251",
+      "displayed_value": "-0.060"
+    },
+    {
+      "location": "T3N03",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/paired/paired_summary.csv",
+      "csv_line": 18,
+      "row_key": {
+        "track": "t3",
+        "arm": "gcn_S",
+        "comparison_id": "standalone_graph_controls__gcn_S__minus__gcn_er_S",
+        "metric": "score_cohort_mae"
+      },
+      "column": "unit_mean_difference_years",
+      "source_value": "-0.029510466666666672",
+      "displayed_value": "-0.030"
+    },
+    {
+      "location": "T3N03",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/paired/paired_summary.csv",
+      "csv_line": 20,
+      "row_key": {
+        "track": "t3",
+        "arm": "gcn_S",
+        "comparison_id": "standalone_graph_controls__gcn_S__minus__gcn_empty_S",
+        "metric": "score_cohort_mae"
+      },
+      "column": "unit_mean_difference_years",
+      "source_value": "-0.32839999999999997",
+      "displayed_value": "-0.328"
+    },
+    {
+      "location": "T3N03",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/paired/paired_summary.csv",
+      "csv_line": 16,
+      "row_key": {
+        "track": "t3",
+        "arm": "gcn_S",
+        "comparison_id": "standalone_graph_controls__gcn_S__minus__gcn_rewired_S",
+        "metric": "score_cohort_mae"
+      },
+      "column": "wins",
+      "source_value": "6",
+      "displayed_value": "6"
+    },
+    {
+      "location": "T3N03",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/paired/paired_summary.csv",
+      "csv_line": 18,
+      "row_key": {
+        "track": "t3",
+        "arm": "gcn_S",
+        "comparison_id": "standalone_graph_controls__gcn_S__minus__gcn_er_S",
+        "metric": "score_cohort_mae"
+      },
+      "column": "wins",
+      "source_value": "9",
+      "displayed_value": "9"
+    },
+    {
+      "location": "T3N03",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/paired/paired_summary.csv",
+      "csv_line": 20,
+      "row_key": {
+        "track": "t3",
+        "arm": "gcn_S",
+        "comparison_id": "standalone_graph_controls__gcn_S__minus__gcn_empty_S",
+        "metric": "score_cohort_mae"
+      },
+      "column": "wins",
+      "source_value": "9",
+      "displayed_value": "9"
+    },
+    {
+      "location": "T3N03",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/paired/paired_summary.csv",
+      "csv_line": 22,
+      "row_key": {
+        "track": "t3",
+        "arm": "gcn_S",
+        "comparison_id": "standalone_graph_controls__gcn_S__minus__mlp_S",
+        "metric": "score_cohort_mae"
+      },
+      "column": "unit_mean_difference_years",
+      "source_value": "0.2040396000000001",
+      "displayed_value": "+0.204"
+    },
+    {
+      "location": "T3N03",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/paired/paired_summary.csv",
+      "csv_line": 22,
+      "row_key": {
+        "track": "t3",
+        "arm": "gcn_S",
+        "comparison_id": "standalone_graph_controls__gcn_S__minus__mlp_S",
+        "metric": "score_cohort_mae"
+      },
+      "column": "losses",
+      "source_value": "11",
+      "displayed_value": "11"
+    },
+    {
+      "location": "T3N04",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/summary/blends_summary.csv",
+      "csv_line": 12,
+      "row_key": {
+        "track": "t3",
+        "family": "blends",
+        "mode": "val_selected",
+        "component": "mlp_S",
+        "metric": "score_cohort_mae"
+      },
+      "column": "unit_mean_mae",
+      "source_value": "3.49744133333",
+      "displayed_value": "3.497"
+    },
+    {
+      "location": "T3N04",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/summary/blends_summary.csv",
+      "csv_line": 20,
+      "row_key": {
+        "track": "t3",
+        "family": "blends",
+        "mode": "val_selected",
+        "component": "gcn_S",
+        "metric": "score_cohort_mae"
+      },
+      "column": "unit_mean_mae",
+      "source_value": "3.624979",
+      "displayed_value": "3.625"
+    },
+    {
+      "location": "T3N04",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/summary/blends_summary.csv",
+      "csv_line": 16,
+      "row_key": {
+        "track": "t3",
+        "family": "blends",
+        "mode": "fixed_50_50",
+        "component": "mlp_S",
+        "metric": "score_cohort_mae"
+      },
+      "column": "unit_mean_mae",
+      "source_value": "3.52673706667",
+      "displayed_value": "3.527"
+    },
+    {
+      "location": "T3N04",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/summary/blends_summary.csv",
+      "csv_line": 24,
+      "row_key": {
+        "track": "t3",
+        "family": "blends",
+        "mode": "fixed_50_50",
+        "component": "gcn_S",
+        "metric": "score_cohort_mae"
+      },
+      "column": "unit_mean_mae",
+      "source_value": "3.6108042",
+      "displayed_value": "3.611"
+    },
+    {
+      "location": "T3N04",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/paired/paired_summary.csv",
+      "csv_line": 32,
+      "row_key": {
+        "track": "t3",
+        "arm": "blend_val_selected__enet_plus_gcn_S",
+        "comparison_id": "blend_vs_matched_mlp_blend__blend_val_selected__enet_plus_gcn_S__minus__blend_val_selected__enet_plus_mlp_S",
+        "metric": "score_cohort_mae"
+      },
+      "column": "unit_mean_difference_years",
+      "source_value": "0.12753766666666669",
+      "displayed_value": "+0.128"
+    },
+    {
+      "location": "T3N04",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/paired/paired_summary.csv",
+      "csv_line": 60,
+      "row_key": {
+        "track": "t3",
+        "arm": "blend_fixed_50_50__enet_plus_gcn_S",
+        "comparison_id": "blend_vs_matched_mlp_blend__blend_fixed_50_50__enet_plus_gcn_S__minus__blend_fixed_50_50__enet_plus_mlp_S",
+        "metric": "score_cohort_mae"
+      },
+      "column": "unit_mean_difference_years",
+      "source_value": "0.084067133333333294",
+      "displayed_value": "+0.084"
+    },
+    {
+      "location": "T3N04",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/paired/paired_summary.csv",
+      "csv_line": 32,
+      "row_key": {
+        "track": "t3",
+        "arm": "blend_val_selected__enet_plus_gcn_S",
+        "comparison_id": "blend_vs_matched_mlp_blend__blend_val_selected__enet_plus_gcn_S__minus__blend_val_selected__enet_plus_mlp_S",
+        "metric": "score_cohort_mae"
+      },
+      "column": "losses",
+      "source_value": "12",
+      "displayed_value": "12"
+    },
+    {
+      "location": "T3N04",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/paired/paired_summary.csv",
+      "csv_line": 28,
+      "row_key": {
+        "track": "t3",
+        "arm": "blend_val_selected__enet_plus_mlp_S",
+        "comparison_id": "blend_vs_enet__blend_val_selected__enet_plus_mlp_S__minus__enet",
+        "metric": "score_cohort_mae"
+      },
+      "column": "unit_mean_difference_years",
+      "source_value": "-0.26173533333333332",
+      "displayed_value": "-0.262"
+    },
+    {
+      "location": "T3N04",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/paired/paired_summary.csv",
+      "csv_line": 28,
+      "row_key": {
+        "track": "t3",
+        "arm": "blend_val_selected__enet_plus_mlp_S",
+        "comparison_id": "blend_vs_enet__blend_val_selected__enet_plus_mlp_S__minus__enet",
+        "metric": "score_cohort_mae"
+      },
+      "column": "wins",
+      "source_value": "13",
+      "displayed_value": "13"
+    },
+    {
+      "location": "T3N04",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/paired/paired_summary.csv",
+      "csv_line": 60,
+      "row_key": {
+        "track": "t3",
+        "arm": "blend_fixed_50_50__enet_plus_gcn_S",
+        "comparison_id": "blend_vs_matched_mlp_blend__blend_fixed_50_50__enet_plus_gcn_S__minus__blend_fixed_50_50__enet_plus_mlp_S",
+        "metric": "score_cohort_mae"
+      },
+      "column": "losses",
+      "source_value": "12",
+      "displayed_value": "12"
+    },
+    {
+      "location": "T3N04",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/paired/paired_summary.csv",
+      "csv_line": 32,
+      "row_key": {
+        "track": "t3",
+        "arm": "blend_val_selected__enet_plus_gcn_S",
+        "comparison_id": "blend_vs_matched_mlp_blend__blend_val_selected__enet_plus_gcn_S__minus__blend_val_selected__enet_plus_mlp_S",
+        "metric": "score_cohort_mae"
+      },
+      "column": "losses",
+      "source_value": "12",
+      "displayed_value": "12"
+    },
+    {
+      "location": "T3N05",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/summary/blends_summary.csv",
+      "csv_line": 32,
+      "row_key": {
+        "track": "t3",
+        "family": "blends",
+        "mode": "fixed_50_50",
+        "component": "gcn_rewired_S",
+        "metric": "score_cohort_mae"
+      },
+      "column": "unit_mean_mae",
+      "source_value": "3.6120288",
+      "displayed_value": "3.612"
+    },
+    {
+      "location": "T3N05",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/paired/paired_summary.csv",
+      "csv_line": 62,
+      "row_key": {
+        "track": "t3",
+        "arm": "blend_fixed_50_50__enet_plus_gcn_rewired_S",
+        "comparison_id": "blend_vs_enet__blend_fixed_50_50__enet_plus_gcn_rewired_S__minus__enet",
+        "metric": "score_cohort_mae"
+      },
+      "column": "unit_mean_difference_years",
+      "source_value": "-0.14714786666666665",
+      "displayed_value": "-0.147"
+    },
+    {
+      "location": "T3N05",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/paired/paired_summary.csv",
+      "csv_line": 46,
+      "row_key": {
+        "track": "t3",
+        "arm": "blend_val_selected__enet_plus_gcn_S",
+        "comparison_id": "blend_graph_controls__blend_val_selected__enet_plus_gcn_S__minus__blend_val_selected__enet_plus_gcn_rewired_S",
+        "metric": "score_cohort_mae"
+      },
+      "column": "unit_mean_difference_years",
+      "source_value": "-0.077067599999999986",
+      "displayed_value": "-0.077"
+    },
+    {
+      "location": "T3N05",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/paired/paired_summary.csv",
+      "csv_line": 74,
+      "row_key": {
+        "track": "t3",
+        "arm": "blend_fixed_50_50__enet_plus_gcn_S",
+        "comparison_id": "blend_graph_controls__blend_fixed_50_50__enet_plus_gcn_S__minus__blend_fixed_50_50__enet_plus_gcn_rewired_S",
+        "metric": "score_cohort_mae"
+      },
+      "column": "unit_mean_difference_years",
+      "source_value": "-0.0012245999999999904",
+      "displayed_value": "-0.001"
+    },
+    {
+      "location": "T3N06",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/paired/blend_metadata_summary.csv",
+      "csv_line": 4,
+      "row_key": {
+        "mode": "val_selected",
+        "component": "mlp_S"
+      },
+      "column": "mean_component_weight",
+      "source_value": "0.72000000000000008",
+      "displayed_value": "0.720"
+    },
+    {
+      "location": "T3N06",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/paired/blend_metadata_summary.csv",
+      "csv_line": 6,
+      "row_key": {
+        "mode": "val_selected",
+        "component": "gcn_S"
+      },
+      "column": "mean_component_weight",
+      "source_value": "0.67333333333333323",
+      "displayed_value": "0.673"
+    },
+    {
+      "location": "T3N06",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/paired/blend_metadata_summary.csv",
+      "csv_line": 4,
+      "row_key": {
+        "mode": "val_selected",
+        "component": "mlp_S"
+      },
+      "column": "zero_weight_count",
+      "source_value": "0",
+      "displayed_value": "0"
+    },
+    {
+      "location": "T3N06",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/paired/blend_metadata_summary.csv",
+      "csv_line": 6,
+      "row_key": {
+        "mode": "val_selected",
+        "component": "gcn_S"
+      },
+      "column": "zero_weight_count",
+      "source_value": "0",
+      "displayed_value": "0"
+    },
+    {
+      "location": "T3N06",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/paired/blend_metadata_summary.csv",
+      "csv_line": 4,
+      "row_key": {
+        "mode": "val_selected",
+        "component": "mlp_S"
+      },
+      "column": "zero_weight_count",
+      "source_value": "0",
+      "displayed_value": "0"
+    },
+    {
+      "location": "T3N07",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/summary/selected_standalone_summary.csv",
+      "csv_line": 5,
+      "row_key": {
+        "track": "t3",
+        "family": "selected_standalone",
+        "block": "baseline",
+        "arm": "enet",
+        "metric": "score_pooled_mae"
+      },
+      "column": "unit_mean_mae",
+      "source_value": "3.2501188",
+      "displayed_value": "3.250"
+    },
+    {
+      "location": "T3N07",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/summary/selected_standalone_summary.csv",
+      "csv_line": 17,
+      "row_key": {
+        "track": "t3",
+        "family": "selected_standalone",
+        "block": "primary",
+        "arm": "mlp_S",
+        "metric": "score_pooled_mae"
+      },
+      "column": "unit_mean_mae",
+      "source_value": "3.12866946667",
+      "displayed_value": "3.129"
+    },
+    {
+      "location": "T3N07",
+      "source_path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/summary/selected_standalone_summary.csv",
+      "csv_line": 21,
+      "row_key": {
+        "track": "t3",
+        "family": "selected_standalone",
+        "block": "primary",
+        "arm": "gcn_S",
+        "metric": "score_pooled_mae"
+      },
+      "column": "unit_mean_mae",
+      "source_value": "3.29808846667",
+      "displayed_value": "3.298"
+    }
+  ],
+  "table_numeric_ledger": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_results_tables_provenance_ac_20261208.json",
+  "table_numeric_cells": 1608,
+  "source_files": {
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/report_execution_receipt.json": {
+      "sha256": "edb414c9d12c3b0caec4ebcf4e46f9250bf5c666d4fa35b4a2a19c5dc16c77b9",
+      "bytes": 785
+    },
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/summary_generation_receipt.json": {
+      "sha256": "9f34dab430d434e2b7a5f63f735f2866e5677f7b7ab61a0aeecf182b9e51ec7d",
+      "bytes": 1196
+    },
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/figures/provenance.json": {
+      "sha256": "da9ae8bfae069083ca01669cd6ad39d289da5fa82cbc2c527cd35dc18cd656a8",
+      "bytes": 9529
+    },
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/paired/receipt.json": {
+      "sha256": "45caf6ad1376abf9e50a664d56337061f65759b34b2e8ebc4036ae1c3cdc9ba2",
+      "bytes": 1406
+    },
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/correlations/receipt.json": {
+      "sha256": "a87489abe61c4510753af4fcf07be65a02aed71db9972ee80d2c12e0240ee4a1",
+      "bytes": 398
+    },
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/summary/selected_standalone_summary.csv": {
+      "sha256": "7588b60275d0cbe54fb7801db75dcefcce5b158edc64633861625c6d954b50d5",
+      "bytes": 7351
+    },
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/summary/blends_summary.csv": {
+      "sha256": "b7d9155511e7ccab41ec7378920a250096c49cc2edbeb96ac48989b4988b7770",
+      "bytes": 12216
+    },
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/paired/paired_summary.csv": {
+      "sha256": "6398c3712645dd1069f9ec2ef1efc08273808fd4be120c60cf4d03d3f6cfd146",
+      "bytes": 39868
+    },
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/paired/blend_metadata_summary.csv": {
+      "sha256": "1ac159cd5ec0ae3d413cb57b1b4d84b77c316d74a94572dfa8af122ca2acc5ec",
+      "bytes": 2516
+    },
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/correlations/comparisons.csv": {
+      "sha256": "e60feb6b9ce9006a82988ea763ab041885f88587dd2faf59cafec4ee53ef275e",
+      "bytes": 42748
+    },
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/paired/blend_metadata_units.csv": {
+      "sha256": "436e9a525848c43c2a9a1cccc402ced7959a1cd6f1f137b45d7b5dd9469376f9",
+      "bytes": 38488
+    },
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/paired/comparison_plan.json": {
+      "sha256": "4f110fd40b14a9d54761ffb10f6d986016d93a23ecbe9f8de759aca1cce33826",
+      "bytes": 12634
+    },
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/summary/completeness.json": {
+      "sha256": "895d3ee291e19b1fc67536627374468c3ca3ab620c3928917da382705efde959",
+      "bytes": 154
+    },
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/correlations/audit.json": {
+      "sha256": "2c70fdbf06837d9676bf49ca671fb7c31e8fed2c8726d3cc1916e13ebfdeb9e5",
+      "bytes": 34878
+    },
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_results_tables_provenance_ac_20261208.json": {
+      "sha256": "363ce0043adcd054b9c3a911e12c5fa7a1862f07cc6773ceb4215c1e97e8f192",
+      "bytes": 928328
+    },
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/overnight_methods_ac_20261208.md": {
+      "sha256": "7530f7c2ca0f795fed7ebc4f77ae1eac0481f9e331b589deb66d1aaac993b970",
+      "bytes": 14104
+    }
+  },
+  "output_files": {
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_results_insert_ac_20261208.md": {
+      "sha256": "b3eb8c1aa32138b53f288bb9ea227432047fd5283163027ce8b493cdfbbff80c",
+      "bytes": 7213
+    },
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_results_tables_ac_20261208.md": {
+      "sha256": "e2dc41d5d00c8f557302260337a214df397f53861fcb6d166b10fde63ab598af",
+      "bytes": 25417
+    },
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/cohort_tables_for_insert.md": {
+      "sha256": "38babc075d12393f64097ee3aa9fbf68a23489d243edb8f14c3183d68b13837a",
+      "bytes": 2383
+    }
+  },
+  "count_sources": {
+    "15units_3seeds_5folds": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/summary/completeness.json",
+    "four_configs_three_model_reps": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/overnight_methods_ac_20261208.md",
+    "45contrasts": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/paired/comparison_plan.json",
+    "180weight_records": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/paired/blend_metadata_units.csv",
+    "360comparisons_180unique_coefficients_none_undefined": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/correlations/audit.json"
+  },
+  "scope": "Complete selected standalone/blend scoring endpoints on15overlapping development units. Correlations use only validation residuals. No fitting or selection changed.",
+  "difference_direction": "MAE(arm)-MAE(reference); negative favors the arm",
+  "dispersion": "15-unitSD and3seed-meanSD are descriptive; neither supports inference",
+  "methods_pointers": [
+    {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/overnight_methods_ac_20261208.md",
+      "paragraph_starts": [
+        "Development comparisons use",
+        "The roles are disjoint",
+        "[Track 3]",
+        "Retain the manifest"
+      ]
+    }
+  ],
+  "visual_review": "All four supplied figures inspected at700px; all labels and legends legible and no clipping; all12original figure/caption hashes match provenance.",
+  "formatter": {
+    "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/track3_reporting_20261208/write_track3_insert.py",
+    "sha256": "6edbd13cc995daa7e08e080853f1e85976c4d54355fd2a21d3823adce169ac10"
+  },
+  "wording_cleanup": "Clarified that the inserted table uses the cohort-mean scale and its pooled counterpart is in the companion; numerical cells unchanged."
+}

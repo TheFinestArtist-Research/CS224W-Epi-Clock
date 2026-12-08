@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "status": "complete",
+  "synthetic_preview": false,
+  "source_commit": "363fc6fae82aa314535f9b05781040e1be97c1f7",
+  "reporter_sha256": "97d4563b3bf1549ba565721a9387234086e3a23fef6e69dd732aa9ad65028d9d",
+  "input_manifest_sha256": "f87ebe811cbbc37ffbc57f1c4429959c70cd4948a3bfd2c460e6d197559af2a9",
+  "input_manifest": {
+    "schema_version": 1,
+    "collection_directory": "/home/anna_intercellular_ai/DBDS/agent_exchange/run_artifacts/codex_track4_20261208_363fc6f/collected/worker4_t4_score_s012",
+    "collection_receipt_sha256": "a4e4b28c936aa11dc2846d5b473e8853d3a8f9ea9a7c2b6f76ff4b25a0ddd74e",
+    "plan_sha256": "3f39590bb4257173fbe1282319bb249a00405b499a55c765f342da8ea93f44a4",
+    "fit_manifest_sha256": "f973806c53369433b1214459c347661e1251a82587689c678116b8e191570be3",
+    "metadata": {
+      "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/run_artifacts/codex_track4_20261208_363fc6f/audit_inputs/bench_common_samples.tsv",
+      "sha256": "5130db5f2424354b0575a2fcc4ce92f12ff2658e53077c41dddcf1ba55b9912d"
+    },
+    "age_audit": {
+      "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/run_artifacts/codex_track4_20261208_363fc6f/age_audit.json",
+      "sha256": "1f0a4f06b3800458d2a5c39d123e732b6df00c36687ff31b8d7f3666acceed4c"
+    },
+    "aa_audit": {
+      "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/run_artifacts/codex_track4_20261208_363fc6f/aa_audit.json",
+      "sha256": "c44d73c43a7f3a298503c2c91d002b602d176a056322a5beafe99db0c4fba509"
+    },
+    "task_member": {
+      "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/run_artifacts/codex_track4_20261208_363fc6f/audit_inputs/BenchBSB_table.csv",
+      "sha256": "2684a81b2bb5e98cb21149031377ba5056a01a5e354fce344c742286818e6c06"
+    }
+  },
+  "collector_sha256": "99d4279c420ccb3529a21a37a5d4425b2cf9dbf3d2280534845ffe224f87c14c",
+  "age_auditor_sha256": "38b9fea799b1db54ffd1f07fe3e582b70d330058af306d2f97b997b2aaaf2526",
+  "aa_auditor_sha256": "4c223af30b658ddde74d1de79a7664d61eeaa6215c8d4dbc832d69fb67c6bd0b",
+  "n_clocks": 19,
+  "n_imputers": 13,
+  "n_fit_seeds": 3,
+  "aa_composite_reported": true,
+  "source_tables_parsed": [
+    "/home/anna_intercellular_ai/DBDS/agent_exchange/run_artifacts/codex_track4_20261208_363fc6f/collected/worker4_t4_score_s012/results/benchmark_ac_track4_score_codex_20261208/hc_by_study_seed.csv",
+    "/home/anna_intercellular_ai/DBDS/agent_exchange/run_artifacts/codex_track4_20261208_363fc6f/collected/worker4_t4_score_s012/results/benchmark_ac_track4_score_codex_20261208/native_27k_hc_by_study.csv",
+    "/home/anna_intercellular_ai/DBDS/agent_exchange/run_artifacts/codex_track4_20261208_363fc6f/collected/worker4_t4_score_s012/results/benchmark_ac_track4_score_codex_20261208/scores.csv"
+  ],
+  "limits": "Exploratory external transfer after prior P9 benchmark exposure. Three fit seeds use the same external samples/studies and are not three independent benchmark datasets. Seed SD (ddof=1) describes fitting/split variability, not uncertainty over studies or a confidence interval. No ranking, inferential comparison, biological/clinical validation, model-inference replay, or enrichment claim is made. Collection and approved audit reports authenticate input identity within the operator's trust boundary; they do not prove execution history.",
+  "output_sha256": {
+    "hc_study_seed_mae.csv": "d29f6f4c82f2149b31efd41c715272c3e28daaf9fc969f69d64bcc6384f03c03",
+    "hc_per_seed.csv": "7e763b49d2562caecd74bc51f187f924555de0fa6eeff3f906e0166551724ec3",
+    "hc_summary.csv": "ffcbf722718b1c5ca83969b0ef6d526e7b74ac8b791ed3e411143a2bbabd3ffa",
+    "hc_paired_summary.csv": "d1019ec0a2059f575e0b38c419088c45323a78d069b461a5d4ac8683d167ea6b",
+    "hc_paired_studies.csv": "e3b2db9ff6c595ea039a4d1e6c560239b4b9c69047ae895b94b4fb4ae654ee1a",
+    "native_per_seed.csv": "8dc33fc6f68932805f0393f0fac9fa830544a026540563b952991d1f1cd571e1",
+    "native_summary.csv": "e9ddb5acd08fa81f51e93bf30a217db38f4b722799d5b61d97f64446b7e4a762",
+    "aa_composite_per_seed.csv": "51f10a4e91b5c84d7e7d2d293d8bc5d88c5ebdcafb20a93fc028b58bc0e8bb2b",
+    "aa_composite_summary.csv": "f47d9fba13150a4c04960403607ae752ea8bac474835f104a11291419c9dbf7a",
+    "hc_study_equal_mae.png": "3ae29206b70daf02f68eed85fdea93edb3085e04d8723abfd62634dfc86e6968",
+    "hc_study_equal_mae.svg": "996e25739c287a02c20aea079edb2ad27a6cb2a878739538c4dbbf50d4091d6f",
+    "native_study_equal_mae.png": "e1c04f789b38dc3b41a45c16b1227cce355d0bbaede7c66a9d991b188a1a6e51",
+    "native_study_equal_mae.svg": "ec5ceea34ece80f0d2cf47ae15f0389024764f458b2f3d834d256eefeb385623",
+    "hc_pooled_sample_mae.png": "647433c6b52d15bc40c3cb093ba318731fa61b811395e371588401c749b04234",
+    "hc_pooled_sample_mae.svg": "b00d0bede85a51048911ff9c77f9facb598c258e3109fe39d0e1061fa49fe047",
+    "native_pooled_sample_mae.png": "014923bfdd78c46e2dac4370c86feba3140340bf12a0c9ae619582a02ec0c280",
+    "native_pooled_sample_mae.svg": "5525a3da6864bad1882b562c6f461c7259740c189f5373f0370f19760204b91e",
+    "captions.json": "67ffd12561b1c7774ca9b38f890e8cd7863c9a7c35c079223936b1f77251869d",
+    "comparison_plan.json": "43d81c67ffeff6b79a31e95714598994b62a25adc3ec8d03eb85c1027eae22b0"
+  }
+}

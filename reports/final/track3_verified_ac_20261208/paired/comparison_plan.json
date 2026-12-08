@@ -1,0 +1,317 @@
+[
+  {
+    "comparison_id": "standalone_vs_enet__ridge__minus__enet",
+    "comparison_family": "standalone_vs_enet",
+    "arm": "ridge",
+    "reference": "enet",
+    "note": ""
+  },
+  {
+    "comparison_id": "historical_vs_enet__mlp_S_hist_pooled_rep0__minus__enet",
+    "comparison_family": "historical_vs_enet",
+    "arm": "mlp_S_hist_pooled_rep0",
+    "reference": "enet",
+    "note": "Historical pooled-validation selector, one repetition."
+  },
+  {
+    "comparison_id": "standalone_vs_enet__mlp_S__minus__enet",
+    "comparison_family": "standalone_vs_enet",
+    "arm": "mlp_S",
+    "reference": "enet",
+    "note": ""
+  },
+  {
+    "comparison_id": "standalone_vs_enet__gcn_S__minus__enet",
+    "comparison_family": "standalone_vs_enet",
+    "arm": "gcn_S",
+    "reference": "enet",
+    "note": ""
+  },
+  {
+    "comparison_id": "standalone_vs_enet__gcn_rewired_S__minus__enet",
+    "comparison_family": "standalone_vs_enet",
+    "arm": "gcn_rewired_S",
+    "reference": "enet",
+    "note": ""
+  },
+  {
+    "comparison_id": "standalone_vs_enet__gcn_er_S__minus__enet",
+    "comparison_family": "standalone_vs_enet",
+    "arm": "gcn_er_S",
+    "reference": "enet",
+    "note": ""
+  },
+  {
+    "comparison_id": "standalone_vs_enet__gcn_empty_S__minus__enet",
+    "comparison_family": "standalone_vs_enet",
+    "arm": "gcn_empty_S",
+    "reference": "enet",
+    "note": ""
+  },
+  {
+    "comparison_id": "standalone_graph_controls__gcn_S__minus__gcn_rewired_S",
+    "comparison_family": "standalone_graph_controls",
+    "arm": "gcn_S",
+    "reference": "gcn_rewired_S",
+    "note": ""
+  },
+  {
+    "comparison_id": "standalone_graph_controls__gcn_S__minus__gcn_er_S",
+    "comparison_family": "standalone_graph_controls",
+    "arm": "gcn_S",
+    "reference": "gcn_er_S",
+    "note": ""
+  },
+  {
+    "comparison_id": "standalone_graph_controls__gcn_S__minus__gcn_empty_S",
+    "comparison_family": "standalone_graph_controls",
+    "arm": "gcn_S",
+    "reference": "gcn_empty_S",
+    "note": ""
+  },
+  {
+    "comparison_id": "standalone_graph_controls__gcn_S__minus__mlp_S",
+    "comparison_family": "standalone_graph_controls",
+    "arm": "gcn_S",
+    "reference": "mlp_S",
+    "note": ""
+  },
+  {
+    "comparison_id": "blend_vs_enet__blend_val_selected__enet_plus_ridge__minus__enet",
+    "comparison_family": "blend_vs_enet",
+    "arm": "blend_val_selected__enet_plus_ridge",
+    "reference": "enet",
+    "note": ""
+  },
+  {
+    "comparison_id": "blend_vs_matched_mlp_blend__blend_val_selected__enet_plus_ridge__minus__blend_val_selected__enet_plus_mlp_S",
+    "comparison_family": "blend_vs_matched_mlp_blend",
+    "arm": "blend_val_selected__enet_plus_ridge",
+    "reference": "blend_val_selected__enet_plus_mlp_S",
+    "note": ""
+  },
+  {
+    "comparison_id": "blend_vs_enet__blend_val_selected__enet_plus_mlp_S__minus__enet",
+    "comparison_family": "blend_vs_enet",
+    "arm": "blend_val_selected__enet_plus_mlp_S",
+    "reference": "enet",
+    "note": ""
+  },
+  {
+    "comparison_id": "blend_vs_enet__blend_val_selected__enet_plus_gcn_S__minus__enet",
+    "comparison_family": "blend_vs_enet",
+    "arm": "blend_val_selected__enet_plus_gcn_S",
+    "reference": "enet",
+    "note": ""
+  },
+  {
+    "comparison_id": "blend_vs_matched_mlp_blend__blend_val_selected__enet_plus_gcn_S__minus__blend_val_selected__enet_plus_mlp_S",
+    "comparison_family": "blend_vs_matched_mlp_blend",
+    "arm": "blend_val_selected__enet_plus_gcn_S",
+    "reference": "blend_val_selected__enet_plus_mlp_S",
+    "note": ""
+  },
+  {
+    "comparison_id": "blend_vs_enet__blend_val_selected__enet_plus_gcn_rewired_S__minus__enet",
+    "comparison_family": "blend_vs_enet",
+    "arm": "blend_val_selected__enet_plus_gcn_rewired_S",
+    "reference": "enet",
+    "note": ""
+  },
+  {
+    "comparison_id": "blend_vs_matched_mlp_blend__blend_val_selected__enet_plus_gcn_rewired_S__minus__blend_val_selected__enet_plus_mlp_S",
+    "comparison_family": "blend_vs_matched_mlp_blend",
+    "arm": "blend_val_selected__enet_plus_gcn_rewired_S",
+    "reference": "blend_val_selected__enet_plus_mlp_S",
+    "note": ""
+  },
+  {
+    "comparison_id": "blend_vs_enet__blend_val_selected__enet_plus_gcn_er_S__minus__enet",
+    "comparison_family": "blend_vs_enet",
+    "arm": "blend_val_selected__enet_plus_gcn_er_S",
+    "reference": "enet",
+    "note": ""
+  },
+  {
+    "comparison_id": "blend_vs_matched_mlp_blend__blend_val_selected__enet_plus_gcn_er_S__minus__blend_val_selected__enet_plus_mlp_S",
+    "comparison_family": "blend_vs_matched_mlp_blend",
+    "arm": "blend_val_selected__enet_plus_gcn_er_S",
+    "reference": "blend_val_selected__enet_plus_mlp_S",
+    "note": ""
+  },
+  {
+    "comparison_id": "blend_vs_enet__blend_val_selected__enet_plus_gcn_empty_S__minus__enet",
+    "comparison_family": "blend_vs_enet",
+    "arm": "blend_val_selected__enet_plus_gcn_empty_S",
+    "reference": "enet",
+    "note": ""
+  },
+  {
+    "comparison_id": "blend_vs_matched_mlp_blend__blend_val_selected__enet_plus_gcn_empty_S__minus__blend_val_selected__enet_plus_mlp_S",
+    "comparison_family": "blend_vs_matched_mlp_blend",
+    "arm": "blend_val_selected__enet_plus_gcn_empty_S",
+    "reference": "blend_val_selected__enet_plus_mlp_S",
+    "note": ""
+  },
+  {
+    "comparison_id": "blend_graph_controls__blend_val_selected__enet_plus_gcn_S__minus__blend_val_selected__enet_plus_gcn_rewired_S",
+    "comparison_family": "blend_graph_controls",
+    "arm": "blend_val_selected__enet_plus_gcn_S",
+    "reference": "blend_val_selected__enet_plus_gcn_rewired_S",
+    "note": ""
+  },
+  {
+    "comparison_id": "blend_graph_controls__blend_val_selected__enet_plus_gcn_S__minus__blend_val_selected__enet_plus_gcn_er_S",
+    "comparison_family": "blend_graph_controls",
+    "arm": "blend_val_selected__enet_plus_gcn_S",
+    "reference": "blend_val_selected__enet_plus_gcn_er_S",
+    "note": ""
+  },
+  {
+    "comparison_id": "blend_graph_controls__blend_val_selected__enet_plus_gcn_S__minus__blend_val_selected__enet_plus_gcn_empty_S",
+    "comparison_family": "blend_graph_controls",
+    "arm": "blend_val_selected__enet_plus_gcn_S",
+    "reference": "blend_val_selected__enet_plus_gcn_empty_S",
+    "note": ""
+  },
+  {
+    "comparison_id": "blend_vs_enet__blend_fixed_50_50__enet_plus_ridge__minus__enet",
+    "comparison_family": "blend_vs_enet",
+    "arm": "blend_fixed_50_50__enet_plus_ridge",
+    "reference": "enet",
+    "note": ""
+  },
+  {
+    "comparison_id": "blend_vs_matched_mlp_blend__blend_fixed_50_50__enet_plus_ridge__minus__blend_fixed_50_50__enet_plus_mlp_S",
+    "comparison_family": "blend_vs_matched_mlp_blend",
+    "arm": "blend_fixed_50_50__enet_plus_ridge",
+    "reference": "blend_fixed_50_50__enet_plus_mlp_S",
+    "note": ""
+  },
+  {
+    "comparison_id": "blend_vs_enet__blend_fixed_50_50__enet_plus_mlp_S__minus__enet",
+    "comparison_family": "blend_vs_enet",
+    "arm": "blend_fixed_50_50__enet_plus_mlp_S",
+    "reference": "enet",
+    "note": ""
+  },
+  {
+    "comparison_id": "blend_vs_enet__blend_fixed_50_50__enet_plus_gcn_S__minus__enet",
+    "comparison_family": "blend_vs_enet",
+    "arm": "blend_fixed_50_50__enet_plus_gcn_S",
+    "reference": "enet",
+    "note": ""
+  },
+  {
+    "comparison_id": "blend_vs_matched_mlp_blend__blend_fixed_50_50__enet_plus_gcn_S__minus__blend_fixed_50_50__enet_plus_mlp_S",
+    "comparison_family": "blend_vs_matched_mlp_blend",
+    "arm": "blend_fixed_50_50__enet_plus_gcn_S",
+    "reference": "blend_fixed_50_50__enet_plus_mlp_S",
+    "note": ""
+  },
+  {
+    "comparison_id": "blend_vs_enet__blend_fixed_50_50__enet_plus_gcn_rewired_S__minus__enet",
+    "comparison_family": "blend_vs_enet",
+    "arm": "blend_fixed_50_50__enet_plus_gcn_rewired_S",
+    "reference": "enet",
+    "note": ""
+  },
+  {
+    "comparison_id": "blend_vs_matched_mlp_blend__blend_fixed_50_50__enet_plus_gcn_rewired_S__minus__blend_fixed_50_50__enet_plus_mlp_S",
+    "comparison_family": "blend_vs_matched_mlp_blend",
+    "arm": "blend_fixed_50_50__enet_plus_gcn_rewired_S",
+    "reference": "blend_fixed_50_50__enet_plus_mlp_S",
+    "note": ""
+  },
+  {
+    "comparison_id": "blend_vs_enet__blend_fixed_50_50__enet_plus_gcn_er_S__minus__enet",
+    "comparison_family": "blend_vs_enet",
+    "arm": "blend_fixed_50_50__enet_plus_gcn_er_S",
+    "reference": "enet",
+    "note": ""
+  },
+  {
+    "comparison_id": "blend_vs_matched_mlp_blend__blend_fixed_50_50__enet_plus_gcn_er_S__minus__blend_fixed_50_50__enet_plus_mlp_S",
+    "comparison_family": "blend_vs_matched_mlp_blend",
+    "arm": "blend_fixed_50_50__enet_plus_gcn_er_S",
+    "reference": "blend_fixed_50_50__enet_plus_mlp_S",
+    "note": ""
+  },
+  {
+    "comparison_id": "blend_vs_enet__blend_fixed_50_50__enet_plus_gcn_empty_S__minus__enet",
+    "comparison_family": "blend_vs_enet",
+    "arm": "blend_fixed_50_50__enet_plus_gcn_empty_S",
+    "reference": "enet",
+    "note": ""
+  },
+  {
+    "comparison_id": "blend_vs_matched_mlp_blend__blend_fixed_50_50__enet_plus_gcn_empty_S__minus__blend_fixed_50_50__enet_plus_mlp_S",
+    "comparison_family": "blend_vs_matched_mlp_blend",
+    "arm": "blend_fixed_50_50__enet_plus_gcn_empty_S",
+    "reference": "blend_fixed_50_50__enet_plus_mlp_S",
+    "note": ""
+  },
+  {
+    "comparison_id": "blend_graph_controls__blend_fixed_50_50__enet_plus_gcn_S__minus__blend_fixed_50_50__enet_plus_gcn_rewired_S",
+    "comparison_family": "blend_graph_controls",
+    "arm": "blend_fixed_50_50__enet_plus_gcn_S",
+    "reference": "blend_fixed_50_50__enet_plus_gcn_rewired_S",
+    "note": ""
+  },
+  {
+    "comparison_id": "blend_graph_controls__blend_fixed_50_50__enet_plus_gcn_S__minus__blend_fixed_50_50__enet_plus_gcn_er_S",
+    "comparison_family": "blend_graph_controls",
+    "arm": "blend_fixed_50_50__enet_plus_gcn_S",
+    "reference": "blend_fixed_50_50__enet_plus_gcn_er_S",
+    "note": ""
+  },
+  {
+    "comparison_id": "blend_graph_controls__blend_fixed_50_50__enet_plus_gcn_S__minus__blend_fixed_50_50__enet_plus_gcn_empty_S",
+    "comparison_family": "blend_graph_controls",
+    "arm": "blend_fixed_50_50__enet_plus_gcn_S",
+    "reference": "blend_fixed_50_50__enet_plus_gcn_empty_S",
+    "note": ""
+  },
+  {
+    "comparison_id": "validation_weight_minus_fixed50__blend_val_selected__enet_plus_ridge__minus__blend_fixed_50_50__enet_plus_ridge",
+    "comparison_family": "validation_weight_minus_fixed50",
+    "arm": "blend_val_selected__enet_plus_ridge",
+    "reference": "blend_fixed_50_50__enet_plus_ridge",
+    "note": "Weight multiplies the component in transformed-age space; selected on validation only."
+  },
+  {
+    "comparison_id": "validation_weight_minus_fixed50__blend_val_selected__enet_plus_mlp_S__minus__blend_fixed_50_50__enet_plus_mlp_S",
+    "comparison_family": "validation_weight_minus_fixed50",
+    "arm": "blend_val_selected__enet_plus_mlp_S",
+    "reference": "blend_fixed_50_50__enet_plus_mlp_S",
+    "note": "Weight multiplies the component in transformed-age space; selected on validation only."
+  },
+  {
+    "comparison_id": "validation_weight_minus_fixed50__blend_val_selected__enet_plus_gcn_S__minus__blend_fixed_50_50__enet_plus_gcn_S",
+    "comparison_family": "validation_weight_minus_fixed50",
+    "arm": "blend_val_selected__enet_plus_gcn_S",
+    "reference": "blend_fixed_50_50__enet_plus_gcn_S",
+    "note": "Weight multiplies the component in transformed-age space; selected on validation only."
+  },
+  {
+    "comparison_id": "validation_weight_minus_fixed50__blend_val_selected__enet_plus_gcn_rewired_S__minus__blend_fixed_50_50__enet_plus_gcn_rewired_S",
+    "comparison_family": "validation_weight_minus_fixed50",
+    "arm": "blend_val_selected__enet_plus_gcn_rewired_S",
+    "reference": "blend_fixed_50_50__enet_plus_gcn_rewired_S",
+    "note": "Weight multiplies the component in transformed-age space; selected on validation only."
+  },
+  {
+    "comparison_id": "validation_weight_minus_fixed50__blend_val_selected__enet_plus_gcn_er_S__minus__blend_fixed_50_50__enet_plus_gcn_er_S",
+    "comparison_family": "validation_weight_minus_fixed50",
+    "arm": "blend_val_selected__enet_plus_gcn_er_S",
+    "reference": "blend_fixed_50_50__enet_plus_gcn_er_S",
+    "note": "Weight multiplies the component in transformed-age space; selected on validation only."
+  },
+  {
+    "comparison_id": "validation_weight_minus_fixed50__blend_val_selected__enet_plus_gcn_empty_S__minus__blend_fixed_50_50__enet_plus_gcn_empty_S",
+    "comparison_family": "validation_weight_minus_fixed50",
+    "arm": "blend_val_selected__enet_plus_gcn_empty_S",
+    "reference": "blend_fixed_50_50__enet_plus_gcn_empty_S",
+    "note": "Weight multiplies the component in transformed-age space; selected on validation only."
+  }
+]

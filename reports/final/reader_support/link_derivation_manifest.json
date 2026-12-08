@@ -1,0 +1,423 @@
+{
+  "scope": "Link-only browser derivatives; original files unchanged.",
+  "article_before_sha256": "f967777952bcdd6d28b604ae9135c23275fc06902b8add1a568927938ac69b66",
+  "article_after_sha256": "f6dd7824cf1e2e5da61d34a4d20b00cb90631546755ba51b005476ba3cf30257",
+  "companions": [
+    {
+      "source": "reports/final/historical_p1_provenance_ac_20261208.md",
+      "source_sha256": "d904463e94905586516643617077aec59fe9fc62405e14037f8fa4a1d0fadae9",
+      "copy": "reports/final/reader_support/historical_p1_provenance_ac_20261208.md",
+      "copy_sha256": "878f5ec0281011c815e9855b321909bdd4e7f64f223d8e65b747b7bf6475d137",
+      "link_changes": [
+        {
+          "before": "[private final draft](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/final_report_draft_ac_20261208.md)",
+          "after": "[private final draft](final_report_draft_ac_20261208.md)"
+        },
+        {
+          "before": "[Protocol sections 1\u20135](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/plan/protocol_p1.md:11)",
+          "after": "[Protocol sections 1\u20135](../../plan/protocol_p1.md#L11)"
+        },
+        {
+          "before": "[Section 8](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/plan/protocol_p1.md:141)",
+          "after": "[Section 8](../../plan/protocol_p1.md#L141)"
+        },
+        {
+          "before": "[exact Python replay body](/home/anna_intercellular_ai/DBDS/agent_exchange/audit_tools/historical_p1_20261208/replay_p1_ac.py)",
+          "after": "exact Python replay body (`replay_p1_ac.py`, retained audit artifact)"
+        },
+        {
+          "before": "[machine-readable receipt](/home/anna_intercellular_ai/DBDS/agent_exchange/audit_tools/historical_p1_20261208/receipt.json)",
+          "after": "machine-readable receipt (`receipt.json`, retained audit artifact)"
+        },
+        {
+          "before": "[the project guide](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/docs/PROJECT.md:237)",
+          "after": "[the project guide](../../../docs/PROJECT.md#L237)"
+        },
+        {
+          "before": "[milestone source manifest](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/milestone/zr/sources_zr.json)",
+          "after": "[milestone source manifest](../../milestone/zr/sources_zr.json)"
+        },
+        {
+          "before": "[Protocol](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/plan/protocol_p1.md)",
+          "after": "[Protocol](../../plan/protocol_p1.md)"
+        },
+        {
+          "before": "[Project guide](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/docs/PROJECT.md)",
+          "after": "[Project guide](../../../docs/PROJECT.md)"
+        },
+        {
+          "before": "[Milestone source manifest](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/milestone/zr/sources_zr.json)",
+          "after": "[Milestone source manifest](../../milestone/zr/sources_zr.json)"
+        },
+        {
+          "before": "[P1 configuration](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/gnn_pilot_p1/config.json)",
+          "after": "[P1 configuration](../../../results/gnn_pilot_p1/config.json)"
+        },
+        {
+          "before": "[P1 pooled metric summary](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/gnn_pilot_p1/metrics_summary.csv)",
+          "after": "[P1 pooled metric summary](../../../results/gnn_pilot_p1/metrics_summary.csv)"
+        },
+        {
+          "before": "[P1 cohort-control table](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/paired_controls_cohort_p1.csv)",
+          "after": "[P1 cohort-control table](../../../results/paired_controls_cohort_p1.csv)"
+        },
+        {
+          "before": "[P1 final prediction export](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/gnn_pilot_p1/predictions.csv.gz)",
+          "after": "[P1 final prediction export](../../../results/gnn_pilot_p1/predictions.csv.gz)"
+        },
+        {
+          "before": "[Cohort map](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/qc/cohorts.json)",
+          "after": "[Cohort map](../../../results/qc/cohorts.json)"
+        },
+        {
+          "before": "[Frozen folds](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/splits/outer_folds.csv)",
+          "after": "[Frozen folds](../../../results/splits/outer_folds.csv)"
+        }
+      ]
+    },
+    {
+      "source": "reports/final/codex_historical_breadth_tables_20261208.md",
+      "source_sha256": "d54781a743bfc454cae868d3a5ad14fdf47c76b6623b0456822cecbe6a6c5206",
+      "copy": "reports/final/reader_support/codex_historical_breadth_tables_20261208.md",
+      "copy_sha256": "b56e03f06f5e1f36d8a7664db81ea66de7ef5af19e442af8f41040220b7cfd53",
+      "link_changes": [
+        {
+          "before": "[carbon_historical_breadth_provenance_20261208.json](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/carbon_historical_breadth_provenance_20261208.json)",
+          "after": "[carbon_historical_breadth_provenance_20261208.json](../carbon_historical_breadth_provenance_20261208.json)"
+        }
+      ]
+    },
+    {
+      "source": "reports/final/track2_results_tables_ac_20261208.md",
+      "source_sha256": "278e374fede03cd7cdcfeb4b266835bc511fad208f187464d08d50fe61461ed0",
+      "copy": "reports/final/reader_support/track2_results_tables_ac_20261208.md",
+      "copy_sha256": "4aaee1151a46d6e7019996124126a13d6870bee44d8d0ddb43eb8c4453a7c445",
+      "link_changes": [
+        {
+          "before": "[fixed comparison plan](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track2_verified_ac_20261208/paired/comparison_plan.json)",
+          "after": "[fixed comparison plan](../track2_verified_ac_20261208/paired/comparison_plan.json)"
+        },
+        {
+          "before": "[paired summary](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track2_verified_ac_20261208/paired/paired_summary.csv)",
+          "after": "[paired summary](../track2_verified_ac_20261208/paired/paired_summary.csv)"
+        },
+        {
+          "before": "[method summary](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track2_verified_ac_20261208/summary/units_summary.csv)",
+          "after": "[method summary](../track2_verified_ac_20261208/summary/units_summary.csv)"
+        },
+        {
+          "before": "[numeric provenance ledger](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track2_results_insert_provenance_ac_20261208.json)",
+          "after": "[numeric provenance ledger](../track2_results_insert_provenance_ac_20261208.json)"
+        }
+      ]
+    },
+    {
+      "source": "reports/final/track1_results_tables_ac_20261208.md",
+      "source_sha256": "dd382eb511c4918f14fd93788a7bdb935fdf888aabe0cb93372c7e6cb79572df",
+      "copy": "reports/final/reader_support/track1_results_tables_ac_20261208.md",
+      "copy_sha256": "11f53f63dbbfef25f3c78f41742969f681be21a865539d2eda0c1783901f26af",
+      "link_changes": [
+        {
+          "before": "[fixed comparison plan](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track1_verified_ac_20261208/paired/comparison_plan.json)",
+          "after": "[fixed comparison plan](../track1_verified_ac_20261208/paired/comparison_plan.json)"
+        },
+        {
+          "before": "[paired summary](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track1_verified_ac_20261208/paired/paired_summary.csv)",
+          "after": "[paired summary](../track1_verified_ac_20261208/paired/paired_summary.csv)"
+        },
+        {
+          "before": "[method summary](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track1_verified_ac_20261208/summary/units_summary.csv)",
+          "after": "[method summary](../track1_verified_ac_20261208/summary/units_summary.csv)"
+        },
+        {
+          "before": "[numeric provenance ledger](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track1_results_insert_provenance_ac_20261208.json)",
+          "after": "[numeric provenance ledger](../track1_results_insert_provenance_ac_20261208.json)"
+        }
+      ]
+    },
+    {
+      "source": "reports/final/track4_complete_tables_ac_20261208.md",
+      "source_sha256": "6c5bcb54c35c524df2a8d3a81b35d64a49a339423ae4ea39e1e25be281192873",
+      "copy": "reports/final/reader_support/track4_complete_tables_ac_20261208.md",
+      "copy_sha256": "979fb9c48adb6f6719bc2f16c9a8a7865833c4e9d6e7e89eeb1e8a999418349e",
+      "link_changes": [
+        {
+          "before": "[/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track4_verified_ac_20261208/native_summary.csv](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track4_verified_ac_20261208/native_summary.csv)",
+          "after": "[/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track4_verified_ac_20261208/native_summary.csv](../track4_verified_ac_20261208/native_summary.csv)"
+        }
+      ]
+    },
+    {
+      "source": "reports/final/codex_historical_breadth_insert_20261208.md",
+      "source_sha256": "0428499ae1c88b72f66be28edf0f05aeb27d3756de2130311dbaba21cf187027",
+      "copy": "reports/final/reader_support/codex_historical_breadth_insert_20261208.md",
+      "copy_sha256": "d9bc6ae76586a3f1e312f833437f73cdd7a6879588c15b38013818926da3f7a7",
+      "link_changes": [
+        {
+          "before": "[complete tables](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/codex_historical_breadth_tables_20261208.md)",
+          "after": "[complete tables](codex_historical_breadth_tables_20261208.md)"
+        }
+      ]
+    },
+    {
+      "source": "reports/final/track4_results_insert_ac_20261208.md",
+      "source_sha256": "5348c93da38ac94d46d47543b0f5eec26c0a01c3736dec9d1ead1b2ba7e66074",
+      "copy": "reports/final/reader_support/track4_results_insert_ac_20261208.md",
+      "copy_sha256": "bc08583aa1cf421e2be5f51d54810cfff1edbbe602fd1457dd736837867ac46d",
+      "link_changes": [
+        {
+          "before": "![Standalone final clocks on the study-equal healthy-control endpoint](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track4_publication_panels_ac_20261208/hc_study_equal_mae_standalone.png)",
+          "after": "![Standalone final clocks on the study-equal healthy-control endpoint](../track4_publication_panels_ac_20261208/hc_study_equal_mae_standalone.png)"
+        },
+        {
+          "before": "[validation-selected blends](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track4_publication_panels_ac_20261208/hc_study_equal_mae_validation_blends.png)",
+          "after": "[validation-selected blends](../track4_publication_panels_ac_20261208/hc_study_equal_mae_validation_blends.png)"
+        },
+        {
+          "before": "[fixed 50/50 blends](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track4_publication_panels_ac_20261208/hc_study_equal_mae_fixed_blends.png)",
+          "after": "[fixed 50/50 blends](../track4_publication_panels_ac_20261208/hc_study_equal_mae_fixed_blends.png)"
+        },
+        {
+          "before": "[pooled figure](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track4_verified_ac_20261208/hc_pooled_sample_mae.png)",
+          "after": "[pooled figure](../track4_verified_ac_20261208/hc_pooled_sample_mae.png)"
+        },
+        {
+          "before": "[full seed values](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track4_verified_ac_20261208/hc_per_seed.csv)",
+          "after": "[full seed values](../track4_verified_ac_20261208/hc_per_seed.csv)"
+        },
+        {
+          "before": "[27 predeclared paired comparisons on both scales](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track4_verified_ac_20261208/hc_paired_summary.csv)",
+          "after": "[27 predeclared paired comparisons on both scales](../track4_verified_ac_20261208/hc_paired_summary.csv)"
+        },
+        {
+          "before": "[complete native table](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track4_verified_ac_20261208/native_summary.csv)",
+          "after": "[complete native table](../track4_verified_ac_20261208/native_summary.csv)"
+        },
+        {
+          "before": "![Native-27K imputation with the frozen support MLP clock](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track4_publication_panels_ac_20261208/native_study_equal_mae_mlp_S.png)",
+          "after": "![Native-27K imputation with the frozen support MLP clock](../track4_publication_panels_ac_20261208/native_study_equal_mae_mlp_S.png)"
+        },
+        {
+          "before": "[ElasticNet](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track4_publication_panels_ac_20261208/native_study_equal_mae_enet.png)",
+          "after": "[ElasticNet](../track4_publication_panels_ac_20261208/native_study_equal_mae_enet.png)"
+        },
+        {
+          "before": "[fixed-blend](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track4_publication_panels_ac_20261208/native_study_equal_mae_blend50.png)",
+          "after": "[fixed-blend](../track4_publication_panels_ac_20261208/native_study_equal_mae_blend50.png)"
+        },
+        {
+          "before": "[complete native table](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track4_verified_ac_20261208/native_summary.csv)",
+          "after": "[complete native table](../track4_verified_ac_20261208/native_summary.csv)"
+        },
+        {
+          "before": "[full AA table](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track4_complete_tables_ac_20261208.md)",
+          "after": "[full AA table](track4_complete_tables_ac_20261208.md)"
+        }
+      ]
+    },
+    {
+      "source": "reports/final/final_report_draft_ac_20261208.md",
+      "source_sha256": "6f0be3396ee6d34ab66d0cf0019d4707394e26fdb3324207b33763618baedccb",
+      "copy": "reports/final/reader_support/final_report_draft_ac_20261208.md",
+      "copy_sha256": "fe296a8dcd9d3bd5cae9805077be22485867395e605915c881cea7f2693f8428",
+      "link_changes": [
+        {
+          "before": "![Shared CpG graph and biological-module formulations](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/figures/ac_graph_concept_ab_codex_20261208.png)",
+          "after": "![Shared CpG graph and biological-module formulations](../../../figures/ac_graph_concept_ab_codex_20261208.png)"
+        },
+        {
+          "before": "[Full caption](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/figures/ac_graph_concept_ab_codex_20261208.caption.md)",
+          "after": "[Full caption](../../../figures/ac_graph_concept_ab_codex_20261208.caption.md)"
+        },
+        {
+          "before": "![Real, rewired, random and empty graph controls](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/figures/ac_graph_concept_controls_codex_20261208.png)",
+          "after": "![Real, rewired, random and empty graph controls](../../../figures/ac_graph_concept_controls_codex_20261208.png)"
+        },
+        {
+          "before": "[Full caption](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/figures/ac_graph_concept_controls_codex_20261208.caption.md)",
+          "after": "[Full caption](../../../figures/ac_graph_concept_controls_codex_20261208.caption.md)"
+        },
+        {
+          "before": "![Evaluation design for the December exploratory follow-ups](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/figures/ac_overnight_methods_20261208.png)",
+          "after": "![Evaluation design for the December exploratory follow-ups](../../../figures/ac_overnight_methods_20261208.png)"
+        },
+        {
+          "before": "[Full caption and scope](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/figures/ac_overnight_methods_20261208.caption.md)",
+          "after": "[Full caption and scope](../../../figures/ac_overnight_methods_20261208.caption.md)"
+        },
+        {
+          "before": "[Reproducible SVG/PNG generator](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/draw_overnight_methods_ac_20261208.py)",
+          "after": "[Reproducible SVG/PNG generator](../draw_overnight_methods_ac_20261208.py)"
+        },
+        {
+          "before": "[Historical sources and independent replay](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/historical_p1_provenance_ac_20261208.md)",
+          "after": "[Historical sources and independent replay](historical_p1_provenance_ac_20261208.md)"
+        },
+        {
+          "before": "[complete tables](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/codex_historical_breadth_tables_20261208.md)",
+          "after": "[complete tables](codex_historical_breadth_tables_20261208.md)"
+        },
+        {
+          "before": "![Track 3 selected standalone clocks, cohort-mean age MAE](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/figures/track3_standalone_cohort.png)",
+          "after": "![Track 3 selected standalone clocks, cohort-mean age MAE](../track3_verified_ac_20261208/figures/track3_standalone_cohort.png)"
+        },
+        {
+          "before": "![Track 3 validation-weight and fixed-weight ElasticNet blends](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/figures/track3_blends_cohort.png)",
+          "after": "![Track 3 validation-weight and fixed-weight ElasticNet blends](../track3_verified_ac_20261208/figures/track3_blends_cohort.png)"
+        },
+        {
+          "before": "[complete companion tables](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_results_tables_ac_20261208.md)",
+          "after": "[complete companion tables](../track3_results_tables_ac_20261208.md)"
+        },
+        {
+          "before": "[full tables](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/rotations_results_tables_ac_20261208.md)",
+          "after": "[full tables](../rotations_results_tables_ac_20261208.md)"
+        },
+        {
+          "before": "[Equal-cohort figure](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/rotations_verified_ac_20261208/score_cohort_mae.svg)",
+          "after": "[Equal-cohort figure](../rotations_verified_ac_20261208/score_cohort_mae.svg)"
+        },
+        {
+          "before": "[within-unit pooled figure](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/rotations_verified_ac_20261208/score_pooled_mae.svg)",
+          "after": "[within-unit pooled figure](../rotations_verified_ac_20261208/score_pooled_mae.svg)"
+        },
+        {
+          "before": "[complete report receipt](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/rotations_verified_ac_20261208/report_receipt.json)",
+          "after": "[complete report receipt](../rotations_verified_ac_20261208/report_receipt.json)"
+        },
+        {
+          "before": "![Synthetic eight-node signed imputation example](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/figures/ac_graph_diffusion_teaching_codex_20261208.gif)",
+          "after": "![Synthetic eight-node signed imputation example](../../../figures/ac_graph_diffusion_teaching_codex_20261208.gif)"
+        },
+        {
+          "before": "[Caption and exact toy assumptions](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/figures/ac_graph_diffusion_teaching_codex_20261208.caption.md)",
+          "after": "[Caption and exact toy assumptions](../../../figures/ac_graph_diffusion_teaching_codex_20261208.caption.md)"
+        },
+        {
+          "before": "![Primary-mask age error for all imputers and the unmasked reference](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track1_verified_ac_20261208/figures/track1_cohort.png)",
+          "after": "![Primary-mask age error for all imputers and the unmasked reference](../track1_verified_ac_20261208/figures/track1_cohort.png)"
+        },
+        {
+          "before": "[Complete cohort panel](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track1_verified_ac_20261208/figures/track1_cohort.png)",
+          "after": "[Complete cohort panel](../track1_verified_ac_20261208/figures/track1_cohort.png)"
+        },
+        {
+          "before": "[Complete pooled and paired tables](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track1_results_tables_ac_20261208.md)",
+          "after": "[Complete pooled and paired tables](track1_results_tables_ac_20261208.md)"
+        },
+        {
+          "before": "[Numeric source and SHA256 ledger](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track1_results_insert_provenance_ac_20261208.json)",
+          "after": "[Numeric source and SHA256 ledger](../track1_results_insert_provenance_ac_20261208.json)"
+        },
+        {
+          "before": "[methods companion](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/overnight_methods_ac_20261208.md)",
+          "after": "[methods companion](../overnight_methods_ac_20261208.md)"
+        },
+        {
+          "before": "![Biological-module clocks and matched controls in every reference-feature and cohort-penalty setting](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track2_verified_ac_20261208/figures/track2_cohort.png)",
+          "after": "![Biological-module clocks and matched controls in every reference-feature and cohort-penalty setting](../track2_verified_ac_20261208/figures/track2_cohort.png)"
+        },
+        {
+          "before": "[Complete cohort panel](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track2_verified_ac_20261208/figures/track2_cohort.png)",
+          "after": "[Complete cohort panel](../track2_verified_ac_20261208/figures/track2_cohort.png)"
+        },
+        {
+          "before": "[Complete pooled and paired tables](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track2_results_tables_ac_20261208.md)",
+          "after": "[Complete pooled and paired tables](track2_results_tables_ac_20261208.md)"
+        },
+        {
+          "before": "[Numeric provenance ledger](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track2_results_insert_provenance_ac_20261208.json)",
+          "after": "[Numeric provenance ledger](../track2_results_insert_provenance_ac_20261208.json)"
+        },
+        {
+          "before": "[frozen methods companion](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/overnight_methods_ac_20261208.md)",
+          "after": "[frozen methods companion](../overnight_methods_ac_20261208.md)"
+        },
+        {
+          "before": "![Standalone final clocks on the study-equal healthy-control endpoint](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track4_publication_panels_ac_20261208/hc_study_equal_mae_standalone.png)",
+          "after": "![Standalone final clocks on the study-equal healthy-control endpoint](../track4_publication_panels_ac_20261208/hc_study_equal_mae_standalone.png)"
+        },
+        {
+          "before": "[validation-selected blends](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track4_publication_panels_ac_20261208/hc_study_equal_mae_validation_blends.png)",
+          "after": "[validation-selected blends](../track4_publication_panels_ac_20261208/hc_study_equal_mae_validation_blends.png)"
+        },
+        {
+          "before": "[fixed 50/50 blends](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track4_publication_panels_ac_20261208/hc_study_equal_mae_fixed_blends.png)",
+          "after": "[fixed 50/50 blends](../track4_publication_panels_ac_20261208/hc_study_equal_mae_fixed_blends.png)"
+        },
+        {
+          "before": "[pooled figure](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track4_verified_ac_20261208/hc_pooled_sample_mae.png)",
+          "after": "[pooled figure](../track4_verified_ac_20261208/hc_pooled_sample_mae.png)"
+        },
+        {
+          "before": "[full seed values](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track4_verified_ac_20261208/hc_per_seed.csv)",
+          "after": "[full seed values](../track4_verified_ac_20261208/hc_per_seed.csv)"
+        },
+        {
+          "before": "[27 predeclared paired comparisons on both scales](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track4_verified_ac_20261208/hc_paired_summary.csv)",
+          "after": "[27 predeclared paired comparisons on both scales](../track4_verified_ac_20261208/hc_paired_summary.csv)"
+        },
+        {
+          "before": "[complete native table](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track4_verified_ac_20261208/native_summary.csv)",
+          "after": "[complete native table](../track4_verified_ac_20261208/native_summary.csv)"
+        },
+        {
+          "before": "![Native-27K imputation with the frozen support MLP clock](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track4_publication_panels_ac_20261208/native_study_equal_mae_mlp_S.png)",
+          "after": "![Native-27K imputation with the frozen support MLP clock](../track4_publication_panels_ac_20261208/native_study_equal_mae_mlp_S.png)"
+        },
+        {
+          "before": "[ElasticNet](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track4_publication_panels_ac_20261208/native_study_equal_mae_enet.png)",
+          "after": "[ElasticNet](../track4_publication_panels_ac_20261208/native_study_equal_mae_enet.png)"
+        },
+        {
+          "before": "[fixed-blend](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track4_publication_panels_ac_20261208/native_study_equal_mae_blend50.png)",
+          "after": "[fixed-blend](../track4_publication_panels_ac_20261208/native_study_equal_mae_blend50.png)"
+        },
+        {
+          "before": "[complete native table](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track4_verified_ac_20261208/native_summary.csv)",
+          "after": "[complete native table](../track4_verified_ac_20261208/native_summary.csv)"
+        },
+        {
+          "before": "[full AA table](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track4_complete_tables_ac_20261208.md)",
+          "after": "[full AA table](track4_complete_tables_ac_20261208.md)"
+        },
+        {
+          "before": "[methods companion](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/overnight_methods_ac_20261208.md)",
+          "after": "[methods companion](../overnight_methods_ac_20261208.md)"
+        },
+        {
+          "before": "[final working-file index](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/README_ac_final_20261208.md)",
+          "after": "[final working-file index](../README_ac_final_20261208.md)"
+        },
+        {
+          "before": "[course requirements](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/docs/PROJECT.md)",
+          "after": "[course requirements](../../../docs/PROJECT.md)"
+        },
+        {
+          "before": "[private reproduction notebook](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/notebooks/ac_final_reproduction_20261208.ipynb)",
+          "after": "[private reproduction notebook](../../../notebooks/ac_final_reproduction_20261208.ipynb)"
+        },
+        {
+          "before": "[final verification note](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/reproduction_verified_ac_20261208.md)",
+          "after": "[final verification note](../reproduction_verified_ac_20261208.md)"
+        },
+        {
+          "before": "[private source/result packages](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/private_delivery_ac_20261208.md)",
+          "after": "[private source/result packages](../private_delivery_ac_20261208.md)"
+        },
+        {
+          "before": "[existing editorial outline](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/blog/zr/outline_zr.md)",
+          "after": "[existing editorial outline](../../blog/zr/outline_zr.md)"
+        },
+        {
+          "before": "[synthetic snippet module](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/blog/zr/snippets_zr.py)",
+          "after": "[synthetic snippet module](../../blog/zr/snippets_zr.py)"
+        },
+        {
+          "before": "[primary-reference checks](/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/reference_checks_ac_20261208.md)",
+          "after": "[primary-reference checks](../reference_checks_ac_20261208.md)"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "status": "passed",
+  "case": "quick",
+  "notebook_sha256": "a443a3598d9c9bb494b75599d2b2a41388cc4fd6dfa5e5fcd00273b429925309",
+  "delivered_code_cells": 16,
+  "verification_cells": 1,
+  "execution_copy_overrides": [
+    "RUN_MODE=quick; no asset or credential access"
+  ],
+  "actual_google_colab_execution": false,
+  "actual_drive_network_transfer": false,
+  "elapsed_seconds": 18.319985762704164,
+  "notebook_unchanged": true,
+  "four_standalone_models_fitted": true,
+  "no_assets_requested": true,
+  "teaching_receipt": "/tmp/cs224w_teaching_fil1igck/teaching_receipt.json",
+  "teaching_root": "/tmp/cs224w_teaching_fil1igck",
+  "kernel_shutdown": true
+}

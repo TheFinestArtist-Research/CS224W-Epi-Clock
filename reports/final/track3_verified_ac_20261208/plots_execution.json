@@ -1,0 +1,19 @@
+{
+  "command": [
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/bin/python",
+    "-B",
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/plot_primary_summaries_ac_20261208.py",
+    "--summary-dir",
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/summary",
+    "--track",
+    "t3",
+    "--output-dir",
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/figures",
+    "--include-pooled"
+  ],
+  "helper_sha256": "7c3a9608af8f6ce783f3edce4bfffb3f44c0d6916fdc65e2d9f425497510269a",
+  "returncode": 0,
+  "elapsed_seconds": 3.8035034108906984,
+  "stdout": "PASS\n",
+  "stderr": ""
+}

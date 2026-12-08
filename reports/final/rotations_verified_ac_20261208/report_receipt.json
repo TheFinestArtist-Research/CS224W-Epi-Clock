@@ -1,0 +1,31 @@
+{
+  "aggregation_value": "reported six-decimal MAE after independent arithmetic agreement within 5.1e-7 years",
+  "delta_direction": "arm minus reference; negative means lower MAE for arm",
+  "input_manifest": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/rotation_complete_report_20261208/full15/approved_rotation_manifest.json",
+  "input_manifest_sha256": "d8b9db7aa084807c91d7dd5615ec7bf575cf3139e1d67bb5293b755634241033",
+  "limits": "Exploratory inner scoring groups; outer-test predictions are not evaluated. Units and rotations overlap, so SDs and wins are descriptive, not independent-replicate inference. This replays exported predictions, arithmetic, and declared provenance; it does not refit models, reconstruct preprocessing or raw-data splits, or authenticate execution history. Input transport/collection approval must be attached separately by the reviewing operator. Pinned source hashes attest agreement of declared identities, not that those bytes executed.",
+  "n_component_models_per_unit": 35,
+  "n_ensemble_arms": 13,
+  "n_fixed_contrasts_per_scale": 29,
+  "n_replayed_maes": 390,
+  "n_units": 15,
+  "output_sha256": {
+    "figure_captions.txt": "7e7e62d4ae3f95049c3abddc65bc5c4c98925fefcff5ec19318c7e296dcd968d",
+    "paired_summary.csv": "b519b5334228cc2518112dcd83238577901ab1d34995d0122b7412ad0fe654b2",
+    "paired_unit_differences.csv": "46b06a7b376a45db095bbeeda287c3d44d9a47d8a052fc70aa801dfa20f7c7f7",
+    "score_cohort_mae.png": "7c9a81594c1bf201a1b32ce4e12e5bf5fa81a75dd832dc0bf3703bab9f57d0d1",
+    "score_cohort_mae.svg": "f2b492ea81f3147c92fb0ccee5ae8b840e49815533629a5cd970e144fa202166",
+    "score_pooled_mae.png": "39b1171a60f436ce572aeab8de9874b9745c1a8b6f9f169dd51cd31e5ef1b602",
+    "score_pooled_mae.svg": "506f188f5362a7bbf84d6fc9d27305bd34f11d9d81b4944b062914a6daf12795",
+    "summary.csv": "59bc7d5fdacbd2a4db7593269d7e71599e49193365d448ff8d102a81ff7f4515",
+    "unit_audits.json": "b1bb068d6a561f67496a3384421327167ac8b91766628299d9888e40059ead5a",
+    "unit_metrics.csv": "2bc05e21ef69304ec72379b121d1a2255023945624781c4cd423d3010555a238"
+  },
+  "reporter_sha256": "77df589a71e450525438df10eb6dac6d7916d04a67def912d8de36f9c8ede3e5",
+  "schema_version": 1,
+  "sd_ddof": 1,
+  "source_commit": "80d67afe351f7fad2ef4d537fdd7a20a5ef6c221",
+  "source_pin_sha256": "cb04220a03eac8b9f34e8f60ed61706b462c33542639128f6887eb9ee137205e",
+  "status": "passed",
+  "synthetic_preview": false
+}

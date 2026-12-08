@@ -1,0 +1,188 @@
+{
+  "observed_at": "2026-12-08T13:02:47.148409+00:00",
+  "status": "15_units_and_660_age_checks_passed_before_summary",
+  "collection_status_sha256": "d1ec6dcacdb6e407f240b5eac7b1ee30f6df4dfd7f9a25880d9d511231dc3789",
+  "collection_status_observed_at": "2026-12-08T13:02:27.183894+00:00",
+  "units": [
+    {
+      "unit": "t2_s0f0",
+      "worker": 3,
+      "archive_sha256": "dbf7324ab0e497ecb5ea1bfba0740b9cd5e84b43527b70187b7cb633ad1ee5fe",
+      "audit_status": "passed",
+      "comparison_count": 44,
+      "failed_comparisons": 0,
+      "prediction_rows": 18150,
+      "runtime_min": 26.03,
+      "commit": "6758b83300e6d1497be5f8f714946d21373210ad"
+    },
+    {
+      "unit": "t2_s0f1",
+      "worker": 3,
+      "archive_sha256": "40e0296c085ad52eb12362f6915216835f2f91a7db63dc3df6d7ef48aaaa29dd",
+      "audit_status": "passed",
+      "comparison_count": 44,
+      "failed_comparisons": 0,
+      "prediction_rows": 19360,
+      "runtime_min": 21.14,
+      "commit": "6758b83300e6d1497be5f8f714946d21373210ad"
+    },
+    {
+      "unit": "t2_s0f2",
+      "worker": 3,
+      "archive_sha256": "f36bf571cb8cf201165a916f179b10011c83f8cab174afe3279f1ad3cc478873",
+      "audit_status": "passed",
+      "comparison_count": 44,
+      "failed_comparisons": 0,
+      "prediction_rows": 20438,
+      "runtime_min": 19.25,
+      "commit": "6758b83300e6d1497be5f8f714946d21373210ad"
+    },
+    {
+      "unit": "t2_s0f3",
+      "worker": 3,
+      "archive_sha256": "6505a82af5f39fde20bdfb3d7d4f3764c138967a5085c12e289fffc9b1ae7231",
+      "audit_status": "passed",
+      "comparison_count": 44,
+      "failed_comparisons": 0,
+      "prediction_rows": 21934,
+      "runtime_min": 18.3,
+      "commit": "6758b83300e6d1497be5f8f714946d21373210ad"
+    },
+    {
+      "unit": "t2_s0f4",
+      "worker": 3,
+      "archive_sha256": "e5977a85d7c25ba9af5f65a87038ef6632abd80c8a9e8ea5e354293e28da46e2",
+      "audit_status": "passed",
+      "comparison_count": 44,
+      "failed_comparisons": 0,
+      "prediction_rows": 22132,
+      "runtime_min": 16.82,
+      "commit": "6758b83300e6d1497be5f8f714946d21373210ad"
+    },
+    {
+      "unit": "t2_s1f0",
+      "worker": 3,
+      "archive_sha256": "c1e51279b1d270b660e6551a28420233b9a1bcaa8c00869c50d2caa27e824bb7",
+      "audit_status": "passed",
+      "comparison_count": 44,
+      "failed_comparisons": 0,
+      "prediction_rows": 18832,
+      "runtime_min": 23.43,
+      "commit": "6758b83300e6d1497be5f8f714946d21373210ad"
+    },
+    {
+      "unit": "t2_s1f1",
+      "worker": 3,
+      "archive_sha256": "a9acda6bfbafb6646db9dd3a721de44b79455a94a899074331c475fde88d7301",
+      "audit_status": "passed",
+      "comparison_count": 44,
+      "failed_comparisons": 0,
+      "prediction_rows": 23936,
+      "runtime_min": 23.3,
+      "commit": "6758b83300e6d1497be5f8f714946d21373210ad"
+    },
+    {
+      "unit": "t2_s1f2",
+      "worker": 3,
+      "archive_sha256": "22f94322ac825b0c3f79ad9c898466344799929765db792811e6beb51a80b648",
+      "audit_status": "passed",
+      "comparison_count": 44,
+      "failed_comparisons": 0,
+      "prediction_rows": 26048,
+      "runtime_min": 15.96,
+      "commit": "6758b83300e6d1497be5f8f714946d21373210ad"
+    },
+    {
+      "unit": "t2_s1f3",
+      "worker": 3,
+      "archive_sha256": "dab9a33c6b077a34cb84042ebbfd6c2a69236806df62eae2bea6326fb09d8f1b",
+      "audit_status": "passed",
+      "comparison_count": 44,
+      "failed_comparisons": 0,
+      "prediction_rows": 22528,
+      "runtime_min": 20.83,
+      "commit": "6758b83300e6d1497be5f8f714946d21373210ad"
+    },
+    {
+      "unit": "t2_s1f4",
+      "worker": 3,
+      "archive_sha256": "0c622c3283a48ebb3505b1f517b1774e7de7545620f1fc6f71816e2f5e8ff02f",
+      "audit_status": "passed",
+      "comparison_count": 44,
+      "failed_comparisons": 0,
+      "prediction_rows": 23364,
+      "runtime_min": 20.2,
+      "commit": "6758b83300e6d1497be5f8f714946d21373210ad"
+    },
+    {
+      "unit": "t2_s2f0",
+      "worker": 3,
+      "archive_sha256": "b932388e4a27b0b2dd5adbf8e97130eec54ec0b7f4a52e136c86372b27065093",
+      "audit_status": "passed",
+      "comparison_count": 44,
+      "failed_comparisons": 0,
+      "prediction_rows": 19140,
+      "runtime_min": 22.43,
+      "commit": "6758b83300e6d1497be5f8f714946d21373210ad"
+    },
+    {
+      "unit": "t2_s2f1",
+      "worker": 3,
+      "archive_sha256": "70a7077de3027fdfe0376d225033c39deb4c50a7068093e5501d3212ec653701",
+      "audit_status": "passed",
+      "comparison_count": 44,
+      "failed_comparisons": 0,
+      "prediction_rows": 26554,
+      "runtime_min": 17.6,
+      "commit": "6758b83300e6d1497be5f8f714946d21373210ad"
+    },
+    {
+      "unit": "t2_s2f2",
+      "worker": 3,
+      "archive_sha256": "53fa297f1555cad5a0a3c6448ebef995777e84bfafb3d31483a86d414b7f332b",
+      "audit_status": "passed",
+      "comparison_count": 44,
+      "failed_comparisons": 0,
+      "prediction_rows": 22528,
+      "runtime_min": 16.59,
+      "commit": "6758b83300e6d1497be5f8f714946d21373210ad"
+    },
+    {
+      "unit": "t2_s2f3",
+      "worker": 3,
+      "archive_sha256": "f9ca3fed614d8ba4fbf43e68afd42585dbd8c58d520f62a232071c9bf4f29769",
+      "audit_status": "passed",
+      "comparison_count": 44,
+      "failed_comparisons": 0,
+      "prediction_rows": 16918,
+      "runtime_min": 17.44,
+      "commit": "6758b83300e6d1497be5f8f714946d21373210ad"
+    },
+    {
+      "unit": "t2_s2f4",
+      "worker": 3,
+      "archive_sha256": "9ec09aeac0da13a577406f62bb2f914cc622cfa4ad40118f8967e1bf5622fe24",
+      "audit_status": "passed",
+      "comparison_count": 44,
+      "failed_comparisons": 0,
+      "prediction_rows": 23716,
+      "runtime_min": 20.05,
+      "commit": "6758b83300e6d1497be5f8f714946d21373210ad"
+    }
+  ],
+  "helpers": {
+    "summary": {
+      "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/audit_tools/codex_20261208/summarize_cs224w_primary_codex.py",
+      "sha256": "63a40d5e8f223c0bb27e5b06b72b8466c33bbe21fc5f6e210cf5e20fec266662"
+    },
+    "paired": {
+      "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/audit_tools/paired_20261208/paired_primary_tables.py",
+      "sha256": "cc7875b6cc0952873811e4a8eb96bbda7a3477d683fd3d97ed1d303b4e221e9b"
+    },
+    "plotter": {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/plot_primary_summaries_ac_20261208.py",
+      "sha256": "7c3a9608af8f6ce783f3edce4bfffb3f44c0d6916fdc65e2d9f425497510269a"
+    }
+  },
+  "driver_sha256": "b18d0bdb9bec325c5d1ef646b599652eacdf5c2b2c833f2bb6a22595240a19b8"
+}

@@ -1,0 +1,289 @@
+[
+  {
+    "comparison_id": "module_graph_controls__biomod_raw__minus__biomod_rewired0_raw",
+    "comparison_family": "module_graph_controls",
+    "arm": "biomod_raw",
+    "reference": "biomod_rewired0_raw",
+    "note": ""
+  },
+  {
+    "comparison_id": "module_graph_controls__biomod_raw__minus__biomod_rewired1_raw",
+    "comparison_family": "module_graph_controls",
+    "arm": "biomod_raw",
+    "reference": "biomod_rewired1_raw",
+    "note": ""
+  },
+  {
+    "comparison_id": "module_graph_controls__biomod_raw__minus__biomod_empty_raw",
+    "comparison_family": "module_graph_controls",
+    "arm": "biomod_raw",
+    "reference": "biomod_empty_raw",
+    "note": ""
+  },
+  {
+    "comparison_id": "module_vs_matched_mlp__biomod_raw__minus__mlp_S",
+    "comparison_family": "module_vs_matched_mlp",
+    "arm": "biomod_raw",
+    "reference": "mlp_S",
+    "note": ""
+  },
+  {
+    "comparison_id": "module_vs_enet_anchor__biomod_raw__minus__enet",
+    "comparison_family": "module_vs_enet_anchor",
+    "arm": "biomod_raw",
+    "reference": "enet",
+    "note": "The in-run ElasticNet anchor is unpenalized and is reused across penalty settings."
+  },
+  {
+    "comparison_id": "module_graph_controls__biomod_ref__minus__biomod_rewired0_ref",
+    "comparison_family": "module_graph_controls",
+    "arm": "biomod_ref",
+    "reference": "biomod_rewired0_ref",
+    "note": ""
+  },
+  {
+    "comparison_id": "module_graph_controls__biomod_ref__minus__biomod_rewired1_ref",
+    "comparison_family": "module_graph_controls",
+    "arm": "biomod_ref",
+    "reference": "biomod_rewired1_ref",
+    "note": ""
+  },
+  {
+    "comparison_id": "module_graph_controls__biomod_ref__minus__biomod_empty_ref",
+    "comparison_family": "module_graph_controls",
+    "arm": "biomod_ref",
+    "reference": "biomod_empty_ref",
+    "note": ""
+  },
+  {
+    "comparison_id": "module_vs_matched_mlp__biomod_ref__minus__mlp_S_ref",
+    "comparison_family": "module_vs_matched_mlp",
+    "arm": "biomod_ref",
+    "reference": "mlp_S_ref",
+    "note": ""
+  },
+  {
+    "comparison_id": "module_vs_enet_anchor__biomod_ref__minus__enet_ref",
+    "comparison_family": "module_vs_enet_anchor",
+    "arm": "biomod_ref",
+    "reference": "enet_ref",
+    "note": "The in-run ElasticNet anchor is unpenalized and is reused across penalty settings."
+  },
+  {
+    "comparison_id": "module_graph_controls__biomod_coral__minus__biomod_rewired0_coral",
+    "comparison_family": "module_graph_controls",
+    "arm": "biomod_coral",
+    "reference": "biomod_rewired0_coral",
+    "note": ""
+  },
+  {
+    "comparison_id": "module_graph_controls__biomod_coral__minus__biomod_rewired1_coral",
+    "comparison_family": "module_graph_controls",
+    "arm": "biomod_coral",
+    "reference": "biomod_rewired1_coral",
+    "note": ""
+  },
+  {
+    "comparison_id": "module_graph_controls__biomod_coral__minus__biomod_empty_coral",
+    "comparison_family": "module_graph_controls",
+    "arm": "biomod_coral",
+    "reference": "biomod_empty_coral",
+    "note": ""
+  },
+  {
+    "comparison_id": "module_vs_matched_mlp__biomod_coral__minus__mlp_S_coral",
+    "comparison_family": "module_vs_matched_mlp",
+    "arm": "biomod_coral",
+    "reference": "mlp_S_coral",
+    "note": ""
+  },
+  {
+    "comparison_id": "module_vs_enet_anchor__biomod_coral__minus__enet",
+    "comparison_family": "module_vs_enet_anchor",
+    "arm": "biomod_coral",
+    "reference": "enet",
+    "note": "The in-run ElasticNet anchor is unpenalized and is reused across penalty settings."
+  },
+  {
+    "comparison_id": "module_graph_controls__biomod_ref_coral__minus__biomod_rewired0_ref_coral",
+    "comparison_family": "module_graph_controls",
+    "arm": "biomod_ref_coral",
+    "reference": "biomod_rewired0_ref_coral",
+    "note": ""
+  },
+  {
+    "comparison_id": "module_graph_controls__biomod_ref_coral__minus__biomod_rewired1_ref_coral",
+    "comparison_family": "module_graph_controls",
+    "arm": "biomod_ref_coral",
+    "reference": "biomod_rewired1_ref_coral",
+    "note": ""
+  },
+  {
+    "comparison_id": "module_graph_controls__biomod_ref_coral__minus__biomod_empty_ref_coral",
+    "comparison_family": "module_graph_controls",
+    "arm": "biomod_ref_coral",
+    "reference": "biomod_empty_ref_coral",
+    "note": ""
+  },
+  {
+    "comparison_id": "module_vs_matched_mlp__biomod_ref_coral__minus__mlp_S_ref_coral",
+    "comparison_family": "module_vs_matched_mlp",
+    "arm": "biomod_ref_coral",
+    "reference": "mlp_S_ref_coral",
+    "note": ""
+  },
+  {
+    "comparison_id": "module_vs_enet_anchor__biomod_ref_coral__minus__enet_ref",
+    "comparison_family": "module_vs_enet_anchor",
+    "arm": "biomod_ref_coral",
+    "reference": "enet_ref",
+    "note": "The in-run ElasticNet anchor is unpenalized and is reused across penalty settings."
+  },
+  {
+    "comparison_id": "reference_feature_on_minus_off__mlp_S_ref__minus__mlp_S",
+    "comparison_family": "reference_feature_on_minus_off",
+    "arm": "mlp_S_ref",
+    "reference": "mlp_S",
+    "note": "Reference features are additional measurements; this is not causal deconfounding."
+  },
+  {
+    "comparison_id": "reference_feature_on_minus_off__mlp_S_ref_coral__minus__mlp_S_coral",
+    "comparison_family": "reference_feature_on_minus_off",
+    "arm": "mlp_S_ref_coral",
+    "reference": "mlp_S_coral",
+    "note": "Reference features are additional measurements; this is not causal deconfounding."
+  },
+  {
+    "comparison_id": "cohort_penalty_on_minus_off__mlp_S_coral__minus__mlp_S",
+    "comparison_family": "cohort_penalty_on_minus_off",
+    "arm": "mlp_S_coral",
+    "reference": "mlp_S",
+    "note": "Age-residualized cohort-mean activation penalty; no covariance-alignment claim."
+  },
+  {
+    "comparison_id": "cohort_penalty_on_minus_off__mlp_S_ref_coral__minus__mlp_S_ref",
+    "comparison_family": "cohort_penalty_on_minus_off",
+    "arm": "mlp_S_ref_coral",
+    "reference": "mlp_S_ref",
+    "note": "Age-residualized cohort-mean activation penalty; no covariance-alignment claim."
+  },
+  {
+    "comparison_id": "reference_feature_on_minus_off__biomod_ref__minus__biomod_raw",
+    "comparison_family": "reference_feature_on_minus_off",
+    "arm": "biomod_ref",
+    "reference": "biomod_raw",
+    "note": "Reference features are additional measurements; this is not causal deconfounding."
+  },
+  {
+    "comparison_id": "reference_feature_on_minus_off__biomod_ref_coral__minus__biomod_coral",
+    "comparison_family": "reference_feature_on_minus_off",
+    "arm": "biomod_ref_coral",
+    "reference": "biomod_coral",
+    "note": "Reference features are additional measurements; this is not causal deconfounding."
+  },
+  {
+    "comparison_id": "cohort_penalty_on_minus_off__biomod_coral__minus__biomod_raw",
+    "comparison_family": "cohort_penalty_on_minus_off",
+    "arm": "biomod_coral",
+    "reference": "biomod_raw",
+    "note": "Age-residualized cohort-mean activation penalty; no covariance-alignment claim."
+  },
+  {
+    "comparison_id": "cohort_penalty_on_minus_off__biomod_ref_coral__minus__biomod_ref",
+    "comparison_family": "cohort_penalty_on_minus_off",
+    "arm": "biomod_ref_coral",
+    "reference": "biomod_ref",
+    "note": "Age-residualized cohort-mean activation penalty; no covariance-alignment claim."
+  },
+  {
+    "comparison_id": "reference_feature_on_minus_off__biomod_rewired0_ref__minus__biomod_rewired0_raw",
+    "comparison_family": "reference_feature_on_minus_off",
+    "arm": "biomod_rewired0_ref",
+    "reference": "biomod_rewired0_raw",
+    "note": "Reference features are additional measurements; this is not causal deconfounding."
+  },
+  {
+    "comparison_id": "reference_feature_on_minus_off__biomod_rewired0_ref_coral__minus__biomod_rewired0_coral",
+    "comparison_family": "reference_feature_on_minus_off",
+    "arm": "biomod_rewired0_ref_coral",
+    "reference": "biomod_rewired0_coral",
+    "note": "Reference features are additional measurements; this is not causal deconfounding."
+  },
+  {
+    "comparison_id": "cohort_penalty_on_minus_off__biomod_rewired0_coral__minus__biomod_rewired0_raw",
+    "comparison_family": "cohort_penalty_on_minus_off",
+    "arm": "biomod_rewired0_coral",
+    "reference": "biomod_rewired0_raw",
+    "note": "Age-residualized cohort-mean activation penalty; no covariance-alignment claim."
+  },
+  {
+    "comparison_id": "cohort_penalty_on_minus_off__biomod_rewired0_ref_coral__minus__biomod_rewired0_ref",
+    "comparison_family": "cohort_penalty_on_minus_off",
+    "arm": "biomod_rewired0_ref_coral",
+    "reference": "biomod_rewired0_ref",
+    "note": "Age-residualized cohort-mean activation penalty; no covariance-alignment claim."
+  },
+  {
+    "comparison_id": "reference_feature_on_minus_off__biomod_rewired1_ref__minus__biomod_rewired1_raw",
+    "comparison_family": "reference_feature_on_minus_off",
+    "arm": "biomod_rewired1_ref",
+    "reference": "biomod_rewired1_raw",
+    "note": "Reference features are additional measurements; this is not causal deconfounding."
+  },
+  {
+    "comparison_id": "reference_feature_on_minus_off__biomod_rewired1_ref_coral__minus__biomod_rewired1_coral",
+    "comparison_family": "reference_feature_on_minus_off",
+    "arm": "biomod_rewired1_ref_coral",
+    "reference": "biomod_rewired1_coral",
+    "note": "Reference features are additional measurements; this is not causal deconfounding."
+  },
+  {
+    "comparison_id": "cohort_penalty_on_minus_off__biomod_rewired1_coral__minus__biomod_rewired1_raw",
+    "comparison_family": "cohort_penalty_on_minus_off",
+    "arm": "biomod_rewired1_coral",
+    "reference": "biomod_rewired1_raw",
+    "note": "Age-residualized cohort-mean activation penalty; no covariance-alignment claim."
+  },
+  {
+    "comparison_id": "cohort_penalty_on_minus_off__biomod_rewired1_ref_coral__minus__biomod_rewired1_ref",
+    "comparison_family": "cohort_penalty_on_minus_off",
+    "arm": "biomod_rewired1_ref_coral",
+    "reference": "biomod_rewired1_ref",
+    "note": "Age-residualized cohort-mean activation penalty; no covariance-alignment claim."
+  },
+  {
+    "comparison_id": "reference_feature_on_minus_off__biomod_empty_ref__minus__biomod_empty_raw",
+    "comparison_family": "reference_feature_on_minus_off",
+    "arm": "biomod_empty_ref",
+    "reference": "biomod_empty_raw",
+    "note": "Reference features are additional measurements; this is not causal deconfounding."
+  },
+  {
+    "comparison_id": "reference_feature_on_minus_off__biomod_empty_ref_coral__minus__biomod_empty_coral",
+    "comparison_family": "reference_feature_on_minus_off",
+    "arm": "biomod_empty_ref_coral",
+    "reference": "biomod_empty_coral",
+    "note": "Reference features are additional measurements; this is not causal deconfounding."
+  },
+  {
+    "comparison_id": "cohort_penalty_on_minus_off__biomod_empty_coral__minus__biomod_empty_raw",
+    "comparison_family": "cohort_penalty_on_minus_off",
+    "arm": "biomod_empty_coral",
+    "reference": "biomod_empty_raw",
+    "note": "Age-residualized cohort-mean activation penalty; no covariance-alignment claim."
+  },
+  {
+    "comparison_id": "cohort_penalty_on_minus_off__biomod_empty_ref_coral__minus__biomod_empty_ref",
+    "comparison_family": "cohort_penalty_on_minus_off",
+    "arm": "biomod_empty_ref_coral",
+    "reference": "biomod_empty_ref",
+    "note": "Age-residualized cohort-mean activation penalty; no covariance-alignment claim."
+  },
+  {
+    "comparison_id": "reference_feature_on_minus_off__enet_ref__minus__enet",
+    "comparison_family": "reference_feature_on_minus_off",
+    "arm": "enet_ref",
+    "reference": "enet",
+    "note": ""
+  }
+]

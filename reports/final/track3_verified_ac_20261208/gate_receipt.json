@@ -1,0 +1,17 @@
+{
+  "recorded_at_utc": "2026-12-08T13:11:45.089515+00:00",
+  "status": "all15_t3_units_passed_age_audits",
+  "collection_status_sha256": "ac57883451431005010eddc609b65b058b407d84b60b2cf8a98b03f35f13f581",
+  "operational_gate": {
+    "observed_at": "2026-12-08T13:10:59.301684+00:00",
+    "t3_units": 15,
+    "missing_units": []
+  },
+  "execution_wrapper_sha256": "2edec1eef638b238a6e3938c6df80c3194a0e9e6f6d2c5576f4b700f4b59304f",
+  "helper_sha256": {
+    "summary": "63a40d5e8f223c0bb27e5b06b72b8466c33bbe21fc5f6e210cf5e20fec266662",
+    "paired": "cc7875b6cc0952873811e4a8eb96bbda7a3477d683fd3d97ed1d303b4e221e9b",
+    "plots": "7c3a9608af8f6ce783f3edce4bfffb3f44c0d6916fdc65e2d9f425497510269a",
+    "correlations": "07da56f4d9ae595708a416447593b0183a482f0620373ad436dd16d3b0d88155"
+  }
+}

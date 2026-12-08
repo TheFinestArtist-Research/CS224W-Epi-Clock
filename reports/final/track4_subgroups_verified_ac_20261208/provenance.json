@@ -1,0 +1,107 @@
+{
+  "approved_report_receipt": {
+    "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track4_verified_ac_20261208/report_receipt.json",
+    "role": "Existing complete report receipt independently pins the original age audit.",
+    "sha256": "d26bfadb80870c27beb5267f05cde84febb49aa8d2aca8061049424f2f3f208c"
+  },
+  "bias_definition": "median signed age error, prediction minus chronological age",
+  "clock_arms": [
+    "enet",
+    "ridge",
+    "mlp_S",
+    "gcn_S",
+    "gcn_rewired_S",
+    "gcn_er_S",
+    "gcn_empty_S",
+    "blend_val__enet_plus_ridge",
+    "blend_50__enet_plus_ridge",
+    "blend_val__enet_plus_mlp_S",
+    "blend_50__enet_plus_mlp_S",
+    "blend_val__enet_plus_gcn_S",
+    "blend_50__enet_plus_gcn_S",
+    "blend_val__enet_plus_gcn_rewired_S",
+    "blend_50__enet_plus_gcn_rewired_S",
+    "blend_val__enet_plus_gcn_er_S",
+    "blend_50__enet_plus_gcn_er_S",
+    "blend_val__enet_plus_gcn_empty_S",
+    "blend_50__enet_plus_gcn_empty_S"
+  ],
+  "created_at_utc": "2026-12-08T23:42:06Z",
+  "files": [
+    {
+      "byte_identical": true,
+      "bytes": 5029,
+      "copy_path": "reports/final/track4_subgroups_verified_ac_20261208/hc_by_age_group.csv",
+      "existing_audit_check": {
+        "absolute_tolerance": 5.1e-06,
+        "columns_audited": [
+          "n_samples",
+          "n_studies",
+          "mae_mean",
+          "mae_sd",
+          "medae_mean",
+          "bias_mean"
+        ],
+        "expected_undefined_cells": 0,
+        "max_abs_difference": 4.985567359137855e-06,
+        "rows": 76,
+        "status": "pass"
+      },
+      "original_unchanged": true,
+      "sha256": "fe0c49b713c3b63833ce86c07d31d09609eb93672d3cc94e45f6509a762ace81",
+      "source_path": "/home/anna_intercellular_ai/DBDS/agent_exchange/run_artifacts/codex_track4_20261208_363fc6f/collected/worker4_t4_score_s012/results/benchmark_ac_track4_score_codex_20261208/hc_by_age_group.csv"
+    },
+    {
+      "byte_identical": true,
+      "bytes": 6586,
+      "copy_path": "reports/final/track4_subgroups_verified_ac_20261208/hc_by_platform.csv",
+      "existing_audit_check": {
+        "absolute_tolerance": 5.1e-06,
+        "columns_audited": [
+          "n_samples",
+          "n_studies",
+          "mae_mean",
+          "mae_sd",
+          "medae_mean",
+          "bias_mean"
+        ],
+        "expected_undefined_cells": 0,
+        "max_abs_difference": 4.972597195007644e-06,
+        "rows": 95,
+        "status": "pass"
+      },
+      "original_unchanged": true,
+      "sha256": "ee25bdb946649d77eda78b99dacf0537c4d1f799e2455f00c40ac451c452bd0c",
+      "source_path": "/home/anna_intercellular_ai/DBDS/agent_exchange/run_artifacts/codex_track4_20261208_363fc6f/collected/worker4_t4_score_s012/results/benchmark_ac_track4_score_codex_20261208/hc_by_platform.csv"
+    }
+  ],
+  "guide": {
+    "path": "reports/final/track4_subgroups_ac_20261208.md",
+    "sha256": "6c53fd654811f943e7ac139197b904939e9d28c27834f8c9b8e4c8dd699d7704"
+  },
+  "metric": "Sample-pooled within each age/platform subgroup separately per fitting seed; mean and sample SD across fitting seeds. Not the headline study-equal MAE.",
+  "not_validated_here": [
+    "Integrated Gradients",
+    "gene ranking",
+    "gene annotations and universe membership",
+    "enrichment",
+    "biological or clinical validity"
+  ],
+  "original_audit": {
+    "claims": "Export aggregation and eligibility consistency only; no independent model or AA/enrichment verification",
+    "inputs_unchanged": true,
+    "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/run_artifacts/codex_track4_20261208_363fc6f/age_audit.json",
+    "sha256": "1f0a4f06b3800458d2a5c39d123e732b6df00c36687ff31b8d7f3666acceed4c",
+    "status": "pass"
+  },
+  "schema_version": 1,
+  "scope": "Byte-copy and existing receipt verification only; no recomputation, filtering, selection, model loading, or new statistical inference.",
+  "seed_sd_ddof": 1,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "source_commit": "363fc6fae82aa314535f9b05781040e1be97c1f7",
+  "status": "exact_copies_of_previously_audited_subgroup_tables"
+}

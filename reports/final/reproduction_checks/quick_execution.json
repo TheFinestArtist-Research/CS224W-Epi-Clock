@@ -1,0 +1,18 @@
+{
+  "notebook_sha256": "801ddc9db3f44873385addc557a708ed3c129c417ec185d4d367f7baf99da0e9",
+  "status": "passed_default_real_data_fresh_kernel",
+  "python": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/bin/python",
+  "delivered_code_cells": 14,
+  "verification_cells": 1,
+  "scope": "quick mode; local Linux fresh kernel, not Google Colab.",
+  "mode": "quick",
+  "documented_execution_copy_overrides": [],
+  "elapsed_seconds": 19.80006384011358,
+  "notebook_unchanged": true,
+  "all_public_inputs_unchanged": true,
+  "all_research_switches_disabled": true,
+  "teaching_receipt": "/tmp/cs224w_teaching_07sxdqot/teaching_receipt.json",
+  "teaching_receipt_sha256": "eddcf0d1f5a6cff21c6236d9617f2d2477b1459ff4d72bb596ab4f671d83a16a",
+  "teaching_root": "/tmp/cs224w_teaching_07sxdqot",
+  "kernel_shutdown": true
+}

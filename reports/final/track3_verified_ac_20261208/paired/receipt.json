@@ -1,0 +1,40 @@
+{
+  "status": "complete",
+  "track": "t3",
+  "helper_sha256": "cc7875b6cc0952873811e4a8eb96bbda7a3477d683fd3d97ed1d303b4e221e9b",
+  "files": {
+    "paired_units.csv": {
+      "sha256": "f390a4911562a6ffc886579d4be51f198aed70777a31e972577937f0bd13a838",
+      "bytes": 494650
+    },
+    "paired_per_seed.csv": {
+      "sha256": "b45acd98f6b60a65acef5e558579390644b395c9b6801ef92e92ebb446e14159",
+      "bytes": 88681
+    },
+    "paired_summary.csv": {
+      "sha256": "6398c3712645dd1069f9ec2ef1efc08273808fd4be120c60cf4d03d3f6cfd146",
+      "bytes": 39868
+    },
+    "blend_metadata_units.csv": {
+      "sha256": "436e9a525848c43c2a9a1cccc402ced7959a1cd6f1f137b45d7b5dd9469376f9",
+      "bytes": 38488
+    },
+    "blend_metadata_summary.csv": {
+      "sha256": "1ac159cd5ec0ae3d413cb57b1b4d84b77c316d74a94572dfa8af122ca2acc5ec",
+      "bytes": 2516
+    },
+    "comparison_plan.json": {
+      "sha256": "4f110fd40b14a9d54761ffb10f6d986016d93a23ecbe9f8de759aca1cce33826",
+      "bytes": 12634
+    },
+    "provenance.json": {
+      "sha256": "cca7cd047d68b0589c20840490c123c9c29fb08d621005d2e35a9efc77eb2666",
+      "bytes": 35979
+    },
+    "completeness.json": {
+      "sha256": "e47953cf8b63006c05df9f831a75edeb7bd1ccfa96b2691bb0ff7a18c8032611",
+      "bytes": 154
+    }
+  },
+  "receipt_integrity": "This receipt hashes every other output. Its own SHA256 is returned by the CLI for an external receipt."
+}

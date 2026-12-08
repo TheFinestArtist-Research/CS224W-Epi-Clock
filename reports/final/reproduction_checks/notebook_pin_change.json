@@ -1,0 +1,12 @@
+{
+  "before_notebook_sha256": "801ddc9db3f44873385addc557a708ed3c129c417ec185d4d367f7baf99da0e9",
+  "final_notebook_sha256": "09393ba69e7dac61a584dfef48c8910f04baee8d53c0ff815218f8c805d9361b",
+  "only_change": "Full-training helper release metadata: asset name, ID, size, and SHA256; no other notebook bytes changed.",
+  "changed_cell_id": "saved-replay-bootstrap",
+  "quick_and_replay_code_unchanged": true,
+  "prior_quick_receipt": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_tutorial_revision_20261208/execution3/execution_receipt.json",
+  "prior_replay_receipt": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_tutorial_revision_20261208/execution4/execution_receipt.json",
+  "preserved_tested_notebook": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_tutorial_revision_20261208/tested_notebook_801ddc9.ipynb",
+  "new_full_asset_id": 852779600,
+  "new_full_helper_sha256": "e797beed422ed6de8bfb9055330380bdaf857f7c8475a7baeac7931fe00a7411"
+}

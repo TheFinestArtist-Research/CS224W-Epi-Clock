@@ -1,0 +1,17 @@
+{
+  "recorded_at_utc": "2026-12-08T13:11:46.524907+00:00",
+  "status": "complete_summary_outputs_hashed_before_plotting_or_interpretation",
+  "track": "t3",
+  "summarizer_sha256": "63a40d5e8f223c0bb27e5b06b72b8466c33bbe21fc5f6e210cf5e20fec266662",
+  "outputs": {
+    "completeness.json": "895d3ee291e19b1fc67536627374468c3ca3ab620c3928917da382705efde959",
+    "provenance.json": "23d2280fae84005893501cc9e9a820fe9afe873db8f15bfb0b3c0f4fa6bbdfbc",
+    "selected_standalone_per_seed.csv": "103c85e0fd4ee33332ff98a10f993df879c73a045fa86fe5a30bc62e0917b9ed",
+    "selected_standalone_summary.csv": "7588b60275d0cbe54fb7801db75dcefcce5b158edc64633861625c6d954b50d5",
+    "blends_per_seed.csv": "10eb1c963e23a0ea9ec1ca7e88c88b09abc13710737fd8cabc7ab4f9859ef0b8",
+    "blends_summary.csv": "b7d9155511e7ccab41ec7378920a250096c49cc2edbeb96ac48989b4988b7770",
+    "all_candidates_per_seed.csv": "61a92ff1c41c8aa61c805979a3933622080817b5cd4322c45e2ec98af68fb47c",
+    "all_candidates_summary.csv": "5aec02881be01606821d22ec136643e1bc70d4966df14cdcad55bf30b4d2af6a"
+  },
+  "scope": "All15 audited selected standalone/blend endpoints; unselected candidate MAEs remain un-replayed and are not interpreted."
+}

@@ -13,6 +13,9 @@
 *.docx binary
 *.xlsx binary
 
+# Final-report CSVs are hash-pinned replay artifacts; preserve their exact bytes.
+reports/final/**/*.csv -text
+
 # Per-epoch training logs of the third-party runs. They contain test MAE for every epoch,
 # which must not be read while choosing anything, so git diff hides their content.
 results/third_party/**/train_log_*.csv -diff linguist-generated

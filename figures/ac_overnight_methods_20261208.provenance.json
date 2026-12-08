@@ -1,0 +1,48 @@
+{
+  "sources": {
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/overnight_methods_ac_20261208.md": {
+      "sha256": "efe819b6a2264c9ee42dfdd256026c7f94b437df5a3214f1d5be0c84c5598780",
+      "role": "Finalized outcome-blind methods companion"
+    },
+    "/tmp/codex_final_push_candidate_20261207/src/final_push_common_ac.py": {
+      "sha256": "29640a7029be8b5c4041223ce15c230c233f8a9562951c51089211160cfae38a",
+      "commit": "6758b83300e6d1497be5f8f714946d21373210ad",
+      "role": "Primary inner cohort split and fitting-row preprocessing"
+    },
+    "/tmp/codex_track4_candidate_20261208/src/final_mlp_s_bench_ac.py": {
+      "sha256": "733d5998281bfd62bb3fa44b2e3d1ad33c7a34eead514cfb35baeef998bc85de",
+      "commit": "363fc6fae82aa314535f9b05781040e1be97c1f7",
+      "role": "Final cohort partitions and fit/save/reload/score phase separation"
+    }
+  },
+  "script": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/draw_overnight_methods_ac_20261208.py",
+  "script_sha256": "1652d29864a67d33dad843ad569380076ecdaf61ac8652b504d9be0631cb81f4",
+  "matplotlib": "3.11.2",
+  "figure_inches": [
+    7.5,
+    6.4
+  ],
+  "png_dpi": 320,
+  "font": "DejaVu Sans",
+  "svg_text": "editable text with font names retained",
+  "scope": "Outcome-blind methods schematic; no data/results/model artifacts accessed",
+  "source_check": "exact content hashes and frozen source checkout commits",
+  "layout_check": {
+    "text_elements": 29,
+    "all_within_figure_and_card_bounds": true
+  },
+  "outputs": {
+    "svg": {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/figures/ac_overnight_methods_20261208.svg",
+      "sha256": "640a10ef9e94149132be5b510e3ef56b17dde5a0f08dc21c8b03010ae9493738"
+    },
+    "png": {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/figures/ac_overnight_methods_20261208.png",
+      "sha256": "da269272048ff8bf918b70c2f238f9063d84a9f02dc3ea60e7cda17ffeded0bf"
+    },
+    "caption": {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/figures/ac_overnight_methods_20261208.caption.md",
+      "sha256": "d1aafb21360fd3c9784a56ad07feb1043e78baf953b8d36f0687c3da1fce274b"
+    }
+  }
+}

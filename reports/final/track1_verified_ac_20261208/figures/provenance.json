@@ -1,0 +1,153 @@
+{
+  "schema_version": 1,
+  "status": "complete",
+  "track": "t1",
+  "commit": "6758b83300e6d1497be5f8f714946d21373210ad",
+  "summarizer_sha256": "63a40d5e8f223c0bb27e5b06b72b8466c33bbe21fc5f6e210cf5e20fec266662",
+  "plotter_sha256": "7c3a9608af8f6ce783f3edce4bfffb3f44c0d6916fdc65e2d9f425497510269a",
+  "source_sha256": {
+    "cross_platform_prop_ac.py": "0196b189e2820d577d4eb26b957f9e39575c99e753e49afaff42da442ac49ee2",
+    "bio_module_deconf_ac.py": "f2c6f9cb574c8c6da7f5ddafb9d66d5b4d4703f4d47070ac0852183c0d50b099",
+    "support_tune_blend_ac.py": "f1992275e8a36d7d0a73b829cc473c34d133e8706ae262bea4f31c8982c35918"
+  },
+  "input_directory": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track1_verified_ac_20261208/summary",
+  "input_evidence": {
+    "completeness.json": {
+      "sha256": "c654feaa8a24595b4049f0238a141960d0f7bf5087999a23035b52ad6365ba97",
+      "bytes": 154
+    },
+    "provenance.json": {
+      "sha256": "ed06d97456630229a540b214c88024f0d6fca3db45a4ca112cb994dfd1aaba13",
+      "bytes": 28356
+    },
+    "units_per_seed.csv": {
+      "sha256": "a7cae5322b528b3b1bd600fa8c0b64cd371fb213cd0a568fb2961c3c962e8760",
+      "bytes": 244103
+    },
+    "units_summary.csv": {
+      "sha256": "74257e6d47893c059b79c55acdbee95aa28b87cf8f2643d317c6c17e47861455",
+      "bytes": 111639
+    }
+  },
+  "source_csv_hashes": {
+    "units_per_seed.csv": "a7cae5322b528b3b1bd600fa8c0b64cd371fb213cd0a568fb2961c3c962e8760",
+    "units_summary.csv": "74257e6d47893c059b79c55acdbee95aa28b87cf8f2643d317c6c17e47861455"
+  },
+  "seed_ids": [
+    0,
+    1,
+    2
+  ],
+  "n_units": 15,
+  "n_folds_per_seed": 5,
+  "order": "Frozen method inventory; never ranked or selected by outcomes",
+  "error_bars": "Sample SD (ddof=1) across 3 five-fold seed means; descriptive only",
+  "summary_check_tolerances": {
+    "absolute": 1e-08,
+    "relative": 1e-10
+  },
+  "provenance_limitation": "The pinned summarizer does not hash generated CSVs in its provenance. This plotter records their hashes and checks exact rosters, metadata and seed/summary agreement. A coordinated edit of both CSVs cannot be authenticated without the separate post-summary hash receipt or recomputation from audited unit inputs. The 15-unit descriptive SD cannot be reconstructed from three seed means and is not plotted.",
+  "matplotlib": "3.11.2",
+  "png_dpi": 320,
+  "svg_text": "editable",
+  "figures": [
+    {
+      "name": "track1_cohort",
+      "metric": "mlp_S_cohort_mae",
+      "axis_label": "Fold-mean inner cohort MAE (years)",
+      "panels": [
+        {
+          "title": "Primary27K \u00b7 frozen mlp_S",
+          "arms": [
+            "unmasked_oracle_ref",
+            "mean_impute",
+            "ledoit_wolf_dense",
+            "panel_ridge",
+            "comethyl_fp",
+            "comethyl_rewired_fp",
+            "comethyl_rewired_permw_fp",
+            "comethyl_er_fp",
+            "gmrf_spd_fp",
+            "gmrf_rewired_spd_fp",
+            "mask_mlp",
+            "mask_gnn",
+            "mask_gnn_rewired",
+            "mask_gnn_er",
+            "mask_gnn_empty"
+          ],
+          "seed_ids": [
+            0,
+            1,
+            2
+          ],
+          "n_seed_points": 45,
+          "reused_arms": []
+        }
+      ],
+      "text_bounds_checked": true,
+      "files": {
+        "svg": {
+          "name": "track1_cohort.svg",
+          "sha256": "6fbaaa42a738286d9ed8789f33b69a700c6218cfbfc71c652ea1c2b96ab3b8bc"
+        },
+        "png": {
+          "name": "track1_cohort.png",
+          "sha256": "b567d313521bb891d2a5424106c2d52e0bfc8202674a3b0490e8f1c2c23772d3"
+        },
+        "caption": {
+          "name": "track1_cohort.caption.md",
+          "sha256": "79701df840bfacce802c5f75e09aa8807445254737300c694ca221297bd6eedd"
+        }
+      }
+    },
+    {
+      "name": "track1_pooled",
+      "metric": "mlp_S_pooled_mae",
+      "axis_label": "Fold-mean within-unit pooled MAE (years)",
+      "panels": [
+        {
+          "title": "Primary27K \u00b7 frozen mlp_S",
+          "arms": [
+            "unmasked_oracle_ref",
+            "mean_impute",
+            "ledoit_wolf_dense",
+            "panel_ridge",
+            "comethyl_fp",
+            "comethyl_rewired_fp",
+            "comethyl_rewired_permw_fp",
+            "comethyl_er_fp",
+            "gmrf_spd_fp",
+            "gmrf_rewired_spd_fp",
+            "mask_mlp",
+            "mask_gnn",
+            "mask_gnn_rewired",
+            "mask_gnn_er",
+            "mask_gnn_empty"
+          ],
+          "seed_ids": [
+            0,
+            1,
+            2
+          ],
+          "n_seed_points": 45,
+          "reused_arms": []
+        }
+      ],
+      "text_bounds_checked": true,
+      "files": {
+        "svg": {
+          "name": "track1_pooled.svg",
+          "sha256": "8eede1cf04521f973ff5f22814a37b5a0e6ea49744454319299b5319b19a08a8"
+        },
+        "png": {
+          "name": "track1_pooled.png",
+          "sha256": "2b2ee2ba67cb75b5da9877524e8c16c1a60c9425b56d852a863e02d3957d44c3"
+        },
+        "caption": {
+          "name": "track1_pooled.caption.md",
+          "sha256": "59c01670ed4dfb8d562f6be9fb22e37b3e96abe2b71e1560929cfcef6b1ebce7"
+        }
+      }
+    }
+  ]
+}

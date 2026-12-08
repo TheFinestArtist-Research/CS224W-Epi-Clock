@@ -1,0 +1,24 @@
+{
+  "status": "passed",
+  "case": "submission_offline_drive",
+  "notebook_sha256": "a443a3598d9c9bb494b75599d2b2a41388cc4fd6dfa5e5fcd00273b429925309",
+  "delivered_code_cells": 16,
+  "verification_cells": 1,
+  "execution_copy_overrides": [
+    "Synthetic test-only Drive URL; no real Drive request",
+    "Only gdown transfer replaced by bounded local copy of the exact real143MBZIP; all hashes, extraction and replay code unchanged"
+  ],
+  "actual_google_colab_execution": false,
+  "actual_drive_network_transfer": false,
+  "elapsed_seconds": 82.2252101348713,
+  "notebook_unchanged": true,
+  "actual_frozen_clock_classes_used": true,
+  "all35_csvs_identical": true,
+  "live_fit_seconds": 0.6169430348090827,
+  "replay_receipt": "/tmp/cs224w_teaching_78d6z5m9/review_replay_guatpg9p/saved_research_replay_1796773405602471065/execution_receipt.json",
+  "submission_receipt": "/tmp/cs224w_teaching_78d6z5m9/submission_receipt.json",
+  "teaching_receipt": "/tmp/cs224w_teaching_78d6z5m9/teaching_receipt.json",
+  "teaching_root": "/tmp/cs224w_teaching_78d6z5m9",
+  "three_live_fits_completed": true,
+  "kernel_shutdown": true
+}

@@ -1,0 +1,19 @@
+{
+  "command": [
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/bin/python",
+    "-B",
+    "/home/anna_intercellular_ai/DBDS/agent_exchange/audit_tools/codex_20261208/summarize_cs224w_primary_codex.py",
+    "--collection-dir",
+    "/home/anna_intercellular_ai/DBDS/agent_exchange/run_artifacts/codex_20261207_6758b83/collected",
+    "--track",
+    "t2",
+    "--output-dir",
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track2_verified_ac_20261208/summary"
+  ],
+  "started_at": "2026-12-08T13:02:47.149046+00:00",
+  "finished_at": "2026-12-08T13:02:47.964995+00:00",
+  "returncode": 0,
+  "stdout": "{\n  \"track\": \"t2\",\n  \"status\": \"complete\",\n  \"expected_units\": 15,\n  \"present_units\": 15,\n  \"missing_units\": [],\n  \"scientific_summaries_written\": true\n}\n",
+  "stderr": "",
+  "helper_sha256": "63a40d5e8f223c0bb27e5b06b72b8466c33bbe21fc5f6e210cf5e20fec266662"
+}

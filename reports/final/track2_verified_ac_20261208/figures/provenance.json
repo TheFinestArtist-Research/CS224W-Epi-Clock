@@ -1,0 +1,251 @@
+{
+  "schema_version": 1,
+  "status": "complete",
+  "track": "t2",
+  "commit": "6758b83300e6d1497be5f8f714946d21373210ad",
+  "summarizer_sha256": "63a40d5e8f223c0bb27e5b06b72b8466c33bbe21fc5f6e210cf5e20fec266662",
+  "plotter_sha256": "7c3a9608af8f6ce783f3edce4bfffb3f44c0d6916fdc65e2d9f425497510269a",
+  "source_sha256": {
+    "cross_platform_prop_ac.py": "0196b189e2820d577d4eb26b957f9e39575c99e753e49afaff42da442ac49ee2",
+    "bio_module_deconf_ac.py": "f2c6f9cb574c8c6da7f5ddafb9d66d5b4d4703f4d47070ac0852183c0d50b099",
+    "support_tune_blend_ac.py": "f1992275e8a36d7d0a73b829cc473c34d133e8706ae262bea4f31c8982c35918"
+  },
+  "input_directory": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track2_verified_ac_20261208/summary",
+  "input_evidence": {
+    "completeness.json": {
+      "sha256": "ad5ce31d0da4e33db835c52adc63121c6c60c5fac473f7a61b4d31a1039f772d",
+      "bytes": 154
+    },
+    "provenance.json": {
+      "sha256": "549d747ba03c42b12b53f5f476db3b7a18a965b743dcc0cfa1629c36ac3485ba",
+      "bytes": 28073
+    },
+    "units_per_seed.csv": {
+      "sha256": "c3f4d565195f2d7382615c63e1692b1cf2777ba7e9205af0ddc1d2a45e3860eb",
+      "bytes": 37969
+    },
+    "units_summary.csv": {
+      "sha256": "2b385e55b781d96959479d0eb1feda2c30fb8e43616a49b1ed8e728d5398f8b6",
+      "bytes": 18579
+    }
+  },
+  "source_csv_hashes": {
+    "units_per_seed.csv": "c3f4d565195f2d7382615c63e1692b1cf2777ba7e9205af0ddc1d2a45e3860eb",
+    "units_summary.csv": "2b385e55b781d96959479d0eb1feda2c30fb8e43616a49b1ed8e728d5398f8b6"
+  },
+  "seed_ids": [
+    0,
+    1,
+    2
+  ],
+  "n_units": 15,
+  "n_folds_per_seed": 5,
+  "order": "Frozen method inventory; never ranked or selected by outcomes",
+  "error_bars": "Sample SD (ddof=1) across 3 five-fold seed means; descriptive only",
+  "summary_check_tolerances": {
+    "absolute": 1e-08,
+    "relative": 1e-10
+  },
+  "provenance_limitation": "The pinned summarizer does not hash generated CSVs in its provenance. This plotter records their hashes and checks exact rosters, metadata and seed/summary agreement. A coordinated edit of both CSVs cannot be authenticated without the separate post-summary hash receipt or recomputation from audited unit inputs. The 15-unit descriptive SD cannot be reconstructed from three seed means and is not plotted.",
+  "matplotlib": "3.11.2",
+  "png_dpi": 320,
+  "svg_text": "editable",
+  "figures": [
+    {
+      "name": "track2_cohort",
+      "metric": "score_cohort_mae",
+      "axis_label": "Fold-mean inner cohort MAE (years)",
+      "panels": [
+        {
+          "title": "No reference features / No cohort penalty",
+          "arms": [
+            "biomod_raw",
+            "biomod_rewired0_raw",
+            "biomod_rewired1_raw",
+            "biomod_empty_raw",
+            "mlp_S",
+            "enet"
+          ],
+          "seed_ids": [
+            0,
+            1,
+            2
+          ],
+          "n_seed_points": 18,
+          "reused_arms": []
+        },
+        {
+          "title": "Reference features / No cohort penalty",
+          "arms": [
+            "biomod_ref",
+            "biomod_rewired0_ref",
+            "biomod_rewired1_ref",
+            "biomod_empty_ref",
+            "mlp_S_ref",
+            "enet_ref"
+          ],
+          "seed_ids": [
+            0,
+            1,
+            2
+          ],
+          "n_seed_points": 18,
+          "reused_arms": []
+        },
+        {
+          "title": "No reference features / With cohort penalty",
+          "arms": [
+            "biomod_coral",
+            "biomod_rewired0_coral",
+            "biomod_rewired1_coral",
+            "biomod_empty_coral",
+            "mlp_S_coral",
+            "enet"
+          ],
+          "seed_ids": [
+            0,
+            1,
+            2
+          ],
+          "n_seed_points": 18,
+          "reused_arms": [
+            "enet"
+          ]
+        },
+        {
+          "title": "Reference features / With cohort penalty",
+          "arms": [
+            "biomod_ref_coral",
+            "biomod_rewired0_ref_coral",
+            "biomod_rewired1_ref_coral",
+            "biomod_empty_ref_coral",
+            "mlp_S_ref_coral",
+            "enet_ref"
+          ],
+          "seed_ids": [
+            0,
+            1,
+            2
+          ],
+          "n_seed_points": 18,
+          "reused_arms": [
+            "enet_ref"
+          ]
+        }
+      ],
+      "text_bounds_checked": true,
+      "files": {
+        "svg": {
+          "name": "track2_cohort.svg",
+          "sha256": "6c97d78837af88145ff16cfaacce2c395e3e852e82153f20556a8f5a18f931c7"
+        },
+        "png": {
+          "name": "track2_cohort.png",
+          "sha256": "509c6fb3c6b73f9291666aaafb1789e3cdc12aeb9faf85257615943ce812afa4"
+        },
+        "caption": {
+          "name": "track2_cohort.caption.md",
+          "sha256": "be2b3a236ee4c0ea2424053ff0c75a210a1af34f1c2a69a5a7ec946081cf2ca0"
+        }
+      }
+    },
+    {
+      "name": "track2_pooled",
+      "metric": "score_pooled_mae",
+      "axis_label": "Fold-mean within-unit pooled MAE (years)",
+      "panels": [
+        {
+          "title": "No reference features / No cohort penalty",
+          "arms": [
+            "biomod_raw",
+            "biomod_rewired0_raw",
+            "biomod_rewired1_raw",
+            "biomod_empty_raw",
+            "mlp_S",
+            "enet"
+          ],
+          "seed_ids": [
+            0,
+            1,
+            2
+          ],
+          "n_seed_points": 18,
+          "reused_arms": []
+        },
+        {
+          "title": "Reference features / No cohort penalty",
+          "arms": [
+            "biomod_ref",
+            "biomod_rewired0_ref",
+            "biomod_rewired1_ref",
+            "biomod_empty_ref",
+            "mlp_S_ref",
+            "enet_ref"
+          ],
+          "seed_ids": [
+            0,
+            1,
+            2
+          ],
+          "n_seed_points": 18,
+          "reused_arms": []
+        },
+        {
+          "title": "No reference features / With cohort penalty",
+          "arms": [
+            "biomod_coral",
+            "biomod_rewired0_coral",
+            "biomod_rewired1_coral",
+            "biomod_empty_coral",
+            "mlp_S_coral",
+            "enet"
+          ],
+          "seed_ids": [
+            0,
+            1,
+            2
+          ],
+          "n_seed_points": 18,
+          "reused_arms": [
+            "enet"
+          ]
+        },
+        {
+          "title": "Reference features / With cohort penalty",
+          "arms": [
+            "biomod_ref_coral",
+            "biomod_rewired0_ref_coral",
+            "biomod_rewired1_ref_coral",
+            "biomod_empty_ref_coral",
+            "mlp_S_ref_coral",
+            "enet_ref"
+          ],
+          "seed_ids": [
+            0,
+            1,
+            2
+          ],
+          "n_seed_points": 18,
+          "reused_arms": [
+            "enet_ref"
+          ]
+        }
+      ],
+      "text_bounds_checked": true,
+      "files": {
+        "svg": {
+          "name": "track2_pooled.svg",
+          "sha256": "ba81a8be48d94c7971b4f65d90111aab9af045820957fb659e9f4900a61e4257"
+        },
+        "png": {
+          "name": "track2_pooled.png",
+          "sha256": "6d6e86a9563a02b1eb7421e2642a42cd513de3725b2cb100f8c2240aec191d61"
+        },
+        "caption": {
+          "name": "track2_pooled.caption.md",
+          "sha256": "e468245a8597a25005a3b8eecfe7d239d60ed9566c8a8348f4ef7792eaf4f810"
+        }
+      }
+    }
+  ]
+}

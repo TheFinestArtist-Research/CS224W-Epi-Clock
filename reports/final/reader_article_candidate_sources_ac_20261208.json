@@ -1,0 +1,2375 @@
+{
+  "schema_version": 2,
+  "status": "complete_private_reader_candidate_pending_submission_validation",
+  "recorded_after_clock_read": "2026-12-08T05:52:47-08:00",
+  "article": {
+    "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/reader_article_candidate_ac_20261208.md",
+    "sha256": "8ea28a840416a2b193945520e094fdfdfdd11335328cdc4d71a3ae67f886c01e",
+    "prose_word_count": 2519,
+    "count_definition": "Whitespace words after removing fenced code, markdown tables, image tags, headings, author line, references and blockquoted editorial notes; link labels and figure captions count.",
+    "planned_remaining_prose_words": {},
+    "projected_final_prose_words": [
+      2519,
+      2519
+    ]
+  },
+  "scope": {
+    "read_outcomes": "Completed approved historical, T1–T4 and rotation inserts, tables and ledgers; no new scientific analysis.",
+    "no_new_reads_or_claims": [
+      "partial rotation results",
+      "secondary-mask results",
+      "reconstruction-MSE results",
+      "raw prediction results",
+      "closed third-party logs",
+      "unreviewed attribution/enrichment outcomes"
+    ],
+    "actions_not_performed": [
+      "experiment execution",
+      "author-code execution",
+      "editing the detailed draft or jobs",
+      "publication",
+      "upload"
+    ],
+    "pending": [
+      "fresh Colab validation",
+      "course-staff acceptance of live-fold plus saved-heavy-results reproduction",
+      "private Medium link/account and final submission links"
+    ]
+  },
+  "source_files": {
+    "working_draft": {
+      "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/final_article_assembly_20261208/source_snapshots/main_report_568b76249ac79a091bfbea23ef5490aea9fe87c9d7e95e980213a5651b7cfc04.md",
+      "sha256": "568b76249ac79a091bfbea23ef5490aea9fe87c9d7e95e980213a5651b7cfc04",
+      "source_role": "Frozen approved excerpt source; live detailed report may continue changing."
+    },
+    "historical_insert": {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/codex_historical_breadth_insert_20261208.md",
+      "sha256": "0428499ae1c88b72f66be28edf0f05aeb27d3756de2130311dbaba21cf187027"
+    },
+    "historical_ledger": {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/codex_historical_breadth_insert_provenance_20261208.json",
+      "sha256": "e623d57bda778ddec357d42120eddddc2771e995a7ca4e4611d6977c0cd8b8f0"
+    },
+    "historical_tables": {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/codex_historical_breadth_tables_20261208.md",
+      "sha256": "d54781a743bfc454cae868d3a5ad14fdf47c76b6623b0456822cecbe6a6c5206"
+    },
+    "p1_ledger": {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/historical_p1_provenance_ac_20261208.md",
+      "sha256": "d904463e94905586516643617077aec59fe9fc62405e14037f8fa4a1d0fadae9"
+    },
+    "equations": {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/codex_equations_and_pyg_insert_20261208.md",
+      "sha256": "599756cf23ba0f6de066dcb8c19ab7b8705411b3b4545d0ae6ce005ad0b7781c"
+    },
+    "methods": {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/overnight_methods_ac_20261208.md",
+      "sha256": "7530f7c2ca0f795fed7ebc4f77ae1eac0481f9e331b589deb66d1aaac993b970"
+    },
+    "t1_insert": {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track1_results_insert_ac_20261208.md",
+      "sha256": "974298d528f30a7f10e772199452aaf41f3293fd7838fb271719fb6169c403a7"
+    },
+    "t1_ledger": {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track1_results_insert_provenance_ac_20261208.json",
+      "sha256": "2d5d72ad37dc4f530ae3e922f8349f6cd47e88a5e057dc2647c8d830fcc1ec99"
+    },
+    "t1_tables": {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track1_results_tables_ac_20261208.md",
+      "sha256": "dd382eb511c4918f14fd93788a7bdb935fdf888aabe0cb93372c7e6cb79572df"
+    },
+    "t4_insert": {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track4_results_insert_ac_20261208.md",
+      "sha256": "5348c93da38ac94d46d47543b0f5eec26c0a01c3736dec9d1ead1b2ba7e66074"
+    },
+    "t4_ledger": {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track4_results_provenance_ac_20261208.json",
+      "sha256": "3010af3b723e2a89f8364462ad23735ad2bd1071c3c2715adbb4e6c61ac34620"
+    },
+    "t4_tables": {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track4_complete_tables_ac_20261208.md",
+      "sha256": "6c5bcb54c35c524df2a8d3a81b35d64a49a339423ae4ea39e1e25be281192873"
+    },
+    "rules": {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/AGENTS.md",
+      "sha256": "d369c3f7f8c3659254fb5c4e46af9d20c59ccebb532a51dcc39d596cec596645"
+    },
+    "course": {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/docs/PROJECT.md",
+      "sha256": "7b0041e92b3f982d63d460078df5751cdcd3f94a71282271ed824aafac7812a1"
+    },
+    "protocol": {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/plan/protocol_p1.md",
+      "sha256": "ae71e54d9b896113bab4d7da9c7bb575cea5c87da3614ebc660a629e4704ce2c"
+    },
+    "historical_approved_reference": {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/historical_breadth_approved_ac_20261208.json",
+      "sha256": "a9f791895167fbb0004341fc31f3b766d61b2d7e4ac27dceb71febd1a9f7118b"
+    },
+    "historical_provenance_transition": {
+      "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/carbon_handoff_20261208_0439/provenance_transition.json",
+      "sha256": "8ca88d9add329c10b622bff4a3767860ca57f84a617ffbbcbe35b4e959d5a056"
+    },
+    "t2_reader": {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track2_reader_insert_ac_20261208.md",
+      "sha256": "de63c4d92d988d38cdde0659fbf70caf7dd44136fe94bc732c9f56e3efcfa6c3"
+    },
+    "t2_reader_ledger": {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track2_reader_insert_provenance_ac_20261208.json",
+      "sha256": "e1620dc8652d37b1516a150d44f7d18535debf455a4f21c17eb774d02779e43b"
+    },
+    "t2_insert": {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track2_results_insert_ac_20261208.md",
+      "sha256": "d5500e6048094de8957743866ab086321fed25240b9e301487b7970361deb561"
+    },
+    "t2_ledger": {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track2_results_insert_provenance_ac_20261208.json",
+      "sha256": "8493f9726d6ebbf878212da44e731b5f7d47268a456187041a31cb44c99297ec"
+    },
+    "t2_tables": {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track2_results_tables_ac_20261208.md",
+      "sha256": "278e374fede03cd7cdcfeb4b266835bc511fad208f187464d08d50fe61461ed0"
+    },
+    "t2_review": {
+      "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/track2_insert_20261208/final_wording_approval.json",
+      "sha256": "b200ad2189497cb94bf7bacbcfd740a98a316854c2dca6280772b3e6044a1563"
+    },
+    "t2_handoff": {
+      "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/track2_reporting_20261208/HANDOFF.json",
+      "sha256": "f877c9fd593d6b43f8448de661c863c301bd2094028c0539ac458d906781642f"
+    },
+    "t3_reader": {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_reader_insert_ac_20261208.md",
+      "sha256": "243f51d55ab9aeba68bdf2152af0d1f40fed1f565e249da911d7602aea0185d7"
+    },
+    "t3_reader_ledger": {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_reader_insert_provenance_ac_20261208.json",
+      "sha256": "2452cbd62bfe2b9b9ef9858eedd276557c9bc03327ef9968243467ceea4bb655"
+    },
+    "t3_insert": {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_results_insert_ac_20261208.md",
+      "sha256": "b3eb8c1aa32138b53f288bb9ea227432047fd5283163027ce8b493cdfbbff80c"
+    },
+    "t3_ledger": {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_results_insert_provenance_ac_20261208.json",
+      "sha256": "35984176f70cff77952da1b6093dbd804c7e047f7864fa6f6ca56bdb8eb05820"
+    },
+    "t3_tables": {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_results_tables_ac_20261208.md",
+      "sha256": "e2dc41d5d00c8f557302260337a214df397f53861fcb6d166b10fde63ab598af"
+    },
+    "t3_tables_ledger": {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_results_tables_provenance_ac_20261208.json",
+      "sha256": "363ce0043adcd054b9c3a911e12c5fa7a1862f07cc6773ceb4215c1e97e8f192"
+    },
+    "t3_review": {
+      "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/track3_complete_review_20261208/review_receipt.json",
+      "sha256": "a5e5c638898dd509210931c7456ce699331cea879b072ad386f00f8134728a0b"
+    },
+    "t3_handoff": {
+      "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/track3_reporting_20261208/handoff_receipt.json",
+      "sha256": "5c5126324670ff3e7a3dabf8501da362d6cd3bb2ded0ebf2f120ecf17c8e5e1a"
+    },
+    "notebook_readme_at_assembly": {
+      "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/final_article_assembly_20261208/source_snapshots/notebook_readme_cbd804b3.md",
+      "sha256": "cbd804b399486fcc52b36f2be7c9c0668bfd6a3011fff163a0e51a82a581e6e1"
+    },
+    "reference_checks": {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/reference_checks_ac_20261208.md",
+      "sha256": "c2ccf4b3965d39a0602479b958e33f4c688e1c2fb09b26df0685d713cd7447e2"
+    },
+    "rotation_reader": {
+      "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/rotation_final_reporting_20261208/reader_insert.md",
+      "sha256": "7c1841260bff87d399514c3f98509c7b398078333169bbc20c3148b826cc8cb7"
+    },
+    "rotation_reader_ledger": {
+      "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/rotation_final_reporting_20261208/reader_source_ledger.md",
+      "sha256": "336b37c99fbd6a631b9e0a3748584fded89fa3808cc5993382a226fc4f488475"
+    },
+    "rotation_numeric_ledger": {
+      "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/rotation_final_reporting_20261208/inserts_numeric_provenance.json",
+      "sha256": "7dcca5031c2bab52eda76250c4216ca251c6355e8188ad7f3f7a7bb9eb95cf27"
+    },
+    "rotation_insert": {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/rotations_results_insert_ac_20261208.md",
+      "sha256": "d0149d2b6d5216b11eb18035922fdd8df0f2c263086ab79cf43f928b1edd1f00"
+    },
+    "rotation_tables": {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/rotations_results_tables_ac_20261208.md",
+      "sha256": "4a526cae66676f14aaffa8d8f3d79c1dc8857e59366f63ce10a4a2cb3814de68"
+    },
+    "rotation_report_receipt": {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/rotations_verified_ac_20261208/report_receipt.json",
+      "sha256": "de81efb7d49659af8781357f9d8fb515d42c26bc51ff3cf478919ebcba84a80a"
+    },
+    "complete_jupyter_replay": {
+      "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_complete_relocation_20261208/execution1/execution_receipt.json",
+      "sha256": "cc02b1c0159b63cbc95db82c5b9f90d2926273f955f3152d3b2903a848fb395d"
+    },
+    "carbon_prior_review": {
+      "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/carbon_reader_article_review_20261208/review_011e6436_carbon_20261208.md",
+      "sha256": "8e203491368fc36d8e26921bb8c4aa1a5eba0f68abf5a737aaaf14081bbb4aa0"
+    }
+  },
+  "claim_map": [
+    {
+      "id": "R01",
+      "article_lines": [
+        7,
+        9
+      ],
+      "claim_summary": "Motivation: age-related methylation, graph relationships and accuracy versus topology.",
+      "block_sha256": "5d6b3502f14ef0fe147b597dd57d44f66e9625d40e75be8a2dcc139f894d0c92",
+      "sources": [
+        {
+          "source": "working_draft",
+          "lines": [
+            7,
+            7
+          ],
+          "start_anchor": "Can relationships between DNA methylation sites",
+          "excerpt_sha256": "7f3cecd4e3b815308a771ef9b55dd96432ef9c9a83fbc493dbc411b8c057d9be"
+        },
+        {
+          "source": "working_draft",
+          "lines": [
+            9,
+            9
+          ],
+          "start_anchor": "That question has two parts.",
+          "excerpt_sha256": "5bb02431262eb650ff98add1b05c2d19fcb8cb463d9f26c00cffd22e84dab15b"
+        }
+      ],
+      "numerical_tokens_as_written": [
+        "1"
+      ]
+    },
+    {
+      "id": "R02",
+      "article_lines": [
+        10,
+        14
+      ],
+      "claim_summary": "Two comparison questions and chronological-age/clinical scope.",
+      "block_sha256": "866830d2dce9d8c8339a1c190ea20da135586af0b85191604b9aee23c7376f80",
+      "sources": [
+        {
+          "source": "working_draft",
+          "lines": [
+            9,
+            9
+          ],
+          "start_anchor": "That question has two parts.",
+          "excerpt_sha256": "5bb02431262eb650ff98add1b05c2d19fcb8cb463d9f26c00cffd22e84dab15b"
+        }
+      ],
+      "numerical_tokens_as_written": []
+    },
+    {
+      "id": "R03",
+      "article_lines": [
+        15,
+        19
+      ],
+      "claim_summary": "CpGs as nodes, separate person examples, beta values and fitting-derived edges.",
+      "block_sha256": "b5fe98158c58a64ce90e4830ba179bbe956d66155539f8f02133e76dbb1be070",
+      "sources": [
+        {
+          "source": "working_draft",
+          "lines": [
+            13,
+            13
+          ],
+          "start_anchor": "Our inputs are beta values",
+          "excerpt_sha256": "a12fbb20ad7acd80a95f1f4b27cfb11e5e4a5f2b7023577629978b47a8e2413f"
+        },
+        {
+          "source": "working_draft",
+          "lines": [
+            15,
+            15
+          ],
+          "start_anchor": "A graph convolution passes information",
+          "excerpt_sha256": "b70f3a369ee06489b5dc03aefe3866a92757d23710a3db55598e165cb17e7282"
+        },
+        {
+          "source": "working_draft",
+          "lines": [
+            87,
+            87
+          ],
+          "start_anchor": "Our main resource is the public ComputAgeBench",
+          "excerpt_sha256": "36b2c78f11bf7d6aede883c539f6f950dd53fb0ce8a4f9135d1bf2e7bfee2778"
+        }
+      ],
+      "numerical_tokens_as_written": [
+        "3"
+      ]
+    },
+    {
+      "id": "R04",
+      "article_lines": [
+        20,
+        22
+      ],
+      "claim_summary": "Approved shared-graph schematic and transformed-age restoration caveat.",
+      "block_sha256": "1af91fbc2ac34d989de14984e81823b0e8f257132945bc75f6ff94fcd3849740",
+      "sources": [
+        {
+          "source": "working_draft",
+          "lines": [
+            37,
+            37
+          ],
+          "start_anchor": "**Synthetic graph formulations.",
+          "excerpt_sha256": "997faaef9b1b5e232ed008e780a7b264e9a534bd22d61ac970a06b1fae9a8b40"
+        }
+      ],
+      "numerical_tokens_as_written": [
+        "1"
+      ]
+    },
+    {
+      "id": "R05",
+      "article_lines": [
+        23,
+        25
+      ],
+      "claim_summary": "Value projection, node identity, residual layers, site-specific readout, linear skip, restoration and binary GCN edges.",
+      "block_sha256": "053b3fd4bdda5fbe922f30b294de8dbcbfc1511c8268a8a75b01479f23334f77",
+      "sources": [
+        {
+          "source": "equations",
+          "lines": [
+            1,
+            16
+          ],
+          "start_anchor": "A participant supplies a signal",
+          "excerpt_sha256": "3f7cc665c0c2c74a72fd3954e3ea44f535e1619f33244d881ddf902061217253"
+        }
+      ],
+      "numerical_tokens_as_written": [
+        "1"
+      ]
+    },
+    {
+      "id": "R06",
+      "article_lines": [
+        26,
+        38
+      ],
+      "claim_summary": "Existing synthetic PyG snippet 1 and prepared-notebook context.",
+      "block_sha256": "cddfa17243bdda6a39dafd68e6987fbd592f6cf9c99e87922eee6c1b399fe662",
+      "sources": [
+        {
+          "source": "working_draft",
+          "lines": [
+            39,
+            48
+          ],
+          "start_anchor": "The following small examples",
+          "excerpt_sha256": "0521a4a7e82b81a26262611f43e589f7cd30a891833aa2e5d688e5fff16d1261"
+        }
+      ],
+      "numerical_tokens_as_written": [
+        "4"
+      ]
+    },
+    {
+      "id": "R07",
+      "article_lines": [
+        39,
+        50
+      ],
+      "claim_summary": "Existing synthetic PyG snippet 2, fitting-only preprocessing and batched state shape.",
+      "block_sha256": "b539367c12ff2714340bd948fb3e8ce32240250f5551452b4fb472e63d2e7c35",
+      "sources": [
+        {
+          "source": "working_draft",
+          "lines": [
+            51,
+            59
+          ],
+          "start_anchor": "Only fitting rows construct the graph.",
+          "excerpt_sha256": "6af6b8754d9863d40222c04f34ba2e62e3f9e5c8d1b5c7dfcec4755fee31a480"
+        }
+      ],
+      "numerical_tokens_as_written": []
+    },
+    {
+      "id": "R08",
+      "article_lines": [
+        51,
+        70
+      ],
+      "claim_summary": "Existing synthetic PyG snippet 3, matching initializations and fresh cached models. ER expected-edge wording is grounded in the protocol.",
+      "block_sha256": "d5a92f642d4ec53490a4e021384da4b20c4c35e277bbd3345f9e898a6672e087",
+      "sources": [
+        {
+          "source": "working_draft",
+          "lines": [
+            62,
+            76
+          ],
+          "start_anchor": "This illustrates one PyG layer",
+          "excerpt_sha256": "d5ccf30a930162280b4ce64984804ff066c9b5a0ae115ae595f012e38e6fae06"
+        },
+        {
+          "source": "protocol",
+          "lines": [
+            484,
+            515
+          ],
+          "start_anchor": "- 2026-10-23 23:25 PDT",
+          "excerpt_sha256": "337bcf3a8bfa39579832d556e3bbf864fc03ef944e3640f3bc4895616b1dfa1d"
+        }
+      ],
+      "numerical_tokens_as_written": []
+    },
+    {
+      "id": "R09",
+      "article_lines": [
+        71,
+        75
+      ],
+      "claim_summary": "Topology-control schematic; empty-edge model is distinct from MLP.",
+      "block_sha256": "b526195888cfc22b2caff7682347f531bfe2ba5ea18e3f331d884b3a7b0c6132",
+      "sources": [
+        {
+          "source": "working_draft",
+          "lines": [
+            79,
+            79
+          ],
+          "start_anchor": "Matching initial parameters is one part",
+          "excerpt_sha256": "eca334d053fca7752c3637fa10028417a9535791e2cb3d45316092fa1533ea23"
+        },
+        {
+          "source": "working_draft",
+          "lines": [
+            83,
+            83
+          ],
+          "start_anchor": "**Synthetic topology controls.",
+          "excerpt_sha256": "4ca5f1eaa8f5d36fe254327146cc31088fc87de5b817ad37d4ae6c70c1ebe5cf"
+        }
+      ],
+      "numerical_tokens_as_written": [
+        "2"
+      ]
+    },
+    {
+      "id": "R10",
+      "article_lines": [
+        76,
+        78
+      ],
+      "claim_summary": "ComputAgeBench sample/study/cohort/CpG counts and study-held-out roles.",
+      "block_sha256": "4397a1a728a41ebc47732793fb1d14792c178a9ae645f491cecd17afde25d942",
+      "sources": [
+        {
+          "source": "working_draft",
+          "lines": [
+            87,
+            87
+          ],
+          "start_anchor": "Our main resource is the public ComputAgeBench",
+          "excerpt_sha256": "36b2c78f11bf7d6aede883c539f6f950dd53fb0ce8a4f9135d1bf2e7bfee2778"
+        },
+        {
+          "source": "working_draft",
+          "lines": [
+            89,
+            89
+          ],
+          "start_anchor": "Study-level evaluation asks",
+          "excerpt_sha256": "5d47d21daf811d644c8259f4bc02d6877c6379ced1f8e0bc72bfdfb8a3ff738b"
+        }
+      ],
+      "numerical_tokens_as_written": [
+        "2",
+        "7,418",
+        "46",
+        "44",
+        "180,335"
+      ]
+    },
+    {
+      "id": "R11",
+      "article_lines": [
+        79,
+        83
+      ],
+      "claim_summary": "P1 equivalence scope, all three 90% intervals, fixed GCN settings and separately labeled pooled GCN/ElasticNet means and ten-seed SDs.",
+      "block_sha256": "ca1bc5830a6bc8ecac598e6e9bbbb8ded6639072512f99a4013d17f00278168f",
+      "sources": [
+        {
+          "source": "working_draft",
+          "lines": [
+            107,
+            107
+          ],
+          "start_anchor": "Original P1 supports",
+          "excerpt_sha256": "b0ed878ddd92814e7cd432e17c5ded4e789703f85d882860cfce25f6891eaa0a"
+        }
+      ],
+      "numerical_tokens_as_written": [
+        "0.3",
+        "44",
+        "2,000",
+        "32",
+        "0.45",
+        "90",
+        "−0.146",
+        "0.229",
+        "−0.039",
+        "0.259",
+        "−0.180",
+        "0.121",
+        "4.416",
+        "0.349",
+        "3.353",
+        "0.120",
+        "2,000"
+      ]
+    },
+    {
+      "id": "R12",
+      "article_lines": [
+        84,
+        94
+      ],
+      "claim_summary": "Historical architecture scope, all five-by-four primary graph results, three-seed pooled SDs and cohort-level decision scale. Architecture labels link to the previously verified primary papers.",
+      "block_sha256": "73d311e767a73958bfed7af119748bf20127bf47b5cf4760b2b02ba06a543b8c",
+      "sources": [
+        {
+          "source": "historical_insert",
+          "lines": [
+            3,
+            13
+          ],
+          "start_anchor": "Beyond the P1 GCN experiment",
+          "excerpt_sha256": "1eecaa77c20611cb35c7b305a7b7742f344ecc1c88283b3dc77853b49f6d821b"
+        },
+        {
+          "source": "historical_insert",
+          "lines": [
+            15,
+            15
+          ],
+          "start_anchor": "For each architecture, the primary contrast",
+          "excerpt_sha256": "963c27a29257f271a9efedd2b269d64bcc10d6084ec48f8b9ec5872b816ec201"
+        },
+        {
+          "source": "reference_checks",
+          "lines": [
+            23,
+            27
+          ],
+          "start_anchor": "| PNA |",
+          "excerpt_sha256": "fc948ce1b40c63198a3f8844f9b6e57902923bad5626ba6ae5ea44f1576cdf86"
+        }
+      ],
+      "numerical_tokens_as_written": [
+        "4.72",
+        "0.07",
+        "4.45",
+        "0.32",
+        "4.71",
+        "0.36",
+        "4.34",
+        "0.46",
+        "4.91",
+        "0.50",
+        "4.87",
+        "0.39",
+        "4.98",
+        "0.74",
+        "4.88",
+        "0.58",
+        "4.57",
+        "0.09",
+        "5.25",
+        "0.80",
+        "4.97",
+        "0.36",
+        "4.35",
+        "0.22",
+        "4.75",
+        "0.56",
+        "4.40",
+        "0.42",
+        "4.45",
+        "0.14",
+        "4.72",
+        "0.39",
+        "4.63",
+        "0.56",
+        "4.67",
+        "0.39",
+        "4.68",
+        "0.57",
+        "4.58",
+        "0.49"
+      ]
+    },
+    {
+      "id": "R13",
+      "article_lines": [
+        95,
+        99
+      ],
+      "claim_summary": "Inconclusive P2/P7 readings; RGCN exposure/sensitivity/secondary arm; complete sweep settings, limited equivalence and no cross-cell correction.",
+      "block_sha256": "cb3020075f9dfb4a3690f7b55d69e6072e039aaf027d70477933cf19136099a1",
+      "sources": [
+        {
+          "source": "historical_insert",
+          "lines": [
+            15,
+            15
+          ],
+          "start_anchor": "For each architecture, the primary contrast",
+          "excerpt_sha256": "963c27a29257f271a9efedd2b269d64bcc10d6084ec48f8b9ec5872b816ec201"
+        },
+        {
+          "source": "historical_insert",
+          "lines": [
+            17,
+            17
+          ],
+          "start_anchor": "RGCN added co-methylation",
+          "excerpt_sha256": "627a0e61aaca609b8f8ac92b735e5f502ccb54b65657752ceb1419d0acfe3705"
+        },
+        {
+          "source": "historical_insert",
+          "lines": [
+            19,
+            19
+          ],
+          "start_anchor": "The secondary GCN graph-construction sweep",
+          "excerpt_sha256": "da28309d426bd4d9d0dadd68bd8fa753dadac5dcd0c6ad19b6ad9e42499deba8"
+        }
+      ],
+      "numerical_tokens_as_written": [
+        "1",
+        "0",
+        "0.45",
+        "3",
+        "0.45",
+        "30",
+        "0.80",
+        "10",
+        "1",
+        "2"
+      ]
+    },
+    {
+      "id": "R14",
+      "article_lines": [
+        100,
+        108
+      ],
+      "claim_summary": "Published models on reused Kaggle data; one run per arm; original decision rule and full three-model comparison table.",
+      "block_sha256": "49e6a0e486a82605e8218859ae35abd9c38f6129f3c08653b68c208c2b1e0e54",
+      "sources": [
+        {
+          "source": "historical_insert",
+          "lines": [
+            21,
+            29
+          ],
+          "start_anchor": "We also evaluated",
+          "excerpt_sha256": "75d16d0dad244ce6bf52b7c97bc45e188a3913dea7255c909d7294bdd6882c74"
+        },
+        {
+          "source": "course",
+          "lines": [
+            115,
+            122
+          ],
+          "start_anchor": "- Kaggle \"all-organs4\"",
+          "excerpt_sha256": "06b8f75a3198059a612846dccab1607e711e3b69336acfb71acd021b3249f793"
+        }
+      ],
+      "numerical_tokens_as_written": [
+        "5",
+        "6",
+        "7",
+        "37",
+        "3,707",
+        "95",
+        "0.35",
+        "6.20",
+        "6.14",
+        "5.75"
+      ]
+    },
+    {
+      "id": "R15",
+      "article_lines": [
+        109,
+        115
+      ],
+      "claim_summary": "Distinct P6/refit ElasticNets, all alternative-baseline readings, stalling/capping limitations, descriptive pairs and inconclusive not equivalence.",
+      "block_sha256": "dfb7ba489dd995d72f829995bbf1d57e835ec41f1fb1b46c21b721c623a1746a",
+      "sources": [
+        {
+          "source": "historical_insert",
+          "lines": [
+            23,
+            23
+          ],
+          "start_anchor": "The fixed published-model rule",
+          "excerpt_sha256": "93491574b52f2f2d9685b118ea733132a07d543a96056ad00a7262cff9cd4ee2"
+        },
+        {
+          "source": "historical_insert",
+          "lines": [
+            31,
+            31
+          ],
+          "start_anchor": "The ElasticNet versions are distinct",
+          "excerpt_sha256": "c6d61a78546271e0d2bc86fb977eda48671465fe189eb6bb8503eebd85bf40a4"
+        },
+        {
+          "source": "historical_insert",
+          "lines": [
+            33,
+            33
+          ],
+          "start_anchor": "RelAge and graphage-seq improved",
+          "excerpt_sha256": "f11b001fc80eae34047e45eeb45a7fe57e092178acd511b3c38afd8629a36886"
+        }
+      ],
+      "numerical_tokens_as_written": [
+        "2"
+      ]
+    },
+    {
+      "id": "R16",
+      "article_lines": [
+        116,
+        118
+      ],
+      "claim_summary": "December development split roles, 3x5 units, support construction and no new outer-test scoring.",
+      "block_sha256": "d3d4940120308ce5a4b932db6904710b8b88783d6de4c95c370996d26b607eda",
+      "sources": [
+        {
+          "source": "methods",
+          "lines": [
+            7,
+            7
+          ],
+          "start_anchor": "Development comparisons use the existing ComputAgeBench",
+          "excerpt_sha256": "640c6e28f5826dc805ca39ba1cbb63fd56e26c11fde4c2ff26f43466044d5ab4"
+        }
+      ],
+      "numerical_tokens_as_written": [
+        "1",
+        "3",
+        "15",
+        "2,000"
+      ]
+    },
+    {
+      "id": "R17",
+      "article_lines": [
+        119,
+        123
+      ],
+      "claim_summary": "Overlapping units; 15-unit versus three-seed-mean SD; cohort and pooled estimator distinction.",
+      "block_sha256": "a7a94cfff1a885934ede8de049cd42e0d4d8a925b1aa33d2f7b7f096b4450991",
+      "sources": [
+        {
+          "source": "methods",
+          "lines": [
+            9,
+            9
+          ],
+          "start_anchor": "The roles are disjoint within a unit",
+          "excerpt_sha256": "52b98644db74f9f280425e294cf640f0b95a257a5888c0065e335cb7e75d7444"
+        },
+        {
+          "source": "methods",
+          "lines": [
+            33,
+            33
+          ],
+          "start_anchor": "Retain the manifest's original",
+          "excerpt_sha256": "5f8f3f300e58d0a9c9a3b2d4b97128660b5c905f455b0a9f9319b6e30eb9db47"
+        }
+      ],
+      "numerical_tokens_as_written": [
+        "15"
+      ]
+    },
+    {
+      "id": "R18",
+      "article_lines": [
+        124,
+        126
+      ],
+      "claim_summary": "Existing methods diagram and exposure boundary.",
+      "block_sha256": "6e5cc647abf7544dd3868877f9713d0778c9d0dbe5fa5c238a3640772d8d8b99",
+      "sources": [
+        {
+          "source": "working_draft",
+          "lines": [
+            105,
+            105
+          ],
+          "start_anchor": "**Figure 1. Evaluation roles and the benchmark phase boundary.",
+          "excerpt_sha256": "af1599890e805e6e6a527097242a9133c7c57fa86bd1380cc9072df4d2ed4a11"
+        }
+      ],
+      "numerical_tokens_as_written": [
+        "3"
+      ]
+    },
+    {
+      "claim_summary": "Exact reviewed Track 3 reader text: matched neural tuning, distinct linear/historical baselines, both MAE scales, both blend modes, all controls, weights and descriptive scope.",
+      "sources": [
+        {
+          "source": "t3_reader",
+          "lines": [
+            1,
+            3
+          ],
+          "start_anchor": "Across 15 overlapping",
+          "excerpt_sha256": "fb18f7e00027c4a7d3fd189d6540ea8c809fb1e06dc457e9deafd156dbb5aae2"
+        }
+      ],
+      "numeric_source_ledger": {
+        "source": "t3_reader_ledger",
+        "json_pointer": "/numeric_cells"
+      },
+      "id": "R31",
+      "article_lines": [
+        127,
+        135
+      ],
+      "block_sha256": "7caf252af3133d0e3b04fb874d01c54e6bd8f84db2c04fc2ed5a3414c46bb244",
+      "numerical_tokens_as_written": [
+        "15",
+        "3.549",
+        "0.695",
+        "3.759",
+        "0.813",
+        "3.753",
+        "0.612",
+        "3.129",
+        "3.250",
+        "3.298",
+        "3.497",
+        "3.625",
+        "50/50",
+        "3.527",
+        "3.611",
+        "0.720",
+        "0.673",
+        "−0.001",
+        "45"
+      ]
+    },
+    {
+      "claim_summary": "Complete Track 3 standalone and both-mode blend figures, historical reference separated, seed-mean SD and transformed-age blending.",
+      "sources": [
+        {
+          "source": "t3_insert",
+          "lines": [
+            26,
+            26
+          ],
+          "start_anchor": "*Every selected standalone",
+          "excerpt_sha256": "5c8826b246495603c9a16e105dccc660a007d1068a96bc7531211ddd0bcc4bb5"
+        },
+        {
+          "source": "t3_insert",
+          "lines": [
+            30,
+            30
+          ],
+          "start_anchor": "*All six components",
+          "excerpt_sha256": "ac4fde386bea3bcbd4e2512445b0cedea54a71b7aff361bebd98d55e1f79ad1b"
+        },
+        {
+          "source": "t3_insert",
+          "lines": [
+            22,
+            22
+          ],
+          "start_anchor": "The separate mean of within-unit",
+          "excerpt_sha256": "6e4c7826057a2cc398d75ad7e27e425fb0fb60e05f9a7e48f74e1f0ba87c8f06"
+        }
+      ],
+      "id": "R32",
+      "article_lines": [
+        136,
+        138
+      ],
+      "block_sha256": "b5cce2831815ce4865ea0c2ec5dc746b2fdad0896e75320605914a783a51bbdd",
+      "numerical_tokens_as_written": [
+        "4"
+      ]
+    },
+    {
+      "id": "R36",
+      "claim_summary": "Complete rotation development sensitivity, exact approved reader means and seed-mean SDs, matched scoring cohorts, fixed neural recipe, all arms and both MAE scales retained.",
+      "sources": [
+        {
+          "source": "rotation_reader",
+          "lines": [
+            1,
+            1
+          ],
+          "start_anchor": "Within each of 15",
+          "excerpt_sha256": "0c0193cc2f70d63b49765db538810ea715acb4e6f59e591f5bb3747337c0cf82"
+        },
+        {
+          "source": "rotation_reader_ledger",
+          "lines": [
+            5,
+            5
+          ],
+          "start_anchor": "The equal-cohort reader values",
+          "excerpt_sha256": "3883a00452e0f92acc0cb7cf75aa87fd070753a77f6e83c89a6412a80c9b4aff"
+        },
+        {
+          "source": "rotation_reader_ledger",
+          "lines": [
+            23,
+            23
+          ],
+          "start_anchor": "Protocol numbers",
+          "excerpt_sha256": "b3839a35390d562b60ffda9404367481ee4fd1e52ff6378bbbc66125fcfc3276"
+        }
+      ],
+      "numeric_source_ledger": {
+        "source": "rotation_numeric_ledger",
+        "json_pointer": "/numeric_values",
+        "context_prefix": "reader."
+      },
+      "protocol_source_ledger": {
+        "source": "rotation_numeric_ledger",
+        "json_pointer": "/protocol_numbers"
+      },
+      "block_sha256": "9ccd2f1deee4c67cd18793d14ce3c5ebd2bf4ec7e45a1fc2b5eacf5d68c3bd4d",
+      "article_lines": [
+        139,
+        145
+      ],
+      "numerical_tokens_as_written": [
+        "15",
+        "3.475",
+        "0.929",
+        "3.234",
+        "0.708",
+        "3.419",
+        "0.878",
+        "50/50",
+        "3.275",
+        "0.852",
+        "3.368",
+        "0.933",
+        "2.938",
+        "2.717",
+        "2.891",
+        "3",
+        "13",
+        "29",
+        "15"
+      ]
+    },
+    {
+      "id": "R19",
+      "article_lines": [
+        146,
+        152
+      ],
+      "claim_summary": "Primary GPL8490 frozen support-MLP endpoint, mask used in imputer validation and clipping/restoration/scaling methods; no reconstruction-performance inference.",
+      "block_sha256": "397508f087c00c7828019771dc4fc8db3c52497b4408554091e18f7b062af0fe",
+      "sources": [
+        {
+          "source": "t1_insert",
+          "lines": [
+            4,
+            4
+          ],
+          "start_anchor": "Track 1 compared reconstruction methods",
+          "excerpt_sha256": "621a3364195382fb8c9656f6804500a49a64262ff9365cd401c3860f982ad73e"
+        },
+        {
+          "source": "methods",
+          "lines": [
+            21,
+            21
+          ],
+          "start_anchor": "[Track 1]",
+          "excerpt_sha256": "5d5d7be45c4e734e750422ba25cb1ea8467918e51be439bc6f39bcc8b1536d20"
+        },
+        {
+          "source": "t1_insert",
+          "lines": [
+            22,
+            22
+          ],
+          "start_anchor": "These results support a narrow conclusion:",
+          "excerpt_sha256": "d408ac176d0bf709d73707af02df1da575c375e9bec69673043a4d3474f51832"
+        }
+      ],
+      "numerical_tokens_as_written": [
+        "1",
+        "27"
+      ]
+    },
+    {
+      "id": "R20",
+      "article_lines": [
+        153,
+        155
+      ],
+      "claim_summary": "Existing synthetic signed-operator GIF, clipping/clamping and disconnected component.",
+      "block_sha256": "76845619fd8a4e40eb2aed63519a27a3255e30277f2260349ff73e92ab5f3c68",
+      "sources": [
+        {
+          "source": "working_draft",
+          "lines": [
+            237,
+            237
+          ],
+          "start_anchor": "**Synthetic imputation example.",
+          "excerpt_sha256": "7002be60193f32914bb57acd88862539fbbbe2b5c4b70ad5455f587cd2b04594"
+        }
+      ],
+      "numerical_tokens_as_written": [
+        "5"
+      ]
+    },
+    {
+      "id": "R21",
+      "article_lines": [
+        156,
+        158
+      ],
+      "claim_summary": "T1 dense/mean downstream age means; copied seed-mean SD column, not unit SD; 15/15 paired units. Citation [8] identifies the shrinkage-covariance method only; result values retain the original T1 sources.",
+      "block_sha256": "807736d9dc5ebf0020dde0a51655bcf6772e7a5618e858ecde3856ea9b036da1",
+      "sources": [
+        {
+          "source": "t1_insert",
+          "lines": [
+            7,
+            7
+          ],
+          "start_anchor": "Dense Ledoit–Wolf and panel Ridge",
+          "excerpt_sha256": "ea350ba5411116ffe10807ce56cb91da77d7eddc9e7909be9ecd43be2bf39766"
+        },
+        {
+          "source": "t1_insert",
+          "lines": [
+            24,
+            38
+          ],
+          "start_anchor": "**Table B. Primary GPL8490/27K masking",
+          "excerpt_sha256": "951d56cac33d9fb50084367a947ed257684a1872321c1e1d9d2c83607368020f"
+        },
+        {
+          "source": "reference_checks",
+          "lines": [
+            32,
+            32
+          ],
+          "start_anchor": "| Ledoit–Wolf shrinkage covariance |",
+          "excerpt_sha256": "4d190108993fb895ff74adbc6b0865ec70513d36651d93ed16146ed44318eb1f"
+        }
+      ],
+      "numerical_tokens_as_written": [
+        "15",
+        "8",
+        "5.495",
+        "0.967",
+        "5.508",
+        "0.950",
+        "16.122",
+        "1.384"
+      ]
+    },
+    {
+      "id": "R22",
+      "article_lines": [
+        159,
+        163
+      ],
+      "claim_summary": "T1 diffusion/mask-GNN/mask-MLP means and three-seed-mean SD; all real-topology contrasts; sparse GMRF limitation.",
+      "block_sha256": "4e9732569e1f3f628f188025866bf0813aa5b10b9e0d42ede3c6a4f972d1a42d",
+      "sources": [
+        {
+          "source": "t1_insert",
+          "lines": [
+            10,
+            10
+          ],
+          "start_anchor": "Real co-methylation diffusion",
+          "excerpt_sha256": "7370ac75f289f0ce8fb36a4ccb3ab0f0934d86b53b22f02f26e15cd031f0be49"
+        },
+        {
+          "source": "t1_insert",
+          "lines": [
+            13,
+            13
+          ],
+          "start_anchor": "The real mask-aware GNN",
+          "excerpt_sha256": "5823dc5cba78caa57ce2c16742c25cba84cff8dd0068529b1cbf1223b759b978"
+        },
+        {
+          "source": "t1_insert",
+          "lines": [
+            16,
+            16
+          ],
+          "start_anchor": "The sparse GMRF result was less consistent",
+          "excerpt_sha256": "ca5dcafe626f9b27fffcf378a3bc2934fb576010d12dcc4adb94247b0e9d3e1a"
+        },
+        {
+          "source": "t1_insert",
+          "lines": [
+            32,
+            49
+          ],
+          "start_anchor": "**All 14 imputation methods**",
+          "excerpt_sha256": "ce7544aa7bce65c5806ae7f528496ed48fc3aef81efa8fc6776719fe27058b6a"
+        }
+      ],
+      "numerical_tokens_as_written": [
+        "10.995",
+        "3.197",
+        "9.670",
+        "1.901",
+        "7.887",
+        "0.821"
+      ]
+    },
+    {
+      "id": "R23",
+      "article_lines": [
+        164,
+        168
+      ],
+      "claim_summary": "Complete T1 figure/table inventory, all 28 paired contrasts and primary-only certification boundary.",
+      "block_sha256": "23b991eaebe7e815f17bb414cc25e714fa05af55cdca5ef38006f401065477b3",
+      "sources": [
+        {
+          "source": "t1_insert",
+          "lines": [
+            19,
+            19
+          ],
+          "start_anchor": "Table B reports the original mean",
+          "excerpt_sha256": "a94dec9e00f9f365f47f8ee32e46d6eb00d5341cff1a749df0f3f0e8d11f4fa8"
+        },
+        {
+          "source": "t1_insert",
+          "lines": [
+            22,
+            22
+          ],
+          "start_anchor": "These results support a narrow conclusion:",
+          "excerpt_sha256": "d408ac176d0bf709d73707af02df1da575c375e9bec69673043a4d3474f51832"
+        },
+        {
+          "source": "t1_insert",
+          "lines": [
+            51,
+            51
+          ],
+          "start_anchor": "**Figure 3a. Primary-mask downstream age error.",
+          "excerpt_sha256": "247597d22ae4957ae68e5e6b97bc22f975f90e841917c84ab36c89504d382508"
+        }
+      ],
+      "numerical_tokens_as_written": [
+        "6",
+        "14",
+        "15",
+        "28"
+      ]
+    },
+    {
+      "claim_summary": "Module construction, two margin-preserving rewires, empty self-update control, reference-feature and penalty factorial and access-matched controls.",
+      "sources": [
+        {
+          "source": "t2_insert",
+          "lines": [
+            7,
+            7
+          ],
+          "start_anchor": "The bipartite graphs connect",
+          "excerpt_sha256": "8cb6557d52b66e7a0da15099d8604d72f279959bd6af56fbc17a64a2e1926d27"
+        },
+        {
+          "source": "methods",
+          "lines": [
+            23,
+            23
+          ],
+          "start_anchor": "[Track 2]",
+          "excerpt_sha256": "640662f4454ad7ed1e58d72067f8e2d5156d032049affd5b00b043e92eeec1d5"
+        }
+      ],
+      "id": "R33",
+      "article_lines": [
+        169,
+        171
+      ],
+      "block_sha256": "9702289ea4a066acbadb02fb3a700168f07f88f6c8ed60da093f1dd6726c734a",
+      "numerical_tokens_as_written": [
+        "2"
+      ]
+    },
+    {
+      "claim_summary": "Exact approved Track 2 reader results and limits, with original complete numeric and qualitative provenance.",
+      "sources": [
+        {
+          "source": "t2_reader",
+          "lines": [
+            1,
+            1
+          ],
+          "start_anchor": "Biological module graphs showed",
+          "excerpt_sha256": "c06f519f5cfb8daa773615124b4dd712bfa2d51ff98374bc6fc96a47dae35c73"
+        }
+      ],
+      "numeric_source_ledger": {
+        "source": "t2_reader_ledger",
+        "json_pointer": "/numeric_cells"
+      },
+      "qualitative_source_ledger": {
+        "source": "t2_reader_ledger",
+        "json_pointer": "/qualitative_claim_pointers"
+      },
+      "id": "R34",
+      "article_lines": [
+        172,
+        176
+      ],
+      "block_sha256": "2fe4e338ecdbf46640be243839061d540ffc906cbfe2d8ac56080fc247345f54",
+      "numerical_tokens_as_written": [
+        "15",
+        "3.730",
+        "0.562",
+        "3.525",
+        "0.687",
+        "3.759",
+        "0.813",
+        "1",
+        "2",
+        "-0.083",
+        "-0.138",
+        "-0.010",
+        "+0.145",
+        "-0.023",
+        "+0.158",
+        "+0.205",
+        "+0.185",
+        "+0.247",
+        "+0.235",
+        "22",
+        "41"
+      ]
+    },
+    {
+      "claim_summary": "All four Track 2 factorial settings and controls retained; figure unpenalized EN means no added cohort penalty and preserves L1/L2 regularization.",
+      "sources": [
+        {
+          "source": "t2_insert",
+          "lines": [
+            54,
+            54
+          ],
+          "start_anchor": "**Figure 3b.",
+          "excerpt_sha256": "9faf11b23724a47b31bca6a4fd5de53014d88bda3cf68beb27890f83ef875b8b"
+        },
+        {
+          "source": "t2_insert",
+          "lines": [
+            25,
+            25
+          ],
+          "start_anchor": "Table C retains all 22 arms",
+          "excerpt_sha256": "4645bb5f370168303a307e828272a975feecbf8f6feebf470447d58e15c7ca4f"
+        }
+      ],
+      "review_source": "t2_review",
+      "id": "R35",
+      "article_lines": [
+        177,
+        181
+      ],
+      "block_sha256": "b0c082a50e0ff572bea25a86f40ce724ad0c00678583f8492547b1ad23d6950e",
+      "numerical_tokens_as_written": [
+        "7"
+      ]
+    },
+    {
+      "id": "R24",
+      "article_lines": [
+        182,
+        184
+      ],
+      "claim_summary": "T4 frozen scoring, HC eligibility, unique 2,830/40 counts, study-equal estimator, three-fit-seed SD and prior P9 exposure.",
+      "block_sha256": "a4a5d919201e1da8f2d78d0c2cef8b8de311bbdfe36697399ad1dffac9f24bf7",
+      "sources": [
+        {
+          "source": "t4_insert",
+          "lines": [
+            3,
+            3
+          ],
+          "start_anchor": "Track 4 completed all three final fitting seeds",
+          "excerpt_sha256": "6f51a83b075852c3d904ba0f2103bc7fa3c906c850042b4f334d3be43e0da726"
+        },
+        {
+          "source": "t4_insert",
+          "lines": [
+            5,
+            5
+          ],
+          "start_anchor": "The chronological-age endpoint contains",
+          "excerpt_sha256": "2769a2bd4315cc772bd148c2e621f58dfe13a38ee15c879b4ad39f9bfbe74a54"
+        }
+      ],
+      "numerical_tokens_as_written": [
+        "4",
+        "2,830",
+        "40"
+      ]
+    },
+    {
+      "id": "R25",
+      "article_lines": [
+        185,
+        193
+      ],
+      "claim_summary": "T4 standalone clock means/seed SDs and real-versus-control ordering, described without inference.",
+      "block_sha256": "56b49d67cdadf8c23361444e0aa4d1e7de37934f01ab2c5c51a6a7badbc51de0",
+      "sources": [
+        {
+          "source": "t4_insert",
+          "lines": [
+            7,
+            7
+          ],
+          "start_anchor": "Among the seven standalone clocks",
+          "excerpt_sha256": "9105018050c2887c0e9dbad2d7932cfbff29fe9f8952ded3e13c3a8b12ce6658"
+        },
+        {
+          "source": "t4_insert",
+          "lines": [
+            9,
+            9
+          ],
+          "start_anchor": "The graph controls did not show a consistent advantage",
+          "excerpt_sha256": "56eda4d663a26d22791d8e57719c5cc55bc151532f8231b1330224a95a451d7b"
+        }
+      ],
+      "numerical_tokens_as_written": [
+        "4",
+        "5.786",
+        "0.304",
+        "5.865",
+        "0.204",
+        "6.339",
+        "0.139"
+      ]
+    },
+    {
+      "id": "R26",
+      "article_lines": [
+        194,
+        196
+      ],
+      "claim_summary": "All 19 clock arms retained via the three existing full panels, with full pooled and 27 paired comparisons linked.",
+      "block_sha256": "1726990037238732c838563d049a4fda358e61150aafd0e4fe75c540b4cb7f25",
+      "sources": [
+        {
+          "source": "t4_insert",
+          "lines": [
+            11,
+            11
+          ],
+          "start_anchor": "**Table D1.",
+          "excerpt_sha256": "0f240670c8ed059bab9fa121aa2551aad90a6dd29ac75d6ab33d538485877d2a"
+        },
+        {
+          "source": "t4_insert",
+          "lines": [
+            37,
+            37
+          ],
+          "start_anchor": "**Figure 4a. Standalone clocks.",
+          "excerpt_sha256": "2877fb13e05b8f0d643b6a4662fb032124f8f4ce753dd491a4b084c56af3dc33"
+        }
+      ],
+      "numerical_tokens_as_written": [
+        "8",
+        "19",
+        "50/50",
+        "27"
+      ]
+    },
+    {
+      "id": "R27",
+      "article_lines": [
+        197,
+        199
+      ],
+      "claim_summary": "T4 selected/fixed blend results, exact paired EN gap and 19/40 study count; no benchmark weight selection.",
+      "block_sha256": "d144f3500cbb0c70340ade27bd008b2dbcde5c334ea2d7b5dd86f9b9b0ef7d5f",
+      "sources": [
+        {
+          "source": "t4_insert",
+          "lines": [
+            9,
+            9
+          ],
+          "start_anchor": "The graph controls did not show a consistent advantage",
+          "excerpt_sha256": "56eda4d663a26d22791d8e57719c5cc55bc151532f8231b1330224a95a451d7b"
+        }
+      ],
+      "numerical_tokens_as_written": [
+        "5.865",
+        "0.204",
+        "5.782",
+        "0.281",
+        "50/50",
+        "5.724",
+        "0.184",
+        "−0.062",
+        "0.183",
+        "19/40",
+        "5.944",
+        "0.097"
+      ]
+    },
+    {
+      "id": "R28",
+      "article_lines": [
+        200,
+        204
+      ],
+      "claim_summary": "Native 27K unique 103 HC samples/two studies; imputer downstream-age means/three-seed SDs; limited generalization.",
+      "block_sha256": "5bf7ad60e20e67df912f89ce67588f064a3d55922f370974a043b1ece6885dc5",
+      "sources": [
+        {
+          "source": "t4_insert",
+          "lines": [
+            41,
+            41
+          ],
+          "start_anchor": "The native GPL8490 age endpoint",
+          "excerpt_sha256": "008650af0c3e35af499764a3c4ba39a78410d3dbe5135434b508f8017862d78b"
+        },
+        {
+          "source": "t4_insert",
+          "lines": [
+            43,
+            43
+          ],
+          "start_anchor": "For the frozen support MLP clock",
+          "excerpt_sha256": "66ef7c65b0d5388843b244bb275ea041066eb0295d93cc87cc179ed7a93bc968"
+        }
+      ],
+      "numerical_tokens_as_written": [
+        "27",
+        "103",
+        "8.964",
+        "1.858",
+        "8.265",
+        "0.909",
+        "7.106",
+        "0.424",
+        "7.487",
+        "1.439",
+        "7.507",
+        "1.437"
+      ]
+    },
+    {
+      "id": "R29",
+      "article_lines": [
+        205,
+        207
+      ],
+      "claim_summary": "All 13 native imputers retained; separate other-clock panels and complete native table; no reconstruction-MSE claim.",
+      "block_sha256": "8214392ab4949747fe66e037e656e3f9a59e60927f4cd0423731a97ca745279a",
+      "sources": [
+        {
+          "source": "t4_insert",
+          "lines": [
+            45,
+            45
+          ],
+          "start_anchor": "**Table D2.",
+          "excerpt_sha256": "5bfd62cb89242d3f98c65f0b8d7a3f350da011a3346273cd4bd074ef5a8e4aaf"
+        },
+        {
+          "source": "t4_insert",
+          "lines": [
+            65,
+            65
+          ],
+          "start_anchor": "**Figure 4b. All 13 imputers",
+          "excerpt_sha256": "07eb9b0d24ca5fba373c50acd6c34512d48482696ae4cc45d240b6834d536cab"
+        }
+      ],
+      "numerical_tokens_as_written": [
+        "9",
+        "13",
+        "27"
+      ]
+    },
+    {
+      "id": "R30",
+      "article_lines": [
+        208,
+        212
+      ],
+      "claim_summary": "AA/composite is a separate dimensionless endpoint retained by appendix link; no new biological-mechanism claim.",
+      "block_sha256": "f48a60c4f5774c43708bde13c6782aa29839f7edd8738871c7b4808a06bfc149",
+      "sources": [
+        {
+          "source": "t4_insert",
+          "lines": [
+            69,
+            69
+          ],
+          "start_anchor": "The independent benchmark audit evaluated",
+          "excerpt_sha256": "8054bd6371d884ea3ece356da8c12633f642a5916b691d92de38c056b6540e0f"
+        },
+        {
+          "source": "t4_insert",
+          "lines": [
+            71,
+            71
+          ],
+          "start_anchor": "The dimensionless composite",
+          "excerpt_sha256": "9fc2de645000d6e34d3d47f18e0bee7c79287b8ab2335d010aa3bb144f8feb06"
+        },
+        {
+          "source": "t4_insert",
+          "lines": [
+            73,
+            73
+          ],
+          "start_anchor": "Integrated Gradients and enrichment files",
+          "excerpt_sha256": "e6d7df08c70405f242053081bf71d391564bb993fe2493ce7fcc63cae7e0c8c0"
+        }
+      ],
+      "numerical_tokens_as_written": []
+    },
+    {
+      "id": "R37",
+      "claim_summary": "Scoped synthesis of approved historical and December findings, matched comparator requirement, development and benchmark limitations; no universal, causal or clinical claim.",
+      "sources": [
+        {
+          "source": "working_draft",
+          "lines": [
+            107,
+            107
+          ],
+          "start_anchor": "Original P1 supports",
+          "excerpt_sha256": "b0ed878ddd92814e7cd432e17c5ded4e789703f85d882860cfce25f6891eaa0a"
+        },
+        {
+          "source": "historical_insert",
+          "lines": [
+            15,
+            15
+          ],
+          "start_anchor": "For each architecture, the primary contrast",
+          "excerpt_sha256": "963c27a29257f271a9efedd2b269d64bcc10d6084ec48f8b9ec5872b816ec201"
+        },
+        {
+          "source": "historical_insert",
+          "lines": [
+            17,
+            17
+          ],
+          "start_anchor": "RGCN added co-methylation",
+          "excerpt_sha256": "627a0e61aaca609b8f8ac92b735e5f502ccb54b65657752ceb1419d0acfe3705"
+        },
+        {
+          "source": "historical_insert",
+          "lines": [
+            19,
+            19
+          ],
+          "start_anchor": "The secondary GCN graph-construction sweep",
+          "excerpt_sha256": "da28309d426bd4d9d0dadd68bd8fa753dadac5dcd0c6ad19b6ad9e42499deba8"
+        },
+        {
+          "source": "methods",
+          "lines": [
+            9,
+            9
+          ],
+          "start_anchor": "The roles are disjoint within a unit",
+          "excerpt_sha256": "52b98644db74f9f280425e294cf640f0b95a257a5888c0065e335cb7e75d7444"
+        },
+        {
+          "source": "methods",
+          "lines": [
+            33,
+            33
+          ],
+          "start_anchor": "Retain the manifest's original",
+          "excerpt_sha256": "5f8f3f300e58d0a9c9a3b2d4b97128660b5c905f455b0a9f9319b6e30eb9db47"
+        },
+        {
+          "source": "t1_insert",
+          "lines": [
+            7,
+            7
+          ],
+          "start_anchor": "Dense Ledoit–Wolf and panel Ridge",
+          "excerpt_sha256": "ea350ba5411116ffe10807ce56cb91da77d7eddc9e7909be9ecd43be2bf39766"
+        },
+        {
+          "source": "t1_insert",
+          "lines": [
+            24,
+            38
+          ],
+          "start_anchor": "**Table B. Primary GPL8490/27K masking",
+          "excerpt_sha256": "951d56cac33d9fb50084367a947ed257684a1872321c1e1d9d2c83607368020f"
+        },
+        {
+          "source": "t1_insert",
+          "lines": [
+            10,
+            10
+          ],
+          "start_anchor": "Real co-methylation diffusion",
+          "excerpt_sha256": "7370ac75f289f0ce8fb36a4ccb3ab0f0934d86b53b22f02f26e15cd031f0be49"
+        },
+        {
+          "source": "t1_insert",
+          "lines": [
+            13,
+            13
+          ],
+          "start_anchor": "The real mask-aware GNN",
+          "excerpt_sha256": "5823dc5cba78caa57ce2c16742c25cba84cff8dd0068529b1cbf1223b759b978"
+        },
+        {
+          "source": "t1_insert",
+          "lines": [
+            16,
+            16
+          ],
+          "start_anchor": "The sparse GMRF result was less consistent",
+          "excerpt_sha256": "ca5dcafe626f9b27fffcf378a3bc2934fb576010d12dcc4adb94247b0e9d3e1a"
+        },
+        {
+          "source": "t1_insert",
+          "lines": [
+            32,
+            49
+          ],
+          "start_anchor": "**All 14 imputation methods**",
+          "excerpt_sha256": "ce7544aa7bce65c5806ae7f528496ed48fc3aef81efa8fc6776719fe27058b6a"
+        },
+        {
+          "source": "t4_insert",
+          "lines": [
+            3,
+            3
+          ],
+          "start_anchor": "Track 4 completed all three final fitting seeds",
+          "excerpt_sha256": "6f51a83b075852c3d904ba0f2103bc7fa3c906c850042b4f334d3be43e0da726"
+        },
+        {
+          "source": "t4_insert",
+          "lines": [
+            5,
+            5
+          ],
+          "start_anchor": "The chronological-age endpoint contains",
+          "excerpt_sha256": "2769a2bd4315cc772bd148c2e621f58dfe13a38ee15c879b4ad39f9bfbe74a54"
+        },
+        {
+          "source": "t4_insert",
+          "lines": [
+            7,
+            7
+          ],
+          "start_anchor": "Among the seven standalone clocks",
+          "excerpt_sha256": "9105018050c2887c0e9dbad2d7932cfbff29fe9f8952ded3e13c3a8b12ce6658"
+        },
+        {
+          "source": "t4_insert",
+          "lines": [
+            9,
+            9
+          ],
+          "start_anchor": "The graph controls did not show a consistent advantage",
+          "excerpt_sha256": "56eda4d663a26d22791d8e57719c5cc55bc151532f8231b1330224a95a451d7b"
+        },
+        {
+          "source": "t4_insert",
+          "lines": [
+            41,
+            41
+          ],
+          "start_anchor": "The native GPL8490 age endpoint",
+          "excerpt_sha256": "008650af0c3e35af499764a3c4ba39a78410d3dbe5135434b508f8017862d78b"
+        },
+        {
+          "source": "t4_insert",
+          "lines": [
+            43,
+            43
+          ],
+          "start_anchor": "For the frozen support MLP clock",
+          "excerpt_sha256": "66ef7c65b0d5388843b244bb275ea041066eb0295d93cc87cc179ed7a93bc968"
+        },
+        {
+          "source": "t3_reader",
+          "lines": [
+            1,
+            3
+          ],
+          "start_anchor": "Across 15 overlapping",
+          "excerpt_sha256": "fb18f7e00027c4a7d3fd189d6540ea8c809fb1e06dc457e9deafd156dbb5aae2"
+        },
+        {
+          "source": "t2_reader",
+          "lines": [
+            1,
+            1
+          ],
+          "start_anchor": "Biological module graphs showed",
+          "excerpt_sha256": "c06f519f5cfb8daa773615124b4dd712bfa2d51ff98374bc6fc96a47dae35c73"
+        },
+        {
+          "source": "rotation_reader",
+          "lines": [
+            1,
+            1
+          ],
+          "start_anchor": "Within each of 15",
+          "excerpt_sha256": "0c0193cc2f70d63b49765db538810ea715acb4e6f59e591f5bb3747337c0cf82"
+        },
+        {
+          "source": "rotation_reader_ledger",
+          "lines": [
+            5,
+            5
+          ],
+          "start_anchor": "The equal-cohort reader values",
+          "excerpt_sha256": "3883a00452e0f92acc0cb7cf75aa87fd070753a77f6e83c89a6412a80c9b4aff"
+        },
+        {
+          "source": "rotation_reader_ledger",
+          "lines": [
+            23,
+            23
+          ],
+          "start_anchor": "Protocol numbers",
+          "excerpt_sha256": "b3839a35390d562b60ffda9404367481ee4fd1e52ff6378bbbc66125fcfc3276"
+        },
+        {
+          "source": "protocol",
+          "lines": [
+            747,
+            837
+          ],
+          "start_anchor": "- 2026-10-31 07:33 PDT",
+          "excerpt_sha256": "a6304cd365c3f2531a2cfbdef42f579ece5f196a40500d19d7f4cc0e38387f05"
+        }
+      ],
+      "new_numeric_results": false,
+      "block_sha256": "c10b44fe7d76f8fa4261f5dbc9de7d2d9a61589a1520c9a8d8d7628af37255d5",
+      "article_lines": [
+        213,
+        215
+      ],
+      "numerical_tokens_as_written": []
+    }
+  ],
+  "references": {
+    "entries": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "policy": "Existing primary references reused from approved local material; no new browse or literature claim.",
+    "sources": [
+      "working_draft",
+      "historical_insert",
+      "reference_checks"
+    ],
+    "architecture_links": {
+      "PNA": "https://arxiv.org/abs/2004.05718",
+      "GAT": "https://arxiv.org/abs/1710.10903",
+      "GIN": "https://arxiv.org/abs/1810.00826",
+      "GraphSAGE": "https://arxiv.org/abs/1706.02216",
+      "RGCN": "https://arxiv.org/abs/1703.06103"
+    },
+    "expanded_clock_bibliography": {
+      "source": "reference_checks",
+      "scope": "Known author strings and full titles; GraphAge correction described as author/funding correction only."
+    },
+    "expanded_method_bibliography": {
+      "source": "reference_checks",
+      "entries": [
+        8
+      ],
+      "scope": "Ledoit–Wolf shrinkage-covariance method citation only; experimental performance remains bound to the approved result sources."
+    }
+  },
+  "complete_inventory": {
+    "historical_p1": {
+      "article_claims": [
+        "R11"
+      ],
+      "controls": [
+        "rewired",
+        "ER",
+        "empty"
+      ],
+      "complete_source": "p1_ledger"
+    },
+    "historical_architectures": {
+      "article_claims": [
+        "R12",
+        "R13"
+      ],
+      "primary_architectures": [
+        "PNA",
+        "GAT",
+        "GIN",
+        "GraphSAGE",
+        "RGCN"
+      ],
+      "primary_topologies": [
+        "real",
+        "rewired",
+        "ER",
+        "empty"
+      ],
+      "secondary_controls_and_sensitivities": "historical_tables"
+    },
+    "published_models": {
+      "article_claims": [
+        "R14",
+        "R15"
+      ],
+      "models": [
+        "GraphAge",
+        "RelAge-GNN",
+        "graphage-seq"
+      ],
+      "all_planned_pairs": "historical_tables"
+    },
+    "track1": {
+      "article_claims": [
+        "R19",
+        "R20",
+        "R21",
+        "R22",
+        "R23"
+      ],
+      "primary_mask": "gpl8490_27k",
+      "frozen_clock": "mlp_S",
+      "imputers": 14,
+      "unmasked_reference_separate": true,
+      "paired_contrasts_per_scale": 28,
+      "units": 15,
+      "seeds": 3,
+      "all_controls_visible_in_full_figure": true,
+      "complete_sources": [
+        "t1_insert",
+        "t1_tables",
+        "t1_ledger"
+      ]
+    },
+    "track4": {
+      "article_claims": [
+        "R24",
+        "R25",
+        "R26",
+        "R27",
+        "R28",
+        "R29",
+        "R30"
+      ],
+      "clocks": 19,
+      "panels": [
+        "all standalone",
+        "all validation-weight blends",
+        "all fixed-50/50 blends"
+      ],
+      "hc_samples": 2830,
+      "hc_studies": 40,
+      "native_imputers": 13,
+      "native_hc_samples": 103,
+      "native_hc_studies": 2,
+      "fit_seeds": 3,
+      "paired_contrasts_per_scale": 27,
+      "other_native_clocks_linked": true,
+      "all_AA_endpoints_retained_in_linked_companion": true,
+      "complete_sources": [
+        "t4_insert",
+        "t4_tables",
+        "t4_ledger"
+      ]
+    },
+    "track2": {
+      "article_claims": [
+        "R33",
+        "R34",
+        "R35"
+      ],
+      "arms_per_scale": 22,
+      "paired_contrasts_per_scale": 41,
+      "units": 15,
+      "seed_means": 3,
+      "topologies": [
+        "real",
+        "rewire 1",
+        "rewire 2",
+        "empty"
+      ],
+      "settings": [
+        "raw",
+        "reference only",
+        "penalty only",
+        "reference and penalty"
+      ],
+      "all_controls_visible_in_full_figure": true,
+      "complete_sources": [
+        "t2_insert",
+        "t2_tables",
+        "t2_ledger",
+        "t2_reader_ledger"
+      ]
+    },
+    "track3": {
+      "article_claims": [
+        "R31",
+        "R32"
+      ],
+      "arms_per_scale": 20,
+      "paired_contrasts_per_scale": 45,
+      "units": 15,
+      "seed_means": 3,
+      "topologies": [
+        "real",
+        "rewired",
+        "ER",
+        "empty"
+      ],
+      "blend_modes": [
+        "validation-selected",
+        "fixed 50/50"
+      ],
+      "historical_mlp_separate": true,
+      "all_controls_visible_in_full_figures": true,
+      "complete_sources": [
+        "t3_insert",
+        "t3_tables",
+        "t3_ledger",
+        "t3_tables_ledger",
+        "t3_reader_ledger"
+      ]
+    },
+    "rotations": {
+      "article_claims": [
+        "R36"
+      ],
+      "arms_per_scale": 13,
+      "paired_contrasts_per_scale": 29,
+      "units": 15,
+      "seed_means": 3,
+      "correlated_allocations_per_unit": 5,
+      "fixed_scoring_cohorts": true,
+      "complete_sources": [
+        "rotation_insert",
+        "rotation_tables",
+        "rotation_numeric_ledger"
+      ]
+    }
+  },
+  "checks": {
+    "author_line_first": true,
+    "claim_blocks": 37,
+    "all_claim_ids_mapped": true,
+    "all_local_links_exist": true,
+    "local_link_count": 24,
+    "anchor_checks": [
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track4_results_insert_ac_20261208.md",
+        "anchor": "aa-endpoints-remain-distinct-from-age-accuracy",
+        "exists": true
+      }
+    ],
+    "pyg_snippets": {
+      "count": 3,
+      "exact_copies_of_working_draft": true,
+      "sha256": [
+        "c8f934b94b3f83ddbf0d20d1ae016e1b631ab08609ab7156e4fc8fad70eb325a",
+        "bb41c5194f44d48fafe288bb8cd804fd4694f9c9358519327569346e08854c4b",
+        "e28d244bdfa75fd8052360f4412e225fd278bb3c8f75299b55819d6698ab3d28"
+      ],
+      "new_execution": false,
+      "basis": "Existing reviewed/verified source snippets retained byte-for-byte; no new code invented."
+    },
+    "scope_checks": [
+      "P1 equivalence limited to its default GCN control experiment",
+      "P2/P7 inconclusive is not equivalence",
+      "published single runs have no across-seed SD",
+      "all distinct ElasticNet versions named",
+      "development outer test excluded and validation mask exposure explicit",
+      "15-unit and three-seed-mean SD are descriptive",
+      "T1 narrative SD copied from approved three-seed-mean column",
+      "Track 4 fit-seed SD is not study CI",
+      "103 native HC samples and two studies do not expand with seeds",
+      "AA/composite endpoint separate and dimensionless",
+      "no universal graph, causal, clinical or new enrichment claim",
+      "T2 complete factorial visible with both rewires/empty and matched baselines",
+      "T2 unpenalized EN label explicitly retains L1/L2 regularization",
+      "T3 all four graph arms, historical MLP and both blend modes retained",
+      "T3 neural tuning matched; linear searches differ; small graph gap is not equivalence"
+    ],
+    "source_excerpts_reverified": 96,
+    "prior_sources_match_pins_and_relocated_main_excerpts_match": true,
+    "legacy_excerpt_hash_corrections": [
+      {
+        "claim": "R08",
+        "previous_entry": {
+          "source": "protocol",
+          "lines": [
+            484,
+            515
+          ],
+          "start_anchor": "- 2026-10-23 23:25 PDT",
+          "excerpt_sha256": "71386caffe7ca367b294d9f51f1c8e32511a499f0edae4267d2201d92f4af5b0"
+        },
+        "corrected_entry": {
+          "source": "protocol",
+          "lines": [
+            484,
+            515
+          ],
+          "start_anchor": "- 2026-10-23 23:25 PDT",
+          "excerpt_sha256": "337bcf3a8bfa39579832d556e3bbf864fc03ef944e3640f3bc4895616b1dfa1d"
+        },
+        "reason": "Original recorded multiline excerpt hash did not reproduce; unchanged complete source file matches its original approved SHA256.",
+        "source_content_changed": false
+      },
+      {
+        "claim": "R30",
+        "previous_entry": {
+          "source": "t4_insert",
+          "lines": [
+            73,
+            74
+          ],
+          "start_anchor": "Integrated Gradients and enrichment files",
+          "excerpt_sha256": "3ce491646e7e520d2c4ca1525a885ab199160f5704e676861495e6257d92fabf"
+        },
+        "corrected_entry": {
+          "source": "t4_insert",
+          "lines": [
+            73,
+            73
+          ],
+          "start_anchor": "Integrated Gradients and enrichment files",
+          "excerpt_sha256": "e6d7df08c70405f242053081bf71d391564bb993fe2493ce7fcc63cae7e0c8c0"
+        },
+        "reason": "Original final-line excerpt hash included a trailing newline; the new convention omits that newline and clamps the line range to actual file length.",
+        "source_content_changed": false
+      }
+    ],
+    "source_excerpt_locations_rebound": [
+      {
+        "claim": "R20",
+        "source": "working_draft",
+        "old_lines": [
+          164,
+          164
+        ],
+        "new_lines": [
+          237,
+          237
+        ]
+      },
+      {
+        "claim": "R30",
+        "source": "t4_insert",
+        "old_lines": [
+          73,
+          74
+        ],
+        "new_lines": [
+          73,
+          73
+        ]
+      }
+    ],
+    "approved_reader_numeric_pointers_verified": 32,
+    "all_prior_images_and_snippets_retained": true,
+    "exact_approved_t2_t3_reader_text_included": false,
+    "figure_numbers_sequential_1_to_9": true,
+    "rotation_reader_numeric_values_verified": 13,
+    "approved_reader_text_amendment": "T2 exact text retained; T3 changes only the direction wording and Unicode minus of the already approved −0.001 gap; rotation revision2 retained exactly.",
+    "no_editorial_placeholders": true
+  },
+  "figures": [
+    {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/figures/ac_graph_concept_ab_codex_20261208.png",
+      "sha256": "cb21d3cec668d318907f4c28e334bdcff38c5b65c37b2dcbf976dff44560e1ec",
+      "existing_reviewed_asset": true,
+      "new_render_or_visual_audit": false
+    },
+    {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/figures/ac_graph_concept_controls_codex_20261208.png",
+      "sha256": "eb3b17632ee518a4726b0720f59162bf89e801f438232fa59dc7961116e52f14",
+      "existing_reviewed_asset": true,
+      "new_render_or_visual_audit": false
+    },
+    {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/figures/ac_overnight_methods_20261208.png",
+      "sha256": "da269272048ff8bf918b70c2f238f9063d84a9f02dc3ea60e7cda17ffeded0bf",
+      "existing_reviewed_asset": true,
+      "new_render_or_visual_audit": false
+    },
+    {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/figures/track3_standalone_cohort.png",
+      "sha256": "3c84451dfcc4503d1e67309cc5c948432d186aa43b9055a69a275f205040d0eb",
+      "existing_reviewed_asset": true,
+      "new_render_or_visual_audit": false,
+      "approved_article_width_px": 700,
+      "review_source": "t3_review"
+    },
+    {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/figures/track3_blends_cohort.png",
+      "sha256": "352ede88e66e5e6efa3dc400b26fbfa1e3db06b7deca9908d0fa6eeabd4fe758",
+      "existing_reviewed_asset": true,
+      "new_render_or_visual_audit": false,
+      "approved_article_width_px": 700,
+      "review_source": "t3_review"
+    },
+    {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/figures/ac_graph_diffusion_teaching_codex_20261208.gif",
+      "sha256": "f94ca2f93516368ef4c407840513890ebbdff42ea16c1c2ed553f9acbf4911cb",
+      "existing_reviewed_asset": true,
+      "new_render_or_visual_audit": false
+    },
+    {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track1_verified_ac_20261208/figures/track1_cohort.png",
+      "sha256": "b567d313521bb891d2a5424106c2d52e0bfc8202674a3b0490e8f1c2c23772d3",
+      "existing_reviewed_asset": true,
+      "new_render_or_visual_audit": false
+    },
+    {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track2_verified_ac_20261208/figures/track2_cohort.png",
+      "sha256": "509c6fb3c6b73f9291666aaafb1789e3cdc12aeb9faf85257615943ce812afa4",
+      "existing_reviewed_asset": true,
+      "new_render_or_visual_audit": false,
+      "approved_article_width_px": 700,
+      "review_source": "t2_review"
+    },
+    {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track4_publication_panels_ac_20261208/hc_study_equal_mae_standalone.png",
+      "sha256": "92bcfabf185b4c40b4129c8d1f771b556a9b3cd45a1c1267a193c9d6d73fc623",
+      "existing_reviewed_asset": true,
+      "new_render_or_visual_audit": false
+    },
+    {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track4_publication_panels_ac_20261208/hc_study_equal_mae_validation_blends.png",
+      "sha256": "81cd4e8fbc1b148ecec878217982fe1dfd567974cc10c6854d0405bff22dee8b",
+      "existing_reviewed_asset": true,
+      "new_render_or_visual_audit": false
+    },
+    {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track4_publication_panels_ac_20261208/hc_study_equal_mae_fixed_blends.png",
+      "sha256": "039952c36964bdf3f1e0eb63b0c5e8d18fe0146dc42e751d676aa80ec7fe1238",
+      "existing_reviewed_asset": true,
+      "new_render_or_visual_audit": false
+    },
+    {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track4_publication_panels_ac_20261208/native_study_equal_mae_mlp_S.png",
+      "sha256": "58852120c3e90274ff3b5449d86a96190c1158535cfe8df20f214ea5f89f2598",
+      "existing_reviewed_asset": true,
+      "new_render_or_visual_audit": false
+    }
+  ],
+  "future_edit_review": "Any article change invalidates article.sha256. Re-evaluate affected R-marked blocks, preserve complete arm inventories and distinctions, and regenerate this map after incorporating newly approved blocks. Original complete result ledgers remain authoritative; this map does not replace their audits.",
+  "editorial_revisions": [
+    {
+      "recorded_after_clock_read": "2026-12-08T03:44:35-08:00",
+      "basis": "Root requested two wording corrections after checking the candidate and approved Track 4 all-clock table. Candidate status remains pending complete Track 2/3/rotation blocks.",
+      "changed_claim_blocks": [
+        "R03",
+        "R14"
+      ],
+      "changes": [
+        {
+          "before": "people are independent prediction examples",
+          "after": "people are separate prediction examples"
+        },
+        {
+          "before": "on their own Kaggle collection",
+          "after": "on the separate Kaggle collection"
+        }
+      ],
+      "unchanged": "All numbers, insertion budgets, result findings, source pins, links, code snippets and detailed working draft.",
+      "preserved_prior_article": {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/reader_article_review_ac_20261208/before_root_wording/reader_article_candidate_ac_20261208.md",
+        "sha256": "11bff6ed5dc7d134add37980e21e2cccd940f771f3c437c820293365e3cba99e"
+      },
+      "preserved_prior_sidecar": {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/reader_article_review_ac_20261208/before_root_wording/reader_article_candidate_sources_ac_20261208.json",
+        "sha256": "68d3826b5e8fc6465364e33d250fd4eef13cf4763d407d4b9bb2cb45b3c9997e"
+      },
+      "verification": "Only R03 and R14 claim hashes changed; all numeric tokens and prose count are identical; no new test or result replay."
+    },
+    {
+      "recorded_after_clock_read": "2026-12-08T05:24:25-08:00",
+      "preserved_prior_article": {
+        "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/final_article_assembly_20261208/before_assembly/reader_article_candidate_ac_20261208.md",
+        "sha256": "216c37e662c2a9f622696bc46cc1e29b7476a617c6f6cc89e5fe29deb775241e"
+      },
+      "preserved_prior_sidecar": {
+        "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/final_article_assembly_20261208/before_assembly/reader_article_candidate_sources_ac_20261208.json",
+        "sha256": "39bb018ae57cb86cf4203b6ec423b3cf819d17e5d52cf1e870314a9a7aa1b16b"
+      },
+      "changes": [
+        "Integrated exact approved T2/T3 reader blocks and complete figures",
+        "Added plain module-graph methods and explicit EN regularization caption",
+        "Updated known CPU/default-Jupyter reproduction status",
+        "Rebound original excerpt anchors to immutable main snapshot and approved historical reference"
+      ],
+      "retained": "All original scientific prose, numerical values, nine figures, three PyG snippets and prior editorial approval history.",
+      "pending": "Complete rotation handoff, conclusion and relocated saved-result replay status.",
+      "hash_transition": "Schema 2 states an explicit exact block hash convention; original sidecar remains immutable in backup."
+    },
+    {
+      "recorded_after_clock_read": "2026-12-08T05:37:34-08:00",
+      "changes": [
+        "Private note uses main follow-up tracks",
+        "Five architecture labels link to previously verified primary papers"
+      ],
+      "preserved_prior_article": {
+        "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/final_reader_completion_20261208/before_article.md",
+        "sha256": "011e64369dc68f64c26cfee9648d08c0b800c16405f95fb704bf84ad143ed692"
+      },
+      "preserved_prior_sidecar": {
+        "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/final_reader_completion_20261208/before_sources.json",
+        "sha256": "9234a3beea9d551513542460adbf3333214644ecc3046560d9f2f88170658640"
+      },
+      "unchanged": "Scientific prose, all result numbers, code, figures and outstanding placeholders."
+    },
+    {
+      "recorded_after_clock_read": "2026-12-08T05:45:43-08:00",
+      "preserved_prior_article": {
+        "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/final_reader_completion_20261208/before_final_article.md",
+        "sha256": "d432a4a0fd770d6ae9b5795b071887a9e50b9b4ae1331317be6ec053ce6132f2"
+      },
+      "preserved_prior_sidecar": {
+        "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/final_reader_completion_20261208/before_final_sources.json",
+        "sha256": "f559683787c0e778766b5d0c7fbfb2bcfdfc478fa916470d900dcc8f8f5afc2d"
+      },
+      "changes": [
+        "Integrated root-approved rotation revision2 and full-table link",
+        "Added scoped final conclusion",
+        "Applied Carbon sign/caption/numbering/reference polish",
+        "Updated reproduction footer from approved execution receipt"
+      ],
+      "carbon_review_scope": "The review audited011e6436/9234a3be scientific snapshot and separately noted d432a4a0/f5596837 live identities; our final checks cover the later full article.",
+      "retained": "All twelve visual assets and three code snippets; existing scientific values unchanged except added approved rotation values."
+    },
+    {
+      "recorded_after_clock_read": "2026-12-08T05:52:47-08:00",
+      "preserved_prior_article": {
+        "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/ledoit_citation_20261208/before_article.md",
+        "sha256": "2faae6801a51e88e4d9512b3ffeab51e90c1ecf334f63896e90fd0119ce74723"
+      },
+      "preserved_prior_sidecar": {
+        "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/ledoit_citation_20261208/before_sources.json",
+        "sha256": "5bd96376e6e8899e955e5aeed08749799ba65925c5fe5eecea06c9996f115aa6"
+      },
+      "changes": [
+        "Added Ledoit–Wolf method citation [8] at its first substantive result mention in R21",
+        "Added the corresponding bibliography entry from previously verified reference_checks line 32"
+      ],
+      "changed_claim_blocks": [
+        "R21"
+      ],
+      "unchanged": "All scientific prose and result numbers, source files, visual assets, code snippets, detailed report, notebook and packages.",
+      "verification": "Only R21 block hash and citation token 8 changed; all 37 claim blocks, 43 source identities, 96 excerpts, 12 figures and 3 snippet hashes verified."
+    }
+  ],
+  "claim_map_definition": {
+    "block_hash": "Exact UTF-8 bytes from the R marker through the character before the next R marker; final block stops before References. Includes headings/images/editorial placeholders between markers.",
+    "article_lines": "Inclusive start/end physical lines for those blocks.",
+    "excerpt_hash": "UTF-8 lines joined by LF without an added trailing newline.",
+    "numeric_tokens": "Audit inventory after code/images/link destinations/headings/editorial notes/comments are removed. Source ledgers supply scientific cell identities; tokens include figure labels and citations."
+  },
+  "historical_reference_binding": {
+    "current_immutable_source": "historical_approved_reference",
+    "transition_receipt": "historical_provenance_transition",
+    "original_insert_ledger_unchanged": true,
+    "reason": "The original mutable reference changed only observed_time; approved scientific bytes are retained in the immutable copy."
+  },
+  "editorial_status_evidence": {
+    "public_cpu_fit": {
+      "duration_minutes": 111.03,
+      "verified_artifacts": 13,
+      "source": {
+        "source": "notebook_readme_at_assembly",
+        "lines": [
+          47,
+          47
+        ],
+        "start_anchor": "| Complete fresh model fit |",
+        "excerpt_sha256": "26fc00673568f7294929e7d49acd1889e7441d98513348a4de3493aa37d3f6bc"
+      },
+      "artifact_count_source": {
+        "source": "notebook_readme_at_assembly",
+        "lines": [
+          65,
+          69
+        ],
+        "start_anchor": "observations, not tested Colab limits.",
+        "excerpt_sha256": "112babea29d944c83293da5993fbdf613cb453d1edf300c5d814eb5e644f3e87"
+      }
+    },
+    "fresh_jupyter_default": {
+      "passed_code_cells": 17,
+      "source": {
+        "source": "notebook_readme_at_assembly",
+        "lines": [
+          16,
+          16
+        ],
+        "start_anchor": "| Default notebook |",
+        "excerpt_sha256": "cfa3355a26b6110c71543bb56981e3290b356ef3af16b6c3398c478acbb871b2"
+      }
+    },
+    "complete_relocated_saved_replay": {
+      "source": "complete_jupyter_replay",
+      "status": "passed_complete_relocated_fresh_jupyter_saved_result_replay",
+      "delivered_code_cells": 17,
+      "byte_identical_csvs": 35,
+      "model_refitting": false,
+      "fresh_colab": false
+    },
+    "not_fresh_colab_or_submission": true
+  }
+}

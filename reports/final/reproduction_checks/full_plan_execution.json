@@ -1,0 +1,22 @@
+{
+  "notebook_sha256": "09393ba69e7dac61a584dfef48c8910f04baee8d53c0ff815218f8c805d9361b",
+  "status": "passed_authenticated_full_plan_fresh_kernel",
+  "python": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/bin/python",
+  "delivered_code_cells": 14,
+  "verification_cells": 1,
+  "scope": "full mode; local Linux fresh kernel, not Google Colab.",
+  "mode": "full",
+  "documented_execution_copy_overrides": [
+    "RUN_MODE=full",
+    "Hidden prompt obtains existing gh credential in memory; no credential literal recorded",
+    "FULL_WORK_DIR points to fresh execution-local path; START_FULL_TRAINING remains false"
+  ],
+  "elapsed_seconds": 6.715122797060758,
+  "notebook_unchanged": true,
+  "full_training_not_started": true,
+  "only_source_and_training_helper_downloaded": true,
+  "plan_only_work_directory_absent": true,
+  "public_lesson_skipped": true,
+  "teaching_root": "/tmp/cs224w_teaching_epvpebtx",
+  "kernel_shutdown": true
+}

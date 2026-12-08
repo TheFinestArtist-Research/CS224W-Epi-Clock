@@ -1,0 +1,13 @@
+{
+  "recorded_at": "2026-12-08T13:02:47.965804+00:00",
+  "status": "complete_summary_outputs_hashed_before_plotting_or_interpretation",
+  "track": "t2",
+  "summarizer_sha256": "63a40d5e8f223c0bb27e5b06b72b8466c33bbe21fc5f6e210cf5e20fec266662",
+  "outputs": {
+    "completeness.json": "ad5ce31d0da4e33db835c52adc63121c6c60c5fac473f7a61b4d31a1039f772d",
+    "provenance.json": "549d747ba03c42b12b53f5f476db3b7a18a965b743dcc0cfa1629c36ac3485ba",
+    "units_per_seed.csv": "c3f4d565195f2d7382615c63e1692b1cf2777ba7e9205af0ddc1d2a45e3860eb",
+    "units_summary.csv": "2b385e55b781d96959479d0eb1feda2c30fb8e43616a49b1ed8e728d5398f8b6"
+  },
+  "scope": "All 15 units. Only scoring age endpoints independently replayed; validation endpoints are not certified."
+}

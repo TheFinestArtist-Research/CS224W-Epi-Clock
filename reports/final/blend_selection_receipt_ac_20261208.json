@@ -1,0 +1,421 @@
+{
+  "status": "PASS",
+  "source_commit": "363fc6fae82aa314535f9b05781040e1be97c1f7",
+  "observed_date": "2026-12-08",
+  "scope": "Read-only verification of own-project saved clock bundles, completed fit metadata, and exported benchmark predictions; no fit, reselection, source/result mutation, or model inference was performed.",
+  "inputs_sha256": {
+    "/home/anna_intercellular_ai/DBDS/agent_exchange/run_artifacts/codex_track4_20261208_363fc6f/collected/worker4_t4_fit_s012/results/gnn_final_ac_track4_fit_codex_20261208/fit_manifest.json": "f973806c53369433b1214459c347661e1251a82587689c678116b8e191570be3",
+    "/tmp/codex_track4_candidate_20261208/src/final_mlp_s_bench_ac.py": "733d5998281bfd62bb3fa44b2e3d1ad33c7a34eead514cfb35baeef998bc85de",
+    "/tmp/codex_track4_candidate_20261208/src/support_tune_blend_ac.py": "f1992275e8a36d7d0a73b829cc473c34d133e8706ae262bea4f31c8982c35918",
+    "/tmp/codex_track4_candidate_20261208/src/train_gnn.py": "88253ae74b5168e9345ec4f4d2ec61b81936cc71db5ec91abc06c66d48aa5215",
+    "/tmp/codex_track4_candidate_20261208/src/data.py": "0ac372ba2c8d8cd5c3846407954430e2e1c5f42d705e12f941c4d7f515d996e0",
+    "/tmp/codex_track4_candidate_20261208/src/config.py": "23ecb2aa9c1d57dcdb917de11f7dc55c6a81b87b39680cb24ebf948d0ff64bf7",
+    "/home/anna_intercellular_ai/DBDS/agent_exchange/run_artifacts/codex_track4_20261208_363fc6f/collected/worker4_t4_fit_s012/results/gnn_final_ac_track4_fit_codex_20261208/fits.csv": "072fc48a0f3605259e6b044cc1705923db48f058aa95e5126f3bc4ce8d8a6a02",
+    "/home/anna_intercellular_ai/DBDS/agent_exchange/run_artifacts/codex_track4_20261208_363fc6f/collected/worker4_t4_score_s012/results/gnn_final_ac_track4_score_codex_20261208/bench_predictions.csv.gz": "b4a208176f1b273d6a150aa10b945ae47acc48afff825308f075b1cb8efc7ef3",
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track4_verified_ac_20261208/hc_per_seed.csv": "7e763b49d2562caecd74bc51f187f924555de0fa6eeff3f906e0166551724ec3",
+    "/home/anna_intercellular_ai/DBDS/agent_exchange/run_artifacts/codex_track4_20261208_363fc6f/collected/worker4_t4_fit_s012/results/gnn_final_ac_track4_fit_codex_20261208/_artifacts/models_s0.pt": "9a4bd3723a14660cfc241707fe2df48ff04b7352780bf641d3b7563cb7351036",
+    "/home/anna_intercellular_ai/DBDS/agent_exchange/run_artifacts/codex_track4_20261208_363fc6f/collected/worker4_t4_fit_s012/results/gnn_final_ac_track4_fit_codex_20261208/_artifacts/models_s1.pt": "8052c9c67eadd347e9e04a5c52ecf5aad0681c7f353e2189f36eefbbf7ae610f",
+    "/home/anna_intercellular_ai/DBDS/agent_exchange/run_artifacts/codex_track4_20261208_363fc6f/collected/worker4_t4_fit_s012/results/gnn_final_ac_track4_fit_codex_20261208/_artifacts/models_s2.pt": "a55f45da78c0c0ea8c251b0f7ce8826fdf23dde3dce227bea941b39d2439fbc8"
+  },
+  "weights_only_loader": true,
+  "safe_numpy_types_match_frozen_loader": true,
+  "all_input_hashes_unchanged_after_check": true,
+  "validation_weights": [
+    {
+      "seed": 0,
+      "blend": "blend_val__enet_plus_gcn_S",
+      "component": "gcn_S",
+      "weight_on_component": 1.0,
+      "weight_on_elasticnet": 0.0
+    },
+    {
+      "seed": 0,
+      "blend": "blend_val__enet_plus_gcn_empty_S",
+      "component": "gcn_empty_S",
+      "weight_on_component": 1.0,
+      "weight_on_elasticnet": 0.0
+    },
+    {
+      "seed": 0,
+      "blend": "blend_val__enet_plus_gcn_er_S",
+      "component": "gcn_er_S",
+      "weight_on_component": 1.0,
+      "weight_on_elasticnet": 0.0
+    },
+    {
+      "seed": 0,
+      "blend": "blend_val__enet_plus_gcn_rewired_S",
+      "component": "gcn_rewired_S",
+      "weight_on_component": 1.0,
+      "weight_on_elasticnet": 0.0
+    },
+    {
+      "seed": 0,
+      "blend": "blend_val__enet_plus_mlp_S",
+      "component": "mlp_S",
+      "weight_on_component": 1.0,
+      "weight_on_elasticnet": 0.0
+    },
+    {
+      "seed": 0,
+      "blend": "blend_val__enet_plus_ridge",
+      "component": "ridge",
+      "weight_on_component": 0.1,
+      "weight_on_elasticnet": 0.9
+    },
+    {
+      "seed": 1,
+      "blend": "blend_val__enet_plus_gcn_S",
+      "component": "gcn_S",
+      "weight_on_component": 1.0,
+      "weight_on_elasticnet": 0.0
+    },
+    {
+      "seed": 1,
+      "blend": "blend_val__enet_plus_gcn_empty_S",
+      "component": "gcn_empty_S",
+      "weight_on_component": 0.9,
+      "weight_on_elasticnet": 0.09999999999999998
+    },
+    {
+      "seed": 1,
+      "blend": "blend_val__enet_plus_gcn_er_S",
+      "component": "gcn_er_S",
+      "weight_on_component": 0.9,
+      "weight_on_elasticnet": 0.09999999999999998
+    },
+    {
+      "seed": 1,
+      "blend": "blend_val__enet_plus_gcn_rewired_S",
+      "component": "gcn_rewired_S",
+      "weight_on_component": 0.9,
+      "weight_on_elasticnet": 0.09999999999999998
+    },
+    {
+      "seed": 1,
+      "blend": "blend_val__enet_plus_mlp_S",
+      "component": "mlp_S",
+      "weight_on_component": 1.0,
+      "weight_on_elasticnet": 0.0
+    },
+    {
+      "seed": 1,
+      "blend": "blend_val__enet_plus_ridge",
+      "component": "ridge",
+      "weight_on_component": 0.2,
+      "weight_on_elasticnet": 0.8
+    },
+    {
+      "seed": 2,
+      "blend": "blend_val__enet_plus_gcn_S",
+      "component": "gcn_S",
+      "weight_on_component": 1.0,
+      "weight_on_elasticnet": 0.0
+    },
+    {
+      "seed": 2,
+      "blend": "blend_val__enet_plus_gcn_empty_S",
+      "component": "gcn_empty_S",
+      "weight_on_component": 1.0,
+      "weight_on_elasticnet": 0.0
+    },
+    {
+      "seed": 2,
+      "blend": "blend_val__enet_plus_gcn_er_S",
+      "component": "gcn_er_S",
+      "weight_on_component": 1.0,
+      "weight_on_elasticnet": 0.0
+    },
+    {
+      "seed": 2,
+      "blend": "blend_val__enet_plus_gcn_rewired_S",
+      "component": "gcn_rewired_S",
+      "weight_on_component": 1.0,
+      "weight_on_elasticnet": 0.0
+    },
+    {
+      "seed": 2,
+      "blend": "blend_val__enet_plus_mlp_S",
+      "component": "mlp_S",
+      "weight_on_component": 1.0,
+      "weight_on_elasticnet": 0.0
+    },
+    {
+      "seed": 2,
+      "blend": "blend_val__enet_plus_ridge",
+      "component": "ridge",
+      "weight_on_component": 0.0,
+      "weight_on_elasticnet": 1.0
+    }
+  ],
+  "blend_formula": "inverse_age((1-w)*forward_age(pred_enet) + w*forward_age(pred_component)); adult_age=20",
+  "all_blend_formula_checks": [
+    {
+      "seed": 0,
+      "blend": "blend_50__enet_plus_gcn_S",
+      "n_samples": 10404,
+      "max_absolute_error_years": 2.842170943040401e-14
+    },
+    {
+      "seed": 0,
+      "blend": "blend_50__enet_plus_gcn_empty_S",
+      "n_samples": 10404,
+      "max_absolute_error_years": 2.842170943040401e-14
+    },
+    {
+      "seed": 0,
+      "blend": "blend_50__enet_plus_gcn_er_S",
+      "n_samples": 10404,
+      "max_absolute_error_years": 2.842170943040401e-14
+    },
+    {
+      "seed": 0,
+      "blend": "blend_50__enet_plus_gcn_rewired_S",
+      "n_samples": 10404,
+      "max_absolute_error_years": 2.842170943040401e-14
+    },
+    {
+      "seed": 0,
+      "blend": "blend_50__enet_plus_mlp_S",
+      "n_samples": 10404,
+      "max_absolute_error_years": 2.842170943040401e-14
+    },
+    {
+      "seed": 0,
+      "blend": "blend_50__enet_plus_ridge",
+      "n_samples": 10404,
+      "max_absolute_error_years": 2.842170943040401e-14
+    },
+    {
+      "seed": 0,
+      "blend": "blend_val__enet_plus_gcn_S",
+      "n_samples": 10404,
+      "max_absolute_error_years": 1.4210854715202004e-14
+    },
+    {
+      "seed": 0,
+      "blend": "blend_val__enet_plus_gcn_empty_S",
+      "n_samples": 10404,
+      "max_absolute_error_years": 1.4210854715202004e-14
+    },
+    {
+      "seed": 0,
+      "blend": "blend_val__enet_plus_gcn_er_S",
+      "n_samples": 10404,
+      "max_absolute_error_years": 1.4210854715202004e-14
+    },
+    {
+      "seed": 0,
+      "blend": "blend_val__enet_plus_gcn_rewired_S",
+      "n_samples": 10404,
+      "max_absolute_error_years": 1.4210854715202004e-14
+    },
+    {
+      "seed": 0,
+      "blend": "blend_val__enet_plus_mlp_S",
+      "n_samples": 10404,
+      "max_absolute_error_years": 1.4210854715202004e-14
+    },
+    {
+      "seed": 0,
+      "blend": "blend_val__enet_plus_ridge",
+      "n_samples": 10404,
+      "max_absolute_error_years": 4.263256414560601e-14
+    },
+    {
+      "seed": 1,
+      "blend": "blend_50__enet_plus_gcn_S",
+      "n_samples": 10404,
+      "max_absolute_error_years": 4.263256414560601e-14
+    },
+    {
+      "seed": 1,
+      "blend": "blend_50__enet_plus_gcn_empty_S",
+      "n_samples": 10404,
+      "max_absolute_error_years": 2.842170943040401e-14
+    },
+    {
+      "seed": 1,
+      "blend": "blend_50__enet_plus_gcn_er_S",
+      "n_samples": 10404,
+      "max_absolute_error_years": 2.842170943040401e-14
+    },
+    {
+      "seed": 1,
+      "blend": "blend_50__enet_plus_gcn_rewired_S",
+      "n_samples": 10404,
+      "max_absolute_error_years": 2.842170943040401e-14
+    },
+    {
+      "seed": 1,
+      "blend": "blend_50__enet_plus_mlp_S",
+      "n_samples": 10404,
+      "max_absolute_error_years": 4.263256414560601e-14
+    },
+    {
+      "seed": 1,
+      "blend": "blend_50__enet_plus_ridge",
+      "n_samples": 10404,
+      "max_absolute_error_years": 4.263256414560601e-14
+    },
+    {
+      "seed": 1,
+      "blend": "blend_val__enet_plus_gcn_S",
+      "n_samples": 10404,
+      "max_absolute_error_years": 1.4210854715202004e-14
+    },
+    {
+      "seed": 1,
+      "blend": "blend_val__enet_plus_gcn_empty_S",
+      "n_samples": 10404,
+      "max_absolute_error_years": 4.263256414560601e-14
+    },
+    {
+      "seed": 1,
+      "blend": "blend_val__enet_plus_gcn_er_S",
+      "n_samples": 10404,
+      "max_absolute_error_years": 4.263256414560601e-14
+    },
+    {
+      "seed": 1,
+      "blend": "blend_val__enet_plus_gcn_rewired_S",
+      "n_samples": 10404,
+      "max_absolute_error_years": 5.684341886080802e-14
+    },
+    {
+      "seed": 1,
+      "blend": "blend_val__enet_plus_mlp_S",
+      "n_samples": 10404,
+      "max_absolute_error_years": 7.105427357601002e-15
+    },
+    {
+      "seed": 1,
+      "blend": "blend_val__enet_plus_ridge",
+      "n_samples": 10404,
+      "max_absolute_error_years": 4.263256414560601e-14
+    },
+    {
+      "seed": 2,
+      "blend": "blend_50__enet_plus_gcn_S",
+      "n_samples": 10404,
+      "max_absolute_error_years": 2.842170943040401e-14
+    },
+    {
+      "seed": 2,
+      "blend": "blend_50__enet_plus_gcn_empty_S",
+      "n_samples": 10404,
+      "max_absolute_error_years": 4.263256414560601e-14
+    },
+    {
+      "seed": 2,
+      "blend": "blend_50__enet_plus_gcn_er_S",
+      "n_samples": 10404,
+      "max_absolute_error_years": 5.684341886080802e-14
+    },
+    {
+      "seed": 2,
+      "blend": "blend_50__enet_plus_gcn_rewired_S",
+      "n_samples": 10404,
+      "max_absolute_error_years": 4.263256414560601e-14
+    },
+    {
+      "seed": 2,
+      "blend": "blend_50__enet_plus_mlp_S",
+      "n_samples": 10404,
+      "max_absolute_error_years": 5.684341886080802e-14
+    },
+    {
+      "seed": 2,
+      "blend": "blend_50__enet_plus_ridge",
+      "n_samples": 10404,
+      "max_absolute_error_years": 2.842170943040401e-14
+    },
+    {
+      "seed": 2,
+      "blend": "blend_val__enet_plus_gcn_S",
+      "n_samples": 10404,
+      "max_absolute_error_years": 7.105427357601002e-15
+    },
+    {
+      "seed": 2,
+      "blend": "blend_val__enet_plus_gcn_empty_S",
+      "n_samples": 10404,
+      "max_absolute_error_years": 1.4210854715202004e-14
+    },
+    {
+      "seed": 2,
+      "blend": "blend_val__enet_plus_gcn_er_S",
+      "n_samples": 10404,
+      "max_absolute_error_years": 1.4210854715202004e-14
+    },
+    {
+      "seed": 2,
+      "blend": "blend_val__enet_plus_gcn_rewired_S",
+      "n_samples": 10404,
+      "max_absolute_error_years": 1.4210854715202004e-14
+    },
+    {
+      "seed": 2,
+      "blend": "blend_val__enet_plus_mlp_S",
+      "n_samples": 10404,
+      "max_absolute_error_years": 1.4210854715202004e-14
+    },
+    {
+      "seed": 2,
+      "blend": "blend_val__enet_plus_ridge",
+      "n_samples": 10404,
+      "max_absolute_error_years": 7.105427357601002e-15
+    }
+  ],
+  "all_blend_predictions_checked": 374544,
+  "all_blend_formula_max_absolute_error_years": 5.684341886080802e-14,
+  "unit_weight_prediction_checks": [
+    {
+      "seed": 0,
+      "component": "mlp_S",
+      "n_identical_exported_predictions": 10404,
+      "max_absolute_error_years": 0.0,
+      "hc_pooled_and_study_equal_mae_identical": true
+    },
+    {
+      "seed": 0,
+      "component": "gcn_S",
+      "n_identical_exported_predictions": 10404,
+      "max_absolute_error_years": 0.0,
+      "hc_pooled_and_study_equal_mae_identical": true
+    },
+    {
+      "seed": 1,
+      "component": "mlp_S",
+      "n_identical_exported_predictions": 10404,
+      "max_absolute_error_years": 0.0,
+      "hc_pooled_and_study_equal_mae_identical": true
+    },
+    {
+      "seed": 1,
+      "component": "gcn_S",
+      "n_identical_exported_predictions": 10404,
+      "max_absolute_error_years": 0.0,
+      "hc_pooled_and_study_equal_mae_identical": true
+    },
+    {
+      "seed": 2,
+      "component": "mlp_S",
+      "n_identical_exported_predictions": 10404,
+      "max_absolute_error_years": 0.0,
+      "hc_pooled_and_study_equal_mae_identical": true
+    },
+    {
+      "seed": 2,
+      "component": "gcn_S",
+      "n_identical_exported_predictions": 10404,
+      "max_absolute_error_years": 0.0,
+      "hc_pooled_and_study_equal_mae_identical": true
+    }
+  ],
+  "unit_weight_exported_predictions_checked": 62424,
+  "finding": "Both MLP(S) and real-GCN(S) validation-weight blends store neural weight1.0 (ElasticNet weight0.0) for every fit seed. Their identical exported predictions and MAEs are the expected endpoint selection, not an omitted blend application.",
+  "limits": "The recorded selection is corroborated in fits.csv and the saved bundles. This check does not independently recompute the validation weight search or establish why weight1.0 was selected. The same validation group serves neural checkpoint/configuration and blend-weight selection in the frozen source; any attribution of the chosen endpoint to that reuse is a hypothesis, not demonstrated here.",
+  "script_sha256": "aec4a64bf3f450fe13f02ea9f46ad4466a0f53b4f76d22dc7358186119cd1bc9",
+  "selected_weights_csv_sha256": "646d144814373e9e9b1c86e5fe32e31b98f624420725eb98089e0bbf5ce40c59"
+}

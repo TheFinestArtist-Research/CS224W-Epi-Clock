@@ -1,0 +1,86 @@
+{
+  "purpose": "Medium presentation copies of the article's exact two display equations",
+  "scientific_changes": false,
+  "new_results_or_metrics": false,
+  "gpu_work": false,
+  "article": "reports/final/reader_article_tutorial_ac_20261208.md",
+  "article_sha256": "eb4a1b8a31aa5b74e5f2a7f623b8df0a747afef6e5dd781b6708b883d5ca0234",
+  "generator": "reports/final/medium_cards_ac_20261208/generate_equation_cards.py",
+  "generator_sha256": "6a3cc60e820946cfe4cd3f08d74719efa55e4374c6a9d7767f23297fee3b74f2",
+  "render_environment": {
+    "python": "3.12.13",
+    "matplotlib": "3.11.0",
+    "pillow": "12.3.0",
+    "backend": "Agg",
+    "fonts": [
+      {
+        "family": "DejaVu Sans",
+        "filename": "DejaVuSans.ttf",
+        "sha256": "3fdf69cabf06049ea70a00b5919340e2ce1e6d02b0cc3c4b44fb6801bd1e0d22"
+      },
+      {
+        "family": "STIXGeneral",
+        "filename": "STIXGeneral.ttf",
+        "sha256": "167378031e2dddc6216d67819c9260e9a06ffc4c478e4e23cb98a6fd44b183c2"
+      }
+    ]
+  },
+  "checks": {
+    "two_source_equation_hashes_match": true,
+    "expressions_round_trip_to_exact_source": true,
+    "all_text_within_card_margins": true,
+    "png_decode_and_dimensions": true
+  },
+  "cards": [
+    {
+      "equation_number": 1,
+      "source_start_line": 95,
+      "source_end_line": 98,
+      "raw_source_equation": "h_{b,i}^{(0)}=x_{b,i}v+e_i,\\qquad\nh^{(\\ell+1)}=h^{(\\ell)}+\\operatorname{Dropout}\\!\\left(\\operatorname{ReLU}\\!\\left(\\operatorname{LayerNorm}\\!\\left(\\operatorname{GCNConv}_{\\ell}(h^{(\\ell)},E)\\right)\\right)\\right).",
+      "raw_source_equation_sha256": "5cdfa8dfa20c414b40e52b4a469622eb2f158d61564723b3382fb6eda1901add",
+      "source_anchor": "A clock that exchanges messages / T07",
+      "caption": "reports/final/medium_cards_ac_20261208/equation_01_node_update.caption.md",
+      "caption_sha256": "d09abb5ffa3d6b741b1173dd8521fcfa04ecf423bdb1e9bbc14aa9798637bdf0",
+      "latex": "reports/final/medium_cards_ac_20261208/equation_01_node_update.tex",
+      "latex_sha256": "db27a9aedeb9b60f3e7fe8b7053689691e9c1270038647f18134b09f43520f0d",
+      "png": "reports/final/medium_cards_ac_20261208/equation_01_node_update.png",
+      "png_sha256": "1ce2dab869014777c9d1450bb99d7bff17866ba92ec839b2cf358f4b6581fbe5",
+      "svg": "reports/final/medium_cards_ac_20261208/equation_01_node_update.svg",
+      "svg_sha256": "4f0c738891fb5eb9c880e28b86c5c61ee5b09bcbaab12c86cf60d01a43c3aa8d",
+      "pixels": [
+        3600,
+        1200
+      ],
+      "dpi": 300,
+      "formula_font_sizes_pt": [
+        33.0,
+        26.0
+      ]
+    },
+    {
+      "equation_number": 2,
+      "source_start_line": 102,
+      "source_end_line": 105,
+      "raw_source_equation": "\\widehat q_b=\\sum_i r_i^\\top h_{b,i}^{(L)}+w_{\\rm skip}^\\top x_b+b_{\\rm skip},\\qquad\n\\widehat{\\mathrm{age}}_b=F^{-1}(\\mu_F+\\sigma_F\\widehat q_b).",
+      "raw_source_equation_sha256": "a423993669079513d8f72a3ce7a9512e630de8a4473be11b423a1935e6288bc0",
+      "source_anchor": "A clock that exchanges messages / T07",
+      "caption": "reports/final/medium_cards_ac_20261208/equation_02_readout_age.caption.md",
+      "caption_sha256": "e63ddbe509cb9f6064e37b9757b7f9860b8505eab8c3302557e73f6475c9a609",
+      "latex": "reports/final/medium_cards_ac_20261208/equation_02_readout_age.tex",
+      "latex_sha256": "24c49bf40ffc4a7c39894f8833521a22e81941af126337ff1f684270fff3bc18",
+      "png": "reports/final/medium_cards_ac_20261208/equation_02_readout_age.png",
+      "png_sha256": "454ababf9416d0d953344ef7706dd641a77714eee54c54356f22d05c4df0c31b",
+      "svg": "reports/final/medium_cards_ac_20261208/equation_02_readout_age.svg",
+      "svg_sha256": "4b7d4fbccd7975f8705ab856866b848e69167b718b950c33a01d9a78390333ff",
+      "pixels": [
+        3600,
+        1200
+      ],
+      "dpi": 300,
+      "formula_font_sizes_pt": [
+        31.0,
+        33.0
+      ]
+    }
+  ]
+}

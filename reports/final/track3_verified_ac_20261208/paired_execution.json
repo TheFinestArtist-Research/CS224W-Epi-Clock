@@ -1,0 +1,18 @@
+{
+  "command": [
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/bin/python",
+    "-B",
+    "/home/anna_intercellular_ai/DBDS/agent_exchange/audit_tools/paired_20261208/paired_primary_tables.py",
+    "--collection-dir",
+    "/home/anna_intercellular_ai/DBDS/agent_exchange/run_artifacts/codex_20261207_6758b83/collected",
+    "--track",
+    "t3",
+    "--output-dir",
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/paired"
+  ],
+  "helper_sha256": "cc7875b6cc0952873811e4a8eb96bbda7a3477d683fd3d97ed1d303b4e221e9b",
+  "returncode": 0,
+  "elapsed_seconds": 1.2889912049286067,
+  "stdout": "{\n  \"status\": \"complete\",\n  \"track\": \"t3\",\n  \"n_units\": 15,\n  \"n_contrasts\": 45,\n  \"output_dir\": \"/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/paired\",\n  \"receipt_sha256\": \"45caf6ad1376abf9e50a664d56337061f65759b34b2e8ebc4036ae1c3cdc9ba2\"\n}\n",
+  "stderr": ""
+}

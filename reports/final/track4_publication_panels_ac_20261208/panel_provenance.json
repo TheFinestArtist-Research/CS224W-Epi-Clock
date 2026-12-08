@@ -1,0 +1,455 @@
+{
+  "schema_version": 1,
+  "status": "rendered_formatting_derivatives",
+  "source_directory": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track4_verified_ac_20261208",
+  "source_report_receipt_sha256": "d26bfadb80870c27beb5267f05cde84febb49aa8d2aca8061049424f2f3f208c",
+  "source_reporter_sha256": "97d4563b3bf1549ba565721a9387234086e3a23fef6e69dd732aa9ad65028d9d",
+  "source_summary_sha256": {
+    "hc_summary.csv": "ffcbf722718b1c5ca83969b0ef6d526e7b74ac8b791ed3e411143a2bbabd3ffa",
+    "native_summary.csv": "e9ddb5acd08fa81f51e93bf30a217db38f4b722799d5b61d97f64446b7e4a762"
+  },
+  "generator_sha256": "64f691d51a1153a188a45918d0f2919ddd1831c3e0de82c8f100dd59b635afb1",
+  "panels": [
+    {
+      "name": "native_study_equal_mae_mlp_S",
+      "endpoint": "native",
+      "metric": "study_equal_mae",
+      "clock": "mlp_S",
+      "row_order": [
+        "mean_impute",
+        "ledoit_wolf_dense",
+        "panel_ridge",
+        "comethyl_fp",
+        "comethyl_rewired_fp",
+        "comethyl_er_fp",
+        "gmrf_spd_fp",
+        "gmrf_rewired_spd_fp",
+        "mask_mlp",
+        "mask_gnn",
+        "mask_gnn_rewired",
+        "mask_gnn_er",
+        "mask_gnn_empty"
+      ],
+      "labels": [
+        "Mean",
+        "Dense Ledoit\u2013Wolf",
+        "Panel Ridge",
+        "Co-methylation diffusion",
+        "Diffusion: rewired",
+        "Diffusion: ER",
+        "Sparse GMRF",
+        "GMRF: rewired",
+        "Mask MLP",
+        "Mask GNN",
+        "Mask GNN: rewired",
+        "Mask GNN: ER",
+        "Mask GNN: empty"
+      ],
+      "xlim": [
+        0.0,
+        17.159325508678215
+      ],
+      "n_hc_samples": 103,
+      "n_hc_studies": 2,
+      "caption": "All 13 native GPL8490 imputers and the frozen support MLP, ElasticNet, and fixed 50/50 blend are shown. Each seed first computes study-equal or pooled MAE separately. Counts identify unique HC samples and studies, never rows repeated over imputers or seeds. A small study count limits transfer generality; fitting seeds do not add studies. Probe counts are export-consistent but were not independently checked against raw methylation truth."
+    },
+    {
+      "name": "native_study_equal_mae_enet",
+      "endpoint": "native",
+      "metric": "study_equal_mae",
+      "clock": "enet",
+      "row_order": [
+        "mean_impute",
+        "ledoit_wolf_dense",
+        "panel_ridge",
+        "comethyl_fp",
+        "comethyl_rewired_fp",
+        "comethyl_er_fp",
+        "gmrf_spd_fp",
+        "gmrf_rewired_spd_fp",
+        "mask_mlp",
+        "mask_gnn",
+        "mask_gnn_rewired",
+        "mask_gnn_er",
+        "mask_gnn_empty"
+      ],
+      "labels": [
+        "Mean",
+        "Dense Ledoit\u2013Wolf",
+        "Panel Ridge",
+        "Co-methylation diffusion",
+        "Diffusion: rewired",
+        "Diffusion: ER",
+        "Sparse GMRF",
+        "GMRF: rewired",
+        "Mask MLP",
+        "Mask GNN",
+        "Mask GNN: rewired",
+        "Mask GNN: ER",
+        "Mask GNN: empty"
+      ],
+      "xlim": [
+        0.0,
+        17.159325508678215
+      ],
+      "n_hc_samples": 103,
+      "n_hc_studies": 2,
+      "caption": "All 13 native GPL8490 imputers and the frozen support MLP, ElasticNet, and fixed 50/50 blend are shown. Each seed first computes study-equal or pooled MAE separately. Counts identify unique HC samples and studies, never rows repeated over imputers or seeds. A small study count limits transfer generality; fitting seeds do not add studies. Probe counts are export-consistent but were not independently checked against raw methylation truth."
+    },
+    {
+      "name": "native_study_equal_mae_blend50",
+      "endpoint": "native",
+      "metric": "study_equal_mae",
+      "clock": "blend50",
+      "row_order": [
+        "mean_impute",
+        "ledoit_wolf_dense",
+        "panel_ridge",
+        "comethyl_fp",
+        "comethyl_rewired_fp",
+        "comethyl_er_fp",
+        "gmrf_spd_fp",
+        "gmrf_rewired_spd_fp",
+        "mask_mlp",
+        "mask_gnn",
+        "mask_gnn_rewired",
+        "mask_gnn_er",
+        "mask_gnn_empty"
+      ],
+      "labels": [
+        "Mean",
+        "Dense Ledoit\u2013Wolf",
+        "Panel Ridge",
+        "Co-methylation diffusion",
+        "Diffusion: rewired",
+        "Diffusion: ER",
+        "Sparse GMRF",
+        "GMRF: rewired",
+        "Mask MLP",
+        "Mask GNN",
+        "Mask GNN: rewired",
+        "Mask GNN: ER",
+        "Mask GNN: empty"
+      ],
+      "xlim": [
+        0.0,
+        17.159325508678215
+      ],
+      "n_hc_samples": 103,
+      "n_hc_studies": 2,
+      "caption": "All 13 native GPL8490 imputers and the frozen support MLP, ElasticNet, and fixed 50/50 blend are shown. Each seed first computes study-equal or pooled MAE separately. Counts identify unique HC samples and studies, never rows repeated over imputers or seeds. A small study count limits transfer generality; fitting seeds do not add studies. Probe counts are export-consistent but were not independently checked against raw methylation truth."
+    },
+    {
+      "name": "hc_study_equal_mae_standalone",
+      "endpoint": "hc",
+      "metric": "study_equal_mae",
+      "group": "standalone",
+      "row_order": [
+        "enet",
+        "ridge",
+        "mlp_S",
+        "gcn_S",
+        "gcn_rewired_S",
+        "gcn_er_S",
+        "gcn_empty_S"
+      ],
+      "labels": [
+        "ElasticNet",
+        "Ridge",
+        "MLP",
+        "GCN real",
+        "GCN rewired",
+        "GCN ER",
+        "GCN empty"
+      ],
+      "xlim": [
+        0.0,
+        6.979212934761295
+      ],
+      "n_hc_samples": 2830,
+      "n_hc_studies": 40,
+      "caption": "Each point is one fit seed evaluated on the same HC samples. Black diamonds and bars show the mean and sample SD across three fit seeds, not a confidence interval. Study-equal MAE first sample-weights platform cells within each study, then weights all studies equally. Pooled MAE weights all eligible samples equally. The frozen producer's paired-study CSV instead equal-weights platform/seed cells; it is not substituted for this new, prespecified postprocessing estimator. Every eligible study and all 19 clocks are retained."
+    },
+    {
+      "name": "hc_study_equal_mae_validation_blends",
+      "endpoint": "hc",
+      "metric": "study_equal_mae",
+      "group": "validation_blends",
+      "row_order": [
+        "blend_val__enet_plus_ridge",
+        "blend_val__enet_plus_mlp_S",
+        "blend_val__enet_plus_gcn_S",
+        "blend_val__enet_plus_gcn_rewired_S",
+        "blend_val__enet_plus_gcn_er_S",
+        "blend_val__enet_plus_gcn_empty_S"
+      ],
+      "labels": [
+        "Ridge",
+        "MLP",
+        "GCN real",
+        "GCN rewired",
+        "GCN ER",
+        "GCN empty"
+      ],
+      "xlim": [
+        0.0,
+        6.979212934761295
+      ],
+      "n_hc_samples": 2830,
+      "n_hc_studies": 40,
+      "caption": "Each point is one fit seed evaluated on the same HC samples. Black diamonds and bars show the mean and sample SD across three fit seeds, not a confidence interval. Study-equal MAE first sample-weights platform cells within each study, then weights all studies equally. Pooled MAE weights all eligible samples equally. The frozen producer's paired-study CSV instead equal-weights platform/seed cells; it is not substituted for this new, prespecified postprocessing estimator. Every eligible study and all 19 clocks are retained."
+    },
+    {
+      "name": "hc_study_equal_mae_fixed_blends",
+      "endpoint": "hc",
+      "metric": "study_equal_mae",
+      "group": "fixed_blends",
+      "row_order": [
+        "blend_50__enet_plus_ridge",
+        "blend_50__enet_plus_mlp_S",
+        "blend_50__enet_plus_gcn_S",
+        "blend_50__enet_plus_gcn_rewired_S",
+        "blend_50__enet_plus_gcn_er_S",
+        "blend_50__enet_plus_gcn_empty_S"
+      ],
+      "labels": [
+        "Ridge",
+        "MLP",
+        "GCN real",
+        "GCN rewired",
+        "GCN ER",
+        "GCN empty"
+      ],
+      "xlim": [
+        0.0,
+        6.979212934761295
+      ],
+      "n_hc_samples": 2830,
+      "n_hc_studies": 40,
+      "caption": "Each point is one fit seed evaluated on the same HC samples. Black diamonds and bars show the mean and sample SD across three fit seeds, not a confidence interval. Study-equal MAE first sample-weights platform cells within each study, then weights all studies equally. Pooled MAE weights all eligible samples equally. The frozen producer's paired-study CSV instead equal-weights platform/seed cells; it is not substituted for this new, prespecified postprocessing estimator. Every eligible study and all 19 clocks are retained."
+    },
+    {
+      "name": "native_pooled_sample_mae_mlp_S",
+      "endpoint": "native",
+      "metric": "pooled_sample_mae",
+      "clock": "mlp_S",
+      "row_order": [
+        "mean_impute",
+        "ledoit_wolf_dense",
+        "panel_ridge",
+        "comethyl_fp",
+        "comethyl_rewired_fp",
+        "comethyl_er_fp",
+        "gmrf_spd_fp",
+        "gmrf_rewired_spd_fp",
+        "mask_mlp",
+        "mask_gnn",
+        "mask_gnn_rewired",
+        "mask_gnn_er",
+        "mask_gnn_empty"
+      ],
+      "labels": [
+        "Mean",
+        "Dense Ledoit\u2013Wolf",
+        "Panel Ridge",
+        "Co-methylation diffusion",
+        "Diffusion: rewired",
+        "Diffusion: ER",
+        "Sparse GMRF",
+        "GMRF: rewired",
+        "Mask MLP",
+        "Mask GNN",
+        "Mask GNN: rewired",
+        "Mask GNN: ER",
+        "Mask GNN: empty"
+      ],
+      "xlim": [
+        0.0,
+        17.394472713784502
+      ],
+      "n_hc_samples": 103,
+      "n_hc_studies": 2,
+      "caption": "All 13 native GPL8490 imputers and the frozen support MLP, ElasticNet, and fixed 50/50 blend are shown. Each seed first computes study-equal or pooled MAE separately. Counts identify unique HC samples and studies, never rows repeated over imputers or seeds. A small study count limits transfer generality; fitting seeds do not add studies. Probe counts are export-consistent but were not independently checked against raw methylation truth."
+    },
+    {
+      "name": "native_pooled_sample_mae_enet",
+      "endpoint": "native",
+      "metric": "pooled_sample_mae",
+      "clock": "enet",
+      "row_order": [
+        "mean_impute",
+        "ledoit_wolf_dense",
+        "panel_ridge",
+        "comethyl_fp",
+        "comethyl_rewired_fp",
+        "comethyl_er_fp",
+        "gmrf_spd_fp",
+        "gmrf_rewired_spd_fp",
+        "mask_mlp",
+        "mask_gnn",
+        "mask_gnn_rewired",
+        "mask_gnn_er",
+        "mask_gnn_empty"
+      ],
+      "labels": [
+        "Mean",
+        "Dense Ledoit\u2013Wolf",
+        "Panel Ridge",
+        "Co-methylation diffusion",
+        "Diffusion: rewired",
+        "Diffusion: ER",
+        "Sparse GMRF",
+        "GMRF: rewired",
+        "Mask MLP",
+        "Mask GNN",
+        "Mask GNN: rewired",
+        "Mask GNN: ER",
+        "Mask GNN: empty"
+      ],
+      "xlim": [
+        0.0,
+        17.394472713784502
+      ],
+      "n_hc_samples": 103,
+      "n_hc_studies": 2,
+      "caption": "All 13 native GPL8490 imputers and the frozen support MLP, ElasticNet, and fixed 50/50 blend are shown. Each seed first computes study-equal or pooled MAE separately. Counts identify unique HC samples and studies, never rows repeated over imputers or seeds. A small study count limits transfer generality; fitting seeds do not add studies. Probe counts are export-consistent but were not independently checked against raw methylation truth."
+    },
+    {
+      "name": "native_pooled_sample_mae_blend50",
+      "endpoint": "native",
+      "metric": "pooled_sample_mae",
+      "clock": "blend50",
+      "row_order": [
+        "mean_impute",
+        "ledoit_wolf_dense",
+        "panel_ridge",
+        "comethyl_fp",
+        "comethyl_rewired_fp",
+        "comethyl_er_fp",
+        "gmrf_spd_fp",
+        "gmrf_rewired_spd_fp",
+        "mask_mlp",
+        "mask_gnn",
+        "mask_gnn_rewired",
+        "mask_gnn_er",
+        "mask_gnn_empty"
+      ],
+      "labels": [
+        "Mean",
+        "Dense Ledoit\u2013Wolf",
+        "Panel Ridge",
+        "Co-methylation diffusion",
+        "Diffusion: rewired",
+        "Diffusion: ER",
+        "Sparse GMRF",
+        "GMRF: rewired",
+        "Mask MLP",
+        "Mask GNN",
+        "Mask GNN: rewired",
+        "Mask GNN: ER",
+        "Mask GNN: empty"
+      ],
+      "xlim": [
+        0.0,
+        17.394472713784502
+      ],
+      "n_hc_samples": 103,
+      "n_hc_studies": 2,
+      "caption": "All 13 native GPL8490 imputers and the frozen support MLP, ElasticNet, and fixed 50/50 blend are shown. Each seed first computes study-equal or pooled MAE separately. Counts identify unique HC samples and studies, never rows repeated over imputers or seeds. A small study count limits transfer generality; fitting seeds do not add studies. Probe counts are export-consistent but were not independently checked against raw methylation truth."
+    },
+    {
+      "name": "hc_pooled_sample_mae_standalone",
+      "endpoint": "hc",
+      "metric": "pooled_sample_mae",
+      "group": "standalone",
+      "row_order": [
+        "enet",
+        "ridge",
+        "mlp_S",
+        "gcn_S",
+        "gcn_rewired_S",
+        "gcn_er_S",
+        "gcn_empty_S"
+      ],
+      "labels": [
+        "ElasticNet",
+        "Ridge",
+        "MLP",
+        "GCN real",
+        "GCN rewired",
+        "GCN ER",
+        "GCN empty"
+      ],
+      "xlim": [
+        0.0,
+        6.87930249715458
+      ],
+      "n_hc_samples": 2830,
+      "n_hc_studies": 40,
+      "caption": "Each point is one fit seed evaluated on the same HC samples. Black diamonds and bars show the mean and sample SD across three fit seeds, not a confidence interval. Study-equal MAE first sample-weights platform cells within each study, then weights all studies equally. Pooled MAE weights all eligible samples equally. The frozen producer's paired-study CSV instead equal-weights platform/seed cells; it is not substituted for this new, prespecified postprocessing estimator. Every eligible study and all 19 clocks are retained."
+    },
+    {
+      "name": "hc_pooled_sample_mae_validation_blends",
+      "endpoint": "hc",
+      "metric": "pooled_sample_mae",
+      "group": "validation_blends",
+      "row_order": [
+        "blend_val__enet_plus_ridge",
+        "blend_val__enet_plus_mlp_S",
+        "blend_val__enet_plus_gcn_S",
+        "blend_val__enet_plus_gcn_rewired_S",
+        "blend_val__enet_plus_gcn_er_S",
+        "blend_val__enet_plus_gcn_empty_S"
+      ],
+      "labels": [
+        "Ridge",
+        "MLP",
+        "GCN real",
+        "GCN rewired",
+        "GCN ER",
+        "GCN empty"
+      ],
+      "xlim": [
+        0.0,
+        6.87930249715458
+      ],
+      "n_hc_samples": 2830,
+      "n_hc_studies": 40,
+      "caption": "Each point is one fit seed evaluated on the same HC samples. Black diamonds and bars show the mean and sample SD across three fit seeds, not a confidence interval. Study-equal MAE first sample-weights platform cells within each study, then weights all studies equally. Pooled MAE weights all eligible samples equally. The frozen producer's paired-study CSV instead equal-weights platform/seed cells; it is not substituted for this new, prespecified postprocessing estimator. Every eligible study and all 19 clocks are retained."
+    },
+    {
+      "name": "hc_pooled_sample_mae_fixed_blends",
+      "endpoint": "hc",
+      "metric": "pooled_sample_mae",
+      "group": "fixed_blends",
+      "row_order": [
+        "blend_50__enet_plus_ridge",
+        "blend_50__enet_plus_mlp_S",
+        "blend_50__enet_plus_gcn_S",
+        "blend_50__enet_plus_gcn_rewired_S",
+        "blend_50__enet_plus_gcn_er_S",
+        "blend_50__enet_plus_gcn_empty_S"
+      ],
+      "labels": [
+        "Ridge",
+        "MLP",
+        "GCN real",
+        "GCN rewired",
+        "GCN ER",
+        "GCN empty"
+      ],
+      "xlim": [
+        0.0,
+        6.87930249715458
+      ],
+      "n_hc_samples": 2830,
+      "n_hc_studies": 40,
+      "caption": "Each point is one fit seed evaluated on the same HC samples. Black diamonds and bars show the mean and sample SD across three fit seeds, not a confidence interval. Study-equal MAE first sample-weights platform cells within each study, then weights all studies equally. Pooled MAE weights all eligible samples equally. The frozen producer's paired-study CSV instead equal-weights platform/seed cells; it is not substituted for this new, prespecified postprocessing estimator. Every eligible study and all 19 clocks are retained."
+    }
+  ],
+  "values": "All seed points, means and sample SDs are read directly from the approved summary CSVs; no re-aggregation or scientific recomputation.",
+  "axes": "Identical limits across all three panels within each endpoint and estimator; copied approved range formula includes zero, seed dots and mean \u00b1 SD.",
+  "coverage": "Six native panels retain all 13 imputers and three frozen clocks for both estimators. Six HC panels retain all 19 clocks in the original three sections for both estimators.",
+  "limits": "Exploratory external transfer after prior P9 benchmark exposure. Three fit seeds use the same external samples/studies and are not three independent benchmark datasets. Seed SD (ddof=1) describes fitting/split variability, not uncertainty over studies or a confidence interval. No ranking, inferential comparison, biological/clinical validation, model-inference replay, or enrichment claim is made. Collection and approved audit reports authenticate input identity within the operator's trust boundary; they do not prove execution history.",
+  "original_report_unchanged": true
+}

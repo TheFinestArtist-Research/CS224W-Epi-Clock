@@ -1,0 +1,80 @@
+{
+  "status": "passed_drive_transport_offline_and_github_fallback",
+  "notebook_sha256": "a23708d483a7a1c783521d28011bbab4280a5d5ef34b7975c436481dcea0307c",
+  "readme_sha256": "824aa6ea782977c289f3ab19124f6b79380a1cee743f4d00df134acdd3c1ed75",
+  "drive_zip_sha256": "6d52f31b8d35cc8a21e9d61192d3330cc9063e005c074b0338ce9bbe19757a0b",
+  "focused_tests_passed": 15,
+  "checks": {
+    "quick": {
+      "notebook_sha256": "a23708d483a7a1c783521d28011bbab4280a5d5ef34b7975c436481dcea0307c",
+      "status": "passed_default_real_data_fresh_kernel",
+      "python": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/bin/python",
+      "delivered_code_cells": 14,
+      "verification_cells": 1,
+      "scope": "quick; local Linux fresh kernel, not Google Colab or a real Drive download.",
+      "mode": "quick",
+      "test_case": "quick",
+      "documented_execution_copy_overrides": [],
+      "elapsed_seconds": 16.363370732869953,
+      "notebook_unchanged": true,
+      "all_public_inputs_unchanged": true,
+      "all_research_switches_disabled": true,
+      "teaching_receipt": "/tmp/cs224w_teaching_6a45dcm9/teaching_receipt.json",
+      "teaching_receipt_sha256": "d9e3ec37600cda55c3ee9776a54506c774ff0e8fbc58dfa3d4cf1749d263ac82",
+      "teaching_root": "/tmp/cs224w_teaching_6a45dcm9",
+      "kernel_shutdown": true
+    },
+    "github_full": {
+      "notebook_sha256": "a23708d483a7a1c783521d28011bbab4280a5d5ef34b7975c436481dcea0307c",
+      "status": "passed_authenticated_github_full_plan_fresh_kernel",
+      "python": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/bin/python",
+      "delivered_code_cells": 14,
+      "verification_cells": 1,
+      "scope": "github_full; local Linux fresh kernel, not Google Colab or a real Drive download.",
+      "mode": "full",
+      "test_case": "github_full",
+      "documented_execution_copy_overrides": [
+        "RUN_MODE=full",
+        "Hidden prompt obtains existing gh credential in memory; no credential literal recorded",
+        "FULL_WORK_DIR points to fresh execution-local path; START_FULL_TRAINING remains false"
+      ],
+      "elapsed_seconds": 7.336991045624018,
+      "notebook_unchanged": true,
+      "asset_source": "github",
+      "full_training_not_started": true,
+      "only_source_and_training_helper_used_for_full_plan": true,
+      "plan_only_work_directory_absent": true,
+      "public_lesson_skipped": true,
+      "teaching_root": "/tmp/cs224w_teaching_apw6rksz",
+      "kernel_shutdown": true
+    },
+    "drive_full_offline": {
+      "notebook_sha256": "a23708d483a7a1c783521d28011bbab4280a5d5ef34b7975c436481dcea0307c",
+      "status": "passed_offline_drive_bundle_full_plan_fresh_kernel",
+      "python": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/bin/python",
+      "delivered_code_cells": 14,
+      "verification_cells": 1,
+      "scope": "drive_full_offline; local Linux fresh kernel, not Google Colab or a real Drive download.",
+      "mode": "full",
+      "test_case": "drive_full_offline",
+      "documented_execution_copy_overrides": [
+        "RUN_MODE=full",
+        "Drive selected with synthetic URL; transport replaced with local bundle bytes, no real Drive request",
+        "FULL_WORK_DIR points to fresh execution-local path; START_FULL_TRAINING remains false"
+      ],
+      "elapsed_seconds": 6.7054516319185495,
+      "notebook_unchanged": true,
+      "asset_source": "drive",
+      "full_training_not_started": true,
+      "only_source_and_training_helper_used_for_full_plan": true,
+      "plan_only_work_directory_absent": true,
+      "public_lesson_skipped": true,
+      "teaching_root": "/tmp/cs224w_teaching_5ci8_ik7",
+      "kernel_shutdown": true
+    }
+  },
+  "actual_drive_network_download": false,
+  "actual_google_colab_execution": false,
+  "drive_url_pending": true,
+  "original_before_files": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_drive_transport_20261208/before"
+}

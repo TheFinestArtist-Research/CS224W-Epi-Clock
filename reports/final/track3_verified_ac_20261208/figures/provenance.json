@@ -1,0 +1,289 @@
+{
+  "schema_version": 1,
+  "status": "complete",
+  "track": "t3",
+  "commit": "6758b83300e6d1497be5f8f714946d21373210ad",
+  "summarizer_sha256": "63a40d5e8f223c0bb27e5b06b72b8466c33bbe21fc5f6e210cf5e20fec266662",
+  "plotter_sha256": "7c3a9608af8f6ce783f3edce4bfffb3f44c0d6916fdc65e2d9f425497510269a",
+  "source_sha256": {
+    "cross_platform_prop_ac.py": "0196b189e2820d577d4eb26b957f9e39575c99e753e49afaff42da442ac49ee2",
+    "bio_module_deconf_ac.py": "f2c6f9cb574c8c6da7f5ddafb9d66d5b4d4703f4d47070ac0852183c0d50b099",
+    "support_tune_blend_ac.py": "f1992275e8a36d7d0a73b829cc473c34d133e8706ae262bea4f31c8982c35918"
+  },
+  "input_directory": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_verified_ac_20261208/summary",
+  "input_evidence": {
+    "completeness.json": {
+      "sha256": "895d3ee291e19b1fc67536627374468c3ca3ab620c3928917da382705efde959",
+      "bytes": 154
+    },
+    "provenance.json": {
+      "sha256": "23d2280fae84005893501cc9e9a820fe9afe873db8f15bfb0b3c0f4fa6bbdfbc",
+      "bytes": 36204
+    },
+    "selected_standalone_per_seed.csv": {
+      "sha256": "103c85e0fd4ee33332ff98a10f993df879c73a045fa86fe5a30bc62e0917b9ed",
+      "bytes": 15217
+    },
+    "selected_standalone_summary.csv": {
+      "sha256": "7588b60275d0cbe54fb7801db75dcefcce5b158edc64633861625c6d954b50d5",
+      "bytes": 7351
+    },
+    "blends_per_seed.csv": {
+      "sha256": "10eb1c963e23a0ea9ec1ca7e88c88b09abc13710737fd8cabc7ab4f9859ef0b8",
+      "bytes": 26742
+    },
+    "blends_summary.csv": {
+      "sha256": "b7d9155511e7ccab41ec7378920a250096c49cc2edbeb96ac48989b4988b7770",
+      "bytes": 12216
+    }
+  },
+  "source_csv_hashes": {
+    "selected_standalone_per_seed.csv": "103c85e0fd4ee33332ff98a10f993df879c73a045fa86fe5a30bc62e0917b9ed",
+    "selected_standalone_summary.csv": "7588b60275d0cbe54fb7801db75dcefcce5b158edc64633861625c6d954b50d5",
+    "blends_per_seed.csv": "10eb1c963e23a0ea9ec1ca7e88c88b09abc13710737fd8cabc7ab4f9859ef0b8",
+    "blends_summary.csv": "b7d9155511e7ccab41ec7378920a250096c49cc2edbeb96ac48989b4988b7770"
+  },
+  "seed_ids": [
+    0,
+    1,
+    2
+  ],
+  "n_units": 15,
+  "n_folds_per_seed": 5,
+  "order": "Frozen method inventory; never ranked or selected by outcomes",
+  "error_bars": "Sample SD (ddof=1) across 3 five-fold seed means; descriptive only",
+  "summary_check_tolerances": {
+    "absolute": 1e-08,
+    "relative": 1e-10
+  },
+  "provenance_limitation": "The pinned summarizer does not hash generated CSVs in its provenance. This plotter records their hashes and checks exact rosters, metadata and seed/summary agreement. A coordinated edit of both CSVs cannot be authenticated without the separate post-summary hash receipt or recomputation from audited unit inputs. The 15-unit descriptive SD cannot be reconstructed from three seed means and is not plotted.",
+  "matplotlib": "3.11.2",
+  "png_dpi": 320,
+  "svg_text": "editable",
+  "figures": [
+    {
+      "name": "track3_standalone_cohort",
+      "metric": "score_cohort_mae",
+      "axis_label": "Fold-mean inner cohort MAE (years)",
+      "panels": [
+        {
+          "title": "Selected standalone arms",
+          "arms": [
+            "enet",
+            "ridge",
+            "mlp_S",
+            "gcn_S",
+            "gcn_rewired_S",
+            "gcn_er_S",
+            "gcn_empty_S"
+          ],
+          "seed_ids": [
+            0,
+            1,
+            2
+          ],
+          "n_seed_points": 21,
+          "reused_arms": []
+        },
+        {
+          "title": "Historical pooled-selector MLP \u00b7 one repetition",
+          "arms": [
+            "mlp_S_hist_pooled_rep0"
+          ],
+          "seed_ids": [
+            0,
+            1,
+            2
+          ],
+          "n_seed_points": 3,
+          "reused_arms": []
+        }
+      ],
+      "text_bounds_checked": true,
+      "files": {
+        "svg": {
+          "name": "track3_standalone_cohort.svg",
+          "sha256": "7a645c9ecceb74fea6a9d9c758019cc2ff98680fc76f40c431c189ff9a9a943b"
+        },
+        "png": {
+          "name": "track3_standalone_cohort.png",
+          "sha256": "3c84451dfcc4503d1e67309cc5c948432d186aa43b9055a69a275f205040d0eb"
+        },
+        "caption": {
+          "name": "track3_standalone_cohort.caption.md",
+          "sha256": "64b03290966788700a5fa946c63b3b0d58c39a1b4cf5a36249d622d3b11a962f"
+        }
+      }
+    },
+    {
+      "name": "track3_blends_cohort",
+      "metric": "score_cohort_mae",
+      "axis_label": "Fold-mean inner cohort MAE (years)",
+      "panels": [
+        {
+          "title": "Validation-selected component weight",
+          "arms": [
+            "blend_val_selected__enet_plus_ridge",
+            "blend_val_selected__enet_plus_mlp_S",
+            "blend_val_selected__enet_plus_gcn_S",
+            "blend_val_selected__enet_plus_gcn_rewired_S",
+            "blend_val_selected__enet_plus_gcn_er_S",
+            "blend_val_selected__enet_plus_gcn_empty_S"
+          ],
+          "seed_ids": [
+            0,
+            1,
+            2
+          ],
+          "n_seed_points": 18,
+          "reused_arms": []
+        },
+        {
+          "title": "Fixed 50/50 blend",
+          "arms": [
+            "blend_fixed_50_50__enet_plus_ridge",
+            "blend_fixed_50_50__enet_plus_mlp_S",
+            "blend_fixed_50_50__enet_plus_gcn_S",
+            "blend_fixed_50_50__enet_plus_gcn_rewired_S",
+            "blend_fixed_50_50__enet_plus_gcn_er_S",
+            "blend_fixed_50_50__enet_plus_gcn_empty_S"
+          ],
+          "seed_ids": [
+            0,
+            1,
+            2
+          ],
+          "n_seed_points": 18,
+          "reused_arms": []
+        }
+      ],
+      "text_bounds_checked": true,
+      "files": {
+        "svg": {
+          "name": "track3_blends_cohort.svg",
+          "sha256": "01582137484e11342d82b3288aab34295bbdfee6947cb5ba45443807abaa597c"
+        },
+        "png": {
+          "name": "track3_blends_cohort.png",
+          "sha256": "352ede88e66e5e6efa3dc400b26fbfa1e3db06b7deca9908d0fa6eeabd4fe758"
+        },
+        "caption": {
+          "name": "track3_blends_cohort.caption.md",
+          "sha256": "c701824a8c412e400b375550eba612ead318a2210a0a9fb6639af9cbeecc1913"
+        }
+      }
+    },
+    {
+      "name": "track3_standalone_pooled",
+      "metric": "score_pooled_mae",
+      "axis_label": "Fold-mean within-unit pooled MAE (years)",
+      "panels": [
+        {
+          "title": "Selected standalone arms",
+          "arms": [
+            "enet",
+            "ridge",
+            "mlp_S",
+            "gcn_S",
+            "gcn_rewired_S",
+            "gcn_er_S",
+            "gcn_empty_S"
+          ],
+          "seed_ids": [
+            0,
+            1,
+            2
+          ],
+          "n_seed_points": 21,
+          "reused_arms": []
+        },
+        {
+          "title": "Historical pooled-selector MLP \u00b7 one repetition",
+          "arms": [
+            "mlp_S_hist_pooled_rep0"
+          ],
+          "seed_ids": [
+            0,
+            1,
+            2
+          ],
+          "n_seed_points": 3,
+          "reused_arms": []
+        }
+      ],
+      "text_bounds_checked": true,
+      "files": {
+        "svg": {
+          "name": "track3_standalone_pooled.svg",
+          "sha256": "c81e44211442272cbee8113bfe2cf42ab87354c27c25186c0d670ceca98f1a02"
+        },
+        "png": {
+          "name": "track3_standalone_pooled.png",
+          "sha256": "458c9d1c565993aeee8b660911aa9dfb55fc98a071fd4d2142acc77e4f7d2ce7"
+        },
+        "caption": {
+          "name": "track3_standalone_pooled.caption.md",
+          "sha256": "f7cdfbe2bcf646c106943998fab0137386788006188e17fb8ce5d01921c28b56"
+        }
+      }
+    },
+    {
+      "name": "track3_blends_pooled",
+      "metric": "score_pooled_mae",
+      "axis_label": "Fold-mean within-unit pooled MAE (years)",
+      "panels": [
+        {
+          "title": "Validation-selected component weight",
+          "arms": [
+            "blend_val_selected__enet_plus_ridge",
+            "blend_val_selected__enet_plus_mlp_S",
+            "blend_val_selected__enet_plus_gcn_S",
+            "blend_val_selected__enet_plus_gcn_rewired_S",
+            "blend_val_selected__enet_plus_gcn_er_S",
+            "blend_val_selected__enet_plus_gcn_empty_S"
+          ],
+          "seed_ids": [
+            0,
+            1,
+            2
+          ],
+          "n_seed_points": 18,
+          "reused_arms": []
+        },
+        {
+          "title": "Fixed 50/50 blend",
+          "arms": [
+            "blend_fixed_50_50__enet_plus_ridge",
+            "blend_fixed_50_50__enet_plus_mlp_S",
+            "blend_fixed_50_50__enet_plus_gcn_S",
+            "blend_fixed_50_50__enet_plus_gcn_rewired_S",
+            "blend_fixed_50_50__enet_plus_gcn_er_S",
+            "blend_fixed_50_50__enet_plus_gcn_empty_S"
+          ],
+          "seed_ids": [
+            0,
+            1,
+            2
+          ],
+          "n_seed_points": 18,
+          "reused_arms": []
+        }
+      ],
+      "text_bounds_checked": true,
+      "files": {
+        "svg": {
+          "name": "track3_blends_pooled.svg",
+          "sha256": "d7ff56214ecef5e4483c8a8c04821486c985d0a12788b11fe6b8f136d96c4a83"
+        },
+        "png": {
+          "name": "track3_blends_pooled.png",
+          "sha256": "77e8925a8b1f9164e306d8dbbafd2251c5056fe34fa96104c024a2eab079bb13"
+        },
+        "caption": {
+          "name": "track3_blends_pooled.caption.md",
+          "sha256": "c1ceb3af6cbff63cdf34d560cec2eff16e18144b568a2aff4758990205127cc8"
+        }
+      }
+    }
+  ]
+}

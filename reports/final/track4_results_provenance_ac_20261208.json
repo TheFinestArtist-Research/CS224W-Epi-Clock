@@ -1,0 +1,25 @@
+{
+  "created_at": "2026-12-08T11:09:25.820133+00:00",
+  "status": "independent_numerical_review_passed_wording_corrections_applied",
+  "report_receipt_sha256": "d26bfadb80870c27beb5267f05cde84febb49aa8d2aca8061049424f2f3f208c",
+  "inputs": {
+    "hc_summary.csv": "ffcbf722718b1c5ca83969b0ef6d526e7b74ac8b791ed3e411143a2bbabd3ffa",
+    "native_summary.csv": "e9ddb5acd08fa81f51e93bf30a217db38f4b722799d5b61d97f64446b7e4a762",
+    "aa_composite_summary.csv": "f47d9fba13150a4c04960403607ae752ea8bac474835f104a11291419c9dbf7a",
+    "hc_paired_summary.csv": "d1019ec0a2059f575e0b38c419088c45323a78d069b461a5d4ac8683d167ea6b"
+  },
+  "outputs": {
+    "reports/final/track4_results_insert_ac_20261208.md": "5348c93da38ac94d46d47543b0f5eec26c0a01c3736dec9d1ead1b2ba7e66074",
+    "reports/final/track4_complete_tables_ac_20261208.md": "6c5bcb54c35c524df2a8d3a81b35d64a49a339423ae4ea39e1e25be281192873"
+  },
+  "scope": "Text and Markdown rendering of already audited complete report outputs, all fixed comparisons retained. No fits, metric changes, inferential tests, ranking-based exclusion or source edits.",
+  "updated_at": "2026-12-08T11:13:11.709097+00:00",
+  "wording_review_receipt_sha256": "5acb54a15a199263caa250f932bc1d2501a286a075fbbb6af84de5e6db0b853f",
+  "publication_panel_receipt_sha256": "4abaf43cd9b7946b34f88f6b550ade096b4806f0b508c2e53522017f9b96aae4",
+  "changes_after_review": [
+    "Literal two-study mean-error wording",
+    "Explicit AA directions, Welch test, significance threshold and inclusive age range",
+    "Validation-selected EN\u2013MLP versus EN\u2013Ridge emphasis",
+    "Readable panel links; all numerical tables retained"
+  ]
+}

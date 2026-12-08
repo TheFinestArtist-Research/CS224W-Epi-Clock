@@ -1,0 +1,10 @@
+{
+  "recorded_at": "2026-12-08T13:02:51.768556+00:00",
+  "status": "full_track_summary_paired_tables_and_plots_passed",
+  "track": "t2",
+  "n_units": 15,
+  "summary_generation_receipt_sha256": "7e70acbe9a1ed7ee4c08760bc8ab782c2c739b3f5ffb5e0cb17fba0ab7dee736",
+  "plot_provenance_sha256": "c90aadf404df7b9a746c9377dc49e5577d958da26de8db137810e7bbc4a8bd03",
+  "paired_receipt_sha256": "e634b911d7fe2967df55a2c8145d67d99cd43500dca2e689d81c17cc135f7527",
+  "scope": "Complete 15-unit inner-scoring age comparison. Original 15-unit SD and SD across three seed means remain separate. No outer-test or causal deconfounding claim."
+}

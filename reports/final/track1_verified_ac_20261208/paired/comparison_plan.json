@@ -1,0 +1,198 @@
+[
+  {
+    "comparison_id": "masked_vs_mean__ledoit_wolf_dense__minus__mean_impute",
+    "comparison_family": "masked_vs_mean",
+    "arm": "ledoit_wolf_dense",
+    "reference": "mean_impute",
+    "note": ""
+  },
+  {
+    "comparison_id": "masked_vs_mean__panel_ridge__minus__mean_impute",
+    "comparison_family": "masked_vs_mean",
+    "arm": "panel_ridge",
+    "reference": "mean_impute",
+    "note": ""
+  },
+  {
+    "comparison_id": "masked_vs_mean__comethyl_fp__minus__mean_impute",
+    "comparison_family": "masked_vs_mean",
+    "arm": "comethyl_fp",
+    "reference": "mean_impute",
+    "note": ""
+  },
+  {
+    "comparison_id": "masked_vs_mean__comethyl_rewired_fp__minus__mean_impute",
+    "comparison_family": "masked_vs_mean",
+    "arm": "comethyl_rewired_fp",
+    "reference": "mean_impute",
+    "note": ""
+  },
+  {
+    "comparison_id": "masked_vs_mean__comethyl_rewired_permw_fp__minus__mean_impute",
+    "comparison_family": "masked_vs_mean",
+    "arm": "comethyl_rewired_permw_fp",
+    "reference": "mean_impute",
+    "note": ""
+  },
+  {
+    "comparison_id": "masked_vs_mean__comethyl_er_fp__minus__mean_impute",
+    "comparison_family": "masked_vs_mean",
+    "arm": "comethyl_er_fp",
+    "reference": "mean_impute",
+    "note": ""
+  },
+  {
+    "comparison_id": "masked_vs_mean__gmrf_spd_fp__minus__mean_impute",
+    "comparison_family": "masked_vs_mean",
+    "arm": "gmrf_spd_fp",
+    "reference": "mean_impute",
+    "note": ""
+  },
+  {
+    "comparison_id": "masked_vs_mean__gmrf_rewired_spd_fp__minus__mean_impute",
+    "comparison_family": "masked_vs_mean",
+    "arm": "gmrf_rewired_spd_fp",
+    "reference": "mean_impute",
+    "note": ""
+  },
+  {
+    "comparison_id": "masked_vs_mean__mask_mlp__minus__mean_impute",
+    "comparison_family": "masked_vs_mean",
+    "arm": "mask_mlp",
+    "reference": "mean_impute",
+    "note": ""
+  },
+  {
+    "comparison_id": "masked_vs_mean__mask_gnn__minus__mean_impute",
+    "comparison_family": "masked_vs_mean",
+    "arm": "mask_gnn",
+    "reference": "mean_impute",
+    "note": ""
+  },
+  {
+    "comparison_id": "masked_vs_mean__mask_gnn_rewired__minus__mean_impute",
+    "comparison_family": "masked_vs_mean",
+    "arm": "mask_gnn_rewired",
+    "reference": "mean_impute",
+    "note": ""
+  },
+  {
+    "comparison_id": "masked_vs_mean__mask_gnn_er__minus__mean_impute",
+    "comparison_family": "masked_vs_mean",
+    "arm": "mask_gnn_er",
+    "reference": "mean_impute",
+    "note": ""
+  },
+  {
+    "comparison_id": "masked_vs_mean__mask_gnn_empty__minus__mean_impute",
+    "comparison_family": "masked_vs_mean",
+    "arm": "mask_gnn_empty",
+    "reference": "mean_impute",
+    "note": ""
+  },
+  {
+    "comparison_id": "unmasked_reference__unmasked_oracle_ref__minus__mean_impute",
+    "comparison_family": "unmasked_reference",
+    "arm": "unmasked_oracle_ref",
+    "reference": "mean_impute",
+    "note": "Unmasked reference is not an imputer available on the sparse platform."
+  },
+  {
+    "comparison_id": "diffusion_graph_controls__comethyl_fp__minus__comethyl_rewired_fp",
+    "comparison_family": "diffusion_graph_controls",
+    "arm": "comethyl_fp",
+    "reference": "comethyl_rewired_fp",
+    "note": ""
+  },
+  {
+    "comparison_id": "diffusion_graph_controls__comethyl_fp__minus__comethyl_rewired_permw_fp",
+    "comparison_family": "diffusion_graph_controls",
+    "arm": "comethyl_fp",
+    "reference": "comethyl_rewired_permw_fp",
+    "note": ""
+  },
+  {
+    "comparison_id": "diffusion_graph_controls__comethyl_fp__minus__comethyl_er_fp",
+    "comparison_family": "diffusion_graph_controls",
+    "arm": "comethyl_fp",
+    "reference": "comethyl_er_fp",
+    "note": ""
+  },
+  {
+    "comparison_id": "gmrf_graph_control__gmrf_spd_fp__minus__gmrf_rewired_spd_fp",
+    "comparison_family": "gmrf_graph_control",
+    "arm": "gmrf_spd_fp",
+    "reference": "gmrf_rewired_spd_fp",
+    "note": ""
+  },
+  {
+    "comparison_id": "mask_gnn_controls__mask_gnn__minus__mask_gnn_rewired",
+    "comparison_family": "mask_gnn_controls",
+    "arm": "mask_gnn",
+    "reference": "mask_gnn_rewired",
+    "note": ""
+  },
+  {
+    "comparison_id": "mask_gnn_controls__mask_gnn__minus__mask_gnn_er",
+    "comparison_family": "mask_gnn_controls",
+    "arm": "mask_gnn",
+    "reference": "mask_gnn_er",
+    "note": ""
+  },
+  {
+    "comparison_id": "mask_gnn_controls__mask_gnn__minus__mask_gnn_empty",
+    "comparison_family": "mask_gnn_controls",
+    "arm": "mask_gnn",
+    "reference": "mask_gnn_empty",
+    "note": ""
+  },
+  {
+    "comparison_id": "mask_gnn_controls__mask_gnn__minus__mask_mlp",
+    "comparison_family": "mask_gnn_controls",
+    "arm": "mask_gnn",
+    "reference": "mask_mlp",
+    "note": ""
+  },
+  {
+    "comparison_id": "graph_vs_dense_baseline__comethyl_fp__minus__ledoit_wolf_dense",
+    "comparison_family": "graph_vs_dense_baseline",
+    "arm": "comethyl_fp",
+    "reference": "ledoit_wolf_dense",
+    "note": ""
+  },
+  {
+    "comparison_id": "graph_vs_dense_baseline__comethyl_fp__minus__panel_ridge",
+    "comparison_family": "graph_vs_dense_baseline",
+    "arm": "comethyl_fp",
+    "reference": "panel_ridge",
+    "note": ""
+  },
+  {
+    "comparison_id": "graph_vs_dense_baseline__gmrf_spd_fp__minus__ledoit_wolf_dense",
+    "comparison_family": "graph_vs_dense_baseline",
+    "arm": "gmrf_spd_fp",
+    "reference": "ledoit_wolf_dense",
+    "note": ""
+  },
+  {
+    "comparison_id": "graph_vs_dense_baseline__gmrf_spd_fp__minus__panel_ridge",
+    "comparison_family": "graph_vs_dense_baseline",
+    "arm": "gmrf_spd_fp",
+    "reference": "panel_ridge",
+    "note": ""
+  },
+  {
+    "comparison_id": "graph_vs_dense_baseline__mask_gnn__minus__ledoit_wolf_dense",
+    "comparison_family": "graph_vs_dense_baseline",
+    "arm": "mask_gnn",
+    "reference": "ledoit_wolf_dense",
+    "note": ""
+  },
+  {
+    "comparison_id": "graph_vs_dense_baseline__mask_gnn__minus__panel_ridge",
+    "comparison_family": "graph_vs_dense_baseline",
+    "arm": "mask_gnn",
+    "reference": "panel_ridge",
+    "note": ""
+  }
+]

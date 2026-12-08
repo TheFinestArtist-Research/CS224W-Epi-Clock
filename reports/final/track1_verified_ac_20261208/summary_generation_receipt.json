@@ -1,0 +1,13 @@
+{
+  "recorded_at": "2026-12-08T11:24:29.321025+00:00",
+  "status": "complete_summary_outputs_hashed_before_plotting_or_interpretation",
+  "track": "t1",
+  "summarizer_sha256": "63a40d5e8f223c0bb27e5b06b72b8466c33bbe21fc5f6e210cf5e20fec266662",
+  "outputs": {
+    "completeness.json": "c654feaa8a24595b4049f0238a141960d0f7bf5087999a23035b52ad6365ba97",
+    "provenance.json": "ed06d97456630229a540b214c88024f0d6fca3db45a4ca112cb994dfd1aaba13",
+    "units_per_seed.csv": "a7cae5322b528b3b1bd600fa8c0b64cd371fb213cd0a568fb2961c3c962e8760",
+    "units_summary.csv": "74257e6d47893c059b79c55acdbee95aa28b87cf8f2643d317c6c17e47861455"
+  },
+  "scope": "Immutable full15unit summary; independent primary-mask age coverage remains distinct from unaudited secondary masks and reconstruction outcomes."
+}

@@ -1,0 +1,33 @@
+{
+  "notebook_sha256": "09393ba69e7dac61a584dfef48c8910f04baee8d53c0ff815218f8c805d9361b",
+  "snippets": {
+    "A": {
+      "cell_id": "snippet-a-graph",
+      "dedented_body_matches_verified_execution2": true,
+      "sha256": "b171ef412bb71ee1391b542b319e69f96c1afc21d3de1fc6cdf986f4acc73774"
+    },
+    "B": {
+      "cell_id": "snippet-b-data",
+      "dedented_body_matches_verified_execution2": true,
+      "sha256": "8eb1f6278c7941d77e2afe07aef07830c3ecc3076e7c28bd7392ff70cb75a970"
+    },
+    "C": {
+      "cell_id": "snippet-c-model",
+      "dedented_body_matches_verified_execution2": true,
+      "sha256": "a302d0b42a6b8528c9ab439243d1a273e8e07e68ab3a5c7595f456c5bb4f290a"
+    },
+    "D": {
+      "cell_id": "snippet-d-controls",
+      "dedented_body_matches_verified_execution2": true,
+      "sha256": "e2cd10ef027a327174f8444fff45b534f2ede48ae2bbdb9e27ae992776431a6b"
+    },
+    "E": {
+      "cell_id": "snippet-e-training",
+      "dedented_body_matches_verified_execution2": true,
+      "sha256": "b273e6f815376141b3103676f227741a47ebf629e5c315ad9f935c6efb79301a"
+    }
+  },
+  "fresh_quick_execution_receipt": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_tutorial_revision_20261208/execution3/execution_receipt.json",
+  "pin_only_change_receipt": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_tutorial_revision_20261208/final_pin_only_change_receipt.json",
+  "scope": "Exact A\u2013E teaching code retained inside mode guards; subsequent helper pin change does not modify these cells."
+}

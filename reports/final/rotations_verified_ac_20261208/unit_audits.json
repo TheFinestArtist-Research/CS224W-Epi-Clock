@@ -1,0 +1,4157 @@
+[
+  {
+    "directory": "/home/anna_intercellular_ai/DBDS/agent_exchange/run_artifacts/codex_rotations_20261208_80d67af/collected/worker4_rotation_s0f0/results/support_tune_blend_ac_rotations_codex_20261208_s0f0",
+    "done_sha256": "c0e5c3b0f84657c0ae1658839413c92e14a8b53003e349b01dcbcd6d89051127",
+    "file_sha256": {
+      "config.json": "af514c0ca72ae6a27bccd095971d65e1a23d724776ee202b12a0b1c0402e5073",
+      "rotation5_component_predictions_sc.csv.gz": "da7bc5398ec50ef08f619ec546c9241679f5893a3434ee7da9a2012b96e2c296",
+      "rotation5_predictions_sc.csv.gz": "1a568fdecf403a92e16ce09bd11debfbc55a42613ed95117f6ae04f393574f76",
+      "rotation5_provenance.json": "3ef7b1016e80c8e1638dde2ac411a8aee78609422e6a32ca1a5133bb428dff4e",
+      "rotation5_units.csv": "7fbf95791034fdf41690084432ca4984da51c97ceaa8378853536c0fbbe31531"
+    },
+    "fold_seed": 0,
+    "input_identity": {
+      "cpg_order_sha256": "99f30e623619f87b8de6e670e29835c2712ffb0840c9099af213231c2006a6bd",
+      "dependencies": {
+        "networkx": "3.6.1",
+        "numpy": "2.4.6",
+        "pandas": "2.3.3",
+        "scikit-learn": "1.7.2",
+        "scipy": "1.17.1",
+        "torch": "2.14.1+cu130",
+        "torch-geometric": "2.8.0.post1"
+      },
+      "matrix_shape": [
+        7418,
+        180335
+      ],
+      "python": "3.11.18 (main, Oct 26 2026, 14:05:07) [Clang 23.1.3 ]",
+      "sample_metadata_sha256": "ed81fbe2690ebeb23a50a4914dc2895e07701902df25c76b062d97af4e7cbdee"
+    },
+    "limitations": "Exploratory inner scoring groups; outer-test predictions are not evaluated. Units and rotations overlap, so SDs and wins are descriptive, not independent-replicate inference. This replays exported predictions, arithmetic, and declared provenance; it does not refit models, reconstruct preprocessing or raw-data splits, or authenticate execution history. Input transport/collection approval must be attached separately by the reviewing operator. Pinned source hashes attest agreement of declared identities, not that those bytes executed.",
+    "metrics": [
+      {
+        "absolute_replay_difference": 3.358800597652589e-07,
+        "arm": "rot5__enet",
+        "fold_seed": 0,
+        "outer_fold": 0,
+        "replayed_mae": 5.7742463358800595,
+        "reported_mae": 5.774246,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 3.917166049305365e-07,
+        "arm": "rot5__enet",
+        "fold_seed": 0,
+        "outer_fold": 0,
+        "replayed_mae": 3.2343643917166047,
+        "reported_mae": 3.234364,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 2.214528018740225e-07,
+        "arm": "rot5__ridge",
+        "fold_seed": 0,
+        "outer_fold": 0,
+        "replayed_mae": 5.635941778547198,
+        "reported_mae": 5.635942,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 2.7254146317545747e-07,
+        "arm": "rot5__ridge",
+        "fold_seed": 0,
+        "outer_fold": 0,
+        "replayed_mae": 3.2253507274585367,
+        "reported_mae": 3.225351,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 3.049497072638019e-07,
+        "arm": "rot5__mlp_S",
+        "fold_seed": 0,
+        "outer_fold": 0,
+        "replayed_mae": 4.955436304949707,
+        "reported_mae": 4.955436,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 3.8832545135036867e-07,
+        "arm": "rot5__mlp_S",
+        "fold_seed": 0,
+        "outer_fold": 0,
+        "replayed_mae": 2.8626723883254512,
+        "reported_mae": 2.862672,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 4.208661472659969e-07,
+        "arm": "rot5__gcn_S",
+        "fold_seed": 0,
+        "outer_fold": 0,
+        "replayed_mae": 5.382369579133853,
+        "reported_mae": 5.38237,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 7.06525615790099e-08,
+        "arm": "rot5__gcn_S",
+        "fold_seed": 0,
+        "outer_fold": 0,
+        "replayed_mae": 3.1070229293474383,
+        "reported_mae": 3.107023,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 1.5137587450197998e-07,
+        "arm": "rot5__gcn_rewired_S",
+        "fold_seed": 0,
+        "outer_fold": 0,
+        "replayed_mae": 5.406875848624125,
+        "reported_mae": 5.406876,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 1.1449067649493827e-07,
+        "arm": "rot5__gcn_rewired_S",
+        "fold_seed": 0,
+        "outer_fold": 0,
+        "replayed_mae": 3.0640521144906767,
+        "reported_mae": 3.064052,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 1.4252776825429692e-07,
+        "arm": "rot5__gcn_er_S",
+        "fold_seed": 0,
+        "outer_fold": 0,
+        "replayed_mae": 5.817471857472232,
+        "reported_mae": 5.817472,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 4.670102349280114e-08,
+        "arm": "rot5__gcn_er_S",
+        "fold_seed": 0,
+        "outer_fold": 0,
+        "replayed_mae": 3.2249059532989763,
+        "reported_mae": 3.224906,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 3.9308880150912273e-07,
+        "arm": "rot5__gcn_empty_S",
+        "fold_seed": 0,
+        "outer_fold": 0,
+        "replayed_mae": 5.329855393088802,
+        "reported_mae": 5.329855,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 3.282372103008413e-07,
+        "arm": "rot5__gcn_empty_S",
+        "fold_seed": 0,
+        "outer_fold": 0,
+        "replayed_mae": 3.00373532823721,
+        "reported_mae": 3.003735,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 4.948649650060588e-07,
+        "arm": "rot5_blend50__enet_plus_ridge",
+        "fold_seed": 0,
+        "outer_fold": 0,
+        "replayed_mae": 5.664821494864965,
+        "reported_mae": 5.664821,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 2.555951366112197e-07,
+        "arm": "rot5_blend50__enet_plus_ridge",
+        "fold_seed": 0,
+        "outer_fold": 0,
+        "replayed_mae": 3.1943272555951365,
+        "reported_mae": 3.194327,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 3.967799777626624e-07,
+        "arm": "rot5_blend50__enet_plus_mlp_S",
+        "fold_seed": 0,
+        "outer_fold": 0,
+        "replayed_mae": 5.319608396779977,
+        "reported_mae": 5.319608,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 4.194170220017668e-07,
+        "arm": "rot5_blend50__enet_plus_mlp_S",
+        "fold_seed": 0,
+        "outer_fold": 0,
+        "replayed_mae": 3.009131419417022,
+        "reported_mae": 3.009131,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 3.8349434028361884e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_S",
+        "fold_seed": 0,
+        "outer_fold": 0,
+        "replayed_mae": 5.56060138349434,
+        "reported_mae": 5.560601,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 1.5360206262471365e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_S",
+        "fold_seed": 0,
+        "outer_fold": 0,
+        "replayed_mae": 3.1451581536020625,
+        "reported_mae": 3.145158,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 2.1179358800083037e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_rewired_S",
+        "fold_seed": 0,
+        "outer_fold": 0,
+        "replayed_mae": 5.554502788206412,
+        "reported_mae": 5.554503,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 1.9526582439866047e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_rewired_S",
+        "fold_seed": 0,
+        "outer_fold": 0,
+        "replayed_mae": 3.1269691952658243,
+        "reported_mae": 3.126969,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 2.002180972127121e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_er_S",
+        "fold_seed": 0,
+        "outer_fold": 0,
+        "replayed_mae": 5.775371799781903,
+        "reported_mae": 5.775372,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 1.21648335849045e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_er_S",
+        "fold_seed": 0,
+        "outer_fold": 0,
+        "replayed_mae": 3.206923878351664,
+        "reported_mae": 3.206924,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 3.513574942104469e-08,
+        "arm": "rot5_blend50__enet_plus_gcn_empty_S",
+        "fold_seed": 0,
+        "outer_fold": 0,
+        "replayed_mae": 5.5096080351357495,
+        "reported_mae": 5.509608,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 2.502406450943795e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_empty_S",
+        "fold_seed": 0,
+        "outer_fold": 0,
+        "replayed_mae": 3.0735197497593547,
+        "reported_mae": 3.07352,
+        "scale": "score_pooled_mae"
+      }
+    ],
+    "n_scoring_cohorts": 8,
+    "outer_fold": 0,
+    "status": "passed",
+    "validation": {
+      "metrics_replayed": true,
+      "n_component_models": 35,
+      "n_ensemble_arms": 13,
+      "n_rotations": 5,
+      "n_scoring_samples": 825
+    }
+  },
+  {
+    "directory": "/home/anna_intercellular_ai/DBDS/agent_exchange/run_artifacts/codex_rotations_20261208_80d67af/collected/worker4_rotation_s0f1/results/support_tune_blend_ac_rotations_codex_20261208_s0f1",
+    "done_sha256": "05aa683e6665887e79ee6202b0cbd8feec5b762f4c74792da0a1718101d335b5",
+    "file_sha256": {
+      "config.json": "bf805f5a5774089072015d2b4a480f6785587f8524ede6a263c3ba892ca426cf",
+      "rotation5_component_predictions_sc.csv.gz": "c24117f2c3c4e329460570268b86b02942bb16b4dd478b2414c23dc7b0c36275",
+      "rotation5_predictions_sc.csv.gz": "005d70139cf794c33ead269f8c79d7f399885080f79e0d73b8ea5f24e4b363a4",
+      "rotation5_provenance.json": "321a8432937c5b3db48791ee4d7646eadac196bd98247e3606e52d945e1b2a54",
+      "rotation5_units.csv": "5381c6c6b8615f1598e3f541eb4ea1eb85fb3b78923ff57ea8f207052d2e37a3"
+    },
+    "fold_seed": 0,
+    "input_identity": {
+      "cpg_order_sha256": "99f30e623619f87b8de6e670e29835c2712ffb0840c9099af213231c2006a6bd",
+      "dependencies": {
+        "networkx": "3.6.1",
+        "numpy": "2.4.6",
+        "pandas": "2.3.3",
+        "scikit-learn": "1.7.2",
+        "scipy": "1.17.1",
+        "torch": "2.14.1+cu130",
+        "torch-geometric": "2.8.0.post1"
+      },
+      "matrix_shape": [
+        7418,
+        180335
+      ],
+      "python": "3.11.18 (main, Oct 26 2026, 14:05:07) [Clang 23.1.3 ]",
+      "sample_metadata_sha256": "ed81fbe2690ebeb23a50a4914dc2895e07701902df25c76b062d97af4e7cbdee"
+    },
+    "limitations": "Exploratory inner scoring groups; outer-test predictions are not evaluated. Units and rotations overlap, so SDs and wins are descriptive, not independent-replicate inference. This replays exported predictions, arithmetic, and declared provenance; it does not refit models, reconstruct preprocessing or raw-data splits, or authenticate execution history. Input transport/collection approval must be attached separately by the reviewing operator. Pinned source hashes attest agreement of declared identities, not that those bytes executed.",
+    "metrics": [
+      {
+        "absolute_replay_difference": 3.401655606083409e-07,
+        "arm": "rot5__enet",
+        "fold_seed": 0,
+        "outer_fold": 1,
+        "replayed_mae": 4.77634334016556,
+        "reported_mae": 4.776343,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 2.44168028018521e-07,
+        "arm": "rot5__enet",
+        "fold_seed": 0,
+        "outer_fold": 1,
+        "replayed_mae": 3.785204244168028,
+        "reported_mae": 3.785204,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 8.5395170046354e-08,
+        "arm": "rot5__ridge",
+        "fold_seed": 0,
+        "outer_fold": 1,
+        "replayed_mae": 4.52972291460483,
+        "reported_mae": 4.529723,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 1.4508890711084632e-07,
+        "arm": "rot5__ridge",
+        "fold_seed": 0,
+        "outer_fold": 1,
+        "replayed_mae": 3.806389854911093,
+        "reported_mae": 3.80639,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 3.914471671251363e-07,
+        "arm": "rot5__mlp_S",
+        "fold_seed": 0,
+        "outer_fold": 1,
+        "replayed_mae": 4.211305391447167,
+        "reported_mae": 4.211305,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 3.269048329812563e-07,
+        "arm": "rot5__mlp_S",
+        "fold_seed": 0,
+        "outer_fold": 1,
+        "replayed_mae": 3.135515326904833,
+        "reported_mae": 3.135515,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 2.464431965165659e-07,
+        "arm": "rot5__gcn_S",
+        "fold_seed": 0,
+        "outer_fold": 1,
+        "replayed_mae": 5.1628842464431965,
+        "reported_mae": 5.162884,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 4.279025538345138e-07,
+        "arm": "rot5__gcn_S",
+        "fold_seed": 0,
+        "outer_fold": 1,
+        "replayed_mae": 3.3097324279025537,
+        "reported_mae": 3.309732,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 1.4503352119277224e-07,
+        "arm": "rot5__gcn_rewired_S",
+        "fold_seed": 0,
+        "outer_fold": 1,
+        "replayed_mae": 4.8462111450335215,
+        "reported_mae": 4.846211,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 4.7560938565283095e-07,
+        "arm": "rot5__gcn_rewired_S",
+        "fold_seed": 0,
+        "outer_fold": 1,
+        "replayed_mae": 3.6000824756093857,
+        "reported_mae": 3.600082,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 4.398321689080831e-07,
+        "arm": "rot5__gcn_er_S",
+        "fold_seed": 0,
+        "outer_fold": 1,
+        "replayed_mae": 5.505146439832169,
+        "reported_mae": 5.505146,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 4.0921162236529085e-07,
+        "arm": "rot5__gcn_er_S",
+        "fold_seed": 0,
+        "outer_fold": 1,
+        "replayed_mae": 3.5256144092116224,
+        "reported_mae": 3.525614,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 9.321909555382035e-08,
+        "arm": "rot5__gcn_empty_S",
+        "fold_seed": 0,
+        "outer_fold": 1,
+        "replayed_mae": 4.834562906780905,
+        "reported_mae": 4.834563,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 3.841253422010027e-07,
+        "arm": "rot5__gcn_empty_S",
+        "fold_seed": 0,
+        "outer_fold": 1,
+        "replayed_mae": 3.334707384125342,
+        "reported_mae": 3.334707,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 2.167376598194437e-07,
+        "arm": "rot5_blend50__enet_plus_ridge",
+        "fold_seed": 0,
+        "outer_fold": 1,
+        "replayed_mae": 4.59389121673766,
+        "reported_mae": 4.593891,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 1.2057740317317212e-07,
+        "arm": "rot5_blend50__enet_plus_ridge",
+        "fold_seed": 0,
+        "outer_fold": 1,
+        "replayed_mae": 3.7438661205774033,
+        "reported_mae": 3.743866,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 2.788800106401368e-07,
+        "arm": "rot5_blend50__enet_plus_mlp_S",
+        "fold_seed": 0,
+        "outer_fold": 1,
+        "replayed_mae": 4.443859721119989,
+        "reported_mae": 4.44386,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 1.50122586806134e-07,
+        "arm": "rot5_blend50__enet_plus_mlp_S",
+        "fold_seed": 0,
+        "outer_fold": 1,
+        "replayed_mae": 3.390629150122587,
+        "reported_mae": 3.390629,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 4.7412024528625807e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_S",
+        "fold_seed": 0,
+        "outer_fold": 1,
+        "replayed_mae": 4.8945055258797545,
+        "reported_mae": 4.894506,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 3.74657831425651e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_S",
+        "fold_seed": 0,
+        "outer_fold": 1,
+        "replayed_mae": 3.4292373746578315,
+        "reported_mae": 3.429237,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 2.7174530004003827e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_rewired_S",
+        "fold_seed": 0,
+        "outer_fold": 1,
+        "replayed_mae": 4.7783182717453,
+        "reported_mae": 4.778318,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 7.377009536568835e-08,
+        "arm": "rot5_blend50__enet_plus_gcn_rewired_S",
+        "fold_seed": 0,
+        "outer_fold": 1,
+        "replayed_mae": 3.6572099262299047,
+        "reported_mae": 3.65721,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 8.10137326112681e-08,
+        "arm": "rot5_blend50__enet_plus_gcn_er_S",
+        "fold_seed": 0,
+        "outer_fold": 1,
+        "replayed_mae": 5.053355081013732,
+        "reported_mae": 5.053355,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 6.751399572735295e-08,
+        "arm": "rot5_blend50__enet_plus_gcn_er_S",
+        "fold_seed": 0,
+        "outer_fold": 1,
+        "replayed_mae": 3.5979300675139956,
+        "reported_mae": 3.59793,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 4.639113866389266e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_empty_S",
+        "fold_seed": 0,
+        "outer_fold": 1,
+        "replayed_mae": 4.743069463911387,
+        "reported_mae": 4.743069,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 3.6280268878030597e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_empty_S",
+        "fold_seed": 0,
+        "outer_fold": 1,
+        "replayed_mae": 3.460341362802689,
+        "reported_mae": 3.460341,
+        "scale": "score_pooled_mae"
+      }
+    ],
+    "n_scoring_cohorts": 4,
+    "outer_fold": 1,
+    "status": "passed",
+    "validation": {
+      "metrics_replayed": true,
+      "n_component_models": 35,
+      "n_ensemble_arms": 13,
+      "n_rotations": 5,
+      "n_scoring_samples": 880
+    }
+  },
+  {
+    "directory": "/home/anna_intercellular_ai/DBDS/agent_exchange/run_artifacts/codex_rotations_20261208_80d67af/collected/worker4_rotation_s0f2/results/support_tune_blend_ac_rotations_codex_20261208_s0f2",
+    "done_sha256": "e7561d48e7d9a4ed1c695301a52ca7482fefc4a36fcdd402d1aaec8a158f08f0",
+    "file_sha256": {
+      "config.json": "47d2feea9cdd5fa09b5011100e4c6eaec4d426888fd493cc1f58bdf995bdc4d4",
+      "rotation5_component_predictions_sc.csv.gz": "e42bf3cb36ac74c8d518643f8da672bc733b32fe1da6716fae989af2dbd2b6ed",
+      "rotation5_predictions_sc.csv.gz": "563124381b450cffc420525fa102e8eecde99f81a2ab552c1bcd326dda050ad2",
+      "rotation5_provenance.json": "96a086308eb21a8b4acc61e05981c8ad265311a7d5f76f8464a2216643c018f4",
+      "rotation5_units.csv": "4ef4dc49ac8af7ba33ead7b9afa19986cf761d65100617e4f58dd822bf23f2ae"
+    },
+    "fold_seed": 0,
+    "input_identity": {
+      "cpg_order_sha256": "99f30e623619f87b8de6e670e29835c2712ffb0840c9099af213231c2006a6bd",
+      "dependencies": {
+        "networkx": "3.6.1",
+        "numpy": "2.4.6",
+        "pandas": "2.3.3",
+        "scikit-learn": "1.7.2",
+        "scipy": "1.17.1",
+        "torch": "2.14.1+cu130",
+        "torch-geometric": "2.8.0.post1"
+      },
+      "matrix_shape": [
+        7418,
+        180335
+      ],
+      "python": "3.11.18 (main, Oct 26 2026, 14:05:07) [Clang 23.1.3 ]",
+      "sample_metadata_sha256": "ed81fbe2690ebeb23a50a4914dc2895e07701902df25c76b062d97af4e7cbdee"
+    },
+    "limitations": "Exploratory inner scoring groups; outer-test predictions are not evaluated. Units and rotations overlap, so SDs and wins are descriptive, not independent-replicate inference. This replays exported predictions, arithmetic, and declared provenance; it does not refit models, reconstruct preprocessing or raw-data splits, or authenticate execution history. Input transport/collection approval must be attached separately by the reviewing operator. Pinned source hashes attest agreement of declared identities, not that those bytes executed.",
+    "metrics": [
+      {
+        "absolute_replay_difference": 1.5306065215270337e-07,
+        "arm": "rot5__enet",
+        "fold_seed": 0,
+        "outer_fold": 2,
+        "replayed_mae": 5.047420153060652,
+        "reported_mae": 5.04742,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 2.871124835657213e-07,
+        "arm": "rot5__enet",
+        "fold_seed": 0,
+        "outer_fold": 2,
+        "replayed_mae": 3.8810632871124837,
+        "reported_mae": 3.881063,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 9.000221012911425e-09,
+        "arm": "rot5__ridge",
+        "fold_seed": 0,
+        "outer_fold": 2,
+        "replayed_mae": 4.868888009000221,
+        "reported_mae": 4.868888,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 2.028181893543035e-07,
+        "arm": "rot5__ridge",
+        "fold_seed": 0,
+        "outer_fold": 2,
+        "replayed_mae": 3.7477367971818105,
+        "reported_mae": 3.747737,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 2.699493402147368e-07,
+        "arm": "rot5__mlp_S",
+        "fold_seed": 0,
+        "outer_fold": 2,
+        "replayed_mae": 4.57466226994934,
+        "reported_mae": 4.574662,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 7.008711744305174e-08,
+        "arm": "rot5__mlp_S",
+        "fold_seed": 0,
+        "outer_fold": 2,
+        "replayed_mae": 3.4559910700871175,
+        "reported_mae": 3.455991,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 2.2215570449901634e-07,
+        "arm": "rot5__gcn_S",
+        "fold_seed": 0,
+        "outer_fold": 2,
+        "replayed_mae": 4.725600777844296,
+        "reported_mae": 4.725601,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 2.6831433208585054e-07,
+        "arm": "rot5__gcn_S",
+        "fold_seed": 0,
+        "outer_fold": 2,
+        "replayed_mae": 3.610265731685668,
+        "reported_mae": 3.610266,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 3.909082595399127e-07,
+        "arm": "rot5__gcn_rewired_S",
+        "fold_seed": 0,
+        "outer_fold": 2,
+        "replayed_mae": 4.79582460909174,
+        "reported_mae": 4.795825,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 2.753402061905774e-07,
+        "arm": "rot5__gcn_rewired_S",
+        "fold_seed": 0,
+        "outer_fold": 2,
+        "replayed_mae": 3.724481275340206,
+        "reported_mae": 3.724481,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 4.736034115992993e-07,
+        "arm": "rot5__gcn_er_S",
+        "fold_seed": 0,
+        "outer_fold": 2,
+        "replayed_mae": 4.786949526396588,
+        "reported_mae": 4.78695,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 4.061800251697889e-07,
+        "arm": "rot5__gcn_er_S",
+        "fold_seed": 0,
+        "outer_fold": 2,
+        "replayed_mae": 3.674949406180025,
+        "reported_mae": 3.674949,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 2.30337320772378e-07,
+        "arm": "rot5__gcn_empty_S",
+        "fold_seed": 0,
+        "outer_fold": 2,
+        "replayed_mae": 4.629508769662679,
+        "reported_mae": 4.629509,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 3.6825627125480764e-07,
+        "arm": "rot5__gcn_empty_S",
+        "fold_seed": 0,
+        "outer_fold": 2,
+        "replayed_mae": 3.3930076317437288,
+        "reported_mae": 3.393008,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 6.029102728177804e-08,
+        "arm": "rot5_blend50__enet_plus_ridge",
+        "fold_seed": 0,
+        "outer_fold": 2,
+        "replayed_mae": 4.8833190602910275,
+        "reported_mae": 4.883319,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 1.6211583719893952e-07,
+        "arm": "rot5_blend50__enet_plus_ridge",
+        "fold_seed": 0,
+        "outer_fold": 2,
+        "replayed_mae": 3.7376908378841627,
+        "reported_mae": 3.737691,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 3.4810775595417454e-07,
+        "arm": "rot5_blend50__enet_plus_mlp_S",
+        "fold_seed": 0,
+        "outer_fold": 2,
+        "replayed_mae": 4.779325651892244,
+        "reported_mae": 4.779326,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 4.3600920207609306e-07,
+        "arm": "rot5_blend50__enet_plus_mlp_S",
+        "fold_seed": 0,
+        "outer_fold": 2,
+        "replayed_mae": 3.634748436009202,
+        "reported_mae": 3.634748,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 5.552316739709795e-08,
+        "arm": "rot5_blend50__enet_plus_gcn_S",
+        "fold_seed": 0,
+        "outer_fold": 2,
+        "replayed_mae": 4.845711055523167,
+        "reported_mae": 4.845711,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 1.9811004525749354e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_S",
+        "fold_seed": 0,
+        "outer_fold": 2,
+        "replayed_mae": 3.7156608018899546,
+        "reported_mae": 3.715661,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 1.6480059095158595e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_rewired_S",
+        "fold_seed": 0,
+        "outer_fold": 2,
+        "replayed_mae": 4.863716164800591,
+        "reported_mae": 4.863716,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 4.920815910303133e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_rewired_S",
+        "fold_seed": 0,
+        "outer_fold": 2,
+        "replayed_mae": 3.763639507918409,
+        "reported_mae": 3.76364,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 3.586073713535143e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_er_S",
+        "fold_seed": 0,
+        "outer_fold": 2,
+        "replayed_mae": 4.876646358607371,
+        "reported_mae": 4.876646,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 2.2170164060142383e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_er_S",
+        "fold_seed": 0,
+        "outer_fold": 2,
+        "replayed_mae": 3.747545778298359,
+        "reported_mae": 3.747546,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 8.949785801348753e-09,
+        "arm": "rot5_blend50__enet_plus_gcn_empty_S",
+        "fold_seed": 0,
+        "outer_fold": 2,
+        "replayed_mae": 4.773416991050214,
+        "reported_mae": 4.773417,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 3.1259499433389237e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_empty_S",
+        "fold_seed": 0,
+        "outer_fold": 2,
+        "replayed_mae": 3.5697123125949943,
+        "reported_mae": 3.569712,
+        "scale": "score_pooled_mae"
+      }
+    ],
+    "n_scoring_cohorts": 4,
+    "outer_fold": 2,
+    "status": "passed",
+    "validation": {
+      "metrics_replayed": true,
+      "n_component_models": 35,
+      "n_ensemble_arms": 13,
+      "n_rotations": 5,
+      "n_scoring_samples": 929
+    }
+  },
+  {
+    "directory": "/home/anna_intercellular_ai/DBDS/agent_exchange/run_artifacts/codex_rotations_20261208_80d67af/collected/worker4_rotation_s0f3/results/support_tune_blend_ac_rotations_codex_20261208_s0f3",
+    "done_sha256": "ef122adfd1a6744b9a761313edd4d2a91aed1616d6ac63d69c1011a03b88b75a",
+    "file_sha256": {
+      "config.json": "ba91d8e4f430f92b0ab2ed394675dcb5c6bcef96dd22320a0a476582955085e3",
+      "rotation5_component_predictions_sc.csv.gz": "43857b3330de0ff89cb19a166c51289e1db790c733fbfe4faff665228d16ede5",
+      "rotation5_predictions_sc.csv.gz": "bf2f3eb292b33d8412e7b7b0e9da283c3ea4caaf01e1eb5c9a3807f3193d89fa",
+      "rotation5_provenance.json": "5444ca98e14013c8b8ac4394950fc86cb13924c8f8a754d851d6dc3114d22793",
+      "rotation5_units.csv": "a6c121b254010fea572a1098934844842fdc3be555487bc6cbe53b1598d3b10b"
+    },
+    "fold_seed": 0,
+    "input_identity": {
+      "cpg_order_sha256": "99f30e623619f87b8de6e670e29835c2712ffb0840c9099af213231c2006a6bd",
+      "dependencies": {
+        "networkx": "3.6.1",
+        "numpy": "2.4.6",
+        "pandas": "2.3.3",
+        "scikit-learn": "1.7.2",
+        "scipy": "1.17.1",
+        "torch": "2.14.1+cu130",
+        "torch-geometric": "2.8.0.post1"
+      },
+      "matrix_shape": [
+        7418,
+        180335
+      ],
+      "python": "3.11.18 (main, Oct 26 2026, 14:05:07) [Clang 23.1.3 ]",
+      "sample_metadata_sha256": "ed81fbe2690ebeb23a50a4914dc2895e07701902df25c76b062d97af4e7cbdee"
+    },
+    "limitations": "Exploratory inner scoring groups; outer-test predictions are not evaluated. Units and rotations overlap, so SDs and wins are descriptive, not independent-replicate inference. This replays exported predictions, arithmetic, and declared provenance; it does not refit models, reconstruct preprocessing or raw-data splits, or authenticate execution history. Input transport/collection approval must be attached separately by the reviewing operator. Pinned source hashes attest agreement of declared identities, not that those bytes executed.",
+    "metrics": [
+      {
+        "absolute_replay_difference": 1.539378216008913e-07,
+        "arm": "rot5__enet",
+        "fold_seed": 0,
+        "outer_fold": 3,
+        "replayed_mae": 3.6357108460621785,
+        "reported_mae": 3.635711,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 3.445925877976208e-07,
+        "arm": "rot5__enet",
+        "fold_seed": 0,
+        "outer_fold": 3,
+        "replayed_mae": 2.2962206554074123,
+        "reported_mae": 2.296221,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 4.439478535900321e-07,
+        "arm": "rot5__ridge",
+        "fold_seed": 0,
+        "outer_fold": 3,
+        "replayed_mae": 3.5215234439478538,
+        "reported_mae": 3.521523,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 4.355706990644137e-07,
+        "arm": "rot5__ridge",
+        "fold_seed": 0,
+        "outer_fold": 3,
+        "replayed_mae": 2.310511564429301,
+        "reported_mae": 2.310512,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 1.8068541240978675e-07,
+        "arm": "rot5__mlp_S",
+        "fold_seed": 0,
+        "outer_fold": 3,
+        "replayed_mae": 3.300200180685412,
+        "reported_mae": 3.3002,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 3.826769674475372e-07,
+        "arm": "rot5__mlp_S",
+        "fold_seed": 0,
+        "outer_fold": 3,
+        "replayed_mae": 2.1107983826769674,
+        "reported_mae": 2.110798,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 1.5691210952795132e-07,
+        "arm": "rot5__gcn_S",
+        "fold_seed": 0,
+        "outer_fold": 3,
+        "replayed_mae": 3.4878128430878905,
+        "reported_mae": 3.487813,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 1.0268982508776503e-07,
+        "arm": "rot5__gcn_S",
+        "fold_seed": 0,
+        "outer_fold": 3,
+        "replayed_mae": 2.2474121026898253,
+        "reported_mae": 2.247412,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 3.338031016042464e-07,
+        "arm": "rot5__gcn_rewired_S",
+        "fold_seed": 0,
+        "outer_fold": 3,
+        "replayed_mae": 3.4150373338031015,
+        "reported_mae": 3.415037,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 1.6970395755322443e-07,
+        "arm": "rot5__gcn_rewired_S",
+        "fold_seed": 0,
+        "outer_fold": 3,
+        "replayed_mae": 2.2276158302960423,
+        "reported_mae": 2.227616,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 9.33602990471627e-08,
+        "arm": "rot5__gcn_er_S",
+        "fold_seed": 0,
+        "outer_fold": 3,
+        "replayed_mae": 3.450634906639701,
+        "reported_mae": 3.450635,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 3.726185897612311e-07,
+        "arm": "rot5__gcn_er_S",
+        "fold_seed": 0,
+        "outer_fold": 3,
+        "replayed_mae": 2.2154086273814104,
+        "reported_mae": 2.215409,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 4.5992360542257416e-07,
+        "arm": "rot5__gcn_empty_S",
+        "fold_seed": 0,
+        "outer_fold": 3,
+        "replayed_mae": 3.3987574599236052,
+        "reported_mae": 3.398757,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 3.513923796383267e-07,
+        "arm": "rot5__gcn_empty_S",
+        "fold_seed": 0,
+        "outer_fold": 3,
+        "replayed_mae": 2.3174313513923797,
+        "reported_mae": 2.317431,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 4.2307456604717686e-07,
+        "arm": "rot5_blend50__enet_plus_ridge",
+        "fold_seed": 0,
+        "outer_fold": 3,
+        "replayed_mae": 3.535895576925434,
+        "reported_mae": 3.535896,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 3.878115073518984e-07,
+        "arm": "rot5_blend50__enet_plus_ridge",
+        "fold_seed": 0,
+        "outer_fold": 3,
+        "replayed_mae": 2.2662143878115075,
+        "reported_mae": 2.266214,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 5.18646463554262e-08,
+        "arm": "rot5_blend50__enet_plus_mlp_S",
+        "fold_seed": 0,
+        "outer_fold": 3,
+        "replayed_mae": 3.442485948135354,
+        "reported_mae": 3.442486,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 4.786661325084651e-07,
+        "arm": "rot5_blend50__enet_plus_mlp_S",
+        "fold_seed": 0,
+        "outer_fold": 3,
+        "replayed_mae": 2.1825224786661326,
+        "reported_mae": 2.182522,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 4.078177986421849e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_S",
+        "fold_seed": 0,
+        "outer_fold": 3,
+        "replayed_mae": 3.5327455921822013,
+        "reported_mae": 3.532746,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 2.4663926145862547e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_S",
+        "fold_seed": 0,
+        "outer_fold": 3,
+        "replayed_mae": 2.2510292466392614,
+        "reported_mae": 2.251029,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 1.9885335644787006e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_rewired_S",
+        "fold_seed": 0,
+        "outer_fold": 3,
+        "replayed_mae": 3.5083158011466438,
+        "reported_mae": 3.508316,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 2.595767307767005e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_rewired_S",
+        "fold_seed": 0,
+        "outer_fold": 3,
+        "replayed_mae": 2.246466740423269,
+        "reported_mae": 2.246467,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 6.714444555910859e-08,
+        "arm": "rot5_blend50__enet_plus_gcn_er_S",
+        "fold_seed": 0,
+        "outer_fold": 3,
+        "replayed_mae": 3.5237960671444455,
+        "reported_mae": 3.523796,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 1.8945139901305197e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_er_S",
+        "fold_seed": 0,
+        "outer_fold": 3,
+        "replayed_mae": 2.238550189451399,
+        "reported_mae": 2.23855,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 9.504972320328875e-08,
+        "arm": "rot5_blend50__enet_plus_gcn_empty_S",
+        "fold_seed": 0,
+        "outer_fold": 3,
+        "replayed_mae": 3.487379095049723,
+        "reported_mae": 3.487379,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 4.849395405237544e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_empty_S",
+        "fold_seed": 0,
+        "outer_fold": 3,
+        "replayed_mae": 2.2649325150604596,
+        "reported_mae": 2.264933,
+        "scale": "score_pooled_mae"
+      }
+    ],
+    "n_scoring_cohorts": 8,
+    "outer_fold": 3,
+    "status": "passed",
+    "validation": {
+      "metrics_replayed": true,
+      "n_component_models": 35,
+      "n_ensemble_arms": 13,
+      "n_rotations": 5,
+      "n_scoring_samples": 997
+    }
+  },
+  {
+    "directory": "/home/anna_intercellular_ai/DBDS/agent_exchange/run_artifacts/codex_rotations_20261208_80d67af/collected/worker4_rotation_s0f4/results/support_tune_blend_ac_rotations_codex_20261208_s0f4",
+    "done_sha256": "006b0745120dd2854695481e09344b0508237ea34e452a22f6e08431f0a96c6b",
+    "file_sha256": {
+      "config.json": "7cd9938c6b1a091a7fa12e61b7360a73247ac24f7422e9b39e7b055b905c0e62",
+      "rotation5_component_predictions_sc.csv.gz": "411de5b89b3d43f407823308ed05bbc4e02b14aed5474b8e0e53d18e8ab3aa4d",
+      "rotation5_predictions_sc.csv.gz": "5506d36fc52f4e4cc91527d767a3b3de188e64f1b34271f866b512ac749d4509",
+      "rotation5_provenance.json": "e1115a1c009d1e311f35779322a745b005248bce6f615476b603b4ace6424a72",
+      "rotation5_units.csv": "6f71fd5bfbd3a736f684648a0fdc674f4572110cc064defcd96c212ca0c41ee1"
+    },
+    "fold_seed": 0,
+    "input_identity": {
+      "cpg_order_sha256": "99f30e623619f87b8de6e670e29835c2712ffb0840c9099af213231c2006a6bd",
+      "dependencies": {
+        "networkx": "3.6.1",
+        "numpy": "2.4.6",
+        "pandas": "2.3.3",
+        "scikit-learn": "1.7.2",
+        "scipy": "1.17.1",
+        "torch": "2.14.1+cu130",
+        "torch-geometric": "2.8.0.post1"
+      },
+      "matrix_shape": [
+        7418,
+        180335
+      ],
+      "python": "3.11.18 (main, Oct 26 2026, 14:05:07) [Clang 23.1.3 ]",
+      "sample_metadata_sha256": "ed81fbe2690ebeb23a50a4914dc2895e07701902df25c76b062d97af4e7cbdee"
+    },
+    "limitations": "Exploratory inner scoring groups; outer-test predictions are not evaluated. Units and rotations overlap, so SDs and wins are descriptive, not independent-replicate inference. This replays exported predictions, arithmetic, and declared provenance; it does not refit models, reconstruct preprocessing or raw-data splits, or authenticate execution history. Input transport/collection approval must be attached separately by the reviewing operator. Pinned source hashes attest agreement of declared identities, not that those bytes executed.",
+    "metrics": [
+      {
+        "absolute_replay_difference": 2.3083290390246702e-07,
+        "arm": "rot5__enet",
+        "fold_seed": 0,
+        "outer_fold": 4,
+        "replayed_mae": 3.502357230832904,
+        "reported_mae": 3.502357,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 3.515534587883451e-07,
+        "arm": "rot5__enet",
+        "fold_seed": 0,
+        "outer_fold": 4,
+        "replayed_mae": 3.0272476484465414,
+        "reported_mae": 3.027248,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 6.234688498807373e-08,
+        "arm": "rot5__ridge",
+        "fold_seed": 0,
+        "outer_fold": 4,
+        "replayed_mae": 3.358365937653115,
+        "reported_mae": 3.358366,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 2.018729650110629e-07,
+        "arm": "rot5__ridge",
+        "fold_seed": 0,
+        "outer_fold": 4,
+        "replayed_mae": 2.701170201872965,
+        "reported_mae": 2.70117,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 1.538705993731071e-07,
+        "arm": "rot5__mlp_S",
+        "fold_seed": 0,
+        "outer_fold": 4,
+        "replayed_mae": 3.2144248461294005,
+        "reported_mae": 3.214425,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 5.013266468623101e-08,
+        "arm": "rot5__mlp_S",
+        "fold_seed": 0,
+        "outer_fold": 4,
+        "replayed_mae": 2.4862210501326647,
+        "reported_mae": 2.486221,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 2.7465758956068953e-07,
+        "arm": "rot5__gcn_S",
+        "fold_seed": 0,
+        "outer_fold": 4,
+        "replayed_mae": 3.4048932746575895,
+        "reported_mae": 3.404893,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 3.460141417832574e-08,
+        "arm": "rot5__gcn_S",
+        "fold_seed": 0,
+        "outer_fold": 4,
+        "replayed_mae": 3.036896965398586,
+        "reported_mae": 3.036897,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 1.8551934743982201e-07,
+        "arm": "rot5__gcn_rewired_S",
+        "fold_seed": 0,
+        "outer_fold": 4,
+        "replayed_mae": 3.3345128144806524,
+        "reported_mae": 3.334513,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 4.288571862076651e-07,
+        "arm": "rot5__gcn_rewired_S",
+        "fold_seed": 0,
+        "outer_fold": 4,
+        "replayed_mae": 3.031749571142814,
+        "reported_mae": 3.03175,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 1.9682712748547715e-07,
+        "arm": "rot5__gcn_er_S",
+        "fold_seed": 0,
+        "outer_fold": 4,
+        "replayed_mae": 3.1852621968271273,
+        "reported_mae": 3.185262,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 3.9867795731396427e-07,
+        "arm": "rot5__gcn_er_S",
+        "fold_seed": 0,
+        "outer_fold": 4,
+        "replayed_mae": 2.3598196013220427,
+        "reported_mae": 2.35982,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 3.766005760574842e-07,
+        "arm": "rot5__gcn_empty_S",
+        "fold_seed": 0,
+        "outer_fold": 4,
+        "replayed_mae": 3.573419376600576,
+        "reported_mae": 3.573419,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 4.534625506202872e-07,
+        "arm": "rot5__gcn_empty_S",
+        "fold_seed": 0,
+        "outer_fold": 4,
+        "replayed_mae": 3.2712445465374493,
+        "reported_mae": 3.271245,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 6.881112302181691e-08,
+        "arm": "rot5_blend50__enet_plus_ridge",
+        "fold_seed": 0,
+        "outer_fold": 4,
+        "replayed_mae": 3.392253931188877,
+        "reported_mae": 3.392254,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 3.8634025889550117e-07,
+        "arm": "rot5_blend50__enet_plus_ridge",
+        "fold_seed": 0,
+        "outer_fold": 4,
+        "replayed_mae": 2.823063613659741,
+        "reported_mae": 2.823064,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 7.814271452133426e-08,
+        "arm": "rot5_blend50__enet_plus_mlp_S",
+        "fold_seed": 0,
+        "outer_fold": 4,
+        "replayed_mae": 3.3012890781427147,
+        "reported_mae": 3.301289,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 1.251809367275314e-07,
+        "arm": "rot5_blend50__enet_plus_mlp_S",
+        "fold_seed": 0,
+        "outer_fold": 4,
+        "replayed_mae": 2.6992878748190634,
+        "reported_mae": 2.699288,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 4.186551501028646e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_S",
+        "fold_seed": 0,
+        "outer_fold": 4,
+        "replayed_mae": 3.39640658134485,
+        "reported_mae": 3.396407,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 1.4190227171084757e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_S",
+        "fold_seed": 0,
+        "outer_fold": 4,
+        "replayed_mae": 2.9864568580977284,
+        "reported_mae": 2.986457,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 2.8414575448110213e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_rewired_S",
+        "fold_seed": 0,
+        "outer_fold": 4,
+        "replayed_mae": 3.3792117158542454,
+        "reported_mae": 3.379212,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 2.4752433080976743e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_rewired_S",
+        "fold_seed": 0,
+        "outer_fold": 4,
+        "replayed_mae": 2.9862527524756692,
+        "reported_mae": 2.986253,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 2.840235997503271e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_er_S",
+        "fold_seed": 0,
+        "outer_fold": 4,
+        "replayed_mae": 3.2840887159764,
+        "reported_mae": 3.284089,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 1.6933461299828423e-08,
+        "arm": "rot5_blend50__enet_plus_gcn_er_S",
+        "fold_seed": 0,
+        "outer_fold": 4,
+        "replayed_mae": 2.5988489830665387,
+        "reported_mae": 2.598849,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 4.954807950596773e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_empty_S",
+        "fold_seed": 0,
+        "outer_fold": 4,
+        "replayed_mae": 3.475928495480795,
+        "reported_mae": 3.475928,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 1.1414959777411582e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_empty_S",
+        "fold_seed": 0,
+        "outer_fold": 4,
+        "replayed_mae": 3.084423114149598,
+        "reported_mae": 3.084423,
+        "scale": "score_pooled_mae"
+      }
+    ],
+    "n_scoring_cohorts": 5,
+    "outer_fold": 4,
+    "status": "passed",
+    "validation": {
+      "metrics_replayed": true,
+      "n_component_models": 35,
+      "n_ensemble_arms": 13,
+      "n_rotations": 5,
+      "n_scoring_samples": 1006
+    }
+  },
+  {
+    "directory": "/home/anna_intercellular_ai/DBDS/agent_exchange/run_artifacts/codex_rotations_20261208_80d67af/collected/worker4_rotation_s1f0/results/support_tune_blend_ac_rotations_codex_20261208_s1f0",
+    "done_sha256": "ae2da5fcd4b9e04458170ca12fbfff92b66b548305c1e62b72cbc873906cc9f8",
+    "file_sha256": {
+      "config.json": "7bf142e633c031a3b5782866834c7774957a770b8a19b4774b053aacdc1ae55a",
+      "rotation5_component_predictions_sc.csv.gz": "0c61fdcd8bfe3776f0f7531b07ad9e1c9cf03ff40d7384da44a975e65d85a1c2",
+      "rotation5_predictions_sc.csv.gz": "3d8b449820c213f3457faeedba76d2ee16423599490d434478b0b4078d8e0830",
+      "rotation5_provenance.json": "76e1e3f1f58a39603b7101fecdb2ced68560ee3c2fc451e6cb0d7e05920865fe",
+      "rotation5_units.csv": "7473655d4fe5f77fe47cbe84f5e1fff1fe079e22f1ed627caa697f42062b3c61"
+    },
+    "fold_seed": 1,
+    "input_identity": {
+      "cpg_order_sha256": "99f30e623619f87b8de6e670e29835c2712ffb0840c9099af213231c2006a6bd",
+      "dependencies": {
+        "networkx": "3.6.1",
+        "numpy": "2.4.6",
+        "pandas": "2.3.3",
+        "scikit-learn": "1.7.2",
+        "scipy": "1.17.1",
+        "torch": "2.14.1+cu130",
+        "torch-geometric": "2.8.0.post1"
+      },
+      "matrix_shape": [
+        7418,
+        180335
+      ],
+      "python": "3.11.18 (main, Oct 26 2026, 14:05:07) [Clang 23.1.3 ]",
+      "sample_metadata_sha256": "ed81fbe2690ebeb23a50a4914dc2895e07701902df25c76b062d97af4e7cbdee"
+    },
+    "limitations": "Exploratory inner scoring groups; outer-test predictions are not evaluated. Units and rotations overlap, so SDs and wins are descriptive, not independent-replicate inference. This replays exported predictions, arithmetic, and declared provenance; it does not refit models, reconstruct preprocessing or raw-data splits, or authenticate execution history. Input transport/collection approval must be attached separately by the reviewing operator. Pinned source hashes attest agreement of declared identities, not that those bytes executed.",
+    "metrics": [
+      {
+        "absolute_replay_difference": 2.564983132558041e-07,
+        "arm": "rot5__enet",
+        "fold_seed": 1,
+        "outer_fold": 0,
+        "replayed_mae": 4.603554256498313,
+        "reported_mae": 4.603554,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 1.7302608856795132e-07,
+        "arm": "rot5__enet",
+        "fold_seed": 1,
+        "outer_fold": 0,
+        "replayed_mae": 3.8947138269739114,
+        "reported_mae": 3.894714,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 2.513919881153015e-07,
+        "arm": "rot5__ridge",
+        "fold_seed": 1,
+        "outer_fold": 0,
+        "replayed_mae": 4.380503251391988,
+        "reported_mae": 4.380503,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 1.8234681498086047e-07,
+        "arm": "rot5__ridge",
+        "fold_seed": 1,
+        "outer_fold": 0,
+        "replayed_mae": 3.886642182346815,
+        "reported_mae": 3.886642,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 5.965806426644349e-08,
+        "arm": "rot5__mlp_S",
+        "fold_seed": 1,
+        "outer_fold": 0,
+        "replayed_mae": 3.939803940341936,
+        "reported_mae": 3.939804,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 1.9166617537536013e-07,
+        "arm": "rot5__mlp_S",
+        "fold_seed": 1,
+        "outer_fold": 0,
+        "replayed_mae": 3.5757158083338245,
+        "reported_mae": 3.575716,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 1.624758172447116e-07,
+        "arm": "rot5__gcn_S",
+        "fold_seed": 1,
+        "outer_fold": 0,
+        "replayed_mae": 3.904547837524183,
+        "reported_mae": 3.904548,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 2.5796227287600004e-07,
+        "arm": "rot5__gcn_S",
+        "fold_seed": 1,
+        "outer_fold": 0,
+        "replayed_mae": 3.5891482579622727,
+        "reported_mae": 3.589148,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 5.34639568172679e-08,
+        "arm": "rot5__gcn_rewired_S",
+        "fold_seed": 1,
+        "outer_fold": 0,
+        "replayed_mae": 4.0260039465360435,
+        "reported_mae": 4.026004,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 4.809150770945791e-07,
+        "arm": "rot5__gcn_rewired_S",
+        "fold_seed": 1,
+        "outer_fold": 0,
+        "replayed_mae": 3.739455480915077,
+        "reported_mae": 3.739455,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 1.6097547828053393e-07,
+        "arm": "rot5__gcn_er_S",
+        "fold_seed": 1,
+        "outer_fold": 0,
+        "replayed_mae": 4.286762160975479,
+        "reported_mae": 4.286762,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 1.911559848188915e-07,
+        "arm": "rot5__gcn_er_S",
+        "fold_seed": 1,
+        "outer_fold": 0,
+        "replayed_mae": 3.758219191155985,
+        "reported_mae": 3.758219,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 1.718525366456447e-07,
+        "arm": "rot5__gcn_empty_S",
+        "fold_seed": 1,
+        "outer_fold": 0,
+        "replayed_mae": 4.098461828147463,
+        "reported_mae": 4.098462,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 3.0548501683824725e-07,
+        "arm": "rot5__gcn_empty_S",
+        "fold_seed": 1,
+        "outer_fold": 0,
+        "replayed_mae": 3.6543623054850167,
+        "reported_mae": 3.654362,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 3.744896641677542e-07,
+        "arm": "rot5_blend50__enet_plus_ridge",
+        "fold_seed": 1,
+        "outer_fold": 0,
+        "replayed_mae": 4.456510625510336,
+        "reported_mae": 4.456511,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 1.7318639411456616e-07,
+        "arm": "rot5_blend50__enet_plus_ridge",
+        "fold_seed": 1,
+        "outer_fold": 0,
+        "replayed_mae": 3.8558721731863943,
+        "reported_mae": 3.855872,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 3.418309013625276e-08,
+        "arm": "rot5_blend50__enet_plus_mlp_S",
+        "fold_seed": 1,
+        "outer_fold": 0,
+        "replayed_mae": 4.19357903418309,
+        "reported_mae": 4.193579,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 6.785205286519158e-08,
+        "arm": "rot5_blend50__enet_plus_mlp_S",
+        "fold_seed": 1,
+        "outer_fold": 0,
+        "replayed_mae": 3.673868067852053,
+        "reported_mae": 3.673868,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 4.641080142420151e-08,
+        "arm": "rot5_blend50__enet_plus_gcn_S",
+        "fold_seed": 1,
+        "outer_fold": 0,
+        "replayed_mae": 4.178843953589198,
+        "reported_mae": 4.178844,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 2.0942881961971693e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_S",
+        "fold_seed": 1,
+        "outer_fold": 0,
+        "replayed_mae": 3.68364479057118,
+        "reported_mae": 3.683645,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 3.191071948904778e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_rewired_S",
+        "fold_seed": 1,
+        "outer_fold": 0,
+        "replayed_mae": 4.2432856808928054,
+        "reported_mae": 4.243286,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 4.332800749295984e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_rewired_S",
+        "fold_seed": 1,
+        "outer_fold": 0,
+        "replayed_mae": 3.752841566719925,
+        "reported_mae": 3.752842,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 7.713818916954551e-08,
+        "arm": "rot5_blend50__enet_plus_gcn_er_S",
+        "fold_seed": 1,
+        "outer_fold": 0,
+        "replayed_mae": 4.367660922861811,
+        "reported_mae": 4.367661,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 3.6184258700444616e-08,
+        "arm": "rot5_blend50__enet_plus_gcn_er_S",
+        "fold_seed": 1,
+        "outer_fold": 0,
+        "replayed_mae": 3.760908036184259,
+        "reported_mae": 3.760908,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 4.235174015931875e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_empty_S",
+        "fold_seed": 1,
+        "outer_fold": 0,
+        "replayed_mae": 4.242961423517402,
+        "reported_mae": 4.242961,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 2.765182203212646e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_empty_S",
+        "fold_seed": 1,
+        "outer_fold": 0,
+        "replayed_mae": 3.7007407234817795,
+        "reported_mae": 3.700741,
+        "scale": "score_pooled_mae"
+      }
+    ],
+    "n_scoring_cohorts": 8,
+    "outer_fold": 0,
+    "status": "passed",
+    "validation": {
+      "metrics_replayed": true,
+      "n_component_models": 35,
+      "n_ensemble_arms": 13,
+      "n_rotations": 5,
+      "n_scoring_samples": 856
+    }
+  },
+  {
+    "directory": "/home/anna_intercellular_ai/DBDS/agent_exchange/run_artifacts/codex_rotations_20261208_80d67af/collected/worker4_rotation_s1f1/results/support_tune_blend_ac_rotations_codex_20261208_s1f1",
+    "done_sha256": "f9aceff86a58974bd1ffd7c2fa562df4248fe49a1329f239c26ade12cf01a402",
+    "file_sha256": {
+      "config.json": "c95e1c653ec76c777943d7058c065bddfebc88ba6d6f9bacefce653f7f64d78a",
+      "rotation5_component_predictions_sc.csv.gz": "66f817f6b741e7904bb8e0294cc06a5f4773db6c72c66ef84049c7564a3e461d",
+      "rotation5_predictions_sc.csv.gz": "2cdc7ce69d0267c4adb56582e015b9668e0d724327dca4e4a326660569cf9a7e",
+      "rotation5_provenance.json": "01ff281aafe99995bffa2e42dc3f25ea1797dfd7f6b2541f1b63dfc008906b96",
+      "rotation5_units.csv": "95d0bfd7c6d9c60346b76f3850296552bdb7ba9f9878adb1b4c38064119b6117"
+    },
+    "fold_seed": 1,
+    "input_identity": {
+      "cpg_order_sha256": "99f30e623619f87b8de6e670e29835c2712ffb0840c9099af213231c2006a6bd",
+      "dependencies": {
+        "networkx": "3.6.1",
+        "numpy": "2.4.6",
+        "pandas": "2.3.3",
+        "scikit-learn": "1.7.2",
+        "scipy": "1.17.1",
+        "torch": "2.14.1+cu130",
+        "torch-geometric": "2.8.0.post1"
+      },
+      "matrix_shape": [
+        7418,
+        180335
+      ],
+      "python": "3.11.18 (main, Oct 26 2026, 14:05:07) [Clang 23.1.3 ]",
+      "sample_metadata_sha256": "ed81fbe2690ebeb23a50a4914dc2895e07701902df25c76b062d97af4e7cbdee"
+    },
+    "limitations": "Exploratory inner scoring groups; outer-test predictions are not evaluated. Units and rotations overlap, so SDs and wins are descriptive, not independent-replicate inference. This replays exported predictions, arithmetic, and declared provenance; it does not refit models, reconstruct preprocessing or raw-data splits, or authenticate execution history. Input transport/collection approval must be attached separately by the reviewing operator. Pinned source hashes attest agreement of declared identities, not that those bytes executed.",
+    "metrics": [
+      {
+        "absolute_replay_difference": 2.885897907312085e-07,
+        "arm": "rot5__enet",
+        "fold_seed": 1,
+        "outer_fold": 1,
+        "replayed_mae": 3.155305711410209,
+        "reported_mae": 3.155306,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 3.721460877237348e-07,
+        "arm": "rot5__enet",
+        "fold_seed": 1,
+        "outer_fold": 1,
+        "replayed_mae": 2.2287603721460876,
+        "reported_mae": 2.22876,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 4.917055003161863e-07,
+        "arm": "rot5__ridge",
+        "fold_seed": 1,
+        "outer_fold": 1,
+        "replayed_mae": 3.3224754917055,
+        "reported_mae": 3.322475,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 1.0816006712488502e-07,
+        "arm": "rot5__ridge",
+        "fold_seed": 1,
+        "outer_fold": 1,
+        "replayed_mae": 2.3711471081600672,
+        "reported_mae": 2.371147,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 1.928926911531903e-07,
+        "arm": "rot5__mlp_S",
+        "fold_seed": 1,
+        "outer_fold": 1,
+        "replayed_mae": 3.088685192892691,
+        "reported_mae": 3.088685,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 3.0938042172579117e-07,
+        "arm": "rot5__mlp_S",
+        "fold_seed": 1,
+        "outer_fold": 1,
+        "replayed_mae": 2.015747309380422,
+        "reported_mae": 2.015747,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 3.8826713844031246e-07,
+        "arm": "rot5__gcn_S",
+        "fold_seed": 1,
+        "outer_fold": 1,
+        "replayed_mae": 3.5409713882671383,
+        "reported_mae": 3.540971,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 2.4497549189206325e-07,
+        "arm": "rot5__gcn_S",
+        "fold_seed": 1,
+        "outer_fold": 1,
+        "replayed_mae": 2.542552244975492,
+        "reported_mae": 2.542552,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 2.730938186701337e-07,
+        "arm": "rot5__gcn_rewired_S",
+        "fold_seed": 1,
+        "outer_fold": 1,
+        "replayed_mae": 3.2152367269061815,
+        "reported_mae": 3.215237,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 8.622693181692398e-08,
+        "arm": "rot5__gcn_rewired_S",
+        "fold_seed": 1,
+        "outer_fold": 1,
+        "replayed_mae": 2.443947913773068,
+        "reported_mae": 2.443948,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 3.057732196332097e-07,
+        "arm": "rot5__gcn_er_S",
+        "fold_seed": 1,
+        "outer_fold": 1,
+        "replayed_mae": 3.2103906942267804,
+        "reported_mae": 3.210391,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 2.4044992263938525e-07,
+        "arm": "rot5__gcn_er_S",
+        "fold_seed": 1,
+        "outer_fold": 1,
+        "replayed_mae": 2.5154197595500776,
+        "reported_mae": 2.51542,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 2.0346853091268713e-07,
+        "arm": "rot5__gcn_empty_S",
+        "fold_seed": 1,
+        "outer_fold": 1,
+        "replayed_mae": 3.2100882034685307,
+        "reported_mae": 3.210088,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 2.6994330992735627e-07,
+        "arm": "rot5__gcn_empty_S",
+        "fold_seed": 1,
+        "outer_fold": 1,
+        "replayed_mae": 2.43019626994331,
+        "reported_mae": 2.430196,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 1.9185728783455147e-07,
+        "arm": "rot5_blend50__enet_plus_ridge",
+        "fold_seed": 1,
+        "outer_fold": 1,
+        "replayed_mae": 3.2105128081427123,
+        "reported_mae": 3.210513,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 2.5870078745882097e-07,
+        "arm": "rot5_blend50__enet_plus_ridge",
+        "fold_seed": 1,
+        "outer_fold": 1,
+        "replayed_mae": 2.2678787412992127,
+        "reported_mae": 2.267879,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 6.969401056267088e-08,
+        "arm": "rot5_blend50__enet_plus_mlp_S",
+        "fold_seed": 1,
+        "outer_fold": 1,
+        "replayed_mae": 3.0668449303059893,
+        "reported_mae": 3.066845,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 1.1677337541371458e-07,
+        "arm": "rot5_blend50__enet_plus_mlp_S",
+        "fold_seed": 1,
+        "outer_fold": 1,
+        "replayed_mae": 2.0191351167733753,
+        "reported_mae": 2.019135,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 1.778131490937085e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_S",
+        "fold_seed": 1,
+        "outer_fold": 1,
+        "replayed_mae": 3.1669078221868507,
+        "reported_mae": 3.166908,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 3.3959929535143374e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_S",
+        "fold_seed": 1,
+        "outer_fold": 1,
+        "replayed_mae": 2.1341243395992953,
+        "reported_mae": 2.134124,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 1.2593285525497322e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_rewired_S",
+        "fold_seed": 1,
+        "outer_fold": 1,
+        "replayed_mae": 3.1159128740671447,
+        "reported_mae": 3.115913,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 4.50423412790002e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_rewired_S",
+        "fold_seed": 1,
+        "outer_fold": 1,
+        "replayed_mae": 2.149871549576587,
+        "reported_mae": 2.149872,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 3.407731514748491e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_er_S",
+        "fold_seed": 1,
+        "outer_fold": 1,
+        "replayed_mae": 3.0934046592268487,
+        "reported_mae": 3.093405,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 3.4701152129557045e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_er_S",
+        "fold_seed": 1,
+        "outer_fold": 1,
+        "replayed_mae": 2.1562513470115214,
+        "reported_mae": 2.156251,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 4.5386528846336205e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_empty_S",
+        "fold_seed": 1,
+        "outer_fold": 1,
+        "replayed_mae": 3.0695915461347116,
+        "reported_mae": 3.069592,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 2.0541171830146254e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_empty_S",
+        "fold_seed": 1,
+        "outer_fold": 1,
+        "replayed_mae": 2.257128205411718,
+        "reported_mae": 2.257128,
+        "scale": "score_pooled_mae"
+      }
+    ],
+    "n_scoring_cohorts": 4,
+    "outer_fold": 1,
+    "status": "passed",
+    "validation": {
+      "metrics_replayed": true,
+      "n_component_models": 35,
+      "n_ensemble_arms": 13,
+      "n_rotations": 5,
+      "n_scoring_samples": 1088
+    }
+  },
+  {
+    "directory": "/home/anna_intercellular_ai/DBDS/agent_exchange/run_artifacts/codex_rotations_20261208_80d67af/collected/worker4_rotation_s1f2/results/support_tune_blend_ac_rotations_codex_20261208_s1f2",
+    "done_sha256": "82c18137cc588912ea253df1c115dd41803cbb83e3a21a05b772832b58aec41e",
+    "file_sha256": {
+      "config.json": "c09807433ee13251b53367580566ed61b81e94bf2f17ab0d1fda2b2513ff16d3",
+      "rotation5_component_predictions_sc.csv.gz": "8ea0cdaafe69cfd8df9fd9982d9fee8a582833049ad59cc7e5a9a20d73d55157",
+      "rotation5_predictions_sc.csv.gz": "bee726a3a8bab774931c7ac39909c01d40a46f6a8981975df12677b01861a186",
+      "rotation5_provenance.json": "9dfc6e2980c8c11b4456e7df89acfdcee2d74ec480751b5208851c28a284aad6",
+      "rotation5_units.csv": "2ebe8c6d3279c82e8a1ad75fcc41b9dd0c3ac7ca9011b2de0818180e7eb8e389"
+    },
+    "fold_seed": 1,
+    "input_identity": {
+      "cpg_order_sha256": "99f30e623619f87b8de6e670e29835c2712ffb0840c9099af213231c2006a6bd",
+      "dependencies": {
+        "networkx": "3.6.1",
+        "numpy": "2.4.6",
+        "pandas": "2.3.3",
+        "scikit-learn": "1.7.2",
+        "scipy": "1.17.1",
+        "torch": "2.14.1+cu130",
+        "torch-geometric": "2.8.0.post1"
+      },
+      "matrix_shape": [
+        7418,
+        180335
+      ],
+      "python": "3.11.18 (main, Oct 26 2026, 14:05:07) [Clang 23.1.3 ]",
+      "sample_metadata_sha256": "ed81fbe2690ebeb23a50a4914dc2895e07701902df25c76b062d97af4e7cbdee"
+    },
+    "limitations": "Exploratory inner scoring groups; outer-test predictions are not evaluated. Units and rotations overlap, so SDs and wins are descriptive, not independent-replicate inference. This replays exported predictions, arithmetic, and declared provenance; it does not refit models, reconstruct preprocessing or raw-data splits, or authenticate execution history. Input transport/collection approval must be attached separately by the reviewing operator. Pinned source hashes attest agreement of declared identities, not that those bytes executed.",
+    "metrics": [
+      {
+        "absolute_replay_difference": 2.641419016846669e-07,
+        "arm": "rot5__enet",
+        "fold_seed": 1,
+        "outer_fold": 2,
+        "replayed_mae": 2.0759867358580983,
+        "reported_mae": 2.075987,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 2.5618677623739927e-07,
+        "arm": "rot5__enet",
+        "fold_seed": 1,
+        "outer_fold": 2,
+        "replayed_mae": 2.0816972561867764,
+        "reported_mae": 2.081697,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 3.2635067093167436e-08,
+        "arm": "rot5__ridge",
+        "fold_seed": 1,
+        "outer_fold": 2,
+        "replayed_mae": 1.7811550326350671,
+        "reported_mae": 1.781155,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 3.1323925808735e-07,
+        "arm": "rot5__ridge",
+        "fold_seed": 1,
+        "outer_fold": 2,
+        "replayed_mae": 1.7777053132392582,
+        "reported_mae": 1.777705,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 3.6206590037224373e-07,
+        "arm": "rot5__mlp_S",
+        "fold_seed": 1,
+        "outer_fold": 2,
+        "replayed_mae": 2.1065913620659003,
+        "reported_mae": 2.106591,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 2.168526074264321e-07,
+        "arm": "rot5__mlp_S",
+        "fold_seed": 1,
+        "outer_fold": 2,
+        "replayed_mae": 2.1191697831473926,
+        "reported_mae": 2.11917,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 2.32047003390079e-07,
+        "arm": "rot5__gcn_S",
+        "fold_seed": 1,
+        "outer_fold": 2,
+        "replayed_mae": 2.0288027679529965,
+        "reported_mae": 2.028803,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 2.1206961875464003e-07,
+        "arm": "rot5__gcn_S",
+        "fold_seed": 1,
+        "outer_fold": 2,
+        "replayed_mae": 2.0354462120696186,
+        "reported_mae": 2.035446,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 3.9275889851531076e-07,
+        "arm": "rot5__gcn_rewired_S",
+        "fold_seed": 1,
+        "outer_fold": 2,
+        "replayed_mae": 1.8360563927588984,
+        "reported_mae": 1.836056,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 4.775449371496876e-07,
+        "arm": "rot5__gcn_rewired_S",
+        "fold_seed": 1,
+        "outer_fold": 2,
+        "replayed_mae": 1.8364674775449372,
+        "reported_mae": 1.836467,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 5.569965377816288e-08,
+        "arm": "rot5__gcn_er_S",
+        "fold_seed": 1,
+        "outer_fold": 2,
+        "replayed_mae": 1.9389890556996539,
+        "reported_mae": 1.938989,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 1.892693164418091e-07,
+        "arm": "rot5__gcn_er_S",
+        "fold_seed": 1,
+        "outer_fold": 2,
+        "replayed_mae": 1.9367988107306835,
+        "reported_mae": 1.936799,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 3.33221154669161e-07,
+        "arm": "rot5__gcn_empty_S",
+        "fold_seed": 1,
+        "outer_fold": 2,
+        "replayed_mae": 1.9459646667788453,
+        "reported_mae": 1.945965,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 2.0714218651463057e-07,
+        "arm": "rot5__gcn_empty_S",
+        "fold_seed": 1,
+        "outer_fold": 2,
+        "replayed_mae": 1.9412507928578135,
+        "reported_mae": 1.941251,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 4.577957530838006e-07,
+        "arm": "rot5_blend50__enet_plus_ridge",
+        "fold_seed": 1,
+        "outer_fold": 2,
+        "replayed_mae": 1.871740542204247,
+        "reported_mae": 1.871741,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 4.234893546950502e-09,
+        "arm": "rot5_blend50__enet_plus_ridge",
+        "fold_seed": 1,
+        "outer_fold": 2,
+        "replayed_mae": 1.8722800042348935,
+        "reported_mae": 1.87228,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 8.099647974546542e-08,
+        "arm": "rot5_blend50__enet_plus_mlp_S",
+        "fold_seed": 1,
+        "outer_fold": 2,
+        "replayed_mae": 2.01908008099648,
+        "reported_mae": 2.01908,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 1.2854100583936656e-07,
+        "arm": "rot5_blend50__enet_plus_mlp_S",
+        "fold_seed": 1,
+        "outer_fold": 2,
+        "replayed_mae": 2.029999128541006,
+        "reported_mae": 2.029999,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 3.7498533878022045e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_S",
+        "fold_seed": 1,
+        "outer_fold": 2,
+        "replayed_mae": 2.035845374985339,
+        "reported_mae": 2.035845,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 3.442113438723027e-08,
+        "arm": "rot5_blend50__enet_plus_gcn_S",
+        "fold_seed": 1,
+        "outer_fold": 2,
+        "replayed_mae": 2.0421040344211345,
+        "reported_mae": 2.042104,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 1.672435510080561e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_rewired_S",
+        "fold_seed": 1,
+        "outer_fold": 2,
+        "replayed_mae": 1.932104832756449,
+        "reported_mae": 1.932105,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 2.549801432216725e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_rewired_S",
+        "fold_seed": 1,
+        "outer_fold": 2,
+        "replayed_mae": 1.9351377450198568,
+        "reported_mae": 1.935138,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 4.99892013561265e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_er_S",
+        "fold_seed": 1,
+        "outer_fold": 2,
+        "replayed_mae": 1.9833305001079864,
+        "reported_mae": 1.983331,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 2.504733918051727e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_er_S",
+        "fold_seed": 1,
+        "outer_fold": 2,
+        "replayed_mae": 1.985158749526608,
+        "reported_mae": 1.985159,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 2.3125976134075188e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_empty_S",
+        "fold_seed": 1,
+        "outer_fold": 2,
+        "replayed_mae": 1.9738752312597614,
+        "reported_mae": 1.973875,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 2.3259561854338529e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_empty_S",
+        "fold_seed": 1,
+        "outer_fold": 2,
+        "replayed_mae": 1.9742917674043814,
+        "reported_mae": 1.974292,
+        "scale": "score_pooled_mae"
+      }
+    ],
+    "n_scoring_cohorts": 2,
+    "outer_fold": 2,
+    "status": "passed",
+    "validation": {
+      "metrics_replayed": true,
+      "n_component_models": 35,
+      "n_ensemble_arms": 13,
+      "n_rotations": 5,
+      "n_scoring_samples": 1184
+    }
+  },
+  {
+    "directory": "/home/anna_intercellular_ai/DBDS/agent_exchange/run_artifacts/codex_rotations_20261208_80d67af/collected/worker4_rotation_s1f3/results/support_tune_blend_ac_rotations_codex_20261208_s1f3",
+    "done_sha256": "45322ad9ff4a8ed2238760ad33f42abe1ac08fdbaf00efa227fdbf93941c758e",
+    "file_sha256": {
+      "config.json": "e3083a5802335094bd71e95826cdca88284c52a043ac3de0e54033b038f71f95",
+      "rotation5_component_predictions_sc.csv.gz": "4e22553144d76616d9cebc3cfae01dbfe7e72cdc1c6d6004d1f1e3437b3b0c11",
+      "rotation5_predictions_sc.csv.gz": "712b88996a95140adbbf414e098a48839d29bd64b6fdfcbe3a15d9100d0179aa",
+      "rotation5_provenance.json": "0e1b491b8440630427ac0d3a7239e48e88be11b125e75e8562426b85a89f2322",
+      "rotation5_units.csv": "bacbe4fb0606049c19a5a747b36147e65745aeaced1b5abf9c4ee432e5a5cedf"
+    },
+    "fold_seed": 1,
+    "input_identity": {
+      "cpg_order_sha256": "99f30e623619f87b8de6e670e29835c2712ffb0840c9099af213231c2006a6bd",
+      "dependencies": {
+        "networkx": "3.6.1",
+        "numpy": "2.4.6",
+        "pandas": "2.3.3",
+        "scikit-learn": "1.7.2",
+        "scipy": "1.17.1",
+        "torch": "2.14.1+cu130",
+        "torch-geometric": "2.8.0.post1"
+      },
+      "matrix_shape": [
+        7418,
+        180335
+      ],
+      "python": "3.11.18 (main, Oct 26 2026, 14:05:07) [Clang 23.1.3 ]",
+      "sample_metadata_sha256": "ed81fbe2690ebeb23a50a4914dc2895e07701902df25c76b062d97af4e7cbdee"
+    },
+    "limitations": "Exploratory inner scoring groups; outer-test predictions are not evaluated. Units and rotations overlap, so SDs and wins are descriptive, not independent-replicate inference. This replays exported predictions, arithmetic, and declared provenance; it does not refit models, reconstruct preprocessing or raw-data splits, or authenticate execution history. Input transport/collection approval must be attached separately by the reviewing operator. Pinned source hashes attest agreement of declared identities, not that those bytes executed.",
+    "metrics": [
+      {
+        "absolute_replay_difference": 2.6054155277677182e-08,
+        "arm": "rot5__enet",
+        "fold_seed": 1,
+        "outer_fold": 3,
+        "replayed_mae": 2.242613973945845,
+        "reported_mae": 2.242614,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 2.6054155277677182e-08,
+        "arm": "rot5__enet",
+        "fold_seed": 1,
+        "outer_fold": 3,
+        "replayed_mae": 2.242613973945845,
+        "reported_mae": 2.242614,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 7.383740996402821e-08,
+        "arm": "rot5__ridge",
+        "fold_seed": 1,
+        "outer_fold": 3,
+        "replayed_mae": 2.7075649261625903,
+        "reported_mae": 2.707565,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 7.383740996402821e-08,
+        "arm": "rot5__ridge",
+        "fold_seed": 1,
+        "outer_fold": 3,
+        "replayed_mae": 2.7075649261625903,
+        "reported_mae": 2.707565,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 4.234694905846936e-08,
+        "arm": "rot5__mlp_S",
+        "fold_seed": 1,
+        "outer_fold": 3,
+        "replayed_mae": 2.311985042346949,
+        "reported_mae": 2.311985,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 4.234694905846936e-08,
+        "arm": "rot5__mlp_S",
+        "fold_seed": 1,
+        "outer_fold": 3,
+        "replayed_mae": 2.311985042346949,
+        "reported_mae": 2.311985,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 8.282490471245296e-08,
+        "arm": "rot5__gcn_S",
+        "fold_seed": 1,
+        "outer_fold": 3,
+        "replayed_mae": 2.9543319171750952,
+        "reported_mae": 2.954332,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 8.282490471245296e-08,
+        "arm": "rot5__gcn_S",
+        "fold_seed": 1,
+        "outer_fold": 3,
+        "replayed_mae": 2.9543319171750952,
+        "reported_mae": 2.954332,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 2.6792962759536465e-07,
+        "arm": "rot5__gcn_rewired_S",
+        "fold_seed": 1,
+        "outer_fold": 3,
+        "replayed_mae": 1.9554567320703724,
+        "reported_mae": 1.955457,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 2.6792962759536465e-07,
+        "arm": "rot5__gcn_rewired_S",
+        "fold_seed": 1,
+        "outer_fold": 3,
+        "replayed_mae": 1.9554567320703724,
+        "reported_mae": 1.955457,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 7.189858619582878e-08,
+        "arm": "rot5__gcn_er_S",
+        "fold_seed": 1,
+        "outer_fold": 3,
+        "replayed_mae": 1.9531759281014138,
+        "reported_mae": 1.953176,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 7.189858619582878e-08,
+        "arm": "rot5__gcn_er_S",
+        "fold_seed": 1,
+        "outer_fold": 3,
+        "replayed_mae": 1.9531759281014138,
+        "reported_mae": 1.953176,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 3.5553460753234845e-07,
+        "arm": "rot5__gcn_empty_S",
+        "fold_seed": 1,
+        "outer_fold": 3,
+        "replayed_mae": 3.3957273555346075,
+        "reported_mae": 3.395727,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 3.5553460753234845e-07,
+        "arm": "rot5__gcn_empty_S",
+        "fold_seed": 1,
+        "outer_fold": 3,
+        "replayed_mae": 3.3957273555346075,
+        "reported_mae": 3.395727,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 4.513937890138209e-07,
+        "arm": "rot5_blend50__enet_plus_ridge",
+        "fold_seed": 1,
+        "outer_fold": 3,
+        "replayed_mae": 2.423436451393789,
+        "reported_mae": 2.423436,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 4.513937890138209e-07,
+        "arm": "rot5_blend50__enet_plus_ridge",
+        "fold_seed": 1,
+        "outer_fold": 3,
+        "replayed_mae": 2.423436451393789,
+        "reported_mae": 2.423436,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 3.139631206128257e-07,
+        "arm": "rot5_blend50__enet_plus_mlp_S",
+        "fold_seed": 1,
+        "outer_fold": 3,
+        "replayed_mae": 1.9137296860368793,
+        "reported_mae": 1.91373,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 3.139631206128257e-07,
+        "arm": "rot5_blend50__enet_plus_mlp_S",
+        "fold_seed": 1,
+        "outer_fold": 3,
+        "replayed_mae": 1.9137296860368793,
+        "reported_mae": 1.91373,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 3.520567948278597e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_S",
+        "fold_seed": 1,
+        "outer_fold": 3,
+        "replayed_mae": 2.4905546479432052,
+        "reported_mae": 2.490555,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 3.520567948278597e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_S",
+        "fold_seed": 1,
+        "outer_fold": 3,
+        "replayed_mae": 2.4905546479432052,
+        "reported_mae": 2.490555,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 2.233790410421932e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_rewired_S",
+        "fold_seed": 1,
+        "outer_fold": 3,
+        "replayed_mae": 2.052173776620959,
+        "reported_mae": 2.052174,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 2.233790410421932e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_rewired_S",
+        "fold_seed": 1,
+        "outer_fold": 3,
+        "replayed_mae": 2.052173776620959,
+        "reported_mae": 2.052174,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 3.206784366938109e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_er_S",
+        "fold_seed": 1,
+        "outer_fold": 3,
+        "replayed_mae": 2.002314320678437,
+        "reported_mae": 2.002314,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 3.206784366938109e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_er_S",
+        "fold_seed": 1,
+        "outer_fold": 3,
+        "replayed_mae": 2.002314320678437,
+        "reported_mae": 2.002314,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 4.064398764214161e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_empty_S",
+        "fold_seed": 1,
+        "outer_fold": 3,
+        "replayed_mae": 2.6779234064398763,
+        "reported_mae": 2.677923,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 4.064398764214161e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_empty_S",
+        "fold_seed": 1,
+        "outer_fold": 3,
+        "replayed_mae": 2.6779234064398763,
+        "reported_mae": 2.677923,
+        "scale": "score_pooled_mae"
+      }
+    ],
+    "n_scoring_cohorts": 1,
+    "outer_fold": 3,
+    "status": "passed",
+    "validation": {
+      "metrics_replayed": true,
+      "n_component_models": 35,
+      "n_ensemble_arms": 13,
+      "n_rotations": 5,
+      "n_scoring_samples": 1024
+    }
+  },
+  {
+    "directory": "/home/anna_intercellular_ai/DBDS/agent_exchange/run_artifacts/codex_rotations_20261208_80d67af/collected/worker4_rotation_s1f4/results/support_tune_blend_ac_rotations_codex_20261208_s1f4",
+    "done_sha256": "89247672cbd7bc7a5fe405651c2fc77786be12157bd7187e9fa58e3caa8b5f08",
+    "file_sha256": {
+      "config.json": "7b4c978aa2c00cefd6dfc661eaabb64b66545862534bf8f29dbe3c976c4ece7f",
+      "rotation5_component_predictions_sc.csv.gz": "bcfb0e501a13f650d073d66c02602c08b1dab595aa89b41eb2fd2ca0c99a33f3",
+      "rotation5_predictions_sc.csv.gz": "c4ed6f27ed442371aa7218de5886f135892f854401a85fe973f4c0e8d0780b92",
+      "rotation5_provenance.json": "470222b23de8f5d64c4ed6788eded14be042a7042bbee83da80e440deb5e8dbb",
+      "rotation5_units.csv": "09a128e53a7f9c70e5f28fbba508933e643155230c08348c434c7cf2c45d90b6"
+    },
+    "fold_seed": 1,
+    "input_identity": {
+      "cpg_order_sha256": "99f30e623619f87b8de6e670e29835c2712ffb0840c9099af213231c2006a6bd",
+      "dependencies": {
+        "networkx": "3.6.1",
+        "numpy": "2.4.6",
+        "pandas": "2.3.3",
+        "scikit-learn": "1.7.2",
+        "scipy": "1.17.1",
+        "torch": "2.14.1+cu130",
+        "torch-geometric": "2.8.0.post1"
+      },
+      "matrix_shape": [
+        7418,
+        180335
+      ],
+      "python": "3.11.18 (main, Oct 26 2026, 14:05:07) [Clang 23.1.3 ]",
+      "sample_metadata_sha256": "ed81fbe2690ebeb23a50a4914dc2895e07701902df25c76b062d97af4e7cbdee"
+    },
+    "limitations": "Exploratory inner scoring groups; outer-test predictions are not evaluated. Units and rotations overlap, so SDs and wins are descriptive, not independent-replicate inference. This replays exported predictions, arithmetic, and declared provenance; it does not refit models, reconstruct preprocessing or raw-data splits, or authenticate execution history. Input transport/collection approval must be attached separately by the reviewing operator. Pinned source hashes attest agreement of declared identities, not that those bytes executed.",
+    "metrics": [
+      {
+        "absolute_replay_difference": 2.3705463281231687e-07,
+        "arm": "rot5__enet",
+        "fold_seed": 1,
+        "outer_fold": 4,
+        "replayed_mae": 2.688981237054633,
+        "reported_mae": 2.688981,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 4.1777022241618056e-07,
+        "arm": "rot5__enet",
+        "fold_seed": 1,
+        "outer_fold": 4,
+        "replayed_mae": 2.3883975822297776,
+        "reported_mae": 2.388398,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 1.5847739165408825e-07,
+        "arm": "rot5__ridge",
+        "fold_seed": 1,
+        "outer_fold": 4,
+        "replayed_mae": 2.603492841522608,
+        "reported_mae": 2.603493,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 4.94819212715214e-07,
+        "arm": "rot5__ridge",
+        "fold_seed": 1,
+        "outer_fold": 4,
+        "replayed_mae": 2.527283505180787,
+        "reported_mae": 2.527284,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 3.4705287843550536e-07,
+        "arm": "rot5__mlp_S",
+        "fold_seed": 1,
+        "outer_fold": 4,
+        "replayed_mae": 2.5244956529471216,
+        "reported_mae": 2.524496,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 8.83754136538073e-08,
+        "arm": "rot5__mlp_S",
+        "fold_seed": 1,
+        "outer_fold": 4,
+        "replayed_mae": 2.0256779116245864,
+        "reported_mae": 2.025678,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 3.756672466437294e-07,
+        "arm": "rot5__gcn_S",
+        "fold_seed": 1,
+        "outer_fold": 4,
+        "replayed_mae": 2.2529983756672465,
+        "reported_mae": 2.252998,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 4.948110938762795e-07,
+        "arm": "rot5__gcn_S",
+        "fold_seed": 1,
+        "outer_fold": 4,
+        "replayed_mae": 2.0340335051889062,
+        "reported_mae": 2.034034,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 2.7817569714372326e-07,
+        "arm": "rot5__gcn_rewired_S",
+        "fold_seed": 1,
+        "outer_fold": 4,
+        "replayed_mae": 2.736741721824303,
+        "reported_mae": 2.736742,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 4.5736230802617683e-07,
+        "arm": "rot5__gcn_rewired_S",
+        "fold_seed": 1,
+        "outer_fold": 4,
+        "replayed_mae": 2.1934995426376918,
+        "reported_mae": 2.1935,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 1.1475816386052884e-07,
+        "arm": "rot5__gcn_er_S",
+        "fold_seed": 1,
+        "outer_fold": 4,
+        "replayed_mae": 2.763586885241836,
+        "reported_mae": 2.763587,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 4.316644064417119e-08,
+        "arm": "rot5__gcn_er_S",
+        "fold_seed": 1,
+        "outer_fold": 4,
+        "replayed_mae": 2.2253070431664406,
+        "reported_mae": 2.225307,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 2.559266141233252e-07,
+        "arm": "rot5__gcn_empty_S",
+        "fold_seed": 1,
+        "outer_fold": 4,
+        "replayed_mae": 2.857043255926614,
+        "reported_mae": 2.857043,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 2.741788396320999e-07,
+        "arm": "rot5__gcn_empty_S",
+        "fold_seed": 1,
+        "outer_fold": 4,
+        "replayed_mae": 2.1226612741788395,
+        "reported_mae": 2.122661,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 1.5909790995749518e-07,
+        "arm": "rot5_blend50__enet_plus_ridge",
+        "fold_seed": 1,
+        "outer_fold": 4,
+        "replayed_mae": 2.62473684090209,
+        "reported_mae": 2.624737,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 1.8977354843130456e-07,
+        "arm": "rot5_blend50__enet_plus_ridge",
+        "fold_seed": 1,
+        "outer_fold": 4,
+        "replayed_mae": 2.4347348102264514,
+        "reported_mae": 2.434735,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 1.8923043354490687e-07,
+        "arm": "rot5_blend50__enet_plus_mlp_S",
+        "fold_seed": 1,
+        "outer_fold": 4,
+        "replayed_mae": 2.4309568107695663,
+        "reported_mae": 2.430957,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 8.43474148304324e-08,
+        "arm": "rot5_blend50__enet_plus_mlp_S",
+        "fold_seed": 1,
+        "outer_fold": 4,
+        "replayed_mae": 2.044928084347415,
+        "reported_mae": 2.044928,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 1.2320816722422023e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_S",
+        "fold_seed": 1,
+        "outer_fold": 4,
+        "replayed_mae": 2.369001876791833,
+        "reported_mae": 2.369002,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 3.584008054779986e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_S",
+        "fold_seed": 1,
+        "outer_fold": 4,
+        "replayed_mae": 2.1149436415991945,
+        "reported_mae": 2.114944,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 7.822899306120235e-08,
+        "arm": "rot5_blend50__enet_plus_gcn_rewired_S",
+        "fold_seed": 1,
+        "outer_fold": 4,
+        "replayed_mae": 2.517206921771007,
+        "reported_mae": 2.517207,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 2.8925884354435993e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_rewired_S",
+        "fold_seed": 1,
+        "outer_fold": 4,
+        "replayed_mae": 2.0787427107411562,
+        "reported_mae": 2.078743,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 2.8433485033119155e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_er_S",
+        "fold_seed": 1,
+        "outer_fold": 4,
+        "replayed_mae": 2.6136772843348504,
+        "reported_mae": 2.613677,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 4.93664761069823e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_er_S",
+        "fold_seed": 1,
+        "outer_fold": 4,
+        "replayed_mae": 2.2629575063352387,
+        "reported_mae": 2.262958,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 8.183871225142525e-08,
+        "arm": "rot5_blend50__enet_plus_gcn_empty_S",
+        "fold_seed": 1,
+        "outer_fold": 4,
+        "replayed_mae": 2.6747429181612876,
+        "reported_mae": 2.674743,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 7.345241526124369e-08,
+        "arm": "rot5_blend50__enet_plus_gcn_empty_S",
+        "fold_seed": 1,
+        "outer_fold": 4,
+        "replayed_mae": 2.183071926547585,
+        "reported_mae": 2.183072,
+        "scale": "score_pooled_mae"
+      }
+    ],
+    "n_scoring_cohorts": 2,
+    "outer_fold": 4,
+    "status": "passed",
+    "validation": {
+      "metrics_replayed": true,
+      "n_component_models": 35,
+      "n_ensemble_arms": 13,
+      "n_rotations": 5,
+      "n_scoring_samples": 1062
+    }
+  },
+  {
+    "directory": "/home/anna_intercellular_ai/DBDS/agent_exchange/run_artifacts/codex_rotations_20261208_80d67af/collected/worker2_rotation_s2f0/results/support_tune_blend_ac_rotations_codex_20261208_s2f0",
+    "done_sha256": "9fcc1050df67c33f4e29e49fefe5374815e569dfa45b7529278d293be912a68c",
+    "file_sha256": {
+      "config.json": "fc1de0ef61ae341ff87ce2bd37604913ca6db791bb97e706bd907cb6a4c60154",
+      "rotation5_component_predictions_sc.csv.gz": "6f1dd24fe016ba488c62f4a39c1cd0f83a3dffafc713bdb0381926bc6bb802d8",
+      "rotation5_predictions_sc.csv.gz": "529674432fcc5ee7dea588a520b5726133926ed03912ff6e03ba828f03002623",
+      "rotation5_provenance.json": "a1e8c187bcb6558a62f40a78d0691e032b71725ebe09b4c9c428b77e2b4ac201",
+      "rotation5_units.csv": "5be8d86bfa801d24e39b61790461c1b44f545c05bc315db2080f9deaccbcf42d"
+    },
+    "fold_seed": 2,
+    "input_identity": {
+      "cpg_order_sha256": "99f30e623619f87b8de6e670e29835c2712ffb0840c9099af213231c2006a6bd",
+      "dependencies": {
+        "networkx": "3.6.1",
+        "numpy": "2.4.6",
+        "pandas": "2.3.3",
+        "scikit-learn": "1.7.2",
+        "scipy": "1.17.1",
+        "torch": "2.14.1+cu130",
+        "torch-geometric": "2.8.0.post1"
+      },
+      "matrix_shape": [
+        7418,
+        180335
+      ],
+      "python": "3.11.18 (main, Oct 26 2026, 14:05:07) [Clang 23.1.3 ]",
+      "sample_metadata_sha256": "ed81fbe2690ebeb23a50a4914dc2895e07701902df25c76b062d97af4e7cbdee"
+    },
+    "limitations": "Exploratory inner scoring groups; outer-test predictions are not evaluated. Units and rotations overlap, so SDs and wins are descriptive, not independent-replicate inference. This replays exported predictions, arithmetic, and declared provenance; it does not refit models, reconstruct preprocessing or raw-data splits, or authenticate execution history. Input transport/collection approval must be attached separately by the reviewing operator. Pinned source hashes attest agreement of declared identities, not that those bytes executed.",
+    "metrics": [
+      {
+        "absolute_replay_difference": 4.5561504213864623e-07,
+        "arm": "rot5__enet",
+        "fold_seed": 2,
+        "outer_fold": 0,
+        "replayed_mae": 2.7528994556150423,
+        "reported_mae": 2.752899,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 4.012512024864634e-07,
+        "arm": "rot5__enet",
+        "fold_seed": 2,
+        "outer_fold": 0,
+        "replayed_mae": 2.6577534012512025,
+        "reported_mae": 2.657753,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 2.738546989178303e-07,
+        "arm": "rot5__ridge",
+        "fold_seed": 2,
+        "outer_fold": 0,
+        "replayed_mae": 2.900907273854699,
+        "reported_mae": 2.900907,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 2.965983556535434e-07,
+        "arm": "rot5__ridge",
+        "fold_seed": 2,
+        "outer_fold": 0,
+        "replayed_mae": 2.642564703401644,
+        "reported_mae": 2.642565,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 1.0575371511833964e-07,
+        "arm": "rot5__mlp_S",
+        "fold_seed": 2,
+        "outer_fold": 0,
+        "replayed_mae": 3.044288105753715,
+        "reported_mae": 3.044288,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 2.6078541859320126e-07,
+        "arm": "rot5__mlp_S",
+        "fold_seed": 2,
+        "outer_fold": 0,
+        "replayed_mae": 2.6419022607854186,
+        "reported_mae": 2.641902,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 9.185446980808365e-08,
+        "arm": "rot5__gcn_S",
+        "fold_seed": 2,
+        "outer_fold": 0,
+        "replayed_mae": 3.06208209185447,
+        "reported_mae": 3.062082,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 6.198829138881479e-08,
+        "arm": "rot5__gcn_S",
+        "fold_seed": 2,
+        "outer_fold": 0,
+        "replayed_mae": 2.8776390619882912,
+        "reported_mae": 2.877639,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 4.927986552161201e-08,
+        "arm": "rot5__gcn_rewired_S",
+        "fold_seed": 2,
+        "outer_fold": 0,
+        "replayed_mae": 3.1337080492798655,
+        "reported_mae": 3.133708,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 4.310569563514832e-07,
+        "arm": "rot5__gcn_rewired_S",
+        "fold_seed": 2,
+        "outer_fold": 0,
+        "replayed_mae": 2.7958045689430437,
+        "reported_mae": 2.795805,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 1.269208769194563e-07,
+        "arm": "rot5__gcn_er_S",
+        "fold_seed": 2,
+        "outer_fold": 0,
+        "replayed_mae": 3.249335126920877,
+        "reported_mae": 3.249335,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 3.446561436248885e-08,
+        "arm": "rot5__gcn_er_S",
+        "fold_seed": 2,
+        "outer_fold": 0,
+        "replayed_mae": 2.7865520344656143,
+        "reported_mae": 2.786552,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 1.5128840358258344e-07,
+        "arm": "rot5__gcn_empty_S",
+        "fold_seed": 2,
+        "outer_fold": 0,
+        "replayed_mae": 3.3199488487115962,
+        "reported_mae": 3.319949,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 4.3902991686550763e-07,
+        "arm": "rot5__gcn_empty_S",
+        "fold_seed": 2,
+        "outer_fold": 0,
+        "replayed_mae": 2.911614439029917,
+        "reported_mae": 2.911614,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 2.793551483470935e-07,
+        "arm": "rot5_blend50__enet_plus_ridge",
+        "fold_seed": 2,
+        "outer_fold": 0,
+        "replayed_mae": 2.7886052793551483,
+        "reported_mae": 2.788605,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 2.7348939468652134e-07,
+        "arm": "rot5_blend50__enet_plus_ridge",
+        "fold_seed": 2,
+        "outer_fold": 0,
+        "replayed_mae": 2.5790017265106053,
+        "reported_mae": 2.579002,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 1.193813718991521e-07,
+        "arm": "rot5_blend50__enet_plus_mlp_S",
+        "fold_seed": 2,
+        "outer_fold": 0,
+        "replayed_mae": 2.864048119381372,
+        "reported_mae": 2.864048,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 8.449696498047388e-09,
+        "arm": "rot5_blend50__enet_plus_mlp_S",
+        "fold_seed": 2,
+        "outer_fold": 0,
+        "replayed_mae": 2.6074340084496965,
+        "reported_mae": 2.607434,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 4.642670514698466e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_S",
+        "fold_seed": 2,
+        "outer_fold": 0,
+        "replayed_mae": 2.8637785357329486,
+        "reported_mae": 2.863779,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 4.759003711107823e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_S",
+        "fold_seed": 2,
+        "outer_fold": 0,
+        "replayed_mae": 2.714626475900371,
+        "reported_mae": 2.714626,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 2.642487575421626e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_rewired_S",
+        "fold_seed": 2,
+        "outer_fold": 0,
+        "replayed_mae": 2.9077287357512422,
+        "reported_mae": 2.907729,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 3.0605710854558765e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_rewired_S",
+        "fold_seed": 2,
+        "outer_fold": 0,
+        "replayed_mae": 2.6841593060571087,
+        "reported_mae": 2.684159,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 1.470952257776048e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_er_S",
+        "fold_seed": 2,
+        "outer_fold": 0,
+        "replayed_mae": 2.9510821470952258,
+        "reported_mae": 2.951082,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 1.9176020016331563e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_er_S",
+        "fold_seed": 2,
+        "outer_fold": 0,
+        "replayed_mae": 2.6798218082398,
+        "reported_mae": 2.679822,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 4.7069952202605236e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_empty_S",
+        "fold_seed": 2,
+        "outer_fold": 0,
+        "replayed_mae": 2.991503470699522,
+        "reported_mae": 2.991503,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 4.827982369448591e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_empty_S",
+        "fold_seed": 2,
+        "outer_fold": 0,
+        "replayed_mae": 2.729035517201763,
+        "reported_mae": 2.729036,
+        "scale": "score_pooled_mae"
+      }
+    ],
+    "n_scoring_cohorts": 5,
+    "outer_fold": 0,
+    "status": "passed",
+    "validation": {
+      "metrics_replayed": true,
+      "n_component_models": 35,
+      "n_ensemble_arms": 13,
+      "n_rotations": 5,
+      "n_scoring_samples": 870
+    }
+  },
+  {
+    "directory": "/home/anna_intercellular_ai/DBDS/agent_exchange/run_artifacts/codex_rotations_20261208_80d67af/collected/worker2_rotation_s2f1/results/support_tune_blend_ac_rotations_codex_20261208_s2f1",
+    "done_sha256": "a31d42080731fe648589424515f43ed0c5b70b4620a80f11bbba10e45d714f21",
+    "file_sha256": {
+      "config.json": "e8c9a68729de0f45aa8d621ad1e7a17446bcdf770d8b061cb68de3ba74910baa",
+      "rotation5_component_predictions_sc.csv.gz": "491a8b4080006d064b4349df2b8018823005e7628be2eaa26ed1f85ef966e029",
+      "rotation5_predictions_sc.csv.gz": "ef0fd11de836ec2dea18bbf03c06cef7740a456eace219521e38f2da704fb574",
+      "rotation5_provenance.json": "428b5c24d5f78113b9bc034d4d2e08e312dab550e5ed945d93251968867aed75",
+      "rotation5_units.csv": "13ca8f7357d1f6e92a189d32df63c502e6270a6bb50de6a7202a101e08a827bf"
+    },
+    "fold_seed": 2,
+    "input_identity": {
+      "cpg_order_sha256": "99f30e623619f87b8de6e670e29835c2712ffb0840c9099af213231c2006a6bd",
+      "dependencies": {
+        "networkx": "3.6.1",
+        "numpy": "2.4.6",
+        "pandas": "2.3.3",
+        "scikit-learn": "1.7.2",
+        "scipy": "1.17.1",
+        "torch": "2.14.1+cu130",
+        "torch-geometric": "2.8.0.post1"
+      },
+      "matrix_shape": [
+        7418,
+        180335
+      ],
+      "python": "3.11.18 (main, Oct 26 2026, 14:05:07) [Clang 23.1.3 ]",
+      "sample_metadata_sha256": "ed81fbe2690ebeb23a50a4914dc2895e07701902df25c76b062d97af4e7cbdee"
+    },
+    "limitations": "Exploratory inner scoring groups; outer-test predictions are not evaluated. Units and rotations overlap, so SDs and wins are descriptive, not independent-replicate inference. This replays exported predictions, arithmetic, and declared provenance; it does not refit models, reconstruct preprocessing or raw-data splits, or authenticate execution history. Input transport/collection approval must be attached separately by the reviewing operator. Pinned source hashes attest agreement of declared identities, not that those bytes executed.",
+    "metrics": [
+      {
+        "absolute_replay_difference": 4.2829249125020397e-07,
+        "arm": "rot5__enet",
+        "fold_seed": 2,
+        "outer_fold": 1,
+        "replayed_mae": 3.0279695717075086,
+        "reported_mae": 3.02797,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 4.480866357958746e-07,
+        "arm": "rot5__enet",
+        "fold_seed": 2,
+        "outer_fold": 1,
+        "replayed_mae": 3.1402564480866357,
+        "reported_mae": 3.140256,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 1.7738247315435274e-08,
+        "arm": "rot5__ridge",
+        "fold_seed": 2,
+        "outer_fold": 1,
+        "replayed_mae": 2.9883229822617525,
+        "reported_mae": 2.988323,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 4.646409275110841e-07,
+        "arm": "rot5__ridge",
+        "fold_seed": 2,
+        "outer_fold": 1,
+        "replayed_mae": 3.1696394646409276,
+        "reported_mae": 3.169639,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 4.214432056670603e-07,
+        "arm": "rot5__mlp_S",
+        "fold_seed": 2,
+        "outer_fold": 1,
+        "replayed_mae": 2.9659594214432055,
+        "reported_mae": 2.965959,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 1.1969966351443873e-07,
+        "arm": "rot5__mlp_S",
+        "fold_seed": 2,
+        "outer_fold": 1,
+        "replayed_mae": 3.3209628803003364,
+        "reported_mae": 3.320963,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 8.885122859680905e-08,
+        "arm": "rot5__gcn_S",
+        "fold_seed": 2,
+        "outer_fold": 1,
+        "replayed_mae": 2.9412470888512288,
+        "reported_mae": 2.941247,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 9.20421783234815e-08,
+        "arm": "rot5__gcn_S",
+        "fold_seed": 2,
+        "outer_fold": 1,
+        "replayed_mae": 3.0501119079578216,
+        "reported_mae": 3.050112,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 4.5550983296394065e-07,
+        "arm": "rot5__gcn_rewired_S",
+        "fold_seed": 2,
+        "outer_fold": 1,
+        "replayed_mae": 2.7934035444901673,
+        "reported_mae": 2.793404,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 2.5051408814036336e-07,
+        "arm": "rot5__gcn_rewired_S",
+        "fold_seed": 2,
+        "outer_fold": 1,
+        "replayed_mae": 2.940277250514088,
+        "reported_mae": 2.940277,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 3.6836719408128715e-07,
+        "arm": "rot5__gcn_er_S",
+        "fold_seed": 2,
+        "outer_fold": 1,
+        "replayed_mae": 2.972302631632806,
+        "reported_mae": 2.972303,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 1.9431109787859668e-07,
+        "arm": "rot5__gcn_er_S",
+        "fold_seed": 2,
+        "outer_fold": 1,
+        "replayed_mae": 3.127130805688902,
+        "reported_mae": 3.127131,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 4.1978163567435445e-07,
+        "arm": "rot5__gcn_empty_S",
+        "fold_seed": 2,
+        "outer_fold": 1,
+        "replayed_mae": 2.8908565802183643,
+        "reported_mae": 2.890857,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 1.923331924835736e-07,
+        "arm": "rot5__gcn_empty_S",
+        "fold_seed": 2,
+        "outer_fold": 1,
+        "replayed_mae": 3.0320088076668075,
+        "reported_mae": 3.032009,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 4.0161421122064667e-07,
+        "arm": "rot5_blend50__enet_plus_ridge",
+        "fold_seed": 2,
+        "outer_fold": 1,
+        "replayed_mae": 2.9572355983857888,
+        "reported_mae": 2.957236,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 4.2075899475690903e-07,
+        "arm": "rot5_blend50__enet_plus_ridge",
+        "fold_seed": 2,
+        "outer_fold": 1,
+        "replayed_mae": 3.1038364207589946,
+        "reported_mae": 3.103836,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 1.7176192557144532e-07,
+        "arm": "rot5_blend50__enet_plus_mlp_S",
+        "fold_seed": 2,
+        "outer_fold": 1,
+        "replayed_mae": 2.942028828238074,
+        "reported_mae": 2.942029,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 8.721547262169338e-08,
+        "arm": "rot5_blend50__enet_plus_mlp_S",
+        "fold_seed": 2,
+        "outer_fold": 1,
+        "replayed_mae": 3.1617850872154727,
+        "reported_mae": 3.161785,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 2.0349086593540733e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_S",
+        "fold_seed": 2,
+        "outer_fold": 1,
+        "replayed_mae": 2.9114372034908658,
+        "reported_mae": 2.911437,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 1.77207519325151e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_S",
+        "fold_seed": 2,
+        "outer_fold": 1,
+        "replayed_mae": 3.042502177207519,
+        "reported_mae": 3.042502,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 3.544577711345198e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_rewired_S",
+        "fold_seed": 2,
+        "outer_fold": 1,
+        "replayed_mae": 2.788264354457771,
+        "reported_mae": 2.788264,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 1.294084732705869e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_rewired_S",
+        "fold_seed": 2,
+        "outer_fold": 1,
+        "replayed_mae": 2.9845851294084733,
+        "reported_mae": 2.984585,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 3.580211016540602e-08,
+        "arm": "rot5_blend50__enet_plus_gcn_er_S",
+        "fold_seed": 2,
+        "outer_fold": 1,
+        "replayed_mae": 2.92909796419789,
+        "reported_mae": 2.929098,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 4.2086715046352197e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_er_S",
+        "fold_seed": 2,
+        "outer_fold": 1,
+        "replayed_mae": 3.0592565791328497,
+        "reported_mae": 3.059257,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 2.925974338374715e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_empty_S",
+        "fold_seed": 2,
+        "outer_fold": 1,
+        "replayed_mae": 2.883606707402566,
+        "reported_mae": 2.883607,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 3.4695783801552693e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_empty_S",
+        "fold_seed": 2,
+        "outer_fold": 1,
+        "replayed_mae": 3.030283346957838,
+        "reported_mae": 3.030283,
+        "scale": "score_pooled_mae"
+      }
+    ],
+    "n_scoring_cohorts": 5,
+    "outer_fold": 1,
+    "status": "passed",
+    "validation": {
+      "metrics_replayed": true,
+      "n_component_models": 35,
+      "n_ensemble_arms": 13,
+      "n_rotations": 5,
+      "n_scoring_samples": 1207
+    }
+  },
+  {
+    "directory": "/home/anna_intercellular_ai/DBDS/agent_exchange/run_artifacts/codex_rotations_20261208_80d67af/collected/worker2_rotation_s2f2/results/support_tune_blend_ac_rotations_codex_20261208_s2f2",
+    "done_sha256": "e3ff9b86d59a4b3c402b384dfc6255b05d97b6cc8471fdb336fa7d0c54fa5f91",
+    "file_sha256": {
+      "config.json": "ed33fcc5bfbdbbad5f5707866ad38faa0e6b2b32005882f0de0673f0d49cb995",
+      "rotation5_component_predictions_sc.csv.gz": "a809f78575592e10039f7f7e1c82280d81787b477ed4e898d461b15d78147ed6",
+      "rotation5_predictions_sc.csv.gz": "96d2a3fa053ea80a90b9ba54712cc7b6e0e5ee177b1083b6f52e6667ac9c5c96",
+      "rotation5_provenance.json": "08496882a7fcd02e7b7fe8261830fe9c663c67c8cd64131cbefcbd9951224f36",
+      "rotation5_units.csv": "a59078393836f66065d0e33501bcf018d63d3cd15ab51f962f02a1681000af27"
+    },
+    "fold_seed": 2,
+    "input_identity": {
+      "cpg_order_sha256": "99f30e623619f87b8de6e670e29835c2712ffb0840c9099af213231c2006a6bd",
+      "dependencies": {
+        "networkx": "3.6.1",
+        "numpy": "2.4.6",
+        "pandas": "2.3.3",
+        "scikit-learn": "1.7.2",
+        "scipy": "1.17.1",
+        "torch": "2.14.1+cu130",
+        "torch-geometric": "2.8.0.post1"
+      },
+      "matrix_shape": [
+        7418,
+        180335
+      ],
+      "python": "3.11.18 (main, Oct 26 2026, 14:05:07) [Clang 23.1.3 ]",
+      "sample_metadata_sha256": "ed81fbe2690ebeb23a50a4914dc2895e07701902df25c76b062d97af4e7cbdee"
+    },
+    "limitations": "Exploratory inner scoring groups; outer-test predictions are not evaluated. Units and rotations overlap, so SDs and wins are descriptive, not independent-replicate inference. This replays exported predictions, arithmetic, and declared provenance; it does not refit models, reconstruct preprocessing or raw-data splits, or authenticate execution history. Input transport/collection approval must be attached separately by the reviewing operator. Pinned source hashes attest agreement of declared identities, not that those bytes executed.",
+    "metrics": [
+      {
+        "absolute_replay_difference": 4.3779015923561815e-07,
+        "arm": "rot5__enet",
+        "fold_seed": 2,
+        "outer_fold": 2,
+        "replayed_mae": 2.2259705622098407,
+        "reported_mae": 2.225971,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 4.3779015923561815e-07,
+        "arm": "rot5__enet",
+        "fold_seed": 2,
+        "outer_fold": 2,
+        "replayed_mae": 2.2259705622098407,
+        "reported_mae": 2.225971,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 1.9851722488084533e-08,
+        "arm": "rot5__ridge",
+        "fold_seed": 2,
+        "outer_fold": 2,
+        "replayed_mae": 2.4470450198517226,
+        "reported_mae": 2.447045,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 1.9851722488084533e-08,
+        "arm": "rot5__ridge",
+        "fold_seed": 2,
+        "outer_fold": 2,
+        "replayed_mae": 2.4470450198517226,
+        "reported_mae": 2.447045,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 3.1655269472352643e-07,
+        "arm": "rot5__mlp_S",
+        "fold_seed": 2,
+        "outer_fold": 2,
+        "replayed_mae": 1.8839656834473053,
+        "reported_mae": 1.883966,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 3.1655269472352643e-07,
+        "arm": "rot5__mlp_S",
+        "fold_seed": 2,
+        "outer_fold": 2,
+        "replayed_mae": 1.8839656834473053,
+        "reported_mae": 1.883966,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 4.6386004592946506e-07,
+        "arm": "rot5__gcn_S",
+        "fold_seed": 2,
+        "outer_fold": 2,
+        "replayed_mae": 2.3153255361399543,
+        "reported_mae": 2.315326,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 4.6386004592946506e-07,
+        "arm": "rot5__gcn_S",
+        "fold_seed": 2,
+        "outer_fold": 2,
+        "replayed_mae": 2.3153255361399543,
+        "reported_mae": 2.315326,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 3.5762315686582724e-07,
+        "arm": "rot5__gcn_rewired_S",
+        "fold_seed": 2,
+        "outer_fold": 2,
+        "replayed_mae": 2.313630642376843,
+        "reported_mae": 2.313631,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 3.5762315686582724e-07,
+        "arm": "rot5__gcn_rewired_S",
+        "fold_seed": 2,
+        "outer_fold": 2,
+        "replayed_mae": 2.313630642376843,
+        "reported_mae": 2.313631,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 5.9082682746236515e-08,
+        "arm": "rot5__gcn_er_S",
+        "fold_seed": 2,
+        "outer_fold": 2,
+        "replayed_mae": 2.063079940917317,
+        "reported_mae": 2.06308,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 5.9082682746236515e-08,
+        "arm": "rot5__gcn_er_S",
+        "fold_seed": 2,
+        "outer_fold": 2,
+        "replayed_mae": 2.063079940917317,
+        "reported_mae": 2.06308,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 2.7609299424469214e-07,
+        "arm": "rot5__gcn_empty_S",
+        "fold_seed": 2,
+        "outer_fold": 2,
+        "replayed_mae": 2.0821497239070057,
+        "reported_mae": 2.08215,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 2.7609299424469214e-07,
+        "arm": "rot5__gcn_empty_S",
+        "fold_seed": 2,
+        "outer_fold": 2,
+        "replayed_mae": 2.0821497239070057,
+        "reported_mae": 2.08215,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 2.6639798544891846e-07,
+        "arm": "rot5_blend50__enet_plus_ridge",
+        "fold_seed": 2,
+        "outer_fold": 2,
+        "replayed_mae": 2.3022172663979856,
+        "reported_mae": 2.302217,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 2.6639798544891846e-07,
+        "arm": "rot5_blend50__enet_plus_ridge",
+        "fold_seed": 2,
+        "outer_fold": 2,
+        "replayed_mae": 2.3022172663979856,
+        "reported_mae": 2.302217,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 3.0749069068747303e-07,
+        "arm": "rot5_blend50__enet_plus_mlp_S",
+        "fold_seed": 2,
+        "outer_fold": 2,
+        "replayed_mae": 2.0077276925093095,
+        "reported_mae": 2.007728,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 3.0749069068747303e-07,
+        "arm": "rot5_blend50__enet_plus_mlp_S",
+        "fold_seed": 2,
+        "outer_fold": 2,
+        "replayed_mae": 2.0077276925093095,
+        "reported_mae": 2.007728,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 3.3530213983112844e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_S",
+        "fold_seed": 2,
+        "outer_fold": 2,
+        "replayed_mae": 2.03242933530214,
+        "reported_mae": 2.032429,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 3.3530213983112844e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_S",
+        "fold_seed": 2,
+        "outer_fold": 2,
+        "replayed_mae": 2.03242933530214,
+        "reported_mae": 2.032429,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 4.670273812124037e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_rewired_S",
+        "fold_seed": 2,
+        "outer_fold": 2,
+        "replayed_mae": 2.105302467027381,
+        "reported_mae": 2.105302,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 4.670273812124037e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_rewired_S",
+        "fold_seed": 2,
+        "outer_fold": 2,
+        "replayed_mae": 2.105302467027381,
+        "reported_mae": 2.105302,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 9.541940526602843e-08,
+        "arm": "rot5_blend50__enet_plus_gcn_er_S",
+        "fold_seed": 2,
+        "outer_fold": 2,
+        "replayed_mae": 2.1274619045805947,
+        "reported_mae": 2.127462,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 9.541940526602843e-08,
+        "arm": "rot5_blend50__enet_plus_gcn_er_S",
+        "fold_seed": 2,
+        "outer_fold": 2,
+        "replayed_mae": 2.1274619045805947,
+        "reported_mae": 2.127462,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 1.8449262428887891e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_empty_S",
+        "fold_seed": 2,
+        "outer_fold": 2,
+        "replayed_mae": 2.123677184492624,
+        "reported_mae": 2.123677,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 1.8449262428887891e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_empty_S",
+        "fold_seed": 2,
+        "outer_fold": 2,
+        "replayed_mae": 2.123677184492624,
+        "reported_mae": 2.123677,
+        "scale": "score_pooled_mae"
+      }
+    ],
+    "n_scoring_cohorts": 1,
+    "outer_fold": 2,
+    "status": "passed",
+    "validation": {
+      "metrics_replayed": true,
+      "n_component_models": 35,
+      "n_ensemble_arms": 13,
+      "n_rotations": 5,
+      "n_scoring_samples": 1024
+    }
+  },
+  {
+    "directory": "/home/anna_intercellular_ai/DBDS/agent_exchange/run_artifacts/codex_rotations_20261208_80d67af/collected/worker2_rotation_s2f3/results/support_tune_blend_ac_rotations_codex_20261208_s2f3",
+    "done_sha256": "3b040f6c60c11e3a292a7486dd3b138f70280b3bf533a3cc180c7bec40d42ea7",
+    "file_sha256": {
+      "config.json": "9cf9506aca22a52c2e3f87e89029fa8bd549d4bf181e1a1f617980cd4bd4e30e",
+      "rotation5_component_predictions_sc.csv.gz": "1a4941cf03a17c259c79f598c0e7888bb080a6899cbf3ed8cf1859d42006f3c5",
+      "rotation5_predictions_sc.csv.gz": "560d2afd48e68b7540108e3d23c9b89aa4b5a873e78511a971cacd1d4bf4396f",
+      "rotation5_provenance.json": "a58cd71e1eea2f6b2ac6f03e4c4208c44e67e19c5485f7f1b4330313bd4bb5f2",
+      "rotation5_units.csv": "841f07a0d7009f8e52adc64faa5ba1dff62314308b7b4921899e621693996366"
+    },
+    "fold_seed": 2,
+    "input_identity": {
+      "cpg_order_sha256": "99f30e623619f87b8de6e670e29835c2712ffb0840c9099af213231c2006a6bd",
+      "dependencies": {
+        "networkx": "3.6.1",
+        "numpy": "2.4.6",
+        "pandas": "2.3.3",
+        "scikit-learn": "1.7.2",
+        "scipy": "1.17.1",
+        "torch": "2.14.1+cu130",
+        "torch-geometric": "2.8.0.post1"
+      },
+      "matrix_shape": [
+        7418,
+        180335
+      ],
+      "python": "3.11.18 (main, Oct 26 2026, 14:05:07) [Clang 23.1.3 ]",
+      "sample_metadata_sha256": "ed81fbe2690ebeb23a50a4914dc2895e07701902df25c76b062d97af4e7cbdee"
+    },
+    "limitations": "Exploratory inner scoring groups; outer-test predictions are not evaluated. Units and rotations overlap, so SDs and wins are descriptive, not independent-replicate inference. This replays exported predictions, arithmetic, and declared provenance; it does not refit models, reconstruct preprocessing or raw-data splits, or authenticate execution history. Input transport/collection approval must be attached separately by the reviewing operator. Pinned source hashes attest agreement of declared identities, not that those bytes executed.",
+    "metrics": [
+      {
+        "absolute_replay_difference": 2.870643518448901e-07,
+        "arm": "rot5__enet",
+        "fold_seed": 2,
+        "outer_fold": 3,
+        "replayed_mae": 3.0546962870643517,
+        "reported_mae": 3.054696,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 1.72303940004781e-08,
+        "arm": "rot5__enet",
+        "fold_seed": 2,
+        "outer_fold": 3,
+        "replayed_mae": 3.288841017230394,
+        "reported_mae": 3.288841,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 2.3007777905093008e-08,
+        "arm": "rot5__ridge",
+        "fold_seed": 2,
+        "outer_fold": 3,
+        "replayed_mae": 3.700526976992222,
+        "reported_mae": 3.700527,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 1.2618400502262261e-07,
+        "arm": "rot5__ridge",
+        "fold_seed": 2,
+        "outer_fold": 3,
+        "replayed_mae": 3.655907873815995,
+        "reported_mae": 3.655908,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 3.4451590513739916e-07,
+        "arm": "rot5__mlp_S",
+        "fold_seed": 2,
+        "outer_fold": 3,
+        "replayed_mae": 3.0179263445159052,
+        "reported_mae": 3.017926,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 3.3048744674246677e-07,
+        "arm": "rot5__mlp_S",
+        "fold_seed": 2,
+        "outer_fold": 3,
+        "replayed_mae": 3.2980986695125534,
+        "reported_mae": 3.298099,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 3.207419649875476e-07,
+        "arm": "rot5__gcn_S",
+        "fold_seed": 2,
+        "outer_fold": 3,
+        "replayed_mae": 2.737841679258035,
+        "reported_mae": 2.737842,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 2.2984377512358378e-08,
+        "arm": "rot5__gcn_S",
+        "fold_seed": 2,
+        "outer_fold": 3,
+        "replayed_mae": 3.1000979770156225,
+        "reported_mae": 3.100098,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 3.9799841911047906e-07,
+        "arm": "rot5__gcn_rewired_S",
+        "fold_seed": 2,
+        "outer_fold": 3,
+        "replayed_mae": 2.933013602001581,
+        "reported_mae": 2.933014,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 2.2061523496930135e-07,
+        "arm": "rot5__gcn_rewired_S",
+        "fold_seed": 2,
+        "outer_fold": 3,
+        "replayed_mae": 3.235007220615235,
+        "reported_mae": 3.235007,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 3.908833239307796e-07,
+        "arm": "rot5__gcn_er_S",
+        "fold_seed": 2,
+        "outer_fold": 3,
+        "replayed_mae": 2.900488609116676,
+        "reported_mae": 2.900489,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 3.609817968985851e-07,
+        "arm": "rot5__gcn_er_S",
+        "fold_seed": 2,
+        "outer_fold": 3,
+        "replayed_mae": 3.202700360981797,
+        "reported_mae": 3.2027,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 1.0474630807166818e-07,
+        "arm": "rot5__gcn_empty_S",
+        "fold_seed": 2,
+        "outer_fold": 3,
+        "replayed_mae": 3.025384895253692,
+        "reported_mae": 3.025385,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 2.665585974170881e-08,
+        "arm": "rot5__gcn_empty_S",
+        "fold_seed": 2,
+        "outer_fold": 3,
+        "replayed_mae": 3.3264799733441404,
+        "reported_mae": 3.32648,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 7.992096051623321e-08,
+        "arm": "rot5_blend50__enet_plus_ridge",
+        "fold_seed": 2,
+        "outer_fold": 3,
+        "replayed_mae": 3.3123340799209604,
+        "reported_mae": 3.312334,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 2.965004304300578e-07,
+        "arm": "rot5_blend50__enet_plus_ridge",
+        "fold_seed": 2,
+        "outer_fold": 3,
+        "replayed_mae": 3.4066572965004305,
+        "reported_mae": 3.406657,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 3.07935306587126e-07,
+        "arm": "rot5_blend50__enet_plus_mlp_S",
+        "fold_seed": 2,
+        "outer_fold": 3,
+        "replayed_mae": 2.9963716920646934,
+        "reported_mae": 2.996372,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 4.1514476967208225e-07,
+        "arm": "rot5_blend50__enet_plus_mlp_S",
+        "fold_seed": 2,
+        "outer_fold": 3,
+        "replayed_mae": 3.2513125848552304,
+        "reported_mae": 3.251313,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 3.31761088823157e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_S",
+        "fold_seed": 2,
+        "outer_fold": 3,
+        "replayed_mae": 2.848662331761089,
+        "reported_mae": 2.848662,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 2.642195284785487e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_S",
+        "fold_seed": 2,
+        "outer_fold": 3,
+        "replayed_mae": 3.1432782642195285,
+        "reported_mae": 3.143278,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 1.753641281077023e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_rewired_S",
+        "fold_seed": 2,
+        "outer_fold": 3,
+        "replayed_mae": 2.976998824635872,
+        "reported_mae": 2.976999,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 1.9773064119377182e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_rewired_S",
+        "fold_seed": 2,
+        "outer_fold": 3,
+        "replayed_mae": 3.2418961977306413,
+        "reported_mae": 3.241896,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 2.755496102402333e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_er_S",
+        "fold_seed": 2,
+        "outer_fold": 3,
+        "replayed_mae": 2.9508122755496102,
+        "reported_mae": 2.950812,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 4.405528875039977e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_er_S",
+        "fold_seed": 2,
+        "outer_fold": 3,
+        "replayed_mae": 3.2161635594471125,
+        "reported_mae": 3.216164,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 3.988968400037152e-08,
+        "arm": "rot5_blend50__enet_plus_gcn_empty_S",
+        "fold_seed": 2,
+        "outer_fold": 3,
+        "replayed_mae": 2.987327960110316,
+        "reported_mae": 2.987328,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 2.941866723560338e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_empty_S",
+        "fold_seed": 2,
+        "outer_fold": 3,
+        "replayed_mae": 3.2284137058133275,
+        "reported_mae": 3.228414,
+        "scale": "score_pooled_mae"
+      }
+    ],
+    "n_scoring_cohorts": 8,
+    "outer_fold": 3,
+    "status": "passed",
+    "validation": {
+      "metrics_replayed": true,
+      "n_component_models": 35,
+      "n_ensemble_arms": 13,
+      "n_rotations": 5,
+      "n_scoring_samples": 769
+    }
+  },
+  {
+    "directory": "/home/anna_intercellular_ai/DBDS/agent_exchange/run_artifacts/codex_rotations_20261208_80d67af/collected/worker2_rotation_s2f4/results/support_tune_blend_ac_rotations_codex_20261208_s2f4",
+    "done_sha256": "f4794c896bf18822412e1a24dc745dd5c48d7f2b1a4fdb500433e2d974abad53",
+    "file_sha256": {
+      "config.json": "2d5f10ac378afd6048fa45c59fb6a9183abbed07a1f5e781d73dd0987f5d495b",
+      "rotation5_component_predictions_sc.csv.gz": "6826f4d36a0907bb2af9600dd7c25f22d88d12d32c656c688d752946c733bdc3",
+      "rotation5_predictions_sc.csv.gz": "19f66276ec5d42abc8df0b31eedc137b89abf2cba25211de88da7e51128e4011",
+      "rotation5_provenance.json": "f33e9f303d5c3305935309945dbfd123517f0e43859b8c845f90ab9de4cf524a",
+      "rotation5_units.csv": "cdea4b966d33d5c7277e6c225bbe53a359f2fb3c5367c4dba0bceb2775e93b9e"
+    },
+    "fold_seed": 2,
+    "input_identity": {
+      "cpg_order_sha256": "99f30e623619f87b8de6e670e29835c2712ffb0840c9099af213231c2006a6bd",
+      "dependencies": {
+        "networkx": "3.6.1",
+        "numpy": "2.4.6",
+        "pandas": "2.3.3",
+        "scikit-learn": "1.7.2",
+        "scipy": "1.17.1",
+        "torch": "2.14.1+cu130",
+        "torch-geometric": "2.8.0.post1"
+      },
+      "matrix_shape": [
+        7418,
+        180335
+      ],
+      "python": "3.11.18 (main, Oct 26 2026, 14:05:07) [Clang 23.1.3 ]",
+      "sample_metadata_sha256": "ed81fbe2690ebeb23a50a4914dc2895e07701902df25c76b062d97af4e7cbdee"
+    },
+    "limitations": "Exploratory inner scoring groups; outer-test predictions are not evaluated. Units and rotations overlap, so SDs and wins are descriptive, not independent-replicate inference. This replays exported predictions, arithmetic, and declared provenance; it does not refit models, reconstruct preprocessing or raw-data splits, or authenticate execution history. Input transport/collection approval must be attached separately by the reviewing operator. Pinned source hashes attest agreement of declared identities, not that those bytes executed.",
+    "metrics": [
+      {
+        "absolute_replay_difference": 2.420383933277037e-07,
+        "arm": "rot5__enet",
+        "fold_seed": 2,
+        "outer_fold": 4,
+        "replayed_mae": 3.5550777579616066,
+        "reported_mae": 3.555078,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 3.989980514873537e-07,
+        "arm": "rot5__enet",
+        "fold_seed": 2,
+        "outer_fold": 4,
+        "replayed_mae": 3.6958283989980516,
+        "reported_mae": 3.695828,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 1.4601572306816024e-07,
+        "arm": "rot5__ridge",
+        "fold_seed": 2,
+        "outer_fold": 4,
+        "replayed_mae": 3.848336853984277,
+        "reported_mae": 3.848337,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 2.7549722858566383e-07,
+        "arm": "rot5__ridge",
+        "fold_seed": 2,
+        "outer_fold": 4,
+        "replayed_mae": 3.8384257245027715,
+        "reported_mae": 3.838426,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 1.42717949014326e-07,
+        "arm": "rot5__mlp_S",
+        "fold_seed": 2,
+        "outer_fold": 4,
+        "replayed_mae": 3.375708142717949,
+        "reported_mae": 3.375708,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 2.1377129844069032e-07,
+        "arm": "rot5__mlp_S",
+        "fold_seed": 2,
+        "outer_fold": 4,
+        "replayed_mae": 3.5126537862287015,
+        "reported_mae": 3.512654,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 2.9500943909965827e-08,
+        "arm": "rot5__gcn_S",
+        "fold_seed": 2,
+        "outer_fold": 4,
+        "replayed_mae": 3.381827970499056,
+        "reported_mae": 3.381828,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 3.4141866223080797e-07,
+        "arm": "rot5__gcn_S",
+        "fold_seed": 2,
+        "outer_fold": 4,
+        "replayed_mae": 3.5488783414186624,
+        "reported_mae": 3.548878,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 1.524703923116988e-07,
+        "arm": "rot5__gcn_rewired_S",
+        "fold_seed": 2,
+        "outer_fold": 4,
+        "replayed_mae": 3.4745701524703922,
+        "reported_mae": 3.47457,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 3.0462543687548305e-07,
+        "arm": "rot5__gcn_rewired_S",
+        "fold_seed": 2,
+        "outer_fold": 4,
+        "replayed_mae": 3.688923695374563,
+        "reported_mae": 3.688924,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 1.5690274723922926e-07,
+        "arm": "rot5__gcn_er_S",
+        "fold_seed": 2,
+        "outer_fold": 4,
+        "replayed_mae": 3.6149361569027474,
+        "reported_mae": 3.614936,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 4.564663433903604e-07,
+        "arm": "rot5__gcn_er_S",
+        "fold_seed": 2,
+        "outer_fold": 4,
+        "replayed_mae": 3.6821364564663432,
+        "reported_mae": 3.682136,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 1.0377991754850768e-07,
+        "arm": "rot5__gcn_empty_S",
+        "fold_seed": 2,
+        "outer_fold": 4,
+        "replayed_mae": 3.4275421037799174,
+        "reported_mae": 3.427542,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 4.5461681397185316e-07,
+        "arm": "rot5__gcn_empty_S",
+        "fold_seed": 2,
+        "outer_fold": 4,
+        "replayed_mae": 3.657232454616814,
+        "reported_mae": 3.657232,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 6.937207031043613e-08,
+        "arm": "rot5_blend50__enet_plus_ridge",
+        "fold_seed": 2,
+        "outer_fold": 4,
+        "replayed_mae": 3.6505340693720703,
+        "reported_mae": 3.650534,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 4.3815301165039955e-08,
+        "arm": "rot5_blend50__enet_plus_ridge",
+        "fold_seed": 2,
+        "outer_fold": 4,
+        "replayed_mae": 3.7194069561846987,
+        "reported_mae": 3.719407,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 4.556280615020114e-07,
+        "arm": "rot5_blend50__enet_plus_mlp_S",
+        "fold_seed": 2,
+        "outer_fold": 4,
+        "replayed_mae": 3.4104005443719383,
+        "reported_mae": 3.410401,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 3.52576683404493e-07,
+        "arm": "rot5_blend50__enet_plus_mlp_S",
+        "fold_seed": 2,
+        "outer_fold": 4,
+        "replayed_mae": 3.5557606474233165,
+        "reported_mae": 3.555761,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 2.279832926888048e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_S",
+        "fold_seed": 2,
+        "outer_fold": 4,
+        "replayed_mae": 3.3998957720167073,
+        "reported_mae": 3.399896,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 2.117241852950258e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_S",
+        "fold_seed": 2,
+        "outer_fold": 4,
+        "replayed_mae": 3.5362952117241853,
+        "reported_mae": 3.536295,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 6.568395827244444e-08,
+        "arm": "rot5_blend50__enet_plus_gcn_rewired_S",
+        "fold_seed": 2,
+        "outer_fold": 4,
+        "replayed_mae": 3.445108065683958,
+        "reported_mae": 3.445108,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 1.7838545085524515e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_rewired_S",
+        "fold_seed": 2,
+        "outer_fold": 4,
+        "replayed_mae": 3.6063941783854507,
+        "reported_mae": 3.606394,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 8.372366622211302e-08,
+        "arm": "rot5_blend50__enet_plus_gcn_er_S",
+        "fold_seed": 2,
+        "outer_fold": 4,
+        "replayed_mae": 3.514297916276334,
+        "reported_mae": 3.514298,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 3.9124166928417026e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_er_S",
+        "fold_seed": 2,
+        "outer_fold": 4,
+        "replayed_mae": 3.6306973912416693,
+        "reported_mae": 3.630697,
+        "scale": "score_pooled_mae"
+      },
+      {
+        "absolute_replay_difference": 4.772080952619717e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_empty_S",
+        "fold_seed": 2,
+        "outer_fold": 4,
+        "replayed_mae": 3.4020225227919045,
+        "reported_mae": 3.402023,
+        "scale": "score_cohort_mae"
+      },
+      {
+        "absolute_replay_difference": 2.2163988067092077e-07,
+        "arm": "rot5_blend50__enet_plus_gcn_empty_S",
+        "fold_seed": 2,
+        "outer_fold": 4,
+        "replayed_mae": 3.5786207783601194,
+        "reported_mae": 3.578621,
+        "scale": "score_pooled_mae"
+      }
+    ],
+    "n_scoring_cohorts": 9,
+    "outer_fold": 4,
+    "status": "passed",
+    "validation": {
+      "metrics_replayed": true,
+      "n_component_models": 35,
+      "n_ensemble_arms": 13,
+      "n_rotations": 5,
+      "n_scoring_samples": 1078
+    }
+  }
+]

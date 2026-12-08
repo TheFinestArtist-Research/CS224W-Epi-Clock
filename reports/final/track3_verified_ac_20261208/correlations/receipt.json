@@ -1,0 +1,14 @@
+{
+  "status": "passed",
+  "helper_sha256": "07da56f4d9ae595708a416447593b0183a482f0620373ad436dd16d3b0d88155",
+  "files": {
+    "comparisons.csv": {
+      "sha256": "e60feb6b9ce9006a82988ea763ab041885f88587dd2faf59cafec4ee53ef275e",
+      "bytes": 42748
+    },
+    "audit.json": {
+      "sha256": "2c70fdbf06837d9676bf49ca671fb7c31e8fed2c8726d3cc1916e13ebfdeb9e5",
+      "bytes": 34878
+    }
+  }
+}

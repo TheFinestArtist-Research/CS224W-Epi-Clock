@@ -1,0 +1,10 @@
+{
+  "recorded_at": "2026-12-08T11:25:40.324532+00:00",
+  "status": "full_track_summary_paired_tables_and_plots_passed",
+  "track": "t1",
+  "n_units": 15,
+  "summary_generation_receipt_sha256": "ecf57f78f6814b241be0a64e9d510efc47ab8d1f05e555c569224a931143ca47",
+  "plot_provenance_sha256": "25f00bba0184b1c3d2d79c6188ad4e04cfa9497c962ba4673ed03d46506eba16",
+  "paired_receipt_sha256": "d23b22d4804f4cf8260eb4a02a6d045e1440c193d6a6d55631e6969b531cc225",
+  "scope": "Complete15unit primary-mask age comparison only for scientific interpretation. Full masks are exported but secondary-mask/reconstruction results lack independent per-sample replay. Original15unitSD and SDacross3seedmeans remain separate."
+}

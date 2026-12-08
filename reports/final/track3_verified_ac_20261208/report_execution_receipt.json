@@ -1,0 +1,11 @@
+{
+  "recorded_at_utc": "2026-12-08T13:11:54.626483+00:00",
+  "status": "full_track_summary_paired_correlations_and_plots_passed",
+  "track": "t3",
+  "n_units": 15,
+  "summary_generation_receipt_sha256": "9f34dab430d434e2b7a5f63f735f2866e5677f7b7ab61a0aeecf182b9e51ec7d",
+  "plot_provenance_sha256": "da9ae8bfae069083ca01669cd6ad39d289da5fa82cbc2c527cd35dc18cd656a8",
+  "paired_receipt_sha256": "45caf6ad1376abf9e50a664d56337061f65759b34b2e8ebc4036ae1c3cdc9ba2",
+  "correlation_receipt_sha256": "a87489abe61c4510753af4fcf07be65a02aed71db9972ee80d2c12e0240ee4a1",
+  "scope": "Complete15 overlapping development units. All45 fixed contrasts on two scales and all180 blend weight records retained;360 correlation comparisons passed. Both SDs descriptive; no inference or new selection."
+}
