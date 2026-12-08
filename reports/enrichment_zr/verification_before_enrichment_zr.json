@@ -1,0 +1,10 @@
+{
+  "directories": 60,
+  "root_csvs": 19,
+  "csv_citations_checked": 270,
+  "sources_hashed": 103,
+  "complete_unique_directory_coverage": true,
+  "all_links_exist": true,
+  "csv_claims_match": true,
+  "closed_sources_read": false
+}

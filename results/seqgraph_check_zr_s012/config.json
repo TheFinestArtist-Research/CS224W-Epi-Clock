@@ -1,0 +1,26 @@
+{
+  "out_tag": "_s012",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "folds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "k": 2000,
+  "max_missing": 0.1,
+  "window": 1000,
+  "knn": 10,
+  "threshold": 0.45,
+  "max_degree": 10,
+  "n_alphas": 20,
+  "cv_folds": 5,
+  "max_iter": 2000,
+  "jobs": 8,
+  "runtime_min": 113.7
+}

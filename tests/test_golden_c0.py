@@ -41,7 +41,7 @@ def test_current_code_matches_the_golden_fixture(run, tmp_path):
     torch.manual_seed(12345)        # the outputs must not depend on the global RNG state
     np.random.seed(12345)
     arrays, values = golden_c0.compute(run, tmp_path)
-    golden_c0.check_run(run, arrays, values, GOLD, extra=allowed_new_entries())
+    golden_c0.check_run(run, arrays, values, GOLD, extra=allowed_new_entries(), report=True)
 
 
 def test_the_fixture_comes_from_035c38c_and_covers_every_run():

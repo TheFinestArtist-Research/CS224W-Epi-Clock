@@ -1,0 +1,26 @@
+{
+  "script": "src/explain_p9_zr.py",
+  "commit": "fc25c82ec578f5a9bac6847d63e5e9040040cb0d",
+  "run": "gnn_final_zr_p9",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "rows": "validation rows of each bundle (val_rows)",
+  "n_rows": 256,
+  "ig_steps": 64,
+  "gnnexplainer": {
+    "edge_size": 0.005,
+    "edge_ent": 1.0,
+    "edge_reduction": "mean",
+    "epochs": 1000,
+    "lr": 0.1,
+    "keep": 0.1,
+    "n_random": 20,
+    "mask": "one mask shared by all rows"
+  },
+  "status": "descriptive, exploratory; no reading rule",
+  "device": "cuda",
+  "runtime_min": 174.8
+}

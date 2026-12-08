@@ -1,0 +1,25 @@
+{
+  "script": "src/enrichment_p9_zr.py",
+  "commit": "fc25c82ec578f5a9bac6847d63e5e9040040cb0d",
+  "explain": "explain_zr_p9",
+  "run": "gnn_final_zr_p9",
+  "tops": [
+    25,
+    50,
+    100,
+    200,
+    500
+  ],
+  "bh_family": 540,
+  "universe": "genes of each seed's selected CpGs",
+  "inputs_sha256": {
+    "results\\explain_zr_p9\\cpg_ig_zr.csv.gz": "fa8788d175a4454e076def8117901969a348e2683175eebe566ec39068322d49",
+    "results\\gnn_final_zr_p9\\models_s0.pt": "6e6551a143a0c83c9c094a6d7dddb95f059aa4a7dd0de1ba241d731a9c15e8ff",
+    "results\\gnn_final_zr_p9\\models_s1.pt": "d20c92cdb34cd0dadbdd530b5a5ed283eaa24f110cf9a61c13b1afffb96cad86",
+    "results\\gnn_final_zr_p9\\models_s2.pt": "5d8bd24aca241f4e88307cef6a172592e9b89dc54ac3d109035c18b42d3213c8",
+    "processed/cpg_gene_map.parquet": "a00d1a8af1545f26ed413f69951a27f7175e97a8a322b6d92f52f149b8206a2c",
+    "external/genage/human_genes.zip": "cd4b1d63c9a3fb9574da8453487ad528622b2ae70b6afcde0c8b372b08c52c7b",
+    "external/cellage/cellAge.zip": "943506acb3715a8d507459d69bc9a64c3e7863c809c62457171de03dc0062845"
+  },
+  "status": "descriptive, exploratory; no reading rule"
+}

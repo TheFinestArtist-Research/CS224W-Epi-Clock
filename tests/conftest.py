@@ -118,6 +118,21 @@ def pytest_collection_modifyitems(config, items):
             item.add_marker(marker)
 
 
+def pytest_terminal_summary(terminalreporter):
+    """Print the golden test's signed-error drift (``golden_c0.DRIFT_REPORT``) after the run.
+
+    The summary is shown even with ``-q``, which hides the output of passing tests, so every CI
+    log shows how far that machine's values moved. Nothing is printed if the golden test did not
+    run or ran on the fixture's own machine (bitwise check).
+    """
+    golden = sys.modules.get("golden_c0")
+    lines = getattr(golden, "DRIFT_REPORT", None)
+    if lines:
+        terminalreporter.section("golden_c0 signed-error drift (reported, not asserted)")
+        for line in lines:
+            terminalreporter.write_line(line)
+
+
 @pytest.hookimpl(tryfirst=True)   # before pytest evaluates the tests' skipif marks
 def pytest_runtest_setup(item):
     """Fail a needs_data test when the data folder is missing, instead of letting it skip."""

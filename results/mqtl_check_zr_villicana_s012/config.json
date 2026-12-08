@@ -1,0 +1,29 @@
+{
+  "godmc": "<CS224W_DATA>/team/zr/villicana2023_meqtl/villicana_cpg_summary_zr.csv.gz",
+  "write_candidates": null,
+  "n_candidates": 4000,
+  "out_tag": "_villicana_s012",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "folds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "k": 2000,
+  "max_missing": 0.1,
+  "min_beta": 0.1,
+  "effect_col": "max_r2_cis",
+  "restrict_to_looked_up": true,
+  "n_alphas": 20,
+  "cv_folds": 5,
+  "max_iter": 2000,
+  "jobs": 8,
+  "n_flagged": 9254,
+  "runtime_min": 14.8
+}
