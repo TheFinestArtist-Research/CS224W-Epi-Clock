@@ -60,6 +60,35 @@ SUPPORT = {
         "Source hashes, exact numeric citations and catalog validation for this index; no experiment.", None),
 }
 
+# These branch additions need directory coverage, not a new scientific summary. Exact
+# paths keep unknown experiments subject to the explicit-classification check below.
+AC_NAVIGATION = {
+    "results/bipartite_gates_ac_argon_codex_e1_20261108": "src/bipartite_gates_ac.py",
+    "results/complementary_graph_context_ac_codex_e10_20261108": "src/complementary_graph_context_ac.py",
+    "results/composition_interaction_ac_codex_e11_20261108": "src/composition_interaction_ac.py",
+    "results/cpg_redundancy_ac": "src/cpg_redundancy_ac.py",
+    "results/cpg_robustness_ac": "src/cpg_robustness_ac.py",
+    "results/edge_denoise_ac": "src/edge_denoise_ac.py",
+    "results/edge_info_ac": "src/edge_info_ac.py",
+    "results/enet_support_ac": "src/enet_support_ac.py",
+    "results/gcn_subset_controls_ac_argon_codex_e3_20261108": "src/gcn_subset_controls_ac.py",
+    "results/gnn_pilot_ac_p1": "src/train_gnn.py",
+    "results/gnn_pilot_ac_p1_s012": "src/train_gnn.py",
+    "results/gnn_support_ac": "src/gnn_support_ac.py",
+    "results/graph_interaction_context_ac_codex_e8_20261108": "src/graph_interaction_context_ac.py",
+    "results/input_denoise_context_ac_codex_e13_20261108": "src/input_denoise_context_ac.py",
+    "results/linear_opt_check_codex_ac_argon_codex_e5_20261108": "src/linear_opt_check_codex_ac.py",
+    "results/masked_probe_budget_context_ac_codex_e16_full_20261108": "src/masked_probe_budget_context_ac.py",
+    "results/neighbor_resid_ac": "src/neighbor_resid_ac.py",
+    "results/outside_pc_context_ac_argon_codex_e4_20261108": "src/outside_pc_context_ac.py",
+    "results/residual_graph_ac": "src/residual_graph_ac.py",
+    "results/sample_retrieval_context_ac_codex_e14_20261108": "src/sample_retrieval_context_ac.py",
+    "results/selection_metric_ac_argon_codex_e2_20261108": "src/selection_metric_ac.py",
+    "results/string_graph_context_ac_codex_e12_20261108": "src/string_graph_context_ac.py",
+    "results/within_between_ac": "src/within_between_ac.py",
+    "results/within_graph_context_ac_codex_e9_20261108": "src/within_graph_context_ac.py",
+}
+
 
 def git(*args: str) -> str:
     """Run a read-only Git command in the fixed repository root."""
@@ -202,6 +231,12 @@ def entry(folder: str, files: list[str], sources: Sources) -> dict:
         """Fill the human-readable fields while retaining one directory key."""
         result.update(step=step, generator=generator, scope=scope, headline=headline)
         return result
+
+    if folder in AC_NAVIGATION:
+        return set_fields("ac result navigation", AC_NAVIGATION[folder],
+            "Evaluation scope is recorded in the original configuration and reports. "
+            "This catalog adds navigation only and does not reclassify the experiment.",
+            "Metadata-only entry; no new MAE or numeric claim transcribed.")
 
     if folder == "results/third_party":
         return set_fields("P3/P4/P5 + reproduction metadata", "Leonardo's third_party/ runners",

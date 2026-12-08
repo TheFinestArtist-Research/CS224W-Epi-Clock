@@ -1,5 +1,5 @@
 {
-  "source_commit": "ae7af28a311e434bc9bcd088b2f25b9e1d35c3ed",
+  "source_commit": "f764b15f7800b58803aa595b80ef8fc0e098958a",
   "entries": [
     {
       "folder": "results/alphagenome_prior_zr_blood3_s012",
@@ -42,6 +42,14 @@
       "evidence": []
     },
     {
+      "folder": "results/bipartite_gates_ac_argon_codex_e1_20261108",
+      "step": "ac result navigation",
+      "generator": "src/bipartite_gates_ac.py",
+      "scope": "Evaluation scope is recorded in the original configuration and reports. This catalog adds navigation only and does not reclassify the experiment.",
+      "headline": "Metadata-only entry; no new MAE or numeric claim transcribed.",
+      "evidence": []
+    },
+    {
       "folder": "results/cell_composition",
       "step": "exploratory inputs",
       "generator": "src/cell_composition.py",
@@ -58,11 +66,43 @@
       "evidence": []
     },
     {
+      "folder": "results/complementary_graph_context_ac_codex_e10_20261108",
+      "step": "ac result navigation",
+      "generator": "src/complementary_graph_context_ac.py",
+      "scope": "Evaluation scope is recorded in the original configuration and reports. This catalog adds navigation only and does not reclassify the experiment.",
+      "headline": "Metadata-only entry; no new MAE or numeric claim transcribed.",
+      "evidence": []
+    },
+    {
+      "folder": "results/composition_interaction_ac_codex_e11_20261108",
+      "step": "ac result navigation",
+      "generator": "src/composition_interaction_ac.py",
+      "scope": "Evaluation scope is recorded in the original configuration and reports. This catalog adds navigation only and does not reclassify the experiment.",
+      "headline": "Metadata-only entry; no new MAE or numeric claim transcribed.",
+      "evidence": []
+    },
+    {
       "folder": "results/cpg",
       "step": "P0 frozen input",
       "generator": "src/build_common_cpgs.py",
       "scope": "Common-CpG presence/missingness; no predictive MAE.",
       "headline": "46 table records, not an MAE. [presence_curve.csv](cpg/presence_curve.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/cpg_redundancy_ac",
+      "step": "ac result navigation",
+      "generator": "src/cpg_redundancy_ac.py",
+      "scope": "Evaluation scope is recorded in the original configuration and reports. This catalog adds navigation only and does not reclassify the experiment.",
+      "headline": "Metadata-only entry; no new MAE or numeric claim transcribed.",
+      "evidence": []
+    },
+    {
+      "folder": "results/cpg_robustness_ac",
+      "step": "ac result navigation",
+      "generator": "src/cpg_robustness_ac.py",
+      "scope": "Evaluation scope is recorded in the original configuration and reports. This catalog adds navigation only and does not reclassify the experiment.",
+      "headline": "Metadata-only entry; no new MAE or numeric claim transcribed.",
       "evidence": []
     },
     {
@@ -74,11 +114,35 @@
       "evidence": []
     },
     {
+      "folder": "results/edge_denoise_ac",
+      "step": "ac result navigation",
+      "generator": "src/edge_denoise_ac.py",
+      "scope": "Evaluation scope is recorded in the original configuration and reports. This catalog adds navigation only and does not reclassify the experiment.",
+      "headline": "Metadata-only entry; no new MAE or numeric claim transcribed.",
+      "evidence": []
+    },
+    {
+      "folder": "results/edge_info_ac",
+      "step": "ac result navigation",
+      "generator": "src/edge_info_ac.py",
+      "scope": "Evaluation scope is recorded in the original configuration and reports. This catalog adds navigation only and does not reclassify the experiment.",
+      "headline": "Metadata-only entry; no new MAE or numeric claim transcribed.",
+      "evidence": []
+    },
+    {
       "folder": "results/elasticnet",
       "step": "pilot baseline / P0 precursor",
       "generator": "src/baseline_elasticnet.py",
       "scope": "ComputAgeBench original ElasticNet baseline; seeds [0, 1, 2]; random and LSO. Distinct from same-run train_gnn ElasticNet and the Kaggle P6/refit versions.",
       "headline": "ElasticNet 3.164 +/- 0.060 years (LSO pooled MAE; mean +/- SD when supplied). [metrics_summary.csv](elasticnet/metrics_summary.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/enet_support_ac",
+      "step": "ac result navigation",
+      "generator": "src/enet_support_ac.py",
+      "scope": "Evaluation scope is recorded in the original configuration and reports. This catalog adds navigation only and does not reclassify the experiment.",
+      "headline": "Metadata-only entry; no new MAE or numeric claim transcribed.",
       "evidence": []
     },
     {
@@ -111,6 +175,14 @@
       "generator": "src/explain_p9_zr.py",
       "scope": "gnn_final_zr_p9 bundles (zr RTX 4070), seeds 0-2, 256 validation rows per seed: graph reliance, GNNExplainer-style edge mask with top-10% vs random-10% fidelity (not RGCN), integrated-gradient CpG overlap with the real-graph model and |ElasticNet coef|; no reading rule.",
       "headline": "51 table records, not an MAE. [reliance_zr.csv](explain_zr_p9/reliance_zr.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/gcn_subset_controls_ac_argon_codex_e3_20261108",
+      "step": "ac result navigation",
+      "generator": "src/gcn_subset_controls_ac.py",
+      "scope": "Evaluation scope is recorded in the original configuration and reports. This catalog adds navigation only and does not reclassify the experiment.",
+      "headline": "Metadata-only entry; no new MAE or numeric claim transcribed.",
       "evidence": []
     },
     {
@@ -183,6 +255,22 @@
       "generator": "src/train_gnn.py",
       "scope": "ComputAgeBench; protocols random,lso; seeds [0,1,2]; outer folds [0,1,2,3,4]; k=2000; corr threshold=0.45, partner cap=10; sample_norm=none; models: enet, mlp, gcn, gcn_rewired, gcn_er, gcn_empty, enet+mlp, enet+gcn.",
       "headline": "enet 3.419 +/- 0.173; gcn 4.889 +/- 0.448; mlp 4.228 +/- 0.147 years (LSO pooled MAE; mean +/- SD when supplied). [metrics_summary.csv](gnn_pilot/metrics_summary.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/gnn_pilot_ac_p1",
+      "step": "ac result navigation",
+      "generator": "src/train_gnn.py",
+      "scope": "Evaluation scope is recorded in the original configuration and reports. This catalog adds navigation only and does not reclassify the experiment.",
+      "headline": "Metadata-only entry; no new MAE or numeric claim transcribed.",
+      "evidence": []
+    },
+    {
+      "folder": "results/gnn_pilot_ac_p1_s012",
+      "step": "ac result navigation",
+      "generator": "src/train_gnn.py",
+      "scope": "Evaluation scope is recorded in the original configuration and reports. This catalog adds navigation only and does not reclassify the experiment.",
+      "headline": "Metadata-only entry; no new MAE or numeric claim transcribed.",
       "evidence": []
     },
     {
@@ -378,11 +466,27 @@
       "evidence": []
     },
     {
+      "folder": "results/gnn_support_ac",
+      "step": "ac result navigation",
+      "generator": "src/gnn_support_ac.py",
+      "scope": "Evaluation scope is recorded in the original configuration and reports. This catalog adds navigation only and does not reclassify the experiment.",
+      "headline": "Metadata-only entry; no new MAE or numeric claim transcribed.",
+      "evidence": []
+    },
+    {
       "folder": "results/graph_ideas_zr",
       "step": "exploratory diagnostic (validation rows only)",
       "generator": "src/graph_ideas_zr/exp1.py ... exp8.py",
       "scope": "ComputAgeBench LSO; seeds 0-2; outer folds 0-4; validation rows inside the training studies only, no outer test fold read. Graph and non-graph variants against ElasticNet on 2,000 CpGs; exp3 and exp6 stopped early (2 and 1 units). No protocol rule fixed before the runs (log/2026-11-19_zr_graph_limits.md).",
       "headline": "150 table records, not an MAE. [exp8.csv](graph_ideas_zr/exp8.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/graph_interaction_context_ac_codex_e8_20261108",
+      "step": "ac result navigation",
+      "generator": "src/graph_interaction_context_ac.py",
+      "scope": "Evaluation scope is recorded in the original configuration and reports. This catalog adds navigation only and does not reclassify the experiment.",
+      "headline": "Metadata-only entry; no new MAE or numeric claim transcribed.",
       "evidence": []
     },
     {
@@ -410,6 +514,14 @@
       "evidence": []
     },
     {
+      "folder": "results/input_denoise_context_ac_codex_e13_20261108",
+      "step": "ac result navigation",
+      "generator": "src/input_denoise_context_ac.py",
+      "scope": "Evaluation scope is recorded in the original configuration and reports. This catalog adds navigation only and does not reclassify the experiment.",
+      "headline": "Metadata-only entry; no new MAE or numeric claim transcribed.",
+      "evidence": []
+    },
+    {
       "folder": "results/input_ideas",
       "step": "exploratory analysis",
       "generator": "src/compare_inputs.py",
@@ -431,6 +543,22 @@
       "generator": "src/learning_curve_zr.py",
       "scope": "ComputAgeBench LSO; seeds [0, 1, 2]; outer folds [0, 1, 2, 3, 4]; k=2000; training fractions [0.1, 0.2, 0.35, 0.5, 0.7, 1.0]. ElasticNet validation MAE learning curves (random rows, whole cohorts, within-study holdout) with power-law fits; validation rows inside the training studies only, no outer test fold read. Rule logged before the run; no protocol rule (log/2026-11-19_zr_seqgraph.md).",
       "headline": "255 table records, not an MAE. [val_mae.csv](learning_curve_zr_s012/val_mae.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/linear_opt_check_codex_ac_argon_codex_e5_20261108",
+      "step": "ac result navigation",
+      "generator": "src/linear_opt_check_codex_ac.py",
+      "scope": "Evaluation scope is recorded in the original configuration and reports. This catalog adds navigation only and does not reclassify the experiment.",
+      "headline": "Metadata-only entry; no new MAE or numeric claim transcribed.",
+      "evidence": []
+    },
+    {
+      "folder": "results/masked_probe_budget_context_ac_codex_e16_full_20261108",
+      "step": "ac result navigation",
+      "generator": "src/masked_probe_budget_context_ac.py",
+      "scope": "Evaluation scope is recorded in the original configuration and reports. This catalog adds navigation only and does not reclassify the experiment.",
+      "headline": "Metadata-only entry; no new MAE or numeric claim transcribed.",
       "evidence": []
     },
     {
@@ -466,6 +594,22 @@
       "evidence": []
     },
     {
+      "folder": "results/neighbor_resid_ac",
+      "step": "ac result navigation",
+      "generator": "src/neighbor_resid_ac.py",
+      "scope": "Evaluation scope is recorded in the original configuration and reports. This catalog adds navigation only and does not reclassify the experiment.",
+      "headline": "Metadata-only entry; no new MAE or numeric claim transcribed.",
+      "evidence": []
+    },
+    {
+      "folder": "results/outside_pc_context_ac_argon_codex_e4_20261108",
+      "step": "ac result navigation",
+      "generator": "src/outside_pc_context_ac.py",
+      "scope": "Evaluation scope is recorded in the original configuration and reports. This catalog adds navigation only and does not reclassify the experiment.",
+      "headline": "Metadata-only entry; no new MAE or numeric claim transcribed.",
+      "evidence": []
+    },
+    {
       "folder": "results/probe_reliability",
       "step": "exploratory inputs",
       "generator": "src/probe_reliability.py",
@@ -479,6 +623,30 @@
       "generator": "src/find_duplicates.py",
       "scope": "Duplicate-person links and cohort grouping shared across models; no predictive MAE.",
       "headline": "414 table records, not an MAE. [duplicate_links.csv](qc/duplicate_links.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/residual_graph_ac",
+      "step": "ac result navigation",
+      "generator": "src/residual_graph_ac.py",
+      "scope": "Evaluation scope is recorded in the original configuration and reports. This catalog adds navigation only and does not reclassify the experiment.",
+      "headline": "Metadata-only entry; no new MAE or numeric claim transcribed.",
+      "evidence": []
+    },
+    {
+      "folder": "results/sample_retrieval_context_ac_codex_e14_20261108",
+      "step": "ac result navigation",
+      "generator": "src/sample_retrieval_context_ac.py",
+      "scope": "Evaluation scope is recorded in the original configuration and reports. This catalog adds navigation only and does not reclassify the experiment.",
+      "headline": "Metadata-only entry; no new MAE or numeric claim transcribed.",
+      "evidence": []
+    },
+    {
+      "folder": "results/selection_metric_ac_argon_codex_e2_20261108",
+      "step": "ac result navigation",
+      "generator": "src/selection_metric_ac.py",
+      "scope": "Evaluation scope is recorded in the original configuration and reports. This catalog adds navigation only and does not reclassify the experiment.",
+      "headline": "Metadata-only entry; no new MAE or numeric claim transcribed.",
       "evidence": []
     },
     {
@@ -503,6 +671,14 @@
       "generator": "src/baseline_elasticnet.py + src/extend_folds.py",
       "scope": "Fixed sample-level outer fold assignments; not one independent observation per seed.",
       "headline": "7418 table records, not an MAE. [outer_folds.csv](splits/outer_folds.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/string_graph_context_ac_codex_e12_20261108",
+      "step": "ac result navigation",
+      "generator": "src/string_graph_context_ac.py",
+      "scope": "Evaluation scope is recorded in the original configuration and reports. This catalog adds navigation only and does not reclassify the experiment.",
+      "headline": "Metadata-only entry; no new MAE or numeric claim transcribed.",
       "evidence": []
     },
     {
@@ -600,6 +776,22 @@
       "scope": "Kaggle LSO; pooled MAE of concatenated held-out predictions, one run per arm/fold; not a seed mean. See paired.csv for fixed-rule study-mean comparisons and fold coverage.",
       "headline": "RelAge-GNN (real graph) 6.136; RelAge-GNN (no edges) 11.305 years (pooled MAE). [metrics.csv](third_party/relage_lso/analysis/metrics.csv)",
       "evidence": []
+    },
+    {
+      "folder": "results/within_between_ac",
+      "step": "ac result navigation",
+      "generator": "src/within_between_ac.py",
+      "scope": "Evaluation scope is recorded in the original configuration and reports. This catalog adds navigation only and does not reclassify the experiment.",
+      "headline": "Metadata-only entry; no new MAE or numeric claim transcribed.",
+      "evidence": []
+    },
+    {
+      "folder": "results/within_graph_context_ac_codex_e9_20261108",
+      "step": "ac result navigation",
+      "generator": "src/within_graph_context_ac.py",
+      "scope": "Evaluation scope is recorded in the original configuration and reports. This catalog adds navigation only and does not reclassify the experiment.",
+      "headline": "Metadata-only entry; no new MAE or numeric claim transcribed.",
+      "evidence": []
     }
   ],
   "loose_tables": [
@@ -612,6 +804,16 @@
       "source": "results/paired_controls_cohort_aa_check.csv",
       "role": "Cohort-scale paired analysis; src/analyze_controls.py --cohort",
       "headline": "10 table records, not an MAE. [paired_controls_cohort_aa_check.csv](paired_controls_cohort_aa_check.csv)"
+    },
+    {
+      "source": "results/paired_controls_cohort_ac_p1.csv",
+      "role": "Cohort-scale paired analysis; src/analyze_controls.py --cohort",
+      "headline": "30 table records, not an MAE. [paired_controls_cohort_ac_p1.csv](paired_controls_cohort_ac_p1.csv)"
+    },
+    {
+      "source": "results/paired_controls_cohort_ac_p1_s012.csv",
+      "role": "Cohort-scale paired analysis; src/analyze_controls.py --cohort",
+      "headline": "30 table records, not an MAE. [paired_controls_cohort_ac_p1_s012.csv](paired_controls_cohort_ac_p1_s012.csv)"
     },
     {
       "source": "results/paired_controls_cohort_lk_p7_rgcn.csv",
@@ -800,6 +1002,8 @@
     "results/mqtl_check_zr_villicana_s012/val_mae.csv": "fc4fbb2911cb99ec63d377a9da3853591eac016f3aa8bdca3abc7fce442dfd24",
     "results/paired_controls.csv": "081d770e6f21f5ad977061c280f7b4af4e5a865f7cdbfbb0f9bfc567949b3041",
     "results/paired_controls_cohort_aa_check.csv": "1a3159de551b855a40206939e0465bacd1b64838aebf7d1e9d20992ab0d5f4ab",
+    "results/paired_controls_cohort_ac_p1.csv": "34c8feef16ce25408860ebc11993d7defc578e8ed1c4d244531516e8131c9611",
+    "results/paired_controls_cohort_ac_p1_s012.csv": "65bcf2bccf600053ebfff43a4c27c9407d3a685bf1002d42161fa9970f480045",
     "results/paired_controls_cohort_lk_p7_rgcn.csv": "294fd71a7fc48eaeb54dc8ec9667598e667f417310ff15102aed6bc2925b7017",
     "results/paired_controls_cohort_lk_p7_rgcn_s12.csv": "23ff022d131d4636d7b604ebd9e8095e346f1cfd5a882c14c34c767401d9114b",
     "results/paired_controls_cohort_lk_p7_sweep_t045_k03.csv": "150ff8ca75ebf4bc068566ff749115bab22115e8e99fd0db85c749e08af9697e",
@@ -2916,6 +3120,18 @@
       "source": "results/paired_controls_cohort_aa_check.csv",
       "value": 10,
       "display": "10"
+    },
+    {
+      "kind": "count",
+      "source": "results/paired_controls_cohort_ac_p1.csv",
+      "value": 30,
+      "display": "30"
+    },
+    {
+      "kind": "count",
+      "source": "results/paired_controls_cohort_ac_p1_s012.csv",
+      "value": 30,
+      "display": "30"
     },
     {
       "kind": "count",
