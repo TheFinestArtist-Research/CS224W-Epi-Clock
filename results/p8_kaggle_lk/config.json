@@ -1,0 +1,128 @@
+{
+  "script": "src/p8_kaggle_lk.py",
+  "models": [
+    "enet",
+    "gcn",
+    "gcn_rewired",
+    "gcn_empty",
+    "genet",
+    "genet_rewired"
+  ],
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "folds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "train_gnn_args": {
+    "protocols": [
+      "lso"
+    ],
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "folds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "models": [
+      "enet",
+      "gcn",
+      "gcn_rewired",
+      "gcn_empty",
+      "genet",
+      "genet_rewired"
+    ],
+    "final": false,
+    "k": 2000,
+    "max_missing": 0.1,
+    "threshold": 0.45,
+    "max_degree": 10,
+    "hidden": 32,
+    "layers": 2,
+    "heads": 4,
+    "dropout": 0.2,
+    "epochs": 150,
+    "patience": 20,
+    "batch": 128,
+    "eval_batch": 512,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "res_lr": 0.0001,
+    "res_weight_decay": 0.01,
+    "res_patience": 40,
+    "lgbm_rounds": 3000,
+    "lgbm_jobs": 6,
+    "cell": "0",
+    "icc": "none",
+    "cell_reference": "reinius",
+    "cov_clip": 0.0,
+    "icc_source": "sugden",
+    "icc_gammas": [
+      0.0,
+      0.5,
+      1.0,
+      2.0
+    ],
+    "smooth_lams": [
+      0.0,
+      0.25,
+      0.5,
+      1.0
+    ],
+    "sample_norm": "none",
+    "qnorm_part": "both",
+    "bench_drop_low_coverage": false,
+    "device": "cuda",
+    "gpu_mem_fraction": 0.0,
+    "out_tag": "",
+    "plot_only": false,
+    "summarize_only": false,
+    "resume": false,
+    "overwrite": false,
+    "val_only": false,
+    "smoke": false,
+    "outer_after_f2": false,
+    "rotations": [
+      0,
+      1,
+      2
+    ],
+    "reps": [
+      0
+    ],
+    "label_secondary": false,
+    "huber": 0.0,
+    "cohort_weight": 0.0,
+    "cosine": 0,
+    "noise": 0.0,
+    "skip_l1": 0.0,
+    "skip_wd": -1.0,
+    "skip_init": 0,
+    "rank": 0,
+    "readout_hidden": 0,
+    "mlp_width": 256,
+    "mlp_depth": 2,
+    "lap_pe": 0,
+    "lgbm_leaves": 15,
+    "lgbm_lr": 0.03,
+    "lgbm_colsample": 0.3
+  },
+  "n_samples": 3707,
+  "n_test": 3707,
+  "rows": "P6 splits (results/graphage_lso_baselines/splits.csv), checked equal",
+  "runtime_min": 21.5,
+  "torch": "2.14.1+cu130",
+  "date": "2026-12-08 22:26 Pacific Standard Time"
+}
