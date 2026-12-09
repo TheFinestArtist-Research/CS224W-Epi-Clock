@@ -1,5 +1,5 @@
 """Independently replay available rotation selections and five-rotation aggregation."""
-import argparse,json,sys
+import argparse,json,sys,hashlib
 from pathlib import Path
 import numpy as np
 import torch
@@ -11,6 +11,26 @@ from ri_cpu_zr import metrics,write_json
 
 def verify(unit,manifest):
     """Recompute member inference, own-rotation choices, blends and final scoring."""
+    digest=hashlib.sha256()
+    files=[unit/'prepared.pt',unit/'selected_predictions.csv',unit/'ri16_predictions.pt',
+           unit/'ri16_results.json',unit/'ri16_rotation_weights.json',Path(__file__),
+           Path(predictions.__code__.co_filename)]
+    for group in manifest['validation_groups'][1:]:
+        folder=unit/f'RI16_rotation_{group}'
+        files += [folder/'prepared.pt',folder/'selected_predictions.pt',folder/'selection.json']
+        files += sorted(folder.glob('RI16_*_r*/best.pt'))
+        files += sorted(folder.glob('RI16_*_r*/done.pt'))
+    digest.update(json.dumps(manifest,sort_keys=True).encode())
+    for path in files:
+        digest.update(str(path).encode())
+        digest.update(path.read_bytes())
+    fingerprint=digest.hexdigest()
+    audit=unit/'ri16_replay_audit.json'
+    if audit.exists():
+        old=json.loads(audit.read_text())
+        if old.get('input_sha256')==fingerprint:
+            print(unit.name+' RI16 unchanged hash-bound replay PASS',flush=True)
+            return old
     base,p0=rotation_zero(unit)
     rotations=[(base,p0)]
     maxdiff=0.
@@ -67,7 +87,7 @@ def verify(unit,manifest):
         p=(p0['TabM'][role]+p0['HuberMLP'][role])/2
         for k,v in metrics(p,base,role).items():
             assert abs(v-row['val' if role=='va' else 'score'][k])<1e-4
-    result=dict(unit=unit.name,passed=True,max_member_prediction_difference=maxdiff,
+    result=dict(unit=unit.name,passed=True,input_sha256=fingerprint,max_member_prediction_difference=maxdiff,
         rotation_validation_selection_replayed=True,aggregation_replayed=True,
         validation_scope='Separate own-rotation validation, never a validation claim for the full ensemble')
     write_json(result,unit/'ri16_replay_audit.json')

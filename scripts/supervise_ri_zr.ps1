@@ -38,6 +38,7 @@ try {
             @{ Script='ri01b_convergence_zr.py'; Extra=@('--shards','2','--shard-index','0'); Marker='--shard-index 0'; CompleteFile='ri01b_results.json' },
             @{ Script='ri01b_convergence_zr.py'; Extra=@('--shards','2','--shard-index','1'); Marker='--shard-index 1'; CompleteFile='ri01b_results.json' },
             @{ Script='ri18b_embeddings_zr.py'; Extra=@(); Marker=''; CompleteFile='ri18b_results.json' },
+            @{ Script='ri16b_ple_rotations_zr.py'; Extra=@(); Marker=''; CompleteFile='ri16b_results.json' },
             @{ Script='ri16_rotations_zr.py'; Extra=@('--shards','2','--shard-index','0'); Marker='--shard-index 0'; CompleteFile='ri16_results.json' },
             @{ Script='ri16_rotations_zr.py'; Extra=@('--shards','2','--shard-index','1','--wait-for-ri21'); Marker='--shard-index 1'; CompleteFile='ri16_results.json' }
         )
