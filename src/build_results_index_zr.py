@@ -50,6 +50,12 @@ SUPPORT = {
         "Fixed sample-level outer fold assignments; not one independent observation per seed.", "outer_folds.csv"),
     "subsets_zr": ("P1/P2/P7 descriptive figures", "src/plot_subsets_zr.py + src/verify_subsets_zr.py",
         "Audit of subgroup pooled MAE per seed, averaged across seeds; repeated baselines are panel-specific.", "plotted_values_zr.csv"),
+    "subsets_zr_p9": ("P9 subset tables (descriptive, exploratory)", "src/subset_tables_zr.py",
+        "P1/P2/P7 and P7 RGCN LSO pilots; real graph vs each control and vs in-run ElasticNet per age group, platform and cell type; cohort-mean MAE differences with two-way cluster 95% CIs (none below 5 cohorts); uncorrected, no reading rule.", "subset_pairs_zr.csv"),
+    "explain_zr_p9": ("P9 explanations (descriptive, exploratory)", "src/explain_p9_zr.py",
+        "gnn_final_zr_p9 bundles (zr RTX 4070), seeds 0-2, 256 validation rows per seed: graph reliance, GNNExplainer-style edge mask with top-10% vs random-10% fidelity (not RGCN), integrated-gradient CpG overlap with the real-graph model and |ElasticNet coef|; no reading rule.", "reliance_zr.csv"),
+    "enrichment_zr_p9": ("P9 GenAge/CellAge enrichment (descriptive, exploratory)", "src/enrichment_p9_zr.py",
+        "Integrated-gradient (GNN) and |coef| (ElasticNet) gene rankings of explain_zr_p9, per seed, top 25-500 genes; one-sided hypergeometric, BH over all rows; real vs control hit differences; no reading rule.", "enrichment_zr.csv"),
     "index_audit_zr": ("catalog support", "src/build_results_index_zr.py",
         "Source hashes, exact numeric citations and catalog validation for this index; no experiment.", None),
 }
@@ -289,7 +295,8 @@ def entry(folder: str, files: list[str], sources: Sources) -> dict:
     if name.startswith("benchmark"):
         note = {"benchmark": "Saved final clocks and published reference clocks.",
                 "benchmark_qnorm": "Quantile-normalization secondary analysis.",
-                "benchmark_qnorm_parts": "Selection-only/validation-only normalization secondary analysis."}[name]
+                "benchmark_qnorm_parts": "Selection-only/validation-only normalization secondary analysis.",
+                "benchmark_zr_p9": "P9 final fits of the P7 GNNs and controls (gnn_final_zr_p9, zr RTX 4070; do not mix with other GPUs' fits)."}[name]
         path = folder + "/scores_summary.csv"
         rows = sources.read(path)
         pieces = []
@@ -305,6 +312,73 @@ def entry(folder: str, files: list[str], sources: Sources) -> dict:
             " Headline: healthy-control pooled MAE, mean +/- SD over available fit seeds (not LSO). "
             "AA scores are separate from MAE; full P9 is still pending.",
             "; ".join(pieces) + " years. " + link(path))
+    if name.startswith("laplacian_check_zr"):
+        cfg = sources.read(folder + "/config.json")
+        return set_fields("exploratory diagnostic (validation rows only)", "src/laplacian_check_zr.py",
+            f"ComputAgeBench LSO; seeds {cfg['seeds']}; outer folds {cfg['folds']}; k={cfg['k']}; "
+            f"corr threshold={cfg['threshold']}, partner cap={cfg['max_degree']}. Batch share and ElasticNet "
+            "validation MAE of neighbour-difference features; validation rows inside the training studies "
+            "only, no outer test fold read. Draft go/no-go rule awaiting approval (log/2026-11-11_zr_laplacian_check.md).",
+            row_count(sources, folder + "/val_mae.csv"))
+    if name.startswith("graph_ideas_zr"):
+        return set_fields("exploratory diagnostic (validation rows only)", "src/graph_ideas_zr/exp1.py ... exp8.py",
+            "ComputAgeBench LSO; seeds 0-2; outer folds 0-4; validation rows inside the training studies only, "
+            "no outer test fold read. Graph and non-graph variants against ElasticNet on 2,000 CpGs; exp3 and exp6 "
+            "stopped early (2 and 1 units). No protocol rule fixed before the runs (log/2026-11-19_zr_graph_limits.md).",
+            row_count(sources, folder + "/exp8.csv"))
+    if name.startswith("seqgraph_check_zr"):
+        cfg = sources.read(folder + "/config.json")
+        return set_fields("exploratory diagnostic (validation rows only)", "src/seqgraph_check_zr.py",
+            f"ComputAgeBench LSO; seeds {cfg['seeds']}; outer folds {cfg['folds']}; k={cfg['k']}; "
+            f"genomic window={cfg['window']} bp, sequence kNN={cfg['knn']}. Sequence prior for |r(age)| and "
+            "ElasticNet validation MAE with genomic-region, sequence-kNN and co-methylation neighbour means; "
+            "validation rows inside the training studies only, no outer test fold read. No protocol rule "
+            "(log/2026-11-19_zr_seqgraph.md).",
+            row_count(sources, folder + "/val_mae.csv"))
+    if name.startswith("mqtl_check_zr"):
+        cfg = sources.read(folder + "/config.json")
+        return set_fields("exploratory diagnostic (validation rows only)", "src/mqtl_check_zr.py",
+            f"ComputAgeBench LSO; seeds {cfg['seeds']}; outer folds {cfg['folds']}; k={cfg['k']}; "
+            + ("Villicana 2023 cis-meQTL r2 >= " if cfg.get("effect_col") == "max_r2_cis" else "GoDMC cis-mQTL |beta| >= ")
+            + f"{cfg['min_beta']}. ElasticNet validation MAE with and without "
+            "strong-mQTL CpGs (random-drop control); validation rows inside the training studies only, "
+            "no outer test fold read. No protocol rule (log/2026-11-19_zr_seqgraph.md).",
+            row_count(sources, folder + "/val_mae.csv"))
+    if name.startswith("alphagenome_prior_zr"):
+        cfg = sources.read(folder + "/config.json")
+        return set_fields("exploratory diagnostic (validation rows only)", "src/alphagenome_prior_zr.py",
+            f"ComputAgeBench LSO; seeds {cfg['seeds']}; outer folds {cfg['folds']}; k={cfg['k']}; "
+            f"AlphaGenome run '{cfg['ag_tag']}'. Priors for |r(age)|, top-k membership and the sign of r "
+            "from hand sequence, AlphaGenome and observed-level features, and ElasticNet validation MAE with "
+            "prior-scaled columns; validation rows inside the training studies only, no outer test fold read. "
+            "Rule logged before the run; no protocol rule (log/2026-11-19_zr_seqgraph.md).",
+            row_count(sources, folder + "/val_mae.csv"))
+    if name.startswith("e2g_graph_zr"):
+        cfg = sources.read(folder + "/config.json")
+        return set_fields("exploratory diagnostic (validation rows only)", "src/e2g_graph_zr.py",
+            f"ComputAgeBench LSO; seeds {cfg['seeds']}; outer folds {cfg['folds']}; k={cfg['k']}; "
+            "AlphaGenome 2 predicted enhancer-gene graph (26 blood conditions; all 640 as sensitivity). "
+            "ElasticNet validation MAE with neighbour-mean features, relabelled-graph and random-average "
+            "controls, genomic-region reference; validation rows inside the training studies only, no outer "
+            "test fold read. Derived from AlphaGenome Output (non-commercial terms). Rule logged before the "
+            "run; no protocol rule (log/2026-11-19_zr_seqgraph.md).",
+            row_count(sources, folder + "/val_mae.csv"))
+    if name.startswith("learning_curve_zr"):
+        cfg = sources.read(folder + "/config.json")
+        return set_fields("exploratory diagnostic (validation rows only)", "src/learning_curve_zr.py",
+            f"ComputAgeBench LSO; seeds {cfg['seeds']}; outer folds {cfg['folds']}; k={cfg['k']}; "
+            f"training fractions {cfg['fractions']}. ElasticNet validation MAE learning curves (random rows, "
+            "whole cohorts, within-study holdout) with power-law fits; validation rows inside the training "
+            "studies only, no outer test fold read. Rule logged before the run; no protocol rule "
+            "(log/2026-11-19_zr_seqgraph.md).",
+            row_count(sources, folder + "/val_mae.csv"))
+    if name.startswith("methyl_dynamics_sim_zr"):
+        cfg = sources.read(folder + "/config.json")
+        return set_fields("synthetic simulation (no project data)", "src/methyl_dynamics_sim_zr.py",
+            f"Cell-level methylation drift simulation; seeds {cfg['seeds']}; collaboration {cfg['collab']}; "
+            f"array SD {cfg['array_sd']}. Leave-cohort-out ElasticNet MAE in simulated years with true-region, "
+            "co-methylation and rewired neighbour means (log/2026-11-19_zr_seqgraph.md).",
+            row_count(sources, folder + "/sim_heldout_mae.csv"))
     if name in SUPPORT:
         step, script, scope, csv_name = SUPPORT[name]
         headline = row_count(sources, folder + "/" + csv_name) if csv_name and name != "meta" else "No predictive headline; support artifacts only."

@@ -1,0 +1,81 @@
+step,run,dimension,level,n_samples,n_cohorts
+P1,gnn_pilot_p1,Age group,20-40,2159,32
+P1,gnn_pilot_p1,Age group,40-60,2603,34
+P1,gnn_pilot_p1,Age group,60+,1816,33
+P1,gnn_pilot_p1,Age group,<20,840,15
+P1,gnn_pilot_p1,Platform,450K,4133,29
+P1,gnn_pilot_p1,Platform,EPIC,2989,15
+P1,gnn_pilot_p1,Platform,EPICv2,296,1
+P1,gnn_pilot_p1,Cell type,Buffy coat,385,5
+P1,gnn_pilot_p1,Cell type,CD14+ Monocytes,30,2
+P1,gnn_pilot_p1,Cell type,CD19+ B cells,29,2
+P1,gnn_pilot_p1,Cell type,CD4+ Naive T cells,23,1
+P1,gnn_pilot_p1,Cell type,CD4+ T cells,112,3
+P1,gnn_pilot_p1,Cell type,CD56+ NK cells,26,2
+P1,gnn_pilot_p1,Cell type,CD8+ Naive T cells,19,1
+P1,gnn_pilot_p1,Cell type,CD8+ T cells,106,2
+P1,gnn_pilot_p1,Cell type,Granulocytes,10,1
+P1,gnn_pilot_p1,Cell type,Neutrophils,6,1
+P1,gnn_pilot_p1,Cell type,PBL,626,2
+P1,gnn_pilot_p1,Cell type,PBMC,1119,4
+P1,gnn_pilot_p1,Cell type,Whole blood,4927,32
+P2,gnn_pilot_p2,Age group,20-40,2159,32
+P2,gnn_pilot_p2,Age group,40-60,2603,34
+P2,gnn_pilot_p2,Age group,60+,1816,33
+P2,gnn_pilot_p2,Age group,<20,840,15
+P2,gnn_pilot_p2,Platform,450K,4133,29
+P2,gnn_pilot_p2,Platform,EPIC,2989,15
+P2,gnn_pilot_p2,Platform,EPICv2,296,1
+P2,gnn_pilot_p2,Cell type,Buffy coat,385,5
+P2,gnn_pilot_p2,Cell type,CD14+ Monocytes,30,2
+P2,gnn_pilot_p2,Cell type,CD19+ B cells,29,2
+P2,gnn_pilot_p2,Cell type,CD4+ Naive T cells,23,1
+P2,gnn_pilot_p2,Cell type,CD4+ T cells,112,3
+P2,gnn_pilot_p2,Cell type,CD56+ NK cells,26,2
+P2,gnn_pilot_p2,Cell type,CD8+ Naive T cells,19,1
+P2,gnn_pilot_p2,Cell type,CD8+ T cells,106,2
+P2,gnn_pilot_p2,Cell type,Granulocytes,10,1
+P2,gnn_pilot_p2,Cell type,Neutrophils,6,1
+P2,gnn_pilot_p2,Cell type,PBL,626,2
+P2,gnn_pilot_p2,Cell type,PBMC,1119,4
+P2,gnn_pilot_p2,Cell type,Whole blood,4927,32
+P7,gnn_pilot_p7,Age group,20-40,2159,32
+P7,gnn_pilot_p7,Age group,40-60,2603,34
+P7,gnn_pilot_p7,Age group,60+,1816,33
+P7,gnn_pilot_p7,Age group,<20,840,15
+P7,gnn_pilot_p7,Platform,450K,4133,29
+P7,gnn_pilot_p7,Platform,EPIC,2989,15
+P7,gnn_pilot_p7,Platform,EPICv2,296,1
+P7,gnn_pilot_p7,Cell type,Buffy coat,385,5
+P7,gnn_pilot_p7,Cell type,CD14+ Monocytes,30,2
+P7,gnn_pilot_p7,Cell type,CD19+ B cells,29,2
+P7,gnn_pilot_p7,Cell type,CD4+ Naive T cells,23,1
+P7,gnn_pilot_p7,Cell type,CD4+ T cells,112,3
+P7,gnn_pilot_p7,Cell type,CD56+ NK cells,26,2
+P7,gnn_pilot_p7,Cell type,CD8+ Naive T cells,19,1
+P7,gnn_pilot_p7,Cell type,CD8+ T cells,106,2
+P7,gnn_pilot_p7,Cell type,Granulocytes,10,1
+P7,gnn_pilot_p7,Cell type,Neutrophils,6,1
+P7,gnn_pilot_p7,Cell type,PBL,626,2
+P7,gnn_pilot_p7,Cell type,PBMC,1119,4
+P7,gnn_pilot_p7,Cell type,Whole blood,4927,32
+P7,gnn_pilot_lk_p7_rgcn,Age group,20-40,2159,32
+P7,gnn_pilot_lk_p7_rgcn,Age group,40-60,2603,34
+P7,gnn_pilot_lk_p7_rgcn,Age group,60+,1816,33
+P7,gnn_pilot_lk_p7_rgcn,Age group,<20,840,15
+P7,gnn_pilot_lk_p7_rgcn,Platform,450K,4133,29
+P7,gnn_pilot_lk_p7_rgcn,Platform,EPIC,2989,15
+P7,gnn_pilot_lk_p7_rgcn,Platform,EPICv2,296,1
+P7,gnn_pilot_lk_p7_rgcn,Cell type,Buffy coat,385,5
+P7,gnn_pilot_lk_p7_rgcn,Cell type,CD14+ Monocytes,30,2
+P7,gnn_pilot_lk_p7_rgcn,Cell type,CD19+ B cells,29,2
+P7,gnn_pilot_lk_p7_rgcn,Cell type,CD4+ Naive T cells,23,1
+P7,gnn_pilot_lk_p7_rgcn,Cell type,CD4+ T cells,112,3
+P7,gnn_pilot_lk_p7_rgcn,Cell type,CD56+ NK cells,26,2
+P7,gnn_pilot_lk_p7_rgcn,Cell type,CD8+ Naive T cells,19,1
+P7,gnn_pilot_lk_p7_rgcn,Cell type,CD8+ T cells,106,2
+P7,gnn_pilot_lk_p7_rgcn,Cell type,Granulocytes,10,1
+P7,gnn_pilot_lk_p7_rgcn,Cell type,Neutrophils,6,1
+P7,gnn_pilot_lk_p7_rgcn,Cell type,PBL,626,2
+P7,gnn_pilot_lk_p7_rgcn,Cell type,PBMC,1119,4
+P7,gnn_pilot_lk_p7_rgcn,Cell type,Whole blood,4927,32

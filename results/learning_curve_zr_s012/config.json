@@ -1,0 +1,31 @@
+{
+  "out_tag": "_s012",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "folds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "fractions": [
+    0.1,
+    0.2,
+    0.35,
+    0.5,
+    0.7,
+    1.0
+  ],
+  "k": 2000,
+  "pool": 20000,
+  "max_missing": 0.1,
+  "n_alphas": 20,
+  "cv_folds": 5,
+  "max_iter": 2000,
+  "jobs": 4,
+  "runtime_min": 56.9
+}
