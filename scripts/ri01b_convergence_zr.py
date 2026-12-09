@@ -3,6 +3,7 @@ import os
 os.environ['OMP_NUM_THREADS']='2'
 os.environ['OPENBLAS_NUM_THREADS']='2'
 import argparse,hashlib,json,sys,time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -57,20 +58,26 @@ def unit_run(unit,groups,stop):
         return
     base=torch.load(unit/'prepared.pt',weights_only=False)
     panels={'support':base,'pooled2000':torch.load(unit/'ri21_prepared.pt',weights_only=False)['pooled2000']}
-    rows=[]
-    for parent_row in json.loads((unit/'ri01_results.json').read_text()):
+    def run_arm(parent_row):
+        """Refine one independent parent using private float64 design/solver arrays."""
+        if stop.exists():
+            return None
         name=parent_row['model']
         parent=torch.load(unit/name/'last.pt',weights_only=True)
         c=panels['pooled2000' if name.endswith('pooled2000') else 'support']
         label='RI01B_'+name
         state=refine(c,groups[base['rows']['fit']],parent,unit/label,stop)
         if state is None or stop.exists():
-            return
+            return None
         pred={r:c['x_'+r].numpy()@state['coef'].numpy()+state['intercept'] for r in ['va','sc']}
         runner.atomic(pred,unit/f'{label}_predictions.pt')
-        rows.append(dict(model=label,parent=name,selected=state['config'],converged=state['converged'],
+        return dict(model=label,parent=name,selected=state['config'],converged=state['converged'],
             selection='Inherited parent validation-selected configuration; no new selection',
-            val=metrics(pred['va'],c,'va'),score=metrics(pred['sc'],c,'sc')))
+            val=metrics(pred['va'],c,'va'),score=metrics(pred['sc'],c,'sc'))
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        rows=list(pool.map(run_arm,json.loads((unit/'ri01_results.json').read_text())))
+    if any(row is None for row in rows):
+        return
     write_json(rows,unit/'ri01b_results.json')
 
 
