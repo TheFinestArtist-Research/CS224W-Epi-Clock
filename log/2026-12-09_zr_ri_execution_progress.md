@@ -26,3 +26,9 @@ Do not select further configurations based on internal scoring outcomes and then
 ## Recovery
 
 Read `reports/plan/ri_continuous_zr_20261209.md` for exact commands, paths and checkpoint layout. For RI-03/RI-21 use `scripts/ri_graph_zr.py` / `scripts/ri21_zr.py` with the same `--run` directory. All workers honor the common run-root `STOP` file. Preserve the frozen manifest and source bytes for the initial neural runner; changes require a separately named run or a documented compatible checkpoint migration.
+
+## Recovery verification and source migration
+
+All five research workers are now supervised, including RI-21. The supervisor itself runs hidden and detached as PID 68128; its lock and stderr/stdout files live in the run directory. An intentional interruption of only the CPU reference worker was automatically recovered at 03:34:45 PST, recorded in supervisor.log. GPU training continued. The scorer was refreshed separately and automatically recovered after adding graph/RI21 JSON outputs to the consolidated summary.
+
+Checkpoint source migration v2 was recorded in checkpoint_migration_v2.json with old/new source SHA-256 values. It only adds atomic retention of the best model inside last.pt and recovery of an already-completed final epoch before done.pt was written; candidate configurations, data partitions and selection rules remain unchanged. Existing live workers keep their loaded code until restart; restarted workers use the hardened implementation and can consume legacy checkpoints with consistency checks. Targeted tests now pass exact recovery for MLP, TabM and GNN, including missing derived best.pt reconstruction and interrupted completion marking.
