@@ -4,7 +4,7 @@
 - Agent: Claude Code, Claude Opus 5.5
 - Branch: `lk/p8-kaggle` (from `lk/p10-results`, c996c03)
 - Commits: be62b4c (rules and code, pushed before the run); the commit that adds this file
-- Time: 21:42-22:45 PST (from `date`)
+- Time: 21:42-22:31 PST (from `date`)
 
 ## Why
 - Leonardo asked whether our graph models beat the published GNN clocks, then: "같은 데이터를
