@@ -1,5 +1,5 @@
 """Independently replay neural development selections and recorded predictions."""
-import sys,json,argparse
+import sys,json,argparse,hashlib
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -7,6 +7,19 @@ import torch
 sys.path.insert(0,str(Path(__file__).parent))
 import ri_continuous_zr as runner
 from ri_cpu_zr import metrics,write_json
+
+
+def input_digest(unit,manifest):
+    """Bind replay verification to exact model, prepared-input and output files."""
+    paths=[unit/'prepared.pt',unit/'neural_results.json',unit/'selected_predictions.csv']
+    paths += [unit/f'{cfg["id"]}_r{rep}'/'best.pt' for cfg in manifest['configs'] for rep in range(3)]
+    digest=hashlib.sha256()
+    for path in paths:
+        digest.update(str(path.relative_to(unit)).encode())
+        with path.open('rb') as f:
+            for block in iter(lambda:f.read(1024*1024),b''):
+                digest.update(block)
+    return digest.hexdigest()
 
 
 def replay(unit,manifest):
@@ -56,7 +69,8 @@ def replay(unit,manifest):
                     assert abs(value-row['val' if role=='va' else 'score'][metric])<1e-5
     report=dict(unit=unit.name,candidate_validation_selection_reproduced=True,
                 selected_prediction_exports_reproduced=True,blend_weights_validation_only=True,
-                max_transformed_prediction_difference=max(errors),n_candidates=len(manifest['configs']))
+                max_transformed_prediction_difference=max(errors),n_candidates=len(manifest['configs']),
+                input_sha256=input_digest(unit,manifest))
     write_json(report,unit/'replay_audit.json')
     print(unit.name+' full selection/prediction replay PASS',flush=True)
     return report
@@ -66,6 +80,7 @@ def main():
     """Audit all completed internal development units without updating any model choices."""
     p=argparse.ArgumentParser()
     p.add_argument('--run',required=True)
+    p.add_argument('--only-new',action='store_true')
     args=p.parse_args()
     run=Path(args.run)
     manifest=json.loads((run/'manifest.json').read_text())
@@ -73,6 +88,12 @@ def main():
     reports=[]
     for unit in sorted(run.glob('s*_f*')):
         if (unit/'neural_results.json').exists():
+            cached=unit/'replay_audit.json'
+            if args.only_new and cached.exists():
+                previous=json.loads(cached.read_text())
+                if previous.get('input_sha256')==input_digest(unit,manifest):
+                    reports.append(previous)
+                    continue
             reports.append(replay(unit,manifest))
     write_json(reports,run/'replay_audits.json')
 
