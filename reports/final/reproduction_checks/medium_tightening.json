@@ -1,0 +1,30 @@
+{
+  "source_article_sha256": "383fe5445c2edd95bc1ce6c1f60cc20357da70719e105245ef026b2d8189dff8",
+  "final_article_sha256": "b90bc7a4a25186e52579d2b27ce5ae0b7647c599ed01003091769e7a88017b86",
+  "all_five_python_snippets_identical": true,
+  "both_equations_identical": true,
+  "all_ten_figure_targets_identical": true,
+  "full_limitations_paragraph_identical": true,
+  "original_private_document_links_removed": 19,
+  "remaining_private_document_links": 0,
+  "numeric_token_deltas_excluding_link_labels": {
+    "T21": {
+      "removed": [],
+      "added": [
+        "4.79",
+        "0.53",
+        "6.66",
+        "0.58",
+        "3.77",
+        "0.34",
+        "0.34",
+        "13.79",
+        "540",
+        "1.0"
+      ]
+    }
+  },
+  "T21_scope": "Previously audited final-fit ElasticNet age/platform subgroup ranges plus explicitly historical P9 540-test enrichment; no final-fit180-test claim added.",
+  "final_fit_enrichment_review": "Arithmetic passed, but CSV absent from the approved public reproduction bundle; excluded from article.",
+  "final_fit_enrichment_review_receipt_sha256": "ac00c838fc98404d3d1618004542c089cdf29dbec4b847385bbd72c164c53c8a"
+}

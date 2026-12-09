@@ -2,7 +2,8 @@
 
 Anna Chukaeva, Taehwan (Leonardo) Kim, and Zhiyun Ren — Stanford CS224W
 
-Start with [Do Graphs Help Epigenetic Clocks?](reader_article_tutorial_ac_20261208.md).
+For Medium, use the [clean article body](reader_article_medium_body_ac_20261208.md) and [image/paste guide](MEDIUM_PUBLISHING_GUIDE_ac_20261208.md).
+The [annotated article](reader_article_tutorial_ac_20261208.md) retains the claim markers for review.
 The article includes the experimental findings, explanatory figures, five runnable
 PyG examples, and interpretations connected to the course lectures. The
 [detailed report](reader_support/final_report_draft_ac_20261208.md) and
@@ -16,12 +17,12 @@ archive preserves the old audit workflow and is not a second submission notebook
 
 Open the [shared Colab notebook](https://colab.research.google.com/drive/1mZN7dQrcYTFulIE5WSgTJLtsVahThw7I)
 or [download its source](../../notebooks/ac_final_reproduction_20261208.ipynb).
-The shared notebook is publicly readable and matches all 28 cells of the final
+The shared notebook is publicly readable and matches all 16 executable cells of the final
 repository notebook. Its saved CUDA run completed all 16 code cells, three neural
 fits, both reference models and all 35 exact CSV comparisons without errors in
 132.2 seconds after runtime imports. Six research tables and two regenerated
 figures are visible inline. The [final Colab check](reproduction_checks/shared_colab_final_success.json)
-records its source identity and outputs. The final revision is applied and saved.
+records its source identity and outputs. The functional revision is applied and saved.
 
 The linked Drive ZIP downloads automatically. Graders need no access to the private
 repository. The [Drive delivery guide](drive_delivery_ac_20261208.md) records the
@@ -113,3 +114,6 @@ article snippets; it is not explicit staff approval of the saved-result replay f
 
 For Medium, replace the two display-math blocks with the [prepared PNG equation cards](medium_cards_ac_20261208/MEDIUM_EXPORT_GUIDE.md).
 They preserve the exact equations and include captions, alt text and a reproducible generator.
+
+A later local appendix edit changes one relative archive link to plain code text.
+It changes no executable cell and requires no rerun of the saved Colab.

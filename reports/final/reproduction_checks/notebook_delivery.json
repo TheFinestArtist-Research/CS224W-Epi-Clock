@@ -2,12 +2,12 @@
   "status": "passed_final_shared_google_colab_execution",
   "files": {
     "notebooks/ac_final_reproduction_20261208.ipynb": {
-      "sha256": "84e73019019d7ef5534eeb8f24b7d00e8ae6f1510d331c9e1fd17429d8877da7",
-      "bytes": 80109
+      "sha256": "05152cbcdea2e778f9a2a95384eafc6485cea99283beb203bf05bf5dcfcfb8b1",
+      "bytes": 80110
     },
     "notebooks/README_ac_final_reproduction_20261208.md": {
-      "sha256": "5fff3e2249ebf10a983ea3e1f7837c8fc176c0a97be5c79b1939f9c234c3f785",
-      "bytes": 14167
+      "sha256": "f14036522d188ad4e7ffc6b4ff63277839459ea6a517bfa6117722fd54491cb2",
+      "bytes": 14331
     },
     "notebooks/ac_research_replay_archive_20261208.ipynb": {
       "sha256": "494a4991c140ccc8558f06f4c4a57faa723f51e85bc917f062d66e47ced4495c",
@@ -44,7 +44,7 @@
   "original_archive_sha256": "494a4991c140ccc8558f06f4c4a57faa723f51e85bc917f062d66e47ced4495c",
   "loader_hardening_receipt": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_submission_mode_20261208/loader_hardening_receipt.json",
   "full_kernel_notebook_sha256": "a443a3598d9c9bb494b75599d2b2a41388cc4fd6dfa5e5fcd00273b429925309",
-  "current_notebook_sha256": "84e73019019d7ef5534eeb8f24b7d00e8ae6f1510d331c9e1fd17429d8877da7",
+  "current_notebook_sha256": "05152cbcdea2e778f9a2a95384eafc6485cea99283beb203bf05bf5dcfcfb8b1",
   "focused_loader_tests_passed": 4,
   "actual_drive_execution_receipt": "reports/final/reproduction_checks/actual_drive_execution.json",
   "actual_drive_combined_seconds": 83.46341635612771,
@@ -56,7 +56,7 @@
   "focused_replay_environment_checks_passed": 7,
   "focused_replay_error_output_checks_passed": 4,
   "previous_successful_full_notebook_sha256": "606f931804650079d3ae8f13da07e84cb7ee5159916e5e8ab3a33492113f3ff0",
-  "shared_notebook_updated": true,
+  "shared_notebook_updated": false,
   "google_colab_execution_evidence": "Exact delivered notebook verified in the saved user-run CUDA Colab: all 16 code cells, both references, 35 exact CSVs and inline results completed in 132.2 seconds after imports.",
   "inline_display_receipt": "reports/final/reproduction_checks/inline_results_display.json",
   "inline_research_tables": 6,
@@ -75,7 +75,11 @@
   "small_data_references": 2,
   "small_data_reference_receipt": "reports/final/reproduction_checks/small_data_references.json",
   "neural_outputs_identical_to_prior_run": true,
-  "final_shared_colab_sources_match": true,
+  "final_shared_colab_sources_match": false,
   "final_shared_colab_saved_outputs_complete": true,
-  "previous_google_colab_success_receipt": "reports/final/reproduction_checks/shared_colab_success.json"
+  "previous_google_colab_success_receipt": "reports/final/reproduction_checks/shared_colab_success.json",
+  "final_shared_colab_code_sources_match": true,
+  "local_documentation_delta": "One appendix relative link replaced by plain code text; the shared notebook and private release retain the previously verified Markdown. All executable code matches.",
+  "documentation_cleanup_receipt": "reports/final/reproduction_checks/notebook_archive_link_cleanup.json",
+  "requires_rerun": false
 }

@@ -4,7 +4,7 @@
   "new_results_or_metrics": false,
   "gpu_work": false,
   "article": "reports/final/reader_article_tutorial_ac_20261208.md",
-  "article_sha256": "383fe5445c2edd95bc1ce6c1f60cc20357da70719e105245ef026b2d8189dff8",
+  "article_sha256": "b90bc7a4a25186e52579d2b27ce5ae0b7647c599ed01003091769e7a88017b86",
   "generator": "reports/final/medium_cards_ac_20261208/generate_equation_cards.py",
   "generator_sha256": "6a3cc60e820946cfe4cd3f08d74719efa55e4374c6a9d7767f23297fee3b74f2",
   "render_environment": {

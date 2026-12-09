@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "status": "exact final notebook passed in saved user-run Google Colab; all sources and inline results verified",
+  "status": "Medium draft tightened; all executable cells verified in saved final Colab; later appendix change is Markdown only",
   "article": {
     "path": "reports/final/reader_article_tutorial_ac_20261208.md",
-    "sha256": "383fe5445c2edd95bc1ce6c1f60cc20357da70719e105245ef026b2d8189dff8",
-    "prose_words": 2793,
-    "count_basis": "2744-word reviewed revision plus 26 words linking audited subgroups and 25 words identifying the frozen submission models, minus four obsolete words requiring repository access, plus two words moving the Colab link into the first paragraph; code/equations/references excluded."
+    "sha256": "b90bc7a4a25186e52579d2b27ce5ae0b7647c599ed01003091769e7a88017b86",
+    "prose_words": 2662,
+    "count_basis": "Before References; remove HTML comments, fenced code/output, display equations and image Markdown; replace ordinary links with labels; split on whitespace. Includes byline, headings, captions and inline math."
   },
   "original_article": {
     "path": "reports/final/reader_article_candidate_ac_20261208.md",
@@ -360,6 +360,28 @@
       "sha256": "e2c31a9054bf79e12c424d0f6f4cf4b8ae7cfe707757fda3122deb4478210d6c"
     }
   ],
+  "historical_enrichment_sources": [
+    {
+      "path": "results/enrichment_zr_p9/enrichment_zr.csv",
+      "sha256": "f6dead209be91b9c02bee08467265e156bde5e56ffc4686e3493c282f7fde8bd"
+    },
+    {
+      "path": "reports/final/carbon_historical_breadth_provenance_20261208.json",
+      "sha256": "891acfec6c6384e615e3061d4663780c9790cca64c0cef0acc7f21d0d9f27f09"
+    }
+  ],
+  "medium_body": {
+    "path": "reports/final/reader_article_medium_body_ac_20261208.md",
+    "sha256": "df42f252e8ef1b1834025430fef8f92aefd9f7a01d24debcb73ff64d93a04cae",
+    "manifest": "reports/final/medium_body_manifest_ac_20261208.json",
+    "manifest_sha256": "98f21dd1e181810f49d754b228569819ddd7300b8b8c8d816257548bb9541ae8",
+    "guide": "reports/final/MEDIUM_PUBLISHING_GUIDE_ac_20261208.md",
+    "guide_sha256": "dfe8750e3f7f802ba59f7db20470cb3d5f576a68feeaba8a42a80c6bb1c3bf7b"
+  },
+  "tightening_receipt": {
+    "path": "reports/final/reproduction_checks/medium_tightening.json",
+    "sha256": "406e71c1448e477001b9dd4806cbde501d15e1507a4cb9ef0f293d7a2c5d2b84"
+  },
   "claim_blocks": [
     {
       "id": "T01",
@@ -367,7 +389,7 @@
         5,
         12
       ],
-      "sha256": "e2842cd46c431d1122aa1eafe1d081bcbafa843f39deb0a3b579b163bbaf62af",
+      "sha256": "3ef1325ec47289d7e88491a398a2156c855dbaace1fcbb2a1ee019d40f738f50",
       "original_blocks": [
         "R01",
         "R02",
@@ -395,7 +417,7 @@
         17,
         26
       ],
-      "sha256": "487da87f223d1720fda542467623d2a1cad596354c7ed9159d4401669c398fa9",
+      "sha256": "2ee2fe79a47acdd9e1cc1366459da40029e863a996460e77534d0e2c621a5612",
       "original_blocks": [
         "R01",
         "R02",
@@ -409,7 +431,7 @@
         26,
         31
       ],
-      "sha256": "8f218448385c330b5a77c38375f1eadd5e8ef0915af52e680d0229e3ffdd619f",
+      "sha256": "bf4cbb9805b925ae334e01fb2ee68a7e3bd59dbbf0ac8f2e79ddc423a528639d",
       "original_blocks": [
         "R10"
       ],
@@ -424,7 +446,7 @@
         31,
         38
       ],
-      "sha256": "7eaaa9c1b44dcc25827ae98113844d449d5befb938a0bc4ba5a79645fac7e1c4",
+      "sha256": "2b4db1decbf220f4bbf73d8c186a64c80708e8f024a69d7c252188e6881ece6d",
       "original_blocks": [
         "R16",
         "R17",
@@ -438,7 +460,7 @@
         38,
         92
       ],
-      "sha256": "1f90dc800c00a03eeaf8ce24aa227fc5f3e35d77f97fa6f1aa6e63ea6b28098d",
+      "sha256": "4660a61d955cf787cd7a5794161f6016db141f27d37030452bff847286a0c98b",
       "original_blocks": [
         "R03",
         "R04",
@@ -453,7 +475,7 @@
         92,
         144
       ],
-      "sha256": "63c858f5beb25f3cf4c7f7cfbdcd4302c4bf44026388e45ff3417c4c74713833",
+      "sha256": "5b05dad8a61f3fabd64261b5645ee4bf767272a5cf662086fa791288a2caa866",
       "original_blocks": [
         "R05"
       ],
@@ -469,7 +491,7 @@
         144,
         186
       ],
-      "sha256": "c69805a04f98bd509770dde5b010fb8ea0c0b83e0ead06ade6b9ac2723c75f56",
+      "sha256": "d4381549c2c61f37a7219b29048b9eab0478e8808c43c661f8b2fc7b7130f93b",
       "original_blocks": [
         "R08",
         "R09"
@@ -482,7 +504,7 @@
         186,
         233
       ],
-      "sha256": "41ab5ef08b48a47ded307b51b77e7a17e8d92029623efe83d56a3bf17abcf982",
+      "sha256": "a484dab9876cbf2d07256fe784f436dea1c50efa1323c528e91f57f1deb0a70a",
       "original_blocks": [
         "R16",
         "R17",
@@ -496,7 +518,7 @@
         233,
         238
       ],
-      "sha256": "8efd03421580a8523c775977c56427eb9710f105b2e59a42bce3fd2b5d7ea0c0",
+      "sha256": "a37acc395cb75834f0d5a4cd403ff193170db5cebff564ffa26c85c4a6428ecf",
       "original_blocks": [
         "R11"
       ],
@@ -508,7 +530,7 @@
         238,
         241
       ],
-      "sha256": "18ba6dc8ced3bf7b3ffe39a7a66da8df0e7663335d46a1284db588d6df07ab6e",
+      "sha256": "ca7b83e9fa2fd722d22898a99706bdf17f66a69b5c1bd6c81f516a1edcb4825f",
       "original_blocks": [
         "R12",
         "R13"
@@ -521,7 +543,7 @@
         241,
         246
       ],
-      "sha256": "8f382113c15a96617cf00052dbbdfa7a878537879a9595a061a13ca1bd2c878f",
+      "sha256": "09384074800079ac13903f4245957867b26cb454969d154e5903056f5166dd00",
       "original_blocks": [
         "R14",
         "R15"
@@ -534,7 +556,7 @@
         246,
         253
       ],
-      "sha256": "ea2261a65db1e509bbb690646ba7235a52dd4bc03249aabef1fa4fd9494ce5eb",
+      "sha256": "814bca2ab2990f894d7b77ec82afeac8a26d462610f0b64b1ad1c7320d16c839",
       "original_blocks": [
         "R31",
         "R32"
@@ -547,7 +569,7 @@
         253,
         256
       ],
-      "sha256": "3a43ba812fd9907d70b48d471bf36e54a7e2ba0ef72758115ecba967086d9133",
+      "sha256": "695f8b1f96edfef9519793247fbb27c2e4ca8ad40fef5069bebcd90434240a7f",
       "original_blocks": [
         "R36"
       ],
@@ -559,7 +581,7 @@
         256,
         265
       ],
-      "sha256": "a8249972ef7c9bba49221b3e7aab8129fddb634687f30dd7e1aa9bea7b42a38a",
+      "sha256": "b3598c7639d45a317b8e9d15d26fe904aafdd07569302b45eb17f093ce9ab0b9",
       "original_blocks": [
         "R33",
         "R34",
@@ -576,7 +598,7 @@
         265,
         272
       ],
-      "sha256": "03a804d4ab0e84300a9df57b3314368f1d9a353730ad95a5a00bb284c5d60e72",
+      "sha256": "5a40ec563dd4ffb9e0c878ab1345b796d6cc292fe8a89d65598552797b50b3c2",
       "original_blocks": [
         "R19",
         "R20"
@@ -591,7 +613,7 @@
         272,
         281
       ],
-      "sha256": "0f446b64820f75bdfbd2eff74541ca973d9080c2a1e862ea52880f4c58d53a93",
+      "sha256": "dc56a9e824baeb0267281c67a37a3ae1ef33f175227b5f57eb16b6578267f8c7",
       "original_blocks": [
         "R21",
         "R22",
@@ -605,7 +627,7 @@
         281,
         284
       ],
-      "sha256": "460521537093b768a2175b4ef74edccb7c17fcf0cb706d56b99eedf34df24fda",
+      "sha256": "191ee0e73185b1d79e8a87c54e56859409891f39483f733e132eb351800b2980",
       "original_blocks": [
         "R24",
         "R25",
@@ -619,7 +641,7 @@
         284,
         293
       ],
-      "sha256": "ce2503f0d1176cad5e90909ea7ec84d300c9a76c277af2c2bb072b1c276760a9",
+      "sha256": "2ad41a34bf8f2e49d97668c8151b9669d827450b2f122fb5ae9946362cdf3233",
       "original_blocks": [
         "R27"
       ],
@@ -631,7 +653,7 @@
         293,
         300
       ],
-      "sha256": "6e80444c0d4bf6656232049e6e8ce2f7acdc31ab876b78a0c2a1746fab6b46d3",
+      "sha256": "adbe4019057f31e0461aacaacbc972b1935412ae0b155465e4f090a7f9dba892",
       "original_blocks": [
         "R28",
         "R29"
@@ -642,9 +664,9 @@
       "id": "T21",
       "lines": [
         300,
-        307
+        309
       ],
-      "sha256": "86eed426da44307f3183875c5ed19de4912986a7962de302caa89076d835a27f",
+      "sha256": "d0ef5be17e592eccf5e383fc56e14b8960b7f225b780456cc218526b7cf7204c",
       "original_blocks": [
         "R30"
       ],
@@ -659,8 +681,8 @@
     {
       "id": "T22",
       "lines": [
-        307,
-        318
+        309,
+        320
       ],
       "sha256": "a8c7c3ba1a869c0f6e177b9743ddfc75a6bfdcb7040d16ad1fe9d84f5202d268",
       "original_blocks": [
@@ -680,8 +702,8 @@
     {
       "id": "T23",
       "lines": [
-        318,
-        320
+        320,
+        322
       ],
       "sha256": "14a639d4f7aab7fe83a2fdb2b6121c7d304a1a6859bae5f6ab1a2a0886c2a366",
       "original_blocks": [
@@ -701,7 +723,7 @@
     "T22": "Hypothesis about fixed CpG identities and complementary information; not an experimentally isolated mechanism.",
     "T04": "Unseen people and cohorts on a shared topology, not unseen-topology generalization.",
     "T16": "Node-output imputer versus graph-output clock; outcomes measure downstream age MAE, not reconstruction accuracy.",
-    "T21": "Historical P9 explanation/subset results, separate from final Track 4 benchmark; 15 RGCN GNNExplainer failures disclosed."
+    "T21": "Track 4 ElasticNet subgroup-pooled ranges across all age/platform groups with descriptive 3-seed SD; separate historical P9 540-test q=1 enrichment replay; rankings, annotations and universes remain source inputs, not biological validation; all 15 historical RGCN GNNExplainer failures disclosed."
   },
   "lecture_sources": [
     {
@@ -807,57 +829,62 @@
     {
       "snippet": "A",
       "cell_id": "snippet-a-graph",
-      "sha256": "b171ef412bb71ee1391b542b319e69f96c1afc21d3de1fc6cdf986f4acc73774",
+      "sha256": "24cf107693f77f5b47d9382ec75340a56478a3f4566560e8d9968cdb5a3376b0",
       "matches_executed_cell": true,
       "execution_count": 5,
       "executed_notebook_path": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_tutorial_revision_20261208/execution2/executed_notebook.ipynb",
+      "historical_snippet_sha256": "b171ef412bb71ee1391b542b319e69f96c1afc21d3de1fc6cdf986f4acc73774",
       "matches_final_notebook_guarded_body": true,
       "final_body_sha256": "24cf107693f77f5b47d9382ec75340a56478a3f4566560e8d9968cdb5a3376b0"
     },
     {
       "snippet": "B",
       "cell_id": "snippet-b-data",
-      "sha256": "8eb1f6278c7941d77e2afe07aef07830c3ecc3076e7c28bd7392ff70cb75a970",
+      "sha256": "63dc6f24f2f14163acb9791037732ec93e445177e1ce106b2538f2926db2d717",
       "matches_executed_cell": true,
       "execution_count": 6,
       "executed_notebook_path": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_tutorial_revision_20261208/execution2/executed_notebook.ipynb",
+      "historical_snippet_sha256": "8eb1f6278c7941d77e2afe07aef07830c3ecc3076e7c28bd7392ff70cb75a970",
       "matches_final_notebook_guarded_body": true,
       "final_body_sha256": "63dc6f24f2f14163acb9791037732ec93e445177e1ce106b2538f2926db2d717"
     },
     {
       "snippet": "C",
       "cell_id": "snippet-c-model",
-      "sha256": "a302d0b42a6b8528c9ab439243d1a273e8e07e68ab3a5c7595f456c5bb4f290a",
-      "matches_executed_cell": true,
+      "sha256": "a320306ba5b49c35bb9d391591e76552dc636dfc937450fb621ae3b7078496d6",
+      "matches_executed_cell": false,
       "execution_count": 7,
       "executed_notebook_path": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_tutorial_revision_20261208/execution2/executed_notebook.ipynb",
+      "historical_snippet_sha256": "a302d0b42a6b8528c9ab439243d1a273e8e07e68ab3a5c7595f456c5bb4f290a",
       "matches_final_notebook_guarded_body": true,
       "final_body_sha256": "a320306ba5b49c35bb9d391591e76552dc636dfc937450fb621ae3b7078496d6"
     },
     {
       "snippet": "D",
       "cell_id": "snippet-d-controls",
-      "sha256": "e2cd10ef027a327174f8444fff45b534f2ede48ae2bbdb9e27ae992776431a6b",
+      "sha256": "c774439f673ab6e86b6ae217e4bfef6023a58746824ed0e7023dee0e1165e19d",
       "matches_executed_cell": true,
       "execution_count": 8,
       "executed_notebook_path": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_tutorial_revision_20261208/execution2/executed_notebook.ipynb",
+      "historical_snippet_sha256": "e2cd10ef027a327174f8444fff45b534f2ede48ae2bbdb9e27ae992776431a6b",
       "matches_final_notebook_guarded_body": true,
       "final_body_sha256": "c774439f673ab6e86b6ae217e4bfef6023a58746824ed0e7023dee0e1165e19d"
     },
     {
       "snippet": "E",
       "cell_id": "snippet-e-training",
-      "sha256": "b273e6f815376141b3103676f227741a47ebf629e5c315ad9f935c6efb79301a",
+      "sha256": "04c25ce7d5fd3067b8e49a1656f1ef2664113d3538fcc541b622553f2235b0b7",
       "matches_executed_cell": true,
       "execution_count": 10,
       "executed_notebook_path": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_tutorial_revision_20261208/execution2/executed_notebook.ipynb",
+      "historical_snippet_sha256": "b273e6f815376141b3103676f227741a47ebf629e5c315ad9f935c6efb79301a",
       "matches_final_notebook_guarded_body": true,
       "final_body_sha256": "04c25ce7d5fd3067b8e49a1656f1ef2664113d3538fcc541b622553f2235b0b7"
     }
   ],
   "notebook": {
     "path": "notebooks/ac_final_reproduction_20261208.ipynb",
-    "sha256": "84e73019019d7ef5534eeb8f24b7d00e8ae6f1510d331c9e1fd17429d8877da7",
+    "sha256": "05152cbcdea2e778f9a2a95384eafc6485cea99283beb203bf05bf5dcfcfb8b1",
     "actual_drive_execution_verified": true,
     "google_colab_execution_verified": true,
     "validated_code_baseline_google_colab_complete": true,
@@ -883,17 +910,15 @@
     "access_and_success_receipt": "reports/final/reproduction_checks/shared_colab_final_success.json",
     "access_and_success_receipt_sha256": "eae95e61647da915a8fa24bf6ddc9263e7a51b30573f8f5e8f7b393170eb2c81",
     "saved_runtime_status": "All 16 code cells, two reference models and 35 exact CSV comparisons passed; six research tables/two figures displayed; 132.2 seconds after imports",
-    "current_presentation_delta": "None: all 28 cell sources match the delivered notebook and saved outputs verify the complete run",
+    "current_presentation_delta": "One local appendix Markdown link changed to plain code text; all 16 executable cells match the successful shared notebook and no rerun is required",
+    "all_code_cells_match": true,
+    "all_cell_sources_match": false,
+    "appendix_link_cleanup_receipt": "reports/final/reproduction_checks/notebook_archive_link_cleanup.json",
+    "appendix_link_cleanup_receipt_sha256": "68cd9bec7c048e69e297e61e66c8960d0c244f1a0813af4187602c7591fadcec",
     "wording_merge_receipt": "reports/final/reproduction_checks/notebook_wording_merge.json",
     "wording_merge_receipt_sha256": "71a3caaa9775dcd7faec91b954a00ac773bf545e1592928249c9f29055f5af8d"
   },
   "relative_links": [
-    {
-      "target": "reviewer_guide_ac_20261208.md",
-      "path": "reports/final/reviewer_guide_ac_20261208.md",
-      "sha256": "4d8d78d790b01c87d3dc5601ddd75f4fd1e31c0b403d059e4f4afb37facd2777",
-      "anchor": null
-    },
     {
       "target": "track4_publication_panels_ac_20261208/hc_study_equal_mae_standalone.png",
       "path": "reports/final/track4_publication_panels_ac_20261208/hc_study_equal_mae_standalone.png",
@@ -907,27 +932,9 @@
       "anchor": null
     },
     {
-      "target": "../../figures/ac_graph_concept_ab_codex_20261208.caption.md",
-      "path": "figures/ac_graph_concept_ab_codex_20261208.caption.md",
-      "sha256": "c1cab875f98817f4d7098c66850fcb48ec647ad3ad566322e07fd2a8d56e8c24",
-      "anchor": null
-    },
-    {
-      "target": "codex_equations_and_pyg_insert_20261208.md",
-      "path": "reports/final/codex_equations_and_pyg_insert_20261208.md",
-      "sha256": "599756cf23ba0f6de066dcb8c19ab7b8705411b3b4545d0ae6ce005ad0b7781c",
-      "anchor": null
-    },
-    {
       "target": "../../figures/ac_graph_concept_controls_codex_20261208.png",
       "path": "figures/ac_graph_concept_controls_codex_20261208.png",
       "sha256": "eb3b17632ee518a4726b0720f59162bf89e801f438232fa59dc7961116e52f14",
-      "anchor": null
-    },
-    {
-      "target": "../../figures/ac_graph_concept_controls_codex_20261208.caption.md",
-      "path": "figures/ac_graph_concept_controls_codex_20261208.caption.md",
-      "sha256": "6347cf14d84e26a86b201ca03c4e1a2cfa5a046fdb757c620e47b991d45c4017",
       "anchor": null
     },
     {
@@ -937,45 +944,9 @@
       "anchor": null
     },
     {
-      "target": "overnight_methods_ac_20261208.md",
-      "path": "reports/final/overnight_methods_ac_20261208.md",
-      "sha256": "7530f7c2ca0f795fed7ebc4f77ae1eac0481f9e331b589deb66d1aaac993b970",
-      "anchor": null
-    },
-    {
-      "target": "reader_support/historical_p1_provenance_ac_20261208.md",
-      "path": "reports/final/reader_support/historical_p1_provenance_ac_20261208.md",
-      "sha256": "878f5ec0281011c815e9855b321909bdd4e7f64f223d8e65b747b7bf6475d137",
-      "anchor": null
-    },
-    {
-      "target": "reader_support/codex_historical_breadth_tables_20261208.md",
-      "path": "reports/final/reader_support/codex_historical_breadth_tables_20261208.md",
-      "sha256": "b56e03f06f5e1f36d8a7664db81ea66de7ef5af19e442af8f41040220b7cfd53",
-      "anchor": null
-    },
-    {
-      "target": "reader_support/codex_historical_breadth_tables_20261208.md",
-      "path": "reports/final/reader_support/codex_historical_breadth_tables_20261208.md",
-      "sha256": "b56e03f06f5e1f36d8a7664db81ea66de7ef5af19e442af8f41040220b7cfd53",
-      "anchor": null
-    },
-    {
       "target": "track3_verified_ac_20261208/figures/track3_standalone_cohort.png",
       "path": "reports/final/track3_verified_ac_20261208/figures/track3_standalone_cohort.png",
       "sha256": "3c84451dfcc4503d1e67309cc5c948432d186aa43b9055a69a275f205040d0eb",
-      "anchor": null
-    },
-    {
-      "target": "track3_results_tables_ac_20261208.md",
-      "path": "reports/final/track3_results_tables_ac_20261208.md",
-      "sha256": "e2dc41d5d00c8f557302260337a214df397f53861fcb6d166b10fde63ab598af",
-      "anchor": null
-    },
-    {
-      "target": "rotations_results_tables_ac_20261208.md",
-      "path": "reports/final/rotations_results_tables_ac_20261208.md",
-      "sha256": "4a526cae66676f14aaffa8d8f3d79c1dc8857e59366f63ce10a4a2cb3814de68",
       "anchor": null
     },
     {
@@ -985,21 +956,9 @@
       "anchor": null
     },
     {
-      "target": "reader_support/track2_results_tables_ac_20261208.md",
-      "path": "reports/final/reader_support/track2_results_tables_ac_20261208.md",
-      "sha256": "4aaee1151a46d6e7019996124126a13d6870bee44d8d0ddb43eb8c4453a7c445",
-      "anchor": null
-    },
-    {
       "target": "../../figures/ac_graph_diffusion_teaching_codex_20261208.gif",
       "path": "figures/ac_graph_diffusion_teaching_codex_20261208.gif",
       "sha256": "f94ca2f93516368ef4c407840513890ebbdff42ea16c1c2ed553f9acbf4911cb",
-      "anchor": null
-    },
-    {
-      "target": "../../figures/ac_graph_diffusion_teaching_codex_20261208.caption.md",
-      "path": "figures/ac_graph_diffusion_teaching_codex_20261208.caption.md",
-      "sha256": "36a18b878d743bf436101e555f61614937c96c321732f335294ddcb7ebc70558",
       "anchor": null
     },
     {
@@ -1009,27 +968,9 @@
       "anchor": null
     },
     {
-      "target": "reader_support/track1_results_tables_ac_20261208.md",
-      "path": "reports/final/reader_support/track1_results_tables_ac_20261208.md",
-      "sha256": "11f53f63dbbfef25f3c78f41742969f681be21a865539d2eda0c1783901f26af",
-      "anchor": null
-    },
-    {
-      "target": "blend_selection_verified_ac_20261208.md",
-      "path": "reports/final/blend_selection_verified_ac_20261208.md",
-      "sha256": "2a27464b615972c42ca696e87d1aaad1b424ffdbdaf355044d9f4d953a67e125",
-      "anchor": null
-    },
-    {
       "target": "track4_publication_panels_ac_20261208/hc_study_equal_mae_fixed_blends.png",
       "path": "reports/final/track4_publication_panels_ac_20261208/hc_study_equal_mae_fixed_blends.png",
       "sha256": "039952c36964bdf3f1e0eb63b0c5e8d18fe0146dc42e751d676aa80ec7fe1238",
-      "anchor": null
-    },
-    {
-      "target": "reader_support/track4_complete_tables_ac_20261208.md",
-      "path": "reports/final/reader_support/track4_complete_tables_ac_20261208.md",
-      "sha256": "979fb9c48adb6f6719bc2f16c9a8a7865833c4e9d6e7e89eeb1e8a999418349e",
       "anchor": null
     },
     {
@@ -1037,30 +978,6 @@
       "path": "reports/final/track4_publication_panels_ac_20261208/native_study_equal_mae_mlp_S.png",
       "sha256": "58852120c3e90274ff3b5449d86a96190c1158535cfe8df20f214ea5f89f2598",
       "anchor": null
-    },
-    {
-      "target": "reader_support/track4_complete_tables_ac_20261208.md",
-      "path": "reports/final/reader_support/track4_complete_tables_ac_20261208.md",
-      "sha256": "979fb9c48adb6f6719bc2f16c9a8a7865833c4e9d6e7e89eeb1e8a999418349e",
-      "anchor": null
-    },
-    {
-      "target": "track4_subgroups_ac_20261208.md",
-      "path": "reports/final/track4_subgroups_ac_20261208.md",
-      "sha256": "6c53fd654811f943e7ac139197b904939e9d28c27834f8c9b8e4c8dd699d7704",
-      "anchor": null
-    },
-    {
-      "target": "reader_support/codex_historical_breadth_insert_20261208.md",
-      "path": "reports/final/reader_support/codex_historical_breadth_insert_20261208.md",
-      "sha256": "d9bc6ae76586a3f1e312f833437f73cdd7a6879588c15b38013818926da3f7a7",
-      "anchor": null
-    },
-    {
-      "target": "reader_support/track4_results_insert_ac_20261208.md#aa-endpoints-remain-distinct-from-age-accuracy",
-      "path": "reports/final/reader_support/track4_results_insert_ac_20261208.md",
-      "sha256": "bc08583aa1cf421e2be5f51d54810cfff1edbbe602fd1457dd736837867ac46d",
-      "anchor": "aa-endpoints-remain-distinct-from-age-accuracy"
     }
   ],
   "browser_companions": {
@@ -1070,14 +987,14 @@
   },
   "medium_equation_cards": {
     "provenance": "reports/final/medium_cards_ac_20261208/provenance.json",
-    "provenance_sha256": "72abc1c4c5847b91a334f67977f4cda2eb50537b705aad7b3965572dbc16004f",
+    "provenance_sha256": "6548e9fa8dc724a8b32cb40e8b8fb8e5e2016ebe46e32cfe3bc703647cc7b4b4",
     "scope": "Exact T07 equations rendered as PNG/SVG; no new figures interpreting experimental results."
   },
   "full_training_scope": "Selected frozen Track 3 matched-tuning and five-rotation units only; runner/notebook agents and root confirm scope. Final notebook pins owned by root.",
   "scope_limits": [
     "No new research experiments or article result-number changes; two small-data CPU reference models added only to contextualize the live example.",
     "Research replay uses saved outputs, not fresh full research training.",
-    "Exact final notebook completed in the saved user-run Google Colab; optional full research training was not started.",
+    "All final executable cells completed in the saved user-run Google Colab; a later Markdown-only appendix link cleanup requires no rerun. Optional full research training was not started.",
     "No explicit course-staff approval of replay claimed.",
     "No Medium publication or course submission performed."
   ]

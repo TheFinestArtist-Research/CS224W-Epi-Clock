@@ -196,7 +196,7 @@ separates this local verification from the previously saved Google Colab run.
 
 The [final shared Colab](https://colab.research.google.com/drive/1mZN7dQrcYTFulIE5WSgTJLtsVahThw7I)
 then completed all 16 code cells on CUDA in **132.2 seconds after runtime imports**.
-All 28 cell sources match the delivered notebook. The saved outputs contain the
+All 16 executable cell sources match the current notebook. The saved outputs contain the
 three neural fits, two references, all 35 exact CSV checks, six research tables
 and two regenerated figures, with no errors. The [final Colab receipt](../reports/final/reproduction_checks/shared_colab_final_success.json)
 records anonymous access and the completed user-run output. No upload or rerun
@@ -214,3 +214,6 @@ receipt is in `agent_exchange/notebook_actual_drive_execution_20261208/execution
 This format is Anna's approved working interpretation of the course requirement;
 separate explicit Colab-specific staff approval is not documented. Scientific
 results and frozen research settings are unchanged.
+
+A later local appendix edit changes one relative archive link to plain code text.
+It changes no executable cell and requires no rerun of the saved Colab.

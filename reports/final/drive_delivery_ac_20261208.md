@@ -6,7 +6,7 @@ need access to the private GitHub repository when the notebook and its curated
 reproduction bundle are shared separately.
 
 The [shared submission notebook](https://colab.research.google.com/drive/1mZN7dQrcYTFulIE5WSgTJLtsVahThw7I)
-is anonymously readable. All 28 cell sources match the final repository notebook.
+is anonymously readable. All 16 executable cell sources match the final repository notebook.
 Its saved CUDA run completed all 16 code cells, both small-data references and all
 35 exact CSV comparisons in 132.2 seconds after runtime imports, with six research
 tables and two regenerated figures displayed. The [final saved-run receipt](reproduction_checks/shared_colab_final_success.json)
@@ -48,10 +48,13 @@ outer ZIP and each member against fixed hashes before using them.
 The final shared notebook now has a completed run: the configured ZIP downloaded,
 the three neural models and two references completed, and the replay produced
 35 matching CSVs. The public file is anonymously readable and its saved cell
-sources match the delivered notebook exactly. This verifies the requested
+executable sources match the current notebook exactly. This verifies the requested
 submission path; optional full-grid research training is a separate workflow.
 
 The private GitHub release remains available as a fallback for repository members.
 Anna performed the Drive upload and sharing. This session has no connected Drive
 write tool; it verified the resulting public file through the notebook's normal
 download path without account credentials.
+
+A later local appendix edit changes one relative archive link to plain code text.
+It changes no executable cell and requires no rerun of the saved Colab.

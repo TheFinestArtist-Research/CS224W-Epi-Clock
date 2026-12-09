@@ -1,0 +1,100 @@
+{
+  "title_for_medium_title_field": "Do Graphs Help Epigenetic Clocks?",
+  "body_path": "reports/final/reader_article_medium_body_ac_20261208.md",
+  "body_sha256": "df42f252e8ef1b1834025430fef8f92aefd9f7a01d24debcb73ff64d93a04cae",
+  "article_path": "reports/final/reader_article_tutorial_ac_20261208.md",
+  "article_sha256": "b90bc7a4a25186e52579d2b27ce5ae0b7647c599ed01003091769e7a88017b86",
+  "article_prose_words": 2662,
+  "prose_count_method": "Before References; remove HTML comments, fenced code/output, display equations and image Markdown; replace ordinary links with labels; split on whitespace. Includes byline, headings, captions and inline math.",
+  "python_snippets_preserved": 5,
+  "images_to_upload": [
+    {
+      "alt": "On the benchmark, ElasticNet and the MLP have lower mean age errors than the real-graph GCN.",
+      "body_target": "track4_publication_panels_ac_20261208/hc_study_equal_mae_standalone.png",
+      "repository_path": "reports/final/track4_publication_panels_ac_20261208/hc_study_equal_mae_standalone.png",
+      "sha256": "92bcfabf185b4c40b4129c8d1f771b556a9b3cd45a1c1267a193c9d6d73fc623",
+      "bytes": 225420
+    },
+    {
+      "alt": "Each person supplies different values on the same CpG graph; the second panel shows the biological-module alternative.",
+      "body_target": "../../figures/ac_graph_concept_ab_codex_20261208.png",
+      "repository_path": "figures/ac_graph_concept_ab_codex_20261208.png",
+      "sha256": "cb21d3cec668d318907f4c28e334bdcff38c5b65c37b2dcbf976dff44560e1ec",
+      "bytes": 570533
+    },
+    {
+      "alt": "Residual GCN node update",
+      "body_target": "medium_cards_ac_20261208/equation_01_node_update.png",
+      "repository_path": "reports/final/medium_cards_ac_20261208/equation_01_node_update.png",
+      "sha256": "1ce2dab869014777c9d1450bb99d7bff17866ba92ec839b2cf358f4b6581fbe5",
+      "bytes": 173435
+    },
+    {
+      "alt": "CpG readout and inverse age transform",
+      "body_target": "medium_cards_ac_20261208/equation_02_readout_age.png",
+      "repository_path": "reports/final/medium_cards_ac_20261208/equation_02_readout_age.png",
+      "sha256": "454ababf9416d0d953344ef7706dd641a77714eee54c54356f22d05c4df0c31b",
+      "bytes": 152712
+    },
+    {
+      "alt": "Rewiring preserves node degrees, random graphs preserve expected density, and empty graphs remove inter-CpG connections.",
+      "body_target": "../../figures/ac_graph_concept_controls_codex_20261208.png",
+      "repository_path": "figures/ac_graph_concept_controls_codex_20261208.png",
+      "sha256": "eb3b17632ee518a4726b0720f59162bf89e801f438232fa59dc7961116e52f14",
+      "bytes": 426206
+    },
+    {
+      "alt": "Fitting, validation, development scoring and benchmark evaluation have separate roles.",
+      "body_target": "../../figures/ac_overnight_methods_20261208.png",
+      "repository_path": "figures/ac_overnight_methods_20261208.png",
+      "sha256": "da269272048ff8bf918b70c2f238f9063d84a9f02dc3ea60e7cda17ffeded0bf",
+      "bytes": 424409
+    },
+    {
+      "alt": "The tuned MLP has lower mean development error than the real GCN, with every graph control retained.",
+      "body_target": "track3_verified_ac_20261208/figures/track3_standalone_cohort.png",
+      "repository_path": "reports/final/track3_verified_ac_20261208/figures/track3_standalone_cohort.png",
+      "sha256": "3c84451dfcc4503d1e67309cc5c948432d186aa43b9055a69a275f205040d0eb",
+      "bytes": 197606
+    },
+    {
+      "alt": "Real biological modules show no consistent advantage across the four reference-feature and penalty settings.",
+      "body_target": "track2_verified_ac_20261208/figures/track2_cohort.png",
+      "repository_path": "reports/final/track2_verified_ac_20261208/figures/track2_cohort.png",
+      "sha256": "509c6fb3c6b73f9291666aaafb1789e3cdc12aeb9faf85257615943ce812afa4",
+      "bytes": 322822
+    },
+    {
+      "alt": "Signed correlations provide information for missing CpGs while observed values remain fixed.",
+      "body_target": "../../figures/ac_graph_diffusion_teaching_codex_20261208.gif",
+      "repository_path": "figures/ac_graph_diffusion_teaching_codex_20261208.gif",
+      "sha256": "f94ca2f93516368ef4c407840513890ebbdff42ea16c1c2ed553f9acbf4911cb",
+      "bytes": 249766
+    },
+    {
+      "alt": "Real graph methods improve on their controls under the primary mask, while dense alternatives have lower age errors.",
+      "body_target": "track1_verified_ac_20261208/figures/track1_cohort.png",
+      "repository_path": "reports/final/track1_verified_ac_20261208/figures/track1_cohort.png",
+      "sha256": "b567d313521bb891d2a5424106c2d52e0bfc8202674a3b0490e8f1c2c23772d3",
+      "bytes": 276697
+    },
+    {
+      "alt": "The fixed ElasticNet\u2013MLP blend has a small mean benchmark-error gap to ElasticNet.",
+      "body_target": "track4_publication_panels_ac_20261208/hc_study_equal_mae_fixed_blends.png",
+      "repository_path": "reports/final/track4_publication_panels_ac_20261208/hc_study_equal_mae_fixed_blends.png",
+      "sha256": "039952c36964bdf3f1e0eb63b0c5e8d18fe0146dc42e751d676aa80ec7fe1238",
+      "bytes": 220196
+    },
+    {
+      "alt": "On the two native-27K studies, the real graph imputers improve on controls while nongraph alternatives have lower mean error.",
+      "body_target": "track4_publication_panels_ac_20261208/native_study_equal_mae_mlp_S.png",
+      "repository_path": "reports/final/track4_publication_panels_ac_20261208/native_study_equal_mae_mlp_S.png",
+      "sha256": "58852120c3e90274ff3b5449d86a96190c1158535cfe8df20f214ea5f89f2598",
+      "bytes": 330802
+    }
+  ],
+  "private_repository_hyperlinks": 0,
+  "html_audit_comments": 0,
+  "raw_display_equations": 0,
+  "published_to_medium": false
+}

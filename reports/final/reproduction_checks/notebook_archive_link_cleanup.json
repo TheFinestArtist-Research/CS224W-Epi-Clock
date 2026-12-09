@@ -1,0 +1,8 @@
+{
+  "scope": "One Markdown appendix link changed to plain code text; all 16 executable cell sources and all cell metadata are unchanged. No rerun is required. The public Colab and private release keep the previously verified source notebook.",
+  "previous_notebook_sha256": "84e73019019d7ef5534eeb8f24b7d00e8ae6f1510d331c9e1fd17429d8877da7",
+  "current_notebook_sha256": "05152cbcdea2e778f9a2a95384eafc6485cea99283beb203bf05bf5dcfcfb8b1",
+  "changed_cell": "research-appendix",
+  "code_cells_identical": true,
+  "requires_rerun": false
+}

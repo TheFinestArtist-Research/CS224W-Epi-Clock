@@ -1,10 +1,10 @@
 {
-  "article_sha256": "383fe5445c2edd95bc1ce6c1f60cc20357da70719e105245ef026b2d8189dff8",
-  "provenance_sha256": "72abc1c4c5847b91a334f67977f4cda2eb50537b705aad7b3965572dbc16004f",
+  "article_sha256": "b90bc7a4a25186e52579d2b27ce5ae0b7647c599ed01003091769e7a88017b86",
+  "provenance_sha256": "6548e9fa8dc724a8b32cb40e8b8fb8e5e2016ebe46e32cfe3bc703647cc7b4b4",
   "equation_cards": 2,
   "all_output_hashes_match": true,
   "main_article_markdown_tables": 0,
   "article_text_and_scientific_results_unchanged": false,
   "scientific_results_and_equations_unchanged": true,
-  "article_changes": "Opening Colab link updated to the final shared notebook; scientific results and equations unchanged."
+  "article_changes": "Tightened prose and removed private document links; restored fixed comparison rule and added supported subgroup/historical enrichment summaries. Both equations and all equation-card bytes are unchanged."
 }
