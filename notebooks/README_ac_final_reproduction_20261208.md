@@ -12,9 +12,9 @@ provide the delivery route without private GitHub access, credentials or a perso
 Drive mount. The current repository source adopts the user's **29-cell layout,
 including 16 code cells**. It is **158,562 bytes**, SHA-256
 `b22f0c16484db549e317f9278c1ee5a91bf28f6dbb882b5c737cdbd899bbd9b7`.
-The latest publicly saved shared Colab copy still lacks these revised tools and
-retains a replay error. Earlier successful ordinary-run receipts remain separate
-historical evidence.
+The latest publicly saved shared Colab variant passes the repaired replay.
+It still has the older optional full-training launcher; exact canonical-source
+Colab execution and full Colab GPU training remain unverified.
 
 The current source includes the [article's statistical details](ac_article_statistical_appendix_20261208.md)
 in the user's separate appendix cell, `n23zrykS7BDL`, explains the poor transfer of
@@ -42,12 +42,14 @@ cache and interrupted files remain preserved. The [validation receipt](../report
 pins the source, completed run, memory evidence and exported artifacts.
 
 This verifies one complete unit on our worker, **not an actual Google Colab/T4
-full-training run or every research grid**. The latest publicly saved Colab
-snapshot still lacks the replay repair and retains the correlation-audit error;
-full training is OFF and unexecuted. This observation does not cover unsaved
-edits or an active runtime. Current-source delivery and a saved ordinary pass
-remain to be verified. The earlier uploaded source (`969cb811…`) separately
-completed its original L4 run in
+full-training run or every research grid**. The [latest saved Colab replay rerun](../reports/final/reproduction_checks/shared_colab_portable_replay_success_20261209.json)
+passed: **35 CSVs verified, 34 byte-identical, all 360 correlation checks**, with
+six tables, two figures and no saved errors. This is the user's **31-cell variant**,
+not a verified fresh Run All or execution of the exact canonical 29-cell source.
+Full training is OFF and unexecuted, and its shared launcher is still the older
+version. Two reader cleanups remain: replace the final “35 exact” wording with
+“35 verified” and remove the empty prior repair cell with stale output.
+The earlier uploaded source (`969cb811…`) separately completed its original L4 run in
 **63.8 minutes**; that historical result is not the current source's runtime.
 
 **Current normal-run checks:** the exact canonical notebook passed its ordinary

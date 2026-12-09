@@ -283,6 +283,50 @@
         "sha256": "d457bf5506bdc81b3694918e1f0ca54bf613b7e599baf1e9646008be0f017c5f",
         "bytes": 10285
       }
+    },
+    "github_ci_for_exact_commit": {
+      "head_sha": "599e2ecca27c991a96371e153e8c20316f0247ac",
+      "receipt": {
+        "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/full_notebook_gpu_20261208/github_ci_599e2ecca27c_runs_48379047578_48379028915.json",
+        "sha256": "a1828c6fce79164712c17d46c3f42bd8f756c004505a3b2cf305b14626ea669f",
+        "bytes": 3264
+      },
+      "status": "passed",
+      "runs": [
+        {
+          "id": 48379047578,
+          "event": "pull_request",
+          "url": "https://github.com/TheFinestArtist-Research/CS224W-Epi-Clock/actions/runs/48379047578",
+          "conclusion": "success",
+          "jobs": [
+            {
+              "name": "tests",
+              "conclusion": "success"
+            },
+            {
+              "name": "guards",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 48379028915,
+          "event": "push",
+          "url": "https://github.com/TheFinestArtist-Research/CS224W-Epi-Clock/actions/runs/48379028915",
+          "conclusion": "success",
+          "jobs": [
+            {
+              "name": "guards",
+              "conclusion": "success"
+            },
+            {
+              "name": "tests",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ],
+      "scope": "Push and pull-request test/guard jobs passed for exactly 599e2ecca27c991a96371e153e8c20316f0247ac. This does not claim CI for subsequent documentation commits."
     }
   },
   "historical_original_worker_validation": {
@@ -337,24 +381,36 @@
   },
   "current_shared_colab": {
     "url": "https://colab.research.google.com/drive/1F10kL-BeEHLPHIPAJ3gGShxuN_vZcYql",
+    "latest_saved_snapshot_receipt": {
+      "path": "reports/final/reproduction_checks/shared_colab_portable_replay_success_20261209.json",
+      "sha256": "4c1cfabf497743a92643f9b43f455ba9df3aecfcff52187b8cf05c9e8c4c604b",
+      "bytes": 4449
+    },
+    "saved_notebook_sha256": "02a15ad5c91ff24d43cda5489c31f67759556bde096ceb02d11a232664697e04",
+    "saved_cells": 31,
+    "saved_code_cells": 18,
+    "saved_at_utc": "2026-12-09T19:48:02Z",
+    "downloaded_at_utc": "2026-12-09T19:53:26.812254+00:00",
+    "repair_present_in_saved_source": true,
+    "saved_error_count": 0,
+    "actual_saved_replay_rerun_verified": true,
+    "saved_replay_csvs_verified": 35,
+    "saved_replay_csvs_byte_identical": 34,
+    "correlation_scientific_checks": 360,
+    "maximum_diagnostic_difference": 4.440892098500626e-16,
+    "fresh_run_all_verified": false,
     "current_source_upload_verified": false,
     "current_source_saved_ordinary_execution_verified": false,
-    "full_training_completion_verified": false,
-    "delivery_and_saved_ordinary_run_verification_pending": true,
-    "latest_saved_snapshot_receipt": {
-      "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/full_notebook_gpu_20261208/public_colab_snapshot_20261209T184709Z_92ed77fc/inspection_receipt.json",
-      "bytes": 5231,
-      "sha256": "d1af5d63a08262dd26ac20145848524f53748ffb3c3b4feb47d53c8caa4a0cae"
-    },
-    "inspected_at_utc": "2026-12-09T18:48:22.001333+00:00",
-    "saved_notebook_sha256": "588ff348a16290a31e58585daeeee23ed62525fdbe7bfda9b8b2796dfe0dcacd",
-    "saved_cells": 30,
-    "repair_present_in_saved_source": false,
-    "saved_error_count": 1,
-    "saved_failure": "Regenerated CSV differs: track3_correlations/comparisons.csv",
+    "exact_canonical_colab_execution_verified": false,
     "full_training_checkbox": false,
     "full_training_cell_executed": false,
-    "scope": "Anonymous inspection of saved snapshot only; no observation of unsaved edits or active runtime."
+    "full_training_completion_verified": false,
+    "current_memory_bounded_full_training_tools_present": false,
+    "reader_cleanup_pending": [
+      "Change the replay cell final success wording from 35 exact saved-result CSVs to 35 verified saved-result CSVs and save the updated output.",
+      "Remove the empty prior repair cell Ak283oR-lsOs (index26), which retains stale output."
+    ],
+    "scope": "Successful saved replay rerun in the 31-cell shared user variant; not fresh Run All, exact canonical29 execution or full Colab GPU training."
   },
   "limitations": [
     "This proves one complete t3 seed0/fold0 unit, not every expensive article training grid.",
@@ -362,28 +418,51 @@
     "Forty-nine verified read-only inputs were reused; all preprocessing and this GPU unit were fresh.",
     "The configured 12 GiB cgroup limit was enforced with swap disabled and no OOM events; the kernel recorded a transient peak 315392 bytes above that configured limit.",
     "Process-tree RSS and GPU memory are sampled; transient peaks may be missed and RSS may double-count shared pages.",
-    "Current shared Colab source and saved outputs still require verification; this receipt does not claim a fresh Google Colab run."
+    "The shared 31-cell user variant has a successful saved repaired replay; a fresh Run All, exact canonical 29-cell execution and full Colab GPU training remain unverified."
   ],
   "reproduction_guides": [
     {
       "path": "notebooks/README_ac_final_reproduction_20261208.md",
-      "bytes": 17897,
-      "sha256": "7749932acebbf7051c7cdbf75b7a8dc213ae9bb6402213ad28282400e7733cf8"
+      "sha256": "86a5887f3f0442794bc6de358dee8eb5f3976ee7a55a52963a078dae8d3cb1ce",
+      "bytes": 18256
     },
     {
       "path": "reports/final/colab_full_training_guide_ac_20261208.md",
-      "bytes": 17140,
-      "sha256": "05a266a569243c10836ecef64e81e88ab9ab48f10761fb60e249998ddf9a22fc"
+      "sha256": "67c88303253b75c536cd8ce72ca06c1bdf1d01e254215dcf2dae39d8f5e8d374",
+      "bytes": 17447
     },
     {
       "path": "reports/final/reviewer_guide_ac_20261208.md",
-      "bytes": 15008,
-      "sha256": "b6caa009ad7110210e843c0734ab8befaaf0d7f08194c85feed1f66dc9667506"
+      "sha256": "a7004c9966ff674fb7d969acc36eb071523de2cf406c24399cf547cdce705e4e",
+      "bytes": 15315
     },
     {
       "path": "reports/final/drive_delivery_ac_20261208.md",
-      "bytes": 11396,
-      "sha256": "54f3dc0910e0115f1c165cb91a26f5cdc29633edc78277b42c12ab61069dbe0b"
+      "sha256": "470550499c7d3ea54486c7251358bcfca6a51051d979af82767e5d69952b7cdb",
+      "bytes": 11784
+    }
+  ],
+  "historical_shared_colab_observations": [
+    {
+      "url": "https://colab.research.google.com/drive/1F10kL-BeEHLPHIPAJ3gGShxuN_vZcYql",
+      "current_source_upload_verified": false,
+      "current_source_saved_ordinary_execution_verified": false,
+      "full_training_completion_verified": false,
+      "delivery_and_saved_ordinary_run_verification_pending": true,
+      "latest_saved_snapshot_receipt": {
+        "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/full_notebook_gpu_20261208/public_colab_snapshot_20261209T184709Z_92ed77fc/inspection_receipt.json",
+        "bytes": 5231,
+        "sha256": "d1af5d63a08262dd26ac20145848524f53748ffb3c3b4feb47d53c8caa4a0cae"
+      },
+      "inspected_at_utc": "2026-12-09T18:48:22.001333+00:00",
+      "saved_notebook_sha256": "588ff348a16290a31e58585daeeee23ed62525fdbe7bfda9b8b2796dfe0dcacd",
+      "saved_cells": 30,
+      "repair_present_in_saved_source": false,
+      "saved_error_count": 1,
+      "saved_failure": "Regenerated CSV differs: track3_correlations/comparisons.csv",
+      "full_training_checkbox": false,
+      "full_training_cell_executed": false,
+      "scope": "Anonymous inspection of saved snapshot only; no observation of unsaved edits or active runtime."
     }
   ]
 }

@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "recorded_at_utc": "2026-12-09T19:55:54.372458+00:00",
+  "status": "observed_saved_colab_portable_replay_success",
+  "colab_url": "https://colab.research.google.com/drive/1F10kL-BeEHLPHIPAJ3gGShxuN_vZcYql",
+  "source": "Read-only inspection of the publicly saved user-maintained Colab notebook; no cells executed by this inspection.",
+  "snapshot": {
+    "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/full_notebook_gpu_20261208/shared_replay_result_check_9rq63df_/shared_notebook.ipynb",
+    "sha256": "02a15ad5c91ff24d43cda5489c31f67759556bde096ceb02d11a232664697e04",
+    "bytes": 910457
+  },
+  "inspection": {
+    "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/full_notebook_gpu_20261208/shared_replay_result_check_9rq63df_/inspection.json",
+    "sha256": "7b00e649b28477358148803bc84ffe7b63047c76e911b8da4b8d2556e22bdfc7",
+    "bytes": 3565
+  },
+  "saved_at_utc": "2026-12-09T19:48:02Z",
+  "downloaded_at_utc": "2026-12-09T19:53:26.812254+00:00",
+  "notebook_cells": 31,
+  "code_cells": 18,
+  "saved_error_outputs": 0,
+  "repair": {
+    "cell_index_zero_based": 23,
+    "cell_id": "5ORdGlDjVobD",
+    "execution_count": 18,
+    "source_sha256": "204f2331528061b93b558e8176b36e0d8d5b0160e7d7d5870b4487b45b07f716",
+    "before_replay_cell": true,
+    "replay_function_ast_matches_tested_repair": true,
+    "literal_delta_materializes_exact_tested_helper": true,
+    "materialized_helper_bytes": 49700,
+    "materialized_helper_sha256": "8bd37b674e7a1eb12ca2f5e9556b2319446ba36cf1475089035d8227852b0f98",
+    "original_bundled_helper_sha256": "61b9447c285d95a866f95d9220003be6b02f7c84974fa9a546ac3467fd279de1",
+    "notebook_source_executed_by_inspector": false
+  },
+  "saved_replay": {
+    "cell_index_zero_based": 25,
+    "cell_id": "saved-replay-execution",
+    "execution_count": 19,
+    "source_sha256": "d732c0e52edf8451f6a52b5a59fb8daf1eab9ea9ae328cbafe5b3937d0cca570",
+    "all_csvs_verified": 35,
+    "byte_identical_csvs": 34,
+    "correlation_scientific_checks": 360,
+    "maximum_diagnostic_difference": 4.440892098500626e-16,
+    "diagnostic_atol": 1e-12,
+    "diagnostic_rtol": 0,
+    "inline_html_tables": 6,
+    "inline_png_figures": 2,
+    "underlying_remote_execution_receipt_independently_downloaded": false
+  },
+  "full_training": {
+    "enabled": false,
+    "cell_executed": false,
+    "saved_output_count": 0,
+    "source_lines": 324,
+    "current_memory_bounded_helper_and_adapter_present": false,
+    "colab_gpu_full_training_completion_verified": false
+  },
+  "canonical_notebook": {
+    "path": "notebooks/ac_final_reproduction_20261208.ipynb",
+    "sha256": "b22f0c16484db549e317f9278c1ee5a91bf28f6dbb882b5c737cdbd899bbd9b7",
+    "bytes": 158562,
+    "cells": 29,
+    "code_cells": 16,
+    "full_training_default": false,
+    "saved_outputs_cleared": true
+  },
+  "canonical_notebook_byte_identity_claimed": false,
+  "exact_canonical_colab_execution_verified": false,
+  "fresh_run_all_verified": false,
+  "actual_saved_colab_replay_rerun_verified": true,
+  "remaining_reader_cleanup": [
+    "Change the replay cell final success wording from 35 exact saved-result CSVs to 35 verified saved-result CSVs and save the updated output.",
+    "Remove the empty prior repair cell Ak283oR-lsOs (index26), which retains stale output."
+  ],
+  "limitations": [
+    "Saved replay rerun success only; earlier cells have retained outputs and this is not verified fresh Run All.",
+    "The 31-cell user variant differs from the canonical 29-cell b22 source. Local canonical CPU/L4 validation remains separate.",
+    "The displayed 1756.5 seconds spans the existing interactive runtime and is not reported as fresh replay or full-notebook runtime.",
+    "Full training was OFF and unexecuted. No actual Colab full-GPU completion is claimed."
+  ],
+  "prior_saved_failure_observation": {
+    "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/full_notebook_gpu_20261208/public_colab_snapshot_20261209T184709Z_92ed77fc/inspection_receipt.json",
+    "bytes": 5231,
+    "sha256": "d1af5d63a08262dd26ac20145848524f53748ffb3c3b4feb47d53c8caa4a0cae"
+  },
+  "independent_inspection": {
+    "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/full_notebook_gpu_20261208/shared_replay_result_check_9rq63df_/independent_replay_success_inspection.json",
+    "sha256": "8f3bb7338c09f6a457be84687012cedb1145afd58dfef41a9838f5efaa186f03",
+    "bytes": 4767
+  }
+}

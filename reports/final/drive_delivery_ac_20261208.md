@@ -22,10 +22,11 @@ It retains the user's [statistical appendix cell](https://colab.research.google.
 and all other cell IDs. Four sources changed from the uploaded notebook: the
 replay bootstrap and execution cell, and the full-training introduction and
 launcher; the other 25 sources are preserved. Saved outputs and execution
-metadata were cleared. The current source has not yet been verified as the saved
-shared Colab copy. Update the needed cells while retaining the Drive file ID and
-appendix cell ID so article links stay valid. Then keep full training unchecked,
-run the ordinary workflow and save its outputs.
+metadata were cleared. The shared 31-cell user variant now has a successful
+saved repaired replay, while its full-training launcher remains older. Preserve
+the Drive file ID and appendix ID when cleaning up the stale output cell and
+success wording. A fresh Run All of the exact canonical source remains unverified;
+keep full training unchecked for the ordinary workflow.
 
 **Current validation:** this exact 29-cell source completed all 16 code cells
 and one full Track 3 seed-0/fold-0 unit on our **NVIDIA L4 / Python 3.11** worker in
@@ -43,12 +44,14 @@ cache and interrupted files remain preserved. The [validation receipt](colab_val
 pins the source, completed run, memory evidence and exported artifacts.
 
 This verifies one complete unit on our worker, **not an actual Google Colab/T4
-full-training run or every research grid**. The latest publicly saved Colab
-snapshot still lacks the replay repair and retains the correlation-audit error;
-full training is OFF and unexecuted. This observation does not cover unsaved
-edits or an active runtime. Current-source delivery and a saved ordinary pass
-remain to be verified. The earlier uploaded source (`969cb811…`) separately
-completed its original L4 run in
+full-training run or every research grid**. The [latest saved Colab replay rerun](reproduction_checks/shared_colab_portable_replay_success_20261209.json)
+passed: **35 CSVs verified, 34 byte-identical, all 360 correlation checks**, with
+six tables, two figures and no saved errors. This is the user's **31-cell variant**,
+not a verified fresh Run All or execution of the exact canonical 29-cell source.
+Full training is OFF and unexecuted, and its shared launcher is still the older
+version. Two reader cleanups remain: replace the final “35 exact” wording with
+“35 verified” and remove the empty prior repair cell with stale output.
+The earlier uploaded source (`969cb811…`) separately completed its original L4 run in
 **63.8 minutes**; that historical result is not the current source's runtime.
 
 **Current normal-run checks:** the exact canonical notebook passed its ordinary

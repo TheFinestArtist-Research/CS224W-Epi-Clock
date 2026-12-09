@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "status": "Current notebook passed local ordinary replay and one full L4 training unit with configured 12 GiB/no swap; current Google Colab delivery/run verification pending; article and scientific evidence unchanged",
+  "status": "Current canonical notebook passed local CPU and one full L4 unit; repaired replay passed in the actual shared 31-cell Colab variant; fresh Run All, exact canonical Colab execution and full Colab GPU training remain unverified; scientific evidence unchanged",
   "article": {
     "path": "reports/final/reader_article_tutorial_ac_20261208.md",
     "sha256": "ec0d769d811b153f9940e79c3044481470a745298ce7718b469ea413db5324b2",
@@ -1493,8 +1493,8 @@
     },
     "validation_receipt": {
       "path": "reports/final/colab_validation_ac_20261209.json",
-      "bytes": 18155,
-      "sha256": "d0e5b859c61feeb63d8e4017c40c2b33ea39b7584ac4cb244d89858fa485bf62"
+      "sha256": "2495c4f38227ddc37dde7666b2d362b2dfbcf81cdff5c519da6645a5f39983da",
+      "bytes": 21550
     },
     "fresh_execution": {
       "receipt": {
@@ -1526,8 +1526,8 @@
     "full_worker_execution": {
       "summary_receipt": {
         "path": "reports/final/colab_validation_ac_20261209.json",
-        "bytes": 18155,
-        "sha256": "d0e5b859c61feeb63d8e4017c40c2b33ea39b7584ac4cb244d89858fa485bf62"
+        "sha256": "2495c4f38227ddc37dde7666b2d362b2dfbcf81cdff5c519da6645a5f39983da",
+        "bytes": 21550
       },
       "execution_evidence": {
         "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/full_notebook_gpu_20261208/capped_full_run02_success_export/evidence/capped_full_run02/execution_evidence.json",
@@ -1539,30 +1539,47 @@
       "coverage": "one complete t3 unit, seed 0/fold 0",
       "actual_google_colab_execution": false
     },
-    "historical_execution_scope": "All previous current-state fields are retained verbatim in historical_notebook_validation_before_gpu_20261209; their source hashes delimit their scope."
+    "historical_execution_scope": "All previous current-state fields are retained verbatim in historical_notebook_validation_before_gpu_20261209; their source hashes delimit their scope.",
+    "related_shared_variant_replay_success": {
+      "path": "reports/final/reproduction_checks/shared_colab_portable_replay_success_20261209.json",
+      "sha256": "4c1cfabf497743a92643f9b43f455ba9df3aecfcff52187b8cf05c9e8c4c604b",
+      "bytes": 4449
+    }
   },
   "shared_colab": {
     "url": "https://colab.research.google.com/drive/1F10kL-BeEHLPHIPAJ3gGShxuN_vZcYql",
     "appendix_url": "https://colab.research.google.com/drive/1F10kL-BeEHLPHIPAJ3gGShxuN_vZcYql#scrollTo=n23zrykS7BDL",
     "latest_saved_observation": {
-      "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/full_notebook_gpu_20261208/public_colab_snapshot_20261209T184709Z_92ed77fc/inspection_receipt.json",
-      "bytes": 5231,
-      "sha256": "d1af5d63a08262dd26ac20145848524f53748ffb3c3b4feb47d53c8caa4a0cae"
+      "path": "reports/final/reproduction_checks/shared_colab_portable_replay_success_20261209.json",
+      "sha256": "4c1cfabf497743a92643f9b43f455ba9df3aecfcff52187b8cf05c9e8c4c604b",
+      "bytes": 4449
     },
-    "latest_saved_observation_scope": "Latest anonymous saved snapshot lacks the repair and contains the correlation CSV error; full training is OFF/unexecuted. Unsaved edits and active runtime are outside this observation.",
+    "latest_saved_observation_scope": "Successful saved portable replay rerun in the user 31-cell variant; not verified fresh Run All, exact canonical 29-cell execution, or full Colab GPU training.",
     "canonical_notebook_byte_identical": false,
     "current_revision_source_upload_verified": false,
     "current_revision_rerun_pending": true,
     "current_revision_delivery_verification_pending": true,
     "current_revision_ordinary_saved_execution_verified": false,
     "full_training_completion_verified": false,
-    "scope": "The current canonical notebook has local CPU and L4 full-unit evidence. Its shared Google Colab delivery and saved ordinary outputs remain to be verified; full Colab/T4 training has not been verified.",
-    "latest_saved_notebook_sha256": "588ff348a16290a31e58585daeeee23ed62525fdbe7bfda9b8b2796dfe0dcacd",
-    "latest_saved_cell_count": 30,
-    "latest_saved_replay_repair_present": false,
-    "latest_saved_error_count": 1,
+    "scope": "The canonical b22 source retains its local CPU/L4 proof. The user 31-cell shared Colab variant separately passed a corrected saved replay rerun. Exact canonical source delivery, fresh Run All and full Colab GPU completion are not established.",
+    "latest_saved_notebook_sha256": "02a15ad5c91ff24d43cda5489c31f67759556bde096ceb02d11a232664697e04",
+    "latest_saved_cell_count": 31,
+    "latest_saved_replay_repair_present": true,
+    "latest_saved_error_count": 0,
     "latest_saved_full_training_checkbox": false,
-    "latest_saved_full_training_executed": false
+    "latest_saved_full_training_executed": false,
+    "latest_saved_code_cell_count": 18,
+    "user_variant_portable_replay_rerun_verified": true,
+    "user_variant_saved_csvs_verified": 35,
+    "user_variant_saved_csvs_byte_identical": 34,
+    "user_variant_correlation_checks": 360,
+    "user_variant_maximum_diagnostic_difference": 4.440892098500626e-16,
+    "user_variant_fresh_run_all_verified": false,
+    "current_memory_bounded_full_training_tools_present": false,
+    "reader_cleanup_pending": [
+      "Change the replay cell final success wording from 35 exact saved-result CSVs to 35 verified saved-result CSVs and save the updated output.",
+      "Remove the empty prior repair cell Ak283oR-lsOs (index26), which retains stale output."
+    ]
   },
   "historical_notebook_evidence": [
     {
@@ -1614,23 +1631,23 @@
   "reproduction_guides": [
     {
       "path": "notebooks/README_ac_final_reproduction_20261208.md",
-      "bytes": 17897,
-      "sha256": "7749932acebbf7051c7cdbf75b7a8dc213ae9bb6402213ad28282400e7733cf8"
+      "sha256": "86a5887f3f0442794bc6de358dee8eb5f3976ee7a55a52963a078dae8d3cb1ce",
+      "bytes": 18256
     },
     {
       "path": "reports/final/colab_full_training_guide_ac_20261208.md",
-      "bytes": 17140,
-      "sha256": "05a266a569243c10836ecef64e81e88ab9ab48f10761fb60e249998ddf9a22fc"
+      "sha256": "67c88303253b75c536cd8ce72ca06c1bdf1d01e254215dcf2dae39d8f5e8d374",
+      "bytes": 17447
     },
     {
       "path": "reports/final/reviewer_guide_ac_20261208.md",
-      "bytes": 15008,
-      "sha256": "b6caa009ad7110210e843c0734ab8befaaf0d7f08194c85feed1f66dc9667506"
+      "sha256": "a7004c9966ff674fb7d969acc36eb071523de2cf406c24399cf547cdce705e4e",
+      "bytes": 15315
     },
     {
       "path": "reports/final/drive_delivery_ac_20261208.md",
-      "bytes": 11396,
-      "sha256": "54f3dc0910e0115f1c165cb91a26f5cdc29633edc78277b42c12ab61069dbe0b"
+      "sha256": "470550499c7d3ea54486c7251358bcfca6a51051d979af82767e5d69952b7cdb",
+      "bytes": 11784
     }
   ],
   "relative_links": [
@@ -1727,7 +1744,7 @@
     "All 49 raw inputs were verified and mounted read-only for reuse; preprocessing and GPU training were fresh. No fresh full raw-data download or retained-file deletion is claimed.",
     "Original figures are retained; reader derivatives change labels while preserving producer-audited plot geometry and saved data.",
     "No Medium publication or course submission performed by this audit.",
-    "Current shared Colab source and saved ordinary outputs still require verification. Prior saved-run observations are retained as historical evidence."
+    "The shared 31-cell user variant passed its corrected saved replay rerun; fresh Run All, exact canonical 29-cell execution and full Colab GPU training remain unverified. Earlier saved failures remain historical observations."
   ],
   "prior_ledger_git_blob": {
     "git_commit": "f8a55031c9469458ddf5de7d43e7cb258fa6c2c8",
@@ -3001,7 +3018,76 @@
   },
   "current_notebook_validation_receipt": {
     "path": "reports/final/colab_validation_ac_20261209.json",
-    "bytes": 18155,
-    "sha256": "d0e5b859c61feeb63d8e4017c40c2b33ea39b7584ac4cb244d89858fa485bf62"
+    "sha256": "2495c4f38227ddc37dde7666b2d362b2dfbcf81cdff5c519da6645a5f39983da",
+    "bytes": 21550
+  },
+  "historical_shared_colab_observations": [
+    {
+      "url": "https://colab.research.google.com/drive/1F10kL-BeEHLPHIPAJ3gGShxuN_vZcYql",
+      "appendix_url": "https://colab.research.google.com/drive/1F10kL-BeEHLPHIPAJ3gGShxuN_vZcYql#scrollTo=n23zrykS7BDL",
+      "latest_saved_observation": {
+        "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/full_notebook_gpu_20261208/public_colab_snapshot_20261209T184709Z_92ed77fc/inspection_receipt.json",
+        "bytes": 5231,
+        "sha256": "d1af5d63a08262dd26ac20145848524f53748ffb3c3b4feb47d53c8caa4a0cae"
+      },
+      "latest_saved_observation_scope": "Latest anonymous saved snapshot lacks the repair and contains the correlation CSV error; full training is OFF/unexecuted. Unsaved edits and active runtime are outside this observation.",
+      "canonical_notebook_byte_identical": false,
+      "current_revision_source_upload_verified": false,
+      "current_revision_rerun_pending": true,
+      "current_revision_delivery_verification_pending": true,
+      "current_revision_ordinary_saved_execution_verified": false,
+      "full_training_completion_verified": false,
+      "scope": "The current canonical notebook has local CPU and L4 full-unit evidence. Its shared Google Colab delivery and saved ordinary outputs remain to be verified; full Colab/T4 training has not been verified.",
+      "latest_saved_notebook_sha256": "588ff348a16290a31e58585daeeee23ed62525fdbe7bfda9b8b2796dfe0dcacd",
+      "latest_saved_cell_count": 30,
+      "latest_saved_replay_repair_present": false,
+      "latest_saved_error_count": 1,
+      "latest_saved_full_training_checkbox": false,
+      "latest_saved_full_training_executed": false
+    }
+  ],
+  "github_ci_for_exact_commit": {
+    "head_sha": "599e2ecca27c991a96371e153e8c20316f0247ac",
+    "receipt": {
+      "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/full_notebook_gpu_20261208/github_ci_599e2ecca27c_runs_48379047578_48379028915.json",
+      "sha256": "a1828c6fce79164712c17d46c3f42bd8f756c004505a3b2cf305b14626ea669f",
+      "bytes": 3264
+    },
+    "status": "passed",
+    "runs": [
+      {
+        "id": 48379047578,
+        "event": "pull_request",
+        "url": "https://github.com/TheFinestArtist-Research/CS224W-Epi-Clock/actions/runs/48379047578",
+        "conclusion": "success",
+        "jobs": [
+          {
+            "name": "tests",
+            "conclusion": "success"
+          },
+          {
+            "name": "guards",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 48379028915,
+        "event": "push",
+        "url": "https://github.com/TheFinestArtist-Research/CS224W-Epi-Clock/actions/runs/48379028915",
+        "conclusion": "success",
+        "jobs": [
+          {
+            "name": "guards",
+            "conclusion": "success"
+          },
+          {
+            "name": "tests",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ],
+    "scope": "Push and pull-request test/guard jobs passed for exactly 599e2ecca27c991a96371e153e8c20316f0247ac. This does not claim CI for subsequent documentation commits."
   }
 }

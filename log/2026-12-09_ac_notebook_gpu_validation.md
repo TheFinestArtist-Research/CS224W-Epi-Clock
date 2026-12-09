@@ -121,3 +121,34 @@ Full review root on anna-vm:
 The Medium article and all 43 original scientific source pins remain unchanged.
 This update is for the existing draft PR; it does not merge main or publish the
 article.
+
+## Continued: shared Colab replay verified, 2026-12-09 11:54 PST
+
+Time was read from `date` before this entry. The user applied the repair and
+shared the saved notebook again. Its downloaded SHA-256 is
+`02a15ad5c91ff24d43cda5489c31f67759556bde096ceb02d11a232664697e04`,
+with Drive last-modified time 2026-12-09 19:48:02 UTC. The 31-cell snapshot has the
+tested repair before replay, followed by successful saved replay output:
+35 verified CSVs, 34 byte-identical result tables, all 360 correlation checks,
+and maximum diagnostic difference 4.440892098500626e-16. Six HTML result tables
+and two PNG figures are saved, with no error outputs anywhere in the notebook.
+
+This is a successful replay rerun in the user's actual Colab CPU session, not
+an observed fresh Run All or a full Colab GPU training run. The full-training
+checkbox is off and its older launcher has not been executed. Existing code
+from the user's uploaded source is unchanged except an AST-identical runtime
+formatting edit; the added tested repair and an empty former diagnostic cell
+account for the extra code cells. The final display line still says "35 exact"
+and should say "35 verified"; the detailed verification lines correctly report
+34 exact files and the separately checked diagnostic CSV. The empty former
+diagnostic cell retains an obsolete ready message and can be removed.
+
+Both GitHub test workflows also passed for commit
+`599e2ecca27c991a96371e153e8c20316f0247ac`: runs `48379028915` and `48379047578`.
+Both tests and protected-file guard jobs succeeded. These CI results apply to
+that code revision; the subsequent documentation update does not change code.
+
+Shared-run evidence is recorded in
+`reports/final/reproduction_checks/shared_colab_portable_replay_success_20261209.json`.
+The previous saved failure remains historical evidence. No Google Drive edits,
+new training, worker restarts or scratch deletion were performed for this check.
