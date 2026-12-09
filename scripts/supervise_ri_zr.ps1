@@ -17,7 +17,8 @@ public static class ResearchRunPower {
 }
 '@
 # Keep this supervised computation awake without changing the user's power plan.
-$null = [ResearchRunPower]::SetThreadExecutionState([uint32]2147483649)
+$wakeResult = [ResearchRunPower]::SetThreadExecutionState([uint32]2147483649)
+@{ pid=$PID; success=($wakeResult -ne 0); previous_state=$wakeResult } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $Run 'wake_request.json')
 try {
     while (-not (Test-Path -LiteralPath (Join-Path $Run 'STOP'))) {
         $processes = Get-CimInstance Win32_Process -Filter "Name='python.exe'"
@@ -36,7 +37,10 @@ try {
             if ($scriptName -eq 'ri15_lightgbm_zr.py') {
                 foreach ($activeWorker in $matching) {
                     $activeProcess = Get-Process -Id $activeWorker.ProcessId -ErrorAction SilentlyContinue
-                    if ($activeProcess) { $activeProcess.PriorityClass = 'BelowNormal' }
+                    if ($activeProcess) {
+                        try { $activeProcess.PriorityClass = 'BelowNormal' }
+                        catch { Add-Content -LiteralPath (Join-Path $Run 'supervisor.log') -Value "Priority update failed for PID $($activeWorker.ProcessId): $($_.Exception.Message)" }
+                    }
                 }
             }
             if ($matching.Count -gt 0) { continue }
