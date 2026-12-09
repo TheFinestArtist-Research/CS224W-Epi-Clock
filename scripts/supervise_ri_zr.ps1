@@ -1,0 +1,46 @@
+param([string]$Run = 'C:\Users\zyren\cs224w_ri_runs\runs\ri18_20261209_a')
+$ErrorActionPreference = 'Stop'
+$taskRoot = 'C:\Users\zyren\cs224w_ri_runs'
+$codeRoot = Join-Path $taskRoot 'code'
+$pythonPath = 'C:\Users\zyren\venvs\cs224w-cuda\Scripts\python.exe'
+$env:CS224W_DATA = Join-Path $taskRoot 'data'
+$env:PYTHONPATH = Join-Path $taskRoot 'dependencies'
+$env:PYTHONUTF8 = '1'
+$supervisorLock = Join-Path $Run 'supervisor.lock'
+if (Test-Path -LiteralPath $supervisorLock) { throw 'Supervisor lock exists; verify it is stale before restarting.' }
+[System.IO.File]::WriteAllText($supervisorLock, [string]$PID)
+try {
+    while (-not (Test-Path -LiteralPath (Join-Path $Run 'STOP'))) {
+        $processes = Get-CimInstance Win32_Process -Filter "Name='python.exe'"
+        foreach ($scriptName in @('ri_continuous_zr.py','ri_cpu_zr.py','ri_score_zr.py','ri_graph_zr.py')) {
+            $matching = @($processes | Where-Object { $_.CommandLine -and $_.CommandLine.Contains($scriptName) -and $_.CommandLine.Contains($Run) })
+            if ($matching.Count -gt 0) { continue }
+            if ($scriptName -eq 'ri_continuous_zr.py') {
+                $manifest = Get-Content -LiteralPath (Join-Path $Run 'manifest.json') -Raw | ConvertFrom-Json
+                $allDone = $true
+                for ($unit = 0; $unit -lt $manifest.units; $unit++) {
+                    $seed = [int][Math]::Floor($unit / 5)
+                    $fold = $unit % 5
+                    foreach ($cfg in $manifest.configs) {
+                        for ($rep = 0; $rep -lt 3; $rep++) {
+                            $donePath = Join-Path $Run "s${seed}_f${fold}\$($cfg.id)_r${rep}\done.pt"
+                            if (-not (Test-Path -LiteralPath $donePath)) { $allDone = $false }
+                        }
+                    }
+                }
+                if ($allDone) { continue }
+                # No matching runner remains: its queue lock is stale.
+                $runnerLock = Join-Path $Run 'runner.lock'
+                if (Test-Path -LiteralPath $runnerLock) { Remove-Item -LiteralPath $runnerLock }
+            }
+            $stamp = Get-Date -Format 'yyyyMMdd_HHmmss'
+            $stdout = Join-Path $Run "restart_${scriptName}_${stamp}.stdout.log"
+            $stderr = Join-Path $Run "restart_${scriptName}_${stamp}.stderr.log"
+            $child = Start-Process -FilePath $pythonPath -ArgumentList @("scripts\$scriptName",'--run',$Run) -WorkingDirectory $codeRoot -WindowStyle Hidden -RedirectStandardOutput $stdout -RedirectStandardError $stderr -PassThru
+            Add-Content -LiteralPath (Join-Path $Run 'supervisor.log') -Value "$stamp restarted $scriptName PID $($child.Id)"
+        }
+        Start-Sleep -Seconds 20
+    }
+} finally {
+    Remove-Item -LiteralPath $supervisorLock -ErrorAction SilentlyContinue
+}
