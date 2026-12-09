@@ -8,6 +8,12 @@ snippets, uses the verified current public Colab link, and contains no audit
 comments or links to private repository documents. The [annotated source](reader_article_tutorial_ac_20261208.md)
 and [source ledger](reader_article_tutorial_sources_ac_20261208.json) remain available for review.
 
+The body now introduces the biology and model names before the technical walkthrough.
+Rounded comparisons lead the result paragraphs; exact values and their interpretation
+remain in the captions and labeled details. Keep those captions and details when
+copying the article. The [editorial review](plain_language_editorial_review_ac_20261208.md)
+records the four CS224W examples used to choose this reading level.
+
 Upload the 12 images below in body order. The two equations are already represented
 as PNG placeholders in the clean body; do not paste the raw LaTeX from the annotated
 source. The remaining ten figures are the original audited images, including the

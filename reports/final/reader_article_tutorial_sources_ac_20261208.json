@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "status": "Simplified notebook ordinary workflow verified in saved Google Colab CUDA execution and three fresh local CPU scenarios; optional full-training completion unverified; historical 132.2-second Colab evidence retained separately",
+  "status": "Plain-language article verified against its current editorial/numerical receipt and unchanged scientific sources; ordinary Colab workflow verified; optional full-training completion unverified",
   "article": {
     "path": "reports/final/reader_article_tutorial_ac_20261208.md",
-    "sha256": "4764ce8c518e3e89f106051184d03a962b4de4d985ba1b5e9a931cc966ac9457",
-    "prose_words": 2792,
+    "sha256": "f1bbbcb46ddf91011ccf72230aff133240df16f6597187d6174a41ccc3e8d1b7",
+    "prose_words": 3351,
     "count_basis": "Before References; remove HTML comments, fenced code/output, display equations and image Markdown; replace ordinary links with labels; split on whitespace. Includes byline, headings, captions and inline math."
   },
   "original_article": {
@@ -477,11 +477,11 @@
   ],
   "medium_body": {
     "path": "reports/final/reader_article_medium_body_ac_20261208.md",
-    "sha256": "f40e71c975529dd3c684cf5dc5cd7afc21c1b17ceec234c23b95ddf4cc390d45",
+    "sha256": "9c8b210c7d260dc63adbd3fe2549ff011a0720405e311cf5e13201d7fcd27c0c",
     "manifest": "reports/final/medium_body_manifest_ac_20261208.json",
-    "manifest_sha256": "b0991107d65fd76c4f2bae781edcd77f7c61df062a27e245f7d4890ddb021374",
+    "manifest_sha256": "29a29e594ac6d73ce5d050828740b581b977ceaea6f5cba7b7284c6b584a7c0e",
     "guide": "reports/final/MEDIUM_PUBLISHING_GUIDE_ac_20261208.md",
-    "guide_sha256": "dfe8750e3f7f802ba59f7db20470cb3d5f576a68feeaba8a42a80c6bb1c3bf7b"
+    "guide_sha256": "24d50c60f08ebba19c407395458f5f8186871235fb862148c9a54730b74a0412"
   },
   "tightening_receipt": {
     "path": "reports/final/reproduction_checks/medium_tightening.json",
@@ -491,42 +491,129 @@
     "path": "reports/final/reproduction_checks/medium_subgroup_comments.json",
     "sha256": "1652112f57131669fc064410c54ef016528ba078a3bc45d6b7394d03920b7fcd",
     "scientific_source_pins_verified": 7,
+    "subgroup_csv_values_and_differences_rechecked": true,
+    "historical_enrichment_540_corrected_values_rechecked": true,
     "scope": "Existing CSVs only; gaps compare three-seed subgroup-pooled means, not paired-gap SDs or independent subgroup tests. Historical P9 enrichment reuses saved rankings. No new model fits, GPU experiments, result changes or Medium publication.",
-    "current_article_derivation": {
-      "change": "Exactly one current Colab URL substitution in article and Medium body; no scientific text changes.",
+    "historical_article_derivation": {
+      "change": "Before the plain-language rewrite, exactly one Colab URL substitution linked this numerical audit to the preserved baseline prose.",
       "previous_url": "https://colab.research.google.com/drive/1pNmT0EARobpF7h2VfuGbyPLo8N2OJAwn",
-      "current_url": "https://colab.research.google.com/drive/1F10kL-BeEHLPHIPAJ3gGShxuN_vZcYql",
+      "baseline_url": "https://colab.research.google.com/drive/1F10kL-BeEHLPHIPAJ3gGShxuN_vZcYql",
+      "baseline_article_sha256": "4764ce8c518e3e89f106051184d03a962b4de4d985ba1b5e9a931cc966ac9457",
+      "baseline_medium_body_sha256": "f40e71c975529dd3c684cf5dc5cd7afc21c1b17ceec234c23b95ddf4cc390d45",
       "reversed_article_sha256": "83271df18a025c19ade302a5e0407f41e276d5e9297a7b85efd69df43d53538c",
       "reversed_medium_body_sha256": "de04fe400585fd651aa64b05040558e25d570896e8adfdd60554d5b84b2720e3",
-      "both_match_subgroup_audit_sha256s": true
+      "both_match_subgroup_audit_sha256s": true,
+      "not_a_current_prose_identity_claim": true
     }
   },
-  "current_colab_link_update_receipt": {
+  "historical_colab_link_update_receipt": {
     "path": "reports/final/reproduction_checks/medium_colab_link_update.json",
-    "sha256": "ae43424671f6a2418ccb5a14ff5ee0b050a48bfb4ac3d40a204bca5b8bc0c833"
+    "sha256": "ae43424671f6a2418ccb5a14ff5ee0b050a48bfb4ac3d40a204bca5b8bc0c833",
+    "scope": "Immutable historical URL-only update; its article/body hashes identify the baseline before the plain-language rewrite."
+  },
+  "plain_language_revision": {
+    "path": "reports/final/reproduction_checks/plain_language_revision.json",
+    "sha256": "06761643c856827b8a66d38057fc51c414e20282500b27cb9bb494fdd77f1b15",
+    "baseline_article_sha256": "4764ce8c518e3e89f106051184d03a962b4de4d985ba1b5e9a931cc966ac9457",
+    "baseline_medium_body_sha256": "f40e71c975529dd3c684cf5dc5cd7afc21c1b17ceec234c23b95ddf4cc390d45",
+    "current_article_sha256": "f1bbbcb46ddf91011ccf72230aff133240df16f6597187d6174a41ccc3e8d1b7",
+    "current_medium_body_sha256": "9c8b210c7d260dc63adbd3fe2549ff011a0720405e311cf5e13201d7fcd27c0c",
+    "five_python_snippets_exact": true,
+    "two_output_blocks_exact": true,
+    "two_equations_exact": true,
+    "twelve_image_files_exact": true,
+    "author_byline_exact": true,
+    "references_exact": true,
+    "independent_scientific_review": {
+      "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/plain_language_20261208/scientific_fidelity_review_f1bbbcb4.json",
+      "sha256": "40024595c9635c6f131302a8af2dc1b8679d0c50b0751bc3a0f8c5e6ab85c8ec"
+    },
+    "all_23_claim_blocks_and_ten_caption_associations_reviewed": true,
+    "numerical_preservation": {
+      "all_31_mean_sd_pairs_exact": true,
+      "pairs_in_figure_captions": 22,
+      "pairs_in_labeled_details": 9,
+      "ten_rounded_headline_values_checked_against_exact_text": true,
+      "subgroup_csv_arithmetic_rechecked": true
+    },
+    "editorial_review": {
+      "path": "reports/final/plain_language_editorial_review_ac_20261208.md",
+      "sha256": "74796f550f12f76b4b59c760021ce767ffa16b52130960fd1dc18f1aea55c654"
+    },
+    "scope": "A substantive readability rewrite with defined terminology, rounded narrative comparisons and exact values/scope retained in captions or linked results. The current receipt, not the historical URL-only receipt, binds this prose to its numerical and scientific-scope review."
+  },
+  "external_biology_definition_sources": [
+    {
+      "name": "NHGRI Talking Glossary: Methylation",
+      "url": "https://www.genome.gov/genetics-glossary/Methylation",
+      "supports_blocks": [
+        "T01",
+        "T03"
+      ],
+      "scope": "Definition of DNA methylation and methyl groups; not experimental evidence for a clock or graph effect."
+    },
+    {
+      "name": "NHGRI Talking Glossary: Epigenetics",
+      "url": "https://www.genome.gov/genetics-glossary/Epigenetics",
+      "supports_blocks": [
+        "T01",
+        "T03"
+      ],
+      "scope": "Definition of epigenetic changes affecting gene use without changing the DNA sequence; not evidence of biological-aging validity."
+    }
+  ],
+  "editorial_example_posts": {
+    "sources": [
+      {
+        "title": "Using GNNs and Protein Expression Networks to Predict Alzheimer\u2019s Disease Diagnosis",
+        "url": "https://medium.com/stanford-cs224w/using-gnns-and-protein-expression-networks-to-predict-alzheimers-disease-diagnosis-72c229efeb49",
+        "read_scope": "Complete accessible text, code and captions; images not visually audited."
+      },
+      {
+        "title": "Predicting Drug-Drug Interactions using Graph Neural Networks",
+        "url": "https://medium.com/stanford-cs224w/predicting-drug-drug-interactions-using-graph-neural-networks-6a093cc59a33",
+        "read_scope": "Complete accessible text, code and captions; images not visually audited."
+      },
+      {
+        "title": "Using PyG to get Book Recommendations",
+        "url": "https://medium.com/stanford-cs224w/using-pyg-to-get-book-recommendations-a7a65ddb0e12",
+        "read_scope": "Complete accessible text, code and captions; images not visually audited."
+      },
+      {
+        "title": "Neural Networks and Model Explainability for Graphs",
+        "url": "https://medium.com/stanford-cs224w/gnn-explainability-11e4edba7341",
+        "read_scope": "Complete accessible text, code and captions; images not visually audited."
+      }
+    ],
+    "scope": "A four-post editorial sample, not a survey; no copied wording/code/figures. These sources do not support scientific result claims.",
+    "receipt": "reports/final/reproduction_checks/plain_language_revision.json"
   },
   "claim_blocks": [
     {
       "id": "T01",
       "lines": [
         5,
-        12
+        14
       ],
-      "sha256": "3ecb8374cdbbffec6a72c3424158a4ddef65e52fe4fab799c75f92b6a1f21d77",
+      "sha256": "49f8e0b904231480e936e84d32ddaeb5676f76ee51a5491974b1e7be26cac200",
       "original_blocks": [
         "R01",
         "R02",
         "R37"
       ],
-      "additional_support": []
+      "additional_support": [],
+      "external_biology_definition_support": [
+        "https://www.genome.gov/genetics-glossary/Methylation",
+        "https://www.genome.gov/genetics-glossary/Epigenetics"
+      ]
     },
     {
       "id": "T02",
       "lines": [
-        12,
-        17
+        14,
+        19
       ],
-      "sha256": "e12d9f2571951f2c13d8e720358e711ff6c254e26240f4cdc33d0839bc396b19",
+      "sha256": "1868fef12156d68bce120f35b75606c088ba68bb1c9115dd435a888e03615aea",
       "original_blocks": [
         "R24",
         "R25",
@@ -537,24 +624,28 @@
     {
       "id": "T03",
       "lines": [
-        17,
-        26
+        19,
+        34
       ],
-      "sha256": "2ee2fe79a47acdd9e1cc1366459da40029e863a996460e77534d0e2c621a5612",
+      "sha256": "e742d59e3ec29640ef238ae7d7c43398166d9fc734f9854838e1bc51876e5181",
       "original_blocks": [
         "R01",
         "R02",
         "R03"
       ],
-      "additional_support": []
+      "additional_support": [],
+      "external_biology_definition_support": [
+        "https://www.genome.gov/genetics-glossary/Methylation",
+        "https://www.genome.gov/genetics-glossary/Epigenetics"
+      ]
     },
     {
       "id": "T04",
       "lines": [
-        26,
-        31
+        34,
+        41
       ],
-      "sha256": "bf4cbb9805b925ae334e01fb2ee68a7e3bd59dbbf0ac8f2e79ddc423a528639d",
+      "sha256": "42e0983922b0bdf43270250154376a21b6822cf1a5158258c0833dc1c6d589b3",
       "original_blocks": [
         "R10"
       ],
@@ -566,10 +657,10 @@
     {
       "id": "T05",
       "lines": [
-        31,
-        38
+        41,
+        52
       ],
-      "sha256": "2b4db1decbf220f4bbf73d8c186a64c80708e8f024a69d7c252188e6881ece6d",
+      "sha256": "83583d1fed535e2bb847e28c84082216e8fa9a3d2d6be48dcb4787919ea173bc",
       "original_blocks": [
         "R16",
         "R17",
@@ -580,10 +671,10 @@
     {
       "id": "T06",
       "lines": [
-        38,
-        92
+        52,
+        106
       ],
-      "sha256": "4660a61d955cf787cd7a5794161f6016db141f27d37030452bff847286a0c98b",
+      "sha256": "7a7e42612dd55637cfbb9fc3b4a4e041c1d9694ca26c384e47c8a4d204fd94c3",
       "original_blocks": [
         "R03",
         "R04",
@@ -595,10 +686,10 @@
     {
       "id": "T07",
       "lines": [
-        92,
-        144
+        106,
+        160
       ],
-      "sha256": "5b05dad8a61f3fabd64261b5645ee4bf767272a5cf662086fa791288a2caa866",
+      "sha256": "b554eeb6bfbc774a33a4506ba43b25db7dd7a0fc8c9012370f634a7952df021f",
       "original_blocks": [
         "R05"
       ],
@@ -611,10 +702,10 @@
     {
       "id": "T08",
       "lines": [
-        144,
-        186
+        160,
+        208
       ],
-      "sha256": "d4381549c2c61f37a7219b29048b9eab0478e8808c43c661f8b2fc7b7130f93b",
+      "sha256": "08d7a5da641e08401fcdbcdb9eacb50e42c6d3f98a37d407801af38e7c5243db",
       "original_blocks": [
         "R08",
         "R09"
@@ -624,10 +715,10 @@
     {
       "id": "T09",
       "lines": [
-        186,
-        233
+        208,
+        257
       ],
-      "sha256": "a484dab9876cbf2d07256fe784f436dea1c50efa1323c528e91f57f1deb0a70a",
+      "sha256": "84156c9b250e8326ff613b7519930ab0182ea80002a40cf54d8610f22cfc9857",
       "original_blocks": [
         "R16",
         "R17",
@@ -638,10 +729,10 @@
     {
       "id": "T10",
       "lines": [
-        233,
-        238
+        257,
+        264
       ],
-      "sha256": "a37acc395cb75834f0d5a4cd403ff193170db5cebff564ffa26c85c4a6428ecf",
+      "sha256": "1c1dba4f4c674243f987aa309ff8f277c4faf19e49f68a8eac28ee675e2aef93",
       "original_blocks": [
         "R11"
       ],
@@ -650,10 +741,10 @@
     {
       "id": "T11",
       "lines": [
-        238,
-        241
+        264,
+        267
       ],
-      "sha256": "ca7b83e9fa2fd722d22898a99706bdf17f66a69b5c1bd6c81f516a1edcb4825f",
+      "sha256": "2b0bdd3d641407c610ef995df8bfdb0bb91ea7fa53609fdcc1bbb78513df6f23",
       "original_blocks": [
         "R12",
         "R13"
@@ -663,10 +754,10 @@
     {
       "id": "T12",
       "lines": [
-        241,
-        246
+        267,
+        274
       ],
-      "sha256": "09384074800079ac13903f4245957867b26cb454969d154e5903056f5166dd00",
+      "sha256": "68c88ae3b06e8780edeff6adbce83419cc9889aa2ad07a70a4f7e3d877e674c5",
       "original_blocks": [
         "R14",
         "R15"
@@ -676,10 +767,10 @@
     {
       "id": "T13",
       "lines": [
-        246,
-        253
+        274,
+        281
       ],
-      "sha256": "814bca2ab2990f894d7b77ec82afeac8a26d462610f0b64b1ad1c7320d16c839",
+      "sha256": "24d4c0adf186cb19d4fc567e65a56a96c3843fe1265909544da90d25b96576ee",
       "original_blocks": [
         "R31",
         "R32"
@@ -689,10 +780,10 @@
     {
       "id": "T14",
       "lines": [
-        253,
-        256
+        281,
+        286
       ],
-      "sha256": "695f8b1f96edfef9519793247fbb27c2e4ca8ad40fef5069bebcd90434240a7f",
+      "sha256": "4610bcc4ba45bdfd32b474b6e34b575833992fb05e96bdc0e7ad3f7820fc1c2c",
       "original_blocks": [
         "R36"
       ],
@@ -701,10 +792,10 @@
     {
       "id": "T15",
       "lines": [
-        256,
-        265
+        286,
+        297
       ],
-      "sha256": "b3598c7639d45a317b8e9d15d26fe904aafdd07569302b45eb17f093ce9ab0b9",
+      "sha256": "4d8001c460cc768aa080627f5c555cbaea7333c7641c4a01efad02515feb8110",
       "original_blocks": [
         "R33",
         "R34",
@@ -718,10 +809,10 @@
     {
       "id": "T16",
       "lines": [
-        265,
-        272
+        297,
+        308
       ],
-      "sha256": "5a40ec563dd4ffb9e0c878ab1345b796d6cc292fe8a89d65598552797b50b3c2",
+      "sha256": "bfa7359ba1e41637ebbd3f56dc5fbe82ee81390ce11e450e74b5c36bc3938035",
       "original_blocks": [
         "R19",
         "R20"
@@ -733,10 +824,10 @@
     {
       "id": "T17",
       "lines": [
-        272,
-        281
+        308,
+        317
       ],
-      "sha256": "dc56a9e824baeb0267281c67a37a3ae1ef33f175227b5f57eb16b6578267f8c7",
+      "sha256": "824ba38a85810c37cca6b4f4503d300c779f4c5a7ef9e29ba189e58f1ffea82d",
       "original_blocks": [
         "R21",
         "R22",
@@ -747,10 +838,10 @@
     {
       "id": "T18",
       "lines": [
-        281,
-        284
+        317,
+        320
       ],
-      "sha256": "191ee0e73185b1d79e8a87c54e56859409891f39483f733e132eb351800b2980",
+      "sha256": "ce867bb5e8c7be922ad81a9e49517ac217f1e7e274167f2a2b7764deb2c99ae6",
       "original_blocks": [
         "R24",
         "R25",
@@ -761,10 +852,10 @@
     {
       "id": "T19",
       "lines": [
-        284,
-        293
+        320,
+        329
       ],
-      "sha256": "2ad41a34bf8f2e49d97668c8151b9669d827450b2f122fb5ae9946362cdf3233",
+      "sha256": "7828f427fcbc1da8727a18df6b91edfd24bfe374cf593f35eab491ad44a3b1a1",
       "original_blocks": [
         "R27"
       ],
@@ -773,10 +864,10 @@
     {
       "id": "T20",
       "lines": [
-        293,
-        300
+        329,
+        336
       ],
-      "sha256": "adbe4019057f31e0461aacaacbc972b1935412ae0b155465e4f090a7f9dba892",
+      "sha256": "2b541687f04a184cc03be50da66060b239ea2555020be0cd027dbbc3db50110c",
       "original_blocks": [
         "R28",
         "R29"
@@ -786,10 +877,10 @@
     {
       "id": "T21",
       "lines": [
-        300,
-        313
+        336,
+        349
       ],
-      "sha256": "e39f75f68df037d81995fe7cee69f3a9533a1d105f327aee93cde9a253b35a85",
+      "sha256": "26c0c88201c60cbfdcd74f0828833630ca5f4f4f67fca899759e452b2164e1e1",
       "original_blocks": [
         "R30"
       ],
@@ -804,10 +895,10 @@
     {
       "id": "T22",
       "lines": [
-        313,
-        324
+        349,
+        360
       ],
-      "sha256": "a8c7c3ba1a869c0f6e177b9743ddfc75a6bfdcb7040d16ad1fe9d84f5202d268",
+      "sha256": "4053dee9cc7bc649dabe6009ddc33efe9e34c607433aa239f8416a6a61b556c7",
       "original_blocks": [
         "R02",
         "R21",
@@ -825,10 +916,10 @@
     {
       "id": "T23",
       "lines": [
-        324,
-        326
+        360,
+        364
       ],
-      "sha256": "14a639d4f7aab7fe83a2fdb2b6121c7d304a1a6859bae5f6ab1a2a0886c2a366",
+      "sha256": "5db021e2330276c29cf466b6ac0ddc65d911b4367675f0fd3a205f70ada2ab8c",
       "original_blocks": [
         "R13",
         "R14",
@@ -1311,11 +1402,12 @@
   },
   "medium_equation_cards": {
     "provenance": "reports/final/medium_cards_ac_20261208/provenance.json",
-    "provenance_sha256": "71beeb7511f79e83090b1ed5d5e199b83782b987bf0abdec54be769e9c1e8074",
+    "provenance_sha256": "83c98c794fc8db11ff76eb77f2a59e0a8f238c2f31e4bfa8c31cc2d9d044f68d",
     "scope": "Exact T07 equations rendered as PNG/SVG; no new figures interpreting experimental results."
   },
   "full_training_scope": "Selected frozen Track 3 matched-tuning and five-rotation units only; runner/notebook agents and root confirm scope. Final notebook pins owned by root.",
   "scope_limits": [
+    "Plain-language prose does not strengthen scientific conclusions: scoped P1 equivalence, P2/P7 inconclusive outcomes and neutral version-specific published-model comparisons are retained. Rounded means are not equivalence tests.",
     "No new research experiments; subgroup comparisons use approved saved summaries. Two small-data reference models contextualize the live example.",
     "Research replay uses saved outputs, not fresh full research training.",
     "The current ordinary workflow passed in saved Google Colab CUDA outputs in 145.7 seconds, as well as three local CPU scenarios. An earlier 155.5-second run uses the same ordinary source; the 132.2-second run belongs to the previous version. The current saved copy contains only an ON message for optional full training, so its completion and current live status remain unverified.",
