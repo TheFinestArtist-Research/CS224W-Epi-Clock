@@ -100,7 +100,7 @@ def main():
     run=Path(args.run)
     manifest=json.loads((run/'ri16b_manifest.json').read_text())
     torch.set_num_threads(2)
-    torch.cuda.set_per_process_memory_fraction(.15)
+    torch.cuda.set_per_process_memory_fraction(.10)
     reports=[verify(run/f's{u//5}_f{u%5}',manifest) for u in range(15)
              if (run/f's{u//5}_f{u%5}'/'ri16b_results.json').exists()]
     write_json(dict(completed_units=len(reports),expected_units=15,units=reports),run/'ri16b_replay_audits.json')
