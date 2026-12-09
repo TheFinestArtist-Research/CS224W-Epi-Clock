@@ -34,7 +34,8 @@ try {
             @{ Script='ri01_enet_zr.py'; Extra=@('--shards','4','--shard-index','0'); Marker='--shard-index 0' },
             @{ Script='ri01_enet_zr.py'; Extra=@('--shards','4','--shard-index','1'); Marker='--shard-index 1' },
             @{ Script='ri01_enet_zr.py'; Extra=@('--shards','4','--shard-index','2'); Marker='--shard-index 2' },
-            @{ Script='ri01_enet_zr.py'; Extra=@('--shards','4','--shard-index','3'); Marker='--shard-index 3' }
+            @{ Script='ri01_enet_zr.py'; Extra=@('--shards','4','--shard-index','3'); Marker='--shard-index 3' },
+            @{ Script='ri18b_embeddings_zr.py'; Extra=@(); Marker='' }
         )
         foreach ($job in $jobs) {
             $scriptName = $job.Script
