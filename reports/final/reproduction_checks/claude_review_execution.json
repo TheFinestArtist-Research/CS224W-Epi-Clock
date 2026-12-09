@@ -1,0 +1,81 @@
+{
+  "notebook": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/notebooks/ac_final_reproduction_20261208.ipynb",
+  "notebook_sha256": "84e73019019d7ef5534eeb8f24b7d00e8ae6f1510d331c9e1fd17429d8877da7",
+  "file_url": "https://drive.google.com/file/d/1zKw2WSNLutovp6ITyw9vd9I5ZOJKbVAt/view?usp=sharing",
+  "execution_directory": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_actual_drive_execution_20261208/claude_review_execution3",
+  "dependency_paths": [
+    "/tmp/cs224w_drive_transport_deps_20261208",
+    "/tmp/cs224w_jupyter_layer_20261208/packages"
+  ],
+  "execution_copy_overrides": [],
+  "network_or_kernel_started": true,
+  "full_research_training_requested": false,
+  "actual_google_colab_execution": false,
+  "status": "passed_actual_drive_combined_submission_fresh_local_kernel",
+  "delivered_code_cells": 16,
+  "verification_cells": 1,
+  "network_client_replaced": false,
+  "actual_drive_network_transfer_verified": true,
+  "versions": {
+    "gdown": "6.5.2",
+    "torch": "2.14.1+cpu",
+    "torch-geometric": "2.8.0.post1",
+    "numpy": "2.4.6",
+    "pandas": "2.3.3",
+    "pyarrow": "25.0.1",
+    "networkx": "3.6.1",
+    "nbformat": "5.11.1",
+    "nbclient": "0.11.0",
+    "ipykernel": "7.4.0"
+  },
+  "elapsed_seconds": 93.11210785899311,
+  "notebook_unchanged": true,
+  "actual_frozen_clock_classes_used": true,
+  "all_35_csvs_identical": true,
+  "downloaded_bundle_bytes": 143075437,
+  "downloaded_bundle_sha256": "6d52f31b8d35cc8a21e9d61192d3330cc9063e005c074b0338ce9bbe19757a0b",
+  "drive_download_manifest": "/tmp/cs224w_teaching__jr2e2bu/drive_bundle_jzfvq87g/manifest.json",
+  "live_fit_seconds": 2.5221032053232193,
+  "replay_receipt": "/tmp/cs224w_teaching__jr2e2bu/review_replay__34trz1r/saved_research_replay_1796777582229874860/execution_receipt.json",
+  "submission_receipt": "/tmp/cs224w_teaching__jr2e2bu/submission_receipt.json",
+  "teaching_receipt": "/tmp/cs224w_teaching__jr2e2bu/teaching_receipt.json",
+  "teaching_root": "/tmp/cs224w_teaching__jr2e2bu",
+  "three_live_fits_completed": true,
+  "kernel_shutdown": true,
+  "neural_metrics_and_predictions_identical_to_prior_run": true,
+  "reference_metrics_match_cpu_validation": true,
+  "reference_models": 2,
+  "reference_metrics": [
+    {
+      "model_condition": "Fitting-age mean",
+      "validation_mae_years": 18.902573529411764,
+      "held_out_study_mae_years": 18.279411764705884,
+      "epochs_run": null,
+      "selected_epoch": null
+    },
+    {
+      "model_condition": "ElasticNet (64-CpG reference)",
+      "validation_mae_years": 18.248811788062696,
+      "held_out_study_mae_years": 14.748774546294504,
+      "epochs_run": null,
+      "selected_epoch": null
+    }
+  ],
+  "neural_code_AST_unchanged": [
+    "tutorial-load-data",
+    "tutorial-preprocess",
+    "snippet-a-graph",
+    "snippet-b-data",
+    "snippet-c-model",
+    "snippet-d-controls",
+    "submission-actual-clock-models",
+    "snippet-e-training",
+    "tutorial-validation-plot",
+    "full-training-launcher"
+  ],
+  "layout_metadata_unchanged": true,
+  "no_gpu_used": true,
+  "scope": "Full default notebook run in a fresh local CPU kernel with real anonymous downloads, two new small-data references and complete 35-CSV replay; not a Google Colab execution.",
+  "inline_tables_rendered": 6,
+  "inline_figures_rendered": 2
+}

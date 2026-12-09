@@ -9,7 +9,8 @@ The [shared submission notebook](https://colab.research.google.com/drive/1Vw11KA
 is anonymously readable. Its saved run completed all 16 code cells and all 35
 exact CSV checks in 153.1 seconds after runtime imports. The local revision now
 merges the user's wording changes and displays the reproduced research tables
-and figures inline. Apply that final presentation revision and save its outputs.
+and figures inline, with two reference models to contextualize the small live run.
+Apply that final revision and save its outputs.
 This session can read the shared notebook but has no Google editing connection.
 
 ## Files to share
@@ -48,8 +49,8 @@ Run the shared notebook from a fresh Colab
 runtime using an account without access to the private repository. Confirm that
 the ZIP downloads without a GitHub token or a personal Drive mount, the replay
 produces 35 matching CSVs, and the live comparison trains successfully. The real
-Drive download and full workflow have passed in a fresh Linux kernel; actual
-the corrected Google Colab baseline also passed. Preserve a completed run when applying final presentation edits.
+Drive download and full workflow have passed in a fresh Linux kernel;
+the corrected Google Colab baseline also passed. Preserve a completed run when applying the final presentation and reference-model additions.
 
 The private GitHub release remains available as a fallback for repository members.
 Anna performed the Drive upload and sharing. This session has no connected Drive

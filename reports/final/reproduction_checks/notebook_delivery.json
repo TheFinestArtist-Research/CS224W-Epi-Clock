@@ -1,13 +1,13 @@
 {
-  "status": "passed_user_colab_baseline_and_local_presentation_render",
+  "status": "passed_final_local_cpu_run_and_prior_user_colab_baseline",
   "files": {
     "notebooks/ac_final_reproduction_20261208.ipynb": {
-      "sha256": "71ef87897fd2543bc67412be3c4ddf2dfd3e3c6d637be1f00294b52bb7b1e911",
-      "bytes": 72548
+      "sha256": "84e73019019d7ef5534eeb8f24b7d00e8ae6f1510d331c9e1fd17429d8877da7",
+      "bytes": 80109
     },
     "notebooks/README_ac_final_reproduction_20261208.md": {
-      "sha256": "8e59fa4ba16a7727da0f233636c06976c7c385f4f34d25c61e12d3d7344b8e7e",
-      "bytes": 12158
+      "sha256": "0e9b39213f91ee2fb704482326876bfd80ca92f1f6ceb04b798079d0ec55f3b6",
+      "bytes": 13590
     },
     "notebooks/ac_research_replay_archive_20261208.ipynb": {
       "sha256": "494a4991c140ccc8558f06f4c4a57faa723f51e85bc917f062d66e47ced4495c",
@@ -20,7 +20,7 @@
   "default_asset_source": "drive",
   "drive_bundle_url_configured": true,
   "submission_ready_for_grader": false,
-  "blocking_delivery_step": "Final wording and inline-result presentation revision is local; apply it to the shared Colab and save outputs before submission.",
+  "blocking_delivery_step": "Apply the final reference-model and presentation revision to the shared Colab, run it and save outputs before submission.",
   "combined_execution_receipt": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_submission_mode_20261208/execution_submission_offline_drive/execution_receipt.json",
   "combined_local_seconds": 82.2252101348713,
   "live_fit_seconds": 0.6169430348090827,
@@ -44,7 +44,7 @@
   "original_archive_sha256": "494a4991c140ccc8558f06f4c4a57faa723f51e85bc917f062d66e47ced4495c",
   "loader_hardening_receipt": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_submission_mode_20261208/loader_hardening_receipt.json",
   "full_kernel_notebook_sha256": "a443a3598d9c9bb494b75599d2b2a41388cc4fd6dfa5e5fcd00273b429925309",
-  "current_notebook_sha256": "71ef87897fd2543bc67412be3c4ddf2dfd3e3c6d637be1f00294b52bb7b1e911",
+  "current_notebook_sha256": "84e73019019d7ef5534eeb8f24b7d00e8ae6f1510d331c9e1fd17429d8877da7",
   "focused_loader_tests_passed": 4,
   "actual_drive_execution_receipt": "reports/final/reproduction_checks/actual_drive_execution.json",
   "actual_drive_combined_seconds": 83.46341635612771,
@@ -69,5 +69,10 @@
   "google_colab_seconds": 153.1,
   "wording_merge_receipt": "reports/final/reproduction_checks/notebook_wording_merge.json",
   "article_snippet_calculations_unchanged": true,
-  "article_snippet_wording_change": "Model snippet comment and constructor docstring rephrased; calculations and class identifiers unchanged."
+  "article_snippet_wording_change": "Model snippet comment and constructor docstring rephrased; calculations and class identifiers unchanged.",
+  "current_local_execution_receipt": "reports/final/reproduction_checks/claude_review_execution.json",
+  "current_local_execution_seconds": 93.11210785899311,
+  "small_data_references": 2,
+  "small_data_reference_receipt": "reports/final/reproduction_checks/small_data_references.json",
+  "neural_outputs_identical_to_prior_run": true
 }

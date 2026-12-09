@@ -7,8 +7,8 @@ complete saved-result audit, which checks all 35 reported CSV files.
 
 After replay, six expandable tables show the article's cohort/study-equal endpoints
 and two regenerated figures appear inline. Every method/control is retained for
-each displayed endpoint; these research results are separate from the small live
-small-data scores. The display checks each artifact against the completed replay
+each displayed endpoint; these research results are separate from the small live-run
+scores. The display checks each artifact against the completed replay
 receipt and formats existing values without recomputing or changing results.
 
 **The shared Drive bundle is configured and verified.** Open the notebook and
@@ -17,8 +17,8 @@ mount. To explore without the bundle, select `quick`.
 
 | Mode | Work performed |
 |---|---|
-| `submission` (default) | Fresh real-graph GNN, rewired GNN and MLP mini-fits, followed by all 35 saved-result CSV checks. |
-| `quick` | Public-data run with four standalone small-data GCNs: real, rewired, ER and empty edges. No bundle or login. |
+| `submission` (default) | Fresh real-graph GNN, rewired GNN and MLP mini-fits plus two simple references, followed by all 35 saved-result CSV checks. |
+| `quick` | Public-data run with four standalone small-data GCNs (real, rewired, ER and empty edges) plus two simple references. No bundle or login. |
 | `replay` | Complete saved-result audit without fresh training. |
 | `full` | Prints a plan, then optionally rebuilds full public data and runs selected complete frozen Track 3 or rotation units on CUDA. |
 
@@ -41,11 +41,20 @@ of width 16. The two GNNs differ only in real versus degree-preserving rewired
 edges. The linear skips are trainable and randomly initialized, not pretrained
 ElasticNet clocks.
 
+The live comparison also includes the arithmetic mean of fitting ages and a
+**64-CpG ElasticNet reference**, separate from the article's full-research
+ElasticNet. It uses the same standardized features and transformed target,
+`l1_ratio=0.5`, and 40 penalties spanning a fitting-derived maximum down to
+one-thousandth of that value. Equal-study validation MAE selects the penalty;
+the test study is scored only after selection. Reference metadata and scores
+are saved separately from the original three neural results. These checks add
+context to the small live run, not evidence to the research comparison.
+
 Submission mode imports the actual classes from the verified frozen
 `source_primary/src/gnn_models.py` package member. Its source identity is checked
 and recorded. The visible standalone `TeachingGCN` class and the five article
 code snippets remain available to explain the computation; quick mode fits those
-standalone models. The article snippets' bodies are unchanged.
+standalone models. The article snippets match the notebook; their calculations are unchanged.
 
 **The mini-fit scores are excluded from the research results.** One seed, one
 held-out study, reduced feature count and small model width cannot reproduce the
@@ -172,8 +181,18 @@ exceeds the two-minute target; installation, network and hardware timings vary.
 
 The current local revision preserves those user edits, replaces the remaining
 reader-facing lesson terminology, and adds the verified inline tables/figures.
-Its calculations and replay gates are unchanged. Apply this presentation revision
-to the shared notebook and save the completed outputs for final submission.
+It also incorporates Claude's follow-up review: two simple reference models,
+cell-specific comments, an explanation of the graph's degree after symmetrization,
+and a narrowly scoped TorchScript deprecation filter. The neural settings, cell
+layout and replay gates are unchanged. Apply this revision to the shared notebook
+and save the completed outputs for final submission.
+
+This exact revision then passed a fresh local CPU kernel with real anonymous
+public-data and Drive downloads in **93.11 seconds**. All 16 code cells completed,
+including two reference models, six inline tables, two regenerated figures and
+35 byte-identical CSV checks. The three neural metrics and prediction vectors
+were identical to the earlier local run. The [execution receipt](../reports/final/reproduction_checks/claude_review_execution.json)
+separates this local verification from the previously saved Google Colab run.
 
 
 The exact original research notebook remains archived separately for inspection,

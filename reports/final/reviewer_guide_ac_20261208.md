@@ -20,8 +20,9 @@ The shared notebook is publicly readable and its saved run completed all 16 code
 cells, three live fits and all 35 exact CSV comparisons without errors in 153.1
 seconds after runtime imports. The [saved Colab check](reproduction_checks/shared_colab_success.json)
 records its source identity and outputs. The repository version merges the user's
-wording edits and adds six expandable research tables plus two regenerated figures;
-those final presentation changes still need to be applied to the shared copy.
+wording edits and adds six expandable research tables, two regenerated figures,
+and fitting-age-mean/64-CpG ElasticNet references for the small live run. Those
+final changes still need to be applied to the shared copy.
 
 The linked Drive ZIP downloads automatically. Graders need no access to the private
 repository. The [Drive delivery guide](drive_delivery_ac_20261208.md) records the
@@ -29,8 +30,8 @@ notebook and bundle links.
 
 | Runner selection | What it does |
 |---|---|
-| `submission` (default) | Uses the configured shared Drive file, fits small actual frozen GNNClock (real/rewired) and MLPClock models, then checks all 35 saved-result CSVs. These live small-data results remain separate from the research findings. |
-| `quick` | Downloads six small public studies and metadata, fits four small GCN graph/control models, and scores a held-out study without any reproduction assets. |
+| `submission` (default) | Uses the configured shared Drive file, fits small actual frozen GNNClock (real/rewired) and MLPClock models with two simple reference models, then checks all 35 saved-result CSVs. These live small-data results remain separate from the research findings. |
+| `quick` | Downloads six small public studies and metadata, fits four small GCN graph/control models plus two simple references, and scores a held-out study without any reproduction assets. |
 | `replay` | Downloads verified assets from the configured source and recomputes all 35 research result CSVs from saved outputs. It does not refit the research models. |
 | `full` | Previews and optionally launches complete frozen Track 3 tuning or five-rotation seed/fold units on a CUDA GPU such as a T4. A single unit is a subset; all 15 units cover the selected track. |
 

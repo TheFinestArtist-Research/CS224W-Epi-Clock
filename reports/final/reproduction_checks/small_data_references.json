@@ -1,0 +1,422 @@
+{
+  "scope": "CPU-only check of new small-data reference fitting/selection; no neural training or frozen research changes.",
+  "patch_file": "/home/anna_intercellular_ai/DBDS/agent_exchange/colab_review_followup_20261208/reference_cells_patch.json",
+  "patch_sha256": "790a51f6d351d7f86c7f14d335b3076d219edf29eade5adac260b075d99a8dc7",
+  "input_notebook_sha256": "71ef87897fd2543bc67412be3c4ddf2dfd3e3c6d637be1f00294b52bb7b1e911",
+  "existing_inputs": "/tmp/cs224w_teaching_1mht7cwh/public_data",
+  "old_neural_receipt_path": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_actual_drive_execution_20261208/execution1/teaching_receipt.json",
+  "old_neural_receipt_sha256": "ad20765840c32a7bae47eeef6778bd1fb79e370ce9d3379f39d28496fc11d179",
+  "selected_cpgs_identical_to_existing_run": true,
+  "held_out_sample_ids_identical_to_existing_run": true,
+  "neural_training_performed": false,
+  "gpu_used": false,
+  "reference_fit_elapsed_seconds": 0.7686502360738814,
+  "reference_config": {
+    "scope": "Small-data references only; not the full-research ElasticNet clock.",
+    "n_cpgs": 64,
+    "features": "Same fitting-standardized CpGs as the neural models.",
+    "mean_reference": "Arithmetic mean of fitting ages in years.",
+    "fit_mean_age_years": 46.970588235294116,
+    "elasticnet_target": "Fitting-standardized Horvath-transformed age.",
+    "elasticnet": {
+      "l1_ratio": 0.5,
+      "n_alphas": 40,
+      "eps": 0.001,
+      "alpha_max": 1.6182148019788176,
+      "alpha_grid": [
+        1.6182148019788176,
+        1.3555423564451943,
+        1.1355075221596216,
+        0.9511892614424655,
+        0.796789975783426,
+        0.6674531465443317,
+        0.5591105766534116,
+        0.4683544283882516,
+        0.39233003228780444,
+        0.3286460955747648,
+        0.27529948575872726,
+        0.23061222354238498,
+        0.19317870318788644,
+        0.16182148019788176,
+        0.13555423564451938,
+        0.11355075221596213,
+        0.09511892614424654,
+        0.0796789975783426,
+        0.06674531465443317,
+        0.05591105766534114,
+        0.04683544283882516,
+        0.03923300322878044,
+        0.032864609557476464,
+        0.02752994857587272,
+        0.023061222354238495,
+        0.019317870318788646,
+        0.016182148019788175,
+        0.013555423564451937,
+        0.011355075221596208,
+        0.009511892614424658,
+        0.00796789975783426,
+        0.006674531465443321,
+        0.005591105766534117,
+        0.004683544283882516,
+        0.003923300322878047,
+        0.0032864609557476483,
+        0.002752994857587275,
+        0.002306122235423851,
+        0.0019317870318788645,
+        0.0016182148019788178
+      ],
+      "fit_intercept": true,
+      "selection": "cyclic",
+      "max_iter": 100000,
+      "tol": 1e-08
+    },
+    "sklearn_version": "1.7.2"
+  },
+  "reference_validation_selection": {
+    "criterion": "Lowest equal-study validation MAE in years; no held-out inputs.",
+    "tie_break": "First minimum in the descending fitting-derived alpha grid.",
+    "models": {
+      "Fitting-age mean": {
+        "validation_mae_years": 18.902573529411764,
+        "selection": "No fitted hyperparameter."
+      },
+      "ElasticNet (64-CpG reference)": {
+        "validation_mae_years": 18.248811788062696,
+        "selected_grid_index": 26,
+        "selected_alpha": 0.016182148019788175,
+        "candidates": [
+          {
+            "grid_index": 0,
+            "alpha": 1.6182148019788176,
+            "validation_mae_years": 18.902483112325154,
+            "iterations": 1,
+            "duality_gap": 0.0
+          },
+          {
+            "grid_index": 1,
+            "alpha": 1.3555423564451943,
+            "validation_mae_years": 18.580303016475156,
+            "iterations": 47,
+            "duality_gap": 2.588789313636773e-11
+          },
+          {
+            "grid_index": 2,
+            "alpha": 1.1355075221596216,
+            "validation_mae_years": 18.484862094833197,
+            "iterations": 107,
+            "duality_gap": 2.4815914029579073e-10
+          },
+          {
+            "grid_index": 3,
+            "alpha": 0.9511892614424655,
+            "validation_mae_years": 18.353488806031784,
+            "iterations": 155,
+            "duality_gap": 5.139851942752049e-10
+          },
+          {
+            "grid_index": 4,
+            "alpha": 0.796789975783426,
+            "validation_mae_years": 18.401269163470815,
+            "iterations": 245,
+            "duality_gap": 5.558386692093657e-10
+          },
+          {
+            "grid_index": 5,
+            "alpha": 0.6674531465443317,
+            "validation_mae_years": 18.604102843046185,
+            "iterations": 339,
+            "duality_gap": 8.52502382412347e-10
+          },
+          {
+            "grid_index": 6,
+            "alpha": 0.5591105766534116,
+            "validation_mae_years": 18.904553482663015,
+            "iterations": 388,
+            "duality_gap": 1.2964457220184212e-09
+          },
+          {
+            "grid_index": 7,
+            "alpha": 0.4683544283882516,
+            "validation_mae_years": 19.14943595862598,
+            "iterations": 428,
+            "duality_gap": 1.91341395015891e-09
+          },
+          {
+            "grid_index": 8,
+            "alpha": 0.39233003228780444,
+            "validation_mae_years": 19.364080453306414,
+            "iterations": 493,
+            "duality_gap": 2.427009704319971e-09
+          },
+          {
+            "grid_index": 9,
+            "alpha": 0.3286460955747648,
+            "validation_mae_years": 19.5593963222972,
+            "iterations": 637,
+            "duality_gap": 1.9904292331987374e-09
+          },
+          {
+            "grid_index": 10,
+            "alpha": 0.27529948575872726,
+            "validation_mae_years": 19.747502503529446,
+            "iterations": 682,
+            "duality_gap": 2.9292840310253776e-09
+          },
+          {
+            "grid_index": 11,
+            "alpha": 0.23061222354238498,
+            "validation_mae_years": 19.938886662643235,
+            "iterations": 670,
+            "duality_gap": 2.684330196031811e-09
+          },
+          {
+            "grid_index": 12,
+            "alpha": 0.19317870318788644,
+            "validation_mae_years": 20.060066924212393,
+            "iterations": 548,
+            "duality_gap": 1.7429960481465782e-09
+          },
+          {
+            "grid_index": 13,
+            "alpha": 0.16182148019788176,
+            "validation_mae_years": 20.145206463289256,
+            "iterations": 510,
+            "duality_gap": 1.73918746071422e-09
+          },
+          {
+            "grid_index": 14,
+            "alpha": 0.13555423564451938,
+            "validation_mae_years": 20.21818732198587,
+            "iterations": 499,
+            "duality_gap": 2.9178622916540864e-09
+          },
+          {
+            "grid_index": 15,
+            "alpha": 0.11355075221596213,
+            "validation_mae_years": 20.29440333971337,
+            "iterations": 468,
+            "duality_gap": 1.7191157778363637e-09
+          },
+          {
+            "grid_index": 16,
+            "alpha": 0.09511892614424654,
+            "validation_mae_years": 20.395481839843317,
+            "iterations": 482,
+            "duality_gap": 2.165898649973114e-09
+          },
+          {
+            "grid_index": 17,
+            "alpha": 0.0796789975783426,
+            "validation_mae_years": 20.48469160750874,
+            "iterations": 465,
+            "duality_gap": 2.7377876958964596e-09
+          },
+          {
+            "grid_index": 18,
+            "alpha": 0.06674531465443317,
+            "validation_mae_years": 20.52510717678946,
+            "iterations": 575,
+            "duality_gap": 1.8773756144445784e-09
+          },
+          {
+            "grid_index": 19,
+            "alpha": 0.05591105766534114,
+            "validation_mae_years": 20.013327168943178,
+            "iterations": 614,
+            "duality_gap": 2.027911747023502e-09
+          },
+          {
+            "grid_index": 20,
+            "alpha": 0.04683544283882516,
+            "validation_mae_years": 19.543502451950165,
+            "iterations": 682,
+            "duality_gap": 2.2668928694964265e-09
+          },
+          {
+            "grid_index": 21,
+            "alpha": 0.03923300322878044,
+            "validation_mae_years": 19.25632854621114,
+            "iterations": 963,
+            "duality_gap": 2.2601218151909478e-09
+          },
+          {
+            "grid_index": 22,
+            "alpha": 0.032864609557476464,
+            "validation_mae_years": 19.352802404385706,
+            "iterations": 1496,
+            "duality_gap": 9.965343556886222e-09
+          },
+          {
+            "grid_index": 23,
+            "alpha": 0.02752994857587272,
+            "validation_mae_years": 19.536194199923056,
+            "iterations": 1791,
+            "duality_gap": 9.763123042043108e-09
+          },
+          {
+            "grid_index": 24,
+            "alpha": 0.023061222354238495,
+            "validation_mae_years": 19.525848619797756,
+            "iterations": 2041,
+            "duality_gap": 9.974161940817794e-09
+          },
+          {
+            "grid_index": 25,
+            "alpha": 0.019317870318788646,
+            "validation_mae_years": 18.80220277458376,
+            "iterations": 3206,
+            "duality_gap": 9.940827638179344e-09
+          },
+          {
+            "grid_index": 26,
+            "alpha": 0.016182148019788175,
+            "validation_mae_years": 18.248811788062696,
+            "iterations": 3685,
+            "duality_gap": 9.9904471623551e-09
+          },
+          {
+            "grid_index": 27,
+            "alpha": 0.013555423564451937,
+            "validation_mae_years": 19.150205667678716,
+            "iterations": 3987,
+            "duality_gap": 9.907756131861548e-09
+          },
+          {
+            "grid_index": 28,
+            "alpha": 0.011355075221596208,
+            "validation_mae_years": 19.823313572537174,
+            "iterations": 4001,
+            "duality_gap": 9.987206741351679e-09
+          },
+          {
+            "grid_index": 29,
+            "alpha": 0.009511892614424658,
+            "validation_mae_years": 20.536262976260023,
+            "iterations": 4413,
+            "duality_gap": 9.957102541173245e-09
+          },
+          {
+            "grid_index": 30,
+            "alpha": 0.00796789975783426,
+            "validation_mae_years": 21.26399312624882,
+            "iterations": 5720,
+            "duality_gap": 9.962567973201764e-09
+          },
+          {
+            "grid_index": 31,
+            "alpha": 0.006674531465443321,
+            "validation_mae_years": 21.99496714195555,
+            "iterations": 5286,
+            "duality_gap": 9.974074347486513e-09
+          },
+          {
+            "grid_index": 32,
+            "alpha": 0.005591105766534117,
+            "validation_mae_years": 22.810363269519847,
+            "iterations": 5967,
+            "duality_gap": 9.972108596395196e-09
+          },
+          {
+            "grid_index": 33,
+            "alpha": 0.004683544283882516,
+            "validation_mae_years": 23.33751759580597,
+            "iterations": 8344,
+            "duality_gap": 9.967447171554302e-09
+          },
+          {
+            "grid_index": 34,
+            "alpha": 0.003923300322878047,
+            "validation_mae_years": 23.678484166248392,
+            "iterations": 11371,
+            "duality_gap": 9.987642575726805e-09
+          },
+          {
+            "grid_index": 35,
+            "alpha": 0.0032864609557476483,
+            "validation_mae_years": 23.854608053468677,
+            "iterations": 12824,
+            "duality_gap": 9.98048890101538e-09
+          },
+          {
+            "grid_index": 36,
+            "alpha": 0.002752994857587275,
+            "validation_mae_years": 23.874043344858247,
+            "iterations": 12528,
+            "duality_gap": 9.999603356132128e-09
+          },
+          {
+            "grid_index": 37,
+            "alpha": 0.002306122235423851,
+            "validation_mae_years": 23.621144180420984,
+            "iterations": 13702,
+            "duality_gap": 9.97199002784153e-09
+          },
+          {
+            "grid_index": 38,
+            "alpha": 0.0019317870318788645,
+            "validation_mae_years": 23.261972396194825,
+            "iterations": 14962,
+            "duality_gap": 9.993382314476453e-09
+          },
+          {
+            "grid_index": 39,
+            "alpha": 0.0016182148019788178,
+            "validation_mae_years": 22.916006422210287,
+            "iterations": 15320,
+            "duality_gap": 9.998077943166251e-09
+          }
+        ]
+      }
+    }
+  },
+  "reference_metrics": [
+    {
+      "model_condition": "Fitting-age mean",
+      "validation_mae_years": 18.902573529411764,
+      "held_out_study_mae_years": 18.279411764705884,
+      "epochs_run": null,
+      "selected_epoch": null
+    },
+    {
+      "model_condition": "ElasticNet (64-CpG reference)",
+      "validation_mae_years": 18.248811788062696,
+      "held_out_study_mae_years": 14.748774546294504,
+      "epochs_run": null,
+      "selected_epoch": null
+    }
+  ],
+  "reference_test_predictions": {
+    "Fitting-age mean": [
+      46.970588235294116,
+      46.970588235294116,
+      46.970588235294116,
+      46.970588235294116,
+      46.970588235294116,
+      46.970588235294116,
+      46.970588235294116,
+      46.970588235294116,
+      46.970588235294116,
+      46.970588235294116,
+      46.970588235294116,
+      46.970588235294116
+    ],
+    "ElasticNet (64-CpG reference)": [
+      54.770500104367244,
+      45.927815962202224,
+      56.37467751065726,
+      51.742569612358224,
+      51.70929874079576,
+      44.381243360739425,
+      34.05517424315237,
+      53.36463473123179,
+      64.1416051323591,
+      52.506648067316874,
+      62.32046900292958,
+      61.00327924107429
+    ]
+  },
+  "age_transform_roundtrip_max_absolute_error_years": 3.552713678800501e-15,
+  "warnings": [],
+  "current_notebook": "notebooks/ac_final_reproduction_20261208.ipynb",
+  "current_notebook_sha256": "84e73019019d7ef5534eeb8f24b7d00e8ae6f1510d331c9e1fd17429d8877da7"
+}

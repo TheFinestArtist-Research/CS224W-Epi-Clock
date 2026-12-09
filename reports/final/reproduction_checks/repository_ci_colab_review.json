@@ -1,0 +1,12 @@
+{
+  "command": "PATH=/tmp/cs224w-push-tools.C7nMAm/extracted/usr/bin:$PATH MKL_CBWR=COMPATIBLE .venv/bin/python -m pytest -m 'not thirdparty and not needs_data and not gpu' -q",
+  "exit_code": 0,
+  "passed": 601,
+  "skipped": 1,
+  "deselected": 42,
+  "warnings": 41,
+  "subtests_passed": 8,
+  "seconds": 372.78,
+  "notebook_sha256": "84e73019019d7ef5534eeb8f24b7d00e8ae6f1510d331c9e1fd17429d8877da7",
+  "scope": "Required CPU regression subset for the final Claude Colab review revision; separate from the complete fresh notebook execution."
+}
