@@ -24,6 +24,12 @@ try {
         foreach ($job in $jobs) {
             $scriptName = $job.Script
             $matching = @($processes | Where-Object { $_.CommandLine -and $_.CommandLine.Contains($scriptName) -and $_.CommandLine.Contains($Run) -and (($job.Marker -eq '') -or $_.CommandLine.Contains($job.Marker)) })
+            if ($scriptName -eq 'ri15_lightgbm_zr.py') {
+                foreach ($activeWorker in $matching) {
+                    $activeProcess = Get-Process -Id $activeWorker.ProcessId -ErrorAction SilentlyContinue
+                    if ($activeProcess) { $activeProcess.PriorityClass = 'BelowNormal' }
+                }
+            }
             if ($matching.Count -gt 0) { continue }
             if ($scriptName -eq 'ri_continuous_zr.py') {
                 $manifest = Get-Content -LiteralPath (Join-Path $Run 'manifest.json') -Raw | ConvertFrom-Json
