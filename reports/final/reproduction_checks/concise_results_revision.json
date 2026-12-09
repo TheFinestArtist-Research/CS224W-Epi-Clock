@@ -1,0 +1,222 @@
+{
+  "status": "passed_concise_results_revision",
+  "baseline_commit": "d5ebd571ee66e569c0e2440fe7055c8168573e8c",
+  "baseline_article_sha256": "f1bbbcb46ddf91011ccf72230aff133240df16f6597187d6174a41ccc3e8d1b7",
+  "baseline_medium_body_sha256": "9c8b210c7d260dc63adbd3fe2549ff011a0720405e311cf5e13201d7fcd27c0c",
+  "baseline_notebook_sha256": "e841f2873df23d339604587ec1321ebc909e5cc8b6c13873ad68b217a56755e3",
+  "article_sha256": "873f229c75ad656251a7bd8bd5915a8bc9dabb77aaeb826616dfae8e542b3052",
+  "medium_body_sha256": "a2452e1f5e120b605354c80a9a52aa8eb001926fbaea2c88a1748fbc127b29a3",
+  "notebook_sha256": "b17da0115c98a44abf8fc716a202778886487f96b8391b2e92b738144a8426c4",
+  "appendix_path": "notebooks/ac_article_statistical_appendix_20261208.md",
+  "appendix_sha256": "d3b722576af1e9bfe1281afe89d706f9473beb041d03c02bccc6802b37159f52",
+  "changed_markdown_cell_id": "research-appendix",
+  "word_counts": {
+    "baseline": 3351,
+    "current": 2738,
+    "removed": 613,
+    "method": "Before References; remove HTML comments, fenced code/output, display equations and image Markdown; replace ordinary links with labels; split on whitespace. Includes byline, headings, captions and inline math."
+  },
+  "untouched_claim_blocks": [
+    "T01",
+    "T02",
+    "T03",
+    "T04",
+    "T06",
+    "T07",
+    "T08",
+    "T09",
+    "T11",
+    "T23"
+  ],
+  "unchanged_limitations_block_sha256": "b5b320d27837a7e532de6e78dc7f233912c63dd2a3c3a82fa58b4b36a5e4a06a",
+  "evaluation_edit": "Only the heavy T05 split-schedule paragraph changes; other T05 definitions and metric/SD explanation are exact.",
+  "preservation_checks": {
+    "python_snippets": {
+      "count": 5,
+      "unchanged": true
+    },
+    "example_outputs": {
+      "count": 2,
+      "unchanged": true
+    },
+    "equations": {
+      "count": 2,
+      "unchanged": true
+    },
+    "image_markdown": {
+      "count": 10,
+      "unchanged": true
+    }
+  },
+  "ordered_twelve_image_paths_and_bytes_unchanged": true,
+  "author_byline_and_references_unchanged": true,
+  "mean_sd_pairs": {
+    "baseline": 31,
+    "article": 8,
+    "appendix": 23,
+    "combined_multiset_preserved": true
+  },
+  "all_baseline_decimal_values_retained_across_article_and_appendix": true,
+  "rounded_headline_values": [
+    {
+      "block": "T13",
+      "method": "MLP",
+      "exact": 3.549,
+      "rounded": 3.5
+    },
+    {
+      "block": "T13",
+      "method": "real GCN",
+      "exact": 3.753,
+      "rounded": 3.8
+    },
+    {
+      "block": "T13",
+      "method": "same-run ElasticNet",
+      "exact": 3.759,
+      "rounded": 3.8
+    },
+    {
+      "block": "T17",
+      "method": "panel Ridge",
+      "exact": 5.495,
+      "rounded": 5.5
+    },
+    {
+      "block": "T17",
+      "method": "dense Ledoit-Wolf",
+      "exact": 5.508,
+      "rounded": 5.5
+    },
+    {
+      "block": "T17",
+      "method": "mask GNN",
+      "exact": 9.67,
+      "rounded": 9.7
+    },
+    {
+      "block": "T17",
+      "method": "diffusion",
+      "exact": 10.995,
+      "rounded": 11.0
+    },
+    {
+      "block": "T18",
+      "method": "final ElasticNet",
+      "exact": 5.786,
+      "rounded": 5.8
+    },
+    {
+      "block": "T18",
+      "method": "final MLP",
+      "exact": 5.865,
+      "rounded": 5.9
+    },
+    {
+      "block": "T18",
+      "method": "final real GCN",
+      "exact": 6.339,
+      "rounded": 6.3
+    },
+    {
+      "block": "T10",
+      "method": "same-run 2000-CpG ElasticNet, person-weighted",
+      "exact": 3.353,
+      "rounded": 3.4
+    },
+    {
+      "block": "T10",
+      "method": "default GCN, person-weighted",
+      "exact": 4.416,
+      "rounded": 4.4
+    },
+    {
+      "block": "T10",
+      "method": "minimum endpoint among the three control-comparison intervals",
+      "exact": -0.18,
+      "rounded": -0.18,
+      "decimal_places": 2
+    },
+    {
+      "block": "T10",
+      "method": "maximum endpoint among the three control-comparison intervals",
+      "exact": 0.259,
+      "rounded": 0.26,
+      "decimal_places": 2
+    },
+    {
+      "block": "T14",
+      "method": "rotation MLP, cohort-mean",
+      "exact": 3.234,
+      "rounded": 3.2
+    },
+    {
+      "block": "T14",
+      "method": "rotation real GCN, cohort-mean",
+      "exact": 3.419,
+      "rounded": 3.4
+    },
+    {
+      "block": "T14",
+      "method": "rotation same-run ElasticNet, cohort-mean",
+      "exact": 3.475,
+      "rounded": 3.5
+    },
+    {
+      "block": "T21",
+      "method": "GCN minus MLP, age20-40 subgroup, previously rounded two-decimal mean",
+      "exact": 0.22,
+      "rounded": 0.2
+    },
+    {
+      "block": "T21",
+      "method": "GCN minus MLP, age60+ subgroup, previously rounded two-decimal mean",
+      "exact": 0.72,
+      "rounded": 0.7
+    }
+  ],
+  "notebook": {
+    "cell_count": 28,
+    "code_cell_count": 16,
+    "code_source_sha256": {
+      "tutorial-runtime": "36d32d05e9642469c3abf96d4e267b47892ed8677e034fbb25ad9ebd969731da",
+      "tutorial-public-download": "c756658039fd827b641cfc62806129dbfde8a8aeffcc93ad122c90dcc76d6ebc",
+      "saved-replay-bootstrap": "daa41f63add953af24acc0fe687dbae3608295f6af3e175c533d0b051312ba3d",
+      "tutorial-load-data": "ddf0bc727e030387a29078c32bdef8b0bb6d454f5867d9c7ac25e6f6c7652606",
+      "tutorial-preprocess": "2fa55d69f054b5f31c3d24c156660e226229bfe0f293f2b4f73833a1c413439d",
+      "snippet-a-graph": "a2bfa9e4891a83db75d27f5d51f89abb437e78b49fa034601b606758a3877b62",
+      "snippet-b-data": "9b6d92b14b949c67debe871b292caa3537e65139d6306fdbca2a9b009f818ad9",
+      "snippet-c-model": "c76ee427c83374cf4df4f6ab2f4ee9a82784ccb0a36988be8ff176025e824fdd",
+      "snippet-d-controls": "50dd01b543ad06512e803ea07580feef23d35ba63bc465d49efd1a4ceddd74f2",
+      "submission-actual-clock-models": "7aa2a55dd60a1237e1efddb350b665c04220999ad3e60ad26f4ee77bfbaf0301",
+      "tutorial-validation-metric": "10d52caef8742b0bb21c2fa3984d4d20e3005d8845c94e312cb37ddac1c11fac",
+      "snippet-e-training": "d5af8bf17788f5f539e1efef9b14ca5b5737554f364fb12f42dc86e49c8ec5dc",
+      "tutorial-score": "abc176aa5cc9abe30e4978a177374e22dbc3d6ea54b3208459391e4858bfcd47",
+      "tutorial-validation-plot": "97bda9013a8b8e1d647eb35ddab74f060e94e956d96cf2776e38a07c0efbbb55",
+      "saved-replay-execution": "d732c0e52edf8451f6a52b5a59fb8daf1eab9ea9ae328cbafe5b3937d0cca570",
+      "full-training-launcher": "85540548e0f1f9fce141d55ec52869d0d5cc7e22e65012eda355b4c0811309c1"
+    },
+    "all_code_cells_exact": true,
+    "all_27_other_cell_dicts_exact": true,
+    "only_appendix_source_changed": true,
+    "prior_appendix_text_preserved_verbatim": true,
+    "new_execution_required_for_markdown_edit": false
+  },
+  "scientific_fidelity_review": {
+    "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/concise_results_20261208/scientific_fidelity_review_873f229c.json",
+    "sha256": "bd665b504b7ff23dcb8f7ef25a44af4afd7477e340f8b662b32538f5013e2e5f"
+  },
+  "live_delivery": {
+    "colab_url": "https://colab.research.google.com/drive/1F10kL-BeEHLPHIPAJ3gGShxuN_vZcYql",
+    "appendix_cell_id": "research-appendix",
+    "live_drive_edit_performed": false,
+    "statistical_appendix_in_latest_saved_snapshot": false,
+    "action": "Paste the standalone appendix above the existing Advanced workflows and reproduction evidence text in the same Colab Markdown cell, then save. No code rerun is needed for this text edit.",
+    "medium_edit_performed": false
+  },
+  "later_colab_state_receipt": {
+    "path": "reports/final/reproduction_checks/shared_colab_optional_attempt.json",
+    "sha256": "ba4a6a7a129e631e637d36425608e41e238260344ac5140df31f81b558af60a0"
+  },
+  "scope": "Editorial shortening and one Markdown-only notebook update. Both published-clock and biological-module strands retained. No new experiment or code change; original model-selection details and failed explanation attempts remain disclosed in the appendix. Historical execution/revision receipts remain immutable."
+}

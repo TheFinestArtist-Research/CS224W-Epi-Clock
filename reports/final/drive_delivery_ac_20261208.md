@@ -12,10 +12,18 @@ was verified as anonymously readable. Its 28 cells include a successful saved CU
 run of all 15 ordinary code cells: three frozen-class fits, two references, all 35
 exact CSV comparisons, six research tables and two regenerated research figures
 in **145.7 seconds after runtime imports**. The
-[current saved-run receipt](reproduction_checks/shared_colab_medium_ready.json)
-pins this source and output. Only the final optional checkbox differs from the
-delivered notebook: it is True, and only a Track 3, seed 0, fold 0 start message is
-saved. There is no saved full-training completion metadata or receipt.
+[earlier saved-run receipt](reproduction_checks/shared_colab_medium_ready.json)
+pins this successful ordinary run. A [later snapshot](reproduction_checks/shared_colab_optional_attempt.json)
+retains those outputs but records a failed optional full-training attempt with
+the checkbox enabled; the underlying cause was not saved. Successful full-training
+completion is not claimed.
+
+The local notebook now contains the [article's statistical appendix](../../notebooks/ac_article_statistical_appendix_20261208.md)
+in its existing appendix text cell. This Markdown-only update has not been applied
+to the shared Drive copy. Paste it above **Advanced workflows and reproduction
+evidence** and save, preserving the existing cell and all successful outputs.
+No code rerun is needed for this text change. Before submission, separately
+uncheck full training, run only that last cell to record **OFF**, and save.
 
 The **previous version's 132.2-second CUDA run** remains preserved in the
 [historical saved-run receipt](reproduction_checks/shared_colab_final_success.json).

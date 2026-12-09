@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "status": "Plain-language article verified against its current editorial/numerical receipt and unchanged scientific sources; ordinary Colab workflow verified; optional full-training completion unverified",
+  "status": "Concise article and local statistical appendix verified against unchanged scientific evidence; ordinary code has saved execution evidence; live appendix insertion pending; latest saved optional full-training attempt failed",
   "article": {
     "path": "reports/final/reader_article_tutorial_ac_20261208.md",
-    "sha256": "f1bbbcb46ddf91011ccf72230aff133240df16f6597187d6174a41ccc3e8d1b7",
-    "prose_words": 3351,
+    "sha256": "873f229c75ad656251a7bd8bd5915a8bc9dabb77aaeb826616dfae8e542b3052",
+    "prose_words": 2738,
     "count_basis": "Before References; remove HTML comments, fenced code/output, display equations and image Markdown; replace ordinary links with labels; split on whitespace. Includes byline, headings, captions and inline math."
   },
   "original_article": {
@@ -477,11 +477,11 @@
   ],
   "medium_body": {
     "path": "reports/final/reader_article_medium_body_ac_20261208.md",
-    "sha256": "9c8b210c7d260dc63adbd3fe2549ff011a0720405e311cf5e13201d7fcd27c0c",
+    "sha256": "a2452e1f5e120b605354c80a9a52aa8eb001926fbaea2c88a1748fbc127b29a3",
     "manifest": "reports/final/medium_body_manifest_ac_20261208.json",
-    "manifest_sha256": "29a29e594ac6d73ce5d050828740b581b977ceaea6f5cba7b7284c6b584a7c0e",
+    "manifest_sha256": "ebe0fe432b093c29438c8f32d436651ad15daf5c0ea1a167843c9d38f56468cf",
     "guide": "reports/final/MEDIUM_PUBLISHING_GUIDE_ac_20261208.md",
-    "guide_sha256": "24d50c60f08ebba19c407395458f5f8186871235fb862148c9a54730b74a0412"
+    "guide_sha256": "54e7926027ef24c06f81919ce2189a695172e29694ed789a21719aeedd0f40a8"
   },
   "tightening_receipt": {
     "path": "reports/final/reproduction_checks/medium_tightening.json",
@@ -511,13 +511,13 @@
     "sha256": "ae43424671f6a2418ccb5a14ff5ee0b050a48bfb4ac3d40a204bca5b8bc0c833",
     "scope": "Immutable historical URL-only update; its article/body hashes identify the baseline before the plain-language rewrite."
   },
-  "plain_language_revision": {
+  "historical_plain_language_revision": {
     "path": "reports/final/reproduction_checks/plain_language_revision.json",
     "sha256": "06761643c856827b8a66d38057fc51c414e20282500b27cb9bb494fdd77f1b15",
     "baseline_article_sha256": "4764ce8c518e3e89f106051184d03a962b4de4d985ba1b5e9a931cc966ac9457",
     "baseline_medium_body_sha256": "f40e71c975529dd3c684cf5dc5cd7afc21c1b17ceec234c23b95ddf4cc390d45",
-    "current_article_sha256": "f1bbbcb46ddf91011ccf72230aff133240df16f6597187d6174a41ccc3e8d1b7",
-    "current_medium_body_sha256": "9c8b210c7d260dc63adbd3fe2549ff011a0720405e311cf5e13201d7fcd27c0c",
+    "historical_article_sha256": "f1bbbcb46ddf91011ccf72230aff133240df16f6597187d6174a41ccc3e8d1b7",
+    "historical_medium_body_sha256": "9c8b210c7d260dc63adbd3fe2549ff011a0720405e311cf5e13201d7fcd27c0c",
     "five_python_snippets_exact": true,
     "two_output_blocks_exact": true,
     "two_equations_exact": true,
@@ -540,7 +540,199 @@
       "path": "reports/final/plain_language_editorial_review_ac_20261208.md",
       "sha256": "74796f550f12f76b4b59c760021ce767ffa16b52130960fd1dc18f1aea55c654"
     },
-    "scope": "A substantive readability rewrite with defined terminology, rounded narrative comparisons and exact values/scope retained in captions or linked results. The current receipt, not the historical URL-only receipt, binds this prose to its numerical and scientific-scope review."
+    "scope": "Immutable historical receipt of the 3,351-word plain-language article before its concise revision. Its scientific checks remain evidence for the preserved baseline; it does not bind the new article or appendix."
+  },
+  "concise_results_revision": {
+    "path": "reports/final/reproduction_checks/concise_results_revision.json",
+    "sha256": "6904c9bf18477533d4a55d3052f5b674fe3dc947d7ee1f051908d685c26cf456",
+    "baseline_article_sha256": "f1bbbcb46ddf91011ccf72230aff133240df16f6597187d6174a41ccc3e8d1b7",
+    "baseline_medium_body_sha256": "9c8b210c7d260dc63adbd3fe2549ff011a0720405e311cf5e13201d7fcd27c0c",
+    "baseline_notebook_sha256": "e841f2873df23d339604587ec1321ebc909e5cc8b6c13873ad68b217a56755e3",
+    "current_article_sha256": "873f229c75ad656251a7bd8bd5915a8bc9dabb77aaeb826616dfae8e542b3052",
+    "current_medium_body_sha256": "a2452e1f5e120b605354c80a9a52aa8eb001926fbaea2c88a1748fbc127b29a3",
+    "current_notebook_sha256": "b17da0115c98a44abf8fc716a202778886487f96b8391b2e92b738144a8426c4",
+    "appendix": {
+      "path": "notebooks/ac_article_statistical_appendix_20261208.md",
+      "sha256": "d3b722576af1e9bfe1281afe89d706f9473beb041d03c02bccc6802b37159f52",
+      "notebook_cell_id": "research-appendix",
+      "scope": "Statistical detail relocated from the article and prepended to the existing local Markdown cell. The latest saved Drive snapshot does not contain it yet."
+    },
+    "independent_scientific_review": {
+      "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/concise_results_20261208/scientific_fidelity_review_873f229c.json",
+      "sha256": "bd665b504b7ff23dcb8f7ef25a44af4afd7477e340f8b662b32538f5013e2e5f"
+    },
+    "original_31_mean_sd_pairs_preserved_across_article_and_appendix": true,
+    "original_decimal_tokens_preserved_across_article_and_appendix": true,
+    "rounded_headline_values_verified": [
+      {
+        "block": "T13",
+        "method": "MLP",
+        "exact": 3.549,
+        "rounded": 3.5,
+        "decimal_places": 1,
+        "verified": true
+      },
+      {
+        "block": "T13",
+        "method": "real GCN",
+        "exact": 3.753,
+        "rounded": 3.8,
+        "decimal_places": 1,
+        "verified": true
+      },
+      {
+        "block": "T13",
+        "method": "same-run ElasticNet",
+        "exact": 3.759,
+        "rounded": 3.8,
+        "decimal_places": 1,
+        "verified": true
+      },
+      {
+        "block": "T17",
+        "method": "panel Ridge",
+        "exact": 5.495,
+        "rounded": 5.5,
+        "decimal_places": 1,
+        "verified": true
+      },
+      {
+        "block": "T17",
+        "method": "dense Ledoit-Wolf",
+        "exact": 5.508,
+        "rounded": 5.5,
+        "decimal_places": 1,
+        "verified": true
+      },
+      {
+        "block": "T17",
+        "method": "mask GNN",
+        "exact": 9.67,
+        "rounded": 9.7,
+        "decimal_places": 1,
+        "verified": true
+      },
+      {
+        "block": "T17",
+        "method": "diffusion",
+        "exact": 10.995,
+        "rounded": 11.0,
+        "decimal_places": 1,
+        "verified": true
+      },
+      {
+        "block": "T18",
+        "method": "final ElasticNet",
+        "exact": 5.786,
+        "rounded": 5.8,
+        "decimal_places": 1,
+        "verified": true
+      },
+      {
+        "block": "T18",
+        "method": "final MLP",
+        "exact": 5.865,
+        "rounded": 5.9,
+        "decimal_places": 1,
+        "verified": true
+      },
+      {
+        "block": "T18",
+        "method": "final real GCN",
+        "exact": 6.339,
+        "rounded": 6.3,
+        "decimal_places": 1,
+        "verified": true
+      },
+      {
+        "block": "T10",
+        "method": "same-run 2000-CpG ElasticNet, person-weighted",
+        "exact": 3.353,
+        "rounded": 3.4,
+        "decimal_places": 1,
+        "verified": true
+      },
+      {
+        "block": "T10",
+        "method": "default GCN, person-weighted",
+        "exact": 4.416,
+        "rounded": 4.4,
+        "decimal_places": 1,
+        "verified": true
+      },
+      {
+        "block": "T10",
+        "method": "minimum endpoint among the three control-comparison intervals",
+        "exact": -0.18,
+        "rounded": -0.18,
+        "decimal_places": 2,
+        "verified": true
+      },
+      {
+        "block": "T10",
+        "method": "maximum endpoint among the three control-comparison intervals",
+        "exact": 0.259,
+        "rounded": 0.26,
+        "decimal_places": 2,
+        "verified": true
+      },
+      {
+        "block": "T14",
+        "method": "rotation MLP, cohort-mean",
+        "exact": 3.234,
+        "rounded": 3.2,
+        "decimal_places": 1,
+        "verified": true
+      },
+      {
+        "block": "T14",
+        "method": "rotation real GCN, cohort-mean",
+        "exact": 3.419,
+        "rounded": 3.4,
+        "decimal_places": 1,
+        "verified": true
+      },
+      {
+        "block": "T14",
+        "method": "rotation same-run ElasticNet, cohort-mean",
+        "exact": 3.475,
+        "rounded": 3.5,
+        "decimal_places": 1,
+        "verified": true
+      },
+      {
+        "block": "T21",
+        "method": "GCN minus MLP, age20-40 subgroup, previously rounded two-decimal mean",
+        "exact": 0.22,
+        "rounded": 0.2,
+        "decimal_places": 1,
+        "verified": true
+      },
+      {
+        "block": "T21",
+        "method": "GCN minus MLP, age60+ subgroup, previously rounded two-decimal mean",
+        "exact": 0.72,
+        "rounded": 0.7,
+        "decimal_places": 1,
+        "verified": true
+      }
+    ],
+    "unchanged_article_blocks": [
+      "T01",
+      "T02",
+      "T03",
+      "T04",
+      "T06",
+      "T07",
+      "T08",
+      "T23"
+    ],
+    "t05_only_heavy_evaluation_paragraph_changed": true,
+    "five_python_snippets_two_outputs_two_equations_twelve_images_exact": true,
+    "notebook_source_only_change": "research-appendix Markdown source; all other 27 cells and all metadata/outputs unchanged",
+    "all_16_code_cell_sources_exact": true,
+    "live_appendix_update_pending": true,
+    "scope": "Current concise article plus linked statistical appendix preserve the baseline scientific claims and values. This receipt binds current prose; historical article and notebook-execution receipts remain scoped to their own hashes."
   },
   "external_biology_definition_sources": [
     {
@@ -660,7 +852,7 @@
         41,
         52
       ],
-      "sha256": "83583d1fed535e2bb847e28c84082216e8fa9a3d2d6be48dcb4787919ea173bc",
+      "sha256": "4dd3d9f6f311ebc749e1332a712a43011f0061c5a0e4f90c8bc6866f4d30d59d",
       "original_blocks": [
         "R16",
         "R17",
@@ -730,9 +922,9 @@
       "id": "T10",
       "lines": [
         257,
-        264
+        262
       ],
-      "sha256": "1c1dba4f4c674243f987aa309ff8f277c4faf19e49f68a8eac28ee675e2aef93",
+      "sha256": "0ed59dde257bb442a126d843776292f9af67071ede0200d3c20eab992c69eec3",
       "original_blocks": [
         "R11"
       ],
@@ -741,8 +933,8 @@
     {
       "id": "T11",
       "lines": [
-        264,
-        267
+        262,
+        265
       ],
       "sha256": "2b0bdd3d641407c610ef995df8bfdb0bb91ea7fa53609fdcc1bbb78513df6f23",
       "original_blocks": [
@@ -754,10 +946,10 @@
     {
       "id": "T12",
       "lines": [
-        267,
-        274
+        265,
+        272
       ],
-      "sha256": "68c88ae3b06e8780edeff6adbce83419cc9889aa2ad07a70a4f7e3d877e674c5",
+      "sha256": "b0190286a0d423c6489ed9bd4aff580eab65aaaf32c41c1abddb73b0ac2cbd0d",
       "original_blocks": [
         "R14",
         "R15"
@@ -767,10 +959,10 @@
     {
       "id": "T13",
       "lines": [
-        274,
-        281
+        272,
+        279
       ],
-      "sha256": "24d4c0adf186cb19d4fc567e65a56a96c3843fe1265909544da90d25b96576ee",
+      "sha256": "e23f0bb9057745210b705b54aebddd327085ccc0935cce64affdc21dfb589823",
       "original_blocks": [
         "R31",
         "R32"
@@ -780,10 +972,10 @@
     {
       "id": "T14",
       "lines": [
-        281,
-        286
+        279,
+        282
       ],
-      "sha256": "4610bcc4ba45bdfd32b474b6e34b575833992fb05e96bdc0e7ad3f7820fc1c2c",
+      "sha256": "e3ee08282f5a25785d88ff12acba7a04e049322835edde037ce52c8475f751e1",
       "original_blocks": [
         "R36"
       ],
@@ -792,10 +984,10 @@
     {
       "id": "T15",
       "lines": [
-        286,
-        297
+        282,
+        293
       ],
-      "sha256": "4d8001c460cc768aa080627f5c555cbaea7333c7641c4a01efad02515feb8110",
+      "sha256": "1428e3efc3a846a8fc8e8ae3b255769b076a3d2488efa67b06101832c67fa8a0",
       "original_blocks": [
         "R33",
         "R34",
@@ -809,10 +1001,10 @@
     {
       "id": "T16",
       "lines": [
-        297,
-        308
+        293,
+        304
       ],
-      "sha256": "bfa7359ba1e41637ebbd3f56dc5fbe82ee81390ce11e450e74b5c36bc3938035",
+      "sha256": "8390c7ca5fa176616b14888a519ea1b1f5e006320a0caf370e707bbda5cafce0",
       "original_blocks": [
         "R19",
         "R20"
@@ -824,10 +1016,10 @@
     {
       "id": "T17",
       "lines": [
-        308,
-        317
+        304,
+        313
       ],
-      "sha256": "824ba38a85810c37cca6b4f4503d300c779f4c5a7ef9e29ba189e58f1ffea82d",
+      "sha256": "9aa58603c0f32fb642087d7882a84f69e9bb9a222766ca17aae48a85ea852530",
       "original_blocks": [
         "R21",
         "R22",
@@ -838,10 +1030,10 @@
     {
       "id": "T18",
       "lines": [
-        317,
-        320
+        313,
+        316
       ],
-      "sha256": "ce867bb5e8c7be922ad81a9e49517ac217f1e7e274167f2a2b7764deb2c99ae6",
+      "sha256": "9f55ca99f7a4d76a5a57ba1287f57bb61d60968bdb8d34142e01ab3b5365acb1",
       "original_blocks": [
         "R24",
         "R25",
@@ -852,10 +1044,10 @@
     {
       "id": "T19",
       "lines": [
-        320,
-        329
+        316,
+        325
       ],
-      "sha256": "7828f427fcbc1da8727a18df6b91edfd24bfe374cf593f35eab491ad44a3b1a1",
+      "sha256": "acc35064f483ff847d12ae64977d845d92b39519021eeccd845990d4026db531",
       "original_blocks": [
         "R27"
       ],
@@ -864,10 +1056,10 @@
     {
       "id": "T20",
       "lines": [
-        329,
-        336
+        325,
+        332
       ],
-      "sha256": "2b541687f04a184cc03be50da66060b239ea2555020be0cd027dbbc3db50110c",
+      "sha256": "eaba2199829479e7588dd7e1424b85b99444255cbb32a5f022c8f43a6962a640",
       "original_blocks": [
         "R28",
         "R29"
@@ -877,10 +1069,10 @@
     {
       "id": "T21",
       "lines": [
-        336,
-        349
+        332,
+        341
       ],
-      "sha256": "26c0c88201c60cbfdcd74f0828833630ca5f4f4f67fca899759e452b2164e1e1",
+      "sha256": "f01edb139ef6ff3700fcc2347371ba4ad083354a684fed4b965f6badee819d63",
       "original_blocks": [
         "R30"
       ],
@@ -895,10 +1087,10 @@
     {
       "id": "T22",
       "lines": [
-        349,
-        360
+        341,
+        352
       ],
-      "sha256": "4053dee9cc7bc649dabe6009ddc33efe9e34c607433aa239f8416a6a61b556c7",
+      "sha256": "e67142661284f09dcb8db0faf3733a5a6cb906edbe38af1616d28504f2da0f32",
       "original_blocks": [
         "R02",
         "R21",
@@ -916,8 +1108,8 @@
     {
       "id": "T23",
       "lines": [
-        360,
-        364
+        352,
+        356
       ],
       "sha256": "5db021e2330276c29cf466b6ac0ddc65d911b4367675f0fd3a205f70ada2ab8c",
       "original_blocks": [
@@ -932,7 +1124,7 @@
       "additional_support": []
     }
   ],
-  "block_definition": "UTF-8 bytes from each T marker up to the next marker; final block stops before References. Line intervals are half-open.",
+  "block_definition": "UTF-8 bytes from each T marker up to the next marker; final block stops before References. Line intervals are half-open. Original scientific detail is preserved across these article blocks and the explicitly linked statistical appendix.",
   "interpretations": {
     "T22": "Hypothesis about fixed CpG identities and complementary information; not an experimentally isolated mechanism.",
     "T04": "Unseen people and cohorts on a shared topology, not unseen-topology generalization.",
@@ -1108,20 +1300,35 @@
   ],
   "notebook": {
     "path": "notebooks/ac_final_reproduction_20261208.ipynb",
-    "sha256": "e841f2873df23d339604587ec1321ebc909e5cc8b6c13873ad68b217a56755e3",
+    "sha256": "b17da0115c98a44abf8fc716a202778886487f96b8391b2e92b738144a8426c4",
     "delivered_code_cells": 16,
-    "actual_drive_execution_verified": true,
-    "local_execution_verified": true,
-    "google_colab_execution_verified": true,
+    "actual_drive_execution_verified": false,
+    "local_execution_verified": false,
+    "google_colab_execution_verified": false,
     "google_colab_rerun_pending": false,
+    "verification_booleans_scope": "Whole current notebook document, including the new Markdown appendix; unchanged ordinary code has separately verified prior executions.",
+    "unchanged_code_previously_executed_locally": true,
+    "ordinary_code_execution_verified_on_current_source": true,
+    "all_16_code_sources_match_previously_delivered_notebook": true,
+    "changed_markdown_cell_id": "research-appendix",
+    "other_27_cells_unchanged": true,
+    "live_markdown_update_pending": true,
+    "rerun_needed_for_markdown_change": false,
     "google_colab_ordinary_code_cells_verified": 15,
     "all_code_cells_match_saved_colab": false,
     "local_validation_full_research_training_started": false,
     "full_research_training_completion_verified": false,
-    "current_colab_execution_receipt": "reports/final/reproduction_checks/shared_colab_medium_ready.json",
-    "current_colab_execution_receipt_sha256": "dd9dc6199a23ab3b60e9b96dda8b61c2920b051adffc9be2471d973fb30f50b9",
-    "current_local_execution_receipt": "reports/final/reproduction_checks/notebook_simple_flow.json",
-    "current_local_execution_receipt_sha256": "d1fa133734e56e0a37462a8bcd67288588c49484228aaf95bc8fabb4c140f3c8",
+    "latest_saved_colab_observation": {
+      "path": "reports/final/reproduction_checks/shared_colab_optional_attempt.json",
+      "sha256": "ba4a6a7a129e631e637d36425608e41e238260344ac5140df31f81b558af60a0",
+      "fetched_at_utc": "2026-12-09T03:34:38.168021+00:00",
+      "scope": "Read-only inspection of the saved public notebook downloaded in the preceding user turn. Ordinary cells succeeded; the later optional full-training attempt failed. The new local Markdown appendix is not in this saved Drive snapshot. Earlier receipts are immutable historical observations, not overwritten by this later state."
+    },
+    "historical_colab_execution_receipt": "reports/final/reproduction_checks/shared_colab_medium_ready.json",
+    "historical_colab_execution_receipt_sha256": "dd9dc6199a23ab3b60e9b96dda8b61c2920b051adffc9be2471d973fb30f50b9",
+    "historical_local_execution_receipt": "reports/final/reproduction_checks/notebook_simple_flow.json",
+    "historical_local_execution_receipt_sha256": "d1fa133734e56e0a37462a8bcd67288588c49484228aaf95bc8fabb4c140f3c8",
+    "executed_baseline_notebook_sha256": "e841f2873df23d339604587ec1321ebc909e5cc8b6c13873ad68b217a56755e3",
     "workflow_contract": {
       "mode_selector_removed": true,
       "live_comparison_always_runs": true,
@@ -1188,51 +1395,85 @@
         "public_data_scope": "Injected Drive transport failure; hash-verified public-data cache. Transient recovery uses a real second Drive download."
       }
     ],
-    "verification_scope": "The 15 ordinary code cells passed in the saved user-run Colab CUDA execution on exact current source. Fresh local CPU kernels also validate normal download, explicit INCOMPLETE on persistent unavailability, and recovery on retry. Public-data cache is used only by the injected-failure tests. The local notebook remains OFF by default; the saved Colab copy changes only the optional final checkbox to ON and does not establish full-training completion."
+    "verification_scope": "Only research-appendix Markdown source changed locally; all 16 code sources and 27 other cell dictionaries remain exact. The 15 ordinary code cells have saved successful Colab and baseline local CPU evidence. The local appendix has not been inserted into the saved Drive copy. Its later optional full-training attempt has an error receipt; that does not invalidate the preceding ordinary execution. No new execution was performed for this Markdown edit."
   },
   "shared_colab": {
     "url": "https://colab.research.google.com/drive/1F10kL-BeEHLPHIPAJ3gGShxuN_vZcYql",
-    "current_revision_execution_verified": true,
-    "current_revision_execution_scope": "The 27 ordinary cell sources, including all 15 ordinary code cells, match exactly. The optional sixteenth code cell differs only in its final training checkbox; its completion is not verified.",
+    "current_revision_execution_verified": false,
+    "current_revision_execution_scope": "All 15 current ordinary code sources match the successful saved execution. The updated research-appendix Markdown source is local only; the saved optional sixteenth code cell differs in its training checkbox and records a failed attempt.",
     "current_revision_rerun_pending": false,
-    "ordinary_cell_sources_match_current_notebook": true,
+    "current_revision_markdown_update_pending": true,
+    "ordinary_cell_sources_match_current_notebook": false,
+    "ordinary_code_sources_match_current_notebook": true,
     "all_code_cells_match_current_notebook": false,
-    "current_execution_receipt": "reports/final/reproduction_checks/shared_colab_medium_ready.json",
-    "current_execution_receipt_sha256": "dd9dc6199a23ab3b60e9b96dda8b61c2920b051adffc9be2471d973fb30f50b9",
+    "latest_saved_observation": {
+      "path": "reports/final/reproduction_checks/shared_colab_optional_attempt.json",
+      "sha256": "ba4a6a7a129e631e637d36425608e41e238260344ac5140df31f81b558af60a0",
+      "fetched_at_utc": "2026-12-09T03:34:38.168021+00:00",
+      "scope": "Read-only inspection of the saved public notebook downloaded in the preceding user turn. Ordinary cells succeeded; the later optional full-training attempt failed. The new local Markdown appendix is not in this saved Drive snapshot. Earlier receipts are immutable historical observations, not overwritten by this later state."
+    },
     "ordinary_execution": {
-      "google_colab_execution_verified": true,
-      "device": "cuda",
-      "torch": "2.14.1+cu130",
-      "elapsed_after_runtime_imports_seconds": 145.7,
-      "live_frozen_neural_models": 3,
-      "reference_models": 2,
+      "saved_code_cells_ok": 15,
       "replay_csvs_exact": 35,
       "inline_research_tables": 6,
-      "inline_research_figures": 2,
-      "validation_curve_figures": 1,
-      "completion_output": "Run complete: 3 live frozen model fits, two references and 35 exact saved-result CSVs."
+      "inline_research_figures": 2
     },
     "optional_full_training": {
       "cell_id": "full-training-launcher",
-      "local_default_enabled": false,
       "saved_copy_enabled": true,
-      "source_delta": "Only START_FULL_TRAINING changes from False to True; every other character of the final cell is identical.",
-      "local_source_sha256": "85540548e0f1f9fce141d55ec52869d0d5cc7e22e65012eda355b4c0811309c1",
-      "saved_source_sha256": "0c4be3f7e9e75743e08393c148be1e5a4e21df3785374297460f34731a614448",
-      "track": "t3",
-      "seeds": [
-        0
-      ],
-      "folds": [
-        0
-      ],
-      "saved_launch_output": "FULL RESEARCH TRAINING: ON. t3 | seeds: [0] | folds: [0]",
-      "saved_execution_count": null,
-      "saved_execution_status": null,
-      "completion_observed": false,
-      "current_live_status": "Cannot determine from the saved file. Only the ON message is saved; neither completion output nor execution metadata is present."
+      "local_baseline_default_enabled": false,
+      "source_delta": "Only START_FULL_TRAINING = False changed to True.",
+      "saved_execution_count": 16,
+      "saved_execution_status": "error",
+      "error_type": "CalledProcessError",
+      "child_exit_status": 2,
+      "elapsed_seconds": 962.712,
+      "successful_completion_observed": false,
+      "underlying_cause_established": false,
+      "scope": "Saved output records a launcher child-process failure. It does not identify the underlying stderr or establish the amount of completed training; no diagnosis or new run was performed for this receipt."
     },
-    "current_revision_delta": "Only START_FULL_TRAINING changes from False to True; every other character of the final cell is identical.",
+    "current_revision_delta": [
+      "Local research-appendix Markdown contains the added statistical appendix; the latest saved Drive snapshot retains the prior Markdown.",
+      "The local optional training checkbox stays False. The saved copy has True and a later CalledProcessError/exit-2 attempt."
+    ],
+    "historical_successful_ordinary_observation": {
+      "receipt": "reports/final/reproduction_checks/shared_colab_medium_ready.json",
+      "receipt_sha256": "dd9dc6199a23ab3b60e9b96dda8b61c2920b051adffc9be2471d973fb30f50b9",
+      "ordinary_execution": {
+        "google_colab_execution_verified": true,
+        "device": "cuda",
+        "torch": "2.14.1+cu130",
+        "elapsed_after_runtime_imports_seconds": 145.7,
+        "live_frozen_neural_models": 3,
+        "reference_models": 2,
+        "replay_csvs_exact": 35,
+        "inline_research_tables": 6,
+        "inline_research_figures": 2,
+        "validation_curve_figures": 1,
+        "completion_output": "Run complete: 3 live frozen model fits, two references and 35 exact saved-result CSVs."
+      },
+      "optional_full_training_at_that_observation": {
+        "cell_id": "full-training-launcher",
+        "local_default_enabled": false,
+        "saved_copy_enabled": true,
+        "source_delta": "Only START_FULL_TRAINING changes from False to True; every other character of the final cell is identical.",
+        "local_source_sha256": "85540548e0f1f9fce141d55ec52869d0d5cc7e22e65012eda355b4c0811309c1",
+        "saved_source_sha256": "0c4be3f7e9e75743e08393c148be1e5a4e21df3785374297460f34731a614448",
+        "track": "t3",
+        "seeds": [
+          0
+        ],
+        "folds": [
+          0
+        ],
+        "saved_launch_output": "FULL RESEARCH TRAINING: ON. t3 | seeds: [0] | folds: [0]",
+        "saved_execution_count": null,
+        "saved_execution_status": null,
+        "completion_observed": false,
+        "current_live_status": "Cannot determine from the saved file. Only the ON message is saved; neither completion output nor execution metadata is present."
+      },
+      "scope": "Immutable earlier observation: ordinary execution succeeded; optional training completion had not yet been recorded. The later failure is preserved in its own receipt."
+    },
     "previous_same_source_ordinary_execution": {
       "url": "https://colab.research.google.com/drive/1pNmT0EARobpF7h2VfuGbyPLo8N2OJAwn",
       "receipt": "reports/final/reproduction_checks/shared_colab_simple_flow.json",
@@ -1318,15 +1559,15 @@
   "reproduction_guides": [
     {
       "path": "notebooks/README_ac_final_reproduction_20261208.md",
-      "sha256": "972e4c5fee9e19e53083dacd3531ac3cfcbfe88f6c3d5e1c8b7aefcefebef5c9"
+      "sha256": "af9065872aa3e58e79c303fb7f311c116b2c42a0fd136515ff825b90381b11d6"
     },
     {
       "path": "reports/final/reviewer_guide_ac_20261208.md",
-      "sha256": "1c6356163bb02071fd3e63bd48369039d688f9c2eb985437e5340978e8c23b6e"
+      "sha256": "bd38207cdd480f40d91974a56bd0dc602a889056d97cd87c2d6011ecb3e06177"
     },
     {
       "path": "reports/final/drive_delivery_ac_20261208.md",
-      "sha256": "08807fb0d15ea0dbadac583916219d51b834017e4be08936f40594fea10e0019"
+      "sha256": "7094058210a7f985c957de4827e841e88dcae3b9b9a77e4585ef4df120bc5942"
     },
     {
       "path": "reports/final/colab_full_training_guide_ac_20261208.md",
@@ -1402,7 +1643,7 @@
   },
   "medium_equation_cards": {
     "provenance": "reports/final/medium_cards_ac_20261208/provenance.json",
-    "provenance_sha256": "83c98c794fc8db11ff76eb77f2a59e0a8f238c2f31e4bfa8c31cc2d9d044f68d",
+    "provenance_sha256": "c53a78acdb92edaee8e8b876508f113e34970a144aa69fa71afe85b36ec2f3fa",
     "scope": "Exact T07 equations rendered as PNG/SVG; no new figures interpreting experimental results."
   },
   "full_training_scope": "Selected frozen Track 3 matched-tuning and five-rotation units only; runner/notebook agents and root confirm scope. Final notebook pins owned by root.",
@@ -1410,7 +1651,7 @@
     "Plain-language prose does not strengthen scientific conclusions: scoped P1 equivalence, P2/P7 inconclusive outcomes and neutral version-specific published-model comparisons are retained. Rounded means are not equivalence tests.",
     "No new research experiments; subgroup comparisons use approved saved summaries. Two small-data reference models contextualize the live example.",
     "Research replay uses saved outputs, not fresh full research training.",
-    "The current ordinary workflow passed in saved Google Colab CUDA outputs in 145.7 seconds, as well as three local CPU scenarios. An earlier 155.5-second run uses the same ordinary source; the 132.2-second run belongs to the previous version. The current saved copy contains only an ON message for optional full training, so its completion and current live status remain unverified.",
+    "The unchanged ordinary code has saved Google Colab CUDA evidence at 145.7 seconds and three local CPU baseline scenarios. An earlier 155.5-second run uses the same ordinary code; the 132.2-second run belongs to an older version. A later saved snapshot records the optional training attempt failing with child exit 2; its underlying cause is unestablished. The new local statistical appendix has not been inserted into that saved Drive copy. No new code execution or live edit is claimed.",
     "No explicit course-staff approval of replay claimed.",
     "No Medium publication or course submission performed."
   ]

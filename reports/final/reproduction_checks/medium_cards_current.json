@@ -1,10 +1,10 @@
 {
-  "article_sha256": "f1bbbcb46ddf91011ccf72230aff133240df16f6597187d6174a41ccc3e8d1b7",
-  "provenance_sha256": "83c98c794fc8db11ff76eb77f2a59e0a8f238c2f31e4bfa8c31cc2d9d044f68d",
+  "article_sha256": "873f229c75ad656251a7bd8bd5915a8bc9dabb77aaeb826616dfae8e542b3052",
+  "provenance_sha256": "c53a78acdb92edaee8e8b876508f113e34970a144aa69fa71afe85b36ec2f3fa",
   "equation_cards": 2,
   "all_output_hashes_match": true,
   "main_article_markdown_tables": 0,
   "article_text_and_scientific_results_unchanged": false,
   "scientific_results_and_equations_unchanged": true,
-  "article_changes": "Plain-language rewrite; exact results retained in captions/details. Code, equations, current Colab URL and all image bytes preserved. See plain_language_revision.json."
+  "article_changes": "Shorter results prose with exact values retained across article and statistical appendix. See concise_results_revision.json; image bytes and equations unchanged."
 }

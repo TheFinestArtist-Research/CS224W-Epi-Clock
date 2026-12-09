@@ -8,6 +8,11 @@ The article includes the experimental findings, explanatory figures, five runnab
 PyG examples, and interpretations connected to the course lectures. The
 [detailed report](reader_support/final_report_draft_ac_20261208.md) and
 [methods](overnight_methods_ac_20261208.md) retain the complete scope and limitations.
+The shorter article moves exact test intervals, additional result values and
+subgroup details to a [statistical appendix](../../notebooks/ac_article_statistical_appendix_20261208.md).
+It is included in the local notebook's existing appendix text cell; copying it
+to that same cell in the shared Colab is pending. Code, figures and the article's
+Limitations section are unchanged.
 
 ## Run the notebook
 
@@ -58,11 +63,13 @@ remained OFF.
 **The current 28-cell Colab completed all 15 ordinary code cells on CUDA in
 145.7 seconds after runtime imports**, with three frozen-class fits, two references,
 35 exact CSV checks, six research tables and two regenerated research figures.
-The [current saved-run receipt](reproduction_checks/shared_colab_medium_ready.json)
-records those outputs and no saved errors. The only source difference from the
-delivered notebook is that the final optional checkbox is True. That cell has only
-the Track 3, seed 0, fold 0 start message saved, without completion metadata or a
-completion receipt; full-training completion remains unverified.
+The [earlier saved-run receipt](reproduction_checks/shared_colab_medium_ready.json)
+records those outputs before the optional attempt finished. A
+[later saved snapshot](reproduction_checks/shared_colab_optional_attempt.json)
+retains all successful ordinary outputs but records a failed optional full-training
+attempt with the checkbox True and a child exit status of 2; the underlying cause
+is not established. It also predates the new local Markdown appendix. Full-training
+completion is not claimed.
 
 The earlier version's **132.2-second** CUDA run is preserved in its
 [historical saved-run receipt](reproduction_checks/shared_colab_final_success.json).

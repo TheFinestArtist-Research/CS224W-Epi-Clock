@@ -11,9 +11,20 @@ and configured [Drive bundle](https://drive.google.com/file/d/1zKw2WSNLutovp6ITy
 provide the delivery route without private GitHub access, credentials or a personal
 Drive mount. **The current simplified workflow completed all 15 ordinary code
 cells on Colab CUDA in 145.7 seconds after runtime imports.** The saved notebook
-has 28 cells and no runner-selection menu. Its optional final checkbox is enabled;
-only a full-training start message is saved, so full-training completion is unverified.
+has 28 cells and no runner-selection menu. A later saved snapshot retains those
+successful ordinary outputs but records a failed optional full-training attempt
+with the checkbox enabled; its underlying error was not saved. The
+[later receipt](../reports/final/reproduction_checks/shared_colab_optional_attempt.json)
+keeps that observation separate from the earlier successful ordinary run.
 The delivered notebook keeps that checkbox OFF by default.
+
+The local notebook now prepends the [article's statistical details](ac_article_statistical_appendix_20261208.md)
+to its existing `research-appendix` text cell. All 16 code cells and all other
+cell contents are unchanged. To update the shared notebook while retaining its
+outputs, paste this Markdown above the existing **Advanced workflows and
+reproduction evidence** text and save. This text edit needs no rerun; it has not
+yet been applied to the live Drive copy. Separately, uncheck full training, run
+only that final cell to record **OFF**, and save before submission.
 
 ## What the normal run attempts
 
