@@ -35,6 +35,12 @@ def main():
             a=torch.load(base/'full'/'last.pt',weights_only=False)
             b=torch.load(base/'resume'/'last.pt',weights_only=False)
             assert all(torch.equal(a['model'][k],b['model'][k]) for k in a['model'])
+            (base/'resume'/'done.pt').unlink()
+            (base/'resume'/'best.pt').unlink()
+            runner.fit_candidate(c,cfg,base/'resume',10,3,stop)
+            assert (base/'resume'/'done.pt').exists()
+            repaired=torch.load(base/'resume'/'best.pt',weights_only=False)
+            assert all(torch.equal(b['best_model'][k].cpu(),repaired['model'][k].cpu()) for k in b['best_model'])
             print(kind+' exact resume PASS',flush=True)
 
 

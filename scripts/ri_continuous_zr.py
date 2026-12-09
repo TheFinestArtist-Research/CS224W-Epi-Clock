@@ -60,6 +60,7 @@ def fit_candidate(cache, cfg, directory, seed, max_epochs, stop):
     opt = torch.optim.AdamW(model.parameters(), lr=cfg['lr'], weight_decay=cfg['wd'])
     last = directory / 'last.pt'
     start, best, stale = 0, float('inf'), 0
+    best_weights = None
     if last.exists():
         saved = torch.load(last, map_location='cpu', weights_only=False)
         if saved['cfg'] != cfg or saved['seed'] != seed:
@@ -67,10 +68,22 @@ def fit_candidate(cache, cfg, directory, seed, max_epochs, stop):
         model.load_state_dict(saved['model'])
         opt.load_state_dict(saved['optimizer'])
         start, best, stale = saved['epoch'] + 1, saved['best'], saved['stale']
+        best_weights = saved.get('best_model')
+        if best_weights is None:
+            previous = torch.load(directory / 'best.pt', map_location='cpu', weights_only=False)
+            if previous['best'] != best:
+                raise RuntimeError('Inconsistent legacy best checkpoint; inspect before continuing')
+            best_weights = previous['model']
         torch.set_rng_state(saved['torch_rng'])
         torch.cuda.set_rng_state_all(saved['cuda_rng'])
         np.random.set_state(saved['numpy_rng'])
         random.setstate(saved['python_rng'])
+        # Recreate a missing/stale derived best checkpoint from the atomic resume state.
+        best_state = dict(saved, model=best_weights)
+        atomic(best_state, directory / 'best.pt')
+        if start >= max_epochs or stale >= 40:
+            atomic(dict(best=best, epochs=start, cfg=cfg), done)
+            return
     x = cache['x_fit'].cuda()
     xv = cache['x_va'].cuda()
     y = ((cache['y_fit'] - cache['mean']) / cache['sd']).cuda()
@@ -106,8 +119,11 @@ def fit_candidate(cache, cfg, directory, seed, max_epochs, stop):
             raise RuntimeError('Nonfinite validation metric')
         improved = metric < best - 1e-7
         best, stale = (metric, 0) if improved else (best, stale + 1)
+        if improved:
+            best_weights = {k:v.detach().clone() for k,v in model.state_dict().items()}
         state = dict(epoch=epoch, model=model.state_dict(), optimizer=opt.state_dict(),
-                     cfg=cfg, seed=seed, best=best, stale=stale, torch_rng=torch.get_rng_state(),
+                     cfg=cfg, seed=seed, best=best, stale=stale, best_model=best_weights,
+                     torch_rng=torch.get_rng_state(),
                      cuda_rng=torch.cuda.get_rng_state_all(), numpy_rng=np.random.get_state(),
                      python_rng=random.getstate())
         atomic(state, last)
