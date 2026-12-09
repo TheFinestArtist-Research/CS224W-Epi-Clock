@@ -118,3 +118,7 @@ RI16 integrity audit reconstructed selected-feature imputation/scaling and trans
 ## First complete rotation ensemble replay (05:58 PST)
 
 Units s0_f0 and s0_f1 now have complete five-rotation outputs. Independent replay rebuilt all new-rotation candidate member predictions from checkpoints, reproduced per-rotation validation learning-rate choices and EN weights, checked selected prediction exports, and independently recomputed the final transformed-age averages and year-scale scoring metrics. Both units passed. The separate-rotation validation averages and their scope labels were also verified; they are not whole-ensemble validation estimates. No partial two-unit performance mean is used to select a new recipe or presented as a complete 15-unit result. ri16_replay_audits.json records completion coverage explicitly. Training and fixed-configuration CPU refinement remain live.
+
+## Remote branch recheck
+
+A fresh git fetch origin --prune at 05:59 PST found no newer main or ac/final-gpu-push commit: main remains 466b19c and the integrated ac branch remains 410c093. Current remote lk branches were listed without merging their alternate pipelines into live source. Deleted stale remote-tracking branches were pruned locally; no remote mutation or live-checkout merge occurred. Existing scientific source/checkpoint manifests remain intact.
