@@ -8,7 +8,7 @@ The notebook fits a small example live and rebuilds the research tables from sav
 
 ![On the benchmark, ElasticNet and the MLP have lower mean age errors than the real-graph GCN.](reader_figures_ac_20261208/hc_study_equal_mae_standalone.png)
 
-**Figure 1. How well do the clocks predict age in another collection of studies?** The comparison includes all standalone clocks and versions with changed or removed connections: 2,830 healthy-control samples from 40 studies. We average error within each study, then give every study equal weight. Dots are three model-fitting runs; bars show their standard deviation (SD), a measure of run-to-run spread. Exact values for the result figures are in the [Colab appendix](https://colab.research.google.com/drive/1F10kL-BeEHLPHIPAJ3gGShxuN_vZcYql#scrollTo=research-appendix). This collection had been examined earlier, so the comparison is exploratory rather than a new blind test.
+**Figure 1. How well do the clocks predict age in another collection of studies?** The comparison includes all standalone clocks and versions with changed or removed connections: 2,830 healthy-control samples from 40 studies. We average error within each study, then give every study equal weight. Dots are three model-fitting runs; bars show their standard deviation (SD), a measure of run-to-run spread. Exact values for the result figures are in the [Colab appendix](https://colab.research.google.com/drive/1F10kL-BeEHLPHIPAJ3gGShxuN_vZcYql#scrollTo=n23zrykS7BDL). This collection had been examined earlier, so the comparison is exploratory rather than a new blind test.
 
 ## What is the clock measuring?
 
@@ -237,7 +237,7 @@ print('Completed training epochs:', {name: len(history) for name, history in his
 
 ### 1. Did changing the graph change the age prediction?
 
-We scrambled or removed the graph’s connections. The change in age error was smaller than our threshold for a useful effect. For our default co-methylation GCN on ComputAgeBench, ten fitting seeds under leave-study-out evaluation put all three 90% intervals for control-minus-real cohort-mean error inside the predeclared **±0.3-year margin**. Their endpoints ranged from about **−0.18 to +0.26 years**. This finding applies only to this setup; the [Colab appendix](https://colab.research.google.com/drive/1F10kL-BeEHLPHIPAJ3gGShxuN_vZcYql#scrollTo=research-appendix) gives full details.
+We scrambled or removed the graph’s connections. The change in age error was smaller than our threshold for a useful effect. For our default co-methylation GCN on ComputAgeBench, ten fitting seeds under leave-study-out evaluation put all three 90% intervals for control-minus-real cohort-mean error inside the predeclared **±0.3-year margin**. Their endpoints ranged from about **−0.18 to +0.26 years**. This finding applies only to this setup; the [Colab appendix](https://colab.research.google.com/drive/1F10kL-BeEHLPHIPAJ3gGShxuN_vZcYql#scrollTo=n23zrykS7BDL) gives full details.
 
 In that same test, the linear model was more accurate: about **3.4 years** of error, against **4.4** for the graph clock, when every person counts equally.
 

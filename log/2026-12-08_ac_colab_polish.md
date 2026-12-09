@@ -77,3 +77,29 @@ original untracked Carbon files remain untouched.
 
 A read-only fetch/ancestry check found zero main commits missing from this
 branch. No merge or branch-history change was needed.
+
+## User-applied shared notebook verified
+
+Clock observed with `date`: Tue Dec 8 20:20:54 PST 2026. The user pasted
+the replacements into the existing Colab rather than uploading the canonical
+notebook. Read-only anonymous snapshots captured its progression and the final
+saved success (SHA-256 `ce5dda6276fc1ff27a4377d569736832143d5b58b3cf6982efab78d1958ab8fd`).
+All 16 code cells completed with execution counts 19–34, zero saved errors,
+35 CSVs reproduced exactly, six research tables, two research figures and
+full training OFF in 148.7 seconds.
+
+The first bundle download failed, so the live run used four inline GCN controls
+and two references, not three frozen-class fits. The subsequent replay retry
+recovered the bundle. This is recorded explicitly in the new saved-run receipt;
+full training remains unverified. The 29-cell user variant is not byte-identical
+to the 28-cell canonical source, but its scientific definitions and combined
+diagnostic launcher match after excluding formatting and docstrings.
+
+The user added the 31-statistic appendix as a new cell, `n23zrykS7BDL`. Both
+article appendix links now target that cell. Only those two URLs changed in the
+article/body. Scientific text, code, 12 images, all source pins and canonical
+notebook bytes are unchanged. The source ledger and delivery guides distinguish
+the verified shared variant from the locally verified canonical source.
+No additional training, downloads of research inputs or repeated test suite was
+needed for this read-only verification and link edit. GitHub's two configured
+CI runs for cfc0617 both completed successfully.

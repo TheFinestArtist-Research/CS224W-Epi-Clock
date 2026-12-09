@@ -1,0 +1,33 @@
+{
+  "status": "passed_link_only_update_and_saved_colab_binding",
+  "prior_commit": "cfc06176a0f15c8bd6f0210d15b9ae4d4531920f",
+  "prior_ledger_sha256": "c745066650851e6e210313cb0c98c0b0e5f4366bc839806fbd68f6366883fe4e",
+  "article_change": "Exactly two appendix link targets; all other article bytes unchanged.",
+  "old_appendix_url": "https://colab.research.google.com/drive/1F10kL-BeEHLPHIPAJ3gGShxuN_vZcYql#scrollTo=research-appendix",
+  "new_appendix_url": "https://colab.research.google.com/drive/1F10kL-BeEHLPHIPAJ3gGShxuN_vZcYql#scrollTo=n23zrykS7BDL",
+  "current_article": {
+    "path": "reports/final/reader_article_tutorial_ac_20261208.md",
+    "sha256": "186db1a5a864f050ae1e9cd59f8ae37df6eed677b3e4cf45b4fe224588edab5d",
+    "bytes": 30148
+  },
+  "current_medium_body": {
+    "path": "reports/final/reader_article_medium_body_ac_20261208.md",
+    "sha256": "ff9fbe21619cf4107c6d43a0373c22a5e8eedac9c2faefba1eae6b7565ebabda",
+    "bytes": 28967
+  },
+  "current_manifest": {
+    "path": "reports/final/medium_body_manifest_ac_20261208.json",
+    "sha256": "8ed744006a29bb61b66760c0a09e88b2e7bcb4df78bac1a09d0bbadcb46f1ee7",
+    "bytes": 5799
+  },
+  "shared_colab_receipt": {
+    "path": "reports/final/reproduction_checks/shared_colab_in_place_update.json",
+    "sha256": "372b101e8640119043e63ced630b72fa2557a3f1c216ba865069b318207abf18",
+    "bytes": 10588
+  },
+  "canonical_notebook_unchanged": true,
+  "scientific_pins_verified_unchanged": 43,
+  "all_12_image_records_unchanged": true,
+  "all_scientific_text_and_code_unchanged": true,
+  "google_drive_write_performed_by_codex": false
+}

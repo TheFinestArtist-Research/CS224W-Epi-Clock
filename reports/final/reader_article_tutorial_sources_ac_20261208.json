@@ -1,10 +1,10 @@
 {
   "schema_version": 2,
-  "status": "Current presentation audited; default workflow freshly executed locally; Google Colab rerun pending; optional full training unverified",
+  "status": "Article appendix link updated; user-applied shared Colab ordinary run verified, including recovered 35-CSV replay; optional full training remains unverified",
   "article": {
     "path": "reports/final/reader_article_tutorial_ac_20261208.md",
-    "sha256": "d9041edd02fdbeb2bf254e5e1c5a0bb1bc0fc22aea7326701d4c88b6ba9ba23a",
-    "bytes": 30158,
+    "sha256": "186db1a5a864f050ae1e9cd59f8ae37df6eed677b3e4cf45b4fe224588edab5d",
+    "bytes": 30148,
     "prose_words": 2715,
     "count_basis": "Before References; remove HTML comments, fenced code/output, display equations and image Markdown; replace ordinary links with labels; split on whitespace. Includes byline, headings, captions and inline math."
   },
@@ -478,12 +478,12 @@
   ],
   "medium_body": {
     "path": "reports/final/reader_article_medium_body_ac_20261208.md",
-    "sha256": "dff4dd82a3168e01281087be0a59681f9c5c184a5e71ab3c1c8dfe793ebedb9a",
-    "bytes": 28977,
+    "sha256": "ff9fbe21619cf4107c6d43a0373c22a5e8eedac9c2faefba1eae6b7565ebabda",
+    "bytes": 28967,
     "manifest": "reports/final/medium_body_manifest_ac_20261208.json",
-    "manifest_sha256": "9a95577b1771fd6ed6d73dc053a4d5411a7674904f85e00d6205382d1b11ceac",
+    "manifest_sha256": "8ed744006a29bb61b66760c0a09e88b2e7bcb4df78bac1a09d0bbadcb46f1ee7",
     "guide": "reports/final/MEDIUM_PUBLISHING_GUIDE_ac_20261208.md",
-    "guide_sha256": "62220a98305cdebcf7b9b1c7f99c5c81809643dccb1e56a4c71c4d8212d52700"
+    "guide_sha256": "71baa0ecd9383cc919736ebab2a90581100f8689bdc65fec064e7f7e7d65bf47"
   },
   "tightening_receipt": {
     "path": "reports/final/reproduction_checks/medium_tightening.json",
@@ -807,7 +807,7 @@
         14,
         19
       ],
-      "sha256": "0badd9fa47cc8fc02461c7f2819d12a5981185bbd6c67fcefa33fb222e4879c4",
+      "sha256": "dc9c297d5f93c04fbb892c9a61d6e89d45af2660e5163ec0508ed249c3ecb88b",
       "original_blocks": [
         "R24",
         "R25",
@@ -926,7 +926,7 @@
         257,
         262
       ],
-      "sha256": "a809a870d174e3b40ab5be32757ce0267dc3af3493201b928eaed987152248ef",
+      "sha256": "1ee737db280db9ef2aed05b88f67c525c020fad83624f615fccb5c4d4297c9c3",
       "original_blocks": [
         "R11"
       ],
@@ -1425,7 +1425,7 @@
     },
     "local_execution_verified": true,
     "google_colab_execution_verified": false,
-    "google_colab_rerun_pending": true,
+    "google_colab_rerun_pending": false,
     "full_research_training_completion_verified": false,
     "full_research_training_default": false,
     "default_scientific_computation_unchanged": true,
@@ -1630,34 +1630,33 @@
       "scope": "Portable tests extract the actual delivered notebook diagnostic function and guarded setup AST. Synthetic child processes only; no real training, GPU use, or downloads.",
       "full_training_on_colab_validated_end_to_end": false
     },
-    "historical_execution_scope": "Prior receipts remain historical evidence. Changed current code is not described as previously executed merely because scientific computation is unchanged."
+    "historical_execution_scope": "Prior receipts remain historical evidence. Changed current code is not described as previously executed merely because scientific computation is unchanged.",
+    "user_applied_colab_variant": {
+      "path": "reports/final/reproduction_checks/shared_colab_in_place_update.json",
+      "sha256": "372b101e8640119043e63ced630b72fa2557a3f1c216ba865069b318207abf18",
+      "bytes": 10588
+    },
+    "google_colab_execution_scope": "The exact canonical notebook has local execution evidence. A related user-maintained 29-cell variant has the successful saved Colab execution recorded in the linked receipt; byte identity is not claimed."
   },
   "shared_colab": {
     "url": "https://colab.research.google.com/drive/1F10kL-BeEHLPHIPAJ3gGShxuN_vZcYql",
-    "current_revision_execution_verified": false,
-    "current_revision_rerun_pending": true,
-    "current_revision_markdown_update_pending": true,
-    "latest_historical_observation": {
-      "path": "reports/final/reproduction_checks/shared_colab_optional_attempt.json",
-      "sha256": "ba4a6a7a129e631e637d36425608e41e238260344ac5140df31f81b558af60a0",
-      "fetched_at_utc": "2026-12-09T03:34:38.168021+00:00",
-      "scope": "Read-only inspection of the saved public notebook downloaded in the preceding user turn. Ordinary cells succeeded; the later optional full-training attempt failed. The new local Markdown appendix is not in this saved Drive snapshot. Earlier receipts are immutable historical observations, not overwritten by this later state."
+    "appendix_url": "https://colab.research.google.com/drive/1F10kL-BeEHLPHIPAJ3gGShxuN_vZcYql#scrollTo=n23zrykS7BDL",
+    "latest_saved_observation": {
+      "path": "reports/final/reproduction_checks/shared_colab_in_place_update.json",
+      "sha256": "372b101e8640119043e63ced630b72fa2557a3f1c216ba865069b318207abf18",
+      "bytes": 10588
     },
-    "historical_optional_full_training": {
-      "cell_id": "full-training-launcher",
-      "saved_copy_enabled": true,
-      "local_baseline_default_enabled": false,
-      "source_delta": "Only START_FULL_TRAINING = False changed to True.",
-      "saved_execution_count": 16,
-      "saved_execution_status": "error",
-      "error_type": "CalledProcessError",
-      "child_exit_status": 2,
-      "elapsed_seconds": 962.712,
-      "successful_completion_observed": false,
-      "underlying_cause_established": false,
-      "scope": "Saved output records a launcher child-process failure. It does not identify the underlying stderr or establish the amount of completed training; no diagnosis or new run was performed for this receipt."
-    },
-    "scope": "This refresh does not edit or fetch the live Drive notebook. Its saved state remains separate; optional full-training completion is unverified."
+    "user_applied_in_place_updates": true,
+    "user_variant_ordinary_run_verified": true,
+    "canonical_notebook_byte_identical": false,
+    "current_revision_markdown_update_pending": false,
+    "current_revision_rerun_pending": false,
+    "full_training_completion_verified": false,
+    "model_backend": "inline_after_initial_bundle_download_failure",
+    "live_model_count": 4,
+    "saved_result_replay_recovered_on_retry": true,
+    "saved_csvs_reproduced": 35,
+    "scope": "Read-only verification of the user-maintained 29-cell Colab variant. The combined final diagnostic cell and appendix values match the tested implementation; its ordinary run passed, while optional full training stayed OFF. The canonical 28-cell repository artifact remains separately verified locally."
   },
   "historical_notebook_evidence": [
     {
@@ -1709,13 +1708,13 @@
   "reproduction_guides": [
     {
       "path": "notebooks/README_ac_final_reproduction_20261208.md",
-      "sha256": "5304167be3a6cc04316fafc4ccbef922562ab41fe71a2b080ad9a46357968f87",
-      "bytes": 13200
+      "sha256": "e7134007630b8fd207dd434208a7949d83354f6d3dd159ca28686696bcdc75ce",
+      "bytes": 13727
     },
     {
       "path": "reports/final/reviewer_guide_ac_20261208.md",
-      "sha256": "a9635d1bcbea22e26c28140bd28cb18e1ae4a2c66588f8a79ac4953f22bce103",
-      "bytes": 10242
+      "sha256": "0f198c1aa18ab23ba84a5e1d80e47dfda86bc3d174962fd25968d269436545dc",
+      "bytes": 10745
     },
     {
       "path": "reports/final/drive_delivery_ac_20261208.md",
@@ -1724,8 +1723,8 @@
     },
     {
       "path": "reports/final/colab_full_training_guide_ac_20261208.md",
-      "sha256": "55f8159707b725e43e16fdeb2c2276ea481e37d2dcb222814b69391a8c1786b6",
-      "bytes": 10593
+      "sha256": "bd1f32042e19d5f9e9c14e559e11286dffd829ce2ddcc60449452376594d5253",
+      "bytes": 10856
     }
   ],
   "relative_links": [
@@ -1807,7 +1806,7 @@
   },
   "medium_equation_cards": {
     "provenance": "reports/final/medium_cards_ac_20261208/provenance.json",
-    "provenance_sha256": "c8395fc50c04b0055fa73d3b288e74d609028993f1196fd9da43af9b14f8d2b5",
+    "provenance_sha256": "424da04df77a715c5efaa5588b58160e6db1c52bc1900e2ac27bd7e9ce29af07",
     "scope": "Current article provenance for the exact T07 equation cards; original PNG/SVG/LaTeX/caption bytes unchanged.",
     "current_article_sha256": "d9041edd02fdbeb2bf254e5e1c5a0bb1bc0fc22aea7326701d4c88b6ba9ba23a",
     "original_equations_and_asset_bytes_unchanged": true
@@ -1817,10 +1816,10 @@
     "All 43 approved scientific pins remain unchanged. Published-clock neutrality and inconclusive results retain their original scope.",
     "The small live example keeps its original split, initialization, optimizer, training budget and scoring computation. No candidate from exploratory validation diagnostics was adopted.",
     "Research replay recomputes saved-result tables; it is not fresh full research training.",
-    "Current local execution, when supplied, is explicitly separate from historical Google Colab execution. A new saved Colab run is pending.",
     "Optional full training has a historical failed attempt and remains unverified on Colab; improved diagnostic text is not evidence of successful training.",
     "Original figures are retained; reader derivatives change labels while preserving producer-audited plot geometry and saved data.",
-    "No Medium publication or course submission performed by this audit."
+    "No Medium publication or course submission performed by this audit.",
+    "The saved Colab run used four inline GCN controls after an initial bundle failure, not three frozen clock-class fits. Its replay retry recovered the bundle. This is not a new full-training verification."
   ],
   "prior_ledger_git_blob": {
     "git_commit": "f8a55031c9469458ddf5de7d43e7cb258fa6c2c8",
@@ -1835,11 +1834,12 @@
       "historical_colab_link_update_receipt",
       "historical_plain_language_revision",
       "concise_results_revision",
-      "historical_notebook_evidence"
+      "historical_notebook_evidence",
+      "historical_presentation_audit"
     ],
-    "scope": "These fields are preserved verbatim from the prior ledger and describe their own historical article/notebook revisions; words such as current inside those records do not attest to this presentation revision."
+    "scope": "These fields are preserved verbatim from the prior ledger and describe their own historical article/notebook revisions; words such as current inside those records do not attest to this presentation revision. The presentation audit is also preserved exactly for the cfc0617 revision before the appendix-anchor update."
   },
-  "current_presentation_audit": {
+  "historical_presentation_audit": {
     "status": "passed_scoped_presentation_refresh",
     "created_utc": "2026-12-09T04:08:45.810782+00:00",
     "auditor_script": {
@@ -2754,5 +2754,38 @@
         "verified_unchanged": true
       }
     ]
+  },
+  "current_link_and_saved_colab_audit": {
+    "status": "passed_link_only_update_and_saved_colab_binding",
+    "prior_commit": "cfc06176a0f15c8bd6f0210d15b9ae4d4531920f",
+    "prior_ledger_sha256": "c745066650851e6e210313cb0c98c0b0e5f4366bc839806fbd68f6366883fe4e",
+    "article_change": "Exactly two appendix link targets; all other article bytes unchanged.",
+    "old_appendix_url": "https://colab.research.google.com/drive/1F10kL-BeEHLPHIPAJ3gGShxuN_vZcYql#scrollTo=research-appendix",
+    "new_appendix_url": "https://colab.research.google.com/drive/1F10kL-BeEHLPHIPAJ3gGShxuN_vZcYql#scrollTo=n23zrykS7BDL",
+    "current_article": {
+      "path": "reports/final/reader_article_tutorial_ac_20261208.md",
+      "sha256": "186db1a5a864f050ae1e9cd59f8ae37df6eed677b3e4cf45b4fe224588edab5d",
+      "bytes": 30148
+    },
+    "current_medium_body": {
+      "path": "reports/final/reader_article_medium_body_ac_20261208.md",
+      "sha256": "ff9fbe21619cf4107c6d43a0373c22a5e8eedac9c2faefba1eae6b7565ebabda",
+      "bytes": 28967
+    },
+    "current_manifest": {
+      "path": "reports/final/medium_body_manifest_ac_20261208.json",
+      "sha256": "8ed744006a29bb61b66760c0a09e88b2e7bcb4df78bac1a09d0bbadcb46f1ee7",
+      "bytes": 5799
+    },
+    "shared_colab_receipt": {
+      "path": "reports/final/reproduction_checks/shared_colab_in_place_update.json",
+      "sha256": "372b101e8640119043e63ced630b72fa2557a3f1c216ba865069b318207abf18",
+      "bytes": 10588
+    },
+    "canonical_notebook_unchanged": true,
+    "scientific_pins_verified_unchanged": 43,
+    "all_12_image_records_unchanged": true,
+    "all_scientific_text_and_code_unchanged": true,
+    "google_drive_write_performed_by_codex": false
   }
 }

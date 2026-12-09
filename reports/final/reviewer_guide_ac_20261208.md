@@ -10,10 +10,11 @@ PyG examples, and interpretations connected to the course lectures. The
 [methods](overnight_methods_ac_20261208.md) retain the complete scope and limitations.
 The shorter article moves exact test intervals, additional result values and
 subgroup details to a [statistical appendix](../../notebooks/ac_article_statistical_appendix_20261208.md).
-It is included in the current notebook's existing appendix text cell. The article
-figures now replace internal labels with reader-facing text; their plotted
-results and the article's limitations are unchanged. Codex has not updated the
-user-managed shared Colab source with this revision.
+It is included in the repository notebook and the user's new
+[shared appendix cell](https://colab.research.google.com/drive/1F10kL-BeEHLPHIPAJ3gGShxuN_vZcYql#scrollTo=n23zrykS7BDL).
+Ten article figures now use reader-facing labels; their plotted results and
+the article's limitations are unchanged. The user applied the shared notebook
+updates directly; its saved run is described below.
 
 ## Run the notebook
 
@@ -65,8 +66,13 @@ settings are unchanged. **Full training remains unverified end-to-end on Colab.*
 Fresh CPU checks of the current revision passed: the normal run reproduced all
 35 CSVs in 96.00 seconds; simulated bundle unavailability completed the live
 fallback and correctly reported incomplete reproduction in 14.70 seconds. The
-[revision receipt](reproduction_checks/colab_polish_revision.json) records the evidence. A fresh saved Colab execution of this source is pending. Earlier
-receipts below are preserved as historical evidence.
+[revision receipt](reproduction_checks/colab_polish_revision.json) records the evidence. The [user-updated Colab](reproduction_checks/shared_colab_in_place_update.json)
+now has a successful saved ordinary run: all 16 code cells, 35 exact CSVs, six
+tables and two research figures in 148.7 seconds, with full training OFF. An
+initial bundle failure used four inline GCN controls rather than the three
+frozen-class fits; replay recovered on retry. The 29-cell shared variant keeps
+the new appendix in a separate cell and the diagnostic helper in its final cell.
+Earlier receipts below remain historical evidence.
 
 **The earlier simplified workflow passed three local CPU checks.** The normal run
 used fresh public-data and real Drive downloads and verified all 35 CSVs in

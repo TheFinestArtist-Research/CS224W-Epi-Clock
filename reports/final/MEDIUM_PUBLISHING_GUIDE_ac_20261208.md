@@ -14,11 +14,12 @@ remain in the [statistical appendix](../../notebooks/ac_article_statistical_appe
 Keep the captions and appendix link when copying the article. The [editorial review](plain_language_editorial_review_ac_20261208.md)
 records the four CS224W examples used to choose this reading level.
 
-The updated notebook includes the appendix and full-training diagnostics. Replace
-the shared Drive notebook with this version, keep full training off, run all cells
-and save before submitting. The public Drive copy has not been edited by Codex;
-its last inspected snapshot retains the earlier optional-training error. The
-normal run and the unverified optional full-training path are separate.
+The user applied the notebook updates in place. The saved Colab run now completes
+with full training OFF and all 35 research CSVs reproduced exactly. Its first
+bundle download failed, so the live comparison used four inline GCN controls;
+the replay retry recovered the bundle. The [saved-run receipt](reproduction_checks/shared_colab_in_place_update.json)
+records this distinction. The article now links directly to the new
+[statistical appendix cell](https://colab.research.google.com/drive/1F10kL-BeEHLPHIPAJ3gGShxuN_vZcYql#scrollTo=n23zrykS7BDL).
 
 Update the Medium draft's text and the ten relabeled figures. The five Python
 snippets and the two equation cards are unchanged. No result, plotted value,

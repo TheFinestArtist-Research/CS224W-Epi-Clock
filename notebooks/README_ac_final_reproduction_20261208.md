@@ -9,9 +9,12 @@ that cell clearly prints **OFF** while it is unchecked.
 The [shared Colab link](https://colab.research.google.com/drive/1F10kL-BeEHLPHIPAJ3gGShxuN_vZcYql)
 and configured [Drive bundle](https://drive.google.com/file/d/1zKw2WSNLutovp6ITyw9vd9I5ZOJKbVAt/view?usp=sharing)
 provide the delivery route without private GitHub access, credentials or a personal
-Drive mount. **The shared Drive copy has not been updated by Codex with this
-revision.** Its earlier successful ordinary run and later failed optional
-training attempt are historical evidence, described below.
+Drive mount. **The user updated the shared notebook in place and saved a successful
+ordinary run.** It contains 29 cells: the statistical appendix is a new text cell,
+and the final cell includes its diagnostic helper. All 16 code cells completed;
+full training remained OFF. The initial bundle download failed, so four inline
+GCN controls ran; the research replay retry recovered the bundle and verified
+all 35 CSVs. This shared variant is not byte-identical to the repository notebook.
 
 The current source includes the [article's statistical details](ac_article_statistical_appendix_20261208.md)
 in its existing appendix cell, explains the poor transfer of the small live
@@ -22,9 +25,10 @@ replace internal labels; they do not change its plotted results.
 Fresh local CPU checks passed: the normal run reproduced all 35 CSVs in 96.00 seconds;
 a simulated unavailable bundle completed the live fallback and correctly reported
 incomplete reproduction in 14.70 seconds. See the [revision receipt](../reports/final/reproduction_checks/colab_polish_revision.json).
-A fresh saved Colab run remains pending. Upload the current source, leave full
-training unchecked, run all cells and save before using the shared copy for
-submission.
+The [saved Colab receipt](../reports/final/reproduction_checks/shared_colab_in_place_update.json)
+records the user-applied variant completing in 148.7 seconds on CUDA, with no
+saved errors, six research tables and two research figures. The optional full
+training path remains unverified.
 
 ## What the normal run attempts
 
@@ -151,7 +155,8 @@ unchanged and do not establish a successful training run.
 
 The [revision receipt](../reports/final/reproduction_checks/colab_polish_revision.json)
 records the current source and its two successful fresh CPU checks. Earlier receipts below
-are preserved unchanged and do not verify this revision on Google Colab.
+are preserved unchanged. The separate [in-place update receipt](../reports/final/reproduction_checks/shared_colab_in_place_update.json)
+verifies the user-applied Colab variant and its recovered replay.
 
 The [historical ordinary Colab receipt](../reports/final/reproduction_checks/shared_colab_medium_ready.json)
 records 15 ordinary code cells completing on CUDA in **145.7 seconds after runtime

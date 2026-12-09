@@ -1,0 +1,271 @@
+{
+  "schema_version": 1,
+  "status": "passed_saved_colab_user_variant_inline_fallback_recovered_replay_full_training_off",
+  "url": "https://colab.research.google.com/drive/1F10kL-BeEHLPHIPAJ3gGShxuN_vZcYql",
+  "fetched_at_utc": "2026-12-09T04:19:37.728718+00:00",
+  "source_snapshot": {
+    "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/colab_polish_20261208/shared_update_asnaxc0b/notebook.ipynb",
+    "sha256": "ce5dda6276fc1ff27a4377d569736832143d5b58b3cf6982efab78d1958ab8fd",
+    "bytes": 908788,
+    "copied_into_repository": false
+  },
+  "download_manifest": {
+    "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/colab_polish_20261208/shared_update_asnaxc0b/manifest.json",
+    "sha256": "f26d5628ae8ae62e40eb55f3bdc250a7db8531a0f0898f21582b75fec130d4e3",
+    "anonymous_download": true
+  },
+  "canonical_notebook": {
+    "path": "notebooks/ac_final_reproduction_20261208.ipynb",
+    "sha256": "42ee7431d902323e679eb65950c4488a2ce570d9171616075108b2db9e3a62ac",
+    "cell_count": 28
+  },
+  "baseline_notebook": {
+    "git_commit": "f8a55031c9469458ddf5de7d43e7cb258fa6c2c8",
+    "path": "notebooks/ac_final_reproduction_20261208.ipynb",
+    "sha256": "b17da0115c98a44abf8fc716a202778886487f96b8391b2e92b738144a8426c4"
+  },
+  "cell_count": 29,
+  "code_cell_count": 16,
+  "ordered_cell_ids": [
+    "tutorial-introduction",
+    "tutorial-setup-text",
+    "tutorial-runtime",
+    "tutorial-data-text",
+    "tutorial-public-download",
+    "saved-replay-bootstrap",
+    "tutorial-load-data",
+    "tutorial-preprocessing-text",
+    "tutorial-preprocess",
+    "tutorial-graph-text",
+    "snippet-a-graph",
+    "snippet-b-data",
+    "tutorial-model-text",
+    "snippet-c-model",
+    "tutorial-controls-text",
+    "snippet-d-controls",
+    "submission-actual-clock-models",
+    "tutorial-training-text",
+    "tutorial-validation-metric",
+    "snippet-e-training",
+    "tutorial-evaluation-text",
+    "tutorial-score",
+    "tutorial-validation-plot",
+    "saved-replay-introduction",
+    "saved-replay-execution",
+    "research-appendix",
+    "full-training-introduction",
+    "full-training-launcher",
+    "n23zrykS7BDL"
+  ],
+  "code_cell_checks": [
+    {
+      "cell_id": "tutorial-runtime",
+      "execution_count": 19,
+      "execution_status": "ok",
+      "source_sha256": "36d32d05e9642469c3abf96d4e267b47892ed8677e034fbb25ad9ebd969731da",
+      "baseline_source_exact": true,
+      "canonical_source_exact": true
+    },
+    {
+      "cell_id": "tutorial-public-download",
+      "execution_count": 20,
+      "execution_status": "ok",
+      "source_sha256": "c756658039fd827b641cfc62806129dbfde8a8aeffcc93ad122c90dcc76d6ebc",
+      "baseline_source_exact": true,
+      "canonical_source_exact": true
+    },
+    {
+      "cell_id": "saved-replay-bootstrap",
+      "execution_count": 21,
+      "execution_status": "ok",
+      "source_sha256": "daa41f63add953af24acc0fe687dbae3608295f6af3e175c533d0b051312ba3d",
+      "baseline_source_exact": true,
+      "canonical_source_exact": false
+    },
+    {
+      "cell_id": "tutorial-load-data",
+      "execution_count": 22,
+      "execution_status": "ok",
+      "source_sha256": "ddf0bc727e030387a29078c32bdef8b0bb6d454f5867d9c7ac25e6f6c7652606",
+      "baseline_source_exact": true,
+      "canonical_source_exact": true
+    },
+    {
+      "cell_id": "tutorial-preprocess",
+      "execution_count": 23,
+      "execution_status": "ok",
+      "source_sha256": "2fa55d69f054b5f31c3d24c156660e226229bfe0f293f2b4f73833a1c413439d",
+      "baseline_source_exact": true,
+      "canonical_source_exact": true
+    },
+    {
+      "cell_id": "snippet-a-graph",
+      "execution_count": 24,
+      "execution_status": "ok",
+      "source_sha256": "a2bfa9e4891a83db75d27f5d51f89abb437e78b49fa034601b606758a3877b62",
+      "baseline_source_exact": true,
+      "canonical_source_exact": true
+    },
+    {
+      "cell_id": "snippet-b-data",
+      "execution_count": 25,
+      "execution_status": "ok",
+      "source_sha256": "9b6d92b14b949c67debe871b292caa3537e65139d6306fdbca2a9b009f818ad9",
+      "baseline_source_exact": true,
+      "canonical_source_exact": true
+    },
+    {
+      "cell_id": "snippet-c-model",
+      "execution_count": 26,
+      "execution_status": "ok",
+      "source_sha256": "c76ee427c83374cf4df4f6ab2f4ee9a82784ccb0a36988be8ff176025e824fdd",
+      "baseline_source_exact": true,
+      "canonical_source_exact": true
+    },
+    {
+      "cell_id": "snippet-d-controls",
+      "execution_count": 27,
+      "execution_status": "ok",
+      "source_sha256": "50dd01b543ad06512e803ea07580feef23d35ba63bc465d49efd1a4ceddd74f2",
+      "baseline_source_exact": true,
+      "canonical_source_exact": true
+    },
+    {
+      "cell_id": "submission-actual-clock-models",
+      "execution_count": 28,
+      "execution_status": "ok",
+      "source_sha256": "7aa2a55dd60a1237e1efddb350b665c04220999ad3e60ad26f4ee77bfbaf0301",
+      "baseline_source_exact": true,
+      "canonical_source_exact": true
+    },
+    {
+      "cell_id": "tutorial-validation-metric",
+      "execution_count": 29,
+      "execution_status": "ok",
+      "source_sha256": "10d52caef8742b0bb21c2fa3984d4d20e3005d8845c94e312cb37ddac1c11fac",
+      "baseline_source_exact": true,
+      "canonical_source_exact": true
+    },
+    {
+      "cell_id": "snippet-e-training",
+      "execution_count": 30,
+      "execution_status": "ok",
+      "source_sha256": "d5af8bf17788f5f539e1efef9b14ca5b5737554f364fb12f42dc86e49c8ec5dc",
+      "baseline_source_exact": true,
+      "canonical_source_exact": true
+    },
+    {
+      "cell_id": "tutorial-score",
+      "execution_count": 31,
+      "execution_status": "ok",
+      "source_sha256": "abc176aa5cc9abe30e4978a177374e22dbc3d6ea54b3208459391e4858bfcd47",
+      "baseline_source_exact": true,
+      "canonical_source_exact": false
+    },
+    {
+      "cell_id": "tutorial-validation-plot",
+      "execution_count": 32,
+      "execution_status": "ok",
+      "source_sha256": "97bda9013a8b8e1d647eb35ddab74f060e94e956d96cf2776e38a07c0efbbb55",
+      "baseline_source_exact": true,
+      "canonical_source_exact": true
+    },
+    {
+      "cell_id": "saved-replay-execution",
+      "execution_count": 33,
+      "execution_status": "ok",
+      "source_sha256": "d732c0e52edf8451f6a52b5a59fb8daf1eab9ea9ae328cbafe5b3937d0cca570",
+      "baseline_source_exact": true,
+      "canonical_source_exact": false
+    },
+    {
+      "cell_id": "full-training-launcher",
+      "execution_count": 34,
+      "execution_status": "ok",
+      "source_sha256": "e31ddcb581ef856ff85f8f2d669d41bc98da08a710e23fd0f7f3922c8ae19992",
+      "baseline_source_exact": false,
+      "canonical_source_exact": false
+    }
+  ],
+  "all_code_cells_status_ok": true,
+  "saved_code_output_errors": 0,
+  "ordinary_15_code_sources_exactly_match_baseline": true,
+  "ordinary_baseline_cell_ids": [
+    "tutorial-runtime",
+    "tutorial-public-download",
+    "saved-replay-bootstrap",
+    "tutorial-load-data",
+    "tutorial-preprocess",
+    "snippet-a-graph",
+    "snippet-b-data",
+    "snippet-c-model",
+    "snippet-d-controls",
+    "submission-actual-clock-models",
+    "tutorial-validation-metric",
+    "snippet-e-training",
+    "tutorial-score",
+    "tutorial-validation-plot",
+    "saved-replay-execution"
+  ],
+  "all_sources_match_current_canonical_notebook": false,
+  "user_variant_scope": "User-maintained 29-cell notebook, distinct from the canonical 28-cell source. The original research-appendix cell remains advanced-workflow notes; the statistical appendix is a new final Markdown cell. The optional diagnostic function is moved into the final cell and lightly reformatted. Current canonical display-only improvements are not all present.",
+  "source_review": {
+    "all_16_code_cells_compile_without_execution": true,
+    "protected_scientific_definitions_match_canonical_ast": true,
+    "bootstrap_matches_canonical_after_removing_relocated_diagnostic_helper": true,
+    "diagnostic_helper_matches_verified_canonical_ast_ignoring_docstrings": true,
+    "launcher_matches_verified_canonical_ast_ignoring_docstrings": true,
+    "normalization": "Python AST excludes formatting/comments and function/class docstrings only; executable statements, expressions and constants are compared exactly.",
+    "imports_and_dependencies": "Runtime and bootstrap executable definitions match verified canonical dependencies; helper retains its local imports. No truncation or import mismatch detected."
+  },
+  "statistical_appendix": {
+    "cell_id": "n23zrykS7BDL",
+    "anchor": "#scrollTo=n23zrykS7BDL",
+    "source_sha256": "db0550c3ac5b99163ed83177ced26f21313083df5a01cb32e763e39258d1cab1",
+    "canonical_path": "notebooks/ac_article_statistical_appendix_20261208.md",
+    "canonical_sha256": "70c473b7e6175e2ab9cf54d7a44ee5931f69040c0f04dbac3a8fcc3f4d8793ce",
+    "exact_text_match": false,
+    "mean_sd_pairs": 31,
+    "mean_sd_multiset_exact": true,
+    "all_decimal_token_multisets_exact": true,
+    "old_research_appendix_cell_id": "research-appendix",
+    "old_cell_is_statistical_appendix": false
+  },
+  "execution": {
+    "google_colab_execution_verified_from_saved_snapshot": true,
+    "device": "cuda",
+    "torch": "2.14.1+cu130",
+    "live_model_backend": "inline",
+    "live_inline_gcn_controls": [
+      "real",
+      "rewired",
+      "ER",
+      "empty"
+    ],
+    "live_inline_model_count": 4,
+    "live_frozen_model_count": 0,
+    "reference_model_count": 2,
+    "references": [
+      "Fitting-age mean",
+      "ElasticNet (64-CpG reference)"
+    ],
+    "initial_bundle_download_failed": true,
+    "later_replay_download_recovered": true,
+    "saved_result_csvs_exact": 35,
+    "inline_research_tables": 6,
+    "inline_research_figures": 2,
+    "validation_curve_figures": 1,
+    "elapsed_after_runtime_imports_seconds": 148.7,
+    "replay_evidence_scope": "Verified saved success outputs from the unchanged baseline replay implementation, which enforces 35 exact CSV comparisons. The remote child receipt was not separately downloaded."
+  },
+  "optional_full_training": {
+    "checkbox_value": false,
+    "saved_execution_count": 34,
+    "saved_execution_status": "ok",
+    "off_message_verified": true,
+    "full_training_started": false,
+    "full_training_completion_verified": false
+  },
+  "privacy": "No Google user identifier or account metadata copied into this receipt.",
+  "scope": "Read-only audit of the downloaded user-run Colab snapshot. No notebook code executed by this audit, no remote file edited, and no frozen-three-model live fit claimed. The recovered replay is distinct from the four inline live models."
+}

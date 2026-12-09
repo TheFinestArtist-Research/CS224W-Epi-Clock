@@ -88,8 +88,10 @@ The existing helper validation includes eighteen synthetic tests covering exact 
 The [revision receipt](reproduction_checks/colab_polish_revision.json) records two
 successful fresh CPU checks of the current source: 35 exact CSVs in 96.00 seconds
 with real downloads, and a correctly incomplete fallback in 14.70 seconds with
-a simulated unavailable bundle. A fresh saved Colab run of this revision is pending. Codex has not
-updated the user-managed shared Drive source.
+a simulated unavailable bundle. The user subsequently applied the updates in place. Their [saved Colab run](reproduction_checks/shared_colab_in_place_update.json)
+completed all 16 code cells with full training OFF in 148.7 seconds. An initial
+bundle failure used the inline GCN controls, then replay recovered and verified
+all 35 CSVs. This validates the ordinary shared variant, not optional full training.
 
 The [earlier simplified-workflow receipt](reproduction_checks/notebook_simple_flow.json)
 records three passing local CPU checks of that earlier source with full research training OFF.
