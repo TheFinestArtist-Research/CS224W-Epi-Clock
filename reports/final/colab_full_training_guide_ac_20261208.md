@@ -81,11 +81,11 @@ failure recovered through a real Drive retry and verified all 35 in 89.53 second
 The two failure tests used hash-verified cached public data. Twenty focused download
 checks also passed. These tests validate the notebook flow, not full GPU training.
 
-The [current shared Colab](https://colab.research.google.com/drive/1pNmT0EARobpF7h2VfuGbyPLo8N2OJAwn)
+The [current shared Colab](https://colab.research.google.com/drive/1F10kL-BeEHLPHIPAJ3gGShxuN_vZcYql)
 has 28 cells. All 15 ordinary code cells completed successfully on CUDA: three
 frozen-class fits, two references, 35 exact CSV checks, six research tables and two
-regenerated research figures in **155.5 seconds after runtime imports**. The
-[current saved-run receipt](reproduction_checks/shared_colab_simple_flow.json)
+regenerated research figures in **145.7 seconds after runtime imports**. The
+[current saved-run receipt](reproduction_checks/shared_colab_medium_ready.json)
 records that ordinary-workflow success. The only source change from the delivered
 notebook is `START_FULL_TRAINING=True` in the optional final cell. Its saved output
 contains only the Track 3, seed 0, fold 0 start message; it has no completion

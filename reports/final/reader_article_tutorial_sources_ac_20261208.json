@@ -3,7 +3,7 @@
   "status": "Simplified notebook ordinary workflow verified in saved Google Colab CUDA execution and three fresh local CPU scenarios; optional full-training completion unverified; historical 132.2-second Colab evidence retained separately",
   "article": {
     "path": "reports/final/reader_article_tutorial_ac_20261208.md",
-    "sha256": "83271df18a025c19ade302a5e0407f41e276d5e9297a7b85efd69df43d53538c",
+    "sha256": "4764ce8c518e3e89f106051184d03a962b4de4d985ba1b5e9a931cc966ac9457",
     "prose_words": 2792,
     "count_basis": "Before References; remove HTML comments, fenced code/output, display equations and image Markdown; replace ordinary links with labels; split on whitespace. Includes byline, headings, captions and inline math."
   },
@@ -477,9 +477,9 @@
   ],
   "medium_body": {
     "path": "reports/final/reader_article_medium_body_ac_20261208.md",
-    "sha256": "de04fe400585fd651aa64b05040558e25d570896e8adfdd60554d5b84b2720e3",
+    "sha256": "f40e71c975529dd3c684cf5dc5cd7afc21c1b17ceec234c23b95ddf4cc390d45",
     "manifest": "reports/final/medium_body_manifest_ac_20261208.json",
-    "manifest_sha256": "9b12f8e77cfeb9912f813ffc72c040514272ff23e8be1aa44e4d4f1b40342ddd",
+    "manifest_sha256": "b0991107d65fd76c4f2bae781edcd77f7c61df062a27e245f7d4890ddb021374",
     "guide": "reports/final/MEDIUM_PUBLISHING_GUIDE_ac_20261208.md",
     "guide_sha256": "dfe8750e3f7f802ba59f7db20470cb3d5f576a68feeaba8a42a80c6bb1c3bf7b"
   },
@@ -491,7 +491,19 @@
     "path": "reports/final/reproduction_checks/medium_subgroup_comments.json",
     "sha256": "1652112f57131669fc064410c54ef016528ba078a3bc45d6b7394d03920b7fcd",
     "scientific_source_pins_verified": 7,
-    "scope": "Existing CSVs only; gaps compare three-seed subgroup-pooled means, not paired-gap SDs or independent subgroup tests. Historical P9 enrichment reuses saved rankings. No new model fits, GPU experiments, result changes or Medium publication."
+    "scope": "Existing CSVs only; gaps compare three-seed subgroup-pooled means, not paired-gap SDs or independent subgroup tests. Historical P9 enrichment reuses saved rankings. No new model fits, GPU experiments, result changes or Medium publication.",
+    "current_article_derivation": {
+      "change": "Exactly one current Colab URL substitution in article and Medium body; no scientific text changes.",
+      "previous_url": "https://colab.research.google.com/drive/1pNmT0EARobpF7h2VfuGbyPLo8N2OJAwn",
+      "current_url": "https://colab.research.google.com/drive/1F10kL-BeEHLPHIPAJ3gGShxuN_vZcYql",
+      "reversed_article_sha256": "83271df18a025c19ade302a5e0407f41e276d5e9297a7b85efd69df43d53538c",
+      "reversed_medium_body_sha256": "de04fe400585fd651aa64b05040558e25d570896e8adfdd60554d5b84b2720e3",
+      "both_match_subgroup_audit_sha256s": true
+    }
+  },
+  "current_colab_link_update_receipt": {
+    "path": "reports/final/reproduction_checks/medium_colab_link_update.json",
+    "sha256": "ae43424671f6a2418ccb5a14ff5ee0b050a48bfb4ac3d40a204bca5b8bc0c833"
   },
   "claim_blocks": [
     {
@@ -500,7 +512,7 @@
         5,
         12
       ],
-      "sha256": "d883905291ae6f6932f321c5b6592911ac7937d5531777aa40e9968c87f44cb4",
+      "sha256": "3ecb8374cdbbffec6a72c3424158a4ddef65e52fe4fab799c75f92b6a1f21d77",
       "original_blocks": [
         "R01",
         "R02",
@@ -1015,8 +1027,8 @@
     "all_code_cells_match_saved_colab": false,
     "local_validation_full_research_training_started": false,
     "full_research_training_completion_verified": false,
-    "current_colab_execution_receipt": "reports/final/reproduction_checks/shared_colab_simple_flow.json",
-    "current_colab_execution_receipt_sha256": "ac17c83a2b8b74875c5ab01a22651a59abaab5f8b581fc68971cbe1c1c74d00e",
+    "current_colab_execution_receipt": "reports/final/reproduction_checks/shared_colab_medium_ready.json",
+    "current_colab_execution_receipt_sha256": "dd9dc6199a23ab3b60e9b96dda8b61c2920b051adffc9be2471d973fb30f50b9",
     "current_local_execution_receipt": "reports/final/reproduction_checks/notebook_simple_flow.json",
     "current_local_execution_receipt_sha256": "d1fa133734e56e0a37462a8bcd67288588c49484228aaf95bc8fabb4c140f3c8",
     "workflow_contract": {
@@ -1088,19 +1100,19 @@
     "verification_scope": "The 15 ordinary code cells passed in the saved user-run Colab CUDA execution on exact current source. Fresh local CPU kernels also validate normal download, explicit INCOMPLETE on persistent unavailability, and recovery on retry. Public-data cache is used only by the injected-failure tests. The local notebook remains OFF by default; the saved Colab copy changes only the optional final checkbox to ON and does not establish full-training completion."
   },
   "shared_colab": {
-    "url": "https://colab.research.google.com/drive/1pNmT0EARobpF7h2VfuGbyPLo8N2OJAwn",
+    "url": "https://colab.research.google.com/drive/1F10kL-BeEHLPHIPAJ3gGShxuN_vZcYql",
     "current_revision_execution_verified": true,
     "current_revision_execution_scope": "The 27 ordinary cell sources, including all 15 ordinary code cells, match exactly. The optional sixteenth code cell differs only in its final training checkbox; its completion is not verified.",
     "current_revision_rerun_pending": false,
     "ordinary_cell_sources_match_current_notebook": true,
     "all_code_cells_match_current_notebook": false,
-    "current_execution_receipt": "reports/final/reproduction_checks/shared_colab_simple_flow.json",
-    "current_execution_receipt_sha256": "ac17c83a2b8b74875c5ab01a22651a59abaab5f8b581fc68971cbe1c1c74d00e",
+    "current_execution_receipt": "reports/final/reproduction_checks/shared_colab_medium_ready.json",
+    "current_execution_receipt_sha256": "dd9dc6199a23ab3b60e9b96dda8b61c2920b051adffc9be2471d973fb30f50b9",
     "ordinary_execution": {
       "google_colab_execution_verified": true,
       "device": "cuda",
       "torch": "2.14.1+cu130",
-      "elapsed_after_runtime_imports_seconds": 155.5,
+      "elapsed_after_runtime_imports_seconds": 145.7,
       "live_frozen_neural_models": 3,
       "reference_models": 2,
       "replay_csvs_exact": 35,
@@ -1130,6 +1142,26 @@
       "current_live_status": "Cannot determine from the saved file. Only the ON message is saved; neither completion output nor execution metadata is present."
     },
     "current_revision_delta": "Only START_FULL_TRAINING changes from False to True; every other character of the final cell is identical.",
+    "previous_same_source_ordinary_execution": {
+      "url": "https://colab.research.google.com/drive/1pNmT0EARobpF7h2VfuGbyPLo8N2OJAwn",
+      "receipt": "reports/final/reproduction_checks/shared_colab_simple_flow.json",
+      "receipt_sha256": "ac17c83a2b8b74875c5ab01a22651a59abaab5f8b581fc68971cbe1c1c74d00e",
+      "ordinary_execution": {
+        "google_colab_execution_verified": true,
+        "device": "cuda",
+        "torch": "2.14.1+cu130",
+        "elapsed_after_runtime_imports_seconds": 155.5,
+        "live_frozen_neural_models": 3,
+        "reference_models": 2,
+        "replay_csvs_exact": 35,
+        "inline_research_tables": 6,
+        "inline_research_figures": 2,
+        "validation_curve_figures": 1,
+        "completion_output": "Run complete: 3 live frozen model fits, two references and 35 exact saved-result CSVs."
+      },
+      "ordinary_code_sources_match_current_notebook": true,
+      "scope": "Earlier saved Google Colab CUDA execution of the exact same 15 ordinary code cells, preserved unchanged. Optional full-training completion was also unverified."
+    },
     "historical_execution": {
       "google_colab_execution_verified": true,
       "url": "https://colab.research.google.com/drive/1mZN7dQrcYTFulIE5WSgTJLtsVahThw7I",
@@ -1195,19 +1227,19 @@
   "reproduction_guides": [
     {
       "path": "notebooks/README_ac_final_reproduction_20261208.md",
-      "sha256": "18347ce063ae830600bd4314ca6a0a672470f8dc3fb10dfdb635e0b4a4e12cf6"
+      "sha256": "972e4c5fee9e19e53083dacd3531ac3cfcbfe88f6c3d5e1c8b7aefcefebef5c9"
     },
     {
       "path": "reports/final/reviewer_guide_ac_20261208.md",
-      "sha256": "28b159ed39ce64c2667282ee7ad5f6a5f57c359cb6898ce768600d11e0750e75"
+      "sha256": "1c6356163bb02071fd3e63bd48369039d688f9c2eb985437e5340978e8c23b6e"
     },
     {
       "path": "reports/final/drive_delivery_ac_20261208.md",
-      "sha256": "a516305bce73f4953a959f0652c48dc9aefef16d554ea5cfac2d15c5c496d74a"
+      "sha256": "08807fb0d15ea0dbadac583916219d51b834017e4be08936f40594fea10e0019"
     },
     {
       "path": "reports/final/colab_full_training_guide_ac_20261208.md",
-      "sha256": "6dd49770ae36c2c7c0620d76937d1babf704153f72a299f1bc2dd27b3e6e23a5"
+      "sha256": "987f9fa1cb36dbcc85914f03aff404aec15e2f7628fcbe593ca4eb838b3d1b38"
     }
   ],
   "relative_links": [
@@ -1279,14 +1311,14 @@
   },
   "medium_equation_cards": {
     "provenance": "reports/final/medium_cards_ac_20261208/provenance.json",
-    "provenance_sha256": "50a0c0d5ea7f367cab27d4b20c4448de36af8a26521fcbfaa3d5542c24128a6c",
+    "provenance_sha256": "71beeb7511f79e83090b1ed5d5e199b83782b987bf0abdec54be769e9c1e8074",
     "scope": "Exact T07 equations rendered as PNG/SVG; no new figures interpreting experimental results."
   },
   "full_training_scope": "Selected frozen Track 3 matched-tuning and five-rotation units only; runner/notebook agents and root confirm scope. Final notebook pins owned by root.",
   "scope_limits": [
     "No new research experiments; subgroup comparisons use approved saved summaries. Two small-data reference models contextualize the live example.",
     "Research replay uses saved outputs, not fresh full research training.",
-    "The current ordinary workflow passed in saved Google Colab CUDA outputs in 155.5 seconds, as well as three local CPU scenarios. The 132.2-second saved Colab run belongs to the previous version. The current saved copy contains only an ON message for optional full training, so its completion and current live status remain unverified.",
+    "The current ordinary workflow passed in saved Google Colab CUDA outputs in 145.7 seconds, as well as three local CPU scenarios. An earlier 155.5-second run uses the same ordinary source; the 132.2-second run belongs to the previous version. The current saved copy contains only an ON message for optional full training, so its completion and current live status remain unverified.",
     "No explicit course-staff approval of replay claimed.",
     "No Medium publication or course submission performed."
   ]

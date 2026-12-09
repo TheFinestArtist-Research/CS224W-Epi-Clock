@@ -1,10 +1,10 @@
 {
-  "article_sha256": "83271df18a025c19ade302a5e0407f41e276d5e9297a7b85efd69df43d53538c",
-  "provenance_sha256": "50a0c0d5ea7f367cab27d4b20c4448de36af8a26521fcbfaa3d5542c24128a6c",
+  "article_sha256": "4764ce8c518e3e89f106051184d03a962b4de4d985ba1b5e9a931cc966ac9457",
+  "provenance_sha256": "71beeb7511f79e83090b1ed5d5e199b83782b987bf0abdec54be769e9c1e8074",
   "equation_cards": 2,
   "all_output_hashes_match": true,
   "main_article_markdown_tables": 0,
   "article_text_and_scientific_results_unchanged": false,
   "scientific_results_and_equations_unchanged": true,
-  "article_changes": "T21 adds descriptive subgroup mean comparisons and simplifies the historical enrichment wording; the Colab link points to the latest verified ordinary run. All equations, equation-card bytes and experimental results are unchanged."
+  "article_changes": "Current Colab URL updated; scientific prose, equations and all image bytes unchanged from the audited subgroup revision."
 }

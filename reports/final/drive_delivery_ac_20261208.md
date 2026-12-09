@@ -7,12 +7,12 @@ defaults to `START_FULL_TRAINING=False` in the final cell. It prints **OFF** unl
 Grader access to the shared notebook and curated ZIP does not require private
 GitHub repository access or a personal Drive mount.
 
-The [current shared notebook](https://colab.research.google.com/drive/1pNmT0EARobpF7h2VfuGbyPLo8N2OJAwn)
+The [current shared notebook](https://colab.research.google.com/drive/1F10kL-BeEHLPHIPAJ3gGShxuN_vZcYql)
 was verified as anonymously readable. Its 28 cells include a successful saved CUDA
 run of all 15 ordinary code cells: three frozen-class fits, two references, all 35
 exact CSV comparisons, six research tables and two regenerated research figures
-in **155.5 seconds after runtime imports**. The
-[current saved-run receipt](reproduction_checks/shared_colab_simple_flow.json)
+in **145.7 seconds after runtime imports**. The
+[current saved-run receipt](reproduction_checks/shared_colab_medium_ready.json)
 pins this source and output. Only the final optional checkbox differs from the
 delivered notebook: it is True, and only a Track 3, seed 0, fold 0 start message is
 saved. There is no saved full-training completion metadata or receipt.

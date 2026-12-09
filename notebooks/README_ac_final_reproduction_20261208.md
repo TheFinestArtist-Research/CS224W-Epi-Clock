@@ -6,11 +6,11 @@ comparison and saved-result replay. There is no runner-selection menu. The only
 form control is **`START_FULL_TRAINING=False`**, a checkbox in the final cell;
 that cell clearly prints **OFF** while it is unchecked.
 
-The [shared Colab link](https://colab.research.google.com/drive/1pNmT0EARobpF7h2VfuGbyPLo8N2OJAwn)
+The [shared Colab link](https://colab.research.google.com/drive/1F10kL-BeEHLPHIPAJ3gGShxuN_vZcYql)
 and configured [Drive bundle](https://drive.google.com/file/d/1zKw2WSNLutovp6ITyw9vd9I5ZOJKbVAt/view?usp=sharing)
 provide the delivery route without private GitHub access, credentials or a personal
 Drive mount. **The current simplified workflow completed all 15 ordinary code
-cells on Colab CUDA in 155.5 seconds after runtime imports.** The saved notebook
+cells on Colab CUDA in 145.7 seconds after runtime imports.** The saved notebook
 has 28 cells and no runner-selection menu. Its optional final checkbox is enabled;
 only a full-training start message is saved, so full-training completion is unverified.
 The delivered notebook keeps that checkbox OFF by default.
@@ -119,10 +119,10 @@ resume. See the [full-training guide](../reports/final/colab_full_training_guide
 
 ## Current verification and historical Colab evidence
 
-The [current saved Colab receipt](../reports/final/reproduction_checks/shared_colab_simple_flow.json)
+The [current saved Colab receipt](../reports/final/reproduction_checks/shared_colab_medium_ready.json)
 records successful completion of all 15 ordinary code cells without saved errors:
 three frozen-class live fits, two references, all 35 exact CSV checks, six research
-tables and two regenerated research figures in **155.5 seconds after runtime
+tables and two regenerated research figures in **145.7 seconds after runtime
 imports**. A separate validation-curve plot is also saved.
 
 The first 27 cell sources match the delivered notebook. The sole source difference

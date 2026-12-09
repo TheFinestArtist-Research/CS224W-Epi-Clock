@@ -1,0 +1,29 @@
+{
+  "checked_at_utc": "2026-12-09T02:49:52.169461+00:00",
+  "status": "passed_exact_colab_url_update",
+  "old_colab_url": "https://colab.research.google.com/drive/1pNmT0EARobpF7h2VfuGbyPLo8N2OJAwn",
+  "new_colab_url": "https://colab.research.google.com/drive/1F10kL-BeEHLPHIPAJ3gGShxuN_vZcYql",
+  "artifacts": {
+    "reader_article_tutorial_ac_20261208.md": {
+      "before_sha256": "83271df18a025c19ade302a5e0407f41e276d5e9297a7b85efd69df43d53538c",
+      "after_sha256": "4764ce8c518e3e89f106051184d03a962b4de4d985ba1b5e9a931cc966ac9457",
+      "only_colab_url_changed": true
+    },
+    "reader_article_medium_body_ac_20261208.md": {
+      "before_sha256": "de04fe400585fd651aa64b05040558e25d570896e8adfdd60554d5b84b2720e3",
+      "after_sha256": "f40e71c975529dd3c684cf5dc5cd7afc21c1b17ceec234c23b95ddf4cc390d45",
+      "only_colab_url_changed": true
+    }
+  },
+  "body_sha256": "f40e71c975529dd3c684cf5dc5cd7afc21c1b17ceec234c23b95ddf4cc390d45",
+  "article_sha256": "4764ce8c518e3e89f106051184d03a962b4de4d985ba1b5e9a931cc966ac9457",
+  "scientific_claims_and_numbers_unchanged": true,
+  "python_snippets_unchanged": 5,
+  "image_files_unchanged": 12,
+  "article_prose_words": 2792,
+  "shared_colab_receipt": "reports/final/reproduction_checks/shared_colab_medium_ready.json",
+  "shared_colab_receipt_sha256": "dd9dc6199a23ab3b60e9b96dda8b61c2920b051adffc9be2471d973fb30f50b9",
+  "prior_subgroup_audit": "reports/final/reproduction_checks/medium_subgroup_comments.json",
+  "prior_subgroup_audit_unchanged_sha256": "1652112f57131669fc064410c54ef016528ba078a3bc45d6b7394d03920b7fcd",
+  "scope": "Only the reader-facing Colab URL changed. The new saved notebook confirms the ordinary workflow; optional full-training completion remains unverified."
+}

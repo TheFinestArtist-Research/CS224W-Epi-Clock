@@ -16,7 +16,7 @@ Run its cells in order: the live comparison and saved-result replay are always
 attempted, with no runner-selection menu. The separately named research archive
 preserves the old audit workflow and is not a second submission notebook.
 
-Open the [shared Colab notebook](https://colab.research.google.com/drive/1pNmT0EARobpF7h2VfuGbyPLo8N2OJAwn)
+Open the [shared Colab notebook](https://colab.research.google.com/drive/1F10kL-BeEHLPHIPAJ3gGShxuN_vZcYql)
 or [download its source](../../notebooks/ac_final_reproduction_20261208.ipynb).
 The configured Drive ZIP supplies the reproduction assets without access to the
 private repository. The [Drive delivery guide](drive_delivery_ac_20261208.md)
@@ -56,9 +56,9 @@ records these outcomes and 20 focused download checks. Full research training
 remained OFF.
 
 **The current 28-cell Colab completed all 15 ordinary code cells on CUDA in
-155.5 seconds after runtime imports**, with three frozen-class fits, two references,
+145.7 seconds after runtime imports**, with three frozen-class fits, two references,
 35 exact CSV checks, six research tables and two regenerated research figures.
-The [current saved-run receipt](reproduction_checks/shared_colab_simple_flow.json)
+The [current saved-run receipt](reproduction_checks/shared_colab_medium_ready.json)
 records those outputs and no saved errors. The only source difference from the
 delivered notebook is that the final optional checkbox is True. That cell has only
 the Track 3, seed 0, fold 0 start message saved, without completion metadata or a

@@ -3,7 +3,7 @@ By Anna Chukaeva, Taehwan (Leonardo) Kim, and Zhiyun Ren as part of the Stanford
 # Do Graphs Help Epigenetic Clocks?
 
 <!-- T01; sources R01 R02 R37 -->
-An epigenetic clock predicts a person's age from DNA methylation measurements. Could a graph help it use relationships between those measurements? Our experiments give a conditional answer: real connections help some methods when measurements are missing, but strong nongraph methods still have lower mean age errors in those comparisons. The useful distinction is between **helping a particular model** and **outperforming the alternatives**. We build a graph clock, show how to test its connections, and follow that distinction through the results. Reproduce the results in [Colab](https://colab.research.google.com/drive/1pNmT0EARobpF7h2VfuGbyPLo8N2OJAwn).
+An epigenetic clock predicts a person's age from DNA methylation measurements. Could a graph help it use relationships between those measurements? Our experiments give a conditional answer: real connections help some methods when measurements are missing, but strong nongraph methods still have lower mean age errors in those comparisons. The useful distinction is between **helping a particular model** and **outperforming the alternatives**. We build a graph clock, show how to test its connections, and follow that distinction through the results. Reproduce the results in [Colab](https://colab.research.google.com/drive/1F10kL-BeEHLPHIPAJ3gGShxuN_vZcYql).
 
 The notebook offers a small public-data live fit, saved-result replay, and selected full GPU training for the tuning and five-rotation experiments.
 

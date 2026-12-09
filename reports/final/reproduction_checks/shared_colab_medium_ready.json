@@ -1,0 +1,307 @@
+{
+  "schema_version": 1,
+  "status": "passed_saved_colab_ordinary_live_comparison_and_replay_optional_full_training_unverified",
+  "checked_at_utc": "2026-12-09T02:49:05.456530+00:00",
+  "url": "https://colab.research.google.com/drive/1F10kL-BeEHLPHIPAJ3gGShxuN_vZcYql",
+  "anonymous_download": true,
+  "verification_mode": "Read-only inspection of the saved user-run Colab notebook; no code execution, network download, runtime control, or Drive mutation performed for this receipt.",
+  "source_snapshot": {
+    "path": "agent_exchange/colab_shared_check_20261208/medium_ready_colab_20261209T024806Z/shared_notebook.ipynb",
+    "sha256": "e17a3e041604a606ddad8220c5fb50aec11a39ceb915ca4a5d086b0ffe71dcba",
+    "bytes": 876371
+  },
+  "source_summary": {
+    "path": "agent_exchange/colab_shared_check_20261208/medium_ready_colab_20261209T024806Z/receipt.json",
+    "sha256": "9fa26ff2dde8511c2c7e395a68a9d14ae3087a74d998f9dbea63414506db8ae0",
+    "downloaded_at_utc": "2026-12-09T02:48:07.880748+00:00"
+  },
+  "delivered_notebook_path": "notebooks/ac_final_reproduction_20261208.ipynb",
+  "delivered_notebook_sha256": "e841f2873df23d339604587ec1321ebc909e5cc8b6c13873ad68b217a56755e3",
+  "downloaded_notebook_sha256": "e17a3e041604a606ddad8220c5fb50aec11a39ceb915ca4a5d086b0ffe71dcba",
+  "cell_count": 28,
+  "ordinary_cell_count": 27,
+  "ordinary_code_cells": 15,
+  "all_ordinary_cell_sources_match_delivered_notebook": true,
+  "all_ordinary_code_cells_status_ok": true,
+  "all_code_cells_match_delivered_notebook": false,
+  "saved_errors": 0,
+  "ordinary_cell_checks": [
+    {
+      "index": 0,
+      "cell_id": "tutorial-introduction",
+      "cell_type": "markdown",
+      "source_sha256": "bc2bfb0b9016bee5930607e918aae7841a8cae5b97a46b977b24f404723b1025",
+      "matches_current_source": true
+    },
+    {
+      "index": 1,
+      "cell_id": "tutorial-setup-text",
+      "cell_type": "markdown",
+      "source_sha256": "ba3b9da9bd28bb6ba39aba718e8aa5eaef7a292155fcc8c36028b4a1b3a7835a",
+      "matches_current_source": true
+    },
+    {
+      "index": 2,
+      "cell_id": "tutorial-runtime",
+      "cell_type": "code",
+      "source_sha256": "36d32d05e9642469c3abf96d4e267b47892ed8677e034fbb25ad9ebd969731da",
+      "matches_current_source": true,
+      "execution_status": "ok",
+      "execution_count": 1
+    },
+    {
+      "index": 3,
+      "cell_id": "tutorial-data-text",
+      "cell_type": "markdown",
+      "source_sha256": "a72f84f5b17e4e3d72ef3607209f805d3f27da7c99192a7103f663b989ae7e08",
+      "matches_current_source": true
+    },
+    {
+      "index": 4,
+      "cell_id": "tutorial-public-download",
+      "cell_type": "code",
+      "source_sha256": "c756658039fd827b641cfc62806129dbfde8a8aeffcc93ad122c90dcc76d6ebc",
+      "matches_current_source": true,
+      "execution_status": "ok",
+      "execution_count": 2
+    },
+    {
+      "index": 5,
+      "cell_id": "saved-replay-bootstrap",
+      "cell_type": "code",
+      "source_sha256": "daa41f63add953af24acc0fe687dbae3608295f6af3e175c533d0b051312ba3d",
+      "matches_current_source": true,
+      "execution_status": "ok",
+      "execution_count": 3
+    },
+    {
+      "index": 6,
+      "cell_id": "tutorial-load-data",
+      "cell_type": "code",
+      "source_sha256": "ddf0bc727e030387a29078c32bdef8b0bb6d454f5867d9c7ac25e6f6c7652606",
+      "matches_current_source": true,
+      "execution_status": "ok",
+      "execution_count": 4
+    },
+    {
+      "index": 7,
+      "cell_id": "tutorial-preprocessing-text",
+      "cell_type": "markdown",
+      "source_sha256": "a4318de194d1c052074e378c21418658d5c8e315a253ae1d3e3143e71a5d0745",
+      "matches_current_source": true
+    },
+    {
+      "index": 8,
+      "cell_id": "tutorial-preprocess",
+      "cell_type": "code",
+      "source_sha256": "2fa55d69f054b5f31c3d24c156660e226229bfe0f293f2b4f73833a1c413439d",
+      "matches_current_source": true,
+      "execution_status": "ok",
+      "execution_count": 5
+    },
+    {
+      "index": 9,
+      "cell_id": "tutorial-graph-text",
+      "cell_type": "markdown",
+      "source_sha256": "3b7ca07afb728fd75b68f387f220b4ca2fcf66c8f3a9413b83bdc86bfb8370ef",
+      "matches_current_source": true
+    },
+    {
+      "index": 10,
+      "cell_id": "snippet-a-graph",
+      "cell_type": "code",
+      "source_sha256": "a2bfa9e4891a83db75d27f5d51f89abb437e78b49fa034601b606758a3877b62",
+      "matches_current_source": true,
+      "execution_status": "ok",
+      "execution_count": 6
+    },
+    {
+      "index": 11,
+      "cell_id": "snippet-b-data",
+      "cell_type": "code",
+      "source_sha256": "9b6d92b14b949c67debe871b292caa3537e65139d6306fdbca2a9b009f818ad9",
+      "matches_current_source": true,
+      "execution_status": "ok",
+      "execution_count": 7
+    },
+    {
+      "index": 12,
+      "cell_id": "tutorial-model-text",
+      "cell_type": "markdown",
+      "source_sha256": "2cbfdc3eeb8c8319474cd53144adda32806f0bcd5e0aae27f70cc235bd4ba5ae",
+      "matches_current_source": true
+    },
+    {
+      "index": 13,
+      "cell_id": "snippet-c-model",
+      "cell_type": "code",
+      "source_sha256": "c76ee427c83374cf4df4f6ab2f4ee9a82784ccb0a36988be8ff176025e824fdd",
+      "matches_current_source": true,
+      "execution_status": "ok",
+      "execution_count": 8
+    },
+    {
+      "index": 14,
+      "cell_id": "tutorial-controls-text",
+      "cell_type": "markdown",
+      "source_sha256": "0977f25cb62abc98cd6a50f2bfbf989307b1ce117d0f9357cc512f84ddcbbd74",
+      "matches_current_source": true
+    },
+    {
+      "index": 15,
+      "cell_id": "snippet-d-controls",
+      "cell_type": "code",
+      "source_sha256": "50dd01b543ad06512e803ea07580feef23d35ba63bc465d49efd1a4ceddd74f2",
+      "matches_current_source": true,
+      "execution_status": "ok",
+      "execution_count": 9
+    },
+    {
+      "index": 16,
+      "cell_id": "submission-actual-clock-models",
+      "cell_type": "code",
+      "source_sha256": "7aa2a55dd60a1237e1efddb350b665c04220999ad3e60ad26f4ee77bfbaf0301",
+      "matches_current_source": true,
+      "execution_status": "ok",
+      "execution_count": 10
+    },
+    {
+      "index": 17,
+      "cell_id": "tutorial-training-text",
+      "cell_type": "markdown",
+      "source_sha256": "50197f19dd0254757cd43faf1bfc7284cef6fda5880340681524689e082ff84a",
+      "matches_current_source": true
+    },
+    {
+      "index": 18,
+      "cell_id": "tutorial-validation-metric",
+      "cell_type": "code",
+      "source_sha256": "10d52caef8742b0bb21c2fa3984d4d20e3005d8845c94e312cb37ddac1c11fac",
+      "matches_current_source": true,
+      "execution_status": "ok",
+      "execution_count": 11
+    },
+    {
+      "index": 19,
+      "cell_id": "snippet-e-training",
+      "cell_type": "code",
+      "source_sha256": "d5af8bf17788f5f539e1efef9b14ca5b5737554f364fb12f42dc86e49c8ec5dc",
+      "matches_current_source": true,
+      "execution_status": "ok",
+      "execution_count": 12
+    },
+    {
+      "index": 20,
+      "cell_id": "tutorial-evaluation-text",
+      "cell_type": "markdown",
+      "source_sha256": "20c4c5757669151313cd751e693d3d139af2f7e8175bd1b67cba379217b0069e",
+      "matches_current_source": true
+    },
+    {
+      "index": 21,
+      "cell_id": "tutorial-score",
+      "cell_type": "code",
+      "source_sha256": "abc176aa5cc9abe30e4978a177374e22dbc3d6ea54b3208459391e4858bfcd47",
+      "matches_current_source": true,
+      "execution_status": "ok",
+      "execution_count": 13
+    },
+    {
+      "index": 22,
+      "cell_id": "tutorial-validation-plot",
+      "cell_type": "code",
+      "source_sha256": "97bda9013a8b8e1d647eb35ddab74f060e94e956d96cf2776e38a07c0efbbb55",
+      "matches_current_source": true,
+      "execution_status": "ok",
+      "execution_count": 14
+    },
+    {
+      "index": 23,
+      "cell_id": "saved-replay-introduction",
+      "cell_type": "markdown",
+      "source_sha256": "08a1199be12a7c7ef8f130f32ce3671fd2eba89dac811030881c2b1989d97c47",
+      "matches_current_source": true
+    },
+    {
+      "index": 24,
+      "cell_id": "saved-replay-execution",
+      "cell_type": "code",
+      "source_sha256": "d732c0e52edf8451f6a52b5a59fb8daf1eab9ea9ae328cbafe5b3937d0cca570",
+      "matches_current_source": true,
+      "execution_status": "ok",
+      "execution_count": 15
+    },
+    {
+      "index": 25,
+      "cell_id": "research-appendix",
+      "cell_type": "markdown",
+      "source_sha256": "1633adb26d06ef2e4c48d72314e72d4e03fdda308938a7001ac96699c9444d90",
+      "matches_current_source": true
+    },
+    {
+      "index": 26,
+      "cell_id": "full-training-introduction",
+      "cell_type": "markdown",
+      "source_sha256": "71b72c1ebc61d96617059f7c86c920176337f60344eb6d4d7a135ecf2e4504cf",
+      "matches_current_source": true
+    }
+  ],
+  "ordinary_code_source_sha256": {
+    "tutorial-runtime": "36d32d05e9642469c3abf96d4e267b47892ed8677e034fbb25ad9ebd969731da",
+    "tutorial-public-download": "c756658039fd827b641cfc62806129dbfde8a8aeffcc93ad122c90dcc76d6ebc",
+    "saved-replay-bootstrap": "daa41f63add953af24acc0fe687dbae3608295f6af3e175c533d0b051312ba3d",
+    "tutorial-load-data": "ddf0bc727e030387a29078c32bdef8b0bb6d454f5867d9c7ac25e6f6c7652606",
+    "tutorial-preprocess": "2fa55d69f054b5f31c3d24c156660e226229bfe0f293f2b4f73833a1c413439d",
+    "snippet-a-graph": "a2bfa9e4891a83db75d27f5d51f89abb437e78b49fa034601b606758a3877b62",
+    "snippet-b-data": "9b6d92b14b949c67debe871b292caa3537e65139d6306fdbca2a9b009f818ad9",
+    "snippet-c-model": "c76ee427c83374cf4df4f6ab2f4ee9a82784ccb0a36988be8ff176025e824fdd",
+    "snippet-d-controls": "50dd01b543ad06512e803ea07580feef23d35ba63bc465d49efd1a4ceddd74f2",
+    "submission-actual-clock-models": "7aa2a55dd60a1237e1efddb350b665c04220999ad3e60ad26f4ee77bfbaf0301",
+    "tutorial-validation-metric": "10d52caef8742b0bb21c2fa3984d4d20e3005d8845c94e312cb37ddac1c11fac",
+    "snippet-e-training": "d5af8bf17788f5f539e1efef9b14ca5b5737554f364fb12f42dc86e49c8ec5dc",
+    "tutorial-score": "abc176aa5cc9abe30e4978a177374e22dbc3d6ea54b3208459391e4858bfcd47",
+    "tutorial-validation-plot": "97bda9013a8b8e1d647eb35ddab74f060e94e956d96cf2776e38a07c0efbbb55",
+    "saved-replay-execution": "d732c0e52edf8451f6a52b5a59fb8daf1eab9ea9ae328cbafe5b3937d0cca570"
+  },
+  "ordinary_execution": {
+    "google_colab_execution_verified": true,
+    "device": "cuda",
+    "torch": "2.14.1+cu130",
+    "elapsed_after_runtime_imports_seconds": 145.7,
+    "live_frozen_neural_models": 3,
+    "reference_models": 2,
+    "replay_csvs_exact": 35,
+    "inline_research_tables": 6,
+    "inline_research_figures": 2,
+    "validation_curve_figures": 1,
+    "completion_output": "Run complete: 3 live frozen model fits, two references and 35 exact saved-result CSVs."
+  },
+  "optional_full_training": {
+    "cell_id": "full-training-launcher",
+    "local_default_enabled": false,
+    "saved_copy_enabled": true,
+    "source_delta": "Only START_FULL_TRAINING changes from False to True; every other character of the final cell is identical.",
+    "local_source_sha256": "85540548e0f1f9fce141d55ec52869d0d5cc7e22e65012eda355b4c0811309c1",
+    "saved_source_sha256": "0c4be3f7e9e75743e08393c148be1e5a4e21df3785374297460f34731a614448",
+    "track": "t3",
+    "seeds": [
+      0
+    ],
+    "folds": [
+      0
+    ],
+    "saved_launch_output": "FULL RESEARCH TRAINING: ON. t3 | seeds: [0] | folds: [0]",
+    "saved_execution_count": null,
+    "saved_execution_status": null,
+    "completion_observed": false,
+    "current_live_status": "Cannot determine from the saved file. Only the ON message is saved; neither completion output nor execution metadata is present."
+  },
+  "privacy_scope": "Only source hashes, authored cell IDs, execution counts/status, selected scientific output counts and runtime details are recorded. Colab user IDs, output IDs and account metadata are excluded.",
+  "scope": "The 15 ordinary code cells are verified on the exact current source. This receipt does not claim all 16 code cells are source-identical, and does not establish optional full-training completion. The local notebook remains OFF by default. Historical 132.2-second Colab evidence belongs to an earlier notebook version and is retained separately. The previous 155.5-second execution of the same ordinary cell sources is also preserved separately.",
+  "previous_ordinary_execution_receipt": {
+    "path": "reports/final/reproduction_checks/shared_colab_simple_flow.json",
+    "sha256": "ac17c83a2b8b74875c5ab01a22651a59abaab5f8b581fc68971cbe1c1c74d00e",
+    "elapsed_after_runtime_imports_seconds": 155.5,
+    "scope": "Earlier saved CUDA execution of the same ordinary cell source; preserved unchanged."
+  }
+}
