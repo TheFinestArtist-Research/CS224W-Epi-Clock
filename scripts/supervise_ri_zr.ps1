@@ -9,6 +9,15 @@ $env:PYTHONUTF8 = '1'
 $supervisorLock = Join-Path $Run 'supervisor.lock'
 if (Test-Path -LiteralPath $supervisorLock) { throw 'Supervisor lock exists; verify it is stale before restarting.' }
 [System.IO.File]::WriteAllText($supervisorLock, [string]$PID)
+Add-Type -TypeDefinition @'
+using System.Runtime.InteropServices;
+public static class ResearchRunPower {
+    [DllImport("kernel32.dll", SetLastError=true)]
+    public static extern uint SetThreadExecutionState(uint flags);
+}
+'@
+# Keep this supervised computation awake without changing the user's power plan.
+$null = [ResearchRunPower]::SetThreadExecutionState([uint32]2147483649)
 try {
     while (-not (Test-Path -LiteralPath (Join-Path $Run 'STOP'))) {
         $processes = Get-CimInstance Win32_Process -Filter "Name='python.exe'"
@@ -59,5 +68,6 @@ try {
         Start-Sleep -Seconds 20
     }
 } finally {
+    $null = [ResearchRunPower]::SetThreadExecutionState([uint32]2147483648)
     Remove-Item -LiteralPath $supervisorLock -ErrorAction SilentlyContinue
 }
