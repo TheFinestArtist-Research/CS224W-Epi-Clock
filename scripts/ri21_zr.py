@@ -113,7 +113,7 @@ def train(unit,stop):
 
 
 def main():
-    """Prepare on CPU now; consume GPU after the first registered neural queue completes."""
+    """Prepare on CPU and consume GPU once every registered panel is available."""
     parser=argparse.ArgumentParser()
     parser.add_argument('--run',required=True)
     args=parser.parse_args()
@@ -136,9 +136,8 @@ def main():
                 if (unit/'prepared.pt').exists():
                     prepare(unit,X,folds)
             original=json.loads((run/'manifest.json').read_text())
-            complete=all((run/f's{u//5}_f{u%5}'/f'{cfg["id"]}_r{rep}'/'done.pt').exists()
-                         for u in range(original['units']) for cfg in original['configs'] for rep in range(3))
-            if complete:
+            ready=all((run/f's{u//5}_f{u%5}'/'ri21_prepared.pt').exists() for u in range(original['units']))
+            if ready:
                 for unit in sorted(run.glob('s*_f*')):
                     train(unit,run/'STOP')
             time.sleep(10)
