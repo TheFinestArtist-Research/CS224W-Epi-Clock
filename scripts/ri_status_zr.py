@@ -26,7 +26,7 @@ def status(run):
             if '\\venvs\\' in (info['exe'] or '').lower():
                 continue  # Windows venv launcher, rather than the computing child.
             if not any(Path(arg).name in ['ri_continuous_zr.py','ri_graph_zr.py','ri21_zr.py',
-                       'ri_cpu_zr.py','ri_score_zr.py','ri15_lightgbm_zr.py','ri_prepare_zr.py','ri01_enet_zr.py','ri18b_embeddings_zr.py','ri16_rotations_zr.py','ri01b_convergence_zr.py','ri16b_ple_rotations_zr.py'] for arg in args):
+                       'ri_cpu_zr.py','ri_score_zr.py','ri15_lightgbm_zr.py','ri_prepare_zr.py','ri01_enet_zr.py','ri18b_embeddings_zr.py','ri16_rotations_zr.py','ri01b_convergence_zr.py','ri16b_ple_rotations_zr.py','ri09d_prepare_zr.py'] for arg in args):
                 continue
             workers.append(dict(pid=info['pid'],command=args,cpu_seconds=info['cpu_times'].user+info['cpu_times'].system,
                                 ram_gb=round(info['memory_info'].rss/1e9,3),priority=int(process.nice())))
@@ -80,6 +80,7 @@ def status(run):
     snapshot=dict(time=datetime.now().astimezone().isoformat(),live_workers=workers,completion_markers=counts,
                   prepared_units=[u.name for u in sorted(run.glob('s*_f*')) if (u/'prepared.pt').exists()],
                   ri21_prepared_units=[u.name for u in sorted(run.glob('s*_f*')) if (u/'ri21_prepared.pt').exists()],
+                  ri09d_prepared_caches=len(list(run.glob('s*_f*/RI09D/*/prepared.pt'))),
                   completed_result_units=complete,last_initial_queue_event=events[-1] if events else None,
                   checkpoint_age_seconds={k:round(time.time()-v,1) for k,v in last_checkpoint.items()},
                   gpu_snapshot=gpu.stdout.strip(),eta=eta)

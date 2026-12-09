@@ -42,6 +42,7 @@ try {
             @{ Script='ri01b_convergence_zr.py'; Extra=@('--shards','6','--shard-index','4'); Marker='--shard-index 4'; CompleteFile='ri01b_results.json' },
             @{ Script='ri01b_convergence_zr.py'; Extra=@('--shards','6','--shard-index','5'); Marker='--shard-index 5'; CompleteFile='ri01b_results.json' },
             @{ Script='ri18b_embeddings_zr.py'; Extra=@(); Marker=''; CompleteFile='ri18b_results.json' },
+            @{ Script='ri09d_prepare_zr.py'; Extra=@(); Marker=''; CompleteFile='ri09d_prepared.json' },
             @{ Script='ri16b_ple_rotations_zr.py'; Extra=@(); Marker=''; CompleteFile='ri16b_results.json' },
             @{ Script='ri16_rotations_zr.py'; Extra=@('--shards','2','--shard-index','0'); Marker='--shard-index 0'; CompleteFile='ri16_results.json' },
             @{ Script='ri16_rotations_zr.py'; Extra=@('--shards','2','--shard-index','1','--wait-for-ri21'); Marker='--shard-index 1'; CompleteFile='ri16_results.json' }
@@ -63,7 +64,7 @@ try {
                     continue
                 }
             }
-            if ($scriptName -in @('ri15_lightgbm_zr.py','ri01_enet_zr.py','ri01b_convergence_zr.py')) {
+            if ($scriptName -in @('ri15_lightgbm_zr.py','ri01_enet_zr.py','ri01b_convergence_zr.py','ri09d_prepare_zr.py')) {
                 foreach ($activeWorker in $matching) {
                     $activeProcess = Get-Process -Id $activeWorker.ProcessId -ErrorAction SilentlyContinue
                     if ($activeProcess) {
