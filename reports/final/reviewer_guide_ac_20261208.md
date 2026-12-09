@@ -16,7 +16,7 @@ Run its cells in order: the live comparison and saved-result replay are always
 attempted, with no runner-selection menu. The separately named research archive
 preserves the old audit workflow and is not a second submission notebook.
 
-Open the [shared Colab notebook](https://colab.research.google.com/drive/1mZN7dQrcYTFulIE5WSgTJLtsVahThw7I)
+Open the [shared Colab notebook](https://colab.research.google.com/drive/1pNmT0EARobpF7h2VfuGbyPLo8N2OJAwn)
 or [download its source](../../notebooks/ac_final_reproduction_20261208.ipynb).
 The configured Drive ZIP supplies the reproduction assets without access to the
 private repository. The [Drive delivery guide](drive_delivery_ac_20261208.md)
@@ -34,7 +34,7 @@ references. Replay retries the download. A successful retry can complete the
 research audit; persistent unavailability reports **INCOMPLETE, 0 CSVs verified**.
 Pin, archive and audit failures remain hard errors, not fallback successes.
 
-The only form control is **`START_FULL_TRAINING=False`** in the final cell. That
+The delivered notebook's only form control defaults to **`START_FULL_TRAINING=False`** in the final cell. That
 cell prints **OFF** when unchecked. Checking it enables full GPU training with
 the unchanged default: Track 3 tuning, seed 0, fold 0. Advanced `FULL_TRACK`,
 `FULL_SEEDS`, `FULL_FOLDS` and `FULL_WORK_DIR` selections are ordinary code
@@ -55,13 +55,20 @@ hash-verified public data. The [current receipt](reproduction_checks/notebook_si
 records these outcomes and 20 focused download checks. Full research training
 remained OFF.
 
-**A new Google Colab run is pending.** The earlier shared Colab version completed
-all 16 code cells on CUDA in 132.2 seconds after runtime imports, including three
-neural fits, two references, 35 exact CSV checks and the inline results. Its
-[saved-run receipt](reproduction_checks/shared_colab_final_success.json) pins that
-previous version. The [notebook README](../../notebooks/README_ac_final_reproduction_20261208.md)
-separates historical Colab evidence from the current local checks. Full-grid
-training has not been repeated on a Colab T4.
+**The current 28-cell Colab completed all 15 ordinary code cells on CUDA in
+155.5 seconds after runtime imports**, with three frozen-class fits, two references,
+35 exact CSV checks, six research tables and two regenerated research figures.
+The [current saved-run receipt](reproduction_checks/shared_colab_simple_flow.json)
+records those outputs and no saved errors. The only source difference from the
+delivered notebook is that the final optional checkbox is True. That cell has only
+the Track 3, seed 0, fold 0 start message saved, without completion metadata or a
+completion receipt; full-training completion remains unverified.
+
+The earlier version's **132.2-second** CUDA run is preserved in its
+[historical saved-run receipt](reproduction_checks/shared_colab_final_success.json).
+The [notebook README](../../notebooks/README_ac_final_reproduction_20261208.md)
+separates the current ordinary-run verification, local failure/retry checks and
+previous-version evidence. A completed full training grid on Colab is not claimed.
 
 ## Complete comparisons
 

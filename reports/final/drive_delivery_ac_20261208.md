@@ -2,19 +2,25 @@
 
 Submit **one Colab notebook**, `ac_final_reproduction_20261208.ipynb`. Running its
 cells attempts both the live public-data comparison and saved-result replay;
-there is no runner-selection menu. The only form control is
-`START_FULL_TRAINING=False` in the final cell. It prints **OFF** unless checked.
+there is no runner-selection menu. The delivered notebook's only form control
+defaults to `START_FULL_TRAINING=False` in the final cell. It prints **OFF** unless checked.
 Grader access to the shared notebook and curated ZIP does not require private
 GitHub repository access or a personal Drive mount.
 
-The [shared notebook](https://colab.research.google.com/drive/1mZN7dQrcYTFulIE5WSgTJLtsVahThw7I)
-was verified as anonymously readable. Its **previous version** has a saved CUDA
-run of all 16 code cells, three neural fits, two references and all 35 exact CSV
-comparisons in 132.2 seconds after runtime imports, with six research tables and
-two regenerated figures displayed. The [saved-run receipt](reproduction_checks/shared_colab_final_success.json)
-pins that earlier source and output. The new single-checkbox, download-fallback
-and replay-retry workflow has now passed three fresh local CPU checks; a new
-Google Colab run remains pending.
+The [current shared notebook](https://colab.research.google.com/drive/1pNmT0EARobpF7h2VfuGbyPLo8N2OJAwn)
+was verified as anonymously readable. Its 28 cells include a successful saved CUDA
+run of all 15 ordinary code cells: three frozen-class fits, two references, all 35
+exact CSV comparisons, six research tables and two regenerated research figures
+in **155.5 seconds after runtime imports**. The
+[current saved-run receipt](reproduction_checks/shared_colab_simple_flow.json)
+pins this source and output. Only the final optional checkbox differs from the
+delivered notebook: it is True, and only a Track 3, seed 0, fold 0 start message is
+saved. There is no saved full-training completion metadata or receipt.
+
+The **previous version's 132.2-second CUDA run** remains preserved in the
+[historical saved-run receipt](reproduction_checks/shared_colab_final_success.json).
+Download fallback and retry behavior are additionally covered by three fresh
+local CPU checks.
 
 ## Files to share
 
@@ -70,10 +76,10 @@ failure followed by a real Drive retry with all 35 CSVs exact in 89.53 seconds.
 Only the injected-failure tests reused the hash-verified public-data cache. Twenty
 focused download checks also passed, and full research training stayed OFF.
 
-The earlier saved Colab run remains evidence for the previous version. The
-[notebook README](../../notebooks/README_ac_final_reproduction_20261208.md) distinguishes
-that history from the current local checks. A saved Google Colab run of the
-simplified workflow is still pending.
+The [notebook README](../../notebooks/README_ac_final_reproduction_20261208.md)
+distinguishes the current successful Colab ordinary workflow from previous-version
+evidence and local failure/retry checks. The saved full-training start message
+does not establish completion of optional research training.
 
 The private GitHub release remains available to repository members. Anna performed
 the original Drive upload and sharing; the recorded download checks used the

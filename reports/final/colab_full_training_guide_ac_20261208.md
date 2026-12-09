@@ -1,8 +1,8 @@
 # Full training in the Colab runner
 
 The notebook always attempts its live public-data comparison and saved-result
-replay. Full research training is optional: the only form control is the
-**`START_FULL_TRAINING=False`** checkbox in the final cell. That cell clearly prints
+replay. Full research training is optional: the delivered notebook's only form
+control defaults to **`START_FULL_TRAINING=False`** in the final cell. That cell clearly prints
 **OFF** when unchecked and does not launch full data preparation or training.
 
 The unchanged full-training default is **Track 3 tuning, seed 0, fold 0**.
@@ -81,8 +81,17 @@ failure recovered through a real Drive retry and verified all 35 in 89.53 second
 The two failure tests used hash-verified cached public data. Twenty focused download
 checks also passed. These tests validate the notebook flow, not full GPU training.
 
-A new Google Colab run of this workflow is pending. The previous saved Colab
-version completed its live comparison and replay in 132.2 seconds after runtime
-imports, as recorded in the [historical saved-run receipt](reproduction_checks/shared_colab_final_success.json).
-That evidence predates the control-flow change and did not run full research
-training.
+The [current shared Colab](https://colab.research.google.com/drive/1pNmT0EARobpF7h2VfuGbyPLo8N2OJAwn)
+has 28 cells. All 15 ordinary code cells completed successfully on CUDA: three
+frozen-class fits, two references, 35 exact CSV checks, six research tables and two
+regenerated research figures in **155.5 seconds after runtime imports**. The
+[current saved-run receipt](reproduction_checks/shared_colab_simple_flow.json)
+records that ordinary-workflow success. The only source change from the delivered
+notebook is `START_FULL_TRAINING=True` in the optional final cell. Its saved output
+contains only the Track 3, seed 0, fold 0 start message; it has no completion
+metadata or completion receipt. The message confirms entry into the optional
+launcher. Completion of a training unit or grid remains unverified.
+
+The **previous version's 132.2-second** ordinary Colab run is retained in the
+[historical saved-run receipt](reproduction_checks/shared_colab_final_success.json).
+It predates the control-flow change and did not run full research training.

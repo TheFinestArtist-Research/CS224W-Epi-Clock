@@ -1,0 +1,447 @@
+{
+  "checked_at_utc": "2026-12-09T02:37:31.385824+00:00",
+  "status": "passed_scoped_medium_subgroup_revision",
+  "article_sha256": "83271df18a025c19ade302a5e0407f41e276d5e9297a7b85efd69df43d53538c",
+  "medium_body_sha256": "de04fe400585fd651aa64b05040558e25d570896e8adfdd60554d5b84b2720e3",
+  "before_article_sha256": "b90bc7a4a25186e52579d2b27ce5ae0b7647c599ed01003091769e7a88017b86",
+  "changed_blocks": {
+    "T01": "Current shared Colab URL only.",
+    "T21": "Audited descriptive subgroup comparisons and plain-language historical enrichment statement."
+  },
+  "all_other_prose_unchanged": true,
+  "limitations_unchanged": true,
+  "python_snippets_unchanged": 5,
+  "equations_unchanged": 2,
+  "image_files_unchanged": 12,
+  "author_byline_unchanged": true,
+  "raw_latex_or_html_comments_or_pipe_tables_in_medium_body": 0,
+  "private_relative_document_links_in_medium_body": 0,
+  "article_prose_words": 2792,
+  "word_count_method": "Before References; remove HTML comments, fenced code/output, display equations and image Markdown; replace ordinary links with labels; split on whitespace. Includes byline, headings, captions and inline math.",
+  "numeric_audit_sha256": "89bc026bb27c6e2c0b36698923d8e5eb830c0ec70c5bff60bc236555846720dc",
+  "numeric_audit": {
+    "status": "passed_descriptive_saved_table_audit",
+    "checked_at_utc": "2026-12-09T02:36:00.231484+00:00",
+    "scope": "Arithmetic on saved approved subgroup/enrichment CSVs only; no refit, benchmark rescoring, checkpoint loading, or new inferential analysis. Platform labels and mean-fill interpretation checked against repository source.",
+    "sources": [
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track4_subgroups_verified_ac_20261208/hc_by_age_group.csv",
+        "sha256": "fe0c49b713c3b63833ce86c07d31d09609eb93672d3cc94e45f6509a762ace81",
+        "bytes": 5029
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track4_subgroups_verified_ac_20261208/hc_by_platform.csv",
+        "sha256": "ee25bdb946649d77eda78b99dacf0537c4d1f799e2455f00c40ac451c452bd0c",
+        "bytes": 6586
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track4_subgroups_verified_ac_20261208/provenance.json",
+        "sha256": "e2c31a9054bf79e12c424d0f6f4cf4b8ae7cfe707757fda3122deb4478210d6c",
+        "bytes": 4085
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/enrichment_zr_p9/enrichment_zr.csv",
+        "sha256": "f6dead209be91b9c02bee08467265e156bde5e56ffc4686e3493c282f7fde8bd",
+        "bytes": 64748
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/src/config.py",
+        "sha256": "23ecb2aa9c1d57dcdb917de11f7dc55c6a81b87b39680cb24ebf948d0ff64bf7",
+        "bytes": 5572
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/src/baseline_elasticnet.py",
+        "sha256": "a26168f287c46fc7e414e5a8cbbbbfc40ec615aaea9b38ad430327f3221f00a0",
+        "bytes": 32166
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/src/final_mlp_s_bench_ac.py",
+        "sha256": "eadb14f82fd42e634331037296e9f09e7ad80abe712a4ff8ef7164527bb7d586",
+        "bytes": 44553
+      }
+    ],
+    "metric": "Sample-pooled within each age/platform subgroup separately per fitting seed; mean and sample SD across fitting seeds. Not the headline study-equal MAE.",
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "comparisons": [
+      {
+        "dimension": "age_group",
+        "group": "<20",
+        "array_generation": null,
+        "models": {
+          "enet": {
+            "mae_mean": 6.66113,
+            "mae_sd": 0.5848,
+            "n_samples": 41,
+            "n_studies": 7
+          },
+          "mlp_S": {
+            "mae_mean": 6.13985,
+            "mae_sd": 0.46538,
+            "n_samples": 41,
+            "n_studies": 7
+          },
+          "gcn_S": {
+            "mae_mean": 6.12821,
+            "mae_sd": 0.64636,
+            "n_samples": 41,
+            "n_studies": 7
+          },
+          "gcn_rewired_S": {
+            "mae_mean": 6.38909,
+            "mae_sd": 0.50674,
+            "n_samples": 41,
+            "n_studies": 7
+          }
+        },
+        "gcn_minus_mlp_mean_years": -0.01164,
+        "gcn_minus_rewired_mean_years": -0.26088
+      },
+      {
+        "dimension": "age_group",
+        "group": "20-40",
+        "array_generation": null,
+        "models": {
+          "enet": {
+            "mae_mean": 4.79056,
+            "mae_sd": 0.52884,
+            "n_samples": 565,
+            "n_studies": 31
+          },
+          "mlp_S": {
+            "mae_mean": 4.71793,
+            "mae_sd": 0.63233,
+            "n_samples": 565,
+            "n_studies": 31
+          },
+          "gcn_S": {
+            "mae_mean": 4.9361,
+            "mae_sd": 0.56075,
+            "n_samples": 565,
+            "n_studies": 31
+          },
+          "gcn_rewired_S": {
+            "mae_mean": 4.7931,
+            "mae_sd": 0.14227,
+            "n_samples": 565,
+            "n_studies": 31
+          }
+        },
+        "gcn_minus_mlp_mean_years": 0.21817,
+        "gcn_minus_rewired_mean_years": 0.143
+      },
+      {
+        "dimension": "age_group",
+        "group": "40-60",
+        "array_generation": null,
+        "models": {
+          "enet": {
+            "mae_mean": 5.2593,
+            "mae_sd": 0.39674,
+            "n_samples": 1073,
+            "n_studies": 37
+          },
+          "mlp_S": {
+            "mae_mean": 5.68555,
+            "mae_sd": 0.46776,
+            "n_samples": 1073,
+            "n_studies": 37
+          },
+          "gcn_S": {
+            "mae_mean": 6.11111,
+            "mae_sd": 0.85468,
+            "n_samples": 1073,
+            "n_studies": 37
+          },
+          "gcn_rewired_S": {
+            "mae_mean": 6.06664,
+            "mae_sd": 0.49665,
+            "n_samples": 1073,
+            "n_studies": 37
+          }
+        },
+        "gcn_minus_mlp_mean_years": 0.42556,
+        "gcn_minus_rewired_mean_years": 0.04447
+      },
+      {
+        "dimension": "age_group",
+        "group": "60+",
+        "array_generation": null,
+        "models": {
+          "enet": {
+            "mae_mean": 5.47206,
+            "mae_sd": 0.16735,
+            "n_samples": 1151,
+            "n_studies": 30
+          },
+          "mlp_S": {
+            "mae_mean": 5.70813,
+            "mae_sd": 0.78791,
+            "n_samples": 1151,
+            "n_studies": 30
+          },
+          "gcn_S": {
+            "mae_mean": 6.42788,
+            "mae_sd": 0.03451,
+            "n_samples": 1151,
+            "n_studies": 30
+          },
+          "gcn_rewired_S": {
+            "mae_mean": 6.28453,
+            "mae_sd": 0.21232,
+            "n_samples": 1151,
+            "n_studies": 30
+          }
+        },
+        "gcn_minus_mlp_mean_years": 0.71975,
+        "gcn_minus_rewired_mean_years": 0.14335
+      },
+      {
+        "dimension": "PlatformID",
+        "group": "GPL13534",
+        "array_generation": "450K",
+        "models": {
+          "enet": {
+            "mae_mean": 5.10198,
+            "mae_sd": 0.24384,
+            "n_samples": 2295,
+            "n_studies": 27
+          },
+          "mlp_S": {
+            "mae_mean": 5.39637,
+            "mae_sd": 0.49331,
+            "n_samples": 2295,
+            "n_studies": 27
+          },
+          "gcn_S": {
+            "mae_mean": 5.91908,
+            "mae_sd": 0.458,
+            "n_samples": 2295,
+            "n_studies": 27
+          },
+          "gcn_rewired_S": {
+            "mae_mean": 5.80091,
+            "mae_sd": 0.12456,
+            "n_samples": 2295,
+            "n_studies": 27
+          }
+        },
+        "gcn_minus_mlp_mean_years": 0.52271,
+        "gcn_minus_rewired_mean_years": 0.11817
+      },
+      {
+        "dimension": "PlatformID",
+        "group": "GPL16304",
+        "array_generation": "450K",
+        "models": {
+          "enet": {
+            "mae_mean": 3.77228,
+            "mae_sd": 0.33569,
+            "n_samples": 265,
+            "n_studies": 3
+          },
+          "mlp_S": {
+            "mae_mean": 4.11928,
+            "mae_sd": 0.22177,
+            "n_samples": 265,
+            "n_studies": 3
+          },
+          "gcn_S": {
+            "mae_mean": 4.4454,
+            "mae_sd": 0.48999,
+            "n_samples": 265,
+            "n_studies": 3
+          },
+          "gcn_rewired_S": {
+            "mae_mean": 4.53643,
+            "mae_sd": 0.29646,
+            "n_samples": 265,
+            "n_studies": 3
+          }
+        },
+        "gcn_minus_mlp_mean_years": 0.32612,
+        "gcn_minus_rewired_mean_years": -0.09103
+      },
+      {
+        "dimension": "PlatformID",
+        "group": "GPL21145",
+        "array_generation": "EPIC",
+        "models": {
+          "enet": {
+            "mae_mean": 4.27202,
+            "mae_sd": 0.54923,
+            "n_samples": 109,
+            "n_studies": 6
+          },
+          "mlp_S": {
+            "mae_mean": 4.07192,
+            "mae_sd": 0.09857,
+            "n_samples": 109,
+            "n_studies": 6
+          },
+          "gcn_S": {
+            "mae_mean": 4.53116,
+            "mae_sd": 0.22958,
+            "n_samples": 109,
+            "n_studies": 6
+          },
+          "gcn_rewired_S": {
+            "mae_mean": 4.40112,
+            "mae_sd": 0.33042,
+            "n_samples": 109,
+            "n_studies": 6
+          }
+        },
+        "gcn_minus_mlp_mean_years": 0.45924,
+        "gcn_minus_rewired_mean_years": 0.13004
+      },
+      {
+        "dimension": "PlatformID",
+        "group": "GPL23976",
+        "array_generation": "EPIC",
+        "models": {
+          "enet": {
+            "mae_mean": 5.6364,
+            "mae_sd": 1.65976,
+            "n_samples": 58,
+            "n_studies": 2
+          },
+          "mlp_S": {
+            "mae_mean": 4.82879,
+            "mae_sd": 0.98498,
+            "n_samples": 58,
+            "n_studies": 2
+          },
+          "gcn_S": {
+            "mae_mean": 6.02045,
+            "mae_sd": 0.42795,
+            "n_samples": 58,
+            "n_studies": 2
+          },
+          "gcn_rewired_S": {
+            "mae_mean": 5.25456,
+            "mae_sd": 0.77014,
+            "n_samples": 58,
+            "n_studies": 2
+          }
+        },
+        "gcn_minus_mlp_mean_years": 1.19166,
+        "gcn_minus_rewired_mean_years": 0.76589
+      },
+      {
+        "dimension": "PlatformID",
+        "group": "GPL8490",
+        "array_generation": "27K",
+        "models": {
+          "enet": {
+            "mae_mean": 13.78708,
+            "mae_sd": 0.34099,
+            "n_samples": 103,
+            "n_studies": 2
+          },
+          "mlp_S": {
+            "mae_mean": 13.47403,
+            "mae_sd": 0.22499,
+            "n_samples": 103,
+            "n_studies": 2
+          },
+          "gcn_S": {
+            "mae_mean": 13.49957,
+            "mae_sd": 0.33089,
+            "n_samples": 103,
+            "n_studies": 2
+          },
+          "gcn_rewired_S": {
+            "mae_mean": 13.72159,
+            "mae_sd": 0.36648,
+            "n_samples": 103,
+            "n_studies": 2
+          }
+        },
+        "gcn_minus_mlp_mean_years": 0.02554,
+        "gcn_minus_rewired_mean_years": -0.22202
+      }
+    ],
+    "gcn_higher_than_mlp_groups": 8,
+    "total_overlapping_age_platform_groups": 9,
+    "groups_are_independent": false,
+    "real_minus_rewired_range_years": [
+      -0.26088,
+      0.76589
+    ],
+    "absolute_platform_ranges": {
+      "450K_or_EPIC": {
+        "models": [
+          "enet",
+          "mlp_S",
+          "gcn_S"
+        ],
+        "minimum": {
+          "group": "GPL16304",
+          "model": "enet",
+          "mae_mean": 3.77228,
+          "mae_sd": 0.33569,
+          "n_samples": 265,
+          "n_studies": 3
+        },
+        "maximum": {
+          "group": "GPL23976",
+          "model": "gcn_S",
+          "mae_mean": 6.02045,
+          "mae_sd": 0.42795,
+          "n_samples": 58,
+          "n_studies": 2
+        }
+      },
+      "27K": {
+        "models": [
+          "enet",
+          "mlp_S",
+          "gcn_S"
+        ],
+        "minimum": {
+          "group": "GPL8490",
+          "model": "mlp_S",
+          "mae_mean": 13.47403,
+          "mae_sd": 0.22499,
+          "n_samples": 103,
+          "n_studies": 2
+        },
+        "maximum": {
+          "group": "GPL8490",
+          "model": "enet",
+          "mae_mean": 13.78708,
+          "mae_sd": 0.34099,
+          "n_samples": 103,
+          "n_studies": 2
+        }
+      }
+    },
+    "historical_enrichment": {
+      "row_count": 540,
+      "gene_sets": [
+        "cellage",
+        "genage"
+      ],
+      "q_column": "q_bh_all",
+      "all_q_equal_one": true,
+      "rankings_and_annotations_reused": true,
+      "distinct_from_track4_180_tests": true,
+      "track4_180_tests_not_added_to_this_audit": true
+    },
+    "scope_notes": [
+      "These nine groups overlap: each person contributes to an age group and a platform group. Eight of nine is descriptive, not nine independent replications.",
+      "mae_sd is each model MAE's sample SD across three fitting seeds; it is not the SD of a paired model gap. No paired-gap SD or significance is asserted.",
+      "The 3.77\u20136.02 and approximately13.5\u201313.8 ranges are for ElasticNet, MLP and real GCN only, not all standalone graph controls.",
+      "GPL8490 has103 samples, while GPL23976 has58; do not call <20 and GPL8490 the two smallest groups.",
+      "These platform-pooled errors do not prove mean imputation caused the platform difference or that a particular imputer is required.",
+      "All corrected historical q values equal1.0; this does not establish biological absence."
+    ],
+    "suggested_subgroup_wording": "Across the four age bands and five platforms, the real GCN had higher subgroup-pooled mean MAE than the MLP in eight of nine groups. Their mean gap was 0.22 years at ages 20\u201340, 0.43 at 40\u201360 and 0.72 at 60+, but only \u22120.01 under 20 (n = 41) and +0.03 on 27K (n = 103). For ElasticNet, MLP and real GCN, platform-pooled MAE ranged from 3.77\u20136.02 years on 450K/EPIC to about 13.5\u201313.8 on mean-filled 27K. The real-versus-rewired gap changed direction across groups (\u22120.26 to +0.77 years). These are descriptive comparisons of means across three fitting seeds; the reported per-model SDs describe fitting variation, not uncertainty in a paired gap or a subgroup-effect test.",
+    "suggested_enrichment_wording": "Across all 540 jointly Benjamini\u2013Hochberg-corrected GenAge and CellAge tests on those saved rankings, we found no significant enrichment among top-attributed genes (all q = 1.0). This null result does not show that aging biology is absent."
+  },
+  "scope": "Existing CSVs only; gaps compare three-seed subgroup-pooled means, not paired-gap SDs or independent subgroup tests. Historical P9 enrichment reuses saved rankings. No new model fits, GPU experiments, result changes or Medium publication."
+}

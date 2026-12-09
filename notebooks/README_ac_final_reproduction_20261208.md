@@ -6,12 +6,14 @@ comparison and saved-result replay. There is no runner-selection menu. The only
 form control is **`START_FULL_TRAINING=False`**, a checkbox in the final cell;
 that cell clearly prints **OFF** while it is unchecked.
 
-The [shared Colab link](https://colab.research.google.com/drive/1mZN7dQrcYTFulIE5WSgTJLtsVahThw7I)
+The [shared Colab link](https://colab.research.google.com/drive/1pNmT0EARobpF7h2VfuGbyPLo8N2OJAwn)
 and configured [Drive bundle](https://drive.google.com/file/d/1zKw2WSNLutovp6ITyw9vd9I5ZOJKbVAt/view?usp=sharing)
 provide the delivery route without private GitHub access, credentials or a personal
-Drive mount. **The simplified workflow has passed three fresh local CPU checks;
-a new Google Colab run is pending.** The previous saved Colab run described below
-belongs to the earlier notebook version.
+Drive mount. **The current simplified workflow completed all 15 ordinary code
+cells on Colab CUDA in 155.5 seconds after runtime imports.** The saved notebook
+has 28 cells and no runner-selection menu. Its optional final checkbox is enabled;
+only a full-training start message is saved, so full-training completion is unverified.
+The delivered notebook keeps that checkbox OFF by default.
 
 ## What the normal run attempts
 
@@ -115,7 +117,18 @@ completed units are skipped only after their atomic DONE records and hashes pass
 verification; interrupted units restart in a fresh attempt. There is no epoch-level
 resume. See the [full-training guide](../reports/final/colab_full_training_guide_ac_20261208.md).
 
-## Current local verification and historical Colab evidence
+## Current verification and historical Colab evidence
+
+The [current saved Colab receipt](../reports/final/reproduction_checks/shared_colab_simple_flow.json)
+records successful completion of all 15 ordinary code cells without saved errors:
+three frozen-class live fits, two references, all 35 exact CSV checks, six research
+tables and two regenerated research figures in **155.5 seconds after runtime
+imports**. A separate validation-curve plot is also saved.
+
+The first 27 cell sources match the delivered notebook. The sole source difference
+is `START_FULL_TRAINING=True` in the last optional cell, whose only saved output is
+the Track 3, seed 0, fold 0 start message. It has no completion metadata or receipt;
+this upload verifies the ordinary workflow, not completion of optional full training.
 
 The [simplified-workflow receipt](../reports/final/reproduction_checks/notebook_simple_flow.json)
 pins the final source and three fresh local CPU-kernel checks:
@@ -134,16 +147,17 @@ focused download-classification cases also passed, including incomplete-transfer
 handling while pin, archive and audit failures remain hard. Full research training
 stayed OFF, all kernels shut down, and the source notebook was unchanged.
 
-These are local checks, not Google Colab timing guarantees. **The current workflow
-still needs a saved Google Colab run.**
+These are local checks, not Google Colab timing guarantees. The saved Colab run
+above separately verifies the current ordinary workflow; injected failure/retry
+behavior is covered by the local checks.
 
 The **previous notebook version** completed all 16 code cells in the saved user-run
 Google Colab on CUDA in **132.2 seconds after runtime imports**. Its outputs include
 three neural fits, two references, all 35 exact CSV checks, six research tables and
 two regenerated figures. The [saved Colab receipt](../reports/final/reproduction_checks/shared_colab_final_success.json)
 pins that version and its outputs. It does **not** verify the new single-checkbox
-workflow, download fallback or retry handling. The local checks above verify those
-changes separately; a new Google Colab run has not yet been recorded.
+workflow, download fallback or retry handling. The current saved-run receipt and
+local checks above provide that newer, separately scoped evidence.
 
 Earlier evidence is preserved separately:
 

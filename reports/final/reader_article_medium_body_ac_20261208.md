@@ -1,6 +1,6 @@
 By Anna Chukaeva, Taehwan (Leonardo) Kim, and Zhiyun Ren as part of the Stanford CS224W course project.
 
-An epigenetic clock predicts a person's age from DNA methylation measurements. Could a graph help it use relationships between those measurements? Our experiments give a conditional answer: real connections help some methods when measurements are missing, but strong nongraph methods still have lower mean age errors in those comparisons. The useful distinction is between **helping a particular model** and **outperforming the alternatives**. We build a graph clock, show how to test its connections, and follow that distinction through the results. Reproduce the results in [Colab](https://colab.research.google.com/drive/1mZN7dQrcYTFulIE5WSgTJLtsVahThw7I).
+An epigenetic clock predicts a person's age from DNA methylation measurements. Could a graph help it use relationships between those measurements? Our experiments give a conditional answer: real connections help some methods when measurements are missing, but strong nongraph methods still have lower mean age errors in those comparisons. The useful distinction is between **helping a particular model** and **outperforming the alternatives**. We build a graph clock, show how to test its connections, and follow that distinction through the results. Reproduce the results in [Colab](https://colab.research.google.com/drive/1pNmT0EARobpF7h2VfuGbyPLo8N2OJAwn).
 
 The notebook offers a small public-data live fit, saved-result replay, and selected full GPU training for the tuning and five-rotation experiments.
 
@@ -269,11 +269,15 @@ The native 27K check covers only **103 eligible samples from two studies**. Thro
 
 **Figure 10. All 13 native-platform imputers.** Dots and bars show fitting seeds and their SD.
 
-**Performance across subsets.** For the final-fit ElasticNet, healthy-control MAE ranged from **4.79 ± 0.53 to 6.66 ± 0.58 years across all four age bands**, and from **3.77 ± 0.34 to 13.79 ± 0.34 across all five platforms**. These are subgroup-pooled means ± SD across three fitting seeds, distinct from the headline study-equal MAE.
+**Performance across subsets.** For the final-fit ElasticNet, healthy-control MAE ranged from **4.79 ± 0.53 to 6.66 ± 0.58 years across all four age bands**, and from **3.77 ± 0.34 to 13.79 ± 0.34 across all five platforms**. These are subgroup-pooled means ± SD across three fitting seeds, distinct from the headline study-equal MAE. The comparisons below describe differences between three-seed means, not tests of subgroup effects.
+
+The real GCN had higher mean error than the MLP in **eight of the nine overlapping age/platform subgroups**. The GCN–MLP gap increased from **+0.22 years at ages 20–40** to **+0.43 at 40–60** and **+0.72 at 60+**. It was within 0.03 years under age 20 (**−0.01**, 41 samples) and on mean-filled 27K arrays (**+0.03**, GPL8490, 103 samples). The real-GCN minus rewired-GCN gap varied in direction, from **−0.26 to +0.77 years** across these subgroups.
+
+The absolute error scale also matters: across ElasticNet, MLP and real GCN, subgroup mean MAE was **3.77–6.02 years on 450K/EPIC arrays**, versus **about 13.5–13.8 years on mean-filled 27K arrays**. These platform groups contain different samples, so this comparison does not isolate a platform effect.
 
 **Exploratory explanation checks.** Earlier analyses sliced performance by age, platform and tissue, and used Integrated Gradients for CpG attribution; all 15 RGCN GNNExplainer attempts failed. These summaries reuse saved explanations without regenerating checkpoints or rankings. Attribution does not establish causality, and enrichment in a graph-defining gene set would not be independent validation. These historical checks are separate from the final benchmark, and a separate age-acceleration analysis addresses another endpoint.
 
-In those historical GenAge/CellAge checks, all **540 jointly Benjamini–Hochberg-corrected tests had q = 1.0**. The count-to-probability calculations were reproduced, while gene rankings, annotation mappings and screened gene universes remained source inputs. This does not establish biological absence.
+Across all **540 GenAge and CellAge tests on those saved rankings**, we found no significant enrichment among top-attributed genes after joint Benjamini–Hochberg correction (**all q = 1.0**). This null result does not show that aging biology is absent.
 
 ## What we learned
 
