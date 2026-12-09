@@ -5,6 +5,7 @@ import numpy as np
 import torch
 sys.path.insert(0, str(Path(__file__).parent))
 import ri_continuous_zr as runner
+from ri_graph_zr import GraphClock
 
 
 def main():
@@ -14,7 +15,12 @@ def main():
     torch.manual_seed(12)
     c=dict(x_fit=torch.randn(64,12),x_va=torch.randn(24,12),y_fit=torch.randn(64),
            mean=0.,sd=1.,age_va=np.full(24,30.),cohorts_va=np.repeat(['a','b'],12))
-    for kind in ['mlp','tabm']:
+    original_factory=runner.make_model
+    for kind in ['mlp','tabm','gnn']:
+        runner.make_model=original_factory
+        if kind=='gnn':
+            edge=torch.tensor([[0,1,1,2],[1,0,2,1]],dtype=torch.long)
+            runner.make_model=lambda n,cfg:GraphClock(n,edge)
         cfg=dict(kind=kind,width=16,k=4,lr=.001,wd=.0001,loss='mse')
         with tempfile.TemporaryDirectory() as tmp:
             base=Path(tmp)
