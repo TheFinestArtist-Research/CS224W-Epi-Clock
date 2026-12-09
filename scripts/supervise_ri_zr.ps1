@@ -42,10 +42,10 @@ try {
             @{ Script='ri01b_convergence_zr.py'; Extra=@('--shards','6','--shard-index','4'); Marker='--shard-index 4'; CompleteFile='ri01b_results.json' },
             @{ Script='ri01b_convergence_zr.py'; Extra=@('--shards','6','--shard-index','5'); Marker='--shard-index 5'; CompleteFile='ri01b_results.json' },
             @{ Script='ri18b_embeddings_zr.py'; Extra=@(); Marker=''; CompleteFile='ri18b_results.json' },
-            @{ Script='ri09d_prepare_zr.py'; Extra=@('--shards','4','--shard-index','0'); Marker='--shard-index 0'; CompleteFile='ri09d_prepared.json' },
-            @{ Script='ri09d_prepare_zr.py'; Extra=@('--shards','4','--shard-index','1'); Marker='--shard-index 1'; CompleteFile='ri09d_prepared.json' },
-            @{ Script='ri09d_prepare_zr.py'; Extra=@('--shards','4','--shard-index','2'); Marker='--shard-index 2'; CompleteFile='ri09d_prepared.json' },
-            @{ Script='ri09d_prepare_zr.py'; Extra=@('--shards','4','--shard-index','3'); Marker='--shard-index 3'; CompleteFile='ri09d_prepared.json' },
+            @{ Script='ri09d_prepare_zr.py'; Extra=@('--shards','4','--shard-index','0'); Marker='--shard-index 0'; CompleteFile='ri09d_prepared.json'; ShardCount=4; ShardIndex=0 },
+            @{ Script='ri09d_prepare_zr.py'; Extra=@('--shards','4','--shard-index','1'); Marker='--shard-index 1'; CompleteFile='ri09d_prepared.json'; ShardCount=4; ShardIndex=1 },
+            @{ Script='ri09d_prepare_zr.py'; Extra=@('--shards','4','--shard-index','2'); Marker='--shard-index 2'; CompleteFile='ri09d_prepared.json'; ShardCount=4; ShardIndex=2 },
+            @{ Script='ri09d_prepare_zr.py'; Extra=@('--shards','4','--shard-index','3'); Marker='--shard-index 3'; CompleteFile='ri09d_prepared.json'; ShardCount=4; ShardIndex=3 },
             @{ Script='ri09d_parent_zr.py'; Extra=@('--shards','2','--shard-index','0','--wait-for-ri16'); Marker='--shard-index 0'; CompleteFile='ri09d_parent_complete.json' },
             @{ Script='ri09d_parent_zr.py'; Extra=@('--shards','2','--shard-index','1','--wait-for-ri16'); Marker='--shard-index 1'; CompleteFile='ri09d_parent_complete.json' },
             @{ Script='ri16b_ple_rotations_zr.py'; Extra=@(); Marker=''; CompleteFile='ri16b_results.json' },
@@ -59,6 +59,7 @@ try {
                 $resultManifest = Get-Content -LiteralPath (Join-Path $Run 'manifest.json') -Raw | ConvertFrom-Json
                 $resultsComplete = $true
                 for ($resultUnit = 0; $resultUnit -lt $resultManifest.units; $resultUnit++) {
+                    if ($job.ShardCount -and (($resultUnit % [int]$job.ShardCount) -ne [int]$job.ShardIndex)) { continue }
                     $resultSeed = [int][Math]::Floor($resultUnit / 5)
                     $resultFold = $resultUnit % 5
                     if (-not (Test-Path -LiteralPath (Join-Path $Run "s${resultSeed}_f${resultFold}\$($job.CompleteFile)"))) { $resultsComplete = $false }
