@@ -19,10 +19,23 @@ import tabm
 
 
 def atomic(obj, path):
-    """Replace a checkpoint only after a complete write."""
-    tmp = path.with_suffix(path.suffix + '.tmp')
+    """Publish a complete checkpoint, retrying transient Windows destination locks."""
+    tmp = path.with_name(path.name + f'.{os.getpid()}.tmp')
     torch.save(obj, tmp)
-    os.replace(tmp, path)
+    for attempt in range(16):
+        try:
+            os.replace(tmp, path)
+            if attempt:
+                print(json.dumps(dict(status='checkpoint_replace_recovered',path=str(path),
+                                      retries=attempt)),file=sys.stderr,flush=True)
+            return
+        except PermissionError:
+            if attempt==15:
+                raise  # Keep the previous checkpoint and complete candidate for diagnosis.
+            if attempt==0:
+                print(json.dumps(dict(status='checkpoint_replace_retry',path=str(path),
+                                      max_attempts=16)),file=sys.stderr,flush=True)
+            time.sleep(min(.01*2**attempt,.2))
 
 
 def install_once(obj, path):
