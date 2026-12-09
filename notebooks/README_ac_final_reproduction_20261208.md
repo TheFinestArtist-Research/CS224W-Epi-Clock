@@ -125,7 +125,7 @@ failures, a deliberately poisoned cache, and no cache creation with ordinary
 Python bytecode behavior enabled. The model source, settings and all other cells
 are unchanged; the full fit/replay was not repeated for this loader-only change.
 
-The final configured notebook, SHA-256
+The configured notebook before the setup-text cleanup, SHA-256
 `606f931804650079d3ae8f13da07e84cb7ee5159916e5e8ab3a33492113f3ff0`, then passed an
 unchanged fresh Linux-kernel run using the **real shared Google Drive file** in
 **83.46 seconds**. It verified the 143,075,437-byte ZIP, trained all three clocks
@@ -134,8 +134,32 @@ No network client was replaced, no execution-copy settings were overridden, and 
 GitHub credentials, cookies or personal Drive mount were used. The kernel shut down.
 
 The short-run target is not a guarantee for Google Colab cold starts, networks or
-hardware. **Actual Google Colab execution remains unverified.** Real Drive access
-and the complete local workflow are now verified.
+hardware. The user's shared Colab now records a successful Drive download and all
+three live clock fits. Its saved-result replay passed both Track 4 audits, then
+stopped when the strict audit-record comparison found different pandas/SciPy
+versions and floating-point residuals. The original numerical tolerances passed;
+a complete successful Colab run remains to be verified. The default link is
+already configured; no link-entry step remains.
+
+The current revision removes obsolete setup prose and the Drive-link/source form
+fields while preserving the mode selector. Replay subprocess failures now print
+their underlying diagnostic output in the notebook. Replay probes its child
+interpreter and, when needed in Colab, installs NumPy 2.4.6, pandas 2.3.3 and
+SciPy 1.17.1 into a fresh scratch directory used only by that child. It verifies
+both the imported versions and their locations. Existing kernel packages are
+unchanged, and all original audit tolerances and exact CSV checks remain intact.
+The setup-only AST comparison, four focused error-output checks and seven replay
+dependency checks are recorded separately from the earlier complete execution.
+
+The exact replay helper subsequently passed a fresh local **Python 3.13.13**
+kernel using those pinned versions: all 35 CSVs matched byte for byte in **65.82
+seconds**, immutable inputs stayed unchanged and the kernel exited. A separate
+execution of the actual notebook dependency-preparation function installed the
+real binary wheels in **15.99 seconds**, with the parent retaining Colab's
+original pandas 2.2.3 and SciPy 1.16.3. These checks validate the compatibility fix
+locally; they do not claim a successful rerun in the user's Google Colab session.
+Cold-start installation adds to runtime, so the short-run target remains a target.
+
 
 The exact original research notebook remains archived separately for inspection,
 SHA-256 `494a4991c140ccc8558f06f4c4a57faa723f51e85bc917f062d66e47ced4495c`; it is not a

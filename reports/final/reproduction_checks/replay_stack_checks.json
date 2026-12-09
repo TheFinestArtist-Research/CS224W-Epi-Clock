@@ -1,0 +1,62 @@
+{
+  "status": "passed",
+  "notebook_sha256": "1f5ea6a9fc0c3094a8200f0556002d5fa55ecbc2fe7414c014ea92698cd5cc3b",
+  "only_changed_cell": "saved-replay-bootstrap",
+  "existing_scientific_helpers_assets_commands_and_checks_unchanged": true,
+  "parent_environment_unchanged": true,
+  "scope": "No research or GPU execution. Real tiny child import/version probes; installer mocked in mismatch cases. Actual installed scientific stack checked in project Python without modification.",
+  "cases": [
+    {
+      "case": "matching",
+      "passed": true,
+      "real_child_probes": 1,
+      "mock_install_calls": 0,
+      "expected_error": null
+    },
+    {
+      "case": "mismatch_colab",
+      "passed": true,
+      "real_child_probes": 2,
+      "mock_install_calls": 1,
+      "expected_error": null
+    },
+    {
+      "case": "mismatch_local",
+      "passed": true,
+      "real_child_probes": 1,
+      "mock_install_calls": 0,
+      "expected_error": "The saved-result replay needs a prepared environment with: numpy==2.4.6, pandas==2.3.3, scipy==1.17.1"
+    },
+    {
+      "case": "pip_failure",
+      "passed": true,
+      "real_child_probes": 1,
+      "mock_install_calls": 1,
+      "expected_error": "Could not prepare the isolated replay dependencies:\ncontrolled wheel failure"
+    },
+    {
+      "case": "wrong_wheels",
+      "passed": true,
+      "real_child_probes": 2,
+      "mock_install_calls": 1,
+      "expected_error": "The isolated replay dependencies do not match the audited versions"
+    },
+    {
+      "case": "outside_layer",
+      "passed": true,
+      "real_child_probes": 2,
+      "mock_install_calls": 1,
+      "expected_error": "A replay dependency was imported outside the isolated directory"
+    },
+    {
+      "case": "actual_project_interpreter_matches_without_install",
+      "passed": true,
+      "interpreter": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/.venv/bin/python",
+      "required_versions": {
+        "numpy": "2.4.6",
+        "pandas": "2.3.3",
+        "scipy": "1.17.1"
+      }
+    }
+  ]
+}

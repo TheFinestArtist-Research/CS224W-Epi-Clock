@@ -5,7 +5,7 @@ By Anna Chukaeva, Taehwan (Leonardo) Kim, and Zhiyun Ren as part of the Stanford
 <!-- T01; sources R01 R02 R37 -->
 An epigenetic clock predicts a person's age from DNA methylation measurements. Could a graph help it use relationships between those measurements? Our experiments give a conditional answer: real connections help some methods when measurements are missing, but strong nongraph methods still have lower mean age errors in those comparisons. The useful distinction is between **helping a particular model** and **outperforming the alternatives**. We will build a graph clock, explain how to test its connections, and follow that distinction through the results.
 
-The [tutorial notebook in Colab](https://colab.research.google.com/github/TheFinestArtist-Research/CS224W-Epi-Clock/blob/ac/final-gpu-push/notebooks/ac_final_reproduction_20261208.ipynb) offers a small public-data teaching fit, saved-result replay, and selected full GPU training for the tuning and five-rotation experiments. Repository access is required. The [complete report and tables](reviewer_guide_ac_20261208.md) retain every comparison.
+The [tutorial notebook in Colab](https://colab.research.google.com/drive/1RfVzIFRP0OfIGpByB5IFtDIHse1fz4_i) offers a small public-data teaching fit, saved-result replay, and selected full GPU training for the tuning and five-rotation experiments. The [complete report and tables](reviewer_guide_ac_20261208.md) retain every comparison.
 
 ![On the benchmark, ElasticNet and the MLP have lower mean age errors than the real-graph GCN.](track4_publication_panels_ac_20261208/hc_study_equal_mae_standalone.png)
 

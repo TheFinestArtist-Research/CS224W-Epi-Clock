@@ -1,0 +1,12 @@
+{
+  "command": "PATH=/tmp/cs224w-push-tools.C7nMAm/extracted/usr/bin:$PATH MKL_CBWR=COMPATIBLE .venv/bin/python -m pytest -m 'not thirdparty and not needs_data and not gpu' -q",
+  "exit_code": 0,
+  "passed": 601,
+  "skipped": 1,
+  "deselected": 42,
+  "warnings": 41,
+  "subtests_passed": 8,
+  "seconds": 368.3,
+  "notebook_sha256": "1f5ea6a9fc0c3094a8200f0556002d5fa55ecbc2fe7414c014ea92698cd5cc3b",
+  "scope": "Required repository CPU regression subset, separate from actual Python3.13 replay and dependency-installer checks."
+}

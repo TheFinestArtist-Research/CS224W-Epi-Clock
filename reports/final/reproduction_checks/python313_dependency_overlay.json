@@ -1,0 +1,35 @@
+{
+  "status": "passed",
+  "python": "3.13.13 | packaged by Anaconda, Inc. | (main, Apr 14 2026, 06:19:41) [GCC 14.3.0]",
+  "notebook_sha256": "1f5ea6a9fc0c3094a8200f0556002d5fa55ecbc2fe7414c014ea92698cd5cc3b",
+  "function_ast_sha256": "8fcb516f61eb31a7243fc8342496ebb32fb03606702b93ff29ab326ad4fafe71",
+  "duration_seconds": 15.990256385412067,
+  "before_current_kernel": {
+    "numpy": "2.4.6",
+    "pandas": "2.2.3",
+    "scipy": "1.16.3"
+  },
+  "after_current_kernel": {
+    "numpy": "2.4.6",
+    "pandas": "2.2.3",
+    "scipy": "1.16.3"
+  },
+  "child_imports": {
+    "numpy": {
+      "version": "2.4.6",
+      "path": "/tmp/cs224w_overlay_validation_y9ki2cc6/replay_stack_fqf8fomg/numpy/__init__.py"
+    },
+    "pandas": {
+      "version": "2.3.3",
+      "path": "/tmp/cs224w_overlay_validation_y9ki2cc6/replay_stack_fqf8fomg/pandas/__init__.py"
+    },
+    "scipy": {
+      "version": "1.17.1",
+      "path": "/tmp/cs224w_overlay_validation_y9ki2cc6/replay_stack_fqf8fomg/scipy/__init__.py"
+    }
+  },
+  "parent_environment_unchanged": true,
+  "isolated_layer": "/tmp/cs224w_overlay_validation_y9ki2cc6/replay_stack_fqf8fomg",
+  "environment_receipt": "/tmp/cs224w_overlay_validation_y9ki2cc6/replay_stack_fqf8fomg/environment.json",
+  "scope": "Actual unmodified function, actual PyPI binary installation and Python3.13 child imports; no replay or research training repeated."
+}

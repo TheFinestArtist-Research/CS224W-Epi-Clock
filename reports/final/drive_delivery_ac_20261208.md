@@ -5,6 +5,15 @@ replay and full-training modes are options inside that notebook. Graders do not
 need access to the private GitHub repository when the notebook and its curated
 reproduction bundle are shared separately.
 
+The [shared submission notebook](https://colab.research.google.com/drive/1RfVzIFRP0OfIGpByB5IFtDIHse1fz4_i)
+is anonymously readable. Its original 28 sources matched the tested `606f9318`
+notebook before the later setup cleanup. The saved Colab run downloaded the bundle
+and fitted all three clocks; replay stopped at its strict audit-record comparison
+because pandas/SciPy versions and tiny numerical residuals differed. The local
+notebook now isolates the verified dependency versions for replay; a successful
+complete Colab rerun remains outstanding. The corrected local notebook must be
+applied through an authenticated editor; this session has read access only.
+
 ## Files to share
 
 Anna has uploaded the [verified reproduction ZIP](https://drive.google.com/file/d/1zKw2WSNLutovp6ITyw9vd9I5ZOJKbVAt/view?usp=sharing)
@@ -16,7 +25,7 @@ and how to replace the hosting location if needed; they are not remaining upload
 1. [Download the reproduction ZIP](https://github.com/TheFinestArtist-Research/CS224W-Epi-Clock/releases/download/ac-final-reproduction-20261208/cs224w_reproduction_bundle_20261208.zip) from the existing private release. This download requires Anna's repository access; the later Drive download will not.
 2. Upload that exact ZIP to a dedicated Google Drive folder. It is **143,075,437 bytes** (about 143 MB), with SHA256 `6d52f31b8d35cc8a21e9d61192d3330cc9063e005c074b0338ce9bbe19757a0b`.
 3. On the ZIP, choose **Share → General access → Anyone with the link → Viewer** and leave downloading enabled. This allows anyone holding the link to download this bundle. See [Google's file-sharing instructions](https://support.google.com/drive/answer/7166529).
-4. Copy the ZIP's **file link**, not merely the containing folder link. In the notebook, select the Drive asset source and enter that link as `DRIVE_BUNDLE_URL`.
+4. The ZIP's direct file link is already embedded in the notebook. Graders do not supply or configure it. Only a maintainer changing the hosting location would need to edit the internal constant.
 5. Upload/open [the main notebook](../../notebooks/ac_final_reproduction_20261208.ipynb) in Colab and share the notebook separately with the graders. [Colab's sharing instructions](https://research.google.com/colaboratory/faq.html) explain the Share button. A notebook share does not automatically share its external data files.
 
 The ZIP contains only these six files:
@@ -42,7 +51,7 @@ runtime using an account without access to the private repository. Confirm that
 the ZIP downloads without a GitHub token or a personal Drive mount, the replay
 produces 35 matching CSVs, and the live comparison trains successfully. The real
 Drive download and full workflow have passed in a fresh Linux kernel; actual
-Google Colab execution remains pending until this last runtime check passes.
+Google Colab replay needs a successful rerun after correcting its dependency mismatch.
 
 The private GitHub release remains available as a fallback for repository members.
 Anna performed the Drive upload and sharing. This session has no connected Drive

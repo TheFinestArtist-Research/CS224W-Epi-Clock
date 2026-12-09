@@ -1,0 +1,37 @@
+{
+  "status": "passed",
+  "scope": "Exact extracted replay wrapper only, four real tiny local Python subprocesses; no archived replay, data reads, training, GPU work, downloads, or package installation.",
+  "notebook_sha256": "889043e3761105649dc60545408406f636fc97b54df61cdffff5082fda372ce7",
+  "code_cells_changed_vs_setup_cleanup": [
+    "saved-replay-bootstrap"
+  ],
+  "research_command_and_environment_unchanged": true,
+  "receipt_checks_unchanged": true,
+  "other_bootstrap_statements_unchanged": true,
+  "cases": [
+    {
+      "case": "success",
+      "passed": true,
+      "child_returncode": 0,
+      "visible_output_chars": 289
+    },
+    {
+      "case": "child_failure",
+      "passed": true,
+      "child_returncode": 7,
+      "visible_output_chars": 259
+    },
+    {
+      "case": "empty_child_failure",
+      "passed": true,
+      "child_returncode": 9,
+      "visible_output_chars": 253
+    },
+    {
+      "case": "long_child_failure",
+      "passed": true,
+      "child_returncode": 11,
+      "visible_output_chars": 16218
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "status": "passed",
+  "scope": "Local Python3.13 compatibility and exact notebook child overlay, not actual Google Colab execution. No scientific settings, results, audit comparisons, packageinputs, or repositoryfiles changed.",
+  "python": "3.13.13",
+  "scientific_versions": {
+    "numpy": "2.4.6",
+    "pandas": "2.3.3",
+    "scipy": "1.17.1"
+  },
+  "saved_replay_seconds": 65.82384906709194,
+  "saved_replay_csvs": 35,
+  "all_csvs_byte_identical": true,
+  "all_staged_members_unchanged": true,
+  "owned_kernel_exited": true,
+  "actual_overlay_seconds": 15.990256385412067,
+  "current_kernel_versions_unchanged": true,
+  "manifested_files": {
+    "compatibility_receipt.json": {
+      "bytes": 1048,
+      "sha256": "e8ebddf4d8c2b8d3d0c8097a4fdac7324564e18c7d8cab1eb72184a936796ad4"
+    },
+    "execution1/execution_receipt.json": {
+      "bytes": 24400,
+      "sha256": "2d70d8e435278c251a1f793f1564ec95339273fbef011cedf5a614d003cdc781"
+    },
+    "actual_overlay_receipt.json": {
+      "bytes": 1384,
+      "sha256": "cbf756549093e3b58de81c0a91fed50e67f89ae655b000192ab898f156973509"
+    },
+    "actual_overlay_environment.json": {
+      "bytes": 1115,
+      "sha256": "602e4e8a57049e21bbbeec77cf20b31d7885460642efc249c6c01296175eaae3"
+    },
+    "environment.json": {
+      "bytes": 429,
+      "sha256": "2cc0e7374e49d2538e2ea4cc2bf4bcb94d189cd6f0d090bda3a9820521a761e2"
+    },
+    "scientific_install_manifest.json": {
+      "bytes": 1284159,
+      "sha256": "39287360924bd23dcf1a06589bc9228b21648e6935d4219df3028f33207690b9"
+    },
+    "original_colab_stack_install_manifest.json": {
+      "bytes": 139198,
+      "sha256": "60d6b5313f7e950b58f35c8225f14dff44000c3ab8a2da182efb585b36f191da"
+    },
+    "torch_install_manifest.json": {
+      "bytes": 73957,
+      "sha256": "6f7619078b8be0bd048c25641f2f15af777f529f05844ffc40b675fb9a151df6"
+    },
+    "torch_download_manifest.json": {
+      "bytes": 437,
+      "sha256": "4bd2b22b8ba4a93e2246905f2dd1cfc047a83fdbd4814c205f0e02dda0a39ac8"
+    },
+    "run_python313_replay.py": {
+      "bytes": 2708,
+      "sha256": "0b443a27ddd1232725a25156bfe7f19c496d8b192cc0944ff6d7ac3bad51fba4"
+    },
+    "test_actual_overlay.py": {
+      "bytes": 2688,
+      "sha256": "8211ed29a6a617bef04db338416b8f8b27996d0324f15db40669a9e7fe42295b"
+    }
+  }
+}

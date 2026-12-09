@@ -1,0 +1,22 @@
+{
+  "started_at_utc": "2026-12-09T00:14:39.786405+00:00",
+  "finished_at_utc": "2026-12-09T00:15:46.869993+00:00",
+  "duration_seconds": 67.08362657902762,
+  "command": [
+    "/tmp/cs224w_colab_py313_20261208/bin/python",
+    "-B",
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/src/replay_saved_results_ac.py",
+    "--package-root",
+    "/tmp/cs224w_teaching_1mht7cwh/review_replay_y4ca7pj1/extracted/cs224w_private_reproduction",
+    "--output-dir",
+    "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_colab_compatibility_20261208/execution1"
+  ],
+  "returncode": 0,
+  "helper_sha256": "61b9447c285d95a866f95d9220003be6b02f7c84974fa9a546ac3467fd279de1",
+  "scope": "Exact saved-results replay, existing immutable inputs, isolated Python3.13 CPU environment; no research fitting, inference, GPU work, or source changes.",
+  "status": "passed_complete_relocated_fresh_jupyter_saved_result_replay",
+  "all_csvs_byte_identical": true,
+  "csv_comparisons": 35,
+  "all_staged_members_unchanged": true,
+  "owned_kernel_exited": true
+}

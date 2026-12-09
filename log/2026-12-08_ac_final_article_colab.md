@@ -81,3 +81,44 @@ Before the configured-URL follow-up push, the required CPU subset passed again:
 601 tests and 8 subtests, 1 skipped, 42 deselected, in 356.00 seconds. No scientific
 source or test tolerance changed. The notebook itself also remains exactly the
 65,106-byte file used by the successful real-Drive execution.
+
+
+## Shared Colab access and setup cleanup
+
+Recorded after the 2026-12-08 16:08:47 PST clock check. Anna shared the Colab
+notebook, then requested removal of obsolete instructions requiring a Drive URL.
+The file link was already configured. Removed that prose and the Drive/source
+form fields while retaining the mode selector. An AST comparison confirms the
+setup revision changed only comments and three diagnostic strings in code.
+A separate focused change captures replay child-process output so Colab saves
+underlying errors; four real tiny subprocess cases pass.
+
+Anonymous reads of the shared notebook verified its original 28 sources against
+`606f9318`. Later saved outputs show the real Drive download and all three clock
+fits succeeded, but the replay failed at exact Track 4 audit-record comparison.
+Anna ran a read-only diagnostic: the age audit matches; AA audit differences are
+only floating-point residuals and pandas/SciPy versions. Both audits passed their
+original tolerances. No scientific checks or result values have been relaxed.
+The session has no Google editing connector, so editable sharing alone cannot
+apply local changes to the live Colab copy.
+
+The replay now probes its actual child interpreter and isolates the previously
+verified NumPy 2.4.6, pandas 2.3.3 and SciPy 1.17.1 versions when Colab differs.
+Installation is restricted to a fresh scratch directory; current kernel imports,
+shared environments, result tolerances, frozen helper and archive pins remain
+unchanged. Seven focused environment tests pass, including package mismatch,
+installer failure, incorrect wheels and imports escaping the isolated directory.
+
+The unmodified pinned replay helper then passed under isolated local Python
+3.13.13: all 17 archived cells plus verification completed, all 35 CSVs matched
+byte for byte, all inputs remained unchanged and the kernel exited (65.82s helper
+runtime). The notebook's exact dependency function separately installed real
+binary wheels in 15.99s while retaining the parent Colab-version imports. This
+is local compatibility proof; the user-shared Colab still needs the corrected
+notebook and a saved successful rerun. No new GPU experiments were performed.
+
+Before pushing the Colab correction, the required CPU subset passed: 601 tests,
+8 subtests, 1 skipped, 42 deselected and 41 warnings, in 368.30 seconds. The
+corrected notebook is 67,191 bytes, SHA256
+`1f5ea6a9fc0c3094a8200f0556002d5fa55ecbc2fe7414c014ea92698cd5cc3b`.
+The private release preserves the previous notebook under a separate filename.

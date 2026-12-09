@@ -1,0 +1,122 @@
+{
+  "change": "Remove obsolete Drive setup instructions; retain fixed download URL, defaults, hashes and execution logic.",
+  "previous_notebook_sha256": "606f931804650079d3ae8f13da07e84cb7ee5159916e5e8ab3a33492113f3ff0",
+  "current_notebook_sha256": "4c9a13bca094e35195e8876e4d2ad304f16820843bfd2034ebe95e88e0e34415",
+  "current_notebook_bytes": 63352,
+  "changed_cells": [
+    {
+      "id": "tutorial-introduction",
+      "type": "markdown"
+    },
+    {
+      "id": "tutorial-setup-text",
+      "type": "markdown"
+    },
+    {
+      "id": "tutorial-runtime",
+      "type": "code"
+    },
+    {
+      "id": "saved-replay-bootstrap",
+      "type": "code"
+    },
+    {
+      "id": "saved-replay-introduction",
+      "type": "markdown"
+    },
+    {
+      "id": "full-training-introduction",
+      "type": "markdown"
+    }
+  ],
+  "code_ast_comparison": [
+    {
+      "id": "tutorial-runtime",
+      "diagnostic_strings_changed": 1,
+      "otherwise_identical_ast": true
+    },
+    {
+      "id": "tutorial-public-download",
+      "diagnostic_strings_changed": 0,
+      "otherwise_identical_ast": true
+    },
+    {
+      "id": "saved-replay-bootstrap",
+      "diagnostic_strings_changed": 2,
+      "otherwise_identical_ast": true
+    },
+    {
+      "id": "tutorial-load-data",
+      "diagnostic_strings_changed": 0,
+      "otherwise_identical_ast": true
+    },
+    {
+      "id": "tutorial-preprocess",
+      "diagnostic_strings_changed": 0,
+      "otherwise_identical_ast": true
+    },
+    {
+      "id": "snippet-a-graph",
+      "diagnostic_strings_changed": 0,
+      "otherwise_identical_ast": true
+    },
+    {
+      "id": "snippet-b-data",
+      "diagnostic_strings_changed": 0,
+      "otherwise_identical_ast": true
+    },
+    {
+      "id": "snippet-c-model",
+      "diagnostic_strings_changed": 0,
+      "otherwise_identical_ast": true
+    },
+    {
+      "id": "snippet-d-controls",
+      "diagnostic_strings_changed": 0,
+      "otherwise_identical_ast": true
+    },
+    {
+      "id": "submission-actual-clock-models",
+      "diagnostic_strings_changed": 0,
+      "otherwise_identical_ast": true
+    },
+    {
+      "id": "tutorial-validation-metric",
+      "diagnostic_strings_changed": 0,
+      "otherwise_identical_ast": true
+    },
+    {
+      "id": "snippet-e-training",
+      "diagnostic_strings_changed": 0,
+      "otherwise_identical_ast": true
+    },
+    {
+      "id": "tutorial-score",
+      "diagnostic_strings_changed": 0,
+      "otherwise_identical_ast": true
+    },
+    {
+      "id": "tutorial-validation-plot",
+      "diagnostic_strings_changed": 0,
+      "otherwise_identical_ast": true
+    },
+    {
+      "id": "saved-replay-execution",
+      "diagnostic_strings_changed": 0,
+      "otherwise_identical_ast": true
+    },
+    {
+      "id": "full-training-launcher",
+      "diagnostic_strings_changed": 0,
+      "otherwise_identical_ast": true
+    }
+  ],
+  "all_code_identical_except_three_error_messages": true,
+  "download_and_training_logic_unchanged": true,
+  "drive_url_form_removed": true,
+  "asset_source_form_removed": true,
+  "run_mode_selector_preserved": true,
+  "prior_real_drive_execution_receipt": "reports/final/reproduction_checks/actual_drive_execution.json",
+  "prior_execution_not_rerun_for_text_only_change": true,
+  "shared_colab_copy_updated": false
+}

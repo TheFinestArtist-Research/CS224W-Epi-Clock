@@ -1,13 +1,13 @@
 {
-  "status": "passed_actual_drive_combined_submission_fresh_local_kernel",
+  "status": "passed_local_python313_replay_and_actual_isolated_dependency_install",
   "files": {
     "notebooks/ac_final_reproduction_20261208.ipynb": {
-      "sha256": "606f931804650079d3ae8f13da07e84cb7ee5159916e5e8ab3a33492113f3ff0",
-      "bytes": 65106
+      "sha256": "1f5ea6a9fc0c3094a8200f0556002d5fa55ecbc2fe7414c014ea92698cd5cc3b",
+      "bytes": 67191
     },
     "notebooks/README_ac_final_reproduction_20261208.md": {
-      "sha256": "4d034cac4d443d4629b3a18a6edabc69ca68600a364313f49208ea41ebe78c64",
-      "bytes": 9365
+      "sha256": "754986cb044d0cc7c157f88815f04ba11c51377fafb19f911534c5a88700cd1a",
+      "bytes": 11058
     },
     "notebooks/ac_research_replay_archive_20261208.ipynb": {
       "sha256": "494a4991c140ccc8558f06f4c4a57faa723f51e85bc917f062d66e47ced4495c",
@@ -20,7 +20,7 @@
   "default_asset_source": "drive",
   "drive_bundle_url_configured": true,
   "submission_ready_for_grader": false,
-  "blocking_delivery_step": "Actual Google Colab runtime check and final course/Medium submission remain; Drive access is verified.",
+  "blocking_delivery_step": "Replace the shared Colab with this corrected notebook and save a successful full run. Prior shared run failed only audit metadata/numerical-residual matching under different pandas/SciPy versions.",
   "combined_execution_receipt": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_submission_mode_20261208/execution_submission_offline_drive/execution_receipt.json",
   "combined_local_seconds": 82.2252101348713,
   "live_fit_seconds": 0.6169430348090827,
@@ -37,15 +37,25 @@
   ],
   "saved_result_csvs_byte_identical": 35,
   "actual_drive_network_transfer": true,
-  "actual_google_colab_execution": false,
+  "actual_google_colab_execution": true,
   "new_full_gpu_research_started": false,
   "article_snippet_bodies_unchanged": true,
   "prior_drive_transport_receipt": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_drive_transport_20261208/drive_delivery_receipt.json",
   "original_archive_sha256": "494a4991c140ccc8558f06f4c4a57faa723f51e85bc917f062d66e47ced4495c",
   "loader_hardening_receipt": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_submission_mode_20261208/loader_hardening_receipt.json",
   "full_kernel_notebook_sha256": "a443a3598d9c9bb494b75599d2b2a41388cc4fd6dfa5e5fcd00273b429925309",
-  "current_notebook_sha256": "606f931804650079d3ae8f13da07e84cb7ee5159916e5e8ab3a33492113f3ff0",
+  "current_notebook_sha256": "1f5ea6a9fc0c3094a8200f0556002d5fa55ecbc2fe7414c014ea92698cd5cc3b",
   "focused_loader_tests_passed": 4,
   "actual_drive_execution_receipt": "reports/final/reproduction_checks/actual_drive_execution.json",
-  "actual_drive_combined_seconds": 83.46341635612771
+  "actual_drive_combined_seconds": 83.46341635612771,
+  "actual_google_colab_run_observed": true,
+  "actual_google_colab_complete_success": false,
+  "python313_replay_receipt": "reports/final/reproduction_checks/python313_replay_execution.json",
+  "python313_replay_seconds": 65.82384906709194,
+  "isolated_dependency_install_receipt": "reports/final/reproduction_checks/python313_dependency_overlay.json",
+  "focused_replay_environment_checks_passed": 7,
+  "focused_replay_error_output_checks_passed": 4,
+  "previous_successful_full_notebook_sha256": "606f931804650079d3ae8f13da07e84cb7ee5159916e5e8ab3a33492113f3ff0",
+  "shared_notebook_updated": false,
+  "google_colab_execution_evidence": "User-run notebook saved outputs read anonymously; incomplete failed replay before correction"
 }

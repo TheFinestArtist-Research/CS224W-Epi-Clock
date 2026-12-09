@@ -11,19 +11,29 @@ PyG examples, and interpretations connected to the course lectures. The
 ## Run the notebook
 
 **There is one notebook to submit:** `ac_final_reproduction_20261208.ipynb`.
-Its three modes are choices inside that notebook. The separately named research
+Its four modes are choices inside that notebook. The separately named research
 archive preserves the old audit workflow and is not a second submission notebook.
 
-Open the [Colab notebook](https://colab.research.google.com/github/TheFinestArtist-Research/CS224W-Epi-Clock/blob/ac/final-gpu-push/notebooks/ac_final_reproduction_20261208.ipynb)
+Open the [shared Colab notebook](https://colab.research.google.com/drive/1RfVzIFRP0OfIGpByB5IFtDIHse1fz4_i)
 or [download its source](../../notebooks/ac_final_reproduction_20261208.ipynb).
-The repository is private; readers need repository access to open the GitHub-backed
-Colab link. A downloaded notebook can also be uploaded to Colab. Its default public-data
-quick lesson does not need a GitHub token.
+The shared notebook is readable without repository or Drive account credentials,
+and its original 28 cells matched the tested `606f9318` notebook at the first
+[access check](reproduction_checks/shared_colab_access.json). The repository copy
+now has simpler setup instructions and improved replay error output; replacing
+the shared copy requires an authenticated Colab/Drive editor. Its default submission mode and standalone quick lesson
+do not need a GitHub token.
 
 For grading without repository access, share the notebook through Colab and the
 curated reproduction ZIP through Google Drive. The [Drive delivery guide](drive_delivery_ac_20261208.md)
 provides the shared ZIP and sharing instructions. The real anonymous Drive download
-and complete local workflow are verified; the Google Colab runtime check remains.
+and complete local workflow are verified. The saved Colab run completed the live
+fits but stopped at the final replay audit-record comparison; its package-version
+mismatch is documented in the [runtime check](reproduction_checks/shared_colab_execution.json). The
+current notebook isolates the verified scientific dependency versions for replay
+without changing the existing kernel or relaxing result checks. Its
+[Python 3.13 replay check](reproduction_checks/python313_compatibility.json)
+reproduced all 35 CSVs exactly, and the real dependency installer preserved the
+parent environment. A successful rerun in Google Colab remains to be saved.
 
 | Runner selection | What it does |
 |---|---|
@@ -41,7 +51,7 @@ inputs and are explicitly unavailable in this launcher.
 The [notebook README](../../notebooks/README_ac_final_reproduction_20261208.md)
 records the current validation results and environment requirements. A fresh Linux
 Jupyter execution is distinct from an actual Google Colab execution; the latter
-has not yet been verified. Full-grid training has not been repeated on a Colab T4.
+has not yet completed successfully. Full-grid training has not been repeated on a Colab T4.
 
 ## Complete comparisons
 
@@ -95,7 +105,7 @@ the manifest and model-module hashes before compiling those exact bytes; its nar
 regression checks are recorded separately from the earlier complete execution.
 The [current delivery receipt](reproduction_checks/notebook_delivery.json) records
 the final hashes and exact scope of these checks.
-The final notebook then passed with the **real shared Drive file in 83.46 seconds**,
+The configured `606f9318` notebook passed with the **real shared Drive file in 83.46 seconds**,
 without execution-copy overrides or a substituted network client. The downloaded
 ZIP matched its pinned size/hash, three actual clock fits completed, all 35 CSVs
 matched exactly, and package inputs remained unchanged. The [real-Drive execution

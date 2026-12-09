@@ -1,0 +1,155 @@
+{
+  "checked_at_utc": "2026-12-09T00:08:34.692053+00:00",
+  "url": "https://colab.research.google.com/drive/1RfVzIFRP0OfIGpByB5IFtDIHse1fz4_i",
+  "anonymous_download": true,
+  "download_bytes": 141267,
+  "download_sha256": "534ae188db2b690d376f70c3adc1384ba30a89cb9cba85b70b069a2b0e2a1517",
+  "baseline_commit": "f58196f3cbd480c258bcdc36fdb0c3c23f3711c3",
+  "baseline_notebook_sha256": "606f931804650079d3ae8f13da07e84cb7ee5159916e5e8ab3a33492113f3ff0",
+  "cell_count": 28,
+  "sources_match": true,
+  "executed_code_cells": 15,
+  "code_cell_count": 16,
+  "errors": [
+    {
+      "ename": "CalledProcessError",
+      "evalue": "Command '['/usr/bin/python3', '-B', '/tmp/cs224w_teaching_6jhsek7k/drive_bundle_lel6kxnj/verified_assets/replay_saved_results_ac.py', '--package-root', '/tmp/cs224w_teaching_6jhsek7k/review_replay_dw5degtp/extracted/cs224w_private_reproduction', '--output-dir', '/tmp/cs224w_teaching_6jhsek7k/review_replay_dw5degtp/saved_research_replay_1796774722817524517']' returned non-zero exit status 1."
+    }
+  ],
+  "code_cell_status": [
+    {
+      "index": 2,
+      "id": "tutorial-runtime",
+      "execution_count": 1,
+      "output_count": 2,
+      "errors": [],
+      "text_tail": "Mode: submission | Device: cuda | PyTorch: 2.14.1+cu130 | outputs: /tmp/cs224w_teaching_6jhsek7k\n\n/usr/local/lib/python3.13/dist-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.\n  warnings.warn(\n"
+    },
+    {
+      "index": 4,
+      "id": "tutorial-public-download",
+      "execution_count": 2,
+      "output_count": 1,
+      "errors": [],
+      "text_tail": "Verified public download: 251.15722 MB\n"
+    },
+    {
+      "index": 5,
+      "id": "saved-replay-bootstrap",
+      "execution_count": 3,
+      "output_count": 1,
+      "errors": [],
+      "text_tail": "Downloading the pinned reproduction bundle from Drive (about 143 MB).\nVerified submission assets; the complete saved-result replay runs after the live mini-fit.\n"
+    },
+    {
+      "index": 6,
+      "id": "tutorial-load-data",
+      "execution_count": 4,
+      "output_count": 1,
+      "errors": [],
+      "text_tail": "role        DatasetID\nfit         GSE120307    20\n            GSE40005     12\n            GSE67490     36\ntest        GSE145254    12\nvalidation  GSE65638     16\n            GSE78743     16\n"
+    },
+    {
+      "index": 8,
+      "id": "tutorial-preprocess",
+      "execution_count": 5,
+      "output_count": 1,
+      "errors": [],
+      "text_tail": "Fitting matrix: (68, 64) | selected CpGs: 64\n"
+    },
+    {
+      "index": 10,
+      "id": "snippet-a-graph",
+      "execution_count": 6,
+      "output_count": 1,
+      "errors": [],
+      "text_tail": "edge_index: (2, 970) | mean degree: 15.15625\n"
+    },
+    {
+      "index": 11,
+      "id": "snippet-b-data",
+      "execution_count": 7,
+      "output_count": 1,
+      "errors": [],
+      "text_tail": "Data(x=[64, 1], edge_index=[2, 970], y=[1], num_nodes=64)\nNode feature shape: (64, 1) | graph-level age shape: (1,)\n"
+    },
+    {
+      "index": 13,
+      "id": "snippet-c-model",
+      "execution_count": 8,
+      "output_count": 1,
+      "errors": [],
+      "text_tail": "Four people -> prediction shape: (4,)\n"
+    },
+    {
+      "index": 15,
+      "id": "snippet-d-controls",
+      "execution_count": 9,
+      "output_count": 1,
+      "errors": [],
+      "text_tail": "{'real': 485, 'rewired': 485, 'ER': 489, 'empty': 0} undirected edges\nDegree preservation checked; each topology has a fresh model.\n"
+    },
+    {
+      "index": 16,
+      "id": "submission-actual-clock-models",
+      "execution_count": 10,
+      "output_count": 1,
+      "errors": [],
+      "text_tail": "Live mini-fit uses actual frozen classes: {'GNNClock (real)': 'GNNClock', 'GNNClock (rewired)': 'GNNClock', 'MLPClock': 'MLPClock'}\nSame 64 CpGs, fitting/validation/test studies, seed and fixed training budget; teaching output only.\n"
+    },
+    {
+      "index": 18,
+      "id": "tutorial-validation-metric",
+      "execution_count": 11,
+      "output_count": 1,
+      "errors": [],
+      "text_tail": "Validation studies: ['GSE65638', 'GSE78743']\n"
+    },
+    {
+      "index": 19,
+      "id": "snippet-e-training",
+      "execution_count": 12,
+      "output_count": 1,
+      "errors": [],
+      "text_tail": "Completed training epochs: {'GNNClock (real)': 11, 'GNNClock (rewired)': 12, 'MLPClock': 12}\n"
+    },
+    {
+      "index": 21,
+      "id": "tutorial-score",
+      "execution_count": 13,
+      "output_count": 1,
+      "errors": [],
+      "text_tail": "TEACHING OUTPUT ONLY \u2014 one seed, one held-out study, excluded from article results\n   model_condition  held_out_study_mae_years  epochs_run  selected_epoch\n   GNNClock (real)                 34.039465          11               3\nGNNClock (rewired)                 44.412029          12               4\n          MLPClock                 30.619381          12               4\nElapsed including public download: 42.6 seconds\n"
+    },
+    {
+      "index": 22,
+      "id": "tutorial-validation-plot",
+      "execution_count": 14,
+      "output_count": 1,
+      "errors": [],
+      "text_tail": "<Figure size 700x350 with 1 Axes>"
+    },
+    {
+      "index": 24,
+      "id": "saved-replay-execution",
+      "execution_count": 15,
+      "output_count": 1,
+      "errors": [
+        {
+          "ename": "CalledProcessError",
+          "evalue": "Command '['/usr/bin/python3', '-B', '/tmp/cs224w_teaching_6jhsek7k/drive_bundle_lel6kxnj/verified_assets/replay_saved_results_ac.py', '--package-root', '/tmp/cs224w_teaching_6jhsek7k/review_replay_dw5degtp/extracted/cs224w_private_reproduction', '--output-dir', '/tmp/cs224w_teaching_6jhsek7k/review_replay_dw5degtp/saved_research_replay_1796774722817524517']' returned non-zero exit status 1."
+        }
+      ],
+      "text_tail": ""
+    },
+    {
+      "index": 26,
+      "id": "full-training-launcher",
+      "execution_count": null,
+      "output_count": 0,
+      "errors": [],
+      "text_tail": ""
+    }
+  ],
+  "evidence_limit": "This is a read of saved Colab notebook outputs; the reviewer did not start or observe the browser runtime directly."
+}
