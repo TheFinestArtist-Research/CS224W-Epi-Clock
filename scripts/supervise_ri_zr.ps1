@@ -12,8 +12,18 @@ if (Test-Path -LiteralPath $supervisorLock) { throw 'Supervisor lock exists; ver
 try {
     while (-not (Test-Path -LiteralPath (Join-Path $Run 'STOP'))) {
         $processes = Get-CimInstance Win32_Process -Filter "Name='python.exe'"
-        foreach ($scriptName in @('ri_continuous_zr.py','ri_cpu_zr.py','ri_score_zr.py','ri_graph_zr.py','ri21_zr.py','ri15_lightgbm_zr.py')) {
-            $matching = @($processes | Where-Object { $_.CommandLine -and $_.CommandLine.Contains($scriptName) -and $_.CommandLine.Contains($Run) })
+        $jobs = @(
+            @{ Script='ri_continuous_zr.py'; Extra=@(); Marker='' },
+            @{ Script='ri_cpu_zr.py'; Extra=@(); Marker='' },
+            @{ Script='ri_score_zr.py'; Extra=@(); Marker='' },
+            @{ Script='ri_graph_zr.py'; Extra=@(); Marker='' },
+            @{ Script='ri21_zr.py'; Extra=@(); Marker='' },
+            @{ Script='ri15_lightgbm_zr.py'; Extra=@('--shards','2','--shard-index','0'); Marker='--shard-index 0' },
+            @{ Script='ri15_lightgbm_zr.py'; Extra=@('--shards','2','--shard-index','1'); Marker='--shard-index 1' }
+        )
+        foreach ($job in $jobs) {
+            $scriptName = $job.Script
+            $matching = @($processes | Where-Object { $_.CommandLine -and $_.CommandLine.Contains($scriptName) -and $_.CommandLine.Contains($Run) -and (($job.Marker -eq '') -or $_.CommandLine.Contains($job.Marker)) })
             if ($matching.Count -gt 0) { continue }
             if ($scriptName -eq 'ri_continuous_zr.py') {
                 $manifest = Get-Content -LiteralPath (Join-Path $Run 'manifest.json') -Raw | ConvertFrom-Json
@@ -34,10 +44,11 @@ try {
                 if (Test-Path -LiteralPath $runnerLock) { Remove-Item -LiteralPath $runnerLock }
             }
             $stamp = Get-Date -Format 'yyyyMMdd_HHmmss'
-            $stdout = Join-Path $Run "restart_${scriptName}_${stamp}.stdout.log"
-            $stderr = Join-Path $Run "restart_${scriptName}_${stamp}.stderr.log"
-            $child = Start-Process -FilePath $pythonPath -ArgumentList @("scripts\$scriptName",'--run',$Run) -WorkingDirectory $codeRoot -WindowStyle Hidden -RedirectStandardOutput $stdout -RedirectStandardError $stderr -PassThru
-            Add-Content -LiteralPath (Join-Path $Run 'supervisor.log') -Value "$stamp restarted $scriptName PID $($child.Id)"
+            $label = $scriptName + ($job.Marker -replace '[^a-zA-Z0-9]','_')
+            $stdout = Join-Path $Run "restart_${label}_${stamp}.stdout.log"
+            $stderr = Join-Path $Run "restart_${label}_${stamp}.stderr.log"
+            $child = Start-Process -FilePath $pythonPath -ArgumentList (@("scripts\$scriptName",'--run',$Run) + $job.Extra) -WorkingDirectory $codeRoot -WindowStyle Hidden -RedirectStandardOutput $stdout -RedirectStandardError $stderr -PassThru
+            Add-Content -LiteralPath (Join-Path $Run 'supervisor.log') -Value "$stamp restarted $label PID $($child.Id)"
         }
         Start-Sleep -Seconds 20
     }

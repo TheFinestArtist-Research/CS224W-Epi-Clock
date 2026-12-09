@@ -84,7 +84,11 @@ def main():
     """Consume prepared panels on the CPU without competing for CUDA memory."""
     p=argparse.ArgumentParser()
     p.add_argument('--run',required=True)
+    p.add_argument('--shards',type=int,default=1)
+    p.add_argument('--shard-index',type=int,default=0)
     args=p.parse_args()
+    if args.shards<1 or not 0<=args.shard_index<args.shards:
+        raise ValueError('Invalid RI15 shard assignment')
     run=Path(args.run)
     manifest=dict(library=lgb.__version__,panels=['support','pooled2000'],leaves=[15,31],lr=[.03,.1],
                   reps=3,block_trees=25,max_blocks=40,patience_blocks=4,seed_base=72000,
@@ -95,7 +99,9 @@ def main():
     write_json(manifest,mp)
     torch.set_num_threads(2)
     while not (run/'STOP').exists():
-        for unit in sorted(run.glob('s*_f*')):
+        for index,unit in enumerate(sorted(run.glob('s*_f*'))):
+            if index%args.shards!=args.shard_index:
+                continue
             if (unit/'ri21_prepared.pt').exists():
                 unit_run(unit,run/'STOP')
         time.sleep(10)
