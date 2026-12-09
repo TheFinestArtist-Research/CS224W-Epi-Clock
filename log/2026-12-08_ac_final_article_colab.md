@@ -57,3 +57,27 @@ Course discussion #371 concerns article snippets. Anna authorized proceeding
 with live teaching plus saved-result replay as a working interpretation; explicit
 course-staff approval of that Colab format is not claimed. Medium publication,
 course submission and merge to main remain unperformed.
+
+## Verified shared Drive delivery
+
+Recorded after clock check 2026-12-08 23:56:46 UTC (15:56:46 PST). Anna uploaded the
+exact curated ZIP to her shared CS224W Drive folder. The notebook now contains
+the direct file URL, and an unchanged fresh local kernel completed its real
+anonymous Drive download, three actual frozen-clock fits and all 35 exact CSV
+checks in 83.46 seconds. Package inputs remained unchanged and the kernel exited.
+The final notebook SHA256 is
+`606f931804650079d3ae8f13da07e84cb7ee5159916e5e8ab3a33492113f3ff0`.
+No substituted network client, GitHub credential or personal Drive mount was used.
+The new receipt is `reports/final/reproduction_checks/actual_drive_execution.json`.
+
+The preceding deliverables commit `dde51e1823fdc06bb6b4d3862ea7cd0f22babaed`
+passed GitHub push CI at
+https://github.com/TheFinestArtist-Research/CS224W-Epi-Clock/actions/runs/48190352308.
+This follow-up changes the configured file URL and delivery evidence/docs, not
+scientific source, results or model settings. An actual Google Colab execution and
+final shared Colab/Medium submission links remain outstanding.
+
+Before the configured-URL follow-up push, the required CPU subset passed again:
+601 tests and 8 subtests, 1 skipped, 42 deselected, in 356.00 seconds. No scientific
+source or test tolerance changed. The notebook itself also remains exactly the
+65,106-byte file used by the successful real-Drive execution.

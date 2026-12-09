@@ -857,14 +857,17 @@
   ],
   "notebook": {
     "path": "notebooks/ac_final_reproduction_20261208.ipynb",
-    "sha256": "19046bfa55e73635952f0ccca9e372d601943bb3e32805b5af4a3e74c52d760d",
-    "google_colab_execution_verified": false
+    "sha256": "606f931804650079d3ae8f13da07e84cb7ee5159916e5e8ab3a33492113f3ff0",
+    "actual_drive_execution_verified": true,
+    "google_colab_execution_verified": false,
+    "execution_receipt": "reports/final/reproduction_checks/actual_drive_execution.json",
+    "execution_receipt_sha256": "2d38a712c8dfd9871c59abba341a017d32913811a625155f6f5e75c9d8e89a4a"
   },
   "relative_links": [
     {
       "target": "reviewer_guide_ac_20261208.md",
       "path": "reports/final/reviewer_guide_ac_20261208.md",
-      "sha256": "bde32ccc26e26f1f622267435a94396ade0731d6b1620c50cd1bb67436bac1a0",
+      "sha256": "e6f5c6c1f5c792113dd8987ebe7fc41e71c077b5b2dece11bafafa3afffad5eb",
       "anchor": null
     },
     {

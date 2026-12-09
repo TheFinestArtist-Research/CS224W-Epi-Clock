@@ -22,12 +22,12 @@ quick lesson does not need a GitHub token.
 
 For grading without repository access, share the notebook through Colab and the
 curated reproduction ZIP through Google Drive. The [Drive delivery guide](drive_delivery_ac_20261208.md)
-provides the prepared ZIP, sharing instructions and required access check. A shared
-Drive URL has not yet been configured or verified.
+provides the shared ZIP and sharing instructions. The real anonymous Drive download
+and complete local workflow are verified; the Google Colab runtime check remains.
 
 | Runner selection | What it does |
 |---|---|
-| `submission` (default) | After the shared Drive file URL is configured, fits small actual frozen GNNClock (real/rewired) and MLPClock models, then checks all 35 saved-result CSVs. These live teaching results remain separate from the research findings. |
+| `submission` (default) | Uses the configured shared Drive file, fits small actual frozen GNNClock (real/rewired) and MLPClock models, then checks all 35 saved-result CSVs. These live teaching results remain separate from the research findings. |
 | `quick` | Downloads six small public studies and metadata, fits four small GCN graph/control models, and scores a held-out study without any reproduction assets. |
 | `replay` | Downloads verified assets from the configured source and recomputes all 35 research result CSVs from saved outputs. It does not refit the research models. |
 | `full` | Previews and optionally launches complete frozen Track 3 tuning or five-rotation seed/fold units on a CUDA GPU such as a T4. A single unit is a subset; all 15 units cover the selected track. |
@@ -95,8 +95,11 @@ the manifest and model-module hashes before compiling those exact bytes; its nar
 regression checks are recorded separately from the earlier complete execution.
 The [current delivery receipt](reproduction_checks/notebook_delivery.json) records
 the final hashes and exact scope of these checks.
-The blank Drive URL currently causes an early setup message rather than starting
-a partial submission run. Use `quick` for a standalone public-data lesson meanwhile.
+The final notebook then passed with the **real shared Drive file in 83.46 seconds**,
+without execution-copy overrides or a substituted network client. The downloaded
+ZIP matched its pinned size/hash, three actual clock fits completed, all 35 CSVs
+matched exactly, and package inputs remained unchanged. The [real-Drive execution
+receipt](reproduction_checks/actual_drive_execution.json) records this final run.
 
 The [article source map](reader_article_tutorial_sources_ac_20261208.json) ties the
 revised text to the original reviewed claims, result sources, figures, tested snippets,

@@ -1,0 +1,49 @@
+{
+  "status": "combined_path_verified_with_subsequent_loader_only_hardening",
+  "files": {
+    "notebooks/ac_final_reproduction_20261208.ipynb": {
+      "sha256": "19046bfa55e73635952f0ccca9e372d601943bb3e32805b5af4a3e74c52d760d",
+      "bytes": 65026
+    },
+    "notebooks/README_ac_final_reproduction_20261208.md": {
+      "sha256": "e6e9fab1887181d7cd8997b16022a98e15b5fb54d1c1fb894b030b320a71ad84",
+      "bytes": 8777
+    },
+    "notebooks/ac_research_replay_archive_20261208.ipynb": {
+      "sha256": "494a4991c140ccc8558f06f4c4a57faa723f51e85bc917f062d66e47ced4495c",
+      "bytes": 87419
+    }
+  },
+  "cells": 28,
+  "code_cells": 16,
+  "default_run_mode": "submission",
+  "default_asset_source": "drive",
+  "drive_bundle_url_configured": false,
+  "submission_ready_for_grader": false,
+  "blocking_delivery_step": "Supply and verify the real shared Drive bundle file URL; default mode currently fails early with an actionable message.",
+  "combined_execution_receipt": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_submission_mode_20261208/execution_submission_offline_drive/execution_receipt.json",
+  "combined_local_seconds": 82.2252101348713,
+  "live_fit_seconds": 0.6169430348090827,
+  "quick_execution_receipt": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_submission_mode_20261208/execution_quick/execution_receipt.json",
+  "quick_local_seconds": 18.319985762704164,
+  "actual_clock_classes": [
+    "GNNClock",
+    "MLPClock"
+  ],
+  "live_model_conditions": [
+    "GNNClock (real)",
+    "GNNClock (rewired)",
+    "MLPClock"
+  ],
+  "saved_result_csvs_byte_identical": 35,
+  "actual_drive_network_transfer": false,
+  "actual_google_colab_execution": false,
+  "new_full_gpu_research_started": false,
+  "article_snippet_bodies_unchanged": true,
+  "prior_drive_transport_receipt": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_drive_transport_20261208/drive_delivery_receipt.json",
+  "original_archive_sha256": "494a4991c140ccc8558f06f4c4a57faa723f51e85bc917f062d66e47ced4495c",
+  "loader_hardening_receipt": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_submission_mode_20261208/loader_hardening_receipt.json",
+  "full_kernel_notebook_sha256": "a443a3598d9c9bb494b75599d2b2a41388cc4fd6dfa5e5fcd00273b429925309",
+  "current_notebook_sha256": "19046bfa55e73635952f0ccca9e372d601943bb3e32805b5af4a3e74c52d760d",
+  "focused_loader_tests_passed": 4
+}

@@ -5,10 +5,9 @@ the submission notebook. Default `RUN_MODE="submission"` combines a small real-d
 comparison using the actual frozen `GNNClock` and `MLPClock` classes with the
 complete saved-result audit, which checks all 35 reported CSV files.
 
-**The Drive bundle link is still required.** Paste it into `DRIVE_BUNDLE_URL` in
-the first code cell, then Run all. Until a link is supplied, submission mode stops
-before downloading data or training. It does not silently ask graders for private
-GitHub credentials. To explore immediately without the bundle, select `quick`.
+**The shared Drive bundle is configured and verified.** Open the notebook and
+Run all; the default path does not ask graders for GitHub credentials or a Drive
+mount. To explore without the bundle, select `quick`.
 
 | Mode | Work performed |
 |---|---|
@@ -58,9 +57,10 @@ no raw methylation matrices or model weights.
 
 Bundle: `cs224w_reproduction_bundle_20261208.zip`, **143,075,437 bytes**, SHA-256
 `6d52f31b8d35cc8a21e9d61192d3330cc9063e005c074b0338ce9bbe19757a0b`.
-The [Drive delivery guide](../reports/final/drive_delivery_ac_20261208.md) explains
-how to share this prepared ZIP and obtain its file URL. **The URL and a real Drive
-download/access check remain pending.**
+The [shared ZIP](https://drive.google.com/file/d/1zKw2WSNLutovp6ITyw9vd9I5ZOJKbVAt/view?usp=sharing)
+is configured in the notebook. Its real anonymous download and full combined run
+passed. The [Drive delivery guide](../reports/final/drive_delivery_ac_20261208.md)
+records the sharing arrangement and remaining Colab check.
 
 The notebook uses [gdown 6.5.2](https://github.com/wkentaro/gdown/tree/v6.5.2) for
 large-file confirmations, disables cookies and retains TLS verification. It caps
@@ -108,7 +108,7 @@ an offline Drive-path full plan. The offline check replaced only the network
 transfer with the real local ZIP; it is not evidence of a request to Google Drive.
 The full-training helper separately passed 18 plan/ownership/resume tests.
 
-The current combined path passed all 16 delivered code cells in a fresh local
+An earlier combined path passed all 16 delivered code cells in a fresh local
 Linux kernel in **82.23 seconds**: three actual frozen-class mini-fits and all
 35 byte-identical CSV checks, with named package inputs unchanged. The fitting
 portion took **0.62 seconds**. This check downloaded the public teaching data,
@@ -125,17 +125,25 @@ failures, a deliberately poisoned cache, and no cache creation with ordinary
 Python bytecode behavior enabled. The model source, settings and all other cells
 are unchanged; the full fit/replay was not repeated for this loader-only change.
 
+The final configured notebook, SHA-256
+`606f931804650079d3ae8f13da07e84cb7ee5159916e5e8ab3a33492113f3ff0`, then passed an
+unchanged fresh Linux-kernel run using the **real shared Google Drive file** in
+**83.46 seconds**. It verified the 143,075,437-byte ZIP, trained all three clocks
+(0.63 seconds fitting), reproduced all 35 CSVs exactly, and preserved package inputs.
+No network client was replaced, no execution-copy settings were overridden, and no
+GitHub credentials, cookies or personal Drive mount were used. The kernel shut down.
+
 The short-run target is not a guarantee for Google Colab cold starts, networks or
-hardware. **Actual Google Colab execution and actual Drive download remain
-unverified.** The notebook must receive a working Drive URL before its default
-submission path is ready for a grader.
+hardware. **Actual Google Colab execution remains unverified.** Real Drive access
+and the complete local workflow are now verified.
 
 The exact original research notebook remains archived separately for inspection,
 SHA-256 `494a4991c140ccc8558f06f4c4a57faa723f51e85bc917f062d66e47ced4495c`; it is not a
 second submission notebook. Earlier proof and exact notebook/README backups remain
 unchanged in `agent_exchange/notebook_tutorial_revision_20261208/` and
 `agent_exchange/notebook_drive_transport_20261208/`. Current combined-mode evidence
-is in `agent_exchange/notebook_submission_mode_20261208/`.
+is in `agent_exchange/notebook_submission_mode_20261208/`; the final real-Drive
+receipt is in `agent_exchange/notebook_actual_drive_execution_20261208/execution1/`.
 
 This format is Anna's approved working interpretation of the course requirement;
 separate explicit Colab-specific staff approval is not documented. Scientific

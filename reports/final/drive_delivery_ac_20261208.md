@@ -7,6 +7,12 @@ reproduction bundle are shared separately.
 
 ## Files to share
 
+Anna has uploaded the [verified reproduction ZIP](https://drive.google.com/file/d/1zKw2WSNLutovp6ITyw9vd9I5ZOJKbVAt/view?usp=sharing)
+to the [CS224W Drive folder](https://drive.google.com/drive/folders/1N9DIMCUoH3uA60uOFzA8lRN20FoDgfa7?usp=sharing).
+That file URL is already configured in the notebook. Its anonymous download and
+complete local run passed in 83.46 seconds. The steps below describe the arrangement
+and how to replace the hosting location if needed; they are not remaining upload work.
+
 1. [Download the reproduction ZIP](https://github.com/TheFinestArtist-Research/CS224W-Epi-Clock/releases/download/ac-final-reproduction-20261208/cs224w_reproduction_bundle_20261208.zip) from the existing private release. This download requires Anna's repository access; the later Drive download will not.
 2. Upload that exact ZIP to a dedicated Google Drive folder. It is **143,075,437 bytes** (about 143 MB), with SHA256 `6d52f31b8d35cc8a21e9d61192d3330cc9063e005c074b0338ce9bbe19757a0b`.
 3. On the ZIP, choose **Share → General access → Anyone with the link → Viewer** and leave downloading enabled. This allows anyone holding the link to download this bundle. See [Google's file-sharing instructions](https://support.google.com/drive/answer/7166529).
@@ -31,12 +37,14 @@ outer ZIP and each member against fixed hashes before using them.
 
 ## Final access check
 
-After the Drive link is configured, run the shared notebook from a fresh Colab
+Run the shared notebook from a fresh Colab
 runtime using an account without access to the private repository. Confirm that
 the ZIP downloads without a GitHub token or a personal Drive mount, the replay
-produces 35 matching CSVs, and the quick lesson trains successfully. Actual shared
-Drive download and Google Colab execution remain pending until that check passes.
+produces 35 matching CSVs, and the live comparison trains successfully. The real
+Drive download and full workflow have passed in a fresh Linux kernel; actual
+Google Colab execution remains pending until this last runtime check passes.
 
 The private GitHub release remains available as a fallback for repository members.
-No Drive upload or public sharing has been performed by this task: this session
-has no connected Google Drive tool.
+Anna performed the Drive upload and sharing. This session has no connected Drive
+write tool; it verified the resulting public file through the notebook's normal
+download path without account credentials.

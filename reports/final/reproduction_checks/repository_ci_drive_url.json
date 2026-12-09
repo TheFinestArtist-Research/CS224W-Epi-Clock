@@ -1,0 +1,11 @@
+{
+  "command": "MKL_CBWR=COMPATIBLE .venv/bin/python -m pytest -m 'not thirdparty and not needs_data and not gpu' -q",
+  "passed": 601,
+  "subtests_passed": 8,
+  "skipped": 1,
+  "deselected": 42,
+  "warnings": 41,
+  "duration_seconds": 356.0,
+  "exit_code": 0,
+  "scope": "Required CPU suite repeated before final configured-Drive-URL push."
+}
