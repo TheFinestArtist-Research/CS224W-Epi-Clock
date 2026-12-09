@@ -1,0 +1,15 @@
+{
+  "change": "Default setup cell to form-only view, hiding the code pane and center divider.",
+  "cell_id": "tutorial-runtime",
+  "metadata_change": {
+    "cellView": "form"
+  },
+  "previous_notebook_sha256": "1f5ea6a9fc0c3094a8200f0556002d5fa55ecbc2fe7414c014ea92698cd5cc3b",
+  "current_notebook_sha256": "f8f4ac1c22e80924dd7a7d9fb8a58379466ef555c17afd91bb837a95e55493a8",
+  "current_notebook_bytes": 67218,
+  "metadata_only": true,
+  "all_markdown_and_code_sources_unchanged": true,
+  "execution_state_unchanged": true,
+  "all_other_notebook_content_unchanged": true,
+  "existing_colab_action": "Click Hide code below the RUN_MODE dropdown."
+}

@@ -122,3 +122,10 @@ Before pushing the Colab correction, the required CPU subset passed: 601 tests,
 corrected notebook is 67,191 bytes, SHA256
 `1f5ea6a9fc0c3094a8200f0556002d5fa55ecbc2fe7414c014ea92698cd5cc3b`.
 The private release preserves the previous notebook under a separate filename.
+
+Anna requested removal of the vertical code/form divider in the setup cell.
+Set only its Colab `cellView` metadata to `form`, so the mode selector opens
+with code hidden. Every Markdown/code source, execution state and other notebook
+field is unchanged. Existing shared copies can apply the same view by clicking
+Hide code below the dropdown. No training or regression rerun is needed for this
+presentation-only change; prior source checks and tests remain applicable.
