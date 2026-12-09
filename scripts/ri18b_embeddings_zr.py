@@ -34,6 +34,8 @@ def run_unit(unit,configs,stop):
                 return
             out=unit/f'{cfg["id"]}_r{rep}'
             runner.fit_candidate(c,cfg,out,82000+(seed*5+fold)*100+rep,500,stop)
+            if stop.exists() or not (out/'done.pt').exists():
+                return
     rows=[]
     all_predictions={}
     for variant in ['ple8','plain512']:

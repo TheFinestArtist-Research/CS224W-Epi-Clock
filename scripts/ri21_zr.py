@@ -94,6 +94,8 @@ def train(unit,stop):
                 if stop.exists():
                     return
                 runner.fit_candidate(c,cfg,out/f'r{rep}',62000+rep,500,stop)
+                if stop.exists() or not (out/f'r{rep}'/'done.pt').exists():
+                    return
             pred={role:[] for role in ['va','sc']}
             for rep in range(3):
                 ck=torch.load(out/f'r{rep}'/'best.pt',weights_only=False,map_location='cpu')

@@ -24,22 +24,38 @@ try {
         $processes = Get-CimInstance Win32_Process -Filter "Name='python.exe'"
         $jobs = @(
             @{ Script='ri_continuous_zr.py'; Extra=@(); Marker='' },
-            @{ Script='ri_cpu_zr.py'; Extra=@(); Marker='' },
+            @{ Script='ri_cpu_zr.py'; Extra=@(); Marker=''; CompleteFile='cpu_results.json' },
             @{ Script='ri_score_zr.py'; Extra=@(); Marker='' },
-            @{ Script='ri_graph_zr.py'; Extra=@(); Marker='' },
-            @{ Script='ri21_zr.py'; Extra=@(); Marker='' },
+            @{ Script='ri_graph_zr.py'; Extra=@(); Marker=''; CompleteFile='graph_results.json' },
+            @{ Script='ri21_zr.py'; Extra=@(); Marker=''; CompleteFile='ri21_results.json' },
             @{ Script='ri_prepare_zr.py'; Extra=@(); Marker='' },
-            @{ Script='ri15_lightgbm_zr.py'; Extra=@('--shards','2','--shard-index','0'); Marker='--shard-index 0' },
-            @{ Script='ri15_lightgbm_zr.py'; Extra=@('--shards','2','--shard-index','1'); Marker='--shard-index 1' },
+            @{ Script='ri15_lightgbm_zr.py'; Extra=@('--shards','2','--shard-index','0'); Marker='--shard-index 0'; CompleteFile='ri15_results.json' },
+            @{ Script='ri15_lightgbm_zr.py'; Extra=@('--shards','2','--shard-index','1'); Marker='--shard-index 1'; CompleteFile='ri15_results.json' },
             @{ Script='ri01_enet_zr.py'; Extra=@('--shards','4','--shard-index','0'); Marker='--shard-index 0' },
             @{ Script='ri01_enet_zr.py'; Extra=@('--shards','4','--shard-index','1'); Marker='--shard-index 1' },
             @{ Script='ri01_enet_zr.py'; Extra=@('--shards','4','--shard-index','2'); Marker='--shard-index 2' },
             @{ Script='ri01_enet_zr.py'; Extra=@('--shards','4','--shard-index','3'); Marker='--shard-index 3' },
-            @{ Script='ri18b_embeddings_zr.py'; Extra=@(); Marker='' }
+            @{ Script='ri18b_embeddings_zr.py'; Extra=@(); Marker=''; CompleteFile='ri18b_results.json' },
+            @{ Script='ri16_rotations_zr.py'; Extra=@('--shards','2','--shard-index','0'); Marker='--shard-index 0'; CompleteFile='ri16_results.json' },
+            @{ Script='ri16_rotations_zr.py'; Extra=@('--shards','2','--shard-index','1','--wait-for-ri21'); Marker='--shard-index 1'; CompleteFile='ri16_results.json' }
         )
         foreach ($job in $jobs) {
             $scriptName = $job.Script
             $matching = @($processes | Where-Object { $_.CommandLine -and $_.CommandLine.Contains($scriptName) -and $_.CommandLine.Contains($Run) -and (($job.Marker -eq '') -or $_.CommandLine.Contains($job.Marker)) })
+            if ($job.CompleteFile) {
+                $resultManifest = Get-Content -LiteralPath (Join-Path $Run 'manifest.json') -Raw | ConvertFrom-Json
+                $resultsComplete = $true
+                for ($resultUnit = 0; $resultUnit -lt $resultManifest.units; $resultUnit++) {
+                    $resultSeed = [int][Math]::Floor($resultUnit / 5)
+                    $resultFold = $resultUnit % 5
+                    if (-not (Test-Path -LiteralPath (Join-Path $Run "s${resultSeed}_f${resultFold}\$($job.CompleteFile)"))) { $resultsComplete = $false }
+                }
+                if ($resultsComplete) {
+                    foreach ($completedWorker in $matching) { Stop-Process -Id $completedWorker.ProcessId -ErrorAction SilentlyContinue }
+                    if ($matching.Count) { Add-Content -LiteralPath (Join-Path $Run 'supervisor.log') -Value "$(Get-Date -Format o) retired completed $scriptName $($job.Marker)" }
+                    continue
+                }
+            }
             if ($scriptName -in @('ri15_lightgbm_zr.py','ri01_enet_zr.py')) {
                 foreach ($activeWorker in $matching) {
                     $activeProcess = Get-Process -Id $activeWorker.ProcessId -ErrorAction SilentlyContinue

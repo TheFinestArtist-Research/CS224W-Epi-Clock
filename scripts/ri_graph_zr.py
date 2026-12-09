@@ -48,6 +48,8 @@ def run_unit(unit, stop):
                 return
             runner.event(unit,status='graph_training',candidate=cfg['id'],rep=rep)
             runner.fit_candidate(c,cfg,unit/f'{cfg["id"]}_r{rep}',52000+rep,500,stop)
+            if stop.exists() or not (unit/f'{cfg["id"]}_r{rep}'/'done.pt').exists():
+                return
     rows=[]
     export={}
     for kind in graphs:
