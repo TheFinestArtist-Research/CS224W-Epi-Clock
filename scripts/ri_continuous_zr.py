@@ -25,6 +25,45 @@ def atomic(obj, path):
     os.replace(tmp, path)
 
 
+def install_once(obj, path):
+    """Atomically publish an immutable cache without replacing another producer's result."""
+    tmp = path.with_name(path.name + f'.{os.getpid()}.tmp')
+    torch.save(obj, tmp)
+    try:
+        try:
+            os.link(tmp, path)
+        except FileExistsError:
+            pass
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def prepare_cache(X, cpgs, samples, cohorts, donors, folds, seed, fold, unitdir, events_dir):
+    """Prepare the registered fitting-only design and publish it exactly once."""
+    unitdir.mkdir(parents=True, exist_ok=True)
+    cp = unitdir / 'prepared.pt'
+    if cp.exists():
+        return cp
+    event(events_dir, status='preparing', seed=seed, fold=fold)
+    prep, parts = prepare_inner_unit(X, cpgs, samples, cohorts, donors, folds, seed, fold, device='cuda')
+    support = np.flatnonzero(prep.enet_predict.coef_.numpy() != 0)
+    if len(support) == 0:
+        raise RuntimeError('Empty ElasticNet support')
+    idx = torch.as_tensor(support, device=prep.A_tr.device)
+    cache = {f'x_{role}': a[:, idx].cpu() for role, a in
+             [('fit', prep.A_tr), ('va', prep.A_va), ('sc', prep.A_t['sc'])]}
+    cache.update(y_fit=torch.tensor(prep.y_tr, dtype=torch.float32), mean=prep.y_mean, sd=prep.y_sd,
+                 age_va=parts['age_va'], cohorts_va=parts['cohorts_va'],
+                 age_sc=parts['age_sc'], cohorts_sc=parts['cohorts_sc'],
+                 rows={k: parts[k] for k in ['fit','va','sc']}, cols=prep.cols[support],
+                 enet_va=prep.base['va'], enet_sc=prep.base['sc'])
+    install_once(cache, cp)
+    del prep
+    torch.cuda.empty_cache()
+    event(events_dir, status='prepared', seed=seed, fold=fold, n_support=len(support))
+    return cp
+
+
 def event(folder, **record):
     """Append an immediately flushed structured research log."""
     record['time'] = time.strftime('%Y-%m-%dT%H:%M:%S%z')
@@ -177,26 +216,10 @@ def main():
                 break
             seed, fold = divmod(unit, 5)
             unitdir = run / f's{seed}_f{fold}'
-            unitdir.mkdir(exist_ok=True)
-            cp = unitdir / 'prepared.pt'
-            if not cp.exists():
-                event(run, status='preparing', seed=seed, fold=fold)
-                prep, parts = prepare_inner_unit(X, cpgs, samples, cohorts, donors, folds, seed, fold, device='cuda')
-                support = np.flatnonzero(prep.enet_predict.coef_.numpy() != 0)
-                if len(support) == 0:
-                    raise RuntimeError('Empty ElasticNet support')
-                idx = torch.as_tensor(support, device=prep.A_tr.device)
-                cache = {f'x_{role}': a[:, idx].cpu() for role, a in
-                         [('fit', prep.A_tr), ('va', prep.A_va), ('sc', prep.A_t['sc'])]}
-                cache.update(y_fit=torch.tensor(prep.y_tr, dtype=torch.float32), mean=prep.y_mean, sd=prep.y_sd,
-                             age_va=parts['age_va'], cohorts_va=parts['cohorts_va'],
-                             age_sc=parts['age_sc'], cohorts_sc=parts['cohorts_sc'],
-                             rows={k: parts[k] for k in ['fit','va','sc']}, cols=prep.cols[support],
-                             enet_va=prep.base['va'], enet_sc=prep.base['sc'])
-                atomic(cache, cp)
-                del prep
-                torch.cuda.empty_cache()
-                event(run, status='prepared', seed=seed, fold=fold, n_support=len(support))
+            if all((unitdir / f'{cfg["id"]}_r{rep}' / 'done.pt').exists() for cfg in configs for rep in range(3)):
+                continue
+            event(run, status='unit_started', unit=unit)
+            cp = prepare_cache(X, cpgs, samples, cohorts, donors, folds, seed, fold, unitdir, run)
             cache = torch.load(cp, weights_only=False)
             for cfg in configs:
                 for rep in range(3):

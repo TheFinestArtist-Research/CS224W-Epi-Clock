@@ -99,7 +99,9 @@ def main():
     write_json(manifest,mp)
     torch.set_num_threads(2)
     while not (run/'STOP').exists():
-        for index,unit in enumerate(sorted(run.glob('s*_f*'))):
+        for unit in sorted(run.glob('s*_f*')):
+            seed,fold=[int(x[1:]) for x in unit.name.split('_')]
+            index=seed*5+fold
             if index%args.shards!=args.shard_index:
                 continue
             if (unit/'ri21_prepared.pt').exists():

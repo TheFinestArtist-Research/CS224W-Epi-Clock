@@ -28,6 +28,7 @@ try {
             @{ Script='ri_score_zr.py'; Extra=@(); Marker='' },
             @{ Script='ri_graph_zr.py'; Extra=@(); Marker='' },
             @{ Script='ri21_zr.py'; Extra=@(); Marker='' },
+            @{ Script='ri_prepare_zr.py'; Extra=@(); Marker='' },
             @{ Script='ri15_lightgbm_zr.py'; Extra=@('--shards','2','--shard-index','0'); Marker='--shard-index 0' },
             @{ Script='ri15_lightgbm_zr.py'; Extra=@('--shards','2','--shard-index','1'); Marker='--shard-index 1' }
         )
@@ -44,6 +45,16 @@ try {
                 }
             }
             if ($matching.Count -gt 0) { continue }
+            if ($scriptName -eq 'ri_prepare_zr.py') {
+                $prepManifest = Get-Content -LiteralPath (Join-Path $Run 'manifest.json') -Raw | ConvertFrom-Json
+                $allPrepared = $true
+                for ($prepUnit = 0; $prepUnit -lt $prepManifest.units; $prepUnit++) {
+                    $prepSeed = [int][Math]::Floor($prepUnit / 5)
+                    $prepFold = $prepUnit % 5
+                    if (-not (Test-Path -LiteralPath (Join-Path $Run "s${prepSeed}_f${prepFold}\prepared.pt"))) { $allPrepared = $false }
+                }
+                if ($allPrepared) { continue }
+            }
             if ($scriptName -eq 'ri_continuous_zr.py') {
                 $manifest = Get-Content -LiteralPath (Join-Path $Run 'manifest.json') -Raw | ConvertFrom-Json
                 $allDone = $true
