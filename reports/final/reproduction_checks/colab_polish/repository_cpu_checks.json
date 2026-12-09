@@ -1,0 +1,25 @@
+{
+  "initial_run": {
+    "command": "PATH=/tmp/cs224w-push-tools.C7nMAm/extracted/usr/bin:$PATH .venv/bin/python -m pytest -m 'not thirdparty and not needs_data and not gpu' -q",
+    "passed": 600,
+    "failed": 1,
+    "skipped": 1,
+    "deselected": 42,
+    "subtests_passed": 8,
+    "elapsed_seconds": 396.12,
+    "failure": "tests/test_golden_c0.py::test_current_code_matches_the_golden_fixture[fold_plain]",
+    "missing_ci_environment_setting": "MKL_CBWR=COMPATIBLE"
+  },
+  "focused_rerun": {
+    "command": "MKL_CBWR=COMPATIBLE .venv/bin/python -m pytest -m 'not thirdparty and not needs_data and not gpu' -q 'tests/test_golden_c0.py::test_current_code_matches_the_golden_fixture[fold_plain]' tests/test_colab_training_diagnostics_ac.py",
+    "passed": 9,
+    "failed": 0,
+    "subtests_passed": 2,
+    "elapsed_seconds": 39.95,
+    "scope": "Previously failing synthetic golden test under the existing CI setting, plus eight new notebook diagnostic tests."
+  },
+  "ci_environment_source": ".github/workflows/tests.yml",
+  "thresholds_fixtures_or_model_code_changed": false,
+  "no_unresolved_test_failures": true,
+  "fresh_full_suite_under_ci_environment_repeated": false
+}

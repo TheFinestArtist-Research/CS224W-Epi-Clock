@@ -1,0 +1,280 @@
+{
+  "required_files": [
+    {
+      "path": "figures/ac_graph_concept_ab_codex_20261208.png",
+      "sha256": "cb21d3cec668d318907f4c28e334bdcff38c5b65c37b2dcbf976dff44560e1ec",
+      "delivery": "existing_tracked_file"
+    },
+    {
+      "path": "figures/ac_graph_concept_controls_codex_20261208.png",
+      "sha256": "eb3b17632ee518a4726b0720f59162bf89e801f438232fa59dc7961116e52f14",
+      "delivery": "existing_tracked_file"
+    },
+    {
+      "path": "figures/ac_graph_diffusion_teaching_codex_20261208.gif",
+      "sha256": "f94ca2f93516368ef4c407840513890ebbdff42ea16c1c2ed553f9acbf4911cb",
+      "delivery": "existing_tracked_file"
+    },
+    {
+      "path": "figures/ac_overnight_methods_20261208.png",
+      "sha256": "da269272048ff8bf918b70c2f238f9063d84a9f02dc3ea60e7cda17ffeded0bf",
+      "delivery": "existing_tracked_file"
+    },
+    {
+      "path": "reports/final/draw_graph_concept_codex_20261208.py",
+      "sha256": "ff94123e4facf160d2f29d4b909be11ad95ccb8c98db4f8eae3d39fddec79406",
+      "delivery": "existing_tracked_file"
+    },
+    {
+      "path": "reports/final/draw_overnight_methods_ac_20261208.py",
+      "sha256": "1652d29864a67d33dad843ad569380076ecdaf61ac8652b504d9be0631cb81f4",
+      "delivery": "existing_tracked_file"
+    },
+    {
+      "path": "reports/final/medium_cards_ac_20261208/equation_01_node_update.png",
+      "sha256": "1ce2dab869014777c9d1450bb99d7bff17866ba92ec839b2cf358f4b6581fbe5",
+      "delivery": "existing_tracked_file"
+    },
+    {
+      "path": "reports/final/medium_cards_ac_20261208/equation_02_readout_age.png",
+      "sha256": "454ababf9416d0d953344ef7706dd641a77714eee54c54356f22d05c4df0c31b",
+      "delivery": "existing_tracked_file"
+    },
+    {
+      "path": "reports/final/plot_primary_summaries_ac_20261208.py",
+      "sha256": "7c3a9608af8f6ce783f3edce4bfffb3f44c0d6916fdc65e2d9f425497510269a",
+      "delivery": "existing_tracked_file"
+    },
+    {
+      "path": "reports/final/reader_figures_ac_20261208/concept_source_provenance.json",
+      "sha256": "36e8dd528542f98897f93160ee0c7dcc6273493cbda7aeca7cce367a9b651c29",
+      "delivery": "new_reader_figure_file"
+    },
+    {
+      "path": "reports/final/reader_figures_ac_20261208/frozen_primary_summarizer.py",
+      "sha256": "63a40d5e8f223c0bb27e5b06b72b8466c33bbe21fc5f6e210cf5e20fec266662",
+      "delivery": "new_reader_figure_file"
+    },
+    {
+      "path": "reports/final/reader_figures_ac_20261208/render_reader_figures.py",
+      "sha256": "04c76ea18f6077e97b2e2723bdd1bbf08ca8605f4eb6a8dfada10cc099e802fc",
+      "delivery": "new_reader_figure_file"
+    },
+    {
+      "path": "reports/final/reader_figures_ac_20261208/source_asset_manifest.json",
+      "sha256": "c5714c0c6c59be59842aaea9e89c429572bd66a718ebea457d8121e4033a7730",
+      "delivery": "new_reader_figure_file"
+    },
+    {
+      "path": "reports/final/track1_verified_ac_20261208/figures/track1_cohort.png",
+      "sha256": "b567d313521bb891d2a5424106c2d52e0bfc8202674a3b0490e8f1c2c23772d3",
+      "delivery": "existing_tracked_file"
+    },
+    {
+      "path": "reports/final/track1_verified_ac_20261208/summary/completeness.json",
+      "sha256": "c654feaa8a24595b4049f0238a141960d0f7bf5087999a23035b52ad6365ba97",
+      "delivery": "existing_tracked_file"
+    },
+    {
+      "path": "reports/final/track1_verified_ac_20261208/summary/provenance.json",
+      "sha256": "ed06d97456630229a540b214c88024f0d6fca3db45a4ca112cb994dfd1aaba13",
+      "delivery": "existing_tracked_file"
+    },
+    {
+      "path": "reports/final/track1_verified_ac_20261208/summary/units_per_seed.csv",
+      "sha256": "a7cae5322b528b3b1bd600fa8c0b64cd371fb213cd0a568fb2961c3c962e8760",
+      "delivery": "existing_tracked_file"
+    },
+    {
+      "path": "reports/final/track1_verified_ac_20261208/summary/units_summary.csv",
+      "sha256": "74257e6d47893c059b79c55acdbee95aa28b87cf8f2643d317c6c17e47861455",
+      "delivery": "existing_tracked_file"
+    },
+    {
+      "path": "reports/final/track2_verified_ac_20261208/figures/track2_cohort.png",
+      "sha256": "509c6fb3c6b73f9291666aaafb1789e3cdc12aeb9faf85257615943ce812afa4",
+      "delivery": "existing_tracked_file"
+    },
+    {
+      "path": "reports/final/track2_verified_ac_20261208/summary/completeness.json",
+      "sha256": "ad5ce31d0da4e33db835c52adc63121c6c60c5fac473f7a61b4d31a1039f772d",
+      "delivery": "existing_tracked_file"
+    },
+    {
+      "path": "reports/final/track2_verified_ac_20261208/summary/provenance.json",
+      "sha256": "549d747ba03c42b12b53f5f476db3b7a18a965b743dcc0cfa1629c36ac3485ba",
+      "delivery": "existing_tracked_file"
+    },
+    {
+      "path": "reports/final/track2_verified_ac_20261208/summary/units_per_seed.csv",
+      "sha256": "c3f4d565195f2d7382615c63e1692b1cf2777ba7e9205af0ddc1d2a45e3860eb",
+      "delivery": "existing_tracked_file"
+    },
+    {
+      "path": "reports/final/track2_verified_ac_20261208/summary/units_summary.csv",
+      "sha256": "2b385e55b781d96959479d0eb1feda2c30fb8e43616a49b1ed8e728d5398f8b6",
+      "delivery": "existing_tracked_file"
+    },
+    {
+      "path": "reports/final/track3_verified_ac_20261208/figures/track3_standalone_cohort.png",
+      "sha256": "3c84451dfcc4503d1e67309cc5c948432d186aa43b9055a69a275f205040d0eb",
+      "delivery": "existing_tracked_file"
+    },
+    {
+      "path": "reports/final/track3_verified_ac_20261208/summary/blends_per_seed.csv",
+      "sha256": "10eb1c963e23a0ea9ec1ca7e88c88b09abc13710737fd8cabc7ab4f9859ef0b8",
+      "delivery": "existing_tracked_file"
+    },
+    {
+      "path": "reports/final/track3_verified_ac_20261208/summary/blends_summary.csv",
+      "sha256": "b7d9155511e7ccab41ec7378920a250096c49cc2edbeb96ac48989b4988b7770",
+      "delivery": "existing_tracked_file"
+    },
+    {
+      "path": "reports/final/track3_verified_ac_20261208/summary/completeness.json",
+      "sha256": "895d3ee291e19b1fc67536627374468c3ca3ab620c3928917da382705efde959",
+      "delivery": "existing_tracked_file"
+    },
+    {
+      "path": "reports/final/track3_verified_ac_20261208/summary/provenance.json",
+      "sha256": "23d2280fae84005893501cc9e9a820fe9afe873db8f15bfb0b3c0f4fa6bbdfbc",
+      "delivery": "existing_tracked_file"
+    },
+    {
+      "path": "reports/final/track3_verified_ac_20261208/summary/selected_standalone_per_seed.csv",
+      "sha256": "103c85e0fd4ee33332ff98a10f993df879c73a045fa86fe5a30bc62e0917b9ed",
+      "delivery": "existing_tracked_file"
+    },
+    {
+      "path": "reports/final/track3_verified_ac_20261208/summary/selected_standalone_summary.csv",
+      "sha256": "7588b60275d0cbe54fb7801db75dcefcce5b158edc64633861625c6d954b50d5",
+      "delivery": "existing_tracked_file"
+    },
+    {
+      "path": "reports/final/track4_publication_panels_ac_20261208/hc_study_equal_mae_fixed_blends.png",
+      "sha256": "039952c36964bdf3f1e0eb63b0c5e8d18fe0146dc42e751d676aa80ec7fe1238",
+      "delivery": "existing_tracked_file"
+    },
+    {
+      "path": "reports/final/track4_publication_panels_ac_20261208/hc_study_equal_mae_standalone.png",
+      "sha256": "92bcfabf185b4c40b4129c8d1f771b556a9b3cd45a1c1267a193c9d6d73fc623",
+      "delivery": "existing_tracked_file"
+    },
+    {
+      "path": "reports/final/track4_publication_panels_ac_20261208/native_study_equal_mae_mlp_S.png",
+      "sha256": "58852120c3e90274ff3b5449d86a96190c1158535cfe8df20f214ea5f89f2598",
+      "delivery": "existing_tracked_file"
+    },
+    {
+      "path": "reports/final/track4_publication_panels_ac_20261208/panel_provenance.json",
+      "sha256": "dfe59ef2e21bb2b00c5a0621abb7fe680c68c925afe2c9f7ab8e015692a92e1c",
+      "delivery": "existing_tracked_file"
+    },
+    {
+      "path": "reports/final/track4_publication_panels_ac_20261208/render_publication_panels.py",
+      "sha256": "64f691d51a1153a188a45918d0f2919ddd1831c3e0de82c8f100dd59b635afb1",
+      "delivery": "existing_tracked_file"
+    },
+    {
+      "path": "reports/final/track4_verified_ac_20261208/aa_composite_per_seed.csv",
+      "sha256": "51f10a4e91b5c84d7e7d2d293d8bc5d88c5ebdcafb20a93fc028b58bc0e8bb2b",
+      "delivery": "existing_tracked_file"
+    },
+    {
+      "path": "reports/final/track4_verified_ac_20261208/aa_composite_summary.csv",
+      "sha256": "f47d9fba13150a4c04960403607ae752ea8bac474835f104a11291419c9dbf7a",
+      "delivery": "existing_tracked_file"
+    },
+    {
+      "path": "reports/final/track4_verified_ac_20261208/captions.json",
+      "sha256": "67ffd12561b1c7774ca9b38f890e8cd7863c9a7c35c079223936b1f77251869d",
+      "delivery": "existing_tracked_file"
+    },
+    {
+      "path": "reports/final/track4_verified_ac_20261208/comparison_plan.json",
+      "sha256": "43d81c67ffeff6b79a31e95714598994b62a25adc3ec8d03eb85c1027eae22b0",
+      "delivery": "existing_tracked_file"
+    },
+    {
+      "path": "reports/final/track4_verified_ac_20261208/hc_paired_studies.csv",
+      "sha256": "e3b2db9ff6c595ea039a4d1e6c560239b4b9c69047ae895b94b4fb4ae654ee1a",
+      "delivery": "existing_tracked_file"
+    },
+    {
+      "path": "reports/final/track4_verified_ac_20261208/hc_paired_summary.csv",
+      "sha256": "d1019ec0a2059f575e0b38c419088c45323a78d069b461a5d4ac8683d167ea6b",
+      "delivery": "existing_tracked_file"
+    },
+    {
+      "path": "reports/final/track4_verified_ac_20261208/hc_per_seed.csv",
+      "sha256": "7e763b49d2562caecd74bc51f187f924555de0fa6eeff3f906e0166551724ec3",
+      "delivery": "existing_tracked_file"
+    },
+    {
+      "path": "reports/final/track4_verified_ac_20261208/hc_pooled_sample_mae.png",
+      "sha256": "647433c6b52d15bc40c3cb093ba318731fa61b811395e371588401c749b04234",
+      "delivery": "existing_tracked_file"
+    },
+    {
+      "path": "reports/final/track4_verified_ac_20261208/hc_pooled_sample_mae.svg",
+      "sha256": "b00d0bede85a51048911ff9c77f9facb598c258e3109fe39d0e1061fa49fe047",
+      "delivery": "existing_tracked_file"
+    },
+    {
+      "path": "reports/final/track4_verified_ac_20261208/hc_study_equal_mae.png",
+      "sha256": "3ae29206b70daf02f68eed85fdea93edb3085e04d8723abfd62634dfc86e6968",
+      "delivery": "existing_tracked_file"
+    },
+    {
+      "path": "reports/final/track4_verified_ac_20261208/hc_study_equal_mae.svg",
+      "sha256": "996e25739c287a02c20aea079edb2ad27a6cb2a878739538c4dbbf50d4091d6f",
+      "delivery": "existing_tracked_file"
+    },
+    {
+      "path": "reports/final/track4_verified_ac_20261208/hc_study_seed_mae.csv",
+      "sha256": "d29f6f4c82f2149b31efd41c715272c3e28daaf9fc969f69d64bcc6384f03c03",
+      "delivery": "existing_tracked_file"
+    },
+    {
+      "path": "reports/final/track4_verified_ac_20261208/hc_summary.csv",
+      "sha256": "ffcbf722718b1c5ca83969b0ef6d526e7b74ac8b791ed3e411143a2bbabd3ffa",
+      "delivery": "existing_tracked_file"
+    },
+    {
+      "path": "reports/final/track4_verified_ac_20261208/native_per_seed.csv",
+      "sha256": "8dc33fc6f68932805f0393f0fac9fa830544a026540563b952991d1f1cd571e1",
+      "delivery": "existing_tracked_file"
+    },
+    {
+      "path": "reports/final/track4_verified_ac_20261208/native_pooled_sample_mae.png",
+      "sha256": "014923bfdd78c46e2dac4370c86feba3140340bf12a0c9ae619582a02ec0c280",
+      "delivery": "existing_tracked_file"
+    },
+    {
+      "path": "reports/final/track4_verified_ac_20261208/native_pooled_sample_mae.svg",
+      "sha256": "5525a3da6864bad1882b562c6f461c7259740c189f5373f0370f19760204b91e",
+      "delivery": "existing_tracked_file"
+    },
+    {
+      "path": "reports/final/track4_verified_ac_20261208/native_study_equal_mae.png",
+      "sha256": "e1c04f789b38dc3b41a45c16b1227cce355d0bbaede7c66a9d991b188a1a6e51",
+      "delivery": "existing_tracked_file"
+    },
+    {
+      "path": "reports/final/track4_verified_ac_20261208/native_study_equal_mae.svg",
+      "sha256": "ec5ceea34ece80f0d2cf47ae15f0389024764f458b2f3d834d256eefeb385623",
+      "delivery": "existing_tracked_file"
+    },
+    {
+      "path": "reports/final/track4_verified_ac_20261208/native_summary.csv",
+      "sha256": "e9ddb5acd08fa81f51e93bf30a217db38f4b722799d5b61d97f64446b7e4a762",
+      "delivery": "existing_tracked_file"
+    },
+    {
+      "path": "reports/final/track4_verified_ac_20261208/report_receipt.json",
+      "sha256": "d26bfadb80870c27beb5267f05cde84febb49aa8d2aca8061049424f2f3f208c",
+      "delivery": "existing_tracked_file"
+    }
+  ],
+  "external_workspace_files_required": false
+}

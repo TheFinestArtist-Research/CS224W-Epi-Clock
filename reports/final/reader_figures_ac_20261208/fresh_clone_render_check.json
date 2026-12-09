@@ -1,0 +1,12 @@
+{
+  "status": "pass",
+  "isolated_copy": "/tmp/cs224w_reader_fresh_clone_sc1f2qbe",
+  "copied_only": "tracked pinned inputs plus newly delivered reader-figure inputs",
+  "original_workspace_read_attempts": 0,
+  "original_workspace_reads_forbidden_by_python_audit_hook": true,
+  "asset_sha256_match_count": 12,
+  "asset_sha256_unchanged_from_pre_relocation": true,
+  "required_input_inventory": "fresh_clone_dependency_inventory.json",
+  "generator_sha256": "04c76ea18f6077e97b2e2723bdd1bbf08ca8605f4eb6a8dfada10cc099e802fc",
+  "reader_figure_receipt_sha256": "8c2cb2d891a3222f1baaf6eef5a54ac6ace6444f606c06c85b08e243e71b5267"
+}

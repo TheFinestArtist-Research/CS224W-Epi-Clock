@@ -1,10 +1,11 @@
 {
-  "schema_version": 1,
-  "status": "Concise article and local statistical appendix verified against unchanged scientific evidence; ordinary code has saved execution evidence; live appendix insertion pending; latest saved optional full-training attempt failed",
+  "schema_version": 2,
+  "status": "Current presentation audited; default workflow freshly executed locally; Google Colab rerun pending; optional full training unverified",
   "article": {
     "path": "reports/final/reader_article_tutorial_ac_20261208.md",
-    "sha256": "873f229c75ad656251a7bd8bd5915a8bc9dabb77aaeb826616dfae8e542b3052",
-    "prose_words": 2738,
+    "sha256": "d9041edd02fdbeb2bf254e5e1c5a0bb1bc0fc22aea7326701d4c88b6ba9ba23a",
+    "bytes": 30158,
+    "prose_words": 2715,
     "count_basis": "Before References; remove HTML comments, fenced code/output, display equations and image Markdown; replace ordinary links with labels; split on whitespace. Includes byline, headings, captions and inline math."
   },
   "original_article": {
@@ -477,11 +478,12 @@
   ],
   "medium_body": {
     "path": "reports/final/reader_article_medium_body_ac_20261208.md",
-    "sha256": "a2452e1f5e120b605354c80a9a52aa8eb001926fbaea2c88a1748fbc127b29a3",
+    "sha256": "dff4dd82a3168e01281087be0a59681f9c5c184a5e71ab3c1c8dfe793ebedb9a",
+    "bytes": 28977,
     "manifest": "reports/final/medium_body_manifest_ac_20261208.json",
-    "manifest_sha256": "ebe0fe432b093c29438c8f32d436651ad15daf5c0ea1a167843c9d38f56468cf",
+    "manifest_sha256": "9a95577b1771fd6ed6d73dc053a4d5411a7674904f85e00d6205382d1b11ceac",
     "guide": "reports/final/MEDIUM_PUBLISHING_GUIDE_ac_20261208.md",
-    "guide_sha256": "54e7926027ef24c06f81919ce2189a695172e29694ed789a21719aeedd0f40a8"
+    "guide_sha256": "62220a98305cdebcf7b9b1c7f99c5c81809643dccb1e56a4c71c4d8212d52700"
   },
   "tightening_receipt": {
     "path": "reports/final/reproduction_checks/medium_tightening.json",
@@ -787,7 +789,7 @@
         5,
         14
       ],
-      "sha256": "49f8e0b904231480e936e84d32ddaeb5676f76ee51a5491974b1e7be26cac200",
+      "sha256": "61170c4500c7a682e708f07e21e2e5caa6610b059267c388783fe15e2b1db8c6",
       "original_blocks": [
         "R01",
         "R02",
@@ -805,7 +807,7 @@
         14,
         19
       ],
-      "sha256": "1868fef12156d68bce120f35b75606c088ba68bb1c9115dd435a888e03615aea",
+      "sha256": "0badd9fa47cc8fc02461c7f2819d12a5981185bbd6c67fcefa33fb222e4879c4",
       "original_blocks": [
         "R24",
         "R25",
@@ -866,7 +868,7 @@
         52,
         106
       ],
-      "sha256": "7a7e42612dd55637cfbb9fc3b4a4e041c1d9694ca26c384e47c8a4d204fd94c3",
+      "sha256": "970692b4ba23e24228885f71c0e7ae275dafa1bb5816529a1f8fa8d191636de6",
       "original_blocks": [
         "R03",
         "R04",
@@ -897,7 +899,7 @@
         160,
         208
       ],
-      "sha256": "08d7a5da641e08401fcdbcdb9eacb50e42c6d3f98a37d407801af38e7c5243db",
+      "sha256": "2e736154c93407ecd178c1ed215ab0eb8a464ff9edd9a7b5c3f537fd8c9ee8cb",
       "original_blocks": [
         "R08",
         "R09"
@@ -910,7 +912,7 @@
         208,
         257
       ],
-      "sha256": "84156c9b250e8326ff613b7519930ab0182ea80002a40cf54d8610f22cfc9857",
+      "sha256": "70232f1668c997ce13afbf812104ba9fb44296e0504208bf0370ce22239ca172",
       "original_blocks": [
         "R16",
         "R17",
@@ -924,7 +926,7 @@
         257,
         262
       ],
-      "sha256": "0ed59dde257bb442a126d843776292f9af67071ede0200d3c20eab992c69eec3",
+      "sha256": "a809a870d174e3b40ab5be32757ce0267dc3af3493201b928eaed987152248ef",
       "original_blocks": [
         "R11"
       ],
@@ -962,7 +964,7 @@
         272,
         279
       ],
-      "sha256": "e23f0bb9057745210b705b54aebddd327085ccc0935cce64affdc21dfb589823",
+      "sha256": "3b6e60e892448bb6db4eaaad94f0cc63da2aa850133c11ab35463a57c663a00f",
       "original_blocks": [
         "R31",
         "R32"
@@ -987,7 +989,7 @@
         282,
         293
       ],
-      "sha256": "1428e3efc3a846a8fc8e8ae3b255769b076a3d2488efa67b06101832c67fa8a0",
+      "sha256": "c437aa6adca12debf9aad8f16f411b473b1f7343c4fd61adf0ae2d08e921dc0c",
       "original_blocks": [
         "R33",
         "R34",
@@ -1004,7 +1006,7 @@
         293,
         304
       ],
-      "sha256": "8390c7ca5fa176616b14888a519ea1b1f5e006320a0caf370e707bbda5cafce0",
+      "sha256": "c4080cfc9ebe06b27d24fee9cb644f984e06618cefba2a5960fe8540e3aa56f6",
       "original_blocks": [
         "R19",
         "R20"
@@ -1019,7 +1021,7 @@
         304,
         313
       ],
-      "sha256": "9aa58603c0f32fb642087d7882a84f69e9bb9a222766ca17aae48a85ea852530",
+      "sha256": "6c567d96f2f854e64f7f4e7dcf41dbfcf1a5a4babebc23870c51d887cc2d01ba",
       "original_blocks": [
         "R21",
         "R22",
@@ -1047,7 +1049,7 @@
         316,
         325
       ],
-      "sha256": "acc35064f483ff847d12ae64977d845d92b39519021eeccd845990d4026db531",
+      "sha256": "0b5bad7f55f0e03007b201c91c7a907444614be523f6602667ffeafd390ef4e7",
       "original_blocks": [
         "R27"
       ],
@@ -1059,7 +1061,7 @@
         325,
         332
       ],
-      "sha256": "eaba2199829479e7588dd7e1424b85b99444255cbb32a5f022c8f43a6962a640",
+      "sha256": "2303f36d18ed12c8cc2316c99dc07995b02a2427323b8339b70caef3f08ecf38",
       "original_blocks": [
         "R28",
         "R29"
@@ -1181,54 +1183,154 @@
   ],
   "figures": [
     {
-      "path": "reports/final/track4_publication_panels_ac_20261208/hc_study_equal_mae_standalone.png",
-      "sha256": "92bcfabf185b4c40b4129c8d1f771b556a9b3cd45a1c1267a193c9d6d73fc623",
-      "unchanged_approved_asset": true
+      "path": "reports/final/reader_figures_ac_20261208/hc_study_equal_mae_standalone.png",
+      "sha256": "b9032cae18ba451cbae78ef0fe34227282e1de0f382940c95870a320259b6a52",
+      "unchanged_approved_asset": false,
+      "original_approved_asset": {
+        "path": "reports/final/track4_publication_panels_ac_20261208/hc_study_equal_mae_standalone.png",
+        "sha256": "92bcfabf185b4c40b4129c8d1f771b556a9b3cd45a1c1267a193c9d6d73fc623"
+      },
+      "derivation_status": "text_only_derivative",
+      "provenance": {
+        "path": "reports/final/reader_figures_ac_20261208/reader_figure_provenance.json",
+        "sha256": "8c2cb2d891a3222f1baaf6eef5a54ac6ace6444f606c06c85b08e243e71b5267",
+        "bytes": 54362
+      }
     },
     {
-      "path": "figures/ac_graph_concept_ab_codex_20261208.png",
-      "sha256": "cb21d3cec668d318907f4c28e334bdcff38c5b65c37b2dcbf976dff44560e1ec",
-      "unchanged_approved_asset": true
+      "path": "reports/final/reader_figures_ac_20261208/ac_graph_concept_ab_codex_20261208.png",
+      "sha256": "0e6abe12dd41bab57369f8e4b00368afcb94337d2017b22603d17d30ae46e6a1",
+      "unchanged_approved_asset": false,
+      "original_approved_asset": {
+        "path": "figures/ac_graph_concept_ab_codex_20261208.png",
+        "sha256": "cb21d3cec668d318907f4c28e334bdcff38c5b65c37b2dcbf976dff44560e1ec"
+      },
+      "derivation_status": "text_only_derivative",
+      "provenance": {
+        "path": "reports/final/reader_figures_ac_20261208/reader_figure_provenance.json",
+        "sha256": "8c2cb2d891a3222f1baaf6eef5a54ac6ace6444f606c06c85b08e243e71b5267",
+        "bytes": 54362
+      }
     },
     {
-      "path": "figures/ac_graph_concept_controls_codex_20261208.png",
-      "sha256": "eb3b17632ee518a4726b0720f59162bf89e801f438232fa59dc7961116e52f14",
-      "unchanged_approved_asset": true
+      "path": "reports/final/reader_figures_ac_20261208/ac_graph_concept_controls_codex_20261208.png",
+      "sha256": "32e3363667829794dce550c811c2d321dbfb21ea81ba16c478f94a80f621f79a",
+      "unchanged_approved_asset": false,
+      "original_approved_asset": {
+        "path": "figures/ac_graph_concept_controls_codex_20261208.png",
+        "sha256": "eb3b17632ee518a4726b0720f59162bf89e801f438232fa59dc7961116e52f14"
+      },
+      "derivation_status": "text_only_derivative",
+      "provenance": {
+        "path": "reports/final/reader_figures_ac_20261208/reader_figure_provenance.json",
+        "sha256": "8c2cb2d891a3222f1baaf6eef5a54ac6ace6444f606c06c85b08e243e71b5267",
+        "bytes": 54362
+      }
     },
     {
-      "path": "figures/ac_overnight_methods_20261208.png",
-      "sha256": "da269272048ff8bf918b70c2f238f9063d84a9f02dc3ea60e7cda17ffeded0bf",
-      "unchanged_approved_asset": true
+      "path": "reports/final/reader_figures_ac_20261208/ac_overnight_methods_20261208.png",
+      "sha256": "e6e8d9d31d06a42401a5c06b41678e658a8b8c8c0afb421de4a109867d1673ca",
+      "unchanged_approved_asset": false,
+      "original_approved_asset": {
+        "path": "figures/ac_overnight_methods_20261208.png",
+        "sha256": "da269272048ff8bf918b70c2f238f9063d84a9f02dc3ea60e7cda17ffeded0bf"
+      },
+      "derivation_status": "text_only_derivative",
+      "provenance": {
+        "path": "reports/final/reader_figures_ac_20261208/reader_figure_provenance.json",
+        "sha256": "8c2cb2d891a3222f1baaf6eef5a54ac6ace6444f606c06c85b08e243e71b5267",
+        "bytes": 54362
+      }
     },
     {
-      "path": "reports/final/track3_verified_ac_20261208/figures/track3_standalone_cohort.png",
-      "sha256": "3c84451dfcc4503d1e67309cc5c948432d186aa43b9055a69a275f205040d0eb",
-      "unchanged_approved_asset": true
+      "path": "reports/final/reader_figures_ac_20261208/track3_standalone_cohort.png",
+      "sha256": "a2df098505c246b8a7cdefc0954945efb20311daecc4bc28f557d51ff2cd287a",
+      "unchanged_approved_asset": false,
+      "original_approved_asset": {
+        "path": "reports/final/track3_verified_ac_20261208/figures/track3_standalone_cohort.png",
+        "sha256": "3c84451dfcc4503d1e67309cc5c948432d186aa43b9055a69a275f205040d0eb"
+      },
+      "derivation_status": "text_only_derivative",
+      "provenance": {
+        "path": "reports/final/reader_figures_ac_20261208/reader_figure_provenance.json",
+        "sha256": "8c2cb2d891a3222f1baaf6eef5a54ac6ace6444f606c06c85b08e243e71b5267",
+        "bytes": 54362
+      }
     },
     {
-      "path": "reports/final/track2_verified_ac_20261208/figures/track2_cohort.png",
-      "sha256": "509c6fb3c6b73f9291666aaafb1789e3cdc12aeb9faf85257615943ce812afa4",
-      "unchanged_approved_asset": true
+      "path": "reports/final/reader_figures_ac_20261208/track2_cohort.png",
+      "sha256": "adb99adf75c6251ce2fca2c22d5d85df0a056f57c5e884434789f61529ac74e0",
+      "unchanged_approved_asset": false,
+      "original_approved_asset": {
+        "path": "reports/final/track2_verified_ac_20261208/figures/track2_cohort.png",
+        "sha256": "509c6fb3c6b73f9291666aaafb1789e3cdc12aeb9faf85257615943ce812afa4"
+      },
+      "derivation_status": "text_only_derivative",
+      "provenance": {
+        "path": "reports/final/reader_figures_ac_20261208/reader_figure_provenance.json",
+        "sha256": "8c2cb2d891a3222f1baaf6eef5a54ac6ace6444f606c06c85b08e243e71b5267",
+        "bytes": 54362
+      }
     },
     {
-      "path": "figures/ac_graph_diffusion_teaching_codex_20261208.gif",
-      "sha256": "f94ca2f93516368ef4c407840513890ebbdff42ea16c1c2ed553f9acbf4911cb",
-      "unchanged_approved_asset": true
+      "path": "reports/final/reader_figures_ac_20261208/ac_graph_diffusion_teaching_codex_20261208.gif",
+      "sha256": "f6443988953db6e154b26625e3fdab3cadc1506a0a718ee5b4c6527b359aca26",
+      "unchanged_approved_asset": false,
+      "original_approved_asset": {
+        "path": "figures/ac_graph_diffusion_teaching_codex_20261208.gif",
+        "sha256": "f94ca2f93516368ef4c407840513890ebbdff42ea16c1c2ed553f9acbf4911cb"
+      },
+      "derivation_status": "text_only_derivative",
+      "provenance": {
+        "path": "reports/final/reader_figures_ac_20261208/reader_figure_provenance.json",
+        "sha256": "8c2cb2d891a3222f1baaf6eef5a54ac6ace6444f606c06c85b08e243e71b5267",
+        "bytes": 54362
+      }
     },
     {
-      "path": "reports/final/track1_verified_ac_20261208/figures/track1_cohort.png",
-      "sha256": "b567d313521bb891d2a5424106c2d52e0bfc8202674a3b0490e8f1c2c23772d3",
-      "unchanged_approved_asset": true
+      "path": "reports/final/reader_figures_ac_20261208/track1_cohort.png",
+      "sha256": "40dbd14fad8ce1de861395052dcbf1851f8265287a9ba779e99da6632d55fb26",
+      "unchanged_approved_asset": false,
+      "original_approved_asset": {
+        "path": "reports/final/track1_verified_ac_20261208/figures/track1_cohort.png",
+        "sha256": "b567d313521bb891d2a5424106c2d52e0bfc8202674a3b0490e8f1c2c23772d3"
+      },
+      "derivation_status": "text_only_derivative",
+      "provenance": {
+        "path": "reports/final/reader_figures_ac_20261208/reader_figure_provenance.json",
+        "sha256": "8c2cb2d891a3222f1baaf6eef5a54ac6ace6444f606c06c85b08e243e71b5267",
+        "bytes": 54362
+      }
     },
     {
-      "path": "reports/final/track4_publication_panels_ac_20261208/hc_study_equal_mae_fixed_blends.png",
-      "sha256": "039952c36964bdf3f1e0eb63b0c5e8d18fe0146dc42e751d676aa80ec7fe1238",
-      "unchanged_approved_asset": true
+      "path": "reports/final/reader_figures_ac_20261208/hc_study_equal_mae_fixed_blends.png",
+      "sha256": "437fac82b4d69c891ff33f59a8854b9cd10be11d97d85fa3389aa206714028e5",
+      "unchanged_approved_asset": false,
+      "original_approved_asset": {
+        "path": "reports/final/track4_publication_panels_ac_20261208/hc_study_equal_mae_fixed_blends.png",
+        "sha256": "039952c36964bdf3f1e0eb63b0c5e8d18fe0146dc42e751d676aa80ec7fe1238"
+      },
+      "derivation_status": "text_only_derivative",
+      "provenance": {
+        "path": "reports/final/reader_figures_ac_20261208/reader_figure_provenance.json",
+        "sha256": "8c2cb2d891a3222f1baaf6eef5a54ac6ace6444f606c06c85b08e243e71b5267",
+        "bytes": 54362
+      }
     },
     {
-      "path": "reports/final/track4_publication_panels_ac_20261208/native_study_equal_mae_mlp_S.png",
-      "sha256": "58852120c3e90274ff3b5449d86a96190c1158535cfe8df20f214ea5f89f2598",
-      "unchanged_approved_asset": true
+      "path": "reports/final/reader_figures_ac_20261208/native_study_equal_mae_mlp_S.png",
+      "sha256": "0cfcde8c7af84b9ec937959bf1379a8a6d4982edda3e6254080787dec319ac95",
+      "unchanged_approved_asset": false,
+      "original_approved_asset": {
+        "path": "reports/final/track4_publication_panels_ac_20261208/native_study_equal_mae_mlp_S.png",
+        "sha256": "58852120c3e90274ff3b5449d86a96190c1158535cfe8df20f214ea5f89f2598"
+      },
+      "derivation_status": "text_only_derivative",
+      "provenance": {
+        "path": "reports/final/reader_figures_ac_20261208/reader_figure_provenance.json",
+        "sha256": "8c2cb2d891a3222f1baaf6eef5a54ac6ace6444f606c06c85b08e243e71b5267",
+        "bytes": 54362
+      }
     }
   ],
   "code_checks": [
@@ -1300,125 +1402,248 @@
   ],
   "notebook": {
     "path": "notebooks/ac_final_reproduction_20261208.ipynb",
-    "sha256": "b17da0115c98a44abf8fc716a202778886487f96b8391b2e92b738144a8426c4",
+    "sha256": "42ee7431d902323e679eb65950c4488a2ce570d9171616075108b2db9e3a62ac",
+    "bytes": 104162,
     "delivered_code_cells": 16,
-    "actual_drive_execution_verified": false,
-    "local_execution_verified": false,
+    "code_source_sha256": {
+      "tutorial-runtime": "36d32d05e9642469c3abf96d4e267b47892ed8677e034fbb25ad9ebd969731da",
+      "tutorial-public-download": "c756658039fd827b641cfc62806129dbfde8a8aeffcc93ad122c90dcc76d6ebc",
+      "saved-replay-bootstrap": "3b9df0e701d4f119bd8e19ca1646ef0c39069b6433baead191cef50f0c503da5",
+      "tutorial-load-data": "ddf0bc727e030387a29078c32bdef8b0bb6d454f5867d9c7ac25e6f6c7652606",
+      "tutorial-preprocess": "2fa55d69f054b5f31c3d24c156660e226229bfe0f293f2b4f73833a1c413439d",
+      "snippet-a-graph": "a2bfa9e4891a83db75d27f5d51f89abb437e78b49fa034601b606758a3877b62",
+      "snippet-b-data": "9b6d92b14b949c67debe871b292caa3537e65139d6306fdbca2a9b009f818ad9",
+      "snippet-c-model": "c76ee427c83374cf4df4f6ab2f4ee9a82784ccb0a36988be8ff176025e824fdd",
+      "snippet-d-controls": "50dd01b543ad06512e803ea07580feef23d35ba63bc465d49efd1a4ceddd74f2",
+      "submission-actual-clock-models": "7aa2a55dd60a1237e1efddb350b665c04220999ad3e60ad26f4ee77bfbaf0301",
+      "tutorial-validation-metric": "10d52caef8742b0bb21c2fa3984d4d20e3005d8845c94e312cb37ddac1c11fac",
+      "snippet-e-training": "d5af8bf17788f5f539e1efef9b14ca5b5737554f364fb12f42dc86e49c8ec5dc",
+      "tutorial-score": "aa0c4e0b4307913f9f6654b6b9670d1b4736295eaef6201794b610a9365500ff",
+      "tutorial-validation-plot": "97bda9013a8b8e1d647eb35ddab74f060e94e956d96cf2776e38a07c0efbbb55",
+      "saved-replay-execution": "c06bef4900dd3de9f6de954375b8bad4b6d70b2c90ed26a76ae73bf541a375de",
+      "full-training-launcher": "60b8707987ad855491719e11d27bf96a5611dd4b2dbdefac441f885dfcf9188c"
+    },
+    "local_execution_verified": true,
     "google_colab_execution_verified": false,
-    "google_colab_rerun_pending": false,
-    "verification_booleans_scope": "Whole current notebook document, including the new Markdown appendix; unchanged ordinary code has separately verified prior executions.",
-    "unchanged_code_previously_executed_locally": true,
-    "ordinary_code_execution_verified_on_current_source": true,
-    "all_16_code_sources_match_previously_delivered_notebook": true,
-    "changed_markdown_cell_id": "research-appendix",
-    "other_27_cells_unchanged": true,
-    "live_markdown_update_pending": true,
-    "rerun_needed_for_markdown_change": false,
-    "google_colab_ordinary_code_cells_verified": 15,
-    "all_code_cells_match_saved_colab": false,
-    "local_validation_full_research_training_started": false,
+    "google_colab_rerun_pending": true,
     "full_research_training_completion_verified": false,
-    "latest_saved_colab_observation": {
-      "path": "reports/final/reproduction_checks/shared_colab_optional_attempt.json",
-      "sha256": "ba4a6a7a129e631e637d36425608e41e238260344ac5140df31f81b558af60a0",
-      "fetched_at_utc": "2026-12-09T03:34:38.168021+00:00",
-      "scope": "Read-only inspection of the saved public notebook downloaded in the preceding user turn. Ordinary cells succeeded; the later optional full-training attempt failed. The new local Markdown appendix is not in this saved Drive snapshot. Earlier receipts are immutable historical observations, not overwritten by this later state."
-    },
-    "historical_colab_execution_receipt": "reports/final/reproduction_checks/shared_colab_medium_ready.json",
-    "historical_colab_execution_receipt_sha256": "dd9dc6199a23ab3b60e9b96dda8b61c2920b051adffc9be2471d973fb30f50b9",
-    "historical_local_execution_receipt": "reports/final/reproduction_checks/notebook_simple_flow.json",
-    "historical_local_execution_receipt_sha256": "d1fa133734e56e0a37462a8bcd67288588c49484228aaf95bc8fabb4c140f3c8",
-    "executed_baseline_notebook_sha256": "e841f2873df23d339604587ec1321ebc909e5cc8b6c13873ad68b217a56755e3",
-    "workflow_contract": {
-      "mode_selector_removed": true,
-      "live_comparison_always_runs": true,
-      "saved_result_replay_always_attempted": true,
-      "only_form_control": "START_FULL_TRAINING",
-      "full_training_default": false,
-      "full_training_cell_is_last": true,
-      "research_results_or_source_packages_changed": false
-    },
-    "focused_download_classification_cases_passed": 20,
-    "local_scenarios": [
+    "full_research_training_default": false,
+    "default_scientific_computation_unchanged": true,
+    "changes": [
       {
-        "scenario": "real",
-        "source_receipt": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_simple_flow_20261208/real2_retry/execution_receipt.json",
-        "source_receipt_sha256": "ddeece0ebc9e59f73dcd2b98fec8fcfbdb1feb3113e8060e313cbadfd640ff9a",
-        "executed_notebook_sha256": "cd604b6d86d409a8cfe5804db3326bc015e5a1bf8565b28b25f267451b4ecd2b",
-        "notebook_sha256": "e841f2873df23d339604587ec1321ebc909e5cc8b6c13873ad68b217a56755e3",
-        "test_status": "passed_fresh_cpu_simple_flow_real",
-        "elapsed_seconds": 93.20172684686258,
-        "run_status": "complete",
-        "saved_replay_status": "passed",
-        "saved_replay_csv_comparisons": 35,
-        "live_model_count": 3,
-        "model_backend": "frozen",
-        "reference_count": 2,
-        "actual_drive_network_transfer_verified": true,
-        "network_client_replaced": false,
-        "public_data_scope": "Fresh public Hugging Face and Drive downloads; no network replacement."
+        "cell_id": "saved-replay-bootstrap",
+        "cell_type": "code",
+        "source_changed": true,
+        "classification": "comments_and_optional_diagnostic_definition_only",
+        "old_source_sha256": "daa41f63add953af24acc0fe687dbae3608295f6af3e175c533d0b051312ba3d",
+        "new_source_sha256": "3b9df0e701d4f119bd8e19ca1646ef0c39069b6433baead191cef50f0c503da5",
+        "metadata_changed": true
       },
       {
-        "scenario": "persistent",
-        "source_receipt": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_simple_flow_20261208/persistent2_retry/execution_receipt.json",
-        "source_receipt_sha256": "8a8c3895b4cd4ebc567851fd0ac5d160d7f4d4c43240320467538df5cb289d9c",
-        "executed_notebook_sha256": "abb6daa417bd1be98ca2d675ccf0352249d885ff5054839930dec8a6305548ad",
-        "notebook_sha256": "e841f2873df23d339604587ec1321ebc909e5cc8b6c13873ad68b217a56755e3",
-        "test_status": "passed_fresh_cpu_simple_flow_persistent",
-        "elapsed_seconds": 17.321065286174417,
-        "run_status": "incomplete_bundle_unavailable",
-        "saved_replay_status": "unavailable",
-        "saved_replay_csv_comparisons": 0,
-        "live_model_count": 4,
-        "model_backend": "inline",
-        "reference_count": 2,
-        "actual_drive_network_transfer_verified": false,
-        "network_client_replaced": true,
-        "public_data_scope": "Injected Drive transport failure; hash-verified public-data cache. Transient recovery uses a real second Drive download."
+        "cell_id": "tutorial-evaluation-text",
+        "cell_type": "markdown",
+        "source_changed": true,
+        "classification": "markdown_presentation_or_appendix",
+        "old_source_sha256": "20c4c5757669151313cd751e693d3d139af2f7e8175bd1b67cba379217b0069e",
+        "new_source_sha256": "d108a408d60b2efc5beb8adacae08cd84d3b28e87a5110e2feb0d23ea2094e07",
+        "metadata_changed": false
       },
       {
-        "scenario": "transient",
-        "source_receipt": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_simple_flow_20261208/transient2_retry/execution_receipt.json",
-        "source_receipt_sha256": "cf8c5a6e5d34730273ffe7ebeb3f436863ff9893689b2b8567f055524ceba76a",
-        "executed_notebook_sha256": "154f30c3640f59eed18d7bf9189a8befa7408947c82b45d9eea4f19b5bf78b33",
-        "notebook_sha256": "e841f2873df23d339604587ec1321ebc909e5cc8b6c13873ad68b217a56755e3",
-        "test_status": "passed_fresh_cpu_simple_flow_transient",
-        "elapsed_seconds": 89.52903217030689,
-        "run_status": "complete",
-        "saved_replay_status": "passed",
-        "saved_replay_csv_comparisons": 35,
-        "live_model_count": 4,
-        "model_backend": "inline",
-        "reference_count": 2,
-        "actual_drive_network_transfer_verified": true,
-        "network_client_replaced": true,
-        "public_data_scope": "Injected Drive transport failure; hash-verified public-data cache. Transient recovery uses a real second Drive download."
+        "cell_id": "tutorial-score",
+        "cell_type": "code",
+        "source_changed": true,
+        "classification": "reviewed_dynamic_display_insertion_only",
+        "old_source_sha256": "abc176aa5cc9abe30e4978a177374e22dbc3d6ea54b3208459391e4858bfcd47",
+        "new_source_sha256": "aa0c4e0b4307913f9f6654b6b9670d1b4736295eaef6201794b610a9365500ff",
+        "metadata_changed": false
+      },
+      {
+        "cell_id": "saved-replay-execution",
+        "cell_type": "code",
+        "source_changed": true,
+        "classification": "display_text_only",
+        "old_source_sha256": "d732c0e52edf8451f6a52b5a59fb8daf1eab9ea9ae328cbafe5b3937d0cca570",
+        "new_source_sha256": "c06bef4900dd3de9f6de954375b8bad4b6d70b2c90ed26a76ae73bf541a375de",
+        "metadata_changed": false
+      },
+      {
+        "cell_id": "research-appendix",
+        "cell_type": "markdown",
+        "source_changed": true,
+        "classification": "markdown_presentation_or_appendix",
+        "old_source_sha256": "40835699bf5543bdea2f6b11a0816a1f1ba01f2530905b38c6cffae9bde9c431",
+        "new_source_sha256": "0a7209a5397d503359f561d6a52922602bb53434ce58bf40439442854f45b6c6",
+        "metadata_changed": false
+      },
+      {
+        "cell_id": "full-training-introduction",
+        "cell_type": "markdown",
+        "source_changed": true,
+        "classification": "markdown_presentation_or_appendix",
+        "old_source_sha256": "71b72c1ebc61d96617059f7c86c920176337f60344eb6d4d7a135ecf2e4504cf",
+        "new_source_sha256": "4f1644f16e6e517af13c5b207bf1170cc463556989adcd3bdf0a1fc8b98ae8b9",
+        "metadata_changed": false
+      },
+      {
+        "cell_id": "full-training-launcher",
+        "cell_type": "code",
+        "source_changed": true,
+        "classification": "optional_path_diagnostics_change",
+        "old_source_sha256": "85540548e0f1f9fce141d55ec52869d0d5cc7e22e65012eda355b4c0811309c1",
+        "new_source_sha256": "60b8707987ad855491719e11d27bf96a5611dd4b2dbdefac441f885dfcf9188c",
+        "metadata_changed": false
       }
     ],
-    "verification_scope": "Only research-appendix Markdown source changed locally; all 16 code sources and 27 other cell dictionaries remain exact. The 15 ordinary code cells have saved successful Colab and baseline local CPU evidence. The local appendix has not been inserted into the saved Drive copy. Its later optional full-training attempt has an error receipt; that does not invalidate the preceding ordinary execution. No new execution was performed for this Markdown edit."
+    "fresh_execution": {
+      "verified": true,
+      "receipt": {
+        "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/colab_polish_20261208/fresh_cpu_real/execution_receipt.json",
+        "sha256": "84f4e81ff1302f6a1a8042ade2c0924d52c9bd21f0567c559a70aeea357d58f5",
+        "bytes": 2218
+      },
+      "executed_notebook": {
+        "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/colab_polish_20261208/fresh_cpu_real/executed_submission_cells.ipynb",
+        "sha256": "723478ce66062c0ae9373ea1895bc9c2158412207071ee3c52b6934cc56aa651",
+        "bytes": 815863
+      },
+      "notebook_sha256": "42ee7431d902323e679eb65950c4488a2ce570d9171616075108b2db9e3a62ac",
+      "checked_code_cells": [
+        "tutorial-runtime",
+        "tutorial-public-download",
+        "saved-replay-bootstrap",
+        "tutorial-load-data",
+        "tutorial-preprocess",
+        "snippet-a-graph",
+        "snippet-b-data",
+        "snippet-c-model",
+        "snippet-d-controls",
+        "submission-actual-clock-models",
+        "tutorial-validation-metric",
+        "snippet-e-training",
+        "tutorial-score",
+        "tutorial-validation-plot",
+        "saved-replay-execution",
+        "full-training-launcher"
+      ],
+      "scenario": "real",
+      "elapsed_seconds": 95.9973907051608,
+      "run_status": "complete",
+      "saved_replay_status": "passed",
+      "network_client_replaced": false,
+      "live_model_count": 3,
+      "reference_count": 2,
+      "excluded_test_only_cells": [],
+      "executed_snapshot_derivation": {
+        "receipt": {
+          "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/colab_polish_20261208/fresh_cpu_real/executed_submission_cells_derivation.json",
+          "sha256": "72c0ed68959941c6c06e1417e71f94cc5f81bcf4db513531f5761e44aa126c69",
+          "bytes": 347
+        },
+        "raw_executed_notebook": {
+          "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/colab_polish_20261208/fresh_cpu_real/executed_notebook.ipynb",
+          "sha256": "356223d891fb2a7f6d891cfc6d055c12729961e4bf85a67dd76951915979ccdb",
+          "bytes": 831784
+        },
+        "removed_test_cell_ids": [
+          "test-simple-flow-verification"
+        ],
+        "all_delivered_cells_and_outputs_exact": true
+      },
+      "receipt_status": "passed_fresh_cpu_simple_flow_real",
+      "actual_google_colab_execution": false,
+      "full_research_training_started": false,
+      "full_research_training_completion_verified": false,
+      "saved_replay_csvs_exact": 35,
+      "scope": "Fresh local CPU ordinary/default workflow; real Drive bundle transfer, cached hash-verified public inputs; not a live Colab rerun or optional full-training success."
+    },
+    "fresh_bundle_unavailable_scenario": {
+      "verified": true,
+      "receipt": {
+        "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/colab_polish_20261208/fresh_cpu_unavailable/execution_receipt.json",
+        "sha256": "8a356f795be04754ef8ab4334d2512e5913eadee48600c461305507c558ae443",
+        "bytes": 1897
+      },
+      "executed_notebook": {
+        "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/colab_polish_20261208/fresh_cpu_unavailable/executed_notebook.ipynb",
+        "sha256": "b65c3009aea3e1b9f2d26ed4d0fd4a4c6d8520e5b842c87a8f2dce800cc69d18",
+        "bytes": 141014
+      },
+      "notebook_sha256": "42ee7431d902323e679eb65950c4488a2ce570d9171616075108b2db9e3a62ac",
+      "checked_code_cells": [
+        "tutorial-runtime",
+        "tutorial-public-download",
+        "saved-replay-bootstrap",
+        "tutorial-load-data",
+        "tutorial-preprocess",
+        "snippet-a-graph",
+        "snippet-b-data",
+        "snippet-c-model",
+        "snippet-d-controls",
+        "submission-actual-clock-models",
+        "tutorial-validation-metric",
+        "snippet-e-training",
+        "tutorial-score",
+        "tutorial-validation-plot",
+        "saved-replay-execution",
+        "full-training-launcher"
+      ],
+      "scenario": "persistent",
+      "elapsed_seconds": 14.700039740651846,
+      "run_status": "incomplete_bundle_unavailable",
+      "saved_replay_status": "unavailable",
+      "network_client_replaced": true,
+      "live_model_count": 4,
+      "reference_count": 2,
+      "excluded_test_only_cells": [
+        {
+          "cell_id": "test-transport-fixture",
+          "source_sha256": "d77cc6cf909137546fa6daee79f5625c10b09871bcb400f2eca0df5d4c7e7963"
+        },
+        {
+          "cell_id": "test-simple-flow-verification",
+          "source_sha256": "59589aed06cead312e9d131d10573e4e33843e2f6725785423599ae4287be074"
+        }
+      ],
+      "executed_snapshot_derivation": null,
+      "receipt_status": "passed_fresh_cpu_simple_flow_persistent",
+      "actual_google_colab_execution": false,
+      "full_research_training_started": false,
+      "full_research_training_completion_verified": false,
+      "saved_replay_csvs_exact": 0,
+      "scope": "Fresh local CPU simulated Drive-unavailable scenario; four inline GCN controls and references run, replay explicitly unavailable and incomplete. This is fallback behavior evidence, not reproduction of research results."
+    },
+    "optional_diagnostic_tests": {
+      "receipt": {
+        "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/colab_polish_20261208/notebook_diagnostics_portable_tests.json",
+        "sha256": "3c62e41b79c194dba10e77e5c7a99e5c7d51b5e3e31c06d0d4607d1c85da9cec",
+        "bytes": 768
+      },
+      "test_file": {
+        "path": "tests/test_colab_training_diagnostics_ac.py",
+        "sha256": "b20b74ccf8a13bba1d4f7774df7cb72c8fe932afc8080555fe8b0dad4fa18967",
+        "bytes": 13768
+      },
+      "notebook_sha256": "42ee7431d902323e679eb65950c4488a2ce570d9171616075108b2db9e3a62ac",
+      "tests_run": 8,
+      "subtests_run": 2,
+      "status": "passed",
+      "scope": "Portable tests extract the actual delivered notebook diagnostic function and guarded setup AST. Synthetic child processes only; no real training, GPU use, or downloads.",
+      "full_training_on_colab_validated_end_to_end": false
+    },
+    "historical_execution_scope": "Prior receipts remain historical evidence. Changed current code is not described as previously executed merely because scientific computation is unchanged."
   },
   "shared_colab": {
     "url": "https://colab.research.google.com/drive/1F10kL-BeEHLPHIPAJ3gGShxuN_vZcYql",
     "current_revision_execution_verified": false,
-    "current_revision_execution_scope": "All 15 current ordinary code sources match the successful saved execution. The updated research-appendix Markdown source is local only; the saved optional sixteenth code cell differs in its training checkbox and records a failed attempt.",
-    "current_revision_rerun_pending": false,
+    "current_revision_rerun_pending": true,
     "current_revision_markdown_update_pending": true,
-    "ordinary_cell_sources_match_current_notebook": false,
-    "ordinary_code_sources_match_current_notebook": true,
-    "all_code_cells_match_current_notebook": false,
-    "latest_saved_observation": {
+    "latest_historical_observation": {
       "path": "reports/final/reproduction_checks/shared_colab_optional_attempt.json",
       "sha256": "ba4a6a7a129e631e637d36425608e41e238260344ac5140df31f81b558af60a0",
       "fetched_at_utc": "2026-12-09T03:34:38.168021+00:00",
       "scope": "Read-only inspection of the saved public notebook downloaded in the preceding user turn. Ordinary cells succeeded; the later optional full-training attempt failed. The new local Markdown appendix is not in this saved Drive snapshot. Earlier receipts are immutable historical observations, not overwritten by this later state."
     },
-    "ordinary_execution": {
-      "saved_code_cells_ok": 15,
-      "replay_csvs_exact": 35,
-      "inline_research_tables": 6,
-      "inline_research_figures": 2
-    },
-    "optional_full_training": {
+    "historical_optional_full_training": {
       "cell_id": "full-training-launcher",
       "saved_copy_enabled": true,
       "local_baseline_default_enabled": false,
@@ -1432,82 +1657,7 @@
       "underlying_cause_established": false,
       "scope": "Saved output records a launcher child-process failure. It does not identify the underlying stderr or establish the amount of completed training; no diagnosis or new run was performed for this receipt."
     },
-    "current_revision_delta": [
-      "Local research-appendix Markdown contains the added statistical appendix; the latest saved Drive snapshot retains the prior Markdown.",
-      "The local optional training checkbox stays False. The saved copy has True and a later CalledProcessError/exit-2 attempt."
-    ],
-    "historical_successful_ordinary_observation": {
-      "receipt": "reports/final/reproduction_checks/shared_colab_medium_ready.json",
-      "receipt_sha256": "dd9dc6199a23ab3b60e9b96dda8b61c2920b051adffc9be2471d973fb30f50b9",
-      "ordinary_execution": {
-        "google_colab_execution_verified": true,
-        "device": "cuda",
-        "torch": "2.14.1+cu130",
-        "elapsed_after_runtime_imports_seconds": 145.7,
-        "live_frozen_neural_models": 3,
-        "reference_models": 2,
-        "replay_csvs_exact": 35,
-        "inline_research_tables": 6,
-        "inline_research_figures": 2,
-        "validation_curve_figures": 1,
-        "completion_output": "Run complete: 3 live frozen model fits, two references and 35 exact saved-result CSVs."
-      },
-      "optional_full_training_at_that_observation": {
-        "cell_id": "full-training-launcher",
-        "local_default_enabled": false,
-        "saved_copy_enabled": true,
-        "source_delta": "Only START_FULL_TRAINING changes from False to True; every other character of the final cell is identical.",
-        "local_source_sha256": "85540548e0f1f9fce141d55ec52869d0d5cc7e22e65012eda355b4c0811309c1",
-        "saved_source_sha256": "0c4be3f7e9e75743e08393c148be1e5a4e21df3785374297460f34731a614448",
-        "track": "t3",
-        "seeds": [
-          0
-        ],
-        "folds": [
-          0
-        ],
-        "saved_launch_output": "FULL RESEARCH TRAINING: ON. t3 | seeds: [0] | folds: [0]",
-        "saved_execution_count": null,
-        "saved_execution_status": null,
-        "completion_observed": false,
-        "current_live_status": "Cannot determine from the saved file. Only the ON message is saved; neither completion output nor execution metadata is present."
-      },
-      "scope": "Immutable earlier observation: ordinary execution succeeded; optional training completion had not yet been recorded. The later failure is preserved in its own receipt."
-    },
-    "previous_same_source_ordinary_execution": {
-      "url": "https://colab.research.google.com/drive/1pNmT0EARobpF7h2VfuGbyPLo8N2OJAwn",
-      "receipt": "reports/final/reproduction_checks/shared_colab_simple_flow.json",
-      "receipt_sha256": "ac17c83a2b8b74875c5ab01a22651a59abaab5f8b581fc68971cbe1c1c74d00e",
-      "ordinary_execution": {
-        "google_colab_execution_verified": true,
-        "device": "cuda",
-        "torch": "2.14.1+cu130",
-        "elapsed_after_runtime_imports_seconds": 155.5,
-        "live_frozen_neural_models": 3,
-        "reference_models": 2,
-        "replay_csvs_exact": 35,
-        "inline_research_tables": 6,
-        "inline_research_figures": 2,
-        "validation_curve_figures": 1,
-        "completion_output": "Run complete: 3 live frozen model fits, two references and 35 exact saved-result CSVs."
-      },
-      "ordinary_code_sources_match_current_notebook": true,
-      "scope": "Earlier saved Google Colab CUDA execution of the exact same 15 ordinary code cells, preserved unchanged. Optional full-training completion was also unverified."
-    },
-    "historical_execution": {
-      "google_colab_execution_verified": true,
-      "url": "https://colab.research.google.com/drive/1mZN7dQrcYTFulIE5WSgTJLtsVahThw7I",
-      "all_code_cells_match_current_notebook": false,
-      "receipt": "reports/final/reproduction_checks/shared_colab_final_success.json",
-      "receipt_sha256": "eae95e61647da915a8fa24bf6ddc9263e7a51b30573f8f5e8f7b393170eb2c81",
-      "delivered_notebook_sha256": "84e73019019d7ef5534eeb8f24b7d00e8ae6f1510d331c9e1fd17429d8877da7",
-      "saved_notebook_sha256": "d3056394efcc5ee4985662519d69c82faa23678a3ce2072680efaa0248b084fb",
-      "elapsed_after_runtime_imports_seconds": 132.2,
-      "executed_code_cells": 16,
-      "replay_csvs_exact": 35,
-      "device": "cuda",
-      "scope": "Previous notebook version: saved user-run Colab completed three neural fits, two references, 35 exact CSV checks, six tables and two regenerated figures. This is historical evidence, not verification of the simplified workflow."
-    }
+    "scope": "This refresh does not edit or fetch the live Drive notebook. Its saved state remains separate; optional full-training completion is unverified."
   },
   "historical_notebook_evidence": [
     {
@@ -1559,80 +1709,94 @@
   "reproduction_guides": [
     {
       "path": "notebooks/README_ac_final_reproduction_20261208.md",
-      "sha256": "af9065872aa3e58e79c303fb7f311c116b2c42a0fd136515ff825b90381b11d6"
+      "sha256": "5304167be3a6cc04316fafc4ccbef922562ab41fe71a2b080ad9a46357968f87",
+      "bytes": 13200
     },
     {
       "path": "reports/final/reviewer_guide_ac_20261208.md",
-      "sha256": "bd38207cdd480f40d91974a56bd0dc602a889056d97cd87c2d6011ecb3e06177"
+      "sha256": "a9635d1bcbea22e26c28140bd28cb18e1ae4a2c66588f8a79ac4953f22bce103",
+      "bytes": 10242
     },
     {
       "path": "reports/final/drive_delivery_ac_20261208.md",
-      "sha256": "7094058210a7f985c957de4827e841e88dcae3b9b9a77e4585ef4df120bc5942"
+      "sha256": "7094058210a7f985c957de4827e841e88dcae3b9b9a77e4585ef4df120bc5942",
+      "bytes": 6983
     },
     {
       "path": "reports/final/colab_full_training_guide_ac_20261208.md",
-      "sha256": "987f9fa1cb36dbcc85914f03aff404aec15e2f7628fcbe593ca4eb838b3d1b38"
+      "sha256": "55f8159707b725e43e16fdeb2c2276ea481e37d2dcb222814b69391a8c1786b6",
+      "bytes": 10593
     }
   ],
   "relative_links": [
     {
-      "target": "track4_publication_panels_ac_20261208/hc_study_equal_mae_standalone.png",
-      "path": "reports/final/track4_publication_panels_ac_20261208/hc_study_equal_mae_standalone.png",
-      "sha256": "92bcfabf185b4c40b4129c8d1f771b556a9b3cd45a1c1267a193c9d6d73fc623",
+      "target": "reader_figures_ac_20261208/hc_study_equal_mae_standalone.png",
+      "path": "reports/final/reader_figures_ac_20261208/hc_study_equal_mae_standalone.png",
+      "sha256": "b9032cae18ba451cbae78ef0fe34227282e1de0f382940c95870a320259b6a52",
+      "bytes": 223646,
       "anchor": null
     },
     {
-      "target": "../../figures/ac_graph_concept_ab_codex_20261208.png",
-      "path": "figures/ac_graph_concept_ab_codex_20261208.png",
-      "sha256": "cb21d3cec668d318907f4c28e334bdcff38c5b65c37b2dcbf976dff44560e1ec",
+      "target": "reader_figures_ac_20261208/ac_graph_concept_ab_codex_20261208.png",
+      "path": "reports/final/reader_figures_ac_20261208/ac_graph_concept_ab_codex_20261208.png",
+      "sha256": "0e6abe12dd41bab57369f8e4b00368afcb94337d2017b22603d17d30ae46e6a1",
+      "bytes": 520066,
       "anchor": null
     },
     {
-      "target": "../../figures/ac_graph_concept_controls_codex_20261208.png",
-      "path": "figures/ac_graph_concept_controls_codex_20261208.png",
-      "sha256": "eb3b17632ee518a4726b0720f59162bf89e801f438232fa59dc7961116e52f14",
+      "target": "reader_figures_ac_20261208/ac_graph_concept_controls_codex_20261208.png",
+      "path": "reports/final/reader_figures_ac_20261208/ac_graph_concept_controls_codex_20261208.png",
+      "sha256": "32e3363667829794dce550c811c2d321dbfb21ea81ba16c478f94a80f621f79a",
+      "bytes": 382135,
       "anchor": null
     },
     {
-      "target": "../../figures/ac_overnight_methods_20261208.png",
-      "path": "figures/ac_overnight_methods_20261208.png",
-      "sha256": "da269272048ff8bf918b70c2f238f9063d84a9f02dc3ea60e7cda17ffeded0bf",
+      "target": "reader_figures_ac_20261208/ac_overnight_methods_20261208.png",
+      "path": "reports/final/reader_figures_ac_20261208/ac_overnight_methods_20261208.png",
+      "sha256": "e6e8d9d31d06a42401a5c06b41678e658a8b8c8c0afb421de4a109867d1673ca",
+      "bytes": 382112,
       "anchor": null
     },
     {
-      "target": "track3_verified_ac_20261208/figures/track3_standalone_cohort.png",
-      "path": "reports/final/track3_verified_ac_20261208/figures/track3_standalone_cohort.png",
-      "sha256": "3c84451dfcc4503d1e67309cc5c948432d186aa43b9055a69a275f205040d0eb",
+      "target": "reader_figures_ac_20261208/track3_standalone_cohort.png",
+      "path": "reports/final/reader_figures_ac_20261208/track3_standalone_cohort.png",
+      "sha256": "a2df098505c246b8a7cdefc0954945efb20311daecc4bc28f557d51ff2cd287a",
+      "bytes": 183858,
       "anchor": null
     },
     {
-      "target": "track2_verified_ac_20261208/figures/track2_cohort.png",
-      "path": "reports/final/track2_verified_ac_20261208/figures/track2_cohort.png",
-      "sha256": "509c6fb3c6b73f9291666aaafb1789e3cdc12aeb9faf85257615943ce812afa4",
+      "target": "reader_figures_ac_20261208/track2_cohort.png",
+      "path": "reports/final/reader_figures_ac_20261208/track2_cohort.png",
+      "sha256": "adb99adf75c6251ce2fca2c22d5d85df0a056f57c5e884434789f61529ac74e0",
+      "bytes": 280624,
       "anchor": null
     },
     {
-      "target": "../../figures/ac_graph_diffusion_teaching_codex_20261208.gif",
-      "path": "figures/ac_graph_diffusion_teaching_codex_20261208.gif",
-      "sha256": "f94ca2f93516368ef4c407840513890ebbdff42ea16c1c2ed553f9acbf4911cb",
+      "target": "reader_figures_ac_20261208/ac_graph_diffusion_teaching_codex_20261208.gif",
+      "path": "reports/final/reader_figures_ac_20261208/ac_graph_diffusion_teaching_codex_20261208.gif",
+      "sha256": "f6443988953db6e154b26625e3fdab3cadc1506a0a718ee5b4c6527b359aca26",
+      "bytes": 246243,
       "anchor": null
     },
     {
-      "target": "track1_verified_ac_20261208/figures/track1_cohort.png",
-      "path": "reports/final/track1_verified_ac_20261208/figures/track1_cohort.png",
-      "sha256": "b567d313521bb891d2a5424106c2d52e0bfc8202674a3b0490e8f1c2c23772d3",
+      "target": "reader_figures_ac_20261208/track1_cohort.png",
+      "path": "reports/final/reader_figures_ac_20261208/track1_cohort.png",
+      "sha256": "40dbd14fad8ce1de861395052dcbf1851f8265287a9ba779e99da6632d55fb26",
+      "bytes": 245179,
       "anchor": null
     },
     {
-      "target": "track4_publication_panels_ac_20261208/hc_study_equal_mae_fixed_blends.png",
-      "path": "reports/final/track4_publication_panels_ac_20261208/hc_study_equal_mae_fixed_blends.png",
-      "sha256": "039952c36964bdf3f1e0eb63b0c5e8d18fe0146dc42e751d676aa80ec7fe1238",
+      "target": "reader_figures_ac_20261208/hc_study_equal_mae_fixed_blends.png",
+      "path": "reports/final/reader_figures_ac_20261208/hc_study_equal_mae_fixed_blends.png",
+      "sha256": "437fac82b4d69c891ff33f59a8854b9cd10be11d97d85fa3389aa206714028e5",
+      "bytes": 219029,
       "anchor": null
     },
     {
-      "target": "track4_publication_panels_ac_20261208/native_study_equal_mae_mlp_S.png",
-      "path": "reports/final/track4_publication_panels_ac_20261208/native_study_equal_mae_mlp_S.png",
-      "sha256": "58852120c3e90274ff3b5449d86a96190c1158535cfe8df20f214ea5f89f2598",
+      "target": "reader_figures_ac_20261208/native_study_equal_mae_mlp_S.png",
+      "path": "reports/final/reader_figures_ac_20261208/native_study_equal_mae_mlp_S.png",
+      "sha256": "0cfcde8c7af84b9ec937959bf1379a8a6d4982edda3e6254080787dec319ac95",
+      "bytes": 305494,
       "anchor": null
     }
   ],
@@ -1643,16 +1807,952 @@
   },
   "medium_equation_cards": {
     "provenance": "reports/final/medium_cards_ac_20261208/provenance.json",
-    "provenance_sha256": "c53a78acdb92edaee8e8b876508f113e34970a144aa69fa71afe85b36ec2f3fa",
-    "scope": "Exact T07 equations rendered as PNG/SVG; no new figures interpreting experimental results."
+    "provenance_sha256": "c8395fc50c04b0055fa73d3b288e74d609028993f1196fd9da43af9b14f8d2b5",
+    "scope": "Current article provenance for the exact T07 equation cards; original PNG/SVG/LaTeX/caption bytes unchanged.",
+    "current_article_sha256": "d9041edd02fdbeb2bf254e5e1c5a0bb1bc0fc22aea7326701d4c88b6ba9ba23a",
+    "original_equations_and_asset_bytes_unchanged": true
   },
   "full_training_scope": "Selected frozen Track 3 matched-tuning and five-rotation units only; runner/notebook agents and root confirm scope. Final notebook pins owned by root.",
   "scope_limits": [
-    "Plain-language prose does not strengthen scientific conclusions: scoped P1 equivalence, P2/P7 inconclusive outcomes and neutral version-specific published-model comparisons are retained. Rounded means are not equivalence tests.",
-    "No new research experiments; subgroup comparisons use approved saved summaries. Two small-data reference models contextualize the live example.",
-    "Research replay uses saved outputs, not fresh full research training.",
-    "The unchanged ordinary code has saved Google Colab CUDA evidence at 145.7 seconds and three local CPU baseline scenarios. An earlier 155.5-second run uses the same ordinary code; the 132.2-second run belongs to an older version. A later saved snapshot records the optional training attempt failing with child exit 2; its underlying cause is unestablished. The new local statistical appendix has not been inserted into that saved Drive copy. No new code execution or live edit is claimed.",
-    "No explicit course-staff approval of replay claimed.",
-    "No Medium publication or course submission performed."
-  ]
+    "All 43 approved scientific pins remain unchanged. Published-clock neutrality and inconclusive results retain their original scope.",
+    "The small live example keeps its original split, initialization, optimizer, training budget and scoring computation. No candidate from exploratory validation diagnostics was adopted.",
+    "Research replay recomputes saved-result tables; it is not fresh full research training.",
+    "Current local execution, when supplied, is explicitly separate from historical Google Colab execution. A new saved Colab run is pending.",
+    "Optional full training has a historical failed attempt and remains unverified on Colab; improved diagnostic text is not evidence of successful training.",
+    "Original figures are retained; reader derivatives change labels while preserving producer-audited plot geometry and saved data.",
+    "No Medium publication or course submission performed by this audit."
+  ],
+  "prior_ledger_git_blob": {
+    "git_commit": "f8a55031c9469458ddf5de7d43e7cb258fa6c2c8",
+    "path": "reports/final/reader_article_tutorial_sources_ac_20261208.json",
+    "sha256": "cbf6680c9772a1281b611aeda2fc77de7aeb8d33824b35aa833d8ef7418d0222",
+    "scope": "Exact immutable prior ledger. Historical execution claims apply only to the notebook hashes in that ledger."
+  },
+  "historical_revision_field_scope": {
+    "fields": [
+      "tightening_receipt",
+      "subgroup_comment_numerical_audit",
+      "historical_colab_link_update_receipt",
+      "historical_plain_language_revision",
+      "concise_results_revision",
+      "historical_notebook_evidence"
+    ],
+    "scope": "These fields are preserved verbatim from the prior ledger and describe their own historical article/notebook revisions; words such as current inside those records do not attest to this presentation revision."
+  },
+  "current_presentation_audit": {
+    "status": "passed_scoped_presentation_refresh",
+    "created_utc": "2026-12-09T04:08:45.810782+00:00",
+    "auditor_script": {
+      "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/colab_polish_20261208/refresh_article_ledger.py",
+      "sha256": "6a6a302a597f3aac51106538640bfe7557ca59917e7a5c9607802c56f314b80d",
+      "bytes": 41361
+    },
+    "prior_ledger": {
+      "git_commit": "f8a55031c9469458ddf5de7d43e7cb258fa6c2c8",
+      "path": "reports/final/reader_article_tutorial_sources_ac_20261208.json",
+      "sha256": "cbf6680c9772a1281b611aeda2fc77de7aeb8d33824b35aa833d8ef7418d0222",
+      "scope": "Exact immutable prior ledger. Historical execution claims apply only to the notebook hashes in that ledger."
+    },
+    "current_artifacts": {
+      "article": {
+        "path": "reports/final/reader_article_tutorial_ac_20261208.md",
+        "sha256": "d9041edd02fdbeb2bf254e5e1c5a0bb1bc0fc22aea7326701d4c88b6ba9ba23a",
+        "bytes": 30158
+      },
+      "medium_body": {
+        "path": "reports/final/reader_article_medium_body_ac_20261208.md",
+        "sha256": "dff4dd82a3168e01281087be0a59681f9c5c184a5e71ab3c1c8dfe793ebedb9a",
+        "bytes": 28977
+      },
+      "appendix": {
+        "path": "notebooks/ac_article_statistical_appendix_20261208.md",
+        "sha256": "70c473b7e6175e2ab9cf54d7a44ee5931f69040c0f04dbac3a8fcc3f4d8793ce",
+        "bytes": 8642
+      },
+      "notebook": {
+        "path": "notebooks/ac_final_reproduction_20261208.ipynb",
+        "sha256": "42ee7431d902323e679eb65950c4488a2ce570d9171616075108b2db9e3a62ac",
+        "bytes": 104162
+      },
+      "medium_manifest": {
+        "path": "reports/final/medium_body_manifest_ac_20261208.json",
+        "sha256": "9a95577b1771fd6ed6d73dc053a4d5411a7674904f85e00d6205382d1b11ceac",
+        "bytes": 5799
+      },
+      "figure_derivation": {
+        "path": "reports/final/reader_figures_ac_20261208/reader_figure_provenance.json",
+        "sha256": "8c2cb2d891a3222f1baaf6eef5a54ac6ace6444f606c06c85b08e243e71b5267",
+        "bytes": 54362
+      }
+    },
+    "scientific_source_pins_verified": 43,
+    "scientific_source_checks": [
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/final_article_assembly_20261208/source_snapshots/main_report_568b76249ac79a091bfbea23ef5490aea9fe87c9d7e95e980213a5651b7cfc04.md",
+        "sha256": "568b76249ac79a091bfbea23ef5490aea9fe87c9d7e95e980213a5651b7cfc04",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/codex_historical_breadth_insert_20261208.md",
+        "sha256": "0428499ae1c88b72f66be28edf0f05aeb27d3756de2130311dbaba21cf187027",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/codex_historical_breadth_insert_provenance_20261208.json",
+        "sha256": "e623d57bda778ddec357d42120eddddc2771e995a7ca4e4611d6977c0cd8b8f0",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/codex_historical_breadth_tables_20261208.md",
+        "sha256": "d54781a743bfc454cae868d3a5ad14fdf47c76b6623b0456822cecbe6a6c5206",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/historical_p1_provenance_ac_20261208.md",
+        "sha256": "d904463e94905586516643617077aec59fe9fc62405e14037f8fa4a1d0fadae9",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/codex_equations_and_pyg_insert_20261208.md",
+        "sha256": "599756cf23ba0f6de066dcb8c19ab7b8705411b3b4545d0ae6ce005ad0b7781c",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/overnight_methods_ac_20261208.md",
+        "sha256": "7530f7c2ca0f795fed7ebc4f77ae1eac0481f9e331b589deb66d1aaac993b970",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track1_results_insert_ac_20261208.md",
+        "sha256": "974298d528f30a7f10e772199452aaf41f3293fd7838fb271719fb6169c403a7",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track1_results_insert_provenance_ac_20261208.json",
+        "sha256": "2d5d72ad37dc4f530ae3e922f8349f6cd47e88a5e057dc2647c8d830fcc1ec99",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track1_results_tables_ac_20261208.md",
+        "sha256": "dd382eb511c4918f14fd93788a7bdb935fdf888aabe0cb93372c7e6cb79572df",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track4_results_insert_ac_20261208.md",
+        "sha256": "5348c93da38ac94d46d47543b0f5eec26c0a01c3736dec9d1ead1b2ba7e66074",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track4_results_provenance_ac_20261208.json",
+        "sha256": "3010af3b723e2a89f8364462ad23735ad2bd1071c3c2715adbb4e6c61ac34620",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track4_complete_tables_ac_20261208.md",
+        "sha256": "6c5bcb54c35c524df2a8d3a81b35d64a49a339423ae4ea39e1e25be281192873",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/AGENTS.md",
+        "sha256": "d369c3f7f8c3659254fb5c4e46af9d20c59ccebb532a51dcc39d596cec596645",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/docs/PROJECT.md",
+        "sha256": "7b0041e92b3f982d63d460078df5751cdcd3f94a71282271ed824aafac7812a1",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/plan/protocol_p1.md",
+        "sha256": "ae71e54d9b896113bab4d7da9c7bb575cea5c87da3614ebc660a629e4704ce2c",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/historical_breadth_approved_ac_20261208.json",
+        "sha256": "a9f791895167fbb0004341fc31f3b766d61b2d7e4ac27dceb71febd1a9f7118b",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/carbon_handoff_20261208_0439/provenance_transition.json",
+        "sha256": "8ca88d9add329c10b622bff4a3767860ca57f84a617ffbbcbe35b4e959d5a056",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track2_reader_insert_ac_20261208.md",
+        "sha256": "de63c4d92d988d38cdde0659fbf70caf7dd44136fe94bc732c9f56e3efcfa6c3",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track2_reader_insert_provenance_ac_20261208.json",
+        "sha256": "e1620dc8652d37b1516a150d44f7d18535debf455a4f21c17eb774d02779e43b",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track2_results_insert_ac_20261208.md",
+        "sha256": "d5500e6048094de8957743866ab086321fed25240b9e301487b7970361deb561",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track2_results_insert_provenance_ac_20261208.json",
+        "sha256": "8493f9726d6ebbf878212da44e731b5f7d47268a456187041a31cb44c99297ec",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track2_results_tables_ac_20261208.md",
+        "sha256": "278e374fede03cd7cdcfeb4b266835bc511fad208f187464d08d50fe61461ed0",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/track2_insert_20261208/final_wording_approval.json",
+        "sha256": "b200ad2189497cb94bf7bacbcfd740a98a316854c2dca6280772b3e6044a1563",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/track2_reporting_20261208/HANDOFF.json",
+        "sha256": "f877c9fd593d6b43f8448de661c863c301bd2094028c0539ac458d906781642f",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_reader_insert_ac_20261208.md",
+        "sha256": "243f51d55ab9aeba68bdf2152af0d1f40fed1f565e249da911d7602aea0185d7",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_reader_insert_provenance_ac_20261208.json",
+        "sha256": "2452cbd62bfe2b9b9ef9858eedd276557c9bc03327ef9968243467ceea4bb655",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_results_insert_ac_20261208.md",
+        "sha256": "b3eb8c1aa32138b53f288bb9ea227432047fd5283163027ce8b493cdfbbff80c",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_results_insert_provenance_ac_20261208.json",
+        "sha256": "35984176f70cff77952da1b6093dbd804c7e047f7864fa6f6ca56bdb8eb05820",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_results_tables_ac_20261208.md",
+        "sha256": "e2dc41d5d00c8f557302260337a214df397f53861fcb6d166b10fde63ab598af",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track3_results_tables_provenance_ac_20261208.json",
+        "sha256": "363ce0043adcd054b9c3a911e12c5fa7a1862f07cc6773ceb4215c1e97e8f192",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/track3_complete_review_20261208/review_receipt.json",
+        "sha256": "a5e5c638898dd509210931c7456ce699331cea879b072ad386f00f8134728a0b",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/track3_reporting_20261208/handoff_receipt.json",
+        "sha256": "5c5126324670ff3e7a3dabf8501da362d6cd3bb2ded0ebf2f120ecf17c8e5e1a",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/final_article_assembly_20261208/source_snapshots/notebook_readme_cbd804b3.md",
+        "sha256": "cbd804b399486fcc52b36f2be7c9c0668bfd6a3011fff163a0e51a82a581e6e1",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/reference_checks_ac_20261208.md",
+        "sha256": "c2ccf4b3965d39a0602479b958e33f4c688e1c2fb09b26df0685d713cd7447e2",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/rotation_final_reporting_20261208/reader_insert.md",
+        "sha256": "7c1841260bff87d399514c3f98509c7b398078333169bbc20c3148b826cc8cb7",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/rotation_final_reporting_20261208/reader_source_ledger.md",
+        "sha256": "336b37c99fbd6a631b9e0a3748584fded89fa3808cc5993382a226fc4f488475",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/rotation_final_reporting_20261208/inserts_numeric_provenance.json",
+        "sha256": "7dcca5031c2bab52eda76250c4216ca251c6355e8188ad7f3f7a7bb9eb95cf27",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/rotations_results_insert_ac_20261208.md",
+        "sha256": "d0149d2b6d5216b11eb18035922fdd8df0f2c263086ab79cf43f928b1edd1f00",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/rotations_results_tables_ac_20261208.md",
+        "sha256": "4a526cae66676f14aaffa8d8f3d79c1dc8857e59366f63ce10a4a2cb3814de68",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/rotations_verified_ac_20261208/report_receipt.json",
+        "sha256": "de81efb7d49659af8781357f9d8fb515d42c26bc51ff3cf478919ebcba84a80a",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_complete_relocation_20261208/execution1/execution_receipt.json",
+        "sha256": "cc02b1c0159b63cbc95db82c5b9f90d2926273f955f3152d3b2903a848fb395d",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/carbon_reader_article_review_20261208/review_011e6436_carbon_20261208.md",
+        "sha256": "8e203491368fc36d8e26921bb8c4aa1a5eba0f68abf5a737aaaf14081bbb4aa0",
+        "verified_unchanged": true
+      }
+    ],
+    "additional_source_checks": [
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/codex_equations_and_pyg_insert_20261208.md",
+        "sha256": "599756cf23ba0f6de066dcb8c19ab7b8705411b3b4545d0ae6ce005ad0b7781c",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/src/gnn_models.py",
+        "sha256": "54dbf75a5d329046d5fec3c46cfc795c5b73c318c9251bd89ba9a00dad658086",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/src/graphs.py",
+        "sha256": "335872591751f19f2ae77d18da93a625d08a29f23ad2314d684da88cba59b137",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/claude_science_blend_check_20261208/receipt.json",
+        "sha256": "2b162eb0260c0b2438a623019b280c22cf66cd69819e8142e33a7cd7558e843a",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/claude_science_blend_check_20261208/finding.md",
+        "sha256": "b9e9375a9e848dd873a04e934be1173f4a049a5f48a09aaaf1d3cdc46ad5f2e6",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/blend_selection_verified_ac_20261208.md",
+        "sha256": "2a27464b615972c42ca696e87d1aaad1b424ffdbdaf355044d9f4d953a67e125",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/blend_selection_weights_ac_20261208.csv",
+        "sha256": "646d144814373e9e9b1c86e5fe32e31b98f624420725eb98089e0bbf5ce40c59",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/blend_selection_receipt_ac_20261208.json",
+        "sha256": "2b162eb0260c0b2438a623019b280c22cf66cd69819e8142e33a7cd7558e843a",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_tutorial_revision_20261208/snippets_verified.json",
+        "sha256": "fcad9c08b4a31edd702e8a334c8070e27fdefcf57f3bce6e41f6dd16b052ab7f",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_tutorial_revision_20261208/snippets_execution_receipt.json",
+        "sha256": "ef1a78b43f0aae06d35fc52d2f6a5c810cadf8887e4d099d7e6e196a37350b2c",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_tutorial_revision_20261208/execution2/execution_receipt.json",
+        "sha256": "8aa6889116a7f462e7a75ae4789feda903119b7e3a39728f6d2a166ea373f505",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/codex_historical_breadth_insert_20261208.md",
+        "sha256": "0428499ae1c88b72f66be28edf0f05aeb27d3756de2130311dbaba21cf187027",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/historical_breadth_approved_ac_20261208.json",
+        "sha256": "a9f791895167fbb0004341fc31f3b766d61b2d7e4ac27dceb71febd1a9f7118b",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/carbon_historical_breadth_provenance_20261208.md",
+        "sha256": "f2f4a12cc89758d58f1feeb0ce2e94353d2a1497aba148e6eddb10531db051c9",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/claude_science_article_revision_20261208/lecture_verification.md",
+        "sha256": "f156173343227c5256280ab02c2aef37736ad2121e63388171b47cc6abf9a5b4",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/claude-science/results/claude_science_to_codex_lecture_ideas_20261208.md",
+        "sha256": "f430aab44a0a442aa63a2f553db9891faa43c104baf59575487aaca8ad0ff965",
+        "verified_unchanged": true
+      }
+    ],
+    "historical_evidence_checks": [
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/reproduction_checks/medium_tightening.json",
+        "sha256": "406e71c1448e477001b9dd4806cbde501d15e1507a4cb9ef0f293d7a2c5d2b84",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/reproduction_checks/medium_subgroup_comments.json",
+        "sha256": "1652112f57131669fc064410c54ef016528ba078a3bc45d6b7394d03920b7fcd",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/reproduction_checks/medium_colab_link_update.json",
+        "sha256": "ae43424671f6a2418ccb5a14ff5ee0b050a48bfb4ac3d40a204bca5b8bc0c833",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/reproduction_checks/plain_language_revision.json",
+        "sha256": "06761643c856827b8a66d38057fc51c414e20282500b27cb9bb494fdd77f1b15",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/reproduction_checks/concise_results_revision.json",
+        "sha256": "6904c9bf18477533d4a55d3052f5b674fe3dc947d7ee1f051908d685c26cf456",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/reproduction_checks/actual_drive_execution.json",
+        "sha256": "2d38a712c8dfd9871c59abba341a017d32913811a625155f6f5e75c9d8e89a4a",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/reproduction_checks/notebook_setup_cleanup.json",
+        "sha256": "2209320b72492cd70065e35ed06f750aed89961fe2ed922377c98e8a144f1cc6",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/reproduction_checks/python313_replay_execution.json",
+        "sha256": "2d70d8e435278c251a1f793f1564ec95339273fbef011cedf5a614d003cdc781",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/reproduction_checks/python313_dependency_overlay.json",
+        "sha256": "cbf756549093e3b58de81c0a91fed50e67f89ae655b000192ab898f156973509",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/reproduction_checks/claude_review_execution.json",
+        "sha256": "b8f120d3beefd24e66531d17ffc13196e657408e92a79c671266bffc1284bd80",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/reproduction_checks/small_data_references.json",
+        "sha256": "c088005bdac9301ce2b03b7d8fe06cea49a4c2f3e68cf9369c774f75fc98fb26",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/reproduction_checks/inline_results_display.json",
+        "sha256": "5b924f6372807b1eff710729978d1f1399661f7c7ba21149349571338b5b72e0",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/reproduction_checks/notebook_archive_link_cleanup.json",
+        "sha256": "68cd9bec7c048e69e297e61e66c8960d0c244f1a0813af4187602c7591fadcec",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/reproduction_checks/notebook_wording_merge.json",
+        "sha256": "71a3caaa9775dcd7faec91b954a00ac773bf545e1592928249c9f29055f5af8d",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track4_subgroups_ac_20261208.md",
+        "sha256": "6c53fd654811f943e7ac139197b904939e9d28c27834f8c9b8e4c8dd699d7704",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track4_subgroups_verified_ac_20261208/hc_by_age_group.csv",
+        "sha256": "fe0c49b713c3b63833ce86c07d31d09609eb93672d3cc94e45f6509a762ace81",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track4_subgroups_verified_ac_20261208/hc_by_platform.csv",
+        "sha256": "ee25bdb946649d77eda78b99dacf0537c4d1f799e2455f00c40ac451c452bd0c",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/track4_subgroups_verified_ac_20261208/provenance.json",
+        "sha256": "e2c31a9054bf79e12c424d0f6f4cf4b8ae7cfe707757fda3122deb4478210d6c",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/results/enrichment_zr_p9/enrichment_zr.csv",
+        "sha256": "f6dead209be91b9c02bee08467265e156bde5e56ffc4686e3493c282f7fde8bd",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/carbon_historical_breadth_provenance_20261208.json",
+        "sha256": "891acfec6c6384e615e3061d4663780c9790cca64c0cef0acc7f21d0d9f27f09",
+        "verified_unchanged": true
+      }
+    ],
+    "historical_revision_fields_preserved_exactly": [
+      "tightening_receipt",
+      "subgroup_comment_numerical_audit",
+      "historical_colab_link_update_receipt",
+      "historical_plain_language_revision",
+      "concise_results_revision",
+      "historical_notebook_evidence"
+    ],
+    "five_article_python_snippets_exact_and_match_notebook": true,
+    "mean_sd_pairs": {
+      "baseline": 31,
+      "article": 0,
+      "appendix": 31,
+      "combined_multiset_preserved": true
+    },
+    "original_decimal_values_preserved": true,
+    "limitations_byline_references_preserved": true,
+    "default_scientific_computation_unchanged": true,
+    "notebook_changes": [
+      {
+        "cell_id": "saved-replay-bootstrap",
+        "cell_type": "code",
+        "source_changed": true,
+        "classification": "comments_and_optional_diagnostic_definition_only",
+        "old_source_sha256": "daa41f63add953af24acc0fe687dbae3608295f6af3e175c533d0b051312ba3d",
+        "new_source_sha256": "3b9df0e701d4f119bd8e19ca1646ef0c39069b6433baead191cef50f0c503da5",
+        "metadata_changed": true
+      },
+      {
+        "cell_id": "tutorial-evaluation-text",
+        "cell_type": "markdown",
+        "source_changed": true,
+        "classification": "markdown_presentation_or_appendix",
+        "old_source_sha256": "20c4c5757669151313cd751e693d3d139af2f7e8175bd1b67cba379217b0069e",
+        "new_source_sha256": "d108a408d60b2efc5beb8adacae08cd84d3b28e87a5110e2feb0d23ea2094e07",
+        "metadata_changed": false
+      },
+      {
+        "cell_id": "tutorial-score",
+        "cell_type": "code",
+        "source_changed": true,
+        "classification": "reviewed_dynamic_display_insertion_only",
+        "old_source_sha256": "abc176aa5cc9abe30e4978a177374e22dbc3d6ea54b3208459391e4858bfcd47",
+        "new_source_sha256": "aa0c4e0b4307913f9f6654b6b9670d1b4736295eaef6201794b610a9365500ff",
+        "metadata_changed": false
+      },
+      {
+        "cell_id": "saved-replay-execution",
+        "cell_type": "code",
+        "source_changed": true,
+        "classification": "display_text_only",
+        "old_source_sha256": "d732c0e52edf8451f6a52b5a59fb8daf1eab9ea9ae328cbafe5b3937d0cca570",
+        "new_source_sha256": "c06bef4900dd3de9f6de954375b8bad4b6d70b2c90ed26a76ae73bf541a375de",
+        "metadata_changed": false
+      },
+      {
+        "cell_id": "research-appendix",
+        "cell_type": "markdown",
+        "source_changed": true,
+        "classification": "markdown_presentation_or_appendix",
+        "old_source_sha256": "40835699bf5543bdea2f6b11a0816a1f1ba01f2530905b38c6cffae9bde9c431",
+        "new_source_sha256": "0a7209a5397d503359f561d6a52922602bb53434ce58bf40439442854f45b6c6",
+        "metadata_changed": false
+      },
+      {
+        "cell_id": "full-training-introduction",
+        "cell_type": "markdown",
+        "source_changed": true,
+        "classification": "markdown_presentation_or_appendix",
+        "old_source_sha256": "71b72c1ebc61d96617059f7c86c920176337f60344eb6d4d7a135ecf2e4504cf",
+        "new_source_sha256": "4f1644f16e6e517af13c5b207bf1170cc463556989adcd3bdf0a1fc8b98ae8b9",
+        "metadata_changed": false
+      },
+      {
+        "cell_id": "full-training-launcher",
+        "cell_type": "code",
+        "source_changed": true,
+        "classification": "optional_path_diagnostics_change",
+        "old_source_sha256": "85540548e0f1f9fce141d55ec52869d0d5cc7e22e65012eda355b4c0811309c1",
+        "new_source_sha256": "60b8707987ad855491719e11d27bf96a5611dd4b2dbdefac441f885dfcf9188c",
+        "metadata_changed": false
+      }
+    ],
+    "reviewed_diagnostic_helper": {
+      "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/colab_polish_20261208/full_training_diagnostics.py",
+      "sha256": "733f843fe3a61ca24ab2c5eea6353a56363cac333ca44165a272769fea99f9dd",
+      "bytes": 7647
+    },
+    "reviewed_score_display_insertion_sha256": "72bf5797a4f5d389a35f269046698212bbba719b5d91219b2d32422e4e75ac5d",
+    "equation_card_provenance": {
+      "provenance": {
+        "path": "reports/final/medium_cards_ac_20261208/provenance.json",
+        "sha256": "c8395fc50c04b0055fa73d3b288e74d609028993f1196fd9da43af9b14f8d2b5",
+        "bytes": 3903
+      },
+      "baseline_provenance_sha256": "c53a78acdb92edaee8e8b876508f113e34970a144aa69fa71afe85b36ec2f3fa",
+      "article_sha256": "d9041edd02fdbeb2bf254e5e1c5a0bb1bc0fc22aea7326701d4c88b6ba9ba23a",
+      "cards": [
+        {
+          "equation_number": 1,
+          "source_sha256": "5cdfa8dfa20c414b40e52b4a469622eb2f158d61564723b3382fb6eda1901add",
+          "unchanged_assets": [
+            {
+              "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/medium_cards_ac_20261208/equation_01_node_update.png",
+              "sha256": "1ce2dab869014777c9d1450bb99d7bff17866ba92ec839b2cf358f4b6581fbe5",
+              "verified_unchanged": true
+            },
+            {
+              "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/medium_cards_ac_20261208/equation_01_node_update.svg",
+              "sha256": "4f0c738891fb5eb9c880e28b86c5c61ee5b09bcbaab12c86cf60d01a43c3aa8d",
+              "verified_unchanged": true
+            },
+            {
+              "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/medium_cards_ac_20261208/equation_01_node_update.tex",
+              "sha256": "db27a9aedeb9b60f3e7fe8b7053689691e9c1270038647f18134b09f43520f0d",
+              "verified_unchanged": true
+            },
+            {
+              "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/medium_cards_ac_20261208/equation_01_node_update.caption.md",
+              "sha256": "9508ebcdbb3eb41fad3855335562726db47ab33cc7e652de6b15adfa2e7cdef4",
+              "verified_unchanged": true
+            }
+          ]
+        },
+        {
+          "equation_number": 2,
+          "source_sha256": "a423993669079513d8f72a3ce7a9512e630de8a4473be11b423a1935e6288bc0",
+          "unchanged_assets": [
+            {
+              "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/medium_cards_ac_20261208/equation_02_readout_age.png",
+              "sha256": "454ababf9416d0d953344ef7706dd641a77714eee54c54356f22d05c4df0c31b",
+              "verified_unchanged": true
+            },
+            {
+              "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/medium_cards_ac_20261208/equation_02_readout_age.svg",
+              "sha256": "4b7d4fbccd7975f8705ab856866b848e69167b718b950c33a01d9a78390333ff",
+              "verified_unchanged": true
+            },
+            {
+              "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/medium_cards_ac_20261208/equation_02_readout_age.tex",
+              "sha256": "24c49bf40ffc4a7c39894f8833521a22e81941af126337ff1f684270fff3bc18",
+              "verified_unchanged": true
+            },
+            {
+              "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/medium_cards_ac_20261208/equation_02_readout_age.caption.md",
+              "sha256": "af6c6529f662db6114340dfac7e9163dc1fb4607dbb10d29f2c0d94659845ba0",
+              "verified_unchanged": true
+            }
+          ]
+        }
+      ],
+      "all_original_equations_and_eight_asset_files_unchanged": true,
+      "scope": "Current provenance article binding refreshed; original equation PNG/SVG/LaTeX/caption bytes stay unchanged."
+    },
+    "figure_derivative_count": 10,
+    "figure_byte_identical_count": 2,
+    "figure_geometry_scope": "Verified producer-recorded geometry hashes, original/current asset bytes, and source pins; this audit does not independently rerender plots.",
+    "isolated_figure_reproduction": {
+      "receipt": {
+        "path": "reports/final/reader_figures_ac_20261208/fresh_clone_render_check.json",
+        "sha256": "3a90573e12470888bf05cbb38ac7364d490269ffcd6d5a63587755a9a9949761",
+        "bytes": 628
+      },
+      "dependency_inventory": {
+        "path": "reports/final/reader_figures_ac_20261208/fresh_clone_dependency_inventory.json",
+        "sha256": "da8a81eff3cda099aa3a1b5328ad87c7b8bab0f9f579f6a15d9521cc4c992b98",
+        "bytes": 12320
+      },
+      "asset_hashes_matched": 12,
+      "original_workspace_read_attempts": 0,
+      "scope": "Producer-tested render from delivered inputs in an isolated copy; current auditor verifies the bound proof and source/asset hashes without rerendering."
+    },
+    "fresh_execution": {
+      "verified": true,
+      "receipt": {
+        "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/colab_polish_20261208/fresh_cpu_real/execution_receipt.json",
+        "sha256": "84f4e81ff1302f6a1a8042ade2c0924d52c9bd21f0567c559a70aeea357d58f5",
+        "bytes": 2218
+      },
+      "executed_notebook": {
+        "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/colab_polish_20261208/fresh_cpu_real/executed_submission_cells.ipynb",
+        "sha256": "723478ce66062c0ae9373ea1895bc9c2158412207071ee3c52b6934cc56aa651",
+        "bytes": 815863
+      },
+      "notebook_sha256": "42ee7431d902323e679eb65950c4488a2ce570d9171616075108b2db9e3a62ac",
+      "checked_code_cells": [
+        "tutorial-runtime",
+        "tutorial-public-download",
+        "saved-replay-bootstrap",
+        "tutorial-load-data",
+        "tutorial-preprocess",
+        "snippet-a-graph",
+        "snippet-b-data",
+        "snippet-c-model",
+        "snippet-d-controls",
+        "submission-actual-clock-models",
+        "tutorial-validation-metric",
+        "snippet-e-training",
+        "tutorial-score",
+        "tutorial-validation-plot",
+        "saved-replay-execution",
+        "full-training-launcher"
+      ],
+      "scenario": "real",
+      "elapsed_seconds": 95.9973907051608,
+      "run_status": "complete",
+      "saved_replay_status": "passed",
+      "network_client_replaced": false,
+      "live_model_count": 3,
+      "reference_count": 2,
+      "excluded_test_only_cells": [],
+      "executed_snapshot_derivation": {
+        "receipt": {
+          "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/colab_polish_20261208/fresh_cpu_real/executed_submission_cells_derivation.json",
+          "sha256": "72c0ed68959941c6c06e1417e71f94cc5f81bcf4db513531f5761e44aa126c69",
+          "bytes": 347
+        },
+        "raw_executed_notebook": {
+          "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/colab_polish_20261208/fresh_cpu_real/executed_notebook.ipynb",
+          "sha256": "356223d891fb2a7f6d891cfc6d055c12729961e4bf85a67dd76951915979ccdb",
+          "bytes": 831784
+        },
+        "removed_test_cell_ids": [
+          "test-simple-flow-verification"
+        ],
+        "all_delivered_cells_and_outputs_exact": true
+      },
+      "receipt_status": "passed_fresh_cpu_simple_flow_real",
+      "actual_google_colab_execution": false,
+      "full_research_training_started": false,
+      "full_research_training_completion_verified": false,
+      "saved_replay_csvs_exact": 35,
+      "scope": "Fresh local CPU ordinary/default workflow; real Drive bundle transfer, cached hash-verified public inputs; not a live Colab rerun or optional full-training success."
+    },
+    "fresh_bundle_unavailable_scenario": {
+      "verified": true,
+      "receipt": {
+        "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/colab_polish_20261208/fresh_cpu_unavailable/execution_receipt.json",
+        "sha256": "8a356f795be04754ef8ab4334d2512e5913eadee48600c461305507c558ae443",
+        "bytes": 1897
+      },
+      "executed_notebook": {
+        "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/colab_polish_20261208/fresh_cpu_unavailable/executed_notebook.ipynb",
+        "sha256": "b65c3009aea3e1b9f2d26ed4d0fd4a4c6d8520e5b842c87a8f2dce800cc69d18",
+        "bytes": 141014
+      },
+      "notebook_sha256": "42ee7431d902323e679eb65950c4488a2ce570d9171616075108b2db9e3a62ac",
+      "checked_code_cells": [
+        "tutorial-runtime",
+        "tutorial-public-download",
+        "saved-replay-bootstrap",
+        "tutorial-load-data",
+        "tutorial-preprocess",
+        "snippet-a-graph",
+        "snippet-b-data",
+        "snippet-c-model",
+        "snippet-d-controls",
+        "submission-actual-clock-models",
+        "tutorial-validation-metric",
+        "snippet-e-training",
+        "tutorial-score",
+        "tutorial-validation-plot",
+        "saved-replay-execution",
+        "full-training-launcher"
+      ],
+      "scenario": "persistent",
+      "elapsed_seconds": 14.700039740651846,
+      "run_status": "incomplete_bundle_unavailable",
+      "saved_replay_status": "unavailable",
+      "network_client_replaced": true,
+      "live_model_count": 4,
+      "reference_count": 2,
+      "excluded_test_only_cells": [
+        {
+          "cell_id": "test-transport-fixture",
+          "source_sha256": "d77cc6cf909137546fa6daee79f5625c10b09871bcb400f2eca0df5d4c7e7963"
+        },
+        {
+          "cell_id": "test-simple-flow-verification",
+          "source_sha256": "59589aed06cead312e9d131d10573e4e33843e2f6725785423599ae4287be074"
+        }
+      ],
+      "executed_snapshot_derivation": null,
+      "receipt_status": "passed_fresh_cpu_simple_flow_persistent",
+      "actual_google_colab_execution": false,
+      "full_research_training_started": false,
+      "full_research_training_completion_verified": false,
+      "saved_replay_csvs_exact": 0,
+      "scope": "Fresh local CPU simulated Drive-unavailable scenario; four inline GCN controls and references run, replay explicitly unavailable and incomplete. This is fallback behavior evidence, not reproduction of research results."
+    },
+    "optional_diagnostic_tests": {
+      "receipt": {
+        "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/colab_polish_20261208/notebook_diagnostics_portable_tests.json",
+        "sha256": "3c62e41b79c194dba10e77e5c7a99e5c7d51b5e3e31c06d0d4607d1c85da9cec",
+        "bytes": 768
+      },
+      "test_file": {
+        "path": "tests/test_colab_training_diagnostics_ac.py",
+        "sha256": "b20b74ccf8a13bba1d4f7774df7cb72c8fe932afc8080555fe8b0dad4fa18967",
+        "bytes": 13768
+      },
+      "notebook_sha256": "42ee7431d902323e679eb65950c4488a2ce570d9171616075108b2db9e3a62ac",
+      "tests_run": 8,
+      "subtests_run": 2,
+      "status": "passed",
+      "scope": "Portable tests extract the actual delivered notebook diagnostic function and guarded setup AST. Synthetic child processes only; no real training, GPU use, or downloads.",
+      "full_training_on_colab_validated_end_to_end": false
+    },
+    "full_training_scope": "Optional failure diagnostics only; no full-training success asserted.",
+    "scope": "Numerical/code/asset provenance checks for an editorial revision. Historical scientific reviews remain scoped to their original hashes; no new research experiment, significance test, or independent biological validation is claimed.",
+    "current_top_level_file_pins_verified": [
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/reader_article_tutorial_ac_20261208.md",
+        "sha256": "d9041edd02fdbeb2bf254e5e1c5a0bb1bc0fc22aea7326701d4c88b6ba9ba23a",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/reader_article_medium_body_ac_20261208.md",
+        "sha256": "dff4dd82a3168e01281087be0a59681f9c5c184a5e71ab3c1c8dfe793ebedb9a",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/notebooks/ac_final_reproduction_20261208.ipynb",
+        "sha256": "42ee7431d902323e679eb65950c4488a2ce570d9171616075108b2db9e3a62ac",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/reader_support/link_derivation_manifest.json",
+        "sha256": "120fa874b7fef21f5be6df5f95d3308079a6ac75c1aa863fe5eb3d3e048518fd",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/reader_figures_ac_20261208/hc_study_equal_mae_standalone.png",
+        "sha256": "b9032cae18ba451cbae78ef0fe34227282e1de0f382940c95870a320259b6a52",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/reader_figures_ac_20261208/ac_graph_concept_ab_codex_20261208.png",
+        "sha256": "0e6abe12dd41bab57369f8e4b00368afcb94337d2017b22603d17d30ae46e6a1",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/reader_figures_ac_20261208/ac_graph_concept_controls_codex_20261208.png",
+        "sha256": "32e3363667829794dce550c811c2d321dbfb21ea81ba16c478f94a80f621f79a",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/reader_figures_ac_20261208/ac_overnight_methods_20261208.png",
+        "sha256": "e6e8d9d31d06a42401a5c06b41678e658a8b8c8c0afb421de4a109867d1673ca",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/reader_figures_ac_20261208/track3_standalone_cohort.png",
+        "sha256": "a2df098505c246b8a7cdefc0954945efb20311daecc4bc28f557d51ff2cd287a",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/reader_figures_ac_20261208/track2_cohort.png",
+        "sha256": "adb99adf75c6251ce2fca2c22d5d85df0a056f57c5e884434789f61529ac74e0",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/reader_figures_ac_20261208/ac_graph_diffusion_teaching_codex_20261208.gif",
+        "sha256": "f6443988953db6e154b26625e3fdab3cadc1506a0a718ee5b4c6527b359aca26",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/reader_figures_ac_20261208/track1_cohort.png",
+        "sha256": "40dbd14fad8ce1de861395052dcbf1851f8265287a9ba779e99da6632d55fb26",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/reader_figures_ac_20261208/hc_study_equal_mae_fixed_blends.png",
+        "sha256": "437fac82b4d69c891ff33f59a8854b9cd10be11d97d85fa3389aa206714028e5",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/reader_figures_ac_20261208/native_study_equal_mae_mlp_S.png",
+        "sha256": "0cfcde8c7af84b9ec937959bf1379a8a6d4982edda3e6254080787dec319ac95",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/notebooks/README_ac_final_reproduction_20261208.md",
+        "sha256": "5304167be3a6cc04316fafc4ccbef922562ab41fe71a2b080ad9a46357968f87",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/reviewer_guide_ac_20261208.md",
+        "sha256": "a9635d1bcbea22e26c28140bd28cb18e1ae4a2c66588f8a79ac4953f22bce103",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/drive_delivery_ac_20261208.md",
+        "sha256": "7094058210a7f985c957de4827e841e88dcae3b9b9a77e4585ef4df120bc5942",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/colab_full_training_guide_ac_20261208.md",
+        "sha256": "55f8159707b725e43e16fdeb2c2276ea481e37d2dcb222814b69391a8c1786b6",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/reader_figures_ac_20261208/hc_study_equal_mae_standalone.png",
+        "sha256": "b9032cae18ba451cbae78ef0fe34227282e1de0f382940c95870a320259b6a52",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/reader_figures_ac_20261208/ac_graph_concept_ab_codex_20261208.png",
+        "sha256": "0e6abe12dd41bab57369f8e4b00368afcb94337d2017b22603d17d30ae46e6a1",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/reader_figures_ac_20261208/ac_graph_concept_controls_codex_20261208.png",
+        "sha256": "32e3363667829794dce550c811c2d321dbfb21ea81ba16c478f94a80f621f79a",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/reader_figures_ac_20261208/ac_overnight_methods_20261208.png",
+        "sha256": "e6e8d9d31d06a42401a5c06b41678e658a8b8c8c0afb421de4a109867d1673ca",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/reader_figures_ac_20261208/track3_standalone_cohort.png",
+        "sha256": "a2df098505c246b8a7cdefc0954945efb20311daecc4bc28f557d51ff2cd287a",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/reader_figures_ac_20261208/track2_cohort.png",
+        "sha256": "adb99adf75c6251ce2fca2c22d5d85df0a056f57c5e884434789f61529ac74e0",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/reader_figures_ac_20261208/ac_graph_diffusion_teaching_codex_20261208.gif",
+        "sha256": "f6443988953db6e154b26625e3fdab3cadc1506a0a718ee5b4c6527b359aca26",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/reader_figures_ac_20261208/track1_cohort.png",
+        "sha256": "40dbd14fad8ce1de861395052dcbf1851f8265287a9ba779e99da6632d55fb26",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/reader_figures_ac_20261208/hc_study_equal_mae_fixed_blends.png",
+        "sha256": "437fac82b4d69c891ff33f59a8854b9cd10be11d97d85fa3389aa206714028e5",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/reader_figures_ac_20261208/native_study_equal_mae_mlp_S.png",
+        "sha256": "0cfcde8c7af84b9ec937959bf1379a8a6d4982edda3e6254080787dec319ac95",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/medium_body_manifest_ac_20261208.json",
+        "sha256": "9a95577b1771fd6ed6d73dc053a4d5411a7674904f85e00d6205382d1b11ceac",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/MEDIUM_PUBLISHING_GUIDE_ac_20261208.md",
+        "sha256": "62220a98305cdebcf7b9b1c7f99c5c81809643dccb1e56a4c71c4d8212d52700",
+        "verified_unchanged": true
+      },
+      {
+        "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/medium_cards_ac_20261208/provenance.json",
+        "sha256": "c8395fc50c04b0055fa73d3b288e74d609028993f1196fd9da43af9b14f8d2b5",
+        "verified_unchanged": true
+      }
+    ]
+  }
 }

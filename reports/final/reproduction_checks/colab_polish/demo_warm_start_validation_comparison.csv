@@ -1,0 +1,4 @@
+model,initialization,epochs_run,selected_epoch,initial_validation_mae_years,validation_mae_years,fitting_mae_years,initial_max_difference_from_elasticnet_standardized_prediction,validation_GSE65638_mae_years,validation_GSE78743_mae_years
+GNNClock (real),Validation-selected fitting-data ElasticNet; residual output zero,24,16,18.248811788062696,16.42409173543573,6.472384224719296,1.5543122344752192e-15,7.738239856743426,25.10994361412804
+GNNClock (rewired),Validation-selected fitting-data ElasticNet; residual output zero,23,15,18.248811788062696,16.595355416359098,4.549684399933944,1.5543122344752192e-15,6.479414161620677,26.71129667109752
+MLPClock,Validation-selected fitting-data ElasticNet; residual output zero,8,0,18.248811788062696,18.248811788062696,2.627193407281243,1.5543122344752192e-15,5.517889165305354,30.979734410820036

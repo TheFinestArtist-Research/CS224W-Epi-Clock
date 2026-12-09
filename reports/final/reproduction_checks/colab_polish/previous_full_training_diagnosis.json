@@ -1,0 +1,48 @@
+{
+  "status": "underlying_failure_not_recoverable_from_saved_outputs",
+  "snapshot_sha256": "a261545afcaeb2acb7b10ca681d85c52903730bcb6fa02d513df5a2d7cfd1dd1",
+  "snapshot_path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/concise_results_20261208/shared_colab_optional_attempt.ipynb",
+  "helper_sha256": "e797beed422ed6de8bfb9055330380bdaf857f7c8475a7baeac7931fe00a7411",
+  "cell_id": "full-training-launcher",
+  "cell_metadata": {
+    "colab": {
+      "base_uri": "https://localhost:8080/",
+      "height": 376
+    },
+    "id": "full-training-launcher",
+    "outputId": "3d169d83-79b5-4b51-9b12-55f6a8dc9fc4",
+    "executionInfo": {
+      "status": "error",
+      "timestamp": 1796784591931,
+      "user_tz": 480,
+      "elapsed": 962712,
+      "user": {
+        "displayName": "Anna Chukaeva",
+        "userId": "11442583965070325444"
+      }
+    }
+  },
+  "saved_stream": "FULL RESEARCH TRAINING: ON. t3 | seeds: [0] | folds: [0]\n",
+  "saved_errors": [
+    {
+      "ename": "CalledProcessError",
+      "evalue": "Command '['/usr/bin/python3', '-B', '/tmp/cs224w_teaching_gmy5fqdd/drive_bundle_0ax8xps5/verified_assets/colab_full_training_ac_v2.py', '--package-root', '/tmp/cs224w_teaching_gmy5fqdd/review_full_uf1fy0ek/extracted/cs224w_private_reproduction', '--work-dir', '/content/cs224w_full_training', '--track', 't3', '--seeds', '0', '--folds', '0', '--execute']' returned non-zero exit status 2."
+    }
+  ],
+  "scientific_training_run_started_for_diagnosis": false,
+  "full_dataset_downloaded_for_diagnosis": false,
+  "evidence": [
+    "Helper exit status 2 catches both TrainingError and CalledProcessError; it is not a unique root-cause code.",
+    "Notebook uses subprocess.run(check=True) without piping child stdout/stderr back to notebook outputs.",
+    "Frozen t3 shell redirects runner and validator stdout/stderr into per-unit owned logs; capturing outer output alone cannot expose those errors.",
+    "Current repo helper SHA256 matches bundled colab_full_training_ac_v2.py exactly.",
+    "No invalid full-training runner flags were found in the first-party launch path.",
+    "End-to-end full training on Colab remains unverified; elapsed time does not identify the failed phase."
+  ],
+  "recommended_capture": [
+    "Use unbuffered outer child output and stream merged stdout/stderr into notebook and a diagnostic file outside the full-training work directory.",
+    "Record exit status, command, elapsed time, and DATA_READY/owner receipt presence.",
+    "For t3 failures, print bounded tails of exact selected-unit owned log paths and matching status file.",
+    "Keep default full-training checkbox off and label optional path not validated end-to-end on Colab."
+  ]
+}

@@ -32,6 +32,8 @@ We also averaged predictions from five fitting/validation allocations, keeping s
 
 We tested adding measurements from other CpGs chosen for weak age correlation in the fitting data, called reference features. We also tested a penalty discouraging study-related differences in learned signals after allowing for age. Baselines received matching measurements; the plain network used the same penalty. Real groups did not consistently have lower mean errors than scrambled groups. The plain network had lower mean error in all four settings.
 
+**Figure 6. Biological groups and matched controls.** Without reference features or the cohort penalty, cohort-mean age MAE was **3.730 ± 0.562** years for real modules and **3.525 ± 0.687** for MLP. Values are means ± SD of the three five-fold seed averages across 15 development evaluations. The ElasticNet comparison has no added cohort penalty; it retains its own L1/L2 penalties and is reused across penalty settings. The added penalty does not establish causal adjustment.
+
 ### Missing-value evaluation
 
 Every method fed its filled-in measurements through the same frozen plain-network clock. Clock selection used complete data; filling-method settings used masked validation data. Methods restored observed values and clipped filled values to 0–1. We measured resulting **age error**, not reconstruction accuracy. In course terms, filling each CpG is node-level prediction; one age per person is graph-level prediction.
@@ -44,13 +46,19 @@ Every method fed its filled-in measurements through the same frozen plain-networ
 
 **Figure 10. All 13 methods for filling missing values on native 27K data.** Study-equal MAE: real diffusion **8.964 ± 1.858**, mask-GNN **8.265 ± 0.909**, mask-MLP **7.106 ± 0.424**, panel Ridge **7.487 ± 1.439**, dense Ledoit–Wolf **7.507 ± 1.437** years. Dots and bars show three fitting seeds and their SD.
 
-### Benchmark averaging
+### Benchmark clocks (Figure 1)
 
 We combined platform results by sample count within studies, then weighted studies equally.
+
+**Figure 1. Standalone clocks on the benchmark.** On 2,830 healthy-control samples from 40 studies, exact mean age errors in years were: linear model (ElasticNet) **5.786 ± 0.304**, plain neural network (MLP) **5.865 ± 0.204**, and real-graph clock (GCN) **6.339 ± 0.139**. These are means ± SD across three fitting seeds, using study-equal MAE. The benchmark had been inspected earlier, so this evaluation remains exploratory.
 
 ### Validation-selected blends
 
 Validation-selected weights assigned everything to the MLP or real GCN in all three final fits: these “blends” reproduce their neural component's predictions exactly. Fixed 50/50 blends remain different comparisons. All weights were fixed or selected before benchmark scoring.
+
+### Fixed 50/50 blends (Figure 9)
+
+**Figure 9. Fixed blends, with every graph control retained.** Study-equal age MAE across three fitting seeds was **5.724 ± 0.184** years for ElasticNet–MLP and **5.944 ± 0.097** for ElasticNet–real-GCN. Separately, the paired linear–MLP blend minus ElasticNet difference was **−0.062 ± 0.183** years. Each ± value is the SD across the three fitting seeds; the paired difference's SD describes the seed-level differences, not either model's errors in isolation.
 
 ### Subgroup results
 

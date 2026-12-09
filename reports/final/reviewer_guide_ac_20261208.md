@@ -10,9 +10,10 @@ PyG examples, and interpretations connected to the course lectures. The
 [methods](overnight_methods_ac_20261208.md) retain the complete scope and limitations.
 The shorter article moves exact test intervals, additional result values and
 subgroup details to a [statistical appendix](../../notebooks/ac_article_statistical_appendix_20261208.md).
-It is included in the local notebook's existing appendix text cell; copying it
-to that same cell in the shared Colab is pending. Code, figures and the article's
-Limitations section are unchanged.
+It is included in the current notebook's existing appendix text cell. The article
+figures now replace internal labels with reader-facing text; their plotted
+results and the article's limitations are unchanged. Codex has not updated the
+user-managed shared Colab source with this revision.
 
 ## Run the notebook
 
@@ -33,6 +34,11 @@ Replay checks all 35 saved-result CSVs; after success, six research tables and t
 regenerated figures appear inline. The small live scores remain separate from the
 article's research results.
 
+The small live neural fits transfer poorly to the held-out study and score worse
+than the fitting-age mean reference. No validation-supported remedy was
+established. The original fits, preprocessing and study split are retained, and
+these outcomes are explained separately from the research comparisons.
+
 If the bundle download is unavailable, the notebook clearly labels a live
 fallback using the existing four inline GCN graph/control models and two
 references. Replay retries the download. A successful retry can complete the
@@ -51,16 +57,27 @@ and needs at least 45 GB free disk plus sufficient RAM. It can exceed one Colab
 session. Tracks 1, 2 and 4 require additional pinned external inputs and refuse
 execution. A completed seed/fold grid covers only the selected track.
 
-**The simplified workflow passed three fresh local CPU checks.** The normal run
+The revised optional cell streams child output, shows bounded selected-unit log
+tails and saves diagnostics outside the training workspace. Setup errors retain
+their phase and available subprocess output. The frozen helper and scientific
+settings are unchanged. **Full training remains unverified end-to-end on Colab.**
+
+Fresh CPU checks of the current revision passed: the normal run reproduced all
+35 CSVs in 96.00 seconds; simulated bundle unavailability completed the live
+fallback and correctly reported incomplete reproduction in 14.70 seconds. The
+[revision receipt](reproduction_checks/colab_polish_revision.json) records the evidence. A fresh saved Colab execution of this source is pending. Earlier
+receipts below are preserved as historical evidence.
+
+**The earlier simplified workflow passed three local CPU checks.** The normal run
 used fresh public-data and real Drive downloads and verified all 35 CSVs in
 93.20 seconds. Injected persistent unavailability correctly produced INCOMPLETE
 with 0 CSVs in 17.32 seconds; an injected initial failure recovered through a real
 Drive retry and verified all 35 in 89.53 seconds. The failure tests reused
-hash-verified public data. The [current receipt](reproduction_checks/notebook_simple_flow.json)
+hash-verified public data. The [historical receipt](reproduction_checks/notebook_simple_flow.json)
 records these outcomes and 20 focused download checks. Full research training
 remained OFF.
 
-**The current 28-cell Colab completed all 15 ordinary code cells on CUDA in
+**An earlier 28-cell Colab completed all 15 ordinary code cells on CUDA in
 145.7 seconds after runtime imports**, with three frozen-class fits, two references,
 35 exact CSV checks, six research tables and two regenerated research figures.
 The [earlier saved-run receipt](reproduction_checks/shared_colab_medium_ready.json)
@@ -68,14 +85,16 @@ records those outputs before the optional attempt finished. A
 [later saved snapshot](reproduction_checks/shared_colab_optional_attempt.json)
 retains all successful ordinary outputs but records a failed optional full-training
 attempt with the checkbox True and a child exit status of 2; the underlying cause
-is not established. It also predates the new local Markdown appendix. Full-training
-completion is not claimed.
+is not established. It also predates the current appendix and diagnostic changes.
+The user subsequently reported that all ownership/data/completion markers and
+selected-unit logs were absent. A reset runtime and an early failure cannot be
+distinguished from that report. Full-training completion is not claimed.
 
 The earlier version's **132.2-second** CUDA run is preserved in its
 [historical saved-run receipt](reproduction_checks/shared_colab_final_success.json).
 The [notebook README](../../notebooks/README_ac_final_reproduction_20261208.md)
-separates the current ordinary-run verification, local failure/retry checks and
-previous-version evidence. A completed full training grid on Colab is not claimed.
+separates the current revision's checks, historical ordinary runs and local failure/retry checks.
+A completed full training grid on Colab is not claimed.
 
 ## Complete comparisons
 

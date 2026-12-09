@@ -1,0 +1,11 @@
+# Bounded live-demo diagnostic plan
+
+Recorded 2026-12-09T03:52:32Z, before running the diagnostic fits.
+
+This is a fitting/validation-only investigation of the small Colab example. It is not a research experiment and cannot establish performance on new studies. The original example already has visible held-out scores, so this diagnostic will not select a different study, feature set, seed, graph, architecture, or optimizer to improve those scores.
+
+1. Read only the three original fitting studies and two original validation studies from the pinned cached public files. Never load the test study's parquet or ages into this diagnostic. Preserve the original 4,096 candidate CpGs, 64 selected CpGs, fitting-only imputation and standardization, age transformation, model source, graph construction, seed 7, optimizer, learning rate, and regularization.
+2. Check fitting/validation age coverage, selected feature scales and standardized ranges, finite values, transform inversion, and model shapes. Record any implementation issue without altering the pipeline.
+3. Fit exactly two declared training budgets for each of GNNClock(real), GNNClock(rewired), and MLPClock: original maximum 60 epochs / patience 8, and extended maximum 240 epochs / patience 30. Record full fitting-loss and validation-only histories, selected epochs, and both individual validation-study MAEs. This is the sole candidate comparison; do not expand it after observing results.
+4. The extended budget is suitable for a proposed notebook change only if its mean of the three selected equal-study validation MAEs improves and no individual model's selected validation MAE worsens (the longer trajectory includes the original checkpoints). Otherwise retain the original budget. The root agent decides the notebook change, after inspecting this report. A lower validation error does not promise an improved held-out error.
+5. Preserve the original reported held-out results, label any later run as a revised illustrative example, and leave all audited research results unchanged. Do not evaluate revised models on the fixed held-out study here; request the root agent's decision first. Do not run full training or new GPU experiments.

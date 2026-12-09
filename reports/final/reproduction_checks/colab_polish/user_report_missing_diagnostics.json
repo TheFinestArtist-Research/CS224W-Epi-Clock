@@ -1,0 +1,27 @@
+{
+  "recorded_at_utc": "2026-12-09T03:58:06.695989+00:00",
+  "evidence_type": "user_reported_read_only_diagnostic_output",
+  "independently_verified_in_original_colab_runtime": false,
+  "previous_observation": "full_training_diagnosis.json",
+  "reported_absent": [
+    "/content/cs224w_full_training/COLAB_TRAINING_OWNER.json",
+    "/content/cs224w_full_training/DATA_READY.json",
+    "/content/cs224w_full_training/receipts/t3_s0f0.json",
+    "/content/cs224w_full_training/logs/support_tune_blend_ac_colab_frozen.status.tsv",
+    "/content/cs224w_full_training/logs/support_tune_blend_ac_colab_frozen_s0f0.log",
+    "/content/cs224w_full_training/logs/support_tune_blend_ac_colab_frozen_s0f0_r1.log",
+    "/content/cs224w_full_training/logs/support_tune_blend_ac_colab_frozen_s0f0_r2.log"
+  ],
+  "runtime_continuity_since_failed_attempt": "unknown",
+  "underlying_cause": "unknown",
+  "interpretation": "An unchanged original runtime would place the failure before the ownership marker was written; a reset or cleaned runtime would also leave all these paths absent. The report does not distinguish those possibilities.",
+  "ordering_evidence": "The frozen helper verifies its source and work directory, runs CUDA/dependency preflight, and then writes COLAB_TRAINING_OWNER.json before copying sources and preparing data.",
+  "not_inferred": [
+    "Out-of-memory failure",
+    "Disk exhaustion",
+    "Bad CLI arguments",
+    "Python-version incompatibility",
+    "Successful training"
+  ],
+  "new_training_or_downloads": false
+}

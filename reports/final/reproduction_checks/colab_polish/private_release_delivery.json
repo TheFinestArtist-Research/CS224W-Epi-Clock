@@ -1,0 +1,15 @@
+{
+  "status": "private_release_asset_verified",
+  "release_id": 474457078,
+  "asset_id": 853630029,
+  "name": "ac_final_reproduction_20261208.ipynb",
+  "bytes": 104162,
+  "sha256": "42ee7431d902323e679eb65950c4488a2ce570d9171616075108b2db9e3a62ac",
+  "github_digest_verified": true,
+  "previous_asset_preserved": {
+    "id": 853575335,
+    "name": "ac_final_reproduction_20261208_before_diagnostics.ipynb"
+  },
+  "google_drive_modified": false,
+  "medium_published": false
+}

@@ -18,6 +18,12 @@ download. Persistent unavailability is **INCOMPLETE, 0 CSVs verified**. Pin, arc
 and audit failures remain hard errors. Missing verified source assets cannot be
 bypassed to start full training.
 
+The current notebook also includes the statistical appendix and an explanation
+of the small live example's poor held-out transfer. Its original fits,
+preprocessing and study split are unchanged: no validation-supported remedy was
+established. These live scores remain separate from the reproduced research
+results. The article's figure changes replace internal labels only.
+
 ## Runnable research tracks
 
 | Selector | Frozen source | What one unit runs |
@@ -58,6 +64,13 @@ Reuse the same owned directory and selector. Completed units have an atomic `DON
 
 Receipts are `<work-dir>/COLAB_TRAINING_OWNER.json`, `DATA_READY.json`, and `receipts/<track>_s<seed>f<fold>.json`. `DATA_READY.json` pins the processed inputs for later runs. Outputs are new training results, and differences across hardware/library versions must not be presented as exact numerical replay of the original result tables.
 
+The revised notebook streams the helper's stdout/stderr and, on failure, displays
+bounded tails of the selected first-party unit's logs. Setup failures identify
+their phase and preserve available subprocess output. Diagnostic receipts go to
+`TEACHING_ROOT/full_training_diagnostics`, outside the owned training directory;
+the frozen helper and shell remain unchanged. These diagnostics report a failed
+attempt without treating it as a completed experiment.
+
 ## Tracks that remain unavailable
 
 `t1`, `t2` and `t4` return prerequisite-only plans and refuse execution. The source archive lacks the external resources below and an approved manifest pinning their historical bytes. Supplying arbitrary files or calculating new hashes would not establish that provenance.
@@ -72,8 +85,14 @@ No third-party model code, closed historical training logs, pre-existing model w
 
 The existing helper validation includes eighteen synthetic tests covering exact command plans, all 15 units, unsupported resources, invalid selections, shared-directory and symlink refusal, owned-directory resume, fresh retry folders, immutable receipts, interrupted receipt publication recovery, processed-input corruption, frozen-source tampering, and the CUDA gate. Real-package checks validate both immutable source copies, import each actual runner through `--help`, check original wrapper shell syntax, and recheck source bytes afterward. These checks do not claim a completed full Colab GPU training run.
 
-The [simplified-workflow receipt](reproduction_checks/notebook_simple_flow.json)
-records three passing fresh local CPU checks with full research training OFF.
+The [revision receipt](reproduction_checks/colab_polish_revision.json) records two
+successful fresh CPU checks of the current source: 35 exact CSVs in 96.00 seconds
+with real downloads, and a correctly incomplete fallback in 14.70 seconds with
+a simulated unavailable bundle. A fresh saved Colab run of this revision is pending. Codex has not
+updated the user-managed shared Drive source.
+
+The [earlier simplified-workflow receipt](reproduction_checks/notebook_simple_flow.json)
+records three passing local CPU checks of that earlier source with full research training OFF.
 Normal fresh public-data and Drive downloads completed the live comparison and
 35 exact CSV checks in 93.20 seconds. An injected persistent download failure
 correctly reported INCOMPLETE with 0 CSVs in 17.32 seconds; an injected initial
@@ -81,16 +100,19 @@ failure recovered through a real Drive retry and verified all 35 in 89.53 second
 The two failure tests used hash-verified cached public data. Twenty focused download
 checks also passed. These tests validate the notebook flow, not full GPU training.
 
-The [current shared Colab](https://colab.research.google.com/drive/1F10kL-BeEHLPHIPAJ3gGShxuN_vZcYql)
-has 28 cells. All 15 ordinary code cells completed successfully on CUDA: three
-frozen-class fits, two references, 35 exact CSV checks, six research tables and two
-regenerated research figures in **145.7 seconds after runtime imports**. The
-[current saved-run receipt](reproduction_checks/shared_colab_medium_ready.json)
-records that ordinary-workflow success. The only source change from the delivered
-notebook is `START_FULL_TRAINING=True` in the optional final cell. Its saved output
-contains only the Track 3, seed 0, fold 0 start message; it has no completion
-metadata or completion receipt. The message confirms entry into the optional
-launcher. Completion of a training unit or grid remains unverified.
+The [historical ordinary Colab receipt](reproduction_checks/shared_colab_medium_ready.json)
+records 15 ordinary code cells completing on CUDA in **145.7 seconds after runtime
+imports**, including three frozen-class fits, two references, 35 exact CSV checks,
+six tables and two research figures. A [later saved snapshot](reproduction_checks/shared_colab_optional_attempt.json)
+retains those successful outputs but records the optional seed-0/fold-0 attempt
+failing with exit status 2. Its underlying child error was not saved.
+
+The user later reported that the ownership, prepared-data and completion markers,
+plus all selected-unit status/log files, were absent. Without continuity of the
+original runtime, that cannot distinguish a reset from failure before setup
+completed. **The cause remains unknown, and full training remains unverified
+end-to-end on Colab.** Earlier successful ordinary runs do not establish that the
+new source or optional full training has completed there.
 
 The **previous version's 132.2-second** ordinary Colab run is retained in the
 [historical saved-run receipt](reproduction_checks/shared_colab_final_success.json).

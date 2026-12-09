@@ -6,9 +6,9 @@ In our tests, graph clocks did not consistently beat strong models without graph
 
 The notebook fits a small example live and rebuilds the research tables from saved results. Full research training is optional.
 
-![On the benchmark, ElasticNet and the MLP have lower mean age errors than the real-graph GCN.](track4_publication_panels_ac_20261208/hc_study_equal_mae_standalone.png)
+![On the benchmark, ElasticNet and the MLP have lower mean age errors than the real-graph GCN.](reader_figures_ac_20261208/hc_study_equal_mae_standalone.png)
 
-**Figure 1. How well do the clocks predict age in another collection of studies?** The comparison includes all standalone clocks and versions with changed or removed connections: 2,830 healthy-control samples from 40 studies. We average error within each study, then give every study equal weight. Exact mean errors in years: linear model (ElasticNet) **5.786 ± 0.304**, plain neural network (MLP) **5.865 ± 0.204**, real-graph clock (GCN) **6.339 ± 0.139**. Dots are three model-fitting runs; bars and ± values show their standard deviation (SD), a measure of run-to-run spread. This collection had been examined earlier, so the comparison is exploratory rather than a new blind test.
+**Figure 1. How well do the clocks predict age in another collection of studies?** The comparison includes all standalone clocks and versions with changed or removed connections: 2,830 healthy-control samples from 40 studies. We average error within each study, then give every study equal weight. Dots are three model-fitting runs; bars show their standard deviation (SD), a measure of run-to-run spread. Exact values for the result figures are in the [Colab appendix](https://colab.research.google.com/drive/1F10kL-BeEHLPHIPAJ3gGShxuN_vZcYql#scrollTo=research-appendix). This collection had been examined earlier, so the comparison is exploratory rather than a new blind test.
 
 ## What is the clock measuring?
 
@@ -89,7 +89,7 @@ Data(x=[64, 1], edge_index=[2, 970], y=[1], num_nodes=64)
 Node feature shape: (64, 1) | graph-level age shape: (1,)
 ```
 
-![Each person supplies different values on the same CpG graph; the second panel shows the biological-module alternative.](../../figures/ac_graph_concept_ab_codex_20261208.png)
+![Each person supplies different values on the same CpG graph; the second panel shows the biological-module alternative.](reader_figures_ac_20261208/ac_graph_concept_ab_codex_20261208.png)
 
 **Figure 2. One graph, many signals.** The upper panel shows how a person's measurements enter a graph clock. The lower panel introduces connections through biological groups. Both are synthetic diagrams.
 
@@ -185,7 +185,7 @@ Example output:
 Degree preservation checked; each topology has a fresh model.
 ```
 
-![Rewiring preserves node degrees, random graphs preserve expected density, and empty graphs remove inter-CpG connections.](../../figures/ac_graph_concept_controls_codex_20261208.png)
+![Rewiring preserves node degrees, random graphs preserve expected density, and empty graphs remove inter-CpG connections.](reader_figures_ac_20261208/ac_graph_concept_controls_codex_20261208.png)
 
 **Figure 3. Change the connections, keep the comparison fair.** The rewired graph preserves each site's connection count, letting us test whether the identities of its neighbors matter.
 
@@ -229,7 +229,7 @@ histories = {name: fit_with_validation(model, edges[name], x[fit_rows], y_fit,
 print('Completed training epochs:', {name: len(history) for name, history in histories.items()})
 ```
 
-![Fitting, validation, development scoring and benchmark evaluation have separate roles.](../../figures/ac_overnight_methods_20261208.png)
+![Fitting, validation, development scoring and benchmark evaluation have separate roles.](reader_figures_ac_20261208/ac_overnight_methods_20261208.png)
 
 **Figure 4. Learning, choosing and scoring are different jobs.** The follow-up groups overlap across rounds. Models for the final benchmark are fixed before predicting its samples, but that benchmark had already been examined during the project.
 
@@ -237,7 +237,7 @@ print('Completed training epochs:', {name: len(history) for name, history in his
 
 ### 1. Did changing the graph change the age prediction?
 
-For our default co-methylation GCN on ComputAgeBench, ten fitting seeds under leave-study-out evaluation put all three 90% intervals for differences in cohort-mean error inside the predeclared **±0.3-year margin**; their endpoints ranged from about **−0.18 to +0.26 years**. We had defined changes within that margin as practically negligible. This finding applies only to this setup; the [Colab appendix](https://colab.research.google.com/drive/1F10kL-BeEHLPHIPAJ3gGShxuN_vZcYql#scrollTo=research-appendix) gives full details.
+We scrambled or removed the graph’s connections. The change in age error was smaller than our threshold for a useful effect. For our default co-methylation GCN on ComputAgeBench, ten fitting seeds under leave-study-out evaluation put all three 90% intervals for control-minus-real cohort-mean error inside the predeclared **±0.3-year margin**. Their endpoints ranged from about **−0.18 to +0.26 years**. This finding applies only to this setup; the [Colab appendix](https://colab.research.google.com/drive/1F10kL-BeEHLPHIPAJ3gGShxuN_vZcYql#scrollTo=research-appendix) gives full details.
 
 In that same test, the linear model was more accurate: about **3.4 years** of error, against **4.4** for the graph clock, when every person counts equally.
 
@@ -251,7 +251,7 @@ Graphage-seq had higher error than the ElasticNet selected on the published-mode
 
 With matched tuning and three-fit averages for the neural clocks, the plain network's cohort-mean age error was about **3.5 years**, versus **3.8** for the graph clock and this run's linear model. Blends changed these means only modestly.
 
-![The tuned MLP has lower mean development error than the real GCN, with every graph control retained.](track3_verified_ac_20261208/figures/track3_standalone_cohort.png)
+![The tuned MLP has lower mean development error than the real GCN, with every graph control retained.](reader_figures_ac_20261208/track3_standalone_cohort.png)
 
 **Figure 5. Tuning keeps the plain-network comparison ahead.** Cohort-mean age MAE across 15 development evaluations. Linear searches used a different budget; the historical MLP used one repetition.
 
@@ -261,9 +261,9 @@ We grouped CpGs using DNA annotations, aging-related gene lists and protein netw
 
 We also tested extra CpGs with weak fitting-data age correlation, a penalty on study-related signals after allowing for age, and both together, with matched baselines. The plain network had lower mean error in all four settings; real groups did not consistently improve on scrambled groups.
 
-![Real biological modules show no consistent advantage across the four reference-feature and penalty settings.](track2_verified_ac_20261208/figures/track2_cohort.png)
+![Real biological modules show no consistent advantage across the four reference-feature and penalty settings.](reader_figures_ac_20261208/track2_cohort.png)
 
-**Figure 6. Biological groups and matched controls.** Groups use island/promoter annotations, aging/senescence sets and STRING communities. Two rewires preserve CpG degrees and group sizes. Without either addition, cohort-mean errors were **3.730 ± 0.562** years for real modules and **3.525 ± 0.687** for MLP. “Unpenalized EN anchor” means no added cohort penalty; ElasticNet retains its own L1/L2 penalties. The added penalty does not establish causal adjustment.
+**Figure 6. Biological groups and matched controls.** Cohort-mean age MAE across 15 development evaluations. Groups use island/promoter annotations, aging/senescence sets and STRING communities. Two rewires preserve CpG degrees and group sizes. ElasticNet has no added cohort penalty; it retains its own L1/L2 penalties and is reused across penalty settings. The added penalty does not establish causal adjustment.
 
 ### 3. Can graph relationships help when measurements are missing?
 
@@ -273,13 +273,13 @@ The older GPL8490/27K panel measures fewer DNA sites. We hid development measure
 
 All methods fed the same frozen plain-network clock; we measured **age error**, not reconstruction accuracy. Filling CpGs is node-level prediction; estimating each person's age is graph-level prediction.
 
-![Signed correlations provide information for missing CpGs while observed values remain fixed.](../../figures/ac_graph_diffusion_teaching_codex_20261208.gif)
+![Signed correlations provide information for missing CpGs while observed values remain fixed.](reader_figures_ac_20261208/ac_graph_diffusion_teaching_codex_20261208.gif)
 
 **Figure 7. A toy missing-value example.** This uses signed correlations, unlike the GCN's binary edges. Components without observed values stay at the fitting mean. Values illustrate the calculation, not experimental results.
 
 Here, connections helped: both graph filling methods had lower mean age error than their listed scrambled/empty controls. Methods without a graph did better still. Panel Ridge, a penalized linear method, and dense Ledoit–Wolf [8], which stabilizes estimates of how measurements vary together, both gave errors of about **5.5 years**, versus roughly **9.7–11.0** for the real graph methods.
 
-![Real graph methods improve on their controls under the primary mask, while dense alternatives have lower age errors.](track1_verified_ac_20261208/figures/track1_cohort.png)
+![Real graph methods improve on their controls under the primary mask, while dense alternatives have lower age errors.](reader_figures_ac_20261208/track1_cohort.png)
 
 **Figure 8. All 14 filling methods and the complete-data reference.** Cohort-mean age MAE across 15 development evaluations. The complete-data reference is unavailable on a sparse panel. Findings concern this primary mask, not reconstruction accuracy.
 
@@ -291,13 +291,13 @@ A 50/50 linear–MLP blend had slightly lower mean error than the linear clock, 
 
 Validation-selected blends put all weight on the MLP or real GCN in their respective blends across all three final fits, reproducing their predictions exactly. The fixed 50/50 blends are separate comparisons; all weights were decided before benchmark scoring.
 
-![The fixed ElasticNet–MLP blend has a small mean benchmark-error gap to ElasticNet.](track4_publication_panels_ac_20261208/hc_study_equal_mae_fixed_blends.png)
+![The fixed ElasticNet–MLP blend has a small mean benchmark-error gap to ElasticNet.](reader_figures_ac_20261208/hc_study_equal_mae_fixed_blends.png)
 
-**Figure 9. Fixed blends, with every graph control retained.** Study-equal MAE across three fitting seeds: ElasticNet–MLP **5.724 ± 0.184**, ElasticNet–real-GCN **5.944 ± 0.097** years. The paired linear–MLP blend minus ElasticNet difference was **−0.062 ± 0.183** years. Dots show seeds; bars show their SD.
+**Figure 9. Fixed blends, with every graph control retained.** Study-equal age MAE across three fitting seeds. Dots show seeds; bars show their SD. The paired linear–MLP blend-minus-ElasticNet difference is reported separately in the appendix.
 
 On **103 people from two studies measured on the actual 27K panel**, real graph methods again gave the frozen plain-network clock lower mean age errors than their listed scrambled/empty controls; nongraph alternatives did better still. Three fitting seeds do not increase the number of independent studies.
 
-![On the two native-27K studies, the real graph imputers improve on controls while nongraph alternatives have lower mean error.](track4_publication_panels_ac_20261208/native_study_equal_mae_mlp_S.png)
+![On the two native-27K studies, the real graph imputers improve on controls while nongraph alternatives have lower mean error.](reader_figures_ac_20261208/native_study_equal_mae_mlp_S.png)
 
 **Figure 10. All 13 methods on native 27K data.** Study-equal age MAE across three fitting seeds; bars show their SD.
 

@@ -9,22 +9,22 @@ that cell clearly prints **OFF** while it is unchecked.
 The [shared Colab link](https://colab.research.google.com/drive/1F10kL-BeEHLPHIPAJ3gGShxuN_vZcYql)
 and configured [Drive bundle](https://drive.google.com/file/d/1zKw2WSNLutovp6ITyw9vd9I5ZOJKbVAt/view?usp=sharing)
 provide the delivery route without private GitHub access, credentials or a personal
-Drive mount. **The current simplified workflow completed all 15 ordinary code
-cells on Colab CUDA in 145.7 seconds after runtime imports.** The saved notebook
-has 28 cells and no runner-selection menu. A later saved snapshot retains those
-successful ordinary outputs but records a failed optional full-training attempt
-with the checkbox enabled; its underlying error was not saved. The
-[later receipt](../reports/final/reproduction_checks/shared_colab_optional_attempt.json)
-keeps that observation separate from the earlier successful ordinary run.
-The delivered notebook keeps that checkbox OFF by default.
+Drive mount. **The shared Drive copy has not been updated by Codex with this
+revision.** Its earlier successful ordinary run and later failed optional
+training attempt are historical evidence, described below.
 
-The local notebook now prepends the [article's statistical details](ac_article_statistical_appendix_20261208.md)
-to its existing `research-appendix` text cell. All 16 code cells and all other
-cell contents are unchanged. To update the shared notebook while retaining its
-outputs, paste this Markdown above the existing **Advanced workflows and
-reproduction evidence** text and save. This text edit needs no rerun; it has not
-yet been applied to the live Drive copy. Separately, uncheck full training, run
-only that final cell to record **OFF**, and save before submission.
+The current source includes the [article's statistical details](ac_article_statistical_appendix_20261208.md)
+in its existing appendix cell, explains the poor transfer of the small live
+example, and adds visible full-training diagnostics. The original fitting,
+preprocessing and study split remain unchanged. The article's figure edits
+replace internal labels; they do not change its plotted results.
+
+Fresh local CPU checks passed: the normal run reproduced all 35 CSVs in 96.00 seconds;
+a simulated unavailable bundle completed the live fallback and correctly reported
+incomplete reproduction in 14.70 seconds. See the [revision receipt](../reports/final/reproduction_checks/colab_polish_revision.json).
+A fresh saved Colab run remains pending. Upload the current source, leave full
+training unchecked, run all cells and save before using the shared copy for
+submission.
 
 ## What the normal run attempts
 
@@ -85,6 +85,12 @@ article's uncertainty, graph equivalence test, full tuning grid or benchmark
 transfer. Saved-result replay checks the article's reporting arithmetic; it does
 not refit the model campaign or repeat benchmark inference.
 
+The observed neural fits transfer poorly to this small held-out study and score
+worse than the fitting-age mean reference. No validation-supported remedy was
+established, so this revision retains the original fits, preprocessing and study
+split. These outcomes remain visible; they are not evidence for the article's
+model comparisons.
+
 ## Verified reproduction assets
 
 The configured bundle is `cs224w_reproduction_bundle_20261208.zip`,
@@ -128,21 +134,34 @@ completed units are skipped only after their atomic DONE records and hashes pass
 verification; interrupted units restart in a fresh attempt. There is no epoch-level
 resume. See the [full-training guide](../reports/final/colab_full_training_guide_ac_20261208.md).
 
+**Full training has not been validated end-to-end on Colab.** The saved optional
+attempt failed with exit status 2 without saving the underlying child error.
+The user subsequently reported that its ownership/data/completion markers and
+selected-unit logs were all absent. A reset runtime and an early setup failure
+cannot be distinguished from that observation; the cause remains unknown.
+
+The current launcher cell streams child stdout/stderr and shows bounded tails of
+the selected first-party unit's logs on failure. Setup failures identify their
+phase. Diagnostic receipts are written under
+`TEACHING_ROOT/full_training_diagnostics`, separately from the owned training
+directory. These reporting changes leave the frozen helper and research settings
+unchanged and do not establish a successful training run.
+
 ## Current verification and historical Colab evidence
 
-The [current saved Colab receipt](../reports/final/reproduction_checks/shared_colab_medium_ready.json)
-records successful completion of all 15 ordinary code cells without saved errors:
-three frozen-class live fits, two references, all 35 exact CSV checks, six research
-tables and two regenerated research figures in **145.7 seconds after runtime
-imports**. A separate validation-curve plot is also saved.
+The [revision receipt](../reports/final/reproduction_checks/colab_polish_revision.json)
+records the current source and its two successful fresh CPU checks. Earlier receipts below
+are preserved unchanged and do not verify this revision on Google Colab.
 
-The first 27 cell sources match the delivered notebook. The sole source difference
-is `START_FULL_TRAINING=True` in the last optional cell, whose only saved output is
-the Track 3, seed 0, fold 0 start message. It has no completion metadata or receipt;
-this upload verifies the ordinary workflow, not completion of optional full training.
+The [historical ordinary Colab receipt](../reports/final/reproduction_checks/shared_colab_medium_ready.json)
+records 15 ordinary code cells completing on CUDA in **145.7 seconds after runtime
+imports**: three frozen-class fits, two references, 35 exact CSV checks, six tables
+and two research figures. The [later saved snapshot](../reports/final/reproduction_checks/shared_colab_optional_attempt.json)
+retains those outputs and records the failed optional training attempt. Both
+predate the current appendix and diagnostic changes.
 
-The [simplified-workflow receipt](../reports/final/reproduction_checks/notebook_simple_flow.json)
-pins the final source and three fresh local CPU-kernel checks:
+The [earlier simplified-workflow receipt](../reports/final/reproduction_checks/notebook_simple_flow.json)
+records these local CPU checks of that earlier source:
 
 | Scenario | Live comparison | Research replay outcome | Elapsed |
 |---|---|---|---:|
@@ -158,17 +177,15 @@ focused download-classification cases also passed, including incomplete-transfer
 handling while pin, archive and audit failures remain hard. Full research training
 stayed OFF, all kernels shut down, and the source notebook was unchanged.
 
-These are local checks, not Google Colab timing guarantees. The saved Colab run
-above separately verifies the current ordinary workflow; injected failure/retry
-behavior is covered by the local checks.
+These timings belong to the earlier source and are not Google Colab runtime
+guarantees.
 
 The **previous notebook version** completed all 16 code cells in the saved user-run
 Google Colab on CUDA in **132.2 seconds after runtime imports**. Its outputs include
 three neural fits, two references, all 35 exact CSV checks, six research tables and
 two regenerated figures. The [saved Colab receipt](../reports/final/reproduction_checks/shared_colab_final_success.json)
-pins that version and its outputs. It does **not** verify the new single-checkbox
-workflow, download fallback or retry handling. The current saved-run receipt and
-local checks above provide that newer, separately scoped evidence.
+pins that version and its outputs. It predates the single-checkbox workflow,
+download fallback and retry handling.
 
 Earlier evidence is preserved separately:
 

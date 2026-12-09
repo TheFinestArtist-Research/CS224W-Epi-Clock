@@ -1,0 +1,1204 @@
+{
+  "schema_version": 1,
+  "status": "complete",
+  "generator_sha256": "04c76ea18f6077e97b2e2723bdd1bbf08ca8605f4eb6a8dfada10cc099e802fc",
+  "scope": "Display-text-only derivatives; all original assets and scientific sources unchanged",
+  "source_sha256": {
+    "reports/final/plot_primary_summaries_ac_20261208.py": "7c3a9608af8f6ce783f3edce4bfffb3f44c0d6916fdc65e2d9f425497510269a",
+    "reports/final/track4_publication_panels_ac_20261208/render_publication_panels.py": "64f691d51a1153a188a45918d0f2919ddd1831c3e0de82c8f100dd59b635afb1",
+    "reports/final/draw_overnight_methods_ac_20261208.py": "1652d29864a67d33dad843ad569380076ecdaf61ac8652b504d9be0631cb81f4",
+    "reports/final/draw_graph_concept_codex_20261208.py": "ff94123e4facf160d2f29d4b909be11ad95ccb8c98db4f8eae3d39fddec79406",
+    "reports/final/track4_publication_panels_ac_20261208/panel_provenance.json": "dfe59ef2e21bb2b00c5a0621abb7fe680c68c925afe2c9f7ab8e015692a92e1c",
+    "reports/final/reader_figures_ac_20261208/concept_source_provenance.json": "36e8dd528542f98897f93160ee0c7dcc6273493cbda7aeca7cce367a9b651c29",
+    "reports/final/reader_figures_ac_20261208/frozen_primary_summarizer.py": "63a40d5e8f223c0bb27e5b06b72b8466c33bbe21fc5f6e210cf5e20fec266662",
+    "reports/final/track1_verified_ac_20261208/summary/completeness.json": "c654feaa8a24595b4049f0238a141960d0f7bf5087999a23035b52ad6365ba97",
+    "reports/final/track1_verified_ac_20261208/summary/provenance.json": "ed06d97456630229a540b214c88024f0d6fca3db45a4ca112cb994dfd1aaba13",
+    "reports/final/track1_verified_ac_20261208/summary/units_per_seed.csv": "a7cae5322b528b3b1bd600fa8c0b64cd371fb213cd0a568fb2961c3c962e8760",
+    "reports/final/track1_verified_ac_20261208/summary/units_summary.csv": "74257e6d47893c059b79c55acdbee95aa28b87cf8f2643d317c6c17e47861455",
+    "reports/final/track2_verified_ac_20261208/summary/completeness.json": "ad5ce31d0da4e33db835c52adc63121c6c60c5fac473f7a61b4d31a1039f772d",
+    "reports/final/track2_verified_ac_20261208/summary/provenance.json": "549d747ba03c42b12b53f5f476db3b7a18a965b743dcc0cfa1629c36ac3485ba",
+    "reports/final/track2_verified_ac_20261208/summary/units_per_seed.csv": "c3f4d565195f2d7382615c63e1692b1cf2777ba7e9205af0ddc1d2a45e3860eb",
+    "reports/final/track2_verified_ac_20261208/summary/units_summary.csv": "2b385e55b781d96959479d0eb1feda2c30fb8e43616a49b1ed8e728d5398f8b6",
+    "reports/final/track3_verified_ac_20261208/summary/completeness.json": "895d3ee291e19b1fc67536627374468c3ca3ab620c3928917da382705efde959",
+    "reports/final/track3_verified_ac_20261208/summary/provenance.json": "23d2280fae84005893501cc9e9a820fe9afe873db8f15bfb0b3c0f4fa6bbdfbc",
+    "reports/final/track3_verified_ac_20261208/summary/selected_standalone_per_seed.csv": "103c85e0fd4ee33332ff98a10f993df879c73a045fa86fe5a30bc62e0917b9ed",
+    "reports/final/track3_verified_ac_20261208/summary/selected_standalone_summary.csv": "7588b60275d0cbe54fb7801db75dcefcce5b158edc64633861625c6d954b50d5",
+    "reports/final/track3_verified_ac_20261208/summary/blends_per_seed.csv": "10eb1c963e23a0ea9ec1ca7e88c88b09abc13710737fd8cabc7ab4f9859ef0b8",
+    "reports/final/track3_verified_ac_20261208/summary/blends_summary.csv": "b7d9155511e7ccab41ec7378920a250096c49cc2edbeb96ac48989b4988b7770",
+    "reports/final/track4_verified_ac_20261208/report_receipt.json": "d26bfadb80870c27beb5267f05cde84febb49aa8d2aca8061049424f2f3f208c",
+    "reports/final/track4_verified_ac_20261208/hc_study_seed_mae.csv": "d29f6f4c82f2149b31efd41c715272c3e28daaf9fc969f69d64bcc6384f03c03",
+    "reports/final/track4_verified_ac_20261208/hc_per_seed.csv": "7e763b49d2562caecd74bc51f187f924555de0fa6eeff3f906e0166551724ec3",
+    "reports/final/track4_verified_ac_20261208/hc_summary.csv": "ffcbf722718b1c5ca83969b0ef6d526e7b74ac8b791ed3e411143a2bbabd3ffa",
+    "reports/final/track4_verified_ac_20261208/hc_paired_summary.csv": "d1019ec0a2059f575e0b38c419088c45323a78d069b461a5d4ac8683d167ea6b",
+    "reports/final/track4_verified_ac_20261208/hc_paired_studies.csv": "e3b2db9ff6c595ea039a4d1e6c560239b4b9c69047ae895b94b4fb4ae654ee1a",
+    "reports/final/track4_verified_ac_20261208/native_per_seed.csv": "8dc33fc6f68932805f0393f0fac9fa830544a026540563b952991d1f1cd571e1",
+    "reports/final/track4_verified_ac_20261208/native_summary.csv": "e9ddb5acd08fa81f51e93bf30a217db38f4b722799d5b61d97f64446b7e4a762",
+    "reports/final/track4_verified_ac_20261208/aa_composite_per_seed.csv": "51f10a4e91b5c84d7e7d2d293d8bc5d88c5ebdcafb20a93fc028b58bc0e8bb2b",
+    "reports/final/track4_verified_ac_20261208/aa_composite_summary.csv": "f47d9fba13150a4c04960403607ae752ea8bac474835f104a11291419c9dbf7a",
+    "reports/final/track4_verified_ac_20261208/hc_study_equal_mae.png": "3ae29206b70daf02f68eed85fdea93edb3085e04d8723abfd62634dfc86e6968",
+    "reports/final/track4_verified_ac_20261208/hc_study_equal_mae.svg": "996e25739c287a02c20aea079edb2ad27a6cb2a878739538c4dbbf50d4091d6f",
+    "reports/final/track4_verified_ac_20261208/native_study_equal_mae.png": "e1c04f789b38dc3b41a45c16b1227cce355d0bbaede7c66a9d991b188a1a6e51",
+    "reports/final/track4_verified_ac_20261208/native_study_equal_mae.svg": "ec5ceea34ece80f0d2cf47ae15f0389024764f458b2f3d834d256eefeb385623",
+    "reports/final/track4_verified_ac_20261208/hc_pooled_sample_mae.png": "647433c6b52d15bc40c3cb093ba318731fa61b811395e371588401c749b04234",
+    "reports/final/track4_verified_ac_20261208/hc_pooled_sample_mae.svg": "b00d0bede85a51048911ff9c77f9facb598c258e3109fe39d0e1061fa49fe047",
+    "reports/final/track4_verified_ac_20261208/native_pooled_sample_mae.png": "014923bfdd78c46e2dac4370c86feba3140340bf12a0c9ae619582a02ec0c280",
+    "reports/final/track4_verified_ac_20261208/native_pooled_sample_mae.svg": "5525a3da6864bad1882b562c6f461c7259740c189f5373f0370f19760204b91e",
+    "reports/final/track4_verified_ac_20261208/captions.json": "67ffd12561b1c7774ca9b38f890e8cd7863c9a7c35c079223936b1f77251869d",
+    "reports/final/track4_verified_ac_20261208/comparison_plan.json": "43d81c67ffeff6b79a31e95714598994b62a25adc3ec8d03eb85c1027eae22b0"
+  },
+  "frozen_inputs": [
+    {
+      "original_path": "figures/ac_graph_concept_codex_20261208.provenance.json",
+      "delivered_path": "reports/final/reader_figures_ac_20261208/concept_source_provenance.json",
+      "sha256": "36e8dd528542f98897f93160ee0c7dcc6273493cbda7aeca7cce367a9b651c29",
+      "role": "Saved synthetic solution; exact original provenance copy"
+    },
+    {
+      "original_path": "/home/anna_intercellular_ai/DBDS/agent_exchange/audit_tools/codex_20261208/summarize_cs224w_primary_codex.py",
+      "delivered_path": "reports/final/reader_figures_ac_20261208/frozen_primary_summarizer.py",
+      "sha256": "63a40d5e8f223c0bb27e5b06b72b8466c33bbe21fc5f6e210cf5e20fec266662",
+      "role": "Hash authentication only for the original plot validator; never imported or executed"
+    }
+  ],
+  "asset_count": 12,
+  "assets": [
+    {
+      "original_path": "reports/final/track4_publication_panels_ac_20261208/hc_study_equal_mae_standalone.png",
+      "original_sha256": "92bcfabf185b4c40b4129c8d1f771b556a9b3cd45a1c1267a193c9d6d73fc623",
+      "reader_path": "reports/final/reader_figures_ac_20261208/hc_study_equal_mae_standalone.png",
+      "reader_sha256": "b9032cae18ba451cbae78ef0fe34227282e1de0f382940c95870a320259b6a52",
+      "status": "text_only_derivative",
+      "audit": {
+        "geometry_sha256_before": "d10de641f0cbdb8f7acd2f3fe5d0b51f0be79c3169c994d99ae250fd13cb07fa",
+        "geometry_sha256_after": "d10de641f0cbdb8f7acd2f3fe5d0b51f0be79c3169c994d99ae250fd13cb07fa",
+        "geometry_unchanged": true,
+        "text_changes": [
+          {
+            "old": "GCN real",
+            "new": "GCN: real edges"
+          },
+          {
+            "old": "GCN rewired",
+            "new": "GCN: rewired"
+          },
+          {
+            "old": "GCN ER",
+            "new": "GCN: random (ER)"
+          },
+          {
+            "old": "GCN empty",
+            "new": "GCN: empty edges"
+          },
+          {
+            "old": "MAE (years)",
+            "new": "Mean absolute age error (years)"
+          },
+          {
+            "old": "Study-equal HC MAE",
+            "new": "Age prediction across 40 studies"
+          },
+          {
+            "old": "Standalone clocks",
+            "new": "Standalone clocks \u00b7 each study weighted equally"
+          },
+          {
+            "old": "2,830 unique HC samples \u00b7 40 studies \u00b7 3 fit seeds",
+            "new": "2,830 healthy participants \u00b7 40 studies \u00b7 3 fit seeds"
+          },
+          {
+            "old": "Exploratory evaluation; prior P9 benchmark exposure. Fixed method order; no ranking.",
+            "new": "Exploratory: benchmark inspected earlier. Fixed method order; no ranking."
+          }
+        ],
+        "all_visible_text": [
+          "Age prediction across 40 studies",
+          "Standalone clocks \u00b7 each study weighted equally",
+          "2,830 healthy participants \u00b7 40 studies \u00b7 3 fit seeds",
+          "Dots: same external samples for each fit seed. Bars: sample SD, not a confidence interval.",
+          "Exploratory: benchmark inspected earlier. Fixed method order; no ranking.",
+          "Mean \u00b1 fit-seed SD",
+          "Fit seed 0",
+          "Fit seed 1",
+          "Fit seed 2",
+          "Mean absolute age error (years)",
+          "0.0",
+          "1.5",
+          "3.0",
+          "4.5",
+          "6.0",
+          "ElasticNet",
+          "Ridge",
+          "MLP",
+          "GCN: real edges",
+          "GCN: rewired",
+          "GCN: random (ER)",
+          "GCN: empty edges"
+        ],
+        "text_bounds_pass": true,
+        "original_panel_record": {
+          "name": "hc_study_equal_mae_standalone",
+          "endpoint": "hc",
+          "metric": "study_equal_mae",
+          "group": "standalone",
+          "row_order": [
+            "enet",
+            "ridge",
+            "mlp_S",
+            "gcn_S",
+            "gcn_rewired_S",
+            "gcn_er_S",
+            "gcn_empty_S"
+          ],
+          "labels": [
+            "ElasticNet",
+            "Ridge",
+            "MLP",
+            "GCN real",
+            "GCN rewired",
+            "GCN ER",
+            "GCN empty"
+          ],
+          "xlim": [
+            0.0,
+            6.979212934761295
+          ],
+          "n_hc_samples": 2830,
+          "n_hc_studies": 40,
+          "caption": "Each point is one fit seed evaluated on the same HC samples. Black diamonds and bars show the mean and sample SD across three fit seeds, not a confidence interval. Study-equal MAE first sample-weights platform cells within each study, then weights all studies equally. Pooled MAE weights all eligible samples equally. The frozen producer's paired-study CSV instead equal-weights platform/seed cells; it is not substituted for this new, prespecified postprocessing estimator. Every eligible study and all 19 clocks are retained."
+        }
+      }
+    },
+    {
+      "original_path": "figures/ac_graph_concept_ab_codex_20261208.png",
+      "original_sha256": "cb21d3cec668d318907f4c28e334bdcff38c5b65c37b2dcbf976dff44560e1ec",
+      "reader_path": "reports/final/reader_figures_ac_20261208/ac_graph_concept_ab_codex_20261208.png",
+      "reader_sha256": "0e6abe12dd41bab57369f8e4b00368afcb94337d2017b22603d17d30ae46e6a1",
+      "status": "text_only_derivative",
+      "audit": {
+        "geometry_sha256_before": "53a50c869d8c069aa877784507fcb32cd0af59797c3d9dd64aa114ab78441e43",
+        "geometry_sha256_after": "53a50c869d8c069aa877784507fcb32cd0af59797c3d9dd64aa114ab78441e43",
+        "geometry_unchanged": true,
+        "text_changes": [
+          {
+            "old": "Shared-Graph Epigenetic Clocks: Signal & Edge Formulations",
+            "new": "How Methylation Measurements Become a Graph Clock"
+          },
+          {
+            "old": "\u2022 P7 adds (\u03c4,k): (0.45,3), (0.80,10), (0.45,30)",
+            "new": "\u2022 Extra (\u03c4,k): (0.45,3), (0.80,10), (0.45,30)"
+          },
+          {
+            "old": "\u2022 GCNConv unweighted; Track 1 signed r_ij",
+            "new": "\u2022 GCN: unweighted; diffusion: signed r_ij"
+          },
+          {
+            "old": "\u2022 Published P3\u2013P5 use released graphs",
+            "new": "\u2022 Published clocks use their released graphs"
+          },
+          {
+            "old": "\u2022 Track 2: reference access off/on \u00d7 penalty off/on within each topology (2\u00d72).",
+            "new": "\u2022 Modules: reference access off/on \u00d7 penalty off/on for each topology (2\u00d72)."
+          }
+        ],
+        "all_visible_text": [
+          "How Methylation Measurements Become a Graph Clock",
+          "Synthetic schematic \u2014 CpGs are fixed nodes; participants supply separate signals",
+          "A. Shared CpG graph with per-person signals ([B, N, H])",
+          "Per-person inputs",
+          "Person 1:  x\u2081 \u2208 \u211d\u1d3a",
+          "Person 2:  x\u2082 \u2208 \u211d\u1d3a",
+          "Person b:  x_b \u2208 \u211d\u1d3a",
+          "Standardized [B, N]",
+          "Shared CpG nodes",
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5",
+          "h\u207d\u2070\u207e = x_b,i v + e_i",
+          "1 fit-only edge_index",
+          "Readout + Skip",
+          "\u03a3\u1d62\u27e8r\u1d62, h_b,i\u207d\u1d38\u207e\u27e9",
+          "+ w_skip\u1d40 x_b + b_skip",
+          "in Horvath F(age)",
+          "\u2192 F\u207b\u00b9(\u0177) in years",
+          "Direct standardized-input linear skip (shared by MLPClock & GNNClock)",
+          "\u2022 Residual layer: h\u207d\u2113\u207a\u00b9\u207e = h\u207d\u2113\u207e + Dropout(ReLU(LayerNorm(Conv\u2113(h\u207d\u2113\u207e, E)))).",
+          "\u2022 Static [B, N, H] for GCN/SAGE/GIN; disjoint [B\u00b7N, H] copies for GAT/PNA/RGCN.",
+          "B. Statistical co-methylation vs. annotated bipartite modules",
+          "Co-methylation CpG\u2013CpG",
+          "Default: |r_ij| \u2265 0.45; top-10\nbefore symmetrization",
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5",
+          "\u2022 Extra (\u03c4,k): (0.45,3), (0.80,10), (0.45,30)",
+          "\u2022 GCN: unweighted; diffusion: signed r_ij",
+          "\u2022 Published clocks use their released graphs",
+          "Bipartite CpG\u2013Module (on S)",
+          "CGI/TSS + GenAge/CellAge + STRING v12",
+          "s1",
+          "s2",
+          "s3",
+          "s4",
+          "CGI/Prom",
+          "Gen/Cell",
+          "STRING",
+          "Binary incidence B \u2208 {0,1}^(|S|\u00d7M)\nRow-normalized operators:",
+          "P_{c\u2192m} = D_m\u207b\u00b9 B\u1d40,   P_{m\u2192c} = D_c\u207b\u00b9 B",
+          "\u2022 Modules: reference access off/on \u00d7 penalty off/on for each topology (2\u00d72).",
+          "  (1) 6-bin extra-panel |r| < 0.02 reference summaries \u2192 supplied equally to EN & MLP.",
+          "  (2) Fitting-only age-residualized cohort-mean dispersion penalty (zero test labels)."
+        ],
+        "text_bounds_pass": true
+      }
+    },
+    {
+      "original_path": "reports/final/medium_cards_ac_20261208/equation_01_node_update.png",
+      "original_sha256": "1ce2dab869014777c9d1450bb99d7bff17866ba92ec839b2cf358f4b6581fbe5",
+      "reader_path": "reports/final/reader_figures_ac_20261208/equation_01_node_update.png",
+      "reader_sha256": "1ce2dab869014777c9d1450bb99d7bff17866ba92ec839b2cf358f4b6581fbe5",
+      "status": "byte_identical",
+      "audit": {
+        "unchanged_equation": true
+      }
+    },
+    {
+      "original_path": "reports/final/medium_cards_ac_20261208/equation_02_readout_age.png",
+      "original_sha256": "454ababf9416d0d953344ef7706dd641a77714eee54c54356f22d05c4df0c31b",
+      "reader_path": "reports/final/reader_figures_ac_20261208/equation_02_readout_age.png",
+      "reader_sha256": "454ababf9416d0d953344ef7706dd641a77714eee54c54356f22d05c4df0c31b",
+      "status": "byte_identical",
+      "audit": {
+        "unchanged_equation": true
+      }
+    },
+    {
+      "original_path": "figures/ac_graph_concept_controls_codex_20261208.png",
+      "original_sha256": "eb3b17632ee518a4726b0720f59162bf89e801f438232fa59dc7961116e52f14",
+      "reader_path": "reports/final/reader_figures_ac_20261208/ac_graph_concept_controls_codex_20261208.png",
+      "reader_sha256": "32e3363667829794dce550c811c2d321dbfb21ea81ba16c478f94a80f621f79a",
+      "status": "text_only_derivative",
+      "audit": {
+        "geometry_sha256_before": "1abd086929c46dd5a5d6b54749758e3b3027aefcabbbc2dfa2a5b80623069b90",
+        "geometry_sha256_after": "1abd086929c46dd5a5d6b54749758e3b3027aefcabbbc2dfa2a5b80623069b90",
+        "geometry_unchanged": true,
+        "text_changes": [
+          {
+            "old": "C. Matched Graph Controls (Paired Initialization Within Architecture)",
+            "new": "Graph Controls: Same Model, Different Connections"
+          },
+          {
+            "old": "Co-methylation tests Real / Rewired / ER / Empty; Track 2 tests Real / Rewired0 / Rewired1 / Empty",
+            "new": "Co-methylation: real / rewired / random / empty. Modules: real / two rewires / empty."
+          },
+          {
+            "old": "Preserves node degree profile;\nTrack 2 uses 2 bipartite rewires.",
+            "new": "Preserves node degree profile;\nmodules use 2 bipartite rewires."
+          },
+          {
+            "old": "Co-methylation/RGCN arms (not Track 2);\nRGCN adds secondary relation shuffle.",
+            "new": "Co-methylation/RGCN (not modules);\nRGCN also tests shuffled relation types."
+          },
+          {
+            "old": "GNNClock keeps self/root + skip; Track 2\nskips module pooling (CpG self-update).",
+            "new": "GNNClock keeps self/root + skip;\nmodules use CpG self-updates."
+          }
+        ],
+        "all_visible_text": [
+          "Graph Controls: Same Model, Different Connections",
+          "Co-methylation: real / rewired / random / empty. Modules: real / two rewires / empty.",
+          "1. Real graph",
+          "Fit-only co-methylation or modules",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "deg = [3, 2, 3, 2, 1, 1]  (|E| = 6)",
+          "Tests specific fitting-estimated\nco-methylation or module links.",
+          "2. Degree-preserving rewired",
+          "Double-edge swaps (exact degrees)",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "deg = [3, 2, 3, 2, 1, 1]  (|E| = 6)",
+          "Preserves node degree profile;\nmodules use 2 bipartite rewires.",
+          "3. Erd\u0151s\u2013R\u00e9nyi  G(N, p)",
+          "Matched expected edge count",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "deg = [2, 2, 2, 2, 2, 2]  (E[|E|] = 6)",
+          "Co-methylation/RGCN (not modules);\nRGCN also tests shuffled relation types.",
+          "4. Empty edges ([2, 0])",
+          "Zero neighbor messages",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "deg = [0, 0, 0, 0, 0, 0]  (|E| = 0)",
+          "GNNClock keeps self/root + skip;\nmodules use CpG self-updates."
+        ],
+        "text_bounds_pass": true
+      }
+    },
+    {
+      "original_path": "figures/ac_overnight_methods_20261208.png",
+      "original_sha256": "da269272048ff8bf918b70c2f238f9063d84a9f02dc3ea60e7cda17ffeded0bf",
+      "reader_path": "reports/final/reader_figures_ac_20261208/ac_overnight_methods_20261208.png",
+      "reader_sha256": "e6e8d9d31d06a42401a5c06b41678e658a8b8c8c0afb421de4a109867d1673ca",
+      "status": "text_only_derivative",
+      "audit": {
+        "geometry_sha256_before": "91e42e670e56b33a93b0fbeeb5a83d3fbbf35ebf1e4c2083a797e844241167b5",
+        "geometry_sha256_after": "91e42e670e56b33a93b0fbeeb5a83d3fbbf35ebf1e4c2083a797e844241167b5",
+        "geometry_unchanged": true,
+        "text_changes": [
+          {
+            "old": "EN penalty \u2192 support S\nCheckpoints and settings\nBlend weights",
+            "new": "ElasticNet \u2192 selected CpGs\nCheckpoints and settings\nBlend weights"
+          },
+          {
+            "old": "Track 4 \u00b7 3 new cohort splits",
+            "new": "3 new study-group splits"
+          },
+          {
+            "old": "Inference from saved artifacts\nNo fitting or reselection\nPrior P9 exposure",
+            "new": "Predict with saved models\nNo fitting or reselection\nPreviously inspected data"
+          },
+          {
+            "old": "The benchmark was previously inspected in P9; transfer remains exploratory.",
+            "new": "This benchmark was inspected earlier; transfer remains exploratory."
+          }
+        ],
+        "all_visible_text": [
+          "A  Repeated inner development",
+          "3 fold seeds \u00d7 5 outer folds",
+          "Outer fold excluded: whole studies / linked cohorts \u00b7 no outer-test predictions",
+          "Remaining cohorts \u2192 six groups with disjoint roles within each unit",
+          "FIT",
+          "Groups 2\u20135",
+          "VALIDATION",
+          "Group 0",
+          "INNER SCORING",
+          "Group 1",
+          "Estimate from fit rows",
+          "CpG screen, fill, scale\nElasticNet coefficient path\nGraph edges; model weights",
+          "Choose on validation",
+          "ElasticNet \u2192 selected CpGs\nCheckpoints and settings\nBlend weights",
+          "Evaluate frozen models",
+          "Frozen candidate predictions\nInner cohort error metrics\nNo fitting or selection",
+          "Same cohorts recur across units: exploratory, descriptive evidence.",
+          "Primary split shown; the five-rotation extension is omitted.",
+          "B  Exploratory external transfer",
+          "3 new study-group splits",
+          "Final fit + validation",
+          "New groups: fit 1\u20135, val 0\nFreeze all clocks and\n13 native-27K imputers",
+          "Save + reload gate",
+          "Verify prediction roundtrips\nCheck source / artifact hashes\nBefore benchmark access",
+          "External benchmark",
+          "Predict with saved models\nNo fitting or reselection\nPreviously inspected data",
+          "This benchmark was inspected earlier; transfer remains exploratory.",
+          "Whole-cohort groups keep studies that share donors together.",
+          "Design schematic \u00b7 group sizes are not drawn to scale"
+        ],
+        "text_bounds_pass": true
+      }
+    },
+    {
+      "original_path": "reports/final/track3_verified_ac_20261208/figures/track3_standalone_cohort.png",
+      "original_sha256": "3c84451dfcc4503d1e67309cc5c948432d186aa43b9055a69a275f205040d0eb",
+      "reader_path": "reports/final/reader_figures_ac_20261208/track3_standalone_cohort.png",
+      "reader_sha256": "a2df098505c246b8a7cdefc0954945efb20311daecc4bc28f557d51ff2cd287a",
+      "status": "text_only_derivative",
+      "audit": {
+        "geometry_sha256_before": "e6c8e17ed86b10b1aa1469e24262bf605f1dfe31117f454095041ac76a2bc423",
+        "geometry_sha256_after": "e6c8e17ed86b10b1aa1469e24262bf605f1dfe31117f454095041ac76a2bc423",
+        "geometry_unchanged": true,
+        "text_changes": [
+          {
+            "old": "ER GCN",
+            "new": "Random (ER) GCN"
+          },
+          {
+            "old": "Selected standalone arms",
+            "new": "Models selected on validation studies"
+          },
+          {
+            "old": "Track 3 \u00b7 selected standalone clocks",
+            "new": "Age prediction after model tuning"
+          },
+          {
+            "old": "Fold-mean inner cohort MAE (years)",
+            "new": "Age error, averaged across studies and folds (years)"
+          },
+          {
+            "old": "15 overlapping inner units \u00b7 descriptive SD across 3 seed means \u00b7 no inferential interval",
+            "new": "15 overlapping study splits \u00b7 SD across 3 seed means; not a confidence interval"
+          }
+        ],
+        "all_visible_text": [
+          "Age prediction after model tuning",
+          "Historical MLP: pooled-validation selection, one repetition; kept separate from matched tuning.",
+          "Age error, averaged across studies and folds (years)",
+          "15 overlapping study splits \u00b7 SD across 3 seed means; not a confidence interval",
+          "Seed 0: five-fold mean",
+          "Seed 1: five-fold mean",
+          "Seed 2: five-fold mean",
+          "Mean \u00b1 seed-mean SD",
+          "Models selected on validation studies",
+          "0",
+          "2",
+          "4",
+          "ElasticNet",
+          "Ridge",
+          "MLP",
+          "Co-methylation GCN",
+          "Rewired GCN",
+          "Random (ER) GCN",
+          "Empty-edge GCN",
+          "Separate historical reference",
+          "0",
+          "2",
+          "4",
+          "Historical MLP"
+        ],
+        "text_bounds_pass": true,
+        "original_panel_record": {
+          "name": "track3_standalone_cohort",
+          "metric": "score_cohort_mae",
+          "axis_label": "Fold-mean inner cohort MAE (years)",
+          "panels": [
+            {
+              "title": "Selected standalone arms",
+              "arms": [
+                "enet",
+                "ridge",
+                "mlp_S",
+                "gcn_S",
+                "gcn_rewired_S",
+                "gcn_er_S",
+                "gcn_empty_S"
+              ],
+              "seed_ids": [
+                0,
+                1,
+                2
+              ],
+              "n_seed_points": 21,
+              "reused_arms": []
+            },
+            {
+              "title": "Historical pooled-selector MLP \u00b7 one repetition",
+              "arms": [
+                "mlp_S_hist_pooled_rep0"
+              ],
+              "seed_ids": [
+                0,
+                1,
+                2
+              ],
+              "n_seed_points": 3,
+              "reused_arms": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "original_path": "reports/final/track2_verified_ac_20261208/figures/track2_cohort.png",
+      "original_sha256": "509c6fb3c6b73f9291666aaafb1789e3cdc12aeb9faf85257615943ce812afa4",
+      "reader_path": "reports/final/reader_figures_ac_20261208/track2_cohort.png",
+      "reader_sha256": "adb99adf75c6251ce2fca2c22d5d85df0a056f57c5e884434789f61529ac74e0",
+      "status": "text_only_derivative",
+      "audit": {
+        "geometry_sha256_before": "e15dd406263d52828607b063df92ed28bf8af178ee4844e0de617fd1b18b90bb",
+        "geometry_sha256_after": "e15dd406263d52828607b063df92ed28bf8af178ee4844e0de617fd1b18b90bb",
+        "geometry_unchanged": true,
+        "text_changes": [
+          {
+            "old": "EN anchor",
+            "new": "ElasticNet"
+          },
+          {
+            "old": "EN anchor",
+            "new": "ElasticNet"
+          },
+          {
+            "old": "EN anchor",
+            "new": "ElasticNet"
+          },
+          {
+            "old": "EN anchor",
+            "new": "ElasticNet"
+          },
+          {
+            "old": "Track 2 \u00b7 modules with matched reference access",
+            "new": "Biological modules with matched comparison models"
+          },
+          {
+            "old": "Age-residualized cohort-mean penalty. Each unpenalized EN anchor is reused across penalty panels.",
+            "new": "Age-adjusted cohort penalty; ElasticNet has no cohort penalty and is reused across rows."
+          },
+          {
+            "old": "Fold-mean inner cohort MAE (years)",
+            "new": "Age error, averaged across studies and folds (years)"
+          },
+          {
+            "old": "15 overlapping inner units \u00b7 descriptive SD across 3 seed means \u00b7 no inferential interval",
+            "new": "15 overlapping study splits \u00b7 SD across 3 seed means; not a confidence interval"
+          }
+        ],
+        "all_visible_text": [
+          "Biological modules with matched comparison models",
+          "Age-adjusted cohort penalty; ElasticNet has no cohort penalty and is reused across rows.",
+          "Age error, averaged across studies and folds (years)",
+          "15 overlapping study splits \u00b7 SD across 3 seed means; not a confidence interval",
+          "Seed 0: five-fold mean",
+          "Seed 1: five-fold mean",
+          "Seed 2: five-fold mean",
+          "Mean \u00b1 seed-mean SD",
+          "No reference features\nNo cohort penalty",
+          "0",
+          "2",
+          "4",
+          "Real modules",
+          "Rewire 1",
+          "Rewire 2",
+          "Empty edges",
+          "Matched MLP",
+          "ElasticNet",
+          "Reference features\nNo cohort penalty",
+          "0",
+          "2",
+          "4",
+          "Real modules",
+          "Rewire 1",
+          "Rewire 2",
+          "Empty edges",
+          "Matched MLP",
+          "ElasticNet",
+          "No reference features\nWith cohort penalty",
+          "0",
+          "2",
+          "4",
+          "Real modules",
+          "Rewire 1",
+          "Rewire 2",
+          "Empty edges",
+          "Matched MLP",
+          "ElasticNet",
+          "Reference features\nWith cohort penalty",
+          "0",
+          "2",
+          "4",
+          "Real modules",
+          "Rewire 1",
+          "Rewire 2",
+          "Empty edges",
+          "Matched MLP",
+          "ElasticNet"
+        ],
+        "text_bounds_pass": true,
+        "original_panel_record": {
+          "name": "track2_cohort",
+          "metric": "score_cohort_mae",
+          "axis_label": "Fold-mean inner cohort MAE (years)",
+          "panels": [
+            {
+              "title": "No reference features / No cohort penalty",
+              "arms": [
+                "biomod_raw",
+                "biomod_rewired0_raw",
+                "biomod_rewired1_raw",
+                "biomod_empty_raw",
+                "mlp_S",
+                "enet"
+              ],
+              "seed_ids": [
+                0,
+                1,
+                2
+              ],
+              "n_seed_points": 18,
+              "reused_arms": []
+            },
+            {
+              "title": "Reference features / No cohort penalty",
+              "arms": [
+                "biomod_ref",
+                "biomod_rewired0_ref",
+                "biomod_rewired1_ref",
+                "biomod_empty_ref",
+                "mlp_S_ref",
+                "enet_ref"
+              ],
+              "seed_ids": [
+                0,
+                1,
+                2
+              ],
+              "n_seed_points": 18,
+              "reused_arms": []
+            },
+            {
+              "title": "No reference features / With cohort penalty",
+              "arms": [
+                "biomod_coral",
+                "biomod_rewired0_coral",
+                "biomod_rewired1_coral",
+                "biomod_empty_coral",
+                "mlp_S_coral",
+                "enet"
+              ],
+              "seed_ids": [
+                0,
+                1,
+                2
+              ],
+              "n_seed_points": 18,
+              "reused_arms": [
+                "enet"
+              ]
+            },
+            {
+              "title": "Reference features / With cohort penalty",
+              "arms": [
+                "biomod_ref_coral",
+                "biomod_rewired0_ref_coral",
+                "biomod_rewired1_ref_coral",
+                "biomod_empty_ref_coral",
+                "mlp_S_ref_coral",
+                "enet_ref"
+              ],
+              "seed_ids": [
+                0,
+                1,
+                2
+              ],
+              "n_seed_points": 18,
+              "reused_arms": [
+                "enet_ref"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "original_path": "figures/ac_graph_diffusion_teaching_codex_20261208.gif",
+      "original_sha256": "f94ca2f93516368ef4c407840513890ebbdff42ea16c1c2ed553f9acbf4911cb",
+      "reader_path": "reports/final/reader_figures_ac_20261208/ac_graph_diffusion_teaching_codex_20261208.gif",
+      "reader_sha256": "f6443988953db6e154b26625e3fdab3cadc1506a0a718ee5b4c6527b359aca26",
+      "status": "text_only_derivative",
+      "audit": {
+        "frames": [
+          {
+            "geometry_sha256_before": "eddc49ff74eb46c5a2757b5a14af31f85e33d1434e5dce65cdbe4f41034760a8",
+            "geometry_sha256_after": "eddc49ff74eb46c5a2757b5a14af31f85e33d1434e5dce65cdbe4f41034760a8",
+            "geometry_unchanged": true,
+            "text_changes": [
+              {
+                "old": "SYNTHETIC TEACHING ILLUSTRATION (8-CpG Toy Graph) \u2014 NOT EMPIRICAL DATA OR PERFORMANCE",
+                "new": "SYNTHETIC EXAMPLE (8-CpG Toy Graph) \u2014 NOT EMPIRICAL DATA OR PERFORMANCE"
+              },
+              {
+                "old": "Exact operator provenance: src/cross_platform_prop_ac.py (commit 6758b83) & src/final_mlp_s_bench_ac.py (commit 363fc6f).",
+                "new": "Same conditional-imputation operator as the experiments; implementation references are in the figure provenance."
+              }
+            ],
+            "all_visible_text": [
+              "SYNTHETIC EXAMPLE (8-CpG Toy Graph) \u2014 NOT EMPIRICAL DATA OR PERFORMANCE",
+              "Frame 1 / 3 \u2014 Sparse Platform Masking: Observed Probes Clamped, Missing Probes at Fitting Mean (z = 0)",
+              "1. Sparse Input",
+              "2. Conditional Solve",
+              "3. Clamp & Frozen Readout",
+              "Connected subnetwork (positive & negative fit-row edges)",
+              "Disconnected U",
+              "w=+0.82",
+              "w=-0.76",
+              "w=+0.70",
+              "w=+0.75",
+              "w=-0.80",
+              "w=+0.85",
+              "cg0 (OBS)",
+              "z=+1.40",
+              "cg1 (HID)",
+              "z=0.00",
+              "cg2 (HID)",
+              "z=0.00",
+              "cg3 (OBS)",
+              "z=-1.10",
+              "cg4 (HID)",
+              "z=0.00",
+              "cg5 (HID)",
+              "z=0.00",
+              "cg6 (DISC)",
+              "z=0.00",
+              "cg7 (DISC)",
+              "z=0.00",
+              "What happens in Step 1:",
+              "\u2022 Observed set O_i requires BOTH:\n  probe \u2208 platform panel AND\n  finite raw measurement \u03b2_ij.",
+              "\u2022 Observed sites (cg0, cg3) are\n  standardized with fitting-only\n  (center_j, scale_j).",
+              "\u2022 Missing sites U_i start at 0.00\n  (exact fitting-set mean).",
+              "\u2022 Naturally missing values in\n  raw arrays are never scored as\n  known reconstruction truth.",
+              "Legend:\n  Solid blue: w_jk > 0\n  Dashed red: w_jk < 0",
+              "Same conditional-imputation operator as the experiments; implementation references are in the figure provenance.",
+              "Scope note: Synthetic toy numbers come from solving the 8\u00d78 example in float64; pedagogical diagram only,\nnot real methylation data and not a claim that graph diffusion outperforms non-graph or randomized imputers."
+            ],
+            "text_bounds_pass": true
+          },
+          {
+            "geometry_sha256_before": "eddc49ff74eb46c5a2757b5a14af31f85e33d1434e5dce65cdbe4f41034760a8",
+            "geometry_sha256_after": "eddc49ff74eb46c5a2757b5a14af31f85e33d1434e5dce65cdbe4f41034760a8",
+            "geometry_unchanged": true,
+            "text_changes": [
+              {
+                "old": "SYNTHETIC TEACHING ILLUSTRATION (8-CpG Toy Graph) \u2014 NOT EMPIRICAL DATA OR PERFORMANCE",
+                "new": "SYNTHETIC EXAMPLE (8-CpG Toy Graph) \u2014 NOT EMPIRICAL DATA OR PERFORMANCE"
+              },
+              {
+                "old": "Exact operator provenance: src/cross_platform_prop_ac.py (commit 6758b83) & src/final_mlp_s_bench_ac.py (commit 363fc6f).",
+                "new": "Same conditional-imputation operator as the experiments; implementation references are in the figure provenance."
+              }
+            ],
+            "all_visible_text": [
+              "SYNTHETIC EXAMPLE (8-CpG Toy Graph) \u2014 NOT EMPIRICAL DATA OR PERFORMANCE",
+              "Frame 2 / 3 \u2014 Signed Conditional Solve: (L_signed + \u03b3I)_{UU} z\u0302_U = -(L_signed + \u03b3I)_{UO} z_O  (\u03b3 = 0.10)",
+              "1. Sparse Input",
+              "2. Conditional Solve",
+              "3. Clamp & Frozen Readout",
+              "Connected subnetwork (positive & negative fit-row edges)",
+              "Disconnected U",
+              "w=+0.82",
+              "w=-0.76",
+              "w=+0.70",
+              "w=+0.75",
+              "w=-0.80",
+              "w=+0.85",
+              "cg0 (OBS)",
+              "z=+1.40",
+              "cg1 (HID)",
+              "z\u0302=+0.59",
+              "cg2 (HID)",
+              "z\u0302=-1.24",
+              "cg3 (OBS)",
+              "z=-1.10",
+              "cg4 (HID)",
+              "z\u0302=-0.26",
+              "cg5 (HID)",
+              "z\u0302=+0.98",
+              "cg6 (DISC)",
+              "z\u0302=0.00",
+              "cg7 (DISC)",
+              "z\u0302=0.00",
+              "What happens in Step 2:",
+              "\u2022 Signed Laplacian:\n  L_signed = D_{|W|} \u2212 W \u2ab0 0\n  keeps negative correlations.",
+              "\u2022 Positive edge (cg0\u2192cg1, +0.82):\n  pulls z\u0302\u2081 = +0.59 toward +1.40.",
+              "\u2022 Negative edges invert sign:\n  cg0\u2192cg2 (\u22120.76) gives z\u0302\u2082 = -1.24;\n  cg3\u2192cg5 (\u22120.80) gives z\u0302\u2085 = +0.98.",
+              "\u2022 Disconnected U (cg6, cg7):\n  M_{C,O} = 0 \u21d2 z\u0302\u2086 = z\u0302\u2087 = 0.00\n  (provably returns fitting mean).",
+              "\u2022 Sparse GMRF uses the same\n  solver with Cholesky-SPD \u0398.",
+              "Same conditional-imputation operator as the experiments; implementation references are in the figure provenance.",
+              "Scope note: Synthetic toy numbers come from solving the 8\u00d78 example in float64; pedagogical diagram only,\nnot real methylation data and not a claim that graph diffusion outperforms non-graph or randomized imputers."
+            ],
+            "text_bounds_pass": true
+          },
+          {
+            "geometry_sha256_before": "eddc49ff74eb46c5a2757b5a14af31f85e33d1434e5dce65cdbe4f41034760a8",
+            "geometry_sha256_after": "eddc49ff74eb46c5a2757b5a14af31f85e33d1434e5dce65cdbe4f41034760a8",
+            "geometry_unchanged": true,
+            "text_changes": [
+              {
+                "old": "SYNTHETIC TEACHING ILLUSTRATION (8-CpG Toy Graph) \u2014 NOT EMPIRICAL DATA OR PERFORMANCE",
+                "new": "SYNTHETIC EXAMPLE (8-CpG Toy Graph) \u2014 NOT EMPIRICAL DATA OR PERFORMANCE"
+              },
+              {
+                "old": "\u2022 Score FROZEN unmasked clocks:\n  mlp_S (primary), enet, blend50.",
+                "new": "\u2022 Score FROZEN unmasked clocks:\n  MLP (primary), ElasticNet,\n  and their 50/50 blend."
+              },
+              {
+                "old": "\u2022 Matched comparators:\n  mean, dense Ledoit\u2013Wolf,\n  panel Ridge, mask_mlp,\n  rewired / perm-w / ER / empty.",
+                "new": "\u2022 Matched comparators:\n  mean, dense Ledoit\u2013Wolf,\n  panel Ridge, masked-input MLP,\n  rewired / perm-w / ER / empty."
+              },
+              {
+                "old": "\u2022 Graph gain is NOT assumed:\n  empirical test in Tracks 1 & 4.",
+                "new": "\u2022 Graph gain is NOT assumed:\n  assessed in real-data experiments."
+              },
+              {
+                "old": "Exact operator provenance: src/cross_platform_prop_ac.py (commit 6758b83) & src/final_mlp_s_bench_ac.py (commit 363fc6f).",
+                "new": "Same conditional-imputation operator as the experiments; implementation references are in the figure provenance."
+              }
+            ],
+            "all_visible_text": [
+              "SYNTHETIC EXAMPLE (8-CpG Toy Graph) \u2014 NOT EMPIRICAL DATA OR PERFORMANCE",
+              "Frame 3 / 3 \u2014 Beta Clipping [0, 1], Exact Observation Clamp & Frozen Clock Readout vs. Controls",
+              "1. Sparse Input",
+              "2. Conditional Solve",
+              "3. Clamp & Frozen Readout",
+              "Connected subnetwork (positive & negative fit-row edges)",
+              "Disconnected U",
+              "w=+0.82",
+              "w=-0.76",
+              "w=+0.70",
+              "w=+0.75",
+              "w=-0.80",
+              "w=+0.85",
+              "cg0 (OBS)",
+              "\u03b2=0.78",
+              "cg1 (HID)",
+              "\u03b2\u0302=0.62",
+              "cg2 (HID)",
+              "\u03b2\u0302=0.25",
+              "cg3 (OBS)",
+              "\u03b2=0.28",
+              "cg4 (HID)",
+              "\u03b2\u0302=0.45",
+              "cg5 (HID)",
+              "\u03b2\u0302=0.70",
+              "cg6 (DISC)",
+              "\u03b2\u0302=0.50",
+              "cg7 (DISC)",
+              "\u03b2\u0302=0.50",
+              "What happens in Step 3:",
+              "\u2022 Map to beta space & clip:\n  \u03b2\u0302 = clip(z\u0302 \u00b7 scale + center, 0, 1).",
+              "\u2022 Clamp observed probes:\n  \u03b2\u0302_O \u2190 exact raw finite \u03b2_O,\n  then re-standardize for clocks.",
+              "\u2022 Score FROZEN unmasked clocks:\n  MLP (primary), ElasticNet,\n  and their 50/50 blend.",
+              "\u2022 Matched comparators:\n  mean, dense Ledoit\u2013Wolf,\n  panel Ridge, masked-input MLP,\n  rewired / perm-w / ER / empty.",
+              "\u2022 Graph gain is NOT assumed:\n  assessed in real-data experiments.",
+              "Same conditional-imputation operator as the experiments; implementation references are in the figure provenance.",
+              "Scope note: Synthetic toy numbers come from solving the 8\u00d78 example in float64; pedagogical diagram only,\nnot real methylation data and not a claim that graph diffusion outperforms non-graph or randomized imputers."
+            ],
+            "text_bounds_pass": true
+          }
+        ],
+        "saved_toy_solution_reused": true,
+        "durations_ms": [
+          2600,
+          2800,
+          3000
+        ],
+        "loop": 0
+      }
+    },
+    {
+      "original_path": "reports/final/track1_verified_ac_20261208/figures/track1_cohort.png",
+      "original_sha256": "b567d313521bb891d2a5424106c2d52e0bfc8202674a3b0490e8f1c2c23772d3",
+      "reader_path": "reports/final/reader_figures_ac_20261208/track1_cohort.png",
+      "reader_sha256": "40dbd14fad8ce1de861395052dcbf1851f8265287a9ba779e99da6632d55fb26",
+      "status": "text_only_derivative",
+      "audit": {
+        "geometry_sha256_before": "477ac48f261f3a0c3ad924548d0aeae27641137086c423ccfb7cf64ee3e5e559",
+        "geometry_sha256_after": "477ac48f261f3a0c3ad924548d0aeae27641137086c423ccfb7cf64ee3e5e559",
+        "geometry_unchanged": true,
+        "text_changes": [
+          {
+            "old": "Track 1 \u00b7 primary 27K mask, frozen support-MLP clock",
+            "new": "Age prediction with missing measurements (27K mask)"
+          },
+          {
+            "old": "GPL8490 mask; unmasked row is a separately labeled reference, not an imputer.",
+            "new": "Frozen MLP clock; complete-data reference is not a missing-value method."
+          },
+          {
+            "old": "Fold-mean inner cohort MAE (years)",
+            "new": "Age error, averaged across studies and folds (years)"
+          },
+          {
+            "old": "15 overlapping inner units \u00b7 descriptive SD across 3 seed means \u00b7 no inferential interval",
+            "new": "15 overlapping study splits \u00b7 SD across 3 seed means; not a confidence interval"
+          }
+        ],
+        "all_visible_text": [
+          "Age prediction with missing measurements (27K mask)",
+          "Frozen MLP clock; complete-data reference is not a missing-value method.",
+          "Age error, averaged across studies and folds (years)",
+          "15 overlapping study splits \u00b7 SD across 3 seed means; not a confidence interval",
+          "Seed 0: five-fold mean",
+          "Seed 1: five-fold mean",
+          "Seed 2: five-fold mean",
+          "Mean \u00b1 seed-mean SD",
+          "All 14 imputation methods + unmasked reference",
+          "0",
+          "10",
+          "20",
+          "Unmasked reference",
+          "Mean imputation",
+          "Dense Ledoit\u2013Wolf",
+          "Panel Ridge",
+          "Co-methylation diffusion",
+          "Rewired diffusion",
+          "Rewired + permuted weights",
+          "ER diffusion",
+          "Sparse GMRF",
+          "Rewired sparse GMRF",
+          "Mask MLP",
+          "Mask GNN",
+          "Rewired mask GNN",
+          "ER mask GNN",
+          "Empty-edge mask GNN"
+        ],
+        "text_bounds_pass": true,
+        "original_panel_record": {
+          "name": "track1_cohort",
+          "metric": "mlp_S_cohort_mae",
+          "axis_label": "Fold-mean inner cohort MAE (years)",
+          "panels": [
+            {
+              "title": "Primary27K \u00b7 frozen mlp_S",
+              "arms": [
+                "unmasked_oracle_ref",
+                "mean_impute",
+                "ledoit_wolf_dense",
+                "panel_ridge",
+                "comethyl_fp",
+                "comethyl_rewired_fp",
+                "comethyl_rewired_permw_fp",
+                "comethyl_er_fp",
+                "gmrf_spd_fp",
+                "gmrf_rewired_spd_fp",
+                "mask_mlp",
+                "mask_gnn",
+                "mask_gnn_rewired",
+                "mask_gnn_er",
+                "mask_gnn_empty"
+              ],
+              "seed_ids": [
+                0,
+                1,
+                2
+              ],
+              "n_seed_points": 45,
+              "reused_arms": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "original_path": "reports/final/track4_publication_panels_ac_20261208/hc_study_equal_mae_fixed_blends.png",
+      "original_sha256": "039952c36964bdf3f1e0eb63b0c5e8d18fe0146dc42e751d676aa80ec7fe1238",
+      "reader_path": "reports/final/reader_figures_ac_20261208/hc_study_equal_mae_fixed_blends.png",
+      "reader_sha256": "437fac82b4d69c891ff33f59a8854b9cd10be11d97d85fa3389aa206714028e5",
+      "status": "text_only_derivative",
+      "audit": {
+        "geometry_sha256_before": "1ce43cbd2bac6b2543bca52b354e04da7d976f34e577215c875f42cd15e8c662",
+        "geometry_sha256_after": "1ce43cbd2bac6b2543bca52b354e04da7d976f34e577215c875f42cd15e8c662",
+        "geometry_unchanged": true,
+        "text_changes": [
+          {
+            "old": "GCN real",
+            "new": "GCN: real edges"
+          },
+          {
+            "old": "GCN rewired",
+            "new": "GCN: rewired"
+          },
+          {
+            "old": "GCN ER",
+            "new": "GCN: random (ER)"
+          },
+          {
+            "old": "GCN empty",
+            "new": "GCN: empty edges"
+          },
+          {
+            "old": "MAE (years)",
+            "new": "Mean absolute age error (years)"
+          },
+          {
+            "old": "Study-equal HC MAE",
+            "new": "Age prediction across 40 studies"
+          },
+          {
+            "old": "Fixed 50/50 ElasticNet blends",
+            "new": "Fixed 50/50 ElasticNet blends \u00b7 each study weighted equally"
+          },
+          {
+            "old": "2,830 unique HC samples \u00b7 40 studies \u00b7 3 fit seeds",
+            "new": "2,830 healthy participants \u00b7 40 studies \u00b7 3 fit seeds"
+          },
+          {
+            "old": "Exploratory evaluation; prior P9 benchmark exposure. Fixed method order; no ranking.",
+            "new": "Exploratory: benchmark inspected earlier. Fixed method order; no ranking."
+          }
+        ],
+        "all_visible_text": [
+          "Age prediction across 40 studies",
+          "Fixed 50/50 ElasticNet blends \u00b7 each study weighted equally",
+          "2,830 healthy participants \u00b7 40 studies \u00b7 3 fit seeds",
+          "Dots: same external samples for each fit seed. Bars: sample SD, not a confidence interval.",
+          "Exploratory: benchmark inspected earlier. Fixed method order; no ranking.",
+          "Mean \u00b1 fit-seed SD",
+          "Fit seed 0",
+          "Fit seed 1",
+          "Fit seed 2",
+          "Mean absolute age error (years)",
+          "0.0",
+          "1.5",
+          "3.0",
+          "4.5",
+          "6.0",
+          "Ridge",
+          "MLP",
+          "GCN: real edges",
+          "GCN: rewired",
+          "GCN: random (ER)",
+          "GCN: empty edges"
+        ],
+        "text_bounds_pass": true,
+        "original_panel_record": {
+          "name": "hc_study_equal_mae_fixed_blends",
+          "endpoint": "hc",
+          "metric": "study_equal_mae",
+          "group": "fixed_blends",
+          "row_order": [
+            "blend_50__enet_plus_ridge",
+            "blend_50__enet_plus_mlp_S",
+            "blend_50__enet_plus_gcn_S",
+            "blend_50__enet_plus_gcn_rewired_S",
+            "blend_50__enet_plus_gcn_er_S",
+            "blend_50__enet_plus_gcn_empty_S"
+          ],
+          "labels": [
+            "Ridge",
+            "MLP",
+            "GCN real",
+            "GCN rewired",
+            "GCN ER",
+            "GCN empty"
+          ],
+          "xlim": [
+            0.0,
+            6.979212934761295
+          ],
+          "n_hc_samples": 2830,
+          "n_hc_studies": 40,
+          "caption": "Each point is one fit seed evaluated on the same HC samples. Black diamonds and bars show the mean and sample SD across three fit seeds, not a confidence interval. Study-equal MAE first sample-weights platform cells within each study, then weights all studies equally. Pooled MAE weights all eligible samples equally. The frozen producer's paired-study CSV instead equal-weights platform/seed cells; it is not substituted for this new, prespecified postprocessing estimator. Every eligible study and all 19 clocks are retained."
+        }
+      }
+    },
+    {
+      "original_path": "reports/final/track4_publication_panels_ac_20261208/native_study_equal_mae_mlp_S.png",
+      "original_sha256": "58852120c3e90274ff3b5449d86a96190c1158535cfe8df20f214ea5f89f2598",
+      "reader_path": "reports/final/reader_figures_ac_20261208/native_study_equal_mae_mlp_S.png",
+      "reader_sha256": "0cfcde8c7af84b9ec937959bf1379a8a6d4982edda3e6254080787dec319ac95",
+      "status": "text_only_derivative",
+      "audit": {
+        "geometry_sha256_before": "0b108acffdede7f80e4aeb1d8707078d4ea774da839ace9ba12758358c77c965",
+        "geometry_sha256_after": "0b108acffdede7f80e4aeb1d8707078d4ea774da839ace9ba12758358c77c965",
+        "geometry_unchanged": true,
+        "text_changes": [
+          {
+            "old": "MAE (years)",
+            "new": "Mean absolute age error (years)"
+          },
+          {
+            "old": "Study-equal native-27K HC MAE",
+            "new": "Missing measurements on older 27K arrays"
+          },
+          {
+            "old": "Frozen support MLP",
+            "new": "Frozen MLP clock \u00b7 each study weighted equally"
+          },
+          {
+            "old": "103 unique HC samples \u00b7 2 studies \u00b7 3 fit seeds",
+            "new": "103 healthy participants \u00b7 2 studies \u00b7 3 fit seeds"
+          },
+          {
+            "old": "Exploratory evaluation; prior P9 benchmark exposure. Fixed method order; no ranking.",
+            "new": "Exploratory: benchmark inspected earlier. Fixed method order; no ranking."
+          }
+        ],
+        "all_visible_text": [
+          "Missing measurements on older 27K arrays",
+          "Frozen MLP clock \u00b7 each study weighted equally",
+          "103 healthy participants \u00b7 2 studies \u00b7 3 fit seeds",
+          "Dots: same external samples for each fit seed. Bars: sample SD, not a confidence interval.",
+          "Exploratory: benchmark inspected earlier. Fixed method order; no ranking.",
+          "Mean \u00b1 fit-seed SD",
+          "Fit seed 0",
+          "Fit seed 1",
+          "Fit seed 2",
+          "Mean absolute age error (years)",
+          "0",
+          "3",
+          "6",
+          "9",
+          "12",
+          "15",
+          "Mean",
+          "Dense Ledoit\u2013Wolf",
+          "Panel Ridge",
+          "Co-methylation diffusion",
+          "Diffusion: rewired",
+          "Diffusion: ER",
+          "Sparse GMRF",
+          "GMRF: rewired",
+          "Mask MLP",
+          "Mask GNN",
+          "Mask GNN: rewired",
+          "Mask GNN: ER",
+          "Mask GNN: empty"
+        ],
+        "text_bounds_pass": true,
+        "original_panel_record": {
+          "name": "native_study_equal_mae_mlp_S",
+          "endpoint": "native",
+          "metric": "study_equal_mae",
+          "clock": "mlp_S",
+          "row_order": [
+            "mean_impute",
+            "ledoit_wolf_dense",
+            "panel_ridge",
+            "comethyl_fp",
+            "comethyl_rewired_fp",
+            "comethyl_er_fp",
+            "gmrf_spd_fp",
+            "gmrf_rewired_spd_fp",
+            "mask_mlp",
+            "mask_gnn",
+            "mask_gnn_rewired",
+            "mask_gnn_er",
+            "mask_gnn_empty"
+          ],
+          "labels": [
+            "Mean",
+            "Dense Ledoit\u2013Wolf",
+            "Panel Ridge",
+            "Co-methylation diffusion",
+            "Diffusion: rewired",
+            "Diffusion: ER",
+            "Sparse GMRF",
+            "GMRF: rewired",
+            "Mask MLP",
+            "Mask GNN",
+            "Mask GNN: rewired",
+            "Mask GNN: ER",
+            "Mask GNN: empty"
+          ],
+          "xlim": [
+            0.0,
+            17.159325508678215
+          ],
+          "n_hc_samples": 103,
+          "n_hc_studies": 2,
+          "caption": "All 13 native GPL8490 imputers and the frozen support MLP, ElasticNet, and fixed 50/50 blend are shown. Each seed first computes study-equal or pooled MAE separately. Counts identify unique HC samples and studies, never rows repeated over imputers or seeds. A small study count limits transfer generality; fitting seeds do not add studies. Probe counts are export-consistent but were not independently checked against raw methylation truth."
+        }
+      }
+    }
+  ],
+  "new_experiments": 0,
+  "scientific_metrics_recomputed": false,
+  "toy_solution_recomputed": false,
+  "originals_unchanged": true
+}

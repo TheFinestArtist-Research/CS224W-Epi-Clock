@@ -1,0 +1,125 @@
+{
+  "assets": [
+    {
+      "alt": "On the benchmark, ElasticNet and the MLP have lower mean age errors than the real-graph GCN.",
+      "body_target": "track4_publication_panels_ac_20261208/hc_study_equal_mae_standalone.png",
+      "repository_path": "reports/final/track4_publication_panels_ac_20261208/hc_study_equal_mae_standalone.png",
+      "sha256": "92bcfabf185b4c40b4129c8d1f771b556a9b3cd45a1c1267a193c9d6d73fc623",
+      "bytes": 225420
+    },
+    {
+      "alt": "Each person supplies different values on the same CpG graph; the second panel shows the biological-module alternative.",
+      "body_target": "../../figures/ac_graph_concept_ab_codex_20261208.png",
+      "repository_path": "figures/ac_graph_concept_ab_codex_20261208.png",
+      "sha256": "cb21d3cec668d318907f4c28e334bdcff38c5b65c37b2dcbf976dff44560e1ec",
+      "bytes": 570533
+    },
+    {
+      "alt": "Residual GCN node update",
+      "body_target": "medium_cards_ac_20261208/equation_01_node_update.png",
+      "repository_path": "reports/final/medium_cards_ac_20261208/equation_01_node_update.png",
+      "sha256": "1ce2dab869014777c9d1450bb99d7bff17866ba92ec839b2cf358f4b6581fbe5",
+      "bytes": 173435
+    },
+    {
+      "alt": "CpG readout and inverse age transform",
+      "body_target": "medium_cards_ac_20261208/equation_02_readout_age.png",
+      "repository_path": "reports/final/medium_cards_ac_20261208/equation_02_readout_age.png",
+      "sha256": "454ababf9416d0d953344ef7706dd641a77714eee54c54356f22d05c4df0c31b",
+      "bytes": 152712
+    },
+    {
+      "alt": "Rewiring preserves node degrees, random graphs preserve expected density, and empty graphs remove inter-CpG connections.",
+      "body_target": "../../figures/ac_graph_concept_controls_codex_20261208.png",
+      "repository_path": "figures/ac_graph_concept_controls_codex_20261208.png",
+      "sha256": "eb3b17632ee518a4726b0720f59162bf89e801f438232fa59dc7961116e52f14",
+      "bytes": 426206
+    },
+    {
+      "alt": "Fitting, validation, development scoring and benchmark evaluation have separate roles.",
+      "body_target": "../../figures/ac_overnight_methods_20261208.png",
+      "repository_path": "figures/ac_overnight_methods_20261208.png",
+      "sha256": "da269272048ff8bf918b70c2f238f9063d84a9f02dc3ea60e7cda17ffeded0bf",
+      "bytes": 424409
+    },
+    {
+      "alt": "The tuned MLP has lower mean development error than the real GCN, with every graph control retained.",
+      "body_target": "track3_verified_ac_20261208/figures/track3_standalone_cohort.png",
+      "repository_path": "reports/final/track3_verified_ac_20261208/figures/track3_standalone_cohort.png",
+      "sha256": "3c84451dfcc4503d1e67309cc5c948432d186aa43b9055a69a275f205040d0eb",
+      "bytes": 197606
+    },
+    {
+      "alt": "Real biological modules show no consistent advantage across the four reference-feature and penalty settings.",
+      "body_target": "track2_verified_ac_20261208/figures/track2_cohort.png",
+      "repository_path": "reports/final/track2_verified_ac_20261208/figures/track2_cohort.png",
+      "sha256": "509c6fb3c6b73f9291666aaafb1789e3cdc12aeb9faf85257615943ce812afa4",
+      "bytes": 322822
+    },
+    {
+      "alt": "Signed correlations provide information for missing CpGs while observed values remain fixed.",
+      "body_target": "../../figures/ac_graph_diffusion_teaching_codex_20261208.gif",
+      "repository_path": "figures/ac_graph_diffusion_teaching_codex_20261208.gif",
+      "sha256": "f94ca2f93516368ef4c407840513890ebbdff42ea16c1c2ed553f9acbf4911cb",
+      "bytes": 249766
+    },
+    {
+      "alt": "Real graph methods improve on their controls under the primary mask, while dense alternatives have lower age errors.",
+      "body_target": "track1_verified_ac_20261208/figures/track1_cohort.png",
+      "repository_path": "reports/final/track1_verified_ac_20261208/figures/track1_cohort.png",
+      "sha256": "b567d313521bb891d2a5424106c2d52e0bfc8202674a3b0490e8f1c2c23772d3",
+      "bytes": 276697
+    },
+    {
+      "alt": "The fixed ElasticNet\u2013MLP blend has a small mean benchmark-error gap to ElasticNet.",
+      "body_target": "track4_publication_panels_ac_20261208/hc_study_equal_mae_fixed_blends.png",
+      "repository_path": "reports/final/track4_publication_panels_ac_20261208/hc_study_equal_mae_fixed_blends.png",
+      "sha256": "039952c36964bdf3f1e0eb63b0c5e8d18fe0146dc42e751d676aa80ec7fe1238",
+      "bytes": 220196
+    },
+    {
+      "alt": "On the two native-27K studies, the real graph imputers improve on controls while nongraph alternatives have lower mean error.",
+      "body_target": "track4_publication_panels_ac_20261208/native_study_equal_mae_mlp_S.png",
+      "repository_path": "reports/final/track4_publication_panels_ac_20261208/native_study_equal_mae_mlp_S.png",
+      "sha256": "58852120c3e90274ff3b5449d86a96190c1158535cfe8df20f214ea5f89f2598",
+      "bytes": 330802
+    }
+  ],
+  "source_pins": {
+    "reports/final/plot_primary_summaries_ac_20261208.py": "7c3a9608af8f6ce783f3edce4bfffb3f44c0d6916fdc65e2d9f425497510269a",
+    "reports/final/track4_publication_panels_ac_20261208/render_publication_panels.py": "64f691d51a1153a188a45918d0f2919ddd1831c3e0de82c8f100dd59b635afb1",
+    "reports/final/draw_overnight_methods_ac_20261208.py": "1652d29864a67d33dad843ad569380076ecdaf61ac8652b504d9be0631cb81f4",
+    "reports/final/draw_graph_concept_codex_20261208.py": "ff94123e4facf160d2f29d4b909be11ad95ccb8c98db4f8eae3d39fddec79406",
+    "reports/final/track4_publication_panels_ac_20261208/panel_provenance.json": "dfe59ef2e21bb2b00c5a0621abb7fe680c68c925afe2c9f7ab8e015692a92e1c",
+    "reports/final/reader_figures_ac_20261208/concept_source_provenance.json": "36e8dd528542f98897f93160ee0c7dcc6273493cbda7aeca7cce367a9b651c29",
+    "reports/final/reader_figures_ac_20261208/frozen_primary_summarizer.py": "63a40d5e8f223c0bb27e5b06b72b8466c33bbe21fc5f6e210cf5e20fec266662"
+  },
+  "frozen_inputs": [
+    {
+      "original_path": "figures/ac_graph_concept_codex_20261208.provenance.json",
+      "delivered_path": "reports/final/reader_figures_ac_20261208/concept_source_provenance.json",
+      "sha256": "36e8dd528542f98897f93160ee0c7dcc6273493cbda7aeca7cce367a9b651c29",
+      "role": "Saved synthetic solution; exact original provenance copy"
+    },
+    {
+      "original_path": "/home/anna_intercellular_ai/DBDS/agent_exchange/audit_tools/codex_20261208/summarize_cs224w_primary_codex.py",
+      "delivered_path": "reports/final/reader_figures_ac_20261208/frozen_primary_summarizer.py",
+      "sha256": "63a40d5e8f223c0bb27e5b06b72b8466c33bbe21fc5f6e210cf5e20fec266662",
+      "role": "Hash authentication only for the original plot validator; never imported or executed"
+    }
+  ],
+  "expected_reader_asset_sha256": {
+    "hc_study_equal_mae_standalone.png": "b9032cae18ba451cbae78ef0fe34227282e1de0f382940c95870a320259b6a52",
+    "ac_graph_concept_ab_codex_20261208.png": "0e6abe12dd41bab57369f8e4b00368afcb94337d2017b22603d17d30ae46e6a1",
+    "equation_01_node_update.png": "1ce2dab869014777c9d1450bb99d7bff17866ba92ec839b2cf358f4b6581fbe5",
+    "equation_02_readout_age.png": "454ababf9416d0d953344ef7706dd641a77714eee54c54356f22d05c4df0c31b",
+    "ac_graph_concept_controls_codex_20261208.png": "32e3363667829794dce550c811c2d321dbfb21ea81ba16c478f94a80f621f79a",
+    "ac_overnight_methods_20261208.png": "e6e8d9d31d06a42401a5c06b41678e658a8b8c8c0afb421de4a109867d1673ca",
+    "track3_standalone_cohort.png": "a2df098505c246b8a7cdefc0954945efb20311daecc4bc28f557d51ff2cd287a",
+    "track2_cohort.png": "adb99adf75c6251ce2fca2c22d5d85df0a056f57c5e884434789f61529ac74e0",
+    "ac_graph_diffusion_teaching_codex_20261208.gif": "f6443988953db6e154b26625e3fdab3cadc1506a0a718ee5b4c6527b359aca26",
+    "track1_cohort.png": "40dbd14fad8ce1de861395052dcbf1851f8265287a9ba779e99da6632d55fb26",
+    "hc_study_equal_mae_fixed_blends.png": "437fac82b4d69c891ff33f59a8854b9cd10be11d97d85fa3389aa206714028e5",
+    "native_study_equal_mae_mlp_S.png": "0cfcde8c7af84b9ec937959bf1379a8a6d4982edda3e6254080787dec319ac95"
+  }
+}
