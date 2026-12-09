@@ -12,7 +12,7 @@ if (Test-Path -LiteralPath $supervisorLock) { throw 'Supervisor lock exists; ver
 try {
     while (-not (Test-Path -LiteralPath (Join-Path $Run 'STOP'))) {
         $processes = Get-CimInstance Win32_Process -Filter "Name='python.exe'"
-        foreach ($scriptName in @('ri_continuous_zr.py','ri_cpu_zr.py','ri_score_zr.py','ri_graph_zr.py')) {
+        foreach ($scriptName in @('ri_continuous_zr.py','ri_cpu_zr.py','ri_score_zr.py','ri_graph_zr.py','ri21_zr.py')) {
             $matching = @($processes | Where-Object { $_.CommandLine -and $_.CommandLine.Contains($scriptName) -and $_.CommandLine.Contains($Run) })
             if ($matching.Count -gt 0) { continue }
             if ($scriptName -eq 'ri_continuous_zr.py') {
