@@ -146,7 +146,11 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--run',required=True)
     parser.add_argument('--register-only',action='store_true')
+    parser.add_argument('--shards',type=int,default=1)
+    parser.add_argument('--shard-index',type=int,default=0)
     args=parser.parse_args()
+    if args.shards<1 or not 0<=args.shard_index<args.shards:
+        raise ValueError('Invalid preparation shard')
     run=Path(args.run)
     manifest=dict(units=15,crossfit_parts=3,prepared_caches=60,screen_k=2000,max_missing=.10,
         support='Fitting-only fixed alpha_fraction .01 of alpha_max, l1_ratio .5; no validation targets',
@@ -170,6 +174,8 @@ def main():
     cohorts,donors=study_groups(samples),donor_ids(samples)
     with threadpool_limits(limits=2):
         for u in range(15):
+            if u%args.shards!=args.shard_index:
+                continue
             prepare_unit(run/f's{u//5}_f{u%5}',X,samples,cohorts,donors,run/'STOP')
             if (run/'STOP').exists():
                 return
