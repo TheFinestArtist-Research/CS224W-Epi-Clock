@@ -37,7 +37,7 @@ def status(run):
     for family in counts:
         counts[family]['marker_unit']='48-configuration path' if family in ['RI01','RI06'] else ('selected-configuration refinement' if family=='RI01B' else ('fixed-epoch parent fit' if family=='RI09D' else 'fit'))
     last_checkpoint={}
-    complete={key:[] for key in ['neural','graph','ri21','ri15','ri01','ri18b','ri16','ri01b','ri16b','ri09d','ri18d','ri21b','ri11d']}
+    complete={key:[] for key in ['neural','graph','ri21','ri15','ri01','ri18b','ri16','ri01b','ri16b','ri09d','ri18d','ri21b','ri11d','ri07c']}
     for unit in sorted(run.glob('s*_f*')):
         if (unit/'ri11d_parent_complete.json').exists(): counts['RI11D']['done']+=4
         for marker in unit.rglob('done.pt'):
