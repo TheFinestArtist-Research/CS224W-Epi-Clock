@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "status": "shared Google Colab baseline passed; reference models and final presentation validated locally, awaiting application to shared copy",
+  "status": "exact final notebook passed in saved user-run Google Colab; all sources and inline results verified",
   "article": {
     "path": "reports/final/reader_article_tutorial_ac_20261208.md",
-    "sha256": "c4c317a11be226647c3a5cbbf5aa0bc3579e51c479d642e73638a12f89e0463c",
+    "sha256": "383fe5445c2edd95bc1ce6c1f60cc20357da70719e105245ef026b2d8189dff8",
     "prose_words": 2793,
     "count_basis": "2744-word reviewed revision plus 26 words linking audited subgroups and 25 words identifying the frozen submission models, minus four obsolete words requiring repository access, plus two words moving the Colab link into the first paragraph; code/equations/references excluded."
   },
@@ -367,7 +367,7 @@
         5,
         12
       ],
-      "sha256": "2ac5bcf3cc5c360cf1088b1182aae675904da0331f525e54e140b1943d957a34",
+      "sha256": "e2842cd46c431d1122aa1eafe1d081bcbafa843f39deb0a3b579b163bbaf62af",
       "original_blocks": [
         "R01",
         "R02",
@@ -859,9 +859,9 @@
     "path": "notebooks/ac_final_reproduction_20261208.ipynb",
     "sha256": "84e73019019d7ef5534eeb8f24b7d00e8ae6f1510d331c9e1fd17429d8877da7",
     "actual_drive_execution_verified": true,
-    "google_colab_execution_verified": false,
+    "google_colab_execution_verified": true,
     "validated_code_baseline_google_colab_complete": true,
-    "google_colab_code_baseline_sha256": "1f5ea6a9fc0c3094a8200f0556002d5fa55ecbc2fe7414c014ea92698cd5cc3b",
+    "google_colab_code_baseline_sha256": "84e73019019d7ef5534eeb8f24b7d00e8ae6f1510d331c9e1fd17429d8877da7",
     "execution_receipt": "reports/final/reproduction_checks/actual_drive_execution.json",
     "execution_receipt_sha256": "2d38a712c8dfd9871c59abba341a017d32913811a625155f6f5e75c9d8e89a4a",
     "execution_notebook_sha256": "606f931804650079d3ae8f13da07e84cb7ee5159916e5e8ab3a33492113f3ff0",
@@ -879,11 +879,11 @@
     "inline_display_receipt_sha256": "5b924f6372807b1eff710729978d1f1399661f7c7ba21149349571338b5b72e0"
   },
   "shared_colab": {
-    "url": "https://colab.research.google.com/drive/1Vw11KAisCYu6pFq92i2hZG1CZ1JvO1m9",
-    "access_and_success_receipt": "reports/final/reproduction_checks/shared_colab_success.json",
-    "access_and_success_receipt_sha256": "67b506a1366a67f84809b641dd116d3250a75fe8a42ac1d8f8a46d2c7789dbe8",
-    "saved_runtime_status": "All 16 code cells and 35 exact CSV comparisons passed; 153.1 seconds after imports",
-    "current_presentation_delta": "User wording preserved; inline research tables/figures, two small-data references and purpose-specific comments added. Latest local revision not yet applied to shared copy",
+    "url": "https://colab.research.google.com/drive/1mZN7dQrcYTFulIE5WSgTJLtsVahThw7I",
+    "access_and_success_receipt": "reports/final/reproduction_checks/shared_colab_final_success.json",
+    "access_and_success_receipt_sha256": "eae95e61647da915a8fa24bf6ddc9263e7a51b30573f8f5e8f7b393170eb2c81",
+    "saved_runtime_status": "All 16 code cells, two reference models and 35 exact CSV comparisons passed; six research tables/two figures displayed; 132.2 seconds after imports",
+    "current_presentation_delta": "None: all 28 cell sources match the delivered notebook and saved outputs verify the complete run",
     "wording_merge_receipt": "reports/final/reproduction_checks/notebook_wording_merge.json",
     "wording_merge_receipt_sha256": "71a3caaa9775dcd7faec91b954a00ac773bf545e1592928249c9f29055f5af8d"
   },
@@ -891,7 +891,7 @@
     {
       "target": "reviewer_guide_ac_20261208.md",
       "path": "reports/final/reviewer_guide_ac_20261208.md",
-      "sha256": "1f02048366e7fc03ffe7b876eb79486470d624c227d059777c816f2c26f75346",
+      "sha256": "4d8d78d790b01c87d3dc5601ddd75f4fd1e31c0b403d059e4f4afb37facd2777",
       "anchor": null
     },
     {
@@ -1070,14 +1070,14 @@
   },
   "medium_equation_cards": {
     "provenance": "reports/final/medium_cards_ac_20261208/provenance.json",
-    "provenance_sha256": "138a2b2f4349654785c2ae3773e6ade1c1f6a387a7f92f6795e90c64667a05b4",
+    "provenance_sha256": "72abc1c4c5847b91a334f67977f4cda2eb50537b705aad7b3965572dbc16004f",
     "scope": "Exact T07 equations rendered as PNG/SVG; no new figures interpreting experimental results."
   },
   "full_training_scope": "Selected frozen Track 3 matched-tuning and five-rotation units only; runner/notebook agents and root confirm scope. Final notebook pins owned by root.",
   "scope_limits": [
     "No new research experiments or article result-number changes; two small-data CPU reference models added only to contextualize the live example.",
     "Research replay uses saved outputs, not fresh full research training.",
-    "Successful user Colab baseline is recorded; later local reference-model and presentation changes are separately verified and not claimed as already run in Colab.",
+    "Exact final notebook completed in the saved user-run Google Colab; optional full research training was not started.",
     "No explicit course-staff approval of replay claimed.",
     "No Medium publication or course submission performed."
   ]

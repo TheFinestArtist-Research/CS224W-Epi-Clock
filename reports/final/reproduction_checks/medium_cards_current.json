@@ -1,10 +1,10 @@
 {
-  "article_sha256": "c4c317a11be226647c3a5cbbf5aa0bc3579e51c479d642e73638a12f89e0463c",
-  "provenance_sha256": "138a2b2f4349654785c2ae3773e6ade1c1f6a387a7f92f6795e90c64667a05b4",
+  "article_sha256": "383fe5445c2edd95bc1ce6c1f60cc20357da70719e105245ef026b2d8189dff8",
+  "provenance_sha256": "72abc1c4c5847b91a334f67977f4cda2eb50537b705aad7b3965572dbc16004f",
   "equation_cards": 2,
   "all_output_hashes_match": true,
   "main_article_markdown_tables": 0,
   "article_text_and_scientific_results_unchanged": false,
   "scientific_results_and_equations_unchanged": true,
-  "article_changes": "Colab link moved to the first paragraph and teaching fit rephrased as live fit; scientific results and equations unchanged."
+  "article_changes": "Opening Colab link updated to the final shared notebook; scientific results and equations unchanged."
 }

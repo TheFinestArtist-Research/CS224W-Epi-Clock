@@ -14,15 +14,14 @@ PyG examples, and interpretations connected to the course lectures. The
 Its four modes are choices inside that notebook. The separately named research
 archive preserves the old audit workflow and is not a second submission notebook.
 
-Open the [shared Colab notebook](https://colab.research.google.com/drive/1Vw11KAisCYu6pFq92i2hZG1CZ1JvO1m9)
+Open the [shared Colab notebook](https://colab.research.google.com/drive/1mZN7dQrcYTFulIE5WSgTJLtsVahThw7I)
 or [download its source](../../notebooks/ac_final_reproduction_20261208.ipynb).
-The shared notebook is publicly readable and its saved run completed all 16 code
-cells, three live fits and all 35 exact CSV comparisons without errors in 153.1
-seconds after runtime imports. The [saved Colab check](reproduction_checks/shared_colab_success.json)
-records its source identity and outputs. The repository version merges the user's
-wording edits and adds six expandable research tables, two regenerated figures,
-and fitting-age-mean/64-CpG ElasticNet references for the small live run. Those
-final changes still need to be applied to the shared copy.
+The shared notebook is publicly readable and matches all 28 cells of the final
+repository notebook. Its saved CUDA run completed all 16 code cells, three neural
+fits, both reference models and all 35 exact CSV comparisons without errors in
+132.2 seconds after runtime imports. Six research tables and two regenerated
+figures are visible inline. The [final Colab check](reproduction_checks/shared_colab_final_success.json)
+records its source identity and outputs. The final revision is applied and saved.
 
 The linked Drive ZIP downloads automatically. Graders need no access to the private
 repository. The [Drive delivery guide](drive_delivery_ac_20261208.md) records the

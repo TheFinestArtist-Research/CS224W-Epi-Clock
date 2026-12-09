@@ -75,7 +75,7 @@ Bundle: `cs224w_reproduction_bundle_20261208.zip`, **143,075,437 bytes**, SHA-25
 The [shared ZIP](https://drive.google.com/file/d/1zKw2WSNLutovp6ITyw9vd9I5ZOJKbVAt/view?usp=sharing)
 is configured in the notebook. Its real anonymous download and full combined run
 passed. The [Drive delivery guide](../reports/final/drive_delivery_ac_20261208.md)
-records the sharing arrangement and remaining Colab check.
+records the sharing arrangement and completed Colab verification.
 
 The notebook uses [gdown 6.5.2](https://github.com/wkentaro/gdown/tree/v6.5.2) for
 large-file confirmations, disables cookies and retains TLS verification. It caps
@@ -114,7 +114,7 @@ fresh attempt; there is no epoch-level resume. Preserve the owned folder across
 sessions and never use shared team Data or another project directory. See the
 [full-training guide](../reports/final/colab_full_training_guide_ac_20261208.md).
 
-## Verification and remaining delivery check
+## Verification history
 
 The verified Drive extension passed 15 focused transport/ZIP tests and independent
 review, including extraction of the real local ZIP and all six member hashes.
@@ -149,7 +149,7 @@ No network client was replaced, no execution-copy settings were overridden, and 
 GitHub credentials, cookies or personal Drive mount were used. The kernel shut down.
 
 The short-run target is not a guarantee for Google Colab cold starts, networks or
-hardware. The user's shared Colab now records a successful Drive download and all
+hardware. An earlier shared Colab run recorded a successful Drive download and all
 three live clock fits. Its saved-result replay passed both Track 4 audits, then
 stopped when the strict audit-record comparison found different pandas/SciPy
 versions and floating-point residuals. The original numerical tolerances passed;
@@ -179,13 +179,13 @@ were edited by the user. The [saved Colab receipt](../reports/final/reproduction
 records the public link, source hashes and completion output. This observed run
 exceeds the two-minute target; installation, network and hardware timings vary.
 
-The current local revision preserves those user edits, replaces the remaining
+The final revision preserves those user edits, replaces the remaining
 reader-facing lesson terminology, and adds the verified inline tables/figures.
 It also incorporates Claude's follow-up review: two simple reference models,
 cell-specific comments, an explanation of the graph's degree after symmetrization,
 and a narrowly scoped TorchScript deprecation filter. The neural settings, cell
-layout and replay gates are unchanged. Apply this revision to the shared notebook
-and save the completed outputs for final submission.
+layout and replay gates are unchanged. The final revision is now applied to the
+shared notebook and its completed outputs are saved.
 
 This exact revision then passed a fresh local CPU kernel with real anonymous
 public-data and Drive downloads in **93.11 seconds**. All 16 code cells completed,
@@ -193,6 +193,14 @@ including two reference models, six inline tables, two regenerated figures and
 35 byte-identical CSV checks. The three neural metrics and prediction vectors
 were identical to the earlier local run. The [execution receipt](../reports/final/reproduction_checks/claude_review_execution.json)
 separates this local verification from the previously saved Google Colab run.
+
+The [final shared Colab](https://colab.research.google.com/drive/1mZN7dQrcYTFulIE5WSgTJLtsVahThw7I)
+then completed all 16 code cells on CUDA in **132.2 seconds after runtime imports**.
+All 28 cell sources match the delivered notebook. The saved outputs contain the
+three neural fits, two references, all 35 exact CSV checks, six research tables
+and two regenerated figures, with no errors. The [final Colab receipt](../reports/final/reproduction_checks/shared_colab_final_success.json)
+records anonymous access and the completed user-run output. No upload or rerun
+remains pending for this version.
 
 
 The exact original research notebook remains archived separately for inspection,

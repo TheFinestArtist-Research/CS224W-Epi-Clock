@@ -1,13 +1,13 @@
 {
-  "status": "passed_final_local_cpu_run_and_prior_user_colab_baseline",
+  "status": "passed_final_shared_google_colab_execution",
   "files": {
     "notebooks/ac_final_reproduction_20261208.ipynb": {
       "sha256": "84e73019019d7ef5534eeb8f24b7d00e8ae6f1510d331c9e1fd17429d8877da7",
       "bytes": 80109
     },
     "notebooks/README_ac_final_reproduction_20261208.md": {
-      "sha256": "0e9b39213f91ee2fb704482326876bfd80ca92f1f6ceb04b798079d0ec55f3b6",
-      "bytes": 13590
+      "sha256": "5fff3e2249ebf10a983ea3e1f7837c8fc176c0a97be5c79b1939f9c234c3f785",
+      "bytes": 14167
     },
     "notebooks/ac_research_replay_archive_20261208.ipynb": {
       "sha256": "494a4991c140ccc8558f06f4c4a57faa723f51e85bc917f062d66e47ced4495c",
@@ -19,8 +19,8 @@
   "default_run_mode": "submission",
   "default_asset_source": "drive",
   "drive_bundle_url_configured": true,
-  "submission_ready_for_grader": false,
-  "blocking_delivery_step": "Apply the final reference-model and presentation revision to the shared Colab, run it and save outputs before submission.",
+  "submission_ready_for_grader": true,
+  "blocking_delivery_step": null,
   "combined_execution_receipt": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_submission_mode_20261208/execution_submission_offline_drive/execution_receipt.json",
   "combined_local_seconds": 82.2252101348713,
   "live_fit_seconds": 0.6169430348090827,
@@ -56,17 +56,17 @@
   "focused_replay_environment_checks_passed": 7,
   "focused_replay_error_output_checks_passed": 4,
   "previous_successful_full_notebook_sha256": "606f931804650079d3ae8f13da07e84cb7ee5159916e5e8ab3a33492113f3ff0",
-  "shared_notebook_updated": false,
-  "google_colab_execution_evidence": "Successful user-run corrected baseline: 16 code cells, no errors, 35 exact CSVs, 153.1 seconds after imports.",
+  "shared_notebook_updated": true,
+  "google_colab_execution_evidence": "Exact delivered notebook verified in the saved user-run CUDA Colab: all 16 code cells, both references, 35 exact CSVs and inline results completed in 132.2 seconds after imports.",
   "inline_display_receipt": "reports/final/reproduction_checks/inline_results_display.json",
   "inline_research_tables": 6,
   "inline_regenerated_figures": 2,
   "layout_metadata_unchanged": true,
-  "current_user_colab_url": "https://colab.research.google.com/drive/1Vw11KAisCYu6pFq92i2hZG1CZ1JvO1m9",
+  "current_user_colab_url": "https://colab.research.google.com/drive/1mZN7dQrcYTFulIE5WSgTJLtsVahThw7I",
   "current_user_colab_anonymous_access": true,
-  "google_colab_success_receipt": "reports/final/reproduction_checks/shared_colab_success.json",
-  "google_colab_code_baseline_sha256": "1f5ea6a9fc0c3094a8200f0556002d5fa55ecbc2fe7414c014ea92698cd5cc3b",
-  "google_colab_seconds": 153.1,
+  "google_colab_success_receipt": "reports/final/reproduction_checks/shared_colab_final_success.json",
+  "google_colab_code_baseline_sha256": "84e73019019d7ef5534eeb8f24b7d00e8ae6f1510d331c9e1fd17429d8877da7",
+  "google_colab_seconds": 132.2,
   "wording_merge_receipt": "reports/final/reproduction_checks/notebook_wording_merge.json",
   "article_snippet_calculations_unchanged": true,
   "article_snippet_wording_change": "Model snippet comment and constructor docstring rephrased; calculations and class identifiers unchanged.",
@@ -74,5 +74,8 @@
   "current_local_execution_seconds": 93.11210785899311,
   "small_data_references": 2,
   "small_data_reference_receipt": "reports/final/reproduction_checks/small_data_references.json",
-  "neural_outputs_identical_to_prior_run": true
+  "neural_outputs_identical_to_prior_run": true,
+  "final_shared_colab_sources_match": true,
+  "final_shared_colab_saved_outputs_complete": true,
+  "previous_google_colab_success_receipt": "reports/final/reproduction_checks/shared_colab_success.json"
 }
