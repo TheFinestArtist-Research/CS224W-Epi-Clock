@@ -2,14 +2,13 @@
 import os
 os.environ['OMP_NUM_THREADS']='2'
 os.environ['OPENBLAS_NUM_THREADS']='2'
-import sys,json,time,argparse,warnings
+import sys,json,time,argparse
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import numpy as np
 import pandas as pd
 import torch
 from sklearn.linear_model import ElasticNet
-from sklearn.exceptions import ConvergenceWarning
 from threadpoolctl import threadpool_limits
 sys.path.insert(0,str(Path(__file__).parent))
 import ri_continuous_zr as runner
@@ -47,9 +46,7 @@ def fit_path(c,groups,weighted,out,stop,n_alphas=16):
         if state['coef'] is not None and state['ratio_index']==ratio_index:
             model.coef_=state['coef'].numpy().copy()
             model.intercept_=state['intercept']
-        with warnings.catch_warnings(record=True) as caught:
-            warnings.simplefilter('always',ConvergenceWarning)
-            model.fit(x,y,sample_weight=weight)
+        model.fit(x,y,sample_weight=weight)
         pv=model.predict(c['x_va'].numpy())
         value=metrics(pv,c,'va')['cohort_mae']
         if not np.isfinite(value):
@@ -63,7 +60,8 @@ def fit_path(c,groups,weighted,out,stop,n_alphas=16):
                    weighted=weighted,n_alphas=n_alphas)
         runner.atomic(state,cp)
         runner.event(out,step=step,alpha=alpha,l1_ratio=ratio,iterations=int(model.n_iter_),
-                     dual_gap=float(model.dual_gap_),convergence_warnings=len(caught),
+                     dual_gap=float(model.dual_gap_),iteration_cap_reached=bool(model.n_iter_>=5000),
+                     dual_gap_limit=1e-4*float(np.average((y-ymean)**2,weights=weight)),
                      val_cohort_mae=value,best=state['best'])
     runner.atomic(dict(best=state['best'],config=state['best_config']),out/'done.pt')
     return state
