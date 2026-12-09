@@ -122,3 +122,43 @@ Before pushing the Colab correction, the required CPU subset passed: 601 tests,
 corrected notebook is 67,191 bytes, SHA256
 `1f5ea6a9fc0c3094a8200f0556002d5fa55ecbc2fe7414c014ea92698cd5cc3b`.
 The private release preserves the previous notebook under a separate filename.
+
+
+## Inline research results
+
+Applied the forwarded Carbon display recommendation to the same 28-cell notebook:
+six expandable CSV previews (T1, T2, T3, rotations, T4 HC and native 27K/MLP) and
+two regenerated figures now appear after successful replay. File-order controls,
+mean/seed-SD definitions and cohort/study-equal endpoints remain intact; every
+displayed file is checked against the replay receipt before rendering. Carbon's
+illustrative numeric examples do not match the current audited headline tables,
+so the display reads the verified files directly. Independent review confirmed
+the endpoints and captions. The exact new function rendered six tables (15, 22,
+8, 13, 19 and 13 rows) and two PNGs in 0.042s on existing verified outputs. The
+original replay/submission statements and all layout metadata are unchanged.
+
+Replaced the dated appendix sentence with a request to save completed outputs;
+no successful Google Colab run is inferred from that wording. The current user
+link is 1Vw11KAisCYu6pFq92i2hZG1CZ1JvO1m9 and requires Google sign-in at the read
+check, so its saved run cannot yet be inspected anonymously. The prior public
+link still contains the old failure. Medium equation-card hashes and provenance
+remain current; the main article has no Markdown tables to convert. No new GPU
+experiments, replay rerun or scientific-result edits were performed.
+
+
+The subsequent public read of the new Colab URL verified a successful saved run:
+16/16 code cells, no errors, all 35 CSVs exactly reproduced, and 153.1 seconds after
+runtime imports. Its code matches the corrected `1f5ea6a9` baseline; the user
+edited three Markdown cells. Those exact edits were merged, duplicated whitespace
+was cleaned up, and remaining reader-facing lesson/teaching language was replaced
+with run/reproduction terms. Numerical logic, class identifiers, filenames,
+protocol scopes and layout remain unchanged. The article's model snippet follows
+the same two comment/docstring edits; all five snippets still match. Its Colab
+link now points to the successful current notebook. Medium card images are byte
+identical and their provenance now matches the current article hash.
+
+The final display function rendered all six tables and both figures against the
+existing verified outputs; the code change beyond that display is limited to
+comments, docstrings and explicit display/scope strings. Full scientific reruns
+and another broad CPU suite were unnecessary for these presentation changes.
+Prior CPU regression and local Python3.13 replay checks remain recorded.

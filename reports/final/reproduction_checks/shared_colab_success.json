@@ -1,0 +1,41 @@
+{
+  "status": "passed_saved_user_colab_execution",
+  "url": "https://colab.research.google.com/drive/1Vw11KAisCYu6pFq92i2hZG1CZ1JvO1m9",
+  "checked_at_utc": "2026-12-09T00:36:40.978362+00:00",
+  "anonymous_download": true,
+  "downloaded_notebook_sha256": "c14bac5148ac20fc500c750cbef560a4423025fed1819e104603bbdec93af53a",
+  "code_baseline_notebook_sha256": "1f5ea6a9fc0c3094a8200f0556002d5fa55ecbc2fe7414c014ea92698cd5cc3b",
+  "cell_count": 28,
+  "executed_code_cells": 16,
+  "errors": [],
+  "code_sources_match_baseline": true,
+  "user_changed_only_three_markdown_cells": [
+    "tutorial-introduction",
+    "tutorial-setup-text",
+    "tutorial-data-text"
+  ],
+  "replay_csvs_exact": 35,
+  "submission_path_complete": true,
+  "elapsed_after_runtime_imports_seconds": 153.1,
+  "live_stage_elapsed_seconds": 41.6,
+  "code_source_sha256": {
+    "tutorial-runtime": "5f928349e1c678543fa404559ae4400af5ece683f4dcc10d8aeecb44cfd26c59",
+    "tutorial-public-download": "d1a8d17e810ad18c14465fd4371ff7828cf91aaaffa06548fe6ada8fb04a41db",
+    "saved-replay-bootstrap": "69f5ab4c7e552f615ec964b5ba582848d457bef8f72d53f88a194c5549940db4",
+    "tutorial-load-data": "9aec595bf9275d4457e1d4f7b331b1bd9b260195d159c83d8a109dc4c9b387b0",
+    "tutorial-preprocess": "ec761fbd75067ed3f58011e36d0dd3eb60d55ef18fc03f50b968f242342ba680",
+    "snippet-a-graph": "a6b00f91f74b3b032f079448b0bffea389f71a8dfcfda35d59be58c42f0ee73f",
+    "snippet-b-data": "ad0a9ab1c1b2d28a638f3c7635e0be45a8754fce79ca9afc306bb067d0131c59",
+    "snippet-c-model": "dc14e082b5ce9e0a64c2e70eb97639d01db0cb2844910ff304090da49265b7fb",
+    "snippet-d-controls": "4956390dc94cab8d835c16165a3a24d6d0e2d86e7824405b053c276890c5be6a",
+    "submission-actual-clock-models": "7089523fe998077eb97666d564e31d07e18c75d97e9f87a083727eb4c1ad9bcb",
+    "tutorial-validation-metric": "0ccb90cde21481b07a4ca7d78af6f0d8640d2dfa9168a0acf3bf63954131d444",
+    "snippet-e-training": "8b3a0989a3c5e45d93948ed72a98021be0e1bf643125267fc6a65b2424182128",
+    "tutorial-score": "a59ee1a4a30655dd3a01a67ba8e9cb362e5f48ae88b238c14ab4f457857db63e",
+    "tutorial-validation-plot": "f651bb8b8e4670a30dc039e58ea32f97fe4048a7498e264b02ad905253cdf346",
+    "saved-replay-execution": "ae779c538c0f902085edc990b73c8731585da8f63ba13700cbcc0343e1edab30",
+    "full-training-launcher": "8f474a1defd889de2dd5744e6184addbe75bfbab07057987b5d892114024e2de"
+  },
+  "saved_completion_output": "Prepared the verified scientific stack for saved-result replay.\nSaved-result replay passed: 35 CSVs reproduced exactly; no model refitting was performed.\nReplay evidence: /tmp/cs224w_teaching_x4bbtuqw/review_replay_un7bi2e3/saved_research_replay_1796776239223337005/execution_receipt.json\nSubmission path complete: three fresh clock fits and 35 exact saved-result CSVs.\nElapsed after runtime imports: 153.1 seconds\n",
+  "scope": "Read-only verification of saved user-run Google Colab outputs and exact code-source comparison; Codex did not start or control that runtime. Later local changes add wording and display only."
+}

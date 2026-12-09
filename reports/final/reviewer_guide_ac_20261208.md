@@ -14,30 +14,22 @@ PyG examples, and interpretations connected to the course lectures. The
 Its four modes are choices inside that notebook. The separately named research
 archive preserves the old audit workflow and is not a second submission notebook.
 
-Open the [shared Colab notebook](https://colab.research.google.com/drive/1RfVzIFRP0OfIGpByB5IFtDIHse1fz4_i)
+Open the [shared Colab notebook](https://colab.research.google.com/drive/1Vw11KAisCYu6pFq92i2hZG1CZ1JvO1m9)
 or [download its source](../../notebooks/ac_final_reproduction_20261208.ipynb).
-The shared notebook is readable without repository or Drive account credentials,
-and its original 28 cells matched the tested `606f9318` notebook at the first
-[access check](reproduction_checks/shared_colab_access.json). The repository copy
-now has simpler setup instructions and improved replay error output; replacing
-the shared copy requires an authenticated Colab/Drive editor. Its default submission mode and standalone quick lesson
-do not need a GitHub token.
+The shared notebook is publicly readable and its saved run completed all 16 code
+cells, three live fits and all 35 exact CSV comparisons without errors in 153.1
+seconds after runtime imports. The [saved Colab check](reproduction_checks/shared_colab_success.json)
+records its source identity and outputs. The repository version merges the user's
+wording edits and adds six expandable research tables plus two regenerated figures;
+those final presentation changes still need to be applied to the shared copy.
 
-For grading without repository access, share the notebook through Colab and the
-curated reproduction ZIP through Google Drive. The [Drive delivery guide](drive_delivery_ac_20261208.md)
-provides the shared ZIP and sharing instructions. The real anonymous Drive download
-and complete local workflow are verified. The saved Colab run completed the live
-fits but stopped at the final replay audit-record comparison; its package-version
-mismatch is documented in the [runtime check](reproduction_checks/shared_colab_execution.json). The
-current notebook isolates the verified scientific dependency versions for replay
-without changing the existing kernel or relaxing result checks. Its
-[Python 3.13 replay check](reproduction_checks/python313_compatibility.json)
-reproduced all 35 CSVs exactly, and the real dependency installer preserved the
-parent environment. A successful rerun in Google Colab remains to be saved.
+The linked Drive ZIP downloads automatically. Graders need no access to the private
+repository. The [Drive delivery guide](drive_delivery_ac_20261208.md) records the
+notebook and bundle links.
 
 | Runner selection | What it does |
 |---|---|
-| `submission` (default) | Uses the configured shared Drive file, fits small actual frozen GNNClock (real/rewired) and MLPClock models, then checks all 35 saved-result CSVs. These live teaching results remain separate from the research findings. |
+| `submission` (default) | Uses the configured shared Drive file, fits small actual frozen GNNClock (real/rewired) and MLPClock models, then checks all 35 saved-result CSVs. These live small-data results remain separate from the research findings. |
 | `quick` | Downloads six small public studies and metadata, fits four small GCN graph/control models, and scores a held-out study without any reproduction assets. |
 | `replay` | Downloads verified assets from the configured source and recomputes all 35 research result CSVs from saved outputs. It does not refit the research models. |
 | `full` | Previews and optionally launches complete frozen Track 3 tuning or five-rotation seed/fold units on a CUDA GPU such as a T4. A single unit is a subset; all 15 units cover the selected track. |
@@ -49,9 +41,7 @@ completion checks and resume. Tracks 1, 2 and 4 require additional pinned extern
 inputs and are explicitly unavailable in this launcher.
 
 The [notebook README](../../notebooks/README_ac_final_reproduction_20261208.md)
-records the current validation results and environment requirements. A fresh Linux
-Jupyter execution is distinct from an actual Google Colab execution; the latter
-has not yet completed successfully. Full-grid training has not been repeated on a Colab T4.
+records the current validation results and environment requirements. The saved Google Colab run and separate Linux verification are distinguished. Full-grid training has not been repeated on a Colab T4.
 
 ## Complete comparisons
 
@@ -89,7 +79,7 @@ plus verification, all 35 CSVs byte-identical, all package inputs unchanged, in
 integrity checks against both frozen source snapshots. These checks do not establish
 Google Colab runtime compatibility or T4 training duration.
 
-The earlier three-mode notebook also passed fresh Linux kernels: the live lesson took
+The earlier three-mode notebook also passed fresh Linux kernels: the live run took
 19.80 seconds, authenticated private-asset download and complete replay took
 76.38 seconds, and the corrected full-training preview took 6.72 seconds.
 The [earlier delivery receipt](reproduction_checks/notebook_three_mode_delivery.json) and
@@ -98,7 +88,7 @@ record those exact tested versions. That revision changed only the full-training
 helper pin after the quick/replay checks; its updated full mode was checked again.
 
 The later combined submission path completed locally in **82.23 seconds**, including
-public teaching-data downloads, three actual frozen-model fits and all 35 replay
+public small-data-data downloads, three actual frozen-model fits and all 35 replay
 checks. That run substituted the exact local ZIP for the pending Drive download;
 it does not establish Google Colab timing. The final source-loader change verifies
 the manifest and model-module hashes before compiling those exact bytes; its narrow

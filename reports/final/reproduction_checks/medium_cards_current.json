@@ -1,0 +1,10 @@
+{
+  "article_sha256": "1c0d1a4f1f713e47bda452ae9b9bb92a021f9ebd48c5d535565cb7b1ca1a5890",
+  "provenance_sha256": "712e4da00d0c705db7d555d8588f9b1913cc2e96435d7ce6dcf6c2d4042ce507",
+  "equation_cards": 2,
+  "all_output_hashes_match": true,
+  "main_article_markdown_tables": 0,
+  "article_text_and_scientific_results_unchanged": false,
+  "scientific_results_and_equations_unchanged": true,
+  "article_changes": "Public Colab URL plus two model-snippet comment/docstring phrases; no result or equation changes."
+}

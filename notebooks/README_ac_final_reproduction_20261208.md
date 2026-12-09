@@ -5,6 +5,12 @@ the submission notebook. Default `RUN_MODE="submission"` combines a small real-d
 comparison using the actual frozen `GNNClock` and `MLPClock` classes with the
 complete saved-result audit, which checks all 35 reported CSV files.
 
+After replay, six expandable tables show the article's cohort/study-equal endpoints
+and two regenerated figures appear inline. Every method/control is retained for
+each displayed endpoint; these research results are separate from the small live
+small-data scores. The display checks each artifact against the completed replay
+receipt and formats existing values without recomputing or changing results.
+
 **The shared Drive bundle is configured and verified.** Open the notebook and
 Run all; the default path does not ask graders for GitHub credentials or a Drive
 mount. To explore without the bundle, select `quick`.
@@ -12,13 +18,13 @@ mount. To explore without the bundle, select `quick`.
 | Mode | Work performed |
 |---|---|
 | `submission` (default) | Fresh real-graph GNN, rewired GNN and MLP mini-fits, followed by all 35 saved-result CSV checks. |
-| `quick` | Public-data lesson with four standalone teaching GCNs: real, rewired, ER and empty edges. No bundle or login. |
+| `quick` | Public-data run with four standalone small-data GCNs: real, rewired, ER and empty edges. No bundle or login. |
 | `replay` | Complete saved-result audit without fresh training. |
 | `full` | Prints a plan, then optionally rebuilds full public data and runs selected complete frozen Track 3 or rotation units on CUDA. |
 
 ## Live example and scientific scope
 
-The fixed lesson uses 112 people and 64 CpGs. Fitting studies
+The fixed run uses 112 people and 64 CpGs. Fitting studies
 GSE40005/GSE120307/GSE67490 contain 68 people; validation studies
 GSE78743/GSE65638 contain 32; held-out GSE145254 contains 12. Roles respect the
 existing seed-0 fold assignment but use only a small subset of those folds. Seven
@@ -103,7 +109,7 @@ sessions and never use shared team Data or another project directory. See the
 
 The verified Drive extension passed 15 focused transport/ZIP tests and independent
 review, including extraction of the real local ZIP and all six member hashes.
-Fresh local kernels passed its public lesson, authenticated GitHub fallback, and
+Fresh local kernels passed its public run, authenticated GitHub fallback, and
 an offline Drive-path full plan. The offline check replaced only the network
 transfer with the real local ZIP; it is not evidence of a request to Google Drive.
 The full-training helper separately passed 18 plan/ownership/resume tests.
@@ -111,7 +117,7 @@ The full-training helper separately passed 18 plan/ownership/resume tests.
 An earlier combined path passed all 16 delivered code cells in a fresh local
 Linux kernel in **82.23 seconds**: three actual frozen-class mini-fits and all
 35 byte-identical CSV checks, with named package inputs unchanged. The fitting
-portion took **0.62 seconds**. This check downloaded the public teaching data,
+portion took **0.62 seconds**. This check downloaded the public small-data data,
 but substituted the exact local bundle bytes for the still-unconfigured Drive
 transfer. It therefore does not measure real Drive download time. The current
 quick fallback passed separately in **18.32 seconds** without requesting assets
@@ -138,7 +144,7 @@ hardware. The user's shared Colab now records a successful Drive download and al
 three live clock fits. Its saved-result replay passed both Track 4 audits, then
 stopped when the strict audit-record comparison found different pandas/SciPy
 versions and floating-point residuals. The original numerical tolerances passed;
-a complete successful Colab run remains to be verified. The default link is
+the corrected baseline subsequently completed successfully in Google Colab (see below). The default link is
 already configured; no link-entry step remains.
 
 The current revision removes obsolete setup prose and the Drive-link/source form
@@ -157,8 +163,17 @@ seconds**, immutable inputs stayed unchanged and the kernel exited. A separate
 execution of the actual notebook dependency-preparation function installed the
 real binary wheels in **15.99 seconds**, with the parent retaining Colab's
 original pandas 2.2.3 and SciPy 1.16.3. These checks validate the compatibility fix
-locally; they do not claim a successful rerun in the user's Google Colab session.
-Cold-start installation adds to runtime, so the short-run target remains a target.
+locally. The user's corrected Colab then completed all 16 code cells and all
+35 exact CSV comparisons in **153.1 seconds after runtime imports**, with no errors.
+The saved sources match the dependency-fixed baseline; only three Markdown cells
+were edited by the user. The [saved Colab receipt](../reports/final/reproduction_checks/shared_colab_success.json)
+records the public link, source hashes and completion output. This observed run
+exceeds the two-minute target; installation, network and hardware timings vary.
+
+The current local revision preserves those user edits, replaces the remaining
+reader-facing lesson terminology, and adds the verified inline tables/figures.
+Its calculations and replay gates are unchanged. Apply this presentation revision
+to the shared notebook and save the completed outputs for final submission.
 
 
 The exact original research notebook remains archived separately for inspection,

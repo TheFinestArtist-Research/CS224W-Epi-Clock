@@ -1,0 +1,26 @@
+{
+  "status": "passed",
+  "notebook_sha256": "71ef87897fd2543bc67412be3c4ddf2dfd3e3c6d637be1f00294b52bb7b1e911",
+  "notebook_bytes": 72548,
+  "changed_cells": [
+    "saved-replay-execution",
+    "research-appendix"
+  ],
+  "tables_rendered": 6,
+  "table_rows": [
+    15,
+    22,
+    8,
+    13,
+    19,
+    13
+  ],
+  "png_figures_rendered": 2,
+  "display_seconds": 0.0384072526358068,
+  "all_original_replay_and_submission_statements_unchanged": true,
+  "layout_metadata_unchanged": true,
+  "article_headline_values_present": true,
+  "scope": "Executed only the exact new display function on existing hash-verified Python3.13 replay outputs. No training, replay rerun, result editing or new science.",
+  "replay_receipt_sha256": "2d70d8e435278c251a1f793f1564ec95339273fbef011cedf5a614d003cdc781",
+  "historical_mlp_budget_and_native_two_study_scope_labeled": true
+}

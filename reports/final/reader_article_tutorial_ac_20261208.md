@@ -5,7 +5,7 @@ By Anna Chukaeva, Taehwan (Leonardo) Kim, and Zhiyun Ren as part of the Stanford
 <!-- T01; sources R01 R02 R37 -->
 An epigenetic clock predicts a person's age from DNA methylation measurements. Could a graph help it use relationships between those measurements? Our experiments give a conditional answer: real connections help some methods when measurements are missing, but strong nongraph methods still have lower mean age errors in those comparisons. The useful distinction is between **helping a particular model** and **outperforming the alternatives**. We will build a graph clock, explain how to test its connections, and follow that distinction through the results.
 
-The [tutorial notebook in Colab](https://colab.research.google.com/drive/1RfVzIFRP0OfIGpByB5IFtDIHse1fz4_i) offers a small public-data teaching fit, saved-result replay, and selected full GPU training for the tuning and five-rotation experiments. The [complete report and tables](reviewer_guide_ac_20261208.md) retain every comparison.
+The [tutorial notebook in Colab](https://colab.research.google.com/drive/1Vw11KAisCYu6pFq92i2hZG1CZ1JvO1m9) offers a small public-data teaching fit, saved-result replay, and selected full GPU training for the tuning and five-rotation experiments. The [complete report and tables](reviewer_guide_ac_20261208.md) retain every comparison.
 
 ![On the benchmark, ElasticNet and the MLP have lower mean age errors than the real-graph GCN.](track4_publication_panels_ac_20261208/hc_study_equal_mae_standalone.png)
 
@@ -107,14 +107,14 @@ $$
 The graph readout starts at zero, so the initial prediction comes from the trainable linear skip. The output predicts standardized, transformed age. We restore the fitting-set mean $\mu_F$ and standard deviation $\sigma_F$, then invert the age transform $F$ to obtain years [1]. The [equation companion](codex_equations_and_pyg_insert_20261208.md) gives the full calculation.
 
 ```python
-# C: A complete teaching version of GNNClock's binary-GCN computation.
+# C: A compact implementation of GNNClock's binary-GCN computation.
 from torch import nn
 from torch_geometric.nn import GCNConv
 
 class TeachingGCN(nn.Module):
     """Shared CpG GCN with residual updates, site-specific readout and linear skip."""
     def __init__(self, nodes, hidden=16, layers=2):
-        """Create the compact fixed teaching architecture; readout starts at zero."""
+        """Create the compact fixed architecture; readout starts at zero."""
         super().__init__()
         self.value_proj = nn.Parameter(torch.randn(hidden) * 0.1)
         self.node_emb = nn.Parameter(torch.randn(nodes, hidden) * 0.1)

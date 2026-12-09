@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "notebook_sha256": "71ef87897fd2543bc67412be3c4ddf2dfd3e3c6d637be1f00294b52bb7b1e911",
+  "notebook_bytes": 72548,
+  "user_source_notebook_sha256": "c14bac5148ac20fc500c750cbef560a4423025fed1819e104603bbdec93af53a",
+  "user_wording_cells_merged": [
+    "tutorial-introduction",
+    "tutorial-setup-text",
+    "tutorial-data-text"
+  ],
+  "current_colab_url": "https://colab.research.google.com/drive/1Vw11KAisCYu6pFq92i2hZG1CZ1JvO1m9",
+  "code_changes_after_inline_display": "Only comments, docstrings and explicit display/scope text replacements; AST otherwise identical.",
+  "layout_metadata_unchanged": true,
+  "calculation_and_training_logic_unchanged": true,
+  "internal_identifiers_and_output_filenames_preserved": true,
+  "no_reader_facing_lesson_or_teaching_words": true
+}

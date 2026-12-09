@@ -5,14 +5,12 @@ replay and full-training modes are options inside that notebook. Graders do not
 need access to the private GitHub repository when the notebook and its curated
 reproduction bundle are shared separately.
 
-The [shared submission notebook](https://colab.research.google.com/drive/1RfVzIFRP0OfIGpByB5IFtDIHse1fz4_i)
-is anonymously readable. Its original 28 sources matched the tested `606f9318`
-notebook before the later setup cleanup. The saved Colab run downloaded the bundle
-and fitted all three clocks; replay stopped at its strict audit-record comparison
-because pandas/SciPy versions and tiny numerical residuals differed. The local
-notebook now isolates the verified dependency versions for replay; a successful
-complete Colab rerun remains outstanding. The corrected local notebook must be
-applied through an authenticated editor; this session has read access only.
+The [shared submission notebook](https://colab.research.google.com/drive/1Vw11KAisCYu6pFq92i2hZG1CZ1JvO1m9)
+is anonymously readable. Its saved run completed all 16 code cells and all 35
+exact CSV checks in 153.1 seconds after runtime imports. The local revision now
+merges the user's wording changes and displays the reproduced research tables
+and figures inline. Apply that final presentation revision and save its outputs.
+This session can read the shared notebook but has no Google editing connection.
 
 ## Files to share
 
@@ -51,7 +49,7 @@ runtime using an account without access to the private repository. Confirm that
 the ZIP downloads without a GitHub token or a personal Drive mount, the replay
 produces 35 matching CSVs, and the live comparison trains successfully. The real
 Drive download and full workflow have passed in a fresh Linux kernel; actual
-Google Colab replay needs a successful rerun after correcting its dependency mismatch.
+the corrected Google Colab baseline also passed. Preserve a completed run when applying final presentation edits.
 
 The private GitHub release remains available as a fallback for repository members.
 Anna performed the Drive upload and sharing. This session has no connected Drive

@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "status": "reviewed tutorial revision; Colab dependency fix passes local Python3.13 replay; successful shared rerun and course submission pending",
+  "status": "shared Google Colab baseline passed; final wording and inline presentation validated locally, awaiting application to shared copy",
   "article": {
     "path": "reports/final/reader_article_tutorial_ac_20261208.md",
-    "sha256": "6b9c06c540360edde261d086fd22fed58ec9d67878715d95b2b9a1d902283cbf",
+    "sha256": "1c0d1a4f1f713e47bda452ae9b9bb92a021f9ebd48c5d535565cb7b1ca1a5890",
     "prose_words": 2791,
     "count_basis": "2744-word reviewed revision plus 26 words linking audited subgroups and 25 words identifying the frozen submission models, minus four obsolete words requiring repository access; code/equations/references excluded."
   },
@@ -367,7 +367,7 @@
         5,
         12
       ],
-      "sha256": "43055a1c467fe98dd118edbeaaa1bcbd176b3478bf6d08bde5bbb5a07176138f",
+      "sha256": "614ce58da9e28455d4928c9a679b29cc4500c1823a4fc61b1258675f187f4933",
       "original_blocks": [
         "R01",
         "R02",
@@ -453,7 +453,7 @@
         92,
         144
       ],
-      "sha256": "020327b377601a287b19ddf6ab69b16c56ff9cf423d0057e56f094652fb075dd",
+      "sha256": "63c858f5beb25f3cf4c7f7cfbdcd4302c4bf44026388e45ff3417c4c74713833",
       "original_blocks": [
         "R05"
       ],
@@ -832,7 +832,7 @@
       "execution_count": 7,
       "executed_notebook_path": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_tutorial_revision_20261208/execution2/executed_notebook.ipynb",
       "matches_final_notebook_guarded_body": true,
-      "final_body_sha256": "3a748eaaf577495ca73dfe177b4c85b2f5231e7fd1fdafefbeadf1bb64677abe"
+      "final_body_sha256": "a320306ba5b49c35bb9d391591e76552dc636dfc937450fb621ae3b7078496d6"
     },
     {
       "snippet": "D",
@@ -857,9 +857,11 @@
   ],
   "notebook": {
     "path": "notebooks/ac_final_reproduction_20261208.ipynb",
-    "sha256": "1f5ea6a9fc0c3094a8200f0556002d5fa55ecbc2fe7414c014ea92698cd5cc3b",
+    "sha256": "71ef87897fd2543bc67412be3c4ddf2dfd3e3c6d637be1f00294b52bb7b1e911",
     "actual_drive_execution_verified": true,
     "google_colab_execution_verified": false,
+    "validated_code_baseline_google_colab_complete": true,
+    "google_colab_code_baseline_sha256": "1f5ea6a9fc0c3094a8200f0556002d5fa55ecbc2fe7414c014ea92698cd5cc3b",
     "execution_receipt": "reports/final/reproduction_checks/actual_drive_execution.json",
     "execution_receipt_sha256": "2d38a712c8dfd9871c59abba341a017d32913811a625155f6f5e75c9d8e89a4a",
     "execution_notebook_sha256": "606f931804650079d3ae8f13da07e84cb7ee5159916e5e8ab3a33492113f3ff0",
@@ -868,21 +870,24 @@
     "python313_replay_receipt": "reports/final/reproduction_checks/python313_replay_execution.json",
     "python313_replay_receipt_sha256": "2d70d8e435278c251a1f793f1564ec95339273fbef011cedf5a614d003cdc781",
     "dependency_install_receipt": "reports/final/reproduction_checks/python313_dependency_overlay.json",
-    "dependency_install_receipt_sha256": "cbf756549093e3b58de81c0a91fed50e67f89ae655b000192ab898f156973509"
+    "dependency_install_receipt_sha256": "cbf756549093e3b58de81c0a91fed50e67f89ae655b000192ab898f156973509",
+    "inline_display_receipt": "reports/final/reproduction_checks/inline_results_display.json",
+    "inline_display_receipt_sha256": "5b924f6372807b1eff710729978d1f1399661f7c7ba21149349571338b5b72e0"
   },
   "shared_colab": {
-    "url": "https://colab.research.google.com/drive/1RfVzIFRP0OfIGpByB5IFtDIHse1fz4_i",
-    "access_receipt": "reports/final/reproduction_checks/shared_colab_access.json",
-    "access_receipt_sha256": "e59d669a74fc9f9067baa287217530cc1a2a0aef1657a9991b3e7848867303c6",
-    "saved_runtime_receipt": "reports/final/reproduction_checks/shared_colab_execution.json",
-    "saved_runtime_receipt_sha256": "f38c06e95deab25c13eb42b63b7436de4bbe269649044ca5fb1593323c911b72",
-    "saved_runtime_status": "Drive download and live fits passed; replay strict audit-record comparison failed"
+    "url": "https://colab.research.google.com/drive/1Vw11KAisCYu6pFq92i2hZG1CZ1JvO1m9",
+    "access_and_success_receipt": "reports/final/reproduction_checks/shared_colab_success.json",
+    "access_and_success_receipt_sha256": "67b506a1366a67f84809b641dd116d3250a75fe8a42ac1d8f8a46d2c7789dbe8",
+    "saved_runtime_status": "All 16 code cells and 35 exact CSV comparisons passed; 153.1 seconds after imports",
+    "current_presentation_delta": "User wording preserved, reader-facing framing revised and hash-verified table/figure displays added; latest local presentation not yet applied to shared copy",
+    "wording_merge_receipt": "reports/final/reproduction_checks/notebook_wording_merge.json",
+    "wording_merge_receipt_sha256": "71a3caaa9775dcd7faec91b954a00ac773bf545e1592928249c9f29055f5af8d"
   },
   "relative_links": [
     {
       "target": "reviewer_guide_ac_20261208.md",
       "path": "reports/final/reviewer_guide_ac_20261208.md",
-      "sha256": "e5dccbc02d7586cd9ee9a9621b60e49629692a94a36a08d33e93e13e261d0a6b",
+      "sha256": "d09f10ac943889d49253a133d10e8ce1582c560d57718f8a310b2acbe01bb44d",
       "anchor": null
     },
     {
@@ -1061,14 +1066,14 @@
   },
   "medium_equation_cards": {
     "provenance": "reports/final/medium_cards_ac_20261208/provenance.json",
-    "provenance_sha256": "c9b8861dcbf305cc553e2db615924b9ed46fb54750c4a3daf1f9344c933dd10c",
+    "provenance_sha256": "712e4da00d0c705db7d555d8588f9b1913cc2e96435d7ce6dcf6c2d4042ce507",
     "scope": "Exact T07 equations rendered as PNG/SVG; no new figures interpreting experimental results."
   },
   "full_training_scope": "Selected frozen Track 3 matched-tuning and five-rotation units only; runner/notebook agents and root confirm scope. Final notebook pins owned by root.",
   "scope_limits": [
     "No new scientific experiments or result-number changes for this revision.",
     "Research replay uses saved outputs, not fresh full research training.",
-    "No successful complete Google Colab run claimed; saved user-run failure is recorded.",
+    "Successful user Colab baseline is recorded; later local wording/display changes are separately verified and not claimed as already run in Colab.",
     "No explicit course-staff approval of replay claimed.",
     "No Medium publication or course submission performed."
   ]
