@@ -76,6 +76,8 @@ def status(run):
     gpu=subprocess.run(['nvidia-smi','--query-gpu=utilization.gpu,memory.used,memory.total',
                         '--format=csv,noheader,nounits'],capture_output=True,text=True,timeout=10)
     snapshot=dict(time=datetime.now().astimezone().isoformat(),live_workers=workers,completion_markers=counts,
+                  prepared_units=[u.name for u in sorted(run.glob('s*_f*')) if (u/'prepared.pt').exists()],
+                  ri21_prepared_units=[u.name for u in sorted(run.glob('s*_f*')) if (u/'ri21_prepared.pt').exists()],
                   completed_result_units=complete,last_initial_queue_event=events[-1] if events else None,
                   checkpoint_age_seconds={k:round(time.time()-v,1) for k,v in last_checkpoint.items()},
                   gpu_snapshot=gpu.stdout.strip(),eta=eta)
@@ -90,6 +92,7 @@ def main():
     args=parser.parse_args()
     s=status(Path(args.run))
     print(json.dumps(dict(time=s['time'],live_workers=len(s['live_workers']),
+          prepared_units=len(s['prepared_units']),ri21_prepared_units=len(s['ri21_prepared_units']),
           completion_markers=s['completion_markers'],completed_result_units=s['completed_result_units'],
           gpu=s['gpu_snapshot'],eta=s['eta']),indent=2),flush=True)
 
