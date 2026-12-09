@@ -83,3 +83,9 @@ The extension saves per-rotation bins, complete neural resume/inference checkpoi
 ## CPU refinement scheduling update
 
 RI01B now runs the four independent panel/weighting refinements within each unit in parallel, under the existing two stable CPU shards. Each task has private solver/design arrays and a unique output folder; numerical definitions and block checkpoint boundaries are unchanged. Exact serial/parallel coefficients, intercepts and dual gaps matched for both cohort weightings. The source-only scheduler migration is recorded separately in ri01b_parallel_scheduler_migration.json; unexpected manifest mismatches must still be investigated rather than overwritten. Existing GPU workers were not restarted during this CPU scheduling refresh.
+
+## Six-shard CPU refinement and PLE rotation replay
+
+The current RI01B assignment supersedes the earlier two-shard runtime description: six disjoint shards (--shards 6, --shard-index 0..5), four independent arm tasks each, still two native threads and BelowNormal. The supervisor supplies these arguments. Never run the former modulo-two assignment concurrently with the new assignment. The switch was performed only after verifying the old processes had ended; existing checkpoint paths and scientific definitions remain unchanged. Runtime assignment evidence is ri01b_shard_schedule_v2.json.
+
+ri16b_replay_audit_zr.py verifies available complete PLE rotation units from member weights, independently recomputes fitting-only numerical bins, reproduces validation-selected LR/gates, checks transformed score aggregation and original-parent identity, and records explicit partial coverage. Unchanged hash-bound audits are reusable; changed inputs or relevant source force new replay. First-unit success is not full-family completion. All supervised queues still honor the shared STOP request.
