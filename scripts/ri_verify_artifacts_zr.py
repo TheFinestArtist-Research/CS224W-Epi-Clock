@@ -21,6 +21,8 @@ def verify(unit, X, samples, folds, donors, cohorts, cpgs):
         rows=c['rows'][role]
         assert len(rows)==len(np.unique(rows))
         assert not np.intersect1d(rows,outer).size
+        assert not np.intersect1d(cohorts[rows],cohorts[outer]).size
+        assert not np.intersect1d(donors[rows].astype(str),donors[outer].astype(str)).size
         for other in roles[i+1:]:
             otherrows=c['rows'][other]
             assert not np.intersect1d(rows,otherrows).size
@@ -32,6 +34,7 @@ def verify(unit, X, samples, folds, donors, cohorts, cpgs):
     y=horvath_transform(samples['Age'].to_numpy()[c['rows']['fit']],ADULT_AGE)
     np.testing.assert_allclose(c['y_fit'].numpy(),y,rtol=1e-6,atol=1e-6)
     assert abs(float(y.mean())-c['mean'])<1e-10
+    assert abs(float(y.std())-c['sd'])<1e-10
     cols=c['cols']
     raw=np.asarray(X[np.ix_(c['rows']['fit'],cols)],dtype=np.float64)
     fill=np.nanmean(raw,axis=0)
