@@ -1,5 +1,6 @@
 """Verify exact ordinary and cohort-weighted ElasticNet path recovery."""
 import sys,tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import numpy as np
 import torch
@@ -18,11 +19,13 @@ def main():
            x_va=torch.tensor(x[64:]),age_va=horvath_inverse(y[64:],ADULT_AGE),
            cohorts_va=np.repeat(['a','b'],8))
     groups=np.repeat(['a','b','c'],[32,16,16])
+    expected={}
     for weighted in [False,True]:
         with tempfile.TemporaryDirectory(prefix='ri-en-resume-') as tmp:
             root=Path(tmp)
             stop=root/'STOP'
             a=ri01.fit_path(c,groups,weighted,root/'full',stop,n_alphas=3)
+            expected[weighted]=a
             original=ri01.runner.event
             def interrupt(folder,**record):
                 """Stop immediately after an intermediate-alpha checkpoint."""
@@ -40,6 +43,15 @@ def main():
             ri01.fit_path(c,groups,weighted,root/'resume',stop,n_alphas=3)
             assert (root/'resume'/'done.pt').exists()
             print(f'ElasticNet weighted={weighted} exact path resume PASS',flush=True)
+    with tempfile.TemporaryDirectory(prefix='ri-en-concurrent-') as tmp:
+        root=Path(tmp)
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            futures={w:pool.submit(ri01.fit_path,c,groups,w,root/str(w),root/'STOP',3) for w in [False,True]}
+            for weighted,future in futures.items():
+                result=future.result()
+                assert torch.equal(expected[weighted]['best_coef'],result['best_coef'])
+                assert expected[weighted]['best_config']==result['best_config']
+        print('Concurrent independent ElasticNet paths match serial fits PASS',flush=True)
 
 
 if __name__=='__main__':
