@@ -26,16 +26,18 @@ def status(run):
             if '\\venvs\\' in (info['exe'] or '').lower():
                 continue  # Windows venv launcher, rather than the computing child.
             if not any(Path(arg).name in ['ri_continuous_zr.py','ri_graph_zr.py','ri21_zr.py',
-                       'ri_cpu_zr.py','ri_score_zr.py','ri15_lightgbm_zr.py','ri_prepare_zr.py'] for arg in args):
+                       'ri_cpu_zr.py','ri_score_zr.py','ri15_lightgbm_zr.py','ri_prepare_zr.py','ri01_enet_zr.py'] for arg in args):
                 continue
             workers.append(dict(pid=info['pid'],command=args,cpu_seconds=info['cpu_times'].user+info['cpu_times'].system,
                                 ram_gb=round(info['memory_info'].rss/1e9,3),priority=int(process.nice())))
         except (psutil.NoSuchProcess,psutil.AccessDenied):
             continue
     counts={key:dict(done=0,expected=units*count) for key,count in
-            [('RI18',6),('RI02',6),('RI05',6),('RI19',6),('RI03',24),('RI21',18),('RI15',24)]}
+            [('RI18',6),('RI02',6),('RI05',6),('RI19',6),('RI03',24),('RI21',18),('RI15',24),('RI01',2),('RI06',2)]}
+    for family in counts:
+        counts[family]['marker_unit']='48-configuration path' if family in ['RI01','RI06'] else 'fit'
     last_checkpoint={}
-    complete={key:[] for key in ['neural','graph','ri21','ri15']}
+    complete={key:[] for key in ['neural','graph','ri21','ri15','ri01']}
     for unit in sorted(run.glob('s*_f*')):
         for marker in unit.rglob('done.pt'):
             family=marker.relative_to(unit).parts[0].split('_')[0]
