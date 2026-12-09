@@ -2,8 +2,8 @@
   "status": "passed_local_python313_replay_and_actual_isolated_dependency_install",
   "files": {
     "notebooks/ac_final_reproduction_20261208.ipynb": {
-      "sha256": "f8f4ac1c22e80924dd7a7d9fb8a58379466ef555c17afd91bb837a95e55493a8",
-      "bytes": 67218
+      "sha256": "1f5ea6a9fc0c3094a8200f0556002d5fa55ecbc2fe7414c014ea92698cd5cc3b",
+      "bytes": 67191
     },
     "notebooks/README_ac_final_reproduction_20261208.md": {
       "sha256": "754986cb044d0cc7c157f88815f04ba11c51377fafb19f911534c5a88700cd1a",
@@ -44,7 +44,7 @@
   "original_archive_sha256": "494a4991c140ccc8558f06f4c4a57faa723f51e85bc917f062d66e47ced4495c",
   "loader_hardening_receipt": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_submission_mode_20261208/loader_hardening_receipt.json",
   "full_kernel_notebook_sha256": "a443a3598d9c9bb494b75599d2b2a41388cc4fd6dfa5e5fcd00273b429925309",
-  "current_notebook_sha256": "f8f4ac1c22e80924dd7a7d9fb8a58379466ef555c17afd91bb837a95e55493a8",
+  "current_notebook_sha256": "1f5ea6a9fc0c3094a8200f0556002d5fa55ecbc2fe7414c014ea92698cd5cc3b",
   "focused_loader_tests_passed": 4,
   "actual_drive_execution_receipt": "reports/final/reproduction_checks/actual_drive_execution.json",
   "actual_drive_combined_seconds": 83.46341635612771,
@@ -57,7 +57,5 @@
   "focused_replay_error_output_checks_passed": 4,
   "previous_successful_full_notebook_sha256": "606f931804650079d3ae8f13da07e84cb7ee5159916e5e8ab3a33492113f3ff0",
   "shared_notebook_updated": false,
-  "google_colab_execution_evidence": "User-run notebook saved outputs read anonymously; incomplete failed replay before correction",
-  "form_layout_receipt": "reports/final/reproduction_checks/notebook_form_layout.json",
-  "code_identical_to_python313_validated_notebook": true
+  "google_colab_execution_evidence": "User-run notebook saved outputs read anonymously; incomplete failed replay before correction"
 }

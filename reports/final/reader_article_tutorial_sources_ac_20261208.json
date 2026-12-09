@@ -857,7 +857,7 @@
   ],
   "notebook": {
     "path": "notebooks/ac_final_reproduction_20261208.ipynb",
-    "sha256": "f8f4ac1c22e80924dd7a7d9fb8a58379466ef555c17afd91bb837a95e55493a8",
+    "sha256": "1f5ea6a9fc0c3094a8200f0556002d5fa55ecbc2fe7414c014ea92698cd5cc3b",
     "actual_drive_execution_verified": true,
     "google_colab_execution_verified": false,
     "execution_receipt": "reports/final/reproduction_checks/actual_drive_execution.json",
@@ -868,9 +868,7 @@
     "python313_replay_receipt": "reports/final/reproduction_checks/python313_replay_execution.json",
     "python313_replay_receipt_sha256": "2d70d8e435278c251a1f793f1564ec95339273fbef011cedf5a614d003cdc781",
     "dependency_install_receipt": "reports/final/reproduction_checks/python313_dependency_overlay.json",
-    "dependency_install_receipt_sha256": "cbf756549093e3b58de81c0a91fed50e67f89ae655b000192ab898f156973509",
-    "form_layout_receipt": "reports/final/reproduction_checks/notebook_form_layout.json",
-    "form_layout_receipt_sha256": "183286fc3ace77e3909851fcb5344b80696edecfeea22d3456e5ce6c8d326049"
+    "dependency_install_receipt_sha256": "cbf756549093e3b58de81c0a91fed50e67f89ae655b000192ab898f156973509"
   },
   "shared_colab": {
     "url": "https://colab.research.google.com/drive/1RfVzIFRP0OfIGpByB5IFtDIHse1fz4_i",
