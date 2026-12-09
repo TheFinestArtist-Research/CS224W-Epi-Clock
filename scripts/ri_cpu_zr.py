@@ -25,7 +25,7 @@ def metrics(p, c, role):
 
 def write_json(value, path):
     """Atomically persist a completed CPU unit."""
-    tmp = path.with_suffix('.tmp')
+    tmp = path.with_name(path.name + f'.{os.getpid()}.tmp')
     tmp.write_text(json.dumps(value, indent=2), encoding='utf-8')
     os.replace(tmp, path)
 
