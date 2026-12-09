@@ -14,6 +14,13 @@ remain in the [statistical appendix](../../notebooks/ac_article_statistical_appe
 Keep the captions and appendix link when copying the article. The [editorial review](plain_language_editorial_review_ac_20261208.md)
 records the four CS224W examples used to choose this reading level.
 
+The current clarity pass explains seeds, evaluation rounds, prediction blends and
+fixed model weights. It distinguishes the notebook's research-class and fallback
+fits, and states that optional retraining of selected experiments remains
+unverified end-to-end on Colab. The [revision receipt](reproduction_checks/article_clarity_revision_20261208.json)
+checks that numerical tokens, code, equations, images, references and the
+Limitations section are unchanged.
+
 The user applied the notebook updates in place. The saved Colab run now completes
 with full training OFF and all 35 research CSVs reproduced exactly. Its first
 bundle download failed, so the live comparison used four inline GCN controls;

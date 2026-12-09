@@ -1,10 +1,10 @@
 {
   "title_for_medium_title_field": "Do Graphs Help Epigenetic Clocks?",
   "body_path": "reports/final/reader_article_medium_body_ac_20261208.md",
-  "body_sha256": "ff9fbe21619cf4107c6d43a0373c22a5e8eedac9c2faefba1eae6b7565ebabda",
+  "body_sha256": "ad792a447257a40ba57a11c7b6480432f19f8844b44b44b3243b7bbe3ac91d9a",
   "article_path": "reports/final/reader_article_tutorial_ac_20261208.md",
-  "article_sha256": "186db1a5a864f050ae1e9cd59f8ae37df6eed677b3e4cf45b4fe224588edab5d",
-  "article_prose_words": 2715,
+  "article_sha256": "ec0d769d811b153f9940e79c3044481470a745298ce7718b469ea413db5324b2",
+  "article_prose_words": 2780,
   "prose_count_method": "Before References; remove HTML comments, fenced code/output, display equations and image Markdown; replace ordinary links with labels; split on whitespace. Includes byline, headings, captions and inline math.",
   "python_snippets_preserved": 5,
   "images_to_upload": [

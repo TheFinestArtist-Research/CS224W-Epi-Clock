@@ -4,7 +4,7 @@
   "new_results_or_metrics": false,
   "gpu_work": false,
   "article": "reports/final/reader_article_tutorial_ac_20261208.md",
-  "article_sha256": "186db1a5a864f050ae1e9cd59f8ae37df6eed677b3e4cf45b4fe224588edab5d",
+  "article_sha256": "ec0d769d811b153f9940e79c3044481470a745298ce7718b469ea413db5324b2",
   "generator": "reports/final/medium_cards_ac_20261208/generate_equation_cards.py",
   "generator_sha256": "6a3cc60e820946cfe4cd3f08d74719efa55e4374c6a9d7767f23297fee3b74f2",
   "render_environment": {
@@ -34,11 +34,11 @@
   "cards": [
     {
       "equation_number": 1,
-      "source_start_line": 111,
-      "source_end_line": 114,
+      "source_start_line": 112,
+      "source_end_line": 113,
       "raw_source_equation": "h_{b,i}^{(0)}=x_{b,i}v+e_i,\\qquad\nh^{(\\ell+1)}=h^{(\\ell)}+\\operatorname{Dropout}\\!\\left(\\operatorname{ReLU}\\!\\left(\\operatorname{LayerNorm}\\!\\left(\\operatorname{GCNConv}_{\\ell}(h^{(\\ell)},E)\\right)\\right)\\right).",
       "raw_source_equation_sha256": "5cdfa8dfa20c414b40e52b4a469622eb2f158d61564723b3382fb6eda1901add",
-      "source_anchor": "A clock that exchanges messages / T07",
+      "source_anchor": "How the graph clock uses its neighbors / T07",
       "caption": "reports/final/medium_cards_ac_20261208/equation_01_node_update.caption.md",
       "caption_sha256": "9508ebcdbb3eb41fad3855335562726db47ab33cc7e652de6b15adfa2e7cdef4",
       "latex": "reports/final/medium_cards_ac_20261208/equation_01_node_update.tex",
@@ -59,11 +59,11 @@
     },
     {
       "equation_number": 2,
-      "source_start_line": 118,
-      "source_end_line": 121,
+      "source_start_line": 119,
+      "source_end_line": 120,
       "raw_source_equation": "\\widehat q_b=\\sum_i r_i^\\top h_{b,i}^{(L)}+w_{\\rm skip}^\\top x_b+b_{\\rm skip},\\qquad\n\\widehat{\\mathrm{age}}_b=F^{-1}(\\mu_F+\\sigma_F\\widehat q_b).",
       "raw_source_equation_sha256": "a423993669079513d8f72a3ce7a9512e630de8a4473be11b423a1935e6288bc0",
-      "source_anchor": "A clock that exchanges messages / T07",
+      "source_anchor": "How the graph clock uses its neighbors / T07",
       "caption": "reports/final/medium_cards_ac_20261208/equation_02_readout_age.caption.md",
       "caption_sha256": "af6c6529f662db6114340dfac7e9163dc1fb4607dbb10d29f2c0d94659845ba0",
       "latex": "reports/final/medium_cards_ac_20261208/equation_02_readout_age.tex",

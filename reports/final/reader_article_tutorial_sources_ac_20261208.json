@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
-  "status": "Article appendix link updated; user-applied shared Colab ordinary run verified, including recovered 35-CSV replay; optional full training remains unverified",
+  "status": "Article clarity revision verified with unchanged results, code, figures and limitations; ordinary shared Colab run verified previously; optional full training still unverified",
   "article": {
     "path": "reports/final/reader_article_tutorial_ac_20261208.md",
-    "sha256": "186db1a5a864f050ae1e9cd59f8ae37df6eed677b3e4cf45b4fe224588edab5d",
-    "bytes": 30148,
-    "prose_words": 2715,
+    "sha256": "ec0d769d811b153f9940e79c3044481470a745298ce7718b469ea413db5324b2",
+    "bytes": 30568,
+    "prose_words": 2780,
     "count_basis": "Before References; remove HTML comments, fenced code/output, display equations and image Markdown; replace ordinary links with labels; split on whitespace. Includes byline, headings, captions and inline math."
   },
   "original_article": {
@@ -478,12 +478,12 @@
   ],
   "medium_body": {
     "path": "reports/final/reader_article_medium_body_ac_20261208.md",
-    "sha256": "ff9fbe21619cf4107c6d43a0373c22a5e8eedac9c2faefba1eae6b7565ebabda",
-    "bytes": 28967,
+    "sha256": "ad792a447257a40ba57a11c7b6480432f19f8844b44b44b3243b7bbe3ac91d9a",
+    "bytes": 29387,
     "manifest": "reports/final/medium_body_manifest_ac_20261208.json",
-    "manifest_sha256": "8ed744006a29bb61b66760c0a09e88b2e7bcb4df78bac1a09d0bbadcb46f1ee7",
+    "manifest_sha256": "984358fe964429750db6422c2a93fdd036a145fb2d9da2d67768a318e8ec8e23",
     "guide": "reports/final/MEDIUM_PUBLISHING_GUIDE_ac_20261208.md",
-    "guide_sha256": "71baa0ecd9383cc919736ebab2a90581100f8689bdc65fec064e7f7e7d65bf47"
+    "guide_sha256": "eb6c37c657c1567ca32c5cb11f03fc35ed2130bfd2013dc52646f6a65e544281"
   },
   "tightening_receipt": {
     "path": "reports/final/reproduction_checks/medium_tightening.json",
@@ -789,13 +789,17 @@
         5,
         14
       ],
-      "sha256": "61170c4500c7a682e708f07e21e2e5caa6610b059267c388783fe15e2b1db8c6",
+      "sha256": "86268a960ef1595af287dde3b5b1d4d3ca8cf9ae3c8d73a3ed1427eda0da7e5b",
       "original_blocks": [
         "R01",
         "R02",
         "R37"
       ],
-      "additional_support": [],
+      "additional_support": [
+        "reports/final/reproduction_checks/shared_colab_in_place_update.json",
+        "reports/final/colab_full_training_guide_ac_20261208.md",
+        "notebooks/ac_final_reproduction_20261208.ipynb"
+      ],
       "external_biology_definition_support": [
         "https://www.genome.gov/genetics-glossary/Methylation",
         "https://www.genome.gov/genetics-glossary/Epigenetics"
@@ -807,7 +811,7 @@
         14,
         19
       ],
-      "sha256": "dc9c297d5f93c04fbb892c9a61d6e89d45af2660e5163ec0508ed249c3ecb88b",
+      "sha256": "f6ff4b1f5693a943a14876878bc30b783c7ac995694765cfe6e1b22249075361",
       "original_blocks": [
         "R24",
         "R25",
@@ -821,7 +825,7 @@
         19,
         34
       ],
-      "sha256": "e742d59e3ec29640ef238ae7d7c43398166d9fc734f9854838e1bc51876e5181",
+      "sha256": "d74a9ea9df7f505f2f627ae7a9b4fd9da5aae0f43d8bcf5c5add99e1eba33ee8",
       "original_blocks": [
         "R01",
         "R02",
@@ -854,7 +858,7 @@
         41,
         52
       ],
-      "sha256": "4dd3d9f6f311ebc749e1332a712a43011f0061c5a0e4f90c8bc6866f4d30d59d",
+      "sha256": "a696ac22c478481a20448ade1d0dd05086ddecdb8b639e7ace4b5ca87f89abb6",
       "original_blocks": [
         "R16",
         "R17",
@@ -868,7 +872,7 @@
         52,
         106
       ],
-      "sha256": "970692b4ba23e24228885f71c0e7ae275dafa1bb5816529a1f8fa8d191636de6",
+      "sha256": "2c49ff83a09d684183f67ccfe0030ea700e0aa4fd12bea983b025855afba2da1",
       "original_blocks": [
         "R03",
         "R04",
@@ -912,13 +916,17 @@
         208,
         257
       ],
-      "sha256": "70232f1668c997ce13afbf812104ba9fb44296e0504208bf0370ce22239ca172",
+      "sha256": "f21620260dd02f2f09ebe720d45bd346d4d2b6dfab912c5888f81561d83d22f8",
       "original_blocks": [
         "R16",
         "R17",
         "R18"
       ],
-      "additional_support": []
+      "additional_support": [
+        "reports/final/reproduction_checks/shared_colab_in_place_update.json",
+        "reports/final/colab_full_training_guide_ac_20261208.md",
+        "notebooks/ac_final_reproduction_20261208.ipynb"
+      ]
     },
     {
       "id": "T10",
@@ -926,7 +934,7 @@
         257,
         262
       ],
-      "sha256": "1ee737db280db9ef2aed05b88f67c525c020fad83624f615fccb5c4d4297c9c3",
+      "sha256": "3ac481da06a6fde953883475b7c7c9cdb87ab80f8cd5080716daf4554d057b75",
       "original_blocks": [
         "R11"
       ],
@@ -951,7 +959,7 @@
         265,
         272
       ],
-      "sha256": "b0190286a0d423c6489ed9bd4aff580eab65aaaf32c41c1abddb73b0ac2cbd0d",
+      "sha256": "500abb186c3caf9a52369fcccf9d8e3305fb2d2cc10459b07deb5dacc3ca2a34",
       "original_blocks": [
         "R14",
         "R15"
@@ -964,7 +972,7 @@
         272,
         279
       ],
-      "sha256": "3b6e60e892448bb6db4eaaad94f0cc63da2aa850133c11ab35463a57c663a00f",
+      "sha256": "022019ae8937c3c411e7019859d2144a49c24a1e54c5d739f7db92153078449d",
       "original_blocks": [
         "R31",
         "R32"
@@ -977,7 +985,7 @@
         279,
         282
       ],
-      "sha256": "e3ee08282f5a25785d88ff12acba7a04e049322835edde037ce52c8475f751e1",
+      "sha256": "dd42e272a5f8a1b7e5397d31b7737e39606b050b1ef90d4b071b50ab58187be1",
       "original_blocks": [
         "R36"
       ],
@@ -1006,7 +1014,7 @@
         293,
         304
       ],
-      "sha256": "c4080cfc9ebe06b27d24fee9cb644f984e06618cefba2a5960fe8540e3aa56f6",
+      "sha256": "033ae18740fe9e130c6f7a61e778ba61c6fff065c29c18eadf388333f4d41ef3",
       "original_blocks": [
         "R19",
         "R20"
@@ -1049,7 +1057,7 @@
         316,
         325
       ],
-      "sha256": "0b5bad7f55f0e03007b201c91c7a907444614be523f6602667ffeafd390ef4e7",
+      "sha256": "e9fd6d234d6743dab80ea1482ec9532959e0b2a6ff77c4d7b678418e8c67d913",
       "original_blocks": [
         "R27"
       ],
@@ -1074,7 +1082,7 @@
         332,
         341
       ],
-      "sha256": "f01edb139ef6ff3700fcc2347371ba4ad083354a684fed4b965f6badee819d63",
+      "sha256": "2a012e7e722b27e2e4cd42e63cec5ac81bedbeb8d4cdddc0db1cf7d0b4da1974",
       "original_blocks": [
         "R30"
       ],
@@ -1092,7 +1100,7 @@
         341,
         352
       ],
-      "sha256": "e67142661284f09dcb8db0faf3733a5a6cb906edbe38af1616d28504f2da0f32",
+      "sha256": "3c02b368aef6b2a7f595ea48ddc6cae2e57047208f795f3de13a6cb3ec06975e",
       "original_blocks": [
         "R02",
         "R21",
@@ -1806,9 +1814,9 @@
   },
   "medium_equation_cards": {
     "provenance": "reports/final/medium_cards_ac_20261208/provenance.json",
-    "provenance_sha256": "424da04df77a715c5efaa5588b58160e6db1c52bc1900e2ac27bd7e9ce29af07",
+    "provenance_sha256": "15b81061df279633b649d121d98fb408f9813ea9148a59672e1bb3fa53eb4a76",
     "scope": "Current article provenance for the exact T07 equation cards; original PNG/SVG/LaTeX/caption bytes unchanged.",
-    "current_article_sha256": "d9041edd02fdbeb2bf254e5e1c5a0bb1bc0fc22aea7326701d4c88b6ba9ba23a",
+    "current_article_sha256": "ec0d769d811b153f9940e79c3044481470a745298ce7718b469ea413db5324b2",
     "original_equations_and_asset_bytes_unchanged": true
   },
   "full_training_scope": "Selected frozen Track 3 matched-tuning and five-rotation units only; runner/notebook agents and root confirm scope. Final notebook pins owned by root.",
@@ -1835,9 +1843,10 @@
       "historical_plain_language_revision",
       "concise_results_revision",
       "historical_notebook_evidence",
-      "historical_presentation_audit"
+      "historical_presentation_audit",
+      "historical_link_and_saved_colab_audit"
     ],
-    "scope": "These fields are preserved verbatim from the prior ledger and describe their own historical article/notebook revisions; words such as current inside those records do not attest to this presentation revision. The presentation audit is also preserved exactly for the cfc0617 revision before the appendix-anchor update."
+    "scope": "These fields are preserved verbatim from the prior ledger and describe their own historical article/notebook revisions; words such as current inside those records do not attest to this presentation revision. The presentation audit is also preserved exactly for the cfc0617 revision before the appendix-anchor update. The link-and-saved-run audit describes c17c93f before this prose-only revision; its immutable receipt is retained."
   },
   "historical_presentation_audit": {
     "status": "passed_scoped_presentation_refresh",
@@ -2755,7 +2764,7 @@
       }
     ]
   },
-  "current_link_and_saved_colab_audit": {
+  "historical_link_and_saved_colab_audit": {
     "status": "passed_link_only_update_and_saved_colab_binding",
     "prior_commit": "cfc06176a0f15c8bd6f0210d15b9ae4d4531920f",
     "prior_ledger_sha256": "c745066650851e6e210313cb0c98c0b0e5f4366bc839806fbd68f6366883fe4e",
@@ -2787,5 +2796,10 @@
     "all_12_image_records_unchanged": true,
     "all_scientific_text_and_code_unchanged": true,
     "google_drive_write_performed_by_codex": false
+  },
+  "current_article_clarity_audit": {
+    "path": "reports/final/reproduction_checks/article_clarity_revision_20261208.json",
+    "sha256": "b84286abf6ab4b6a4ef2d3379e91fb07a4d75e24d7d4dff3d813727073d1af6b",
+    "bytes": 2227
   }
 }

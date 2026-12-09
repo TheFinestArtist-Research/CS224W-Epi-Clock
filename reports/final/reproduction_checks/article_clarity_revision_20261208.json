@@ -1,0 +1,55 @@
+{
+  "status": "passed_prose_clarity_revision",
+  "baseline_commit": "c17c93f05247939fc66fee5b747d9578c4f5a423",
+  "baseline_ledger_sha256": "0e6dbb30b0cdb0692f04ce68d5f9e4d91116e956849c9ed6773e8a6b7891b2d5",
+  "article": {
+    "path": "reports/final/reader_article_tutorial_ac_20261208.md",
+    "sha256": "ec0d769d811b153f9940e79c3044481470a745298ce7718b469ea413db5324b2",
+    "bytes": 30568
+  },
+  "medium_body": {
+    "path": "reports/final/reader_article_medium_body_ac_20261208.md",
+    "sha256": "ad792a447257a40ba57a11c7b6480432f19f8844b44b44b3243b7bbe3ac91d9a",
+    "bytes": 29387
+  },
+  "manifest": {
+    "path": "reports/final/medium_body_manifest_ac_20261208.json",
+    "sha256": "984358fe964429750db6422c2a93fdd036a145fb2d9da2d67768a318e8ec8e23",
+    "bytes": 5799
+  },
+  "prose_words_before": 2715,
+  "prose_words_after": 2780,
+  "changed_claim_blocks": [
+    "T01",
+    "T02",
+    "T03",
+    "T05",
+    "T06",
+    "T09",
+    "T10",
+    "T12",
+    "T13",
+    "T14",
+    "T16",
+    "T19",
+    "T21",
+    "T22"
+  ],
+  "checks": {
+    "all_numeric_tokens_preserved_in_order": true,
+    "all_seven_fenced_blocks_byte_identical": true,
+    "all_five_python_snippets_byte_identical": true,
+    "both_display_equations_byte_identical": true,
+    "all_twelve_ordered_image_records_identical": true,
+    "all_link_targets_preserved_in_order": true,
+    "limitations_and_references_byte_identical": true,
+    "notebook_and_statistical_appendix_byte_identical": true,
+    "original_scientific_source_pins_verified": 43,
+    "all_twenty_three_claim_blocks_present": true,
+    "no_retraining_or_new_analysis": true
+  },
+  "scope": "Prose clarifications only: graph sharing within each fit, seeds/folds for development comparisons, model averaging, fixed imputation clock, and scoped equivalence. Colab descriptions now distinguish fallback fitting and unverified optional retraining. No scientific setting, result, uncertainty, figure, source notebook or limitation changed.",
+  "review": "Independent read-only editorial and scientific reviews; applied corrections limiting fold averaging to development plots and source availability to fitting time.",
+  "full_colab_training_verified": false,
+  "published_to_medium": false
+}
