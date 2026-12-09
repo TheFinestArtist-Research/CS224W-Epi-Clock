@@ -915,3 +915,55 @@ sample-weighted mean instead of the cohort mean; per-fold pairs as in the pilot
       the original real arm and the version with the real-arm rerun swapped in (P4 fold 1, P5
       fold 0); the pass mark is that value minus 0.35. If a rerun stalls or fails, the original
       stands. The GraphAge and P6 ElasticNet marks do not change.
+- 2026-12-08 21:45 PST, P8 substitute: our P1 models on the Kaggle LSO rows of P3-P6. Leonardo
+  asked for it in chat on 2026-12-08 ("같은 데이터를 써서 비교해봐줘", "compare on the same data").
+  Written before any test prediction of these models exists.
+  - Seen before this entry: the P3-P6 test results (pooled test MAE: GraphAge 6.20, RelAge-GNN
+    6.14, graphage-seq 5.75, P6 ElasticNet 5.40), all ComputAgeBench results, and the validation
+    MAE of a dry run (fold 0, seed 0; validation rows only, no test rows built): GCN 5.72,
+    rewired 7.82, no edges 6.74.
+  - Why a substitute. plan_gnn_push.md section 3B planned P8 with R\* and H\*. S1-S5 never ran,
+    so those clocks do not exist. This entry runs the frozen P1 models instead, with no tuning on
+    the Kaggle data. Every output and text calls it "P8 substitute".
+  - Rows: P6's rows (`baselines_graphage_lso.split_rows`): the seed-0 LSO outer folds of the
+    Kaggle data, 3,707 test samples in 37 studies; validation = study group 2 of 5 of the
+    outer-training studies; inner-train = the other outer-training rows. The runner stops unless
+    its rows equal `results/graphage_lso_baselines/splits.csv`.
+  - Models, all with the P1 settings (the `train_gnn.py` defaults, as in `results/gnn_pilot_p1`
+    and `results/gnn_pilot_p1_linear`; top 2000 CpGs by inner-train |r|, at most 10% missing;
+    co-methylation graph |r| >= 0.45 with 10 partners): enet (in-run ElasticNet on the same
+    CpGs), gcn, gcn_rewired, gcn_empty, genet (Graph-EN), genet_rewired. Seeds 0, 1, 2 (model and
+    control-graph seeds only; the rows stay the same). Fitted on inner-train rows; penalty,
+    Graph-EN strength and epoch chosen on validation rows; no refit.
+  - One change from the P1 code path: the in-run ElasticNet's out-of-fold split (read only by
+    "enet+" models, which do not run here) is by sample, because a study-grouped 5-way split of
+    these inner-train studies fails the size-balance rule. No prediction here depends on it.
+  - Code: `src/p8_kaggle_lk.py` (run) and `src/analyze_p8_kaggle_lk.py` (reading), at the commit
+    that adds this entry. Outputs: `results/p8_kaggle_lk/`.
+  - Statistics (as P3-P5, not as P1: here the seeds share the rows and folds, so the outer fold
+    is the independent unit): for a pair (model, reference), d per test study = MAE(reference) -
+    MAE(model), with the model's MAE averaged over the 3 seeds first; positive = model better.
+    Mean over the 37 studies with the SE and 95% CI of `analyze_controls.cohort_stats` on that one
+    seed-averaged layer, which clusters by outer fold (df 4), as `analyze_third_party_lso`.
+    Holm: `analyze_controls.holm`. pooled_gap = pooled MAE(reference) - pooled MAE(model),
+    averaged over seeds. Comparator per-study MAE: the original P3-P5
+    `analysis/metrics_by_study.csv` (real-graph arms and P6 ElasticNet; not the cap-200 versions).
+  - Primary reading (the P8 rule of plan section 3B with the substitute models). Family: gcn and
+    genet against P6 ElasticNet, GraphAge, RelAge-GNN and graphage-seq (8 pairs). A pass needs
+    Holm-adjusted p < 0.05 over the 8 pairs, d > 0 and pooled_gap > 0.35 years. Pass marks
+    (pooled MAE at most, rounded; the gap rule decides): 5.05, 5.85, 5.79, 5.40.
+  - Also for every pair, unadjusted (P3-P5 rule): "model better" if the 95% CI is above 0 and
+    pooled_gap > 0.35; "model worse" if the CI is below 0 and pooled_gap < -0.35; otherwise "no
+    clear difference".
+  - Secondary pairs, same statistics and rule: gcn vs gcn_rewired, gcn vs gcn_empty, genet vs
+    genet_rewired, gcn vs enet, genet vs enet, enet vs P6 ElasticNet. Descriptive: pooled MAE
+    (mean and SD over seeds), the 3-seed ensemble's pooled MAE, study-macro MAE.
+  - Stated in advance: on ComputAgeBench LSO our GCN was about 1 year behind ElasticNet and
+    Graph-EN tied it, so a pass against ElasticNet is not expected. This is the published models'
+    own data used again under LSO, not an external test. Our models use 2000 CpGs; P6's
+    ElasticNet used all 20,318. With 5 folds, a pass is unlikely even for a real 0.3-year gain.
+  - Nothing is dropped or rerun after results are seen. A crashed unit is rerun once from the
+    start; a unit that does not finish is reported as missing, and then the reading waits for a
+    dated entry on how to handle it (the analysis stops on a missing unit). Test MAE is read only
+    after all 15 units (3 seeds x 5 folds) have finished. Note: enet and genet do not depend on
+    the seed (same rows, no random parts they use), so their 3 seeds give the same predictions.
