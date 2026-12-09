@@ -50,6 +50,8 @@ try {
             @{ Script='ri09d_parent_zr.py'; Extra=@('--shards','2','--shard-index','1','--wait-for-ri16'); Marker='--shard-index 1'; CompleteFile='ri09d_parent_complete.json'; ShardCount=2; ShardIndex=1 },
             @{ Script='ri09d_corrections_zr.py'; Extra=@('--shards','2','--shard-index','0'); Marker='--shard-index 0'; CompleteFile='ri09d_results.json'; ShardCount=2; ShardIndex=0 },
             @{ Script='ri09d_corrections_zr.py'; Extra=@('--shards','2','--shard-index','1'); Marker='--shard-index 1'; CompleteFile='ri09d_results.json'; ShardCount=2; ShardIndex=1 },
+            @{ Script='ri18d_robust_rotations_zr.py'; Extra=@('--shards','2','--shard-index','0'); Marker='--shard-index 0'; CompleteFile='ri18d_results.json'; ShardCount=2; ShardIndex=0 },
+            @{ Script='ri18d_robust_rotations_zr.py'; Extra=@('--shards','2','--shard-index','1','--wait-for-corrections'); Marker='--shard-index 1'; CompleteFile='ri18d_results.json'; ShardCount=2; ShardIndex=1 },
             @{ Script='ri16b_ple_rotations_zr.py'; Extra=@(); Marker=''; CompleteFile='ri16b_results.json' },
             @{ Script='ri16_rotations_zr.py'; Extra=@('--shards','2','--shard-index','0'); Marker='--shard-index 0'; CompleteFile='ri16_results.json'; ShardCount=2; ShardIndex=0 },
             @{ Script='ri16_rotations_zr.py'; Extra=@('--shards','2','--shard-index','1','--wait-for-ri21'); Marker='--shard-index 1'; CompleteFile='ri16_results.json'; ShardCount=2; ShardIndex=1 }

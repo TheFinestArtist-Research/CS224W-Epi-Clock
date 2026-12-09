@@ -16,7 +16,7 @@ def summarize(run):
     if manifest['units']!=15:
         raise RuntimeError('Summary requires the registered 3-seed by 5-unit design')
     files=['cpu_results.json','ri15_results.json','neural_results.json','graph_results.json',
-           'ri21_results.json','ri01_results.json','ri18b_results.json','ri07b_results.json','ri16_results.json','ri01b_results.json','ri16b_results.json','ri09d_results.json']
+           'ri21_results.json','ri01_results.json','ri18b_results.json','ri07b_results.json','ri16_results.json','ri01b_results.json','ri16b_results.json','ri09d_results.json','ri18d_results.json']
     grouped={}
     nscore={}
     for u in range(15):

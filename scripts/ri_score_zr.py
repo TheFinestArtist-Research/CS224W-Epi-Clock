@@ -65,7 +65,7 @@ def main():
             score_unit(unit,manifest)
         records=[]
         for unit in sorted(run.glob('s*_f*')):
-            for name in ['cpu_results.json','neural_results.json','graph_results.json','ri21_results.json','ri15_results.json','ri01_results.json','ri18b_results.json','ri07b_results.json','ri16_results.json','ri01b_results.json','ri16b_results.json','ri09d_results.json']:
+            for name in ['cpu_results.json','neural_results.json','graph_results.json','ri21_results.json','ri15_results.json','ri01_results.json','ri18b_results.json','ri07b_results.json','ri16_results.json','ri01b_results.json','ri16b_results.json','ri09d_results.json','ri18d_results.json']:
                 if (unit/name).exists():
                     for row in json.loads((unit/name).read_text()):
                         records.append(dict(unit=unit.name,model=row['model'],
