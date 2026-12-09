@@ -14,6 +14,7 @@ import os
 from pathlib import Path
 import shlex
 import shutil
+import signal
 import subprocess
 import sys
 from typing import Any
@@ -52,6 +53,16 @@ PROCESSED = (
 PREFIX = "_ac_colab_frozen"
 DEPENDENCIES = ("numpy", "pandas", "pyarrow", "scipy", "sklearn", "torch", "torch_geometric",
                 "networkx", "matplotlib", "seaborn", "lightgbm", "psutil")
+PREP_ADAPTER_NAME = "colab_low_memory_prep_ac.py"
+PREP_ADAPTER_SHA256 = "ca4ba1c413222afc4b8795fb2246c0193c72d8e3eee642fc9bec0e57dd233248"
+PREP_METHOD = "frozen-common-cpgs-bounded-memory-v1"
+PREP_COMPLETE = "PREPARATION_CANDIDATE_COMPLETE.json"
+PREP_REPORTS = (
+    "results/cpg/presence_curve.csv", "results/cpg/cpg_nan_distribution.csv",
+    "results/cpg/missing_by_study.csv", "results/cpg/missing_by_sample.csv",
+    "results/cpg/summary.json", "results/cpg/missing_report.md",
+    "figures/fig_cpg_missingness.png",
+)
 
 
 class TrainingError(RuntimeError):
@@ -135,6 +146,15 @@ def verify_source(package: Path, source_name: str, copy_root: Path | None = None
     return selected
 
 
+def verify_adapter() -> Path:
+    """Verify the separately distributed adapter without changing frozen sources."""
+    path = Path(__file__).absolute().with_name(PREP_ADAPTER_NAME)
+    regular_file(path)
+    if sha256(path) != PREP_ADAPTER_SHA256:
+        raise TrainingError("Preparation adapter differs from its audited pin")
+    return path
+
+
 def validate_work_dir(package: Path, work: Path) -> None:
     """Allow only a new or previously claimed scratch directory, never shared Data."""
     if not work.is_absolute():
@@ -195,6 +215,7 @@ def make_plan(package: Path, work: Path, track: str, seeds: list[int], folds: li
     verify_source(package, source_name)
     source = work / source_name
     supported = track not in UNAVAILABLE
+    adapter = verify_adapter() if supported else None
     count = len(seeds) * len(folds)
     commands = []
     if supported:
@@ -216,12 +237,18 @@ def make_plan(package: Path, work: Path, track: str, seeds: list[int], folds: li
         "data": {"repository": "computage/computage_bench", "revision": HF_REVISION,
                  "download_bytes_observed": 18652735961, "train_parquet_files": 46,
                  "description": "Complete public train split plus metadata, approximately 18.7 GB download; processed matrix and outputs require additional disk.",
-                 "disk_advice": "Start with at least 45 GB free. Full tuning can take hours per unit and exceed one Colab session; T4 timings and memory have not been measured."},
+                 "disk_advice": "Start with at least 45 GB free. Complete preparation uses two bounded-memory phases and preserves staging outputs; full tuning can take hours per unit and exceed one Colab session. Preparation verifies the complete matrix and frozen sample order before training; runtimes depend on the selected unit and hardware."},
         "missing_prerequisites": UNAVAILABLE.get(track, []),
         "unavailable_reason": ("The approved source package has no pinned copies of these external inputs. Existing files or newly calculated hashes do not establish historical provenance."
                                if not supported else None),
         "preparation_commands": [[python, "-I", "src/download_computage.py", "--meta", "--split", "train", "--revision", HF_REVISION],
-                                 [python, "src/build_common_cpgs.py", "--force"]] if supported else [],
+                                 [python, "-B", str(adapter), "--source-root", str(source),
+                                  "--raw-data-root", str(work / "data"), "--output-root",
+                                  str(work / "preparation_attempts" / "<new-unique-attempt>"),
+                                  "--batch-size", "16"]] if supported else [],
+        "preparation": {"method": PREP_METHOD, "adapter_sha256": PREP_ADAPTER_SHA256,
+                        "scope": "All public training samples and strict common CpGs; original float32 values, order, exclusions, QC and frozen fold alignment. Only the allocation/read schedule changes.",
+                        "validation": "All seven prepared artifacts, source bytes and frozen sample order are verified before training."} if supported else None,
         "commands": commands,
         "resume": "Verified DONE units are skipped. Incomplete units are preserved and retried in new attempt folders. Neural epochs inside an interrupted unit do not resume.",
         "start": "Plan only. Set START_FULL_TRAINING=True in Colab or add --execute to download and run.",
@@ -285,28 +312,281 @@ def file_inventory(base: Path, names: tuple[str, ...] | list[str]) -> dict[str, 
     return inventory
 
 
-def prepare_data(source: Path, work: Path, env: dict[str, str]) -> None:
-    """Download pinned public files and build the unchanged full training matrix once."""
-    data = work / "data"
-    receipt = work / "DATA_READY.json"
-    if receipt.exists():
-        expected = read_json(receipt)
-        if expected != {"revision": HF_REVISION, "files": file_inventory(data, PROCESSED)}:
-            raise TrainingError("Prepared data differs from its completion receipt")
-        print("Verified prepared data; skipping download and preprocessing.", flush=True)
-        return
-    (data / "processed").mkdir(parents=True, exist_ok=True)
-    run_command([sys.executable, "-I", "src/download_computage.py", "--meta", "--split", "train",
-                 "--revision", HF_REVISION], source, env)
-    # --force repairs an interrupted build in our exclusively owned directory only.
-    run_command([sys.executable, "src/build_common_cpgs.py", "--force"], source, env)
-    alignment_check = ("import pandas as pd; from build_common_cpgs import load_common_matrix; "
-                       "from config import RESULTS_DIR; X,cpgs,samples=load_common_matrix(mmap=True); "
+def verify_prepared_alignment(source: Path, data: Path, raw_data: Path, env: dict[str, str]) -> None:
+    """Check staged arrays against verified raw metadata and the frozen sample order."""
+    # Staging deliberately contains processed files and a manifest, not a second
+    # copy of the raw metadata/parquets. Keep the frozen metadata reader bound
+    # to the actual download root, and read only the staged arrays explicitly.
+    alignment_check = ("import sys; from pathlib import Path; import numpy as np; import pandas as pd; "
+                       "from build_common_cpgs import processed_matches_meta; from config import RESULTS_DIR; "
+                       "p=Path(sys.argv[1])/'processed'; X=np.load(p/'train_common_betas.npy',mmap_mode='r'); "
+                       "cpgs=(p/'train_common_cpgs.txt').read_text().split(); "
+                       "samples=pd.read_csv(p/'train_common_samples.tsv',sep='\\t',index_col=0); "
+                       "assert str(X.dtype)=='float32' and X.flags.c_contiguous, 'Matrix layout/dtype changed'; "
+                       "assert X.shape==(len(samples),len(cpgs)), 'Matrix metadata differs'; "
+                       "assert processed_matches_meta(samples), 'Matrix samples differ from verified raw metadata'; "
                        "folds=pd.read_csv(RESULTS_DIR/'splits/outer_folds.csv',index_col=0); "
                        "assert folds.index.equals(samples.index), 'Frozen folds/matrix order mismatch'; "
                        "print('Verified full matrix and frozen sample order:', X.shape)")
-    run_command([sys.executable, "-c", alignment_check], source / "src", env)
-    atomic_json(receipt, {"revision": HF_REVISION, "files": file_inventory(data, PROCESSED)})
+    run_command([sys.executable, "-B", "-c", alignment_check, str(data)], source / "src",
+                {**env, "CS224W_DATA": str(raw_data), "PYTHONDONTWRITEBYTECODE": "1"})
+
+
+def run_preparation_adapter(argv: list[str], source: Path, env: dict[str, str]) -> None:
+    """Stream both phases and terminate their process group when this run is canceled."""
+    print("Running:", shlex.join(argv), flush=True)
+    process = subprocess.Popen(argv, cwd=source, env=env, start_new_session=True)
+    previous = {}
+
+    def interrupted(signum, _frame):
+        """Turn termination into cleanup of the complete preparation process group."""
+        raise TrainingError(f"Preparation interrupted by signal {signum}")
+
+    try:
+        for signum in (signal.SIGTERM, signal.SIGINT):
+            previous[signum] = signal.signal(signum, interrupted)
+        code = process.wait()
+        if code:
+            raise subprocess.CalledProcessError(code, argv)
+    except BaseException:
+        # Descendants may outlive their controller. Signal the whole group even
+        # if the immediate process already exited; its PID owns this group.
+        try:
+            os.killpg(process.pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+        try:
+            process.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            pass
+        finally:
+            # A terminated controller can have surviving descendants even
+            # after wait() returns. Kill stragglers in the same owned group.
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            process.wait()
+        raise
+    finally:
+        for signum, handler in previous.items():
+            signal.signal(signum, handler)
+
+
+def reject_tree_symlinks(root: Path) -> None:
+    """Check an owned staging/output tree without following any linked directory."""
+    if root.is_symlink() or any(parent.is_symlink() for parent in root.parents):
+        raise TrainingError(f"Symlink is not permitted: {root}")
+    if root.exists() and not root.is_dir():
+        raise TrainingError(f"Expected a directory: {root}")
+    for path in root.rglob("*"):
+        if path.is_symlink():
+            raise TrainingError(f"Symlink inside preparation outputs: {path}")
+
+
+def source_inventory_digest(selected: dict) -> str:
+    """Bind every selected frozen package file in a compact provenance field."""
+    return hashlib.sha256(json.dumps(selected, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def validate_preparation(stage: Path, source: Path, work: Path, env: dict[str, str],
+                         package: Path, source_name: str, selected: dict) -> dict:
+    """Require a complete pinned build, all seven hashes, QC and frozen fold order."""
+    reject_tree_symlinks(stage)
+    complete_path = stage / PREP_COMPLETE
+    regular_file(complete_path)
+    complete = read_json(complete_path)
+    if (not isinstance(complete, dict)
+            or complete.get("status") != "candidate_preparation_completed_not_yet_validated"
+            or complete.get("adapter_sha256") != PREP_ADAPTER_SHA256
+            or complete.get("batch_size") != 16
+            or complete.get("source_and_raw_unchanged") is not True):
+        raise TrainingError("Preparation completion provenance is inconsistent")
+    owner_path = stage / "LOW_MEMORY_PREP_CANDIDATE_OWNER.json"
+    regular_file(owner_path)
+    if read_json(owner_path) != {"purpose": "candidate_memory_bounded_prep", "source": str(source),
+                                "raw": str(work / "data"), "adapter_sha256": PREP_ADAPTER_SHA256}:
+        raise TrainingError("Preparation ownership marker differs")
+    inventory = file_inventory(stage, PROCESSED)
+    if inventory != complete.get("processed"):
+        raise TrainingError("Preparation outputs differ from their completion hashes")
+    raw_manifest = work / "data/raw/computage_bench/manifest.json"
+    regular_file(raw_manifest)
+    if (sha256(raw_manifest) != inventory["raw/computage_bench/manifest.json"]["sha256"]
+            or read_json(raw_manifest).get("revision") != HF_REVISION):
+        raise TrainingError("Preparation raw manifest differs from the pinned download")
+    phases = file_inventory(stage, ("presence_receipt.json", "matrix_receipt.json"))
+    presence, matrix = (read_json(stage / f"{name}_receipt.json") for name in ("presence", "matrix"))
+    if (presence.get("phase") != "presence" or matrix.get("phase") != "matrix"
+            or matrix.get("fold_order_verified") is not True
+            or matrix.get("shape") != [presence.get("n_samples"), presence.get("n_cpgs")]
+            or not all(isinstance(presence.get(k), int) and presence[k] > 0
+                       for k in ("n_samples", "n_cpgs"))):
+        raise TrainingError("Preparation phase receipts are inconsistent")
+    reports = file_inventory(stage, PREP_REPORTS)
+    verify_prepared_alignment(source, stage, work / "data", env)
+    if verify_source(package, source_name, source) != selected:
+        raise TrainingError("Frozen source inventory changed during preparation")
+    # Verify transport bytes again after child execution, independently of its
+    # self-reported digest. The immutable package is checked above as well.
+    verify_adapter()
+    return {"files": inventory, "reports": reports, "phase_receipts": phases,
+            "completion_sha256": sha256(complete_path)}
+
+
+def install_prepared_files(stage: Path, work: Path, inventory: dict) -> dict:
+    """Archive incomplete outputs and atomically rename the verified six-file directory."""
+    staged = stage / "processed"
+    target = work / "data/processed"
+    reject_tree_symlinks(staged)
+    reject_tree_symlinks(target)
+    expected = {Path(name).name for name in PROCESSED if name.startswith("processed/")}
+    if (not staged.is_dir() or {path.name for path in staged.iterdir()} != expected
+            or any(not path.is_file() for path in staged.iterdir())):
+        raise TrainingError("Staged processed directory must contain exactly the six expected regular files")
+    if staged.stat().st_dev != target.parent.stat().st_dev:
+        raise TrainingError("Atomic preparation promotion requires the same filesystem")
+    if file_inventory(stage, PROCESSED) != inventory:
+        raise TrainingError("Prepared files changed before directory promotion")
+    attempts = work / "preparation_attempts"
+    archive = None
+    if target.exists():
+        archive = attempts / ("previous_processed_" + uuid.uuid4().hex)
+        if archive.exists():
+            raise TrainingError("Unexpected preparation archive collision")
+        os.rename(target, archive)
+    os.rename(staged, target)
+    if file_inventory(work / "data", PROCESSED) != inventory:
+        raise TrainingError("Installed preparation differs from verified staging outputs")
+    promotion = {
+        "schema_version": 1, "method": "atomic-directory-rename",
+        "processed_files_promoted_to": "data/processed",
+        "files": {name: inventory[name] for name in PROCESSED if name.startswith("processed/")},
+        "previous_processed_archive": str(archive.relative_to(work)) if archive else None,
+    }
+    marker = stage / "PROCESSED_PROMOTED.json"
+    atomic_json(marker, promotion)
+    return {"processed_files_promoted_to": "data/processed", "promotion_receipt_sha256": sha256(marker)}
+
+
+def verify_data_ready(work: Path) -> bool:
+    """Resume legacy or versioned complete preparations; never repair a bad receipt."""
+    path = work / "DATA_READY.json"
+    if not path.exists():
+        if path.is_symlink():
+            raise TrainingError("DATA_READY must not be a broken symlink")
+        return False
+    regular_file(path)
+    ready = read_json(path)
+    expected = {"revision": HF_REVISION, "files": file_inventory(work / "data", PROCESSED)}
+    if ready == expected:
+        return True  # The exact legacy schema remains valid and unchanged.
+    if (not isinstance(ready, dict) or set(ready) != {"schema_version", "revision", "files", "preparation"}
+            or ready.get("schema_version") != 2
+            or ready.get("revision") != HF_REVISION or ready.get("files") != expected["files"]):
+        raise TrainingError("Prepared data differs from its completion receipt")
+    reference = ready["preparation"]
+    if not isinstance(reference, dict) or set(reference) != {"path", "sha256"}:
+        raise TrainingError("Invalid preparation receipt reference")
+    if not isinstance(reference["path"], str):
+        raise TrainingError("Preparation receipt path must be a string")
+    relative = Path(reference["path"])
+    if (relative.is_absolute() or ".." in relative.parts or len(relative.parts) != 2
+            or relative.parts[0] != "preparation_receipts"):
+        raise TrainingError("Unsafe preparation receipt path")
+    provenance = work / relative
+    regular_file(provenance)
+    if sha256(provenance) != reference["sha256"]:
+        raise TrainingError("Preparation receipt hash differs")
+    record = read_json(provenance)
+    if not isinstance(record, dict):
+        raise TrainingError("Preparation provenance must be an object")
+    source_name = record.get("source_name")
+    if (record.get("schema_version") != 1 or record.get("method") != PREP_METHOD
+            or record.get("adapter_sha256") != PREP_ADAPTER_SHA256
+            or record.get("support_manifest_sha256") != SUPPORT_SHA256
+            or record.get("revision") != HF_REVISION
+            or record.get("batch_size") != 16
+            or record.get("files") != expected["files"]
+            or source_name not in SOURCE_COMMITS
+            or record.get("source_commit") != SOURCE_COMMITS.get(source_name)):
+        raise TrainingError("Preparation provenance differs from the frozen inputs")
+    relative_stage = Path(record.get("stage", ""))
+    if (relative_stage.is_absolute() or ".." in relative_stage.parts or len(relative_stage.parts) != 2
+            or relative_stage.parts[0] != "preparation_attempts"):
+        raise TrainingError("Unsafe preparation staging path")
+    stage = work / relative_stage
+    reject_tree_symlinks(stage)
+    regular_file(stage / PREP_COMPLETE)
+    regular_file(stage / "PROCESSED_PROMOTED.json")
+    promoted = read_json(stage / "PROCESSED_PROMOTED.json")
+    processed = {name: record["files"][name] for name in PROCESSED if name.startswith("processed/")}
+    if (record.get("processed_files_promoted_to") != "data/processed"
+            or sha256(stage / "PROCESSED_PROMOTED.json") != record.get("promotion_receipt_sha256")
+            or not isinstance(promoted, dict) or promoted.get("schema_version") != 1
+            or promoted.get("method") != "atomic-directory-rename"
+            or promoted.get("processed_files_promoted_to") != "data/processed"
+            or promoted.get("files") != processed or (stage / "processed").exists()):
+        raise TrainingError("Preparation promotion provenance differs")
+    if (sha256(stage / PREP_COMPLETE) != record.get("completion_sha256")
+            or file_inventory(stage, ("raw/computage_bench/manifest.json",)) !=
+               {"raw/computage_bench/manifest.json": record["files"]["raw/computage_bench/manifest.json"]}
+            or file_inventory(stage, PREP_REPORTS) != record.get("reports")
+            or file_inventory(stage, ("presence_receipt.json", "matrix_receipt.json")) != record.get("phase_receipts")):
+        raise TrainingError("Preserved preparation evidence changed")
+    return True
+
+
+def prepare_data(source: Path, work: Path, env: dict[str, str],
+                 package: Path | None = None, source_name: str | None = None) -> None:
+    """Prepare complete inputs in isolated staging; publish readiness only after validation."""
+    if verify_data_ready(work):
+        print("Verified prepared data; skipping download and preprocessing.", flush=True)
+        return
+    if package is None or source_name not in SOURCE_COMMITS:
+        raise TrainingError("New preparation requires the verified package and source name")
+    selected = verify_source(package, source_name, source)
+    adapter = verify_adapter()
+    data = work / "data"
+    data.mkdir(parents=True, exist_ok=True)
+    run_command([sys.executable, "-I", "src/download_computage.py", "--meta", "--split", "train",
+                 "--revision", HF_REVISION], source, env)
+    if verify_source(package, source_name, source) != selected:
+        raise TrainingError("Frozen source changed during the download")
+    attempts = work / "preparation_attempts"
+    reject_tree_symlinks(attempts)
+    attempts.mkdir(exist_ok=True)
+    attempt_id = uuid.uuid4().hex
+    stage = attempts / attempt_id
+    if stage.exists() or stage.is_symlink():
+        raise TrainingError("Unexpected preparation staging collision")
+    run_preparation_adapter([sys.executable, "-B", str(adapter), "--source-root", str(source),
+                             "--raw-data-root", str(data), "--output-root", str(stage),
+                             "--batch-size", "16"], source, env)
+    verified = validate_preparation(stage, source, work, env, package, source_name, selected)
+    promotion = install_prepared_files(stage, work, verified["files"])
+    # Scientific source bytes must still match immediately before committing
+    # provenance and readiness; no training is started by this function.
+    if verify_source(package, source_name, source) != selected:
+        raise TrainingError("Frozen source changed before preparation commit")
+    preparation = {
+        "schema_version": 1, "method": PREP_METHOD, "revision": HF_REVISION,
+        "source_name": source_name, "source_commit": SOURCE_COMMITS[source_name],
+        "support_manifest_sha256": SUPPORT_SHA256,
+        "source_inventory_sha256": source_inventory_digest(selected),
+        "adapter_sha256": PREP_ADAPTER_SHA256, "helper_sha256": sha256(Path(__file__)),
+        "batch_size": 16, "stage": str(stage.relative_to(work)), **verified, **promotion,
+    }
+    receipts = work / "preparation_receipts"
+    reject_tree_symlinks(receipts)
+    receipts.mkdir(exist_ok=True)
+    provenance = receipts / (attempt_id + ".json")
+    atomic_json(provenance, preparation)
+    atomic_json(work / "DATA_READY.json", {
+        "schema_version": 2, "revision": HF_REVISION, "files": verified["files"],
+        "preparation": {"path": str(provenance.relative_to(work)), "sha256": sha256(provenance)},
+    })
+    print("Verified complete training inputs; preparation committed.", flush=True)
 
 
 def find_attempt(source: Path, seed: int, fold: int) -> tuple[Path | None, str]:
@@ -377,7 +657,7 @@ def execute_plan(plan: dict, package: Path, work: Path) -> dict:
         source_name = SOURCES[plan["track"]]
         source = ensure_source(package, work, source_name)
         env = command_environment(work)
-        prepare_data(source, work, env)
+        prepare_data(source, work, env, package, source_name)
         completed = []
         for unit in plan["commands"]:
             seed, fold = unit["seed"], unit["fold"]

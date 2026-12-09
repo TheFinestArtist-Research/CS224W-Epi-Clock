@@ -1,0 +1,389 @@
+{
+  "schema_version": 1,
+  "recorded_at_utc": "2026-12-09T18:49:19.522996+00:00",
+  "status": "passed_scoped_local_validation",
+  "notebook": {
+    "path": "notebooks/ac_final_reproduction_20261208.ipynb",
+    "sha256": "b22f0c16484db549e317f9278c1ee5a91bf28f6dbb882b5c737cdbd899bbd9b7",
+    "bytes": 158562,
+    "cells": 29,
+    "code_cells": 16,
+    "full_training_default": false,
+    "saved_outputs_cleared": true
+  },
+  "scientific_scope": {
+    "article": {
+      "path": "reports/final/reader_article_tutorial_ac_20261208.md",
+      "sha256": "ec0d769d811b153f9940e79c3044481470a745298ce7718b469ea413db5324b2",
+      "bytes": 30568,
+      "prose_words": 2780,
+      "count_basis": "Before References; remove HTML comments, fenced code/output, display equations and image Markdown; replace ordinary links with labels; split on whitespace. Includes byline, headings, captions and inline math."
+    },
+    "medium_body": {
+      "path": "reports/final/reader_article_medium_body_ac_20261208.md",
+      "sha256": "ad792a447257a40ba57a11c7b6480432f19f8844b44b44b3243b7bbe3ac91d9a",
+      "bytes": 29387,
+      "manifest": "reports/final/medium_body_manifest_ac_20261208.json",
+      "manifest_sha256": "984358fe964429750db6422c2a93fdd036a145fb2d9da2d67768a318e8ec8e23",
+      "guide": "reports/final/MEDIUM_PUBLISHING_GUIDE_ac_20261208.md",
+      "guide_sha256": "eb6c37c657c1567ca32c5cb11f03fc35ed2130bfd2013dc52646f6a65e544281"
+    },
+    "original_scientific_pins_unchanged": 43,
+    "scientific_pin_records_sha256": "e4c0139255312ffaa43afd1ad47a1ebb5dae1be334d867ae92da5b3b22456a7b",
+    "article_results_or_frozen_sources_changed": false
+  },
+  "tools": {
+    "colab_full_training_ac_v3.py": {
+      "sha256": "fa4ac9adfb6ab0ffa95dcaf3bff6a5cf5a816a8f68166bc57626a93393bd677d",
+      "bytes": 39499
+    },
+    "colab_low_memory_prep_ac.py": {
+      "sha256": "ca4ba1c413222afc4b8795fb2246c0193c72d8e3eee642fc9bec0e57dd233248",
+      "bytes": 26826
+    }
+  },
+  "portable_replay_helper": {
+    "path": "src/replay_saved_results_ac.py",
+    "sha256": "8bd37b674e7a1eb12ca2f5e9556b2319446ba36cf1475089035d8227852b0f98",
+    "bytes": 49700
+  },
+  "drive_bundle": {
+    "file_id": "1zKw2WSNLutovp6ITyw9vd9I5ZOJKbVAt",
+    "bytes": 143075437,
+    "sha256": "6d52f31b8d35cc8a21e9d61192d3330cc9063e005c074b0338ce9bbe19757a0b",
+    "unchanged": true,
+    "bundle_reupload_required": false
+  },
+  "current_full_worker_validation": {
+    "schema_version": 1,
+    "created_at_utc": "2026-12-09T08:29:48.741498+00:00",
+    "status": "passed",
+    "source_notebook_sha256": "b22f0c16484db549e317f9278c1ee5a91bf28f6dbb882b5c737cdbd899bbd9b7",
+    "executed_notebook_sha256": "74eb914db64063e792d8375afd22274aa8108e8f4e8bd21e0e2f743413c16d99",
+    "execution_evidence_sha256": "cc51663f01c663d5c1c582e892fbb5ed1100ac338de67ae251c11b1d13108aa7",
+    "archive_sha256": "dfc056b82a6b95e2eb59acbf230c5e4dcadb1f331463aeb72ef1a1c172cb8789",
+    "archive_bytes": 658766092,
+    "export_verified_members": 3979,
+    "export_verified_regular_files": 2892,
+    "actual_google_colab_execution": false,
+    "worker": "cs224w-gpu-regional-ac-2",
+    "worker_gpu": "NVIDIA L4",
+    "worker_zone": "northamerica-northeast2-a",
+    "notebook_cells": 29,
+    "executed_code_cells": 16,
+    "saved_error_outputs": 0,
+    "notebook_elapsed_seconds": 3581.938,
+    "full_training_cell_seconds": 3354.696,
+    "coverage": "one complete t3 unit, seed 0/fold 0",
+    "full_training_verified": true,
+    "ordinary_saved_result_csvs_verified": 35,
+    "ordinary_csv_byte_identical_this_worker": 35,
+    "checked_prepared_input_hashes": 7,
+    "checked_full_unit_output_files": 9,
+    "receipt_sha256": "02f252e1ed167cbd9e8d2281f7f97a92b994505d124ad69cbc6b25905ae84c88",
+    "done_sha256": "14dfca9f8ec8e54a167c7b6f7f9c1cf48f9d2f2dec01c876720f9e04e4513fee",
+    "configured_cgroup_memory_limit_bytes": 12884901888,
+    "measured_cgroup_peak_bytes": 12885217280,
+    "kernel_peak_above_configured_limit_bytes": 315392,
+    "swap_max_bytes": 0,
+    "swap_current_bytes": 0,
+    "oom_events": 0,
+    "oom_kills": 0,
+    "sampled_peak_process_tree_rss_bytes": 8884793344,
+    "sampled_peak_gpu_device_memory_mib": 5682,
+    "raw_cache_reused": true,
+    "full_raw_download_is_fresh": false,
+    "verified_cached_input_files": 49,
+    "fresh_preparation_and_gpu_training": true,
+    "retained_inputs_deleted_or_moved": false,
+    "preserved_interrupted_stage_unchanged": true,
+    "retained_input_hashes_rechecked_after_training": true,
+    "source_notebook_unchanged": true,
+    "worker_stop_recorded_separately": true,
+    "limitations": [
+      "This proves one complete t3 seed0/fold0 unit, not every expensive article training grid.",
+      "This is our L4 worker with Python 3.11, not a Google Colab runtime or T4.",
+      "Forty-nine verified read-only inputs were reused; all preprocessing and this GPU unit were fresh.",
+      "The configured 12 GiB cgroup limit was enforced with swap disabled and no OOM events; the kernel recorded a transient peak 315392 bytes above that configured limit.",
+      "Process-tree RSS and GPU memory are sampled; transient peaks may be missed and RSS may double-count shared pages."
+    ],
+    "python": "3.11.18 (main, Oct 26 2026, 14:05:07) [Clang 23.1.3 ]",
+    "versions": {
+      "numpy": "2.4.6",
+      "pandas": "2.3.3",
+      "scipy": "1.17.1",
+      "sklearn": "1.7.2",
+      "pyarrow": "25.0.1",
+      "torch": "2.14.1+cu130",
+      "torch_geometric": "2.8.0.post1",
+      "networkx": "3.6.1",
+      "matplotlib": "3.11.2",
+      "seaborn": "0.13.2",
+      "lightgbm": "4.7.0",
+      "psutil": "7.2.2",
+      "requests": "2.34.2",
+      "gdown": "6.5.2",
+      "ipykernel": "7.4.0",
+      "nbformat": "5.11.1",
+      "nbclient": "0.11.0"
+    },
+    "execution_evidence": {
+      "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/full_notebook_gpu_20261208/capped_full_run02_success_export/evidence/capped_full_run02/execution_evidence.json",
+      "sha256": "cc51663f01c663d5c1c582e892fbb5ed1100ac338de67ae251c11b1d13108aa7",
+      "bytes": 67623
+    },
+    "execution_only_changes": {
+      "START_FULL_TRAINING": true,
+      "FULL_WORK_DIR": "/home/anna_intercellular_ai/cs224w_notebook_validation_20261208/full_training_capped_run01"
+    },
+    "harness_sha256": "25ceefe9de9489f17bfba31fed7159bc115cfe0680afd1aafc090d8efaba9dc7",
+    "memory_max_events": 27556,
+    "memory_peak_is_strictly_below_configured_limit": false,
+    "memory_headroom_claimed": false,
+    "cached_input_read_only_mounts_verified": true,
+    "cache_eviction_is_advisory": true,
+    "prepared_input_hashes": {
+      "processed/train_common_betas.npy": {
+        "bytes": 5350900248,
+        "sha256": "5119dfff68300f5d8b9f1081c8e7740e5b3ae67bf3afa2dc17ac1f89607e0bc6"
+      },
+      "processed/train_common_cpg_nan_overall.npy": {
+        "bytes": 721468,
+        "sha256": "fc69a8cb803088cf8efb983581a84ba1efe2b1577a7074ef326d9456638a5c2f"
+      },
+      "processed/train_common_cpgs.txt": {
+        "bytes": 1983685,
+        "sha256": "0ae47a4952f063484de794c6d9c061fd005828b3e61ed88799a1d85e1741f4c8"
+      },
+      "processed/train_common_nan_by_study.parquet": {
+        "bytes": 1559120,
+        "sha256": "5be757cf96846f3a1061ec02ef363f735ebaaf9dc8b4fcaa70b64697ce48b83d"
+      },
+      "processed/train_common_samples.tsv": {
+        "bytes": 479400,
+        "sha256": "5cdf7f14ef2a0fa8cb43311d63af6bd2e63bbf17cbdad541f8e69d88bfb5dc47"
+      },
+      "processed/train_cpg_presence.parquet": {
+        "bytes": 6452623,
+        "sha256": "11aedc2d13ec4e7f6150232597795b26d8874889fdfdd95aaca614b407f72dc2"
+      },
+      "raw/computage_bench/manifest.json": {
+        "bytes": 9612,
+        "sha256": "261d5fe00b9f57fefb7e718a9b934cb59dd021fa98ff5846ead38666880b4fd5"
+      }
+    },
+    "completed_unit_output_hashes": {
+      "DONE.json": {
+        "bytes": 347,
+        "sha256": "14dfca9f8ec8e54a167c7b6f7f9c1cf48f9d2f2dec01c876720f9e04e4513fee"
+      },
+      "all_candidates.csv": {
+        "bytes": 12117,
+        "sha256": "e84eb5a4ceabaf32847b160512e328731c0a52abbdc2b44ea768feed5c43bd71"
+      },
+      "blend_units.csv": {
+        "bytes": 1627,
+        "sha256": "82aed9b99a93b3c691137eb5934c0289e7e698847b44e9723cb8b17c8d9afcec"
+      },
+      "config.json": {
+        "bytes": 1141,
+        "sha256": "9e1b67cdbd6d7bed16b97d2eadcc1a504d8fefbe0e8f5423f8d16c2d46319412"
+      },
+      "paired_standalone.csv": {
+        "bytes": 1813,
+        "sha256": "be6d58112b0d30472feaf569a48a96c8c039b7b040048e7ee94f0b16da6ebe80"
+      },
+      "predictions_va_and_sc.csv.gz": {
+        "bytes": 376190,
+        "sha256": "557f8a78c90827fe43051b537892b974a8b23be829369e66a5577a2b38db0556"
+      },
+      "selected_units.csv": {
+        "bytes": 975,
+        "sha256": "47eac78c46439049113b408c4a89ac3827a39b5e711c729cf81bb8bc2fb5ebcd"
+      },
+      "summary_blends.csv": {
+        "bytes": 1318,
+        "sha256": "1d411b9b724d62634d856d0ac63cdbd78e2152add8515c09199f9192aa6d23e9"
+      },
+      "summary_standalone.csv": {
+        "bytes": 639,
+        "sha256": "47c3f62fe004e99752d2ef0b6b238e50c9331adc66cf3f2e2313c1d67e787873"
+      }
+    },
+    "preparation": {
+      "schema_version": 2,
+      "method": "frozen-common-cpgs-bounded-memory-v1",
+      "preparation_receipt": "/home/anna_intercellular_ai/cs224w_notebook_validation_20261208/full_training_capped_run01/preparation_receipts/25ff26f38e6d476d990fb968126d3184.json",
+      "preparation_receipt_sha256": "e4ac97c91ac435e682c08517ce6973a655c749695a86d97445b03db944099ed7",
+      "adapter_sha256": "ca4ba1c413222afc4b8795fb2246c0193c72d8e3eee642fc9bec0e57dd233248",
+      "helper_sha256": "fa4ac9adfb6ab0ffa95dcaf3bff6a5cf5a816a8f68166bc57626a93393bd677d",
+      "source_commit": "6758b83300e6d1497be5f8f714946d21373210ad",
+      "source_inventory_sha256": "3da63286c21464e7f408fdcaed2445052b243c3f4709947e553cc144c4d9eafc",
+      "support_manifest_sha256": "4511850e5c959f0e46ed53bd61d6913d9f8d5fb0bac00a475ecb9f9cfb81f853",
+      "source_files_verified": 259,
+      "atomic_directory_promotion_verified": true,
+      "preserved_phase_and_report_hashes_verified": true,
+      "installed_tool_bytes_verified": true,
+      "actual_google_colab_execution": false
+    },
+    "csv_diagnostic_comparison_count": 1,
+    "replay_receipt_sha256": "22e7d55e72f835aa4367a6402c9bd17559de3b3ef1eedddc010a78fd91c0e234",
+    "all_article_training_grids_retrained": false,
+    "actual_google_colab_or_t4_execution": false
+  },
+  "current_ordinary_cpu_validation": {
+    "receipt": {
+      "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/full_notebook_gpu_20261208/normal_replay_failure/canonical_repair_full_flow_Haswell/execution_receipt.json",
+      "sha256": "401e9606dd96e0625812a174f06f131904384b3e860329ec38309b25ac59cc5c",
+      "bytes": 3486
+    },
+    "source_notebook_sha256": "b22f0c16484db549e317f9278c1ee5a91bf28f6dbb882b5c737cdbd899bbd9b7",
+    "python": "3.13",
+    "cpu_dispatch": "Haswell",
+    "elapsed_seconds": 90.3208413082175,
+    "code_cells_executed": 16,
+    "saved_error_outputs": 0,
+    "full_training_enabled": false,
+    "live_frozen_models": 3,
+    "reference_models": 2,
+    "inline_tables": 6,
+    "inline_figures": 2,
+    "saved_csvs_verified": 35,
+    "csvs_byte_identical": 34,
+    "correlation_scientific_checks": 360,
+    "maximum_diagnostic_difference": 4.440892098500626e-16,
+    "diagnostic_atol": 1e-12,
+    "diagnostic_rtol": 0,
+    "source_and_decision_fields_exact": true,
+    "scientific_tolerance_unchanged": true,
+    "actual_google_colab_execution": false
+  },
+  "tests": {
+    "focused": {
+      "passed": 71,
+      "receipt": {
+        "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/full_notebook_gpu_20261208/normal_replay_failure/replay_portability_tests.xml",
+        "sha256": "7253a5825730ff1bd8b1c26140c039b99b8d1ee46607e41b196019db4daf00d6",
+        "bytes": 11369
+      }
+    },
+    "required_repository_ci": {
+      "command": "python -m pytest -m \"not thirdparty and not needs_data and not gpu\" -q",
+      "passed": 701,
+      "skipped": 1,
+      "deselected": 42,
+      "subtests_passed": 10,
+      "receipt": {
+        "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/full_notebook_gpu_20261208/repo_ci_memory_portable.xml",
+        "sha256": "0163957b1c909a6bee1825043a3a4a967219da0eef03a92cea981579ec0229d3",
+        "bytes": 89609
+      },
+      "summary_log": {
+        "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/full_notebook_gpu_20261208/repo_ci_memory_portable.log",
+        "sha256": "d457bf5506bdc81b3694918e1f0ca54bf613b7e599baf1e9646008be0f017c5f",
+        "bytes": 10285
+      }
+    }
+  },
+  "historical_original_worker_validation": {
+    "notebook_sha256": "969cb811ef03c92cdd7e3915051012d0afc0351f2f6b6d47d85d1ae0954dbc87",
+    "status": "passed",
+    "elapsed_seconds": 3826.438,
+    "receipt": {
+      "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/full_notebook_gpu_20261208/worker_evidence/original_export/evidence/original_run01/execution_evidence.json",
+      "sha256": "a4e38d2c461701cc08b2f48576c6984edf2af7782bb816f7442d6a91e6952119",
+      "bytes": 9785
+    },
+    "scope": "Original uploaded source, before memory-bounded preparation and portable replay integration; not current-source validation."
+  },
+  "historical_preparation_byte_parity": {
+    "comparison_receipt": {
+      "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/full_notebook_gpu_20261208/worker_evidence/capped_prep_run01/output_comparison.json",
+      "sha256": "09de029b5978ee7969a103dc6c1df7ebdf7145c0a98d0c65ae9817bfb630623a",
+      "bytes": 4952
+    },
+    "verification_receipt": {
+      "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/full_notebook_gpu_20261208/worker_evidence/capped_prep_run01/verification_result.json",
+      "sha256": "9e68fe6f8c97887d8db25cfaaf5dd8e52e1790a2d5d4e8bb41b701700c3afc9a",
+      "bytes": 4961
+    },
+    "prepared_input_files_byte_identical": 7,
+    "scope": "Preparation-only capped comparison; parent notebook and concurrent original GPU training were outside that cap; advisory file-cache eviction."
+  },
+  "historical_interrupted_capped_attempt": {
+    "receipt": {
+      "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/full_notebook_gpu_20261208/capped_full_run01_interrupted_export/evidence/capped_full_run01/execution_evidence.json",
+      "sha256": "c549eade7cd3a28c6b37c96c7fb890ac1652b993645830fe63bbe23cd03f581d",
+      "bytes": 14653
+    },
+    "status": "failed",
+    "scope": "Earlier complete-notebook attempt interrupted by OS maintenance; retained as failed evidence and not counted as a pass."
+  },
+  "export_verification": {
+    "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/full_notebook_gpu_20261208/capped_full_run02_success_export_verification.json",
+    "sha256": "a70acc8b23cb8f53f0dff3a8d87f684ffbb222ba36964d32e5e8f914448cebb7",
+    "bytes": 536
+  },
+  "worker_shutdown": {
+    "receipt": {
+      "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/full_notebook_gpu_20261208/capped_full_run02_worker_shutdown.json",
+      "sha256": "60f638823b04c41df5eefc570fbc0377f85f35e3364cc0c86ece7e1034be12fb",
+      "bytes": 1740
+    },
+    "status": "TERMINATED",
+    "confirmed_at_utc": "2026-12-09T08:36:23.190468+00:00",
+    "retained_files_preserved": true,
+    "46_cached_parquet_files_deleted": false
+  },
+  "current_shared_colab": {
+    "url": "https://colab.research.google.com/drive/1F10kL-BeEHLPHIPAJ3gGShxuN_vZcYql",
+    "current_source_upload_verified": false,
+    "current_source_saved_ordinary_execution_verified": false,
+    "full_training_completion_verified": false,
+    "delivery_and_saved_ordinary_run_verification_pending": true,
+    "latest_saved_snapshot_receipt": {
+      "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/full_notebook_gpu_20261208/public_colab_snapshot_20261209T184709Z_92ed77fc/inspection_receipt.json",
+      "bytes": 5231,
+      "sha256": "d1af5d63a08262dd26ac20145848524f53748ffb3c3b4feb47d53c8caa4a0cae"
+    },
+    "inspected_at_utc": "2026-12-09T18:48:22.001333+00:00",
+    "saved_notebook_sha256": "588ff348a16290a31e58585daeeee23ed62525fdbe7bfda9b8b2796dfe0dcacd",
+    "saved_cells": 30,
+    "repair_present_in_saved_source": false,
+    "saved_error_count": 1,
+    "saved_failure": "Regenerated CSV differs: track3_correlations/comparisons.csv",
+    "full_training_checkbox": false,
+    "full_training_cell_executed": false,
+    "scope": "Anonymous inspection of saved snapshot only; no observation of unsaved edits or active runtime."
+  },
+  "limitations": [
+    "This proves one complete t3 seed0/fold0 unit, not every expensive article training grid.",
+    "This is our L4 worker with Python 3.11, not a Google Colab runtime or T4.",
+    "Forty-nine verified read-only inputs were reused; all preprocessing and this GPU unit were fresh.",
+    "The configured 12 GiB cgroup limit was enforced with swap disabled and no OOM events; the kernel recorded a transient peak 315392 bytes above that configured limit.",
+    "Process-tree RSS and GPU memory are sampled; transient peaks may be missed and RSS may double-count shared pages.",
+    "Current shared Colab source and saved outputs still require verification; this receipt does not claim a fresh Google Colab run."
+  ],
+  "reproduction_guides": [
+    {
+      "path": "notebooks/README_ac_final_reproduction_20261208.md",
+      "bytes": 17897,
+      "sha256": "7749932acebbf7051c7cdbf75b7a8dc213ae9bb6402213ad28282400e7733cf8"
+    },
+    {
+      "path": "reports/final/colab_full_training_guide_ac_20261208.md",
+      "bytes": 17140,
+      "sha256": "05a266a569243c10836ecef64e81e88ab9ab48f10761fb60e249998ddf9a22fc"
+    },
+    {
+      "path": "reports/final/reviewer_guide_ac_20261208.md",
+      "bytes": 15008,
+      "sha256": "b6caa009ad7110210e843c0734ab8befaaf0d7f08194c85feed1f66dc9667506"
+    },
+    {
+      "path": "reports/final/drive_delivery_ac_20261208.md",
+      "bytes": 11396,
+      "sha256": "54f3dc0910e0115f1c165cb91a26f5cdc29633edc78277b42c12ab61069dbe0b"
+    }
+  ]
+}

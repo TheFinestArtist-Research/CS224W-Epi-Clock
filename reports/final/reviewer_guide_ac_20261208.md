@@ -13,12 +13,19 @@ subgroup details to a [statistical appendix](../../notebooks/ac_article_statisti
 It is included in the repository notebook and the user's new
 [shared appendix cell](https://colab.research.google.com/drive/1F10kL-BeEHLPHIPAJ3gGShxuN_vZcYql#scrollTo=n23zrykS7BDL).
 Ten article figures now use reader-facing labels; their plotted results and
-the article's limitations are unchanged. The user applied the shared notebook
-updates directly; its saved run is described below.
+the article's limitations are unchanged. The user's earlier saved ordinary run
+is described below; the latest full-training tools still need delivery to Colab.
 
 ## Run the notebook
 
 **There is one notebook to submit:** `ac_final_reproduction_20261208.ipynb`.
+Its current source has **29 cells, including 16 code cells**, is **158,562 bytes**,
+and has SHA-256
+`b22f0c16484db549e317f9278c1ee5a91bf28f6dbb882b5c737cdbd899bbd9b7`.
+It preserves all cell IDs and 25 cell sources from the uploaded notebook,
+including the separate appendix `n23zrykS7BDL`. Four sources changed: the replay
+bootstrap and execution cell, and the full-training introduction and launcher.
+Saved outputs and execution metadata were cleared.
 Run its cells in order: the live comparison and saved-result replay are always
 attempted, with no runner-selection menu. The separately named research archive
 preserves the old audit workflow and is not a second submission notebook.
@@ -28,6 +35,42 @@ or [download its source](../../notebooks/ac_final_reproduction_20261208.ipynb).
 The configured Drive ZIP supplies the reproduction assets without access to the
 private repository. The [Drive delivery guide](drive_delivery_ac_20261208.md)
 records the shared files.
+
+**Current validation:** this exact 29-cell source completed all 16 code cells
+and one full Track 3 seed-0/fold-0 unit on our **NVIDIA L4 / Python 3.11** worker in
+**59.7 minutes**, with no saved errors. All **35 replay CSVs were byte-identical
+on this worker**. The run reused **49 hash-verified inputs through read-only
+mounts**, then performed fresh preparation and GPU training. Seven prepared-input
+and nine unit-output hashes passed. It did not redownload the full raw dataset.
+
+The harness, notebook kernel and descendants shared a configured **12 GiB memory
+limit with swap disabled**; OOM and OOM-kill counters stayed zero. The kernel
+recorded a peak of **12,885,217,280 bytes**, **315,392 bytes above** the configured
+12,884,901,888-byte limit. This is not evidence of memory headroom or a measured
+peak strictly below 12 GiB. The worker was stopped after verified export; its raw
+cache and interrupted files remain preserved. The [validation receipt](colab_validation_ac_20261209.json)
+pins the source, completed run, memory evidence and exported artifacts.
+
+This verifies one complete unit on our worker, **not an actual Google Colab/T4
+full-training run or every research grid**. The latest publicly saved Colab
+snapshot still lacks the replay repair and retains the correlation-audit error;
+full training is OFF and unexecuted. This observation does not cover unsaved
+edits or an active runtime. Current-source delivery and a saved ordinary pass
+remain to be verified. The earlier uploaded source (`969cb811…`) separately
+completed its original L4 run in
+**63.8 minutes**; that historical result is not the current source's runtime.
+
+**Current normal-run checks:** the exact canonical notebook passed its ordinary
+workflow on **Python 3.13 with Haswell CPU dispatch in 90.32 seconds**, with full
+training OFF, three frozen-class fits, two references, six tables and two figures.
+All **35 CSVs were verified**: 34 result CSVs matched exact bytes, and the
+correlation-audit CSV passed all **360 original scientific checks**. Only its two
+recomputed diagnostic columns permit **1e-12 absolute roundoff**, with zero
+relative tolerance; the largest observed difference was **4.44e-16**. Source
+values, row identities, decisions and scientific tolerances remain unchanged.
+The **71 focused tests** and required repository CI subset (**701 passed,
+1 skipped, 42 deselected; 10 subtests passed**) also passed. These are local
+checks, not a current Google Colab execution.
 
 With the verified bundle available, the live comparison fits actual frozen
 GNNClock models with real/rewired edges and MLPClock, plus two simple references.
@@ -60,19 +103,24 @@ execution. A completed seed/fold grid covers only the selected track.
 
 The revised optional cell streams child output, shows bounded selected-unit log
 tails and saves diagnostics outside the training workspace. Setup errors retain
-their phase and available subprocess output. The frozen helper and scientific
-settings are unchanged. **Full training remains unverified end-to-end on Colab.**
+their phase and available subprocess output. The cell embeds a new hash-checked
+v3 launcher and bounded-memory preparation adapter, written to a separate tools
+directory only when full training is enabled. The helper and preparation
+implementation changed; the frozen research sources, settings and article results
+remain unchanged. The [full-training guide](colab_full_training_guide_ac_20261208.md)
+records the exact tool hashes, preparation provenance and verification scope.
 
-Fresh CPU checks of the current revision passed: the normal run reproduced all
+Historical CPU checks of an earlier revision passed: the normal run reproduced all
 35 CSVs in 96.00 seconds; simulated bundle unavailability completed the live
 fallback and correctly reported incomplete reproduction in 14.70 seconds. The
-[revision receipt](reproduction_checks/colab_polish_revision.json) records the evidence. The [user-updated Colab](reproduction_checks/shared_colab_in_place_update.json)
-now has a successful saved ordinary run: all 16 code cells, 35 exact CSVs, six
+[revision receipt](reproduction_checks/colab_polish_revision.json) records the evidence. The [earlier user-updated Colab](reproduction_checks/shared_colab_in_place_update.json)
+has a successful saved ordinary run: all 16 code cells, 35 exact CSVs, six
 tables and two research figures in 148.7 seconds, with full training OFF. An
 initial bundle failure used four inline GCN controls rather than the three
-frozen-class fits; replay recovered on retry. The 29-cell shared variant keeps
+frozen-class fits; replay recovered on retry. That 29-cell shared variant keeps
 the new appendix in a separate cell and the diagnostic helper in its final cell.
-Earlier receipts below remain historical evidence.
+It predates the current embedded full-training tools. All these receipts remain
+unchanged historical evidence.
 
 **The earlier simplified workflow passed three local CPU checks.** The normal run
 used fresh public-data and real Drive downloads and verified all 35 CSVs in
@@ -94,12 +142,13 @@ attempt with the checkbox True and a child exit status of 2; the underlying caus
 is not established. It also predates the current appendix and diagnostic changes.
 The user subsequently reported that all ownership/data/completion markers and
 selected-unit logs were absent. A reset runtime and an early failure cannot be
-distinguished from that report. Full-training completion is not claimed.
+distinguished from that report. That historical Colab attempt does not establish
+full-training completion.
 
 The earlier version's **132.2-second** CUDA run is preserved in its
 [historical saved-run receipt](reproduction_checks/shared_colab_final_success.json).
 The [notebook README](../../notebooks/README_ac_final_reproduction_20261208.md)
-separates the current revision's checks, historical ordinary runs and local failure/retry checks.
+separates current worker validation, historical ordinary runs and local failure/retry checks.
 A completed full training grid on Colab is not claimed.
 
 ## Complete comparisons
@@ -132,13 +181,28 @@ notebook checks download sizes and SHA256 hashes before safe extraction and exec
 The archives contain no raw methylation matrices or model weights; live training
 downloads its public data separately.
 
+The configured Drive ZIP is unchanged: **143,075,437 bytes**, SHA-256
+`6d52f31b8d35cc8a21e9d61192d3330cc9063e005c074b0338ce9bbe19757a0b`.
+It still contains its original v2 launcher. The current notebook supplies v3 and
+the preparation adapter separately as embedded, verified files, so this notebook
+update requires no bundle re-upload or new Drive configuration.
+
+The current notebook separately creates the **49,700-byte** portable replay
+helper in fresh scratch storage using an embedded compressed line-delta. It first
+verifies the original bundled helper SHA-256
+`61b9447c285d95a866f95d9220003be6b02f7c84974fa9a546ac3467fd279de1`
+and then requires the reconstructed helper SHA-256
+`8bd37b674e7a1eb12ca2f5e9556b2319446ba36cf1475089035d8227852b0f98`.
+The original helper, verified ZIP and frozen scientific sources stay unchanged.
+No bundle re-upload or new Drive configuration is needed.
+
 Earlier transport, replay and source-loader evidence remains in the
 [delivery receipt](reproduction_checks/notebook_delivery.json),
 [real-Drive execution receipt](reproduction_checks/actual_drive_execution.json),
 and [local combined-run check](reproduction_checks/claude_review_execution.json).
-The full-training launcher passed 18 focused plan/ownership/resume tests. These
-version-specific records are separate from the current simplified-workflow local
-checks and do not establish a full Colab GPU training campaign.
+The earlier full-training launcher passed 18 focused plan/ownership/resume tests.
+These version-specific records are separate from current worker validation
+and do not establish a full Colab GPU training campaign.
 
 The [article source map](reader_article_tutorial_sources_ac_20261208.json) ties the
 revised text to the original reviewed claims, result sources, figures, tested snippets,
