@@ -1,0 +1,204 @@
+
+===== pooled (15 units): mean, minus enet, wins vs enet =====
+enet_mean_nm_rew 3.260  -0.011 +- 0.009  wins 7/15
+enet_mean_all  3.266  -0.005 +- 0.010  wins 9/15
+enet           3.271  +0.000 +- 0.000  wins 0/15
+enet_mean_nm   3.272  +0.001 +- 0.006  wins 6/15
+enet_mean_real 3.281  +0.010 +- 0.015  wins 9/15
+enet_merged    3.298  +0.027 +- 0.017  wins 6/15
+vnattread_none 4.096  +0.825 +- 0.115  wins 0/15
+vnread_none    4.105  +0.834 +- 0.130  wins 0/15
+vnattread_real 4.184  +0.913 +- 0.153  wins 0/15
+skip           4.199  +0.928 +- 0.113  wins 0/15
+vnattread_rew  4.259  +0.988 +- 0.220  wins 0/15
+vnread_real    4.261  +0.990 +- 0.147  wins 1/15
+vnread_rew     4.263  +0.992 +- 0.170  wins 0/15
+gcn_nm_rew     4.271  +1.000 +- 0.124  wins 0/15
+gcn_rew        4.427  +1.156 +- 0.200  wins 0/15
+gcn_real       4.442  +1.171 +- 0.214  wins 0/15
+m_gcn_none     4.461  +1.190 +- 0.212  wins 0/15
+vn_none        4.464  +1.193 +- 0.256  wins 1/15
+gcn_within_rew 4.519  +1.248 +- 0.239  wins 0/15
+m_gcn_rew      4.555  +1.284 +- 0.140  wins 0/15
+gcn_within     4.589  +1.318 +- 0.215  wins 0/15
+gcn_seqknn     4.619  +1.348 +- 0.195  wins 0/15
+m_gcn_real     4.631  +1.360 +- 0.287  wins 0/15
+gcn_none       4.668  +1.397 +- 0.200  wins 0/15
+gcn_e2g        4.681  +1.410 +- 0.304  wins 0/15
+gcn_nm         4.683  +1.412 +- 0.208  wins 0/15
+vn_real        4.693  +1.422 +- 0.314  wins 0/15
+gcn_all        4.918  +1.647 +- 0.523  wins 0/15
+vnbn_none      5.060  +1.789 +- 0.318  wins 0/15
+gcn_region     5.202  +1.931 +- 0.798  wins 0/15
+vnbn_real      5.258  +1.987 +- 0.484  wins 0/15
+vn_rew         5.297  +2.026 +- 0.403  wins 0/15
+vnbn_rew       5.314  +2.043 +- 0.363  wins 0/15
+gcn_all_rew    5.452  +2.181 +- 0.809  wins 0/15
+gcn_gene       5.774  +2.503 +- 0.878  wins 0/15
+--- pooled: contrasts (negative = first arm better) ---
+vn_real - gcn_real           +0.251 +- 0.259  first better 6/15 units, 1/5 folds (fold se 0.152)
+vn_rew - gcn_rew             +0.870 +- 0.294  first better 5/15 units, 1/5 folds (fold se 0.327)
+vn_none - gcn_none           -0.204 +- 0.247  first better 9/15 units, 4/5 folds (fold se 0.104)
+gcn_real - gcn_rew           +0.015 +- 0.208  first better 7/15 units, 2/5 folds (fold se 0.235)
+gcn_real - gcn_none          -0.226 +- 0.218  first better 9/15 units, 3/5 folds (fold se 0.220)
+vn_real - vn_rew             -0.604 +- 0.424  first better 8/15 units, 3/5 folds (fold se 0.429)
+vn_real - vn_none            +0.229 +- 0.330  first better 5/15 units, 2/5 folds (fold se 0.407)
+vnread_real - vnread_rew     -0.002 +- 0.158  first better 7/15 units, 3/5 folds (fold se 0.179)
+vnread_real - vnread_none    +0.156 +- 0.137  first better 6/15 units, 1/5 folds (fold se 0.139)
+vnread_real - gcn_real       -0.181 +- 0.197  first better 9/15 units, 2/5 folds (fold se 0.200)
+vnread_real - skip           +0.062 +- 0.104  first better 8/15 units, 3/5 folds (fold se 0.079)
+vnread_none - skip           -0.094 +- 0.084  first better 10/15 units, 3/5 folds (fold se 0.105)
+gcn_real - skip              +0.243 +- 0.161  first better 7/15 units, 2/5 folds (fold se 0.186)
+vn_real - skip               +0.494 +- 0.260  first better 3/15 units, 1/5 folds (fold se 0.306)
+vnbn_real - vn_real          +0.565 +- 0.492  first better 7/15 units, 2/5 folds (fold se 0.559)
+vnbn_real - gcn_real         +0.816 +- 0.536  first better 3/15 units, 0/5 folds (fold se 0.565)
+vnbn_real - vnbn_rew         -0.056 +- 0.703  first better 8/15 units, 2/5 folds (fold se 0.999)
+vnbn_real - vnbn_none        +0.199 +- 0.546  first better 9/15 units, 4/5 folds (fold se 0.675)
+vnbn_none - gcn_none         +0.392 +- 0.293  first better 5/15 units, 2/5 folds (fold se 0.340)
+vnattread_real - vnread_real -0.077 +- 0.130  first better 7/15 units, 3/5 folds (fold se 0.133)
+vnattread_real - vnattread_rew -0.075 +- 0.123  first better 7/15 units, 3/5 folds (fold se 0.093)
+vnattread_real - vnattread_none +0.088 +- 0.109  first better 5/15 units, 1/5 folds (fold se 0.100)
+vnattread_real - gcn_real    -0.258 +- 0.152  first better 8/15 units, 4/5 folds (fold se 0.168)
+vnattread_none - skip        -0.102 +- 0.075  first better 11/15 units, 4/5 folds (fold se 0.067)
+gcn_nm - gcn_nm_rew          +0.411 +- 0.217  first better 4/15 units, 1/5 folds (fold se 0.199)
+gcn_nm - gcn_none            +0.015 +- 0.183  first better 7/15 units, 2/5 folds (fold se 0.124)
+gcn_nm - gcn_real            +0.241 +- 0.218  first better 8/15 units, 1/5 folds (fold se 0.244)
+gcn_all - gcn_real           +0.476 +- 0.451  first better 6/15 units, 2/5 folds (fold se 0.345)
+gcn_all - gcn_all_rew        -0.533 +- 0.936  first better 7/15 units, 2/5 folds (fold se 1.104)
+gcn_gene - gcn_none          +1.106 +- 0.858  first better 8/15 units, 2/5 folds (fold se 0.845)
+gcn_e2g - gcn_none           +0.013 +- 0.170  first better 9/15 units, 3/5 folds (fold se 0.219)
+gcn_seqknn - gcn_none        -0.049 +- 0.171  first better 7/15 units, 3/5 folds (fold se 0.132)
+gcn_region - gcn_none        +0.535 +- 0.799  first better 9/15 units, 3/5 folds (fold se 0.826)
+enet_mean_nm - enet          +0.001 +- 0.006  first better 6/15 units, 1/5 folds (fold se 0.006)
+enet_mean_nm - enet_mean_nm_rew +0.012 +- 0.006  first better 6/15 units, 0/5 folds (fold se 0.008)
+enet_mean_real - enet        +0.010 +- 0.015  first better 9/15 units, 1/5 folds (fold se 0.014)
+enet_mean_all - enet_mean_real -0.015 +- 0.011  first better 9/15 units, 4/5 folds (fold se 0.007)
+enet_merged - enet           +0.027 +- 0.017  first better 6/15 units, 1/5 folds (fold se 0.012)
+m_gcn_real - m_gcn_rew       +0.076 +- 0.275  first better 11/15 units, 3/5 folds (fold se 0.366)
+m_gcn_real - m_gcn_none      +0.170 +- 0.323  first better 9/15 units, 2/5 folds (fold se 0.387)
+m_gcn_real - gcn_real        +0.189 +- 0.236  first better 6/15 units, 4/5 folds (fold se 0.293)
+m_gcn_none - gcn_none        -0.207 +- 0.277  first better 9/15 units, 4/5 folds (fold se 0.265)
+gcn_within - gcn_within_rew  +0.070 +- 0.269  first better 8/15 units, 3/5 folds (fold se 0.217)
+gcn_within - gcn_none        -0.079 +- 0.249  first better 6/15 units, 3/5 folds (fold se 0.221)
+gcn_within - gcn_real        +0.147 +- 0.267  first better 6/15 units, 2/5 folds (fold se 0.282)
+
+===== cohort_mean (15 units): mean, minus enet, wins vs enet =====
+enet_mean_nm_rew 3.446  -0.011 +- 0.010  wins 7/15
+enet_mean_all  3.451  -0.006 +- 0.011  wins 7/15
+enet           3.457  +0.000 +- 0.000  wins 0/15
+enet_mean_real 3.458  +0.001 +- 0.012  wins 7/15
+enet_mean_nm   3.463  +0.006 +- 0.005  wins 4/15
+enet_merged    3.495  +0.038 +- 0.022  wins 5/15
+vnattread_none 4.265  +0.808 +- 0.110  wins 0/15
+vnread_none    4.328  +0.871 +- 0.122  wins 0/15
+skip           4.426  +0.968 +- 0.136  wins 1/15
+vnattread_rew  4.450  +0.993 +- 0.189  wins 1/15
+vnattread_real 4.470  +1.012 +- 0.164  wins 1/15
+gcn_nm_rew     4.497  +1.040 +- 0.118  wins 0/15
+vnread_real    4.522  +1.064 +- 0.127  wins 0/15
+vnread_rew     4.559  +1.101 +- 0.180  wins 1/15
+m_gcn_none     4.605  +1.148 +- 0.156  wins 0/15
+gcn_rew        4.624  +1.167 +- 0.180  wins 0/15
+gcn_real       4.640  +1.183 +- 0.194  wins 0/15
+vn_none        4.684  +1.227 +- 0.274  wins 1/15
+m_gcn_rew      4.719  +1.262 +- 0.161  wins 0/15
+gcn_within_rew 4.778  +1.321 +- 0.241  wins 0/15
+gcn_seqknn     4.803  +1.346 +- 0.187  wins 0/15
+gcn_within     4.819  +1.362 +- 0.206  wins 0/15
+m_gcn_real     4.859  +1.402 +- 0.287  wins 0/15
+gcn_e2g        4.863  +1.405 +- 0.287  wins 0/15
+gcn_nm         4.876  +1.419 +- 0.143  wins 0/15
+gcn_none       4.916  +1.459 +- 0.191  wins 0/15
+vn_real        4.959  +1.502 +- 0.321  wins 0/15
+gcn_all        5.263  +1.806 +- 0.567  wins 0/15
+vn_rew         5.324  +1.867 +- 0.359  wins 0/15
+vnbn_rew       5.391  +1.934 +- 0.324  wins 0/15
+vnbn_none      5.503  +2.046 +- 0.331  wins 0/15
+vnbn_real      5.556  +2.099 +- 0.498  wins 0/15
+gcn_region     5.803  +2.346 +- 1.129  wins 1/15
+gcn_gene       5.933  +2.475 +- 0.847  wins 0/15
+gcn_all_rew    6.061  +2.604 +- 1.125  wins 0/15
+--- cohort_mean: contrasts (negative = first arm better) ---
+vn_real - gcn_real           +0.319 +- 0.242  first better 5/15 units, 1/5 folds (fold se 0.161)
+vn_rew - gcn_rew             +0.700 +- 0.278  first better 5/15 units, 1/5 folds (fold se 0.305)
+vn_none - gcn_none           -0.232 +- 0.284  first better 7/15 units, 5/5 folds (fold se 0.082)
+gcn_real - gcn_rew           +0.016 +- 0.185  first better 8/15 units, 2/5 folds (fold se 0.219)
+gcn_real - gcn_none          -0.276 +- 0.199  first better 10/15 units, 4/5 folds (fold se 0.179)
+vn_real - vn_rew             -0.365 +- 0.393  first better 8/15 units, 2/5 folds (fold se 0.346)
+vn_real - vn_none            +0.275 +- 0.328  first better 5/15 units, 2/5 folds (fold se 0.368)
+vnread_real - vnread_rew     -0.037 +- 0.159  first better 6/15 units, 3/5 folds (fold se 0.180)
+vnread_real - vnread_none    +0.193 +- 0.135  first better 5/15 units, 0/5 folds (fold se 0.052)
+vnread_real - gcn_real       -0.118 +- 0.179  first better 8/15 units, 3/5 folds (fold se 0.212)
+vnread_real - skip           +0.096 +- 0.111  first better 7/15 units, 2/5 folds (fold se 0.069)
+vnread_none - skip           -0.097 +- 0.078  first better 10/15 units, 3/5 folds (fold se 0.076)
+gcn_real - skip              +0.214 +- 0.150  first better 6/15 units, 2/5 folds (fold se 0.191)
+vn_real - skip               +0.533 +- 0.291  first better 2/15 units, 1/5 folds (fold se 0.301)
+vnbn_real - vn_real          +0.597 +- 0.487  first better 6/15 units, 2/5 folds (fold se 0.591)
+vnbn_real - gcn_real         +0.916 +- 0.533  first better 4/15 units, 1/5 folds (fold se 0.596)
+vnbn_real - vnbn_rew         +0.165 +- 0.712  first better 8/15 units, 2/5 folds (fold se 1.009)
+vnbn_real - vnbn_none        +0.053 +- 0.565  first better 10/15 units, 4/5 folds (fold se 0.724)
+vnbn_none - gcn_none         +0.587 +- 0.318  first better 5/15 units, 2/5 folds (fold se 0.355)
+vnattread_real - vnread_real -0.052 +- 0.143  first better 8/15 units, 2/5 folds (fold se 0.117)
+vnattread_real - vnattread_rew +0.020 +- 0.077  first better 6/15 units, 3/5 folds (fold se 0.051)
+vnattread_real - vnattread_none +0.204 +- 0.109  first better 3/15 units, 1/5 folds (fold se 0.124)
+vnattread_real - gcn_real    -0.170 +- 0.144  first better 8/15 units, 3/5 folds (fold se 0.193)
+vnattread_none - skip        -0.160 +- 0.078  first better 11/15 units, 4/5 folds (fold se 0.089)
+gcn_nm - gcn_nm_rew          +0.379 +- 0.149  first better 4/15 units, 1/5 folds (fold se 0.152)
+gcn_nm - gcn_none            -0.040 +- 0.158  first better 7/15 units, 3/5 folds (fold se 0.117)
+gcn_nm - gcn_real            +0.236 +- 0.141  first better 4/15 units, 1/5 folds (fold se 0.152)
+gcn_all - gcn_real           +0.623 +- 0.476  first better 6/15 units, 1/5 folds (fold se 0.400)
+gcn_all - gcn_all_rew        -0.798 +- 1.248  first better 9/15 units, 2/5 folds (fold se 1.423)
+gcn_gene - gcn_none          +1.017 +- 0.816  first better 8/15 units, 2/5 folds (fold se 0.775)
+gcn_e2g - gcn_none           -0.053 +- 0.197  first better 9/15 units, 2/5 folds (fold se 0.219)
+gcn_seqknn - gcn_none        -0.113 +- 0.186  first better 6/15 units, 3/5 folds (fold se 0.172)
+gcn_region - gcn_none        +0.887 +- 1.112  first better 7/15 units, 3/5 folds (fold se 1.160)
+enet_mean_nm - enet          +0.006 +- 0.005  first better 4/15 units, 1/5 folds (fold se 0.004)
+enet_mean_nm - enet_mean_nm_rew +0.017 +- 0.008  first better 5/15 units, 0/5 folds (fold se 0.009)
+enet_mean_real - enet        +0.001 +- 0.012  first better 7/15 units, 1/5 folds (fold se 0.013)
+enet_mean_all - enet_mean_real -0.007 +- 0.009  first better 9/15 units, 3/5 folds (fold se 0.006)
+enet_merged - enet           +0.038 +- 0.022  first better 5/15 units, 1/5 folds (fold se 0.018)
+m_gcn_real - m_gcn_rew       +0.140 +- 0.263  first better 8/15 units, 3/5 folds (fold se 0.334)
+m_gcn_real - m_gcn_none      +0.254 +- 0.261  first better 7/15 units, 3/5 folds (fold se 0.292)
+m_gcn_real - gcn_real        +0.219 +- 0.249  first better 7/15 units, 3/5 folds (fold se 0.289)
+m_gcn_none - gcn_none        -0.311 +- 0.248  first better 7/15 units, 4/5 folds (fold se 0.172)
+gcn_within - gcn_within_rew  +0.041 +- 0.284  first better 7/15 units, 3/5 folds (fold se 0.219)
+gcn_within - gcn_none        -0.097 +- 0.267  first better 6/15 units, 4/5 folds (fold se 0.165)
+gcn_within - gcn_real        +0.179 +- 0.246  first better 5/15 units, 2/5 folds (fold se 0.255)
+
+mean best epoch / epochs run / oracle pooled:
+                  best_epoch  epochs_run  oracle_pooled    sec
+arm                                                           
+enet_mean_all            NaN         NaN            NaN   6.17
+enet_mean_nm             NaN         NaN            NaN   5.87
+enet_mean_nm_rew         NaN         NaN            NaN   6.21
+enet_mean_real           NaN         NaN            NaN   5.60
+enet_merged              NaN         NaN            NaN   2.35
+gcn_all                40.73       61.73           3.97  75.07
+gcn_all_rew            45.20       66.20           4.18  80.53
+gcn_e2g                57.13       78.13           3.83  17.27
+gcn_gene               44.93       65.93           4.45  20.13
+gcn_nm                 44.93       65.93           4.01  46.75
+gcn_nm_rew             48.27       69.27           3.86  49.06
+gcn_none               46.53       67.53           3.93  14.43
+gcn_real               41.93       62.93           3.96  47.77
+gcn_region             43.73       64.73           4.29  14.95
+gcn_rew                44.87       65.87           3.89  50.09
+gcn_seqknn             42.00       63.00           4.01  40.03
+gcn_within             47.47       68.47           3.91  45.73
+gcn_within_rew         44.67       65.67           3.90  44.07
+m_gcn_none             49.73       70.73           3.83  12.00
+m_gcn_real             48.60       69.60           3.77  44.27
+m_gcn_rew              40.13       61.13           3.80  38.81
+skip                   26.80       47.80           3.83   1.19
+vn_none                52.47       73.47           3.88  16.81
+vn_real                44.13       65.13           4.05  50.55
+vn_rew                 47.20       68.20           3.97  52.77
+vnattread_none         24.20       45.20           3.77  11.81
+vnattread_real         27.53       48.53           3.79  39.16
+vnattread_rew          23.73       44.73           3.82  36.25
+vnbn_none              56.07       77.07           4.04  17.73
+vnbn_real              45.87       66.87           4.10  51.65
+vnbn_rew               48.87       69.87           4.27  54.05
+vnread_none            23.33       44.33           3.80  10.15
+vnread_real            22.73       43.73           3.78  33.93
+vnread_rew             25.40       46.40           3.81  35.91
