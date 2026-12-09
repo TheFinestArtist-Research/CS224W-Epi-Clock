@@ -16,7 +16,7 @@ def summarize(run):
     if manifest['units']!=15:
         raise RuntimeError('Summary requires the registered 3-seed by 5-unit design')
     files=['cpu_results.json','ri15_results.json','neural_results.json','graph_results.json',
-           'ri21_results.json','ri01_results.json','ri18b_results.json','ri07b_results.json','ri16_results.json']
+           'ri21_results.json','ri01_results.json','ri18b_results.json','ri07b_results.json','ri16_results.json','ri01b_results.json']
     grouped={}
     nscore={}
     for u in range(15):
@@ -79,6 +79,7 @@ def summarize(run):
       'Original EN means the integrated top-2000 mean-imputed-screen preparation reference with its historical random inner CV. Support models use its exact nonzero support. RI-21 pooled2000 uses pairwise-complete screening and cached float32 fitting targets; it is not necessarily the same panel as the original EN. The all-unit panel audit found 1993-2000 common CpGs. Pooled-panel comparisons include screening and learner changes. New extended/weighted EN results are separate references with a larger search budget.', '',
       'Graph rows, when complete, cover a one-layer width-16 GCN and its real/rewired/ER/empty controls, not all graph architectures. RI-19 is a pairwise-loss ablation, not a complete MAPLE reproduction. Histogram boosting is a proxy, distinct from actual LightGBM. RI-18B has a separate registration and unequal parameter counts.']
     lines+=['','RI-07B is a post-hoc development ensemble extension. All 15 parent prediction exports existed at its registration; earlier partial component outcomes and the CPU summary had been inspected. Mixture rules were recorded before their combination metrics were read. ri07b_registration_audit.json records that timing. It is not a prospective or independent confirmation study.']
+    lines+=['', 'RI01/RI06 retain the registered 5000-iteration, tol=1e-4 fits, including capped candidates. ri01_replay_audits.json reports selected-candidate caps for completed units; completion does not assert convergence. RI01B separately refines the fixed selected configuration at tol=1e-6 for at most twenty 5000-iteration blocks, with no fresh validation search. Its result rows explicitly record convergence; a capped result is not claimed converged.', '', 'RI16 validation fields are means of separate out-of-fit rotation validation metrics, not validation of the final five-rotation ensemble. Scoring group 1 is excluded from every rotation fitting set.']
     if fallbacks:
         lines+=['','## Validation fallback checks','',
           'Every validation-selected blend includes neural weight 0. All listed blends were nonworse than the original EN on validation in all 15 units. The development scoring set can still be worse; selecting a weight on validation does not guarantee a nonnegative improvement on a different cohort sample.', '',
