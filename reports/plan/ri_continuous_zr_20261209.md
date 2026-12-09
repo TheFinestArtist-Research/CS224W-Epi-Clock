@@ -37,3 +37,13 @@ Use the full personal Python path above rather than an arbitrary `python`. Start
 ## Current limitations and follow-up
 
 The first queue does not yet run GNN or RI-21 stable feature selection. Run those as separate, frozen follow-up queues; do not relabel this non-graph study as evidence for graph benefit. Add input and dependency hashes to a supplemental provenance file. Check full repository test failures before changing any team source. Preserve all original benchmark/test outcomes and approved protocol files.
+
+## Updated orchestration and recovery
+
+Use scripts/supervise_ri_zr.ps1 from the isolated checkout to supervise the main neural queue, graph queue, CPU references, scorer, RI-21, two disjoint RI-15 LightGBM shards and the finite lookahead preparation producer. The producer exits after all 15 caches exist; the supervisor does not restart completed preparation. Live supervisor identity is recorded in supervisor.lock, and successful temporary system-wake activation is recorded in wake_request.json. Verify the recorded process command before removing any stale lock. A live supervisor must not be started twice.
+
+The supervisor keeps CPU boosting at BelowNormal priority so it can coexist with CUDA launch work. No permanent Windows power-plan change is made. All workers share the same STOP file. The producer publishes immutable prepared.pt inputs atomically without replacing existing caches. Main-runner source migrations v2/v3 are recorded in separate JSON files; both are recovery/scheduling changes, preserving the registered scientific configuration. Do not change the manifest to bypass an unexpected configuration mismatch.
+
+Actual LightGBM is scripts/ri15_lightgbm_zr.py, with --shards 2 --shard-index 0 or 1, supervised separately. It is distinct from the earlier histogram-boosting proxy. Each worker saves complete 25-tree blocks with current/best model text and counters in atomic last.pt files; exact blockwise recovery was tested. Graph and RI-21 recovery commands are unchanged. scripts/ri_status_zr.py --run <run-root> writes progress.json, using real process state and completion markers. Its initial-queue ETA is wall time only and excludes ongoing graph, RI-21 and CPU work.
+
+scripts/ri_verify_artifacts_zr.py audits all prepared inputs and exports fitting-only preprocessing parameters. scripts/ri_replay_audit_zr.py independently replays completed neural candidate choices, blends, predictions and metrics. Both operate only on the registered internal development roles and excluded outer-fold identities.
