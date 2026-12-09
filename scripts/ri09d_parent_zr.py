@@ -200,7 +200,7 @@ def main():
     cohorts,donors=study_groups(samples),donor_ids(samples)
     configured=False
     while not (run/'STOP').exists():
-        ready=not args.wait_for_ri16 or all((run/f's{u//5}_f{u%5}'/'ri16_results.json').exists() for u in range(15))
+        ready=not args.wait_for_ri16 or all((run/f's{u//5}_f{u%5}'/'ri16_results.json').exists() for u in range(15) if u%args.shards==args.shard_index)
         if ready:
             if not configured:
                 torch.cuda.set_per_process_memory_fraction(.24)
