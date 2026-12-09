@@ -1,24 +1,27 @@
 # Share the reproduction bundle through Google Drive
 
-Submit **one Colab notebook**, `ac_final_reproduction_20261208.ipynb`. Its quick,
-replay and full-training modes are options inside that notebook. Graders do not
-need access to the private GitHub repository when the notebook and its curated
-reproduction bundle are shared separately.
+Submit **one Colab notebook**, `ac_final_reproduction_20261208.ipynb`. Running its
+cells attempts both the live public-data comparison and saved-result replay;
+there is no runner-selection menu. The only form control is
+`START_FULL_TRAINING=False` in the final cell. It prints **OFF** unless checked.
+Grader access to the shared notebook and curated ZIP does not require private
+GitHub repository access or a personal Drive mount.
 
-The [shared submission notebook](https://colab.research.google.com/drive/1mZN7dQrcYTFulIE5WSgTJLtsVahThw7I)
-is anonymously readable. All 16 executable cell sources match the final repository notebook.
-Its saved CUDA run completed all 16 code cells, both small-data references and all
-35 exact CSV comparisons in 132.2 seconds after runtime imports, with six research
-tables and two regenerated figures displayed. The [final saved-run receipt](reproduction_checks/shared_colab_final_success.json)
-records the completed check. Anna applied and ran the final notebook; this session
-verified its saved contents through anonymous read-only access.
+The [shared notebook](https://colab.research.google.com/drive/1mZN7dQrcYTFulIE5WSgTJLtsVahThw7I)
+was verified as anonymously readable. Its **previous version** has a saved CUDA
+run of all 16 code cells, three neural fits, two references and all 35 exact CSV
+comparisons in 132.2 seconds after runtime imports, with six research tables and
+two regenerated figures displayed. The [saved-run receipt](reproduction_checks/shared_colab_final_success.json)
+pins that earlier source and output. The new single-checkbox, download-fallback
+and replay-retry workflow has now passed three fresh local CPU checks; a new
+Google Colab run remains pending.
 
 ## Files to share
 
 Anna has uploaded the [verified reproduction ZIP](https://drive.google.com/file/d/1zKw2WSNLutovp6ITyw9vd9I5ZOJKbVAt/view?usp=sharing)
 to the [CS224W Drive folder](https://drive.google.com/drive/folders/1N9DIMCUoH3uA60uOFzA8lRN20FoDgfa7?usp=sharing).
 That file URL is already configured in the notebook. Its anonymous download and
-complete local run passed in 83.46 seconds. The steps below describe the arrangement
+complete local run passed in 83.46 seconds for an earlier notebook version. The steps below describe the arrangement
 and how to replace the hosting location if needed; they are not remaining upload work.
 
 1. [Download the reproduction ZIP](https://github.com/TheFinestArtist-Research/CS224W-Epi-Clock/releases/download/ac-final-reproduction-20261208/cs224w_reproduction_bundle_20261208.zip) from the existing private release. This download requires Anna's repository access; the later Drive download will not.
@@ -39,22 +42,40 @@ The ZIP contains only these six files:
 | `README.txt` | Brief use instructions. |
 
 This is a curated reproduction package, not the complete repository. It contains
-no raw methylation matrices or model weights. Quick and full training download
+no raw methylation matrices or model weights. Live fitting and full training download
 their public data separately. Keep the ZIP unchanged: the notebook checks the
 outer ZIP and each member against fixed hashes before using them.
 
-## Final access check
+## Download failure and verification status
 
-The final shared notebook now has a completed run: the configured ZIP downloaded,
-the three neural models and two references completed, and the replay produced
-35 matching CSVs. The public file is anonymously readable and its saved cell
-executable sources match the current notebook exactly. This verifies the requested
-submission path; optional full-grid research training is a separate workflow.
+If the Drive download is unavailable, the notebook visibly labels a live fallback:
+four existing inline GCN models with real, rewired, random and empty edges, plus
+two simple references. That is separate from the imported frozen-class comparison.
+The replay step retries the download; a later successful download can complete the
+35 CSV checks. Continued unavailability is explicitly **INCOMPLETE, 0 CSVs
+verified**, even if the live fits succeeded. Changed pins, invalid archives and
+audit failures remain hard errors.
 
-The private GitHub release remains available as a fallback for repository members.
-Anna performed the Drive upload and sharing. This session has no connected Drive
-write tool; it verified the resulting public file through the notebook's normal
-download path without account credentials.
+With verified assets available, the regular path uses the actual frozen real-graph
+and rewired GNNClock models and MLPClock, plus the same two references. Full research
+training is separate and stays OFF unless the final checkbox is checked. Its default
+is Track 3 tuning, seed 0, fold 0; advanced track, seed/fold and working-directory
+settings are code constants, without additional form widgets.
 
-A later local appendix edit changes one relative archive link to plain code text.
-It changes no executable cell and requires no rerun of the saved Colab.
+The [current local receipt](reproduction_checks/notebook_simple_flow.json) records
+three passing checks of the final source: normal fresh public-data and Drive
+downloads with all 35 CSVs exact in 93.20 seconds; injected persistent unavailability
+with the expected INCOMPLETE/0-CSV outcome in 17.32 seconds; and an injected initial
+failure followed by a real Drive retry with all 35 CSVs exact in 89.53 seconds.
+Only the injected-failure tests reused the hash-verified public-data cache. Twenty
+focused download checks also passed, and full research training stayed OFF.
+
+The earlier saved Colab run remains evidence for the previous version. The
+[notebook README](../../notebooks/README_ac_final_reproduction_20261208.md) distinguishes
+that history from the current local checks. A saved Google Colab run of the
+simplified workflow is still pending.
+
+The private GitHub release remains available to repository members. Anna performed
+the original Drive upload and sharing; the recorded download checks used the
+notebook's normal path without account credentials. Keep the shared ZIP bytes
+unchanged when updating the notebook.

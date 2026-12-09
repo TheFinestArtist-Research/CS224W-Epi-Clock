@@ -1,0 +1,322 @@
+{
+  "checked_at_utc": "2026-12-09T01:34:10.756922+00:00",
+  "notebook_path": "notebooks/ac_final_reproduction_20261208.ipynb",
+  "notebook_sha256": "e841f2873df23d339604587ec1321ebc909e5cc8b6c13873ad68b217a56755e3",
+  "status": "passed_three_fresh_local_cpu_scenarios",
+  "actual_google_colab_execution": false,
+  "google_colab_status": "Updated notebook still needs an actual saved Google Colab run.",
+  "previous_google_colab_receipt": "reports/final/reproduction_checks/shared_colab_final_success.json",
+  "previous_google_colab_receipt_sha256": "eae95e61647da915a8fa24bf6ddc9263e7a51b30573f8f5e8f7b393170eb2c81",
+  "contract": {
+    "mode_selector_removed": true,
+    "live_comparison_always_runs": true,
+    "saved_result_replay_always_attempted": true,
+    "only_form_control": "START_FULL_TRAINING",
+    "full_training_default": false,
+    "full_training_cell_is_last": true,
+    "research_results_or_source_packages_changed": false
+  },
+  "controller_path": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_simple_flow_20261208/run_simple_flow.py",
+  "controller_sha256": "9f9074f6c896aee468b033ee63ea166dab5aabf767e8bafe4d0dca9b423ad338",
+  "download_classification_checks": {
+    "status": "passed_focused_download_fallback_checks",
+    "notebook": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/notebooks/ac_final_reproduction_20261208.ipynb",
+    "notebook_sha256": "e841f2873df23d339604587ec1321ebc909e5cc8b6c13873ad68b217a56755e3",
+    "script": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_simple_flow_20261208/check_download_fallback.py",
+    "script_sha256": "f3abc028a7ce6910212c00e79693de92f29dc46a9605a91b7f7fa0144ec2b045",
+    "bootstrap_source_sha256": "daa41f63add953af24acc0fe687dbae3608295f6af3e175c533d0b051312ba3d",
+    "gdown_version": "6.5.2",
+    "gdown_download_source": "/tmp/cs224w_drive_transport_deps_20261208/gdown/download.py",
+    "gdown_download_source_sha256": "7e30546dadd9eadcc9bf58b05805f61796db0b26563ea7ee3278be9e893a4ac8",
+    "network_requests": 0,
+    "training_started": false,
+    "cases_passed": 20,
+    "cases": [
+      {
+        "case": "complete_verified_download",
+        "status": "passed",
+        "outcome": "verified_download"
+      },
+      {
+        "case": "gdown_real_stream_early_eof",
+        "status": "passed",
+        "outcome": "BundleUnavailableError"
+      },
+      {
+        "case": "gdown_real_stream_zero_bytes",
+        "status": "passed",
+        "outcome": "BundleUnavailableError"
+      },
+      {
+        "case": "gdown_real_stream_chunked_interruption",
+        "status": "passed",
+        "outcome": "BundleUnavailableError"
+      },
+      {
+        "case": "gdown_real_stream_announced_overrun_stays_hard",
+        "status": "passed",
+        "outcome": "DownloadError"
+      },
+      {
+        "case": "different_announced_size_stays_hard",
+        "status": "passed",
+        "outcome": "DownloadError"
+      },
+      {
+        "case": "missing_announced_size_stays_hard",
+        "status": "passed",
+        "outcome": "DownloadError"
+      },
+      {
+        "case": "inconsistent_received_count_stays_hard",
+        "status": "passed",
+        "outcome": "DownloadError"
+      },
+      {
+        "case": "non_incomplete_count_stays_hard",
+        "status": "passed",
+        "outcome": "DownloadError"
+      },
+      {
+        "case": "generic_download_error_stays_hard",
+        "status": "passed",
+        "outcome": "DownloadError"
+      },
+      {
+        "case": "malformed_incomplete_message_stays_hard",
+        "status": "passed",
+        "outcome": "DownloadError"
+      },
+      {
+        "case": "tls_failure_stays_hard",
+        "status": "passed",
+        "outcome": "SSLError"
+      },
+      {
+        "case": "disk_failure_stays_hard",
+        "status": "passed",
+        "outcome": "OSError"
+      },
+      {
+        "case": "timeout_is_unavailable",
+        "status": "passed",
+        "outcome": "BundleUnavailableError"
+      },
+      {
+        "case": "drive_access_is_unavailable",
+        "status": "passed",
+        "outcome": "BundleUnavailableError"
+      },
+      {
+        "case": "http_403_is_unavailable",
+        "status": "passed",
+        "outcome": "BundleUnavailableError"
+      },
+      {
+        "case": "unexpected_http_400_stays_hard",
+        "status": "passed",
+        "outcome": "HTTPError"
+      },
+      {
+        "case": "complete_wrong_hash_stays_hard",
+        "status": "passed",
+        "outcome": "ValueError"
+      },
+      {
+        "case": "complete_short_response_stays_hard",
+        "status": "passed",
+        "outcome": "ValueError"
+      },
+      {
+        "case": "bounded_writer_overrun_stays_hard",
+        "status": "passed",
+        "outcome": "ValueError"
+      }
+    ],
+    "scope": "Actual notebook function and pinned gdown stream reader; synthetic response bytes exercise interrupted transfers while malformed, TLS and integrity failures remain hard."
+  },
+  "download_classification_checks_sha256": "e72d302f1e3514997c282e6dd0fa4efd707b491bcbbfd619df6e89eee638e905",
+  "scenarios": [
+    {
+      "scenario": "real",
+      "notebook": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/notebooks/ac_final_reproduction_20261208.ipynb",
+      "notebook_sha256": "e841f2873df23d339604587ec1321ebc909e5cc8b6c13873ad68b217a56755e3",
+      "execution_directory": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_simple_flow_20261208/real2_retry",
+      "dependency_paths": [
+        "/tmp/cs224w_drive_transport_deps_20261208",
+        "/tmp/cs224w_jupyter_layer_20261208/packages"
+      ],
+      "cached_public": "/tmp/cs224w_teaching_1mht7cwh/public_data",
+      "delivered_code_cells": 16,
+      "full_research_training_requested": false,
+      "actual_google_colab_execution": false,
+      "network_client_replaced": false,
+      "source_notebook_modified": false,
+      "status": "passed_fresh_cpu_simple_flow_real",
+      "versions": {
+        "gdown": "6.5.2",
+        "torch": "2.14.1+cpu",
+        "torch-geometric": "2.8.0.post1",
+        "numpy": "2.4.6",
+        "pandas": "2.3.3",
+        "scipy": "1.17.1",
+        "scikit-learn": "1.7.2",
+        "pyarrow": "25.0.1",
+        "networkx": "3.6.1",
+        "nbformat": "5.11.1",
+        "nbclient": "0.11.0",
+        "ipykernel": "7.4.0"
+      },
+      "elapsed_seconds": 93.20172684686258,
+      "notebook_unchanged": true,
+      "actual_drive_network_transfer_verified": true,
+      "all_35_csvs_identical": true,
+      "all_live_models_fitted": true,
+      "bundle_integrity_failure_remains_hard": true,
+      "downloaded_bundle_bytes": 143075437,
+      "downloaded_bundle_sha256": "6d52f31b8d35cc8a21e9d61192d3330cc9063e005c074b0338ce9bbe19757a0b",
+      "drive_download_manifest": "/tmp/cs224w_teaching_86vmtepe/drive_bundle_eg41yno6/manifest.json",
+      "gpu_used": false,
+      "live_model_classes": {
+        "GNNClock (real)": "GNNClock",
+        "GNNClock (rewired)": "GNNClock",
+        "MLPClock": "MLPClock"
+      },
+      "live_model_count": 3,
+      "model_backend": "frozen",
+      "public_data_hashes_verified": true,
+      "reference_count": 2,
+      "replay_audit_failure_remains_hard": true,
+      "replay_receipt": "/tmp/cs224w_teaching_86vmtepe/review_replay_i_l8pvna/saved_research_replay_1796779977686905896/execution_receipt.json",
+      "run_status": "complete",
+      "saved_replay_csv_comparisons": 35,
+      "saved_replay_status": "passed",
+      "teaching_root": "/tmp/cs224w_teaching_86vmtepe",
+      "kernel_shutdown": true,
+      "receipt_path": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_simple_flow_20261208/real2_retry/execution_receipt.json",
+      "receipt_sha256": "ddeece0ebc9e59f73dcd2b98fec8fcfbdb1feb3113e8060e313cbadfd640ff9a",
+      "executed_notebook_sha256": "cd604b6d86d409a8cfe5804db3326bc015e5a1bf8565b28b25f267451b4ecd2b",
+      "public_input_transport": "Fresh public Hugging Face and Drive downloads; no network replacement."
+    },
+    {
+      "scenario": "persistent",
+      "notebook": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/notebooks/ac_final_reproduction_20261208.ipynb",
+      "notebook_sha256": "e841f2873df23d339604587ec1321ebc909e5cc8b6c13873ad68b217a56755e3",
+      "execution_directory": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_simple_flow_20261208/persistent2_retry",
+      "dependency_paths": [
+        "/tmp/cs224w_drive_transport_deps_20261208",
+        "/tmp/cs224w_jupyter_layer_20261208/packages"
+      ],
+      "cached_public": "/tmp/cs224w_teaching_1mht7cwh/public_data",
+      "delivered_code_cells": 16,
+      "full_research_training_requested": false,
+      "actual_google_colab_execution": false,
+      "network_client_replaced": true,
+      "source_notebook_modified": false,
+      "status": "passed_fresh_cpu_simple_flow_persistent",
+      "versions": {
+        "gdown": "6.5.2",
+        "torch": "2.14.1+cpu",
+        "torch-geometric": "2.8.0.post1",
+        "numpy": "2.4.6",
+        "pandas": "2.3.3",
+        "scipy": "1.17.1",
+        "scikit-learn": "1.7.2",
+        "pyarrow": "25.0.1",
+        "networkx": "3.6.1",
+        "nbformat": "5.11.1",
+        "nbclient": "0.11.0",
+        "ipykernel": "7.4.0"
+      },
+      "elapsed_seconds": 17.321065286174417,
+      "notebook_unchanged": true,
+      "actual_drive_network_transfer_verified": false,
+      "all_35_csvs_identical": false,
+      "all_live_models_fitted": true,
+      "bundle_integrity_failure_remains_hard": true,
+      "gpu_used": false,
+      "live_model_classes": {
+        "ER": "TeachingGCN",
+        "empty": "TeachingGCN",
+        "real": "TeachingGCN",
+        "rewired": "TeachingGCN"
+      },
+      "live_model_count": 4,
+      "model_backend": "inline",
+      "public_data_hashes_verified": true,
+      "reference_count": 2,
+      "replay_audit_failure_remains_hard": true,
+      "run_status": "incomplete_bundle_unavailable",
+      "saved_replay_csv_comparisons": 0,
+      "saved_replay_status": "unavailable",
+      "teaching_root": "/tmp/cs224w_teaching_tnwmz_i_",
+      "kernel_shutdown": true,
+      "receipt_path": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_simple_flow_20261208/persistent2_retry/execution_receipt.json",
+      "receipt_sha256": "8a8c3895b4cd4ebc567851fd0ac5d160d7f4d4c43240320467538df5cb289d9c",
+      "executed_notebook_sha256": "abb6daa417bd1be98ca2d675ccf0352249d885ff5054839930dec8a6305548ad",
+      "public_input_transport": "Injected Drive transport failure; hash-verified public-data cache. Transient recovery uses a real second Drive download."
+    },
+    {
+      "scenario": "transient",
+      "notebook": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/notebooks/ac_final_reproduction_20261208.ipynb",
+      "notebook_sha256": "e841f2873df23d339604587ec1321ebc909e5cc8b6c13873ad68b217a56755e3",
+      "execution_directory": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_simple_flow_20261208/transient2_retry",
+      "dependency_paths": [
+        "/tmp/cs224w_drive_transport_deps_20261208",
+        "/tmp/cs224w_jupyter_layer_20261208/packages"
+      ],
+      "cached_public": "/tmp/cs224w_teaching_1mht7cwh/public_data",
+      "delivered_code_cells": 16,
+      "full_research_training_requested": false,
+      "actual_google_colab_execution": false,
+      "network_client_replaced": true,
+      "source_notebook_modified": false,
+      "status": "passed_fresh_cpu_simple_flow_transient",
+      "versions": {
+        "gdown": "6.5.2",
+        "torch": "2.14.1+cpu",
+        "torch-geometric": "2.8.0.post1",
+        "numpy": "2.4.6",
+        "pandas": "2.3.3",
+        "scipy": "1.17.1",
+        "scikit-learn": "1.7.2",
+        "pyarrow": "25.0.1",
+        "networkx": "3.6.1",
+        "nbformat": "5.11.1",
+        "nbclient": "0.11.0",
+        "ipykernel": "7.4.0"
+      },
+      "elapsed_seconds": 89.52903217030689,
+      "notebook_unchanged": true,
+      "actual_drive_network_transfer_verified": true,
+      "all_35_csvs_identical": true,
+      "all_live_models_fitted": true,
+      "bundle_integrity_failure_remains_hard": true,
+      "downloaded_bundle_bytes": 143075437,
+      "downloaded_bundle_sha256": "6d52f31b8d35cc8a21e9d61192d3330cc9063e005c074b0338ce9bbe19757a0b",
+      "drive_download_manifest": "/tmp/cs224w_teaching_wv1v19rd/drive_bundle_yrmxu038/manifest.json",
+      "gpu_used": false,
+      "live_model_classes": {
+        "ER": "TeachingGCN",
+        "empty": "TeachingGCN",
+        "real": "TeachingGCN",
+        "rewired": "TeachingGCN"
+      },
+      "live_model_count": 4,
+      "model_backend": "inline",
+      "public_data_hashes_verified": true,
+      "reference_count": 2,
+      "replay_audit_failure_remains_hard": true,
+      "replay_receipt": "/tmp/cs224w_teaching_wv1v19rd/review_replay_j3lu2zg2/saved_research_replay_1796779974423361263/execution_receipt.json",
+      "run_status": "complete",
+      "saved_replay_csv_comparisons": 35,
+      "saved_replay_status": "passed",
+      "teaching_root": "/tmp/cs224w_teaching_wv1v19rd",
+      "kernel_shutdown": true,
+      "receipt_path": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_simple_flow_20261208/transient2_retry/execution_receipt.json",
+      "receipt_sha256": "cf8c5a6e5d34730273ffe7ebeb3f436863ff9893689b2b8567f055524ceba76a",
+      "executed_notebook_sha256": "154f30c3640f59eed18d7bf9189a8befa7408947c82b45d9eea4f19b5bf78b33",
+      "public_input_transport": "Injected Drive transport failure; hash-verified public-data cache. Transient recovery uses a real second Drive download."
+    }
+  ]
+}

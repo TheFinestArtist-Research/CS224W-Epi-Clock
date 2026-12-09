@@ -1,0 +1,15 @@
+{
+  "checked_at_utc": "2026-12-09T01:35:57.980218+00:00",
+  "command": "PATH=/tmp/cs224w-push-tools.C7nMAm/extracted/usr/bin:$PATH MKL_CBWR=COMPATIBLE .venv/bin/python -m pytest -m 'not thirdparty and not needs_data and not gpu' -q",
+  "exit_code": 0,
+  "passed": 601,
+  "skipped": 1,
+  "deselected": 42,
+  "warnings": 41,
+  "subtests_passed": 8,
+  "seconds": 392.12,
+  "log_path": "/tmp/cs224w_simple_flow_ci_20261208.log",
+  "log_sha256": "f335829bf65a6ea538d061160ea4a278a8c02087b81bad270163e217f9f1a737",
+  "notebook_sha256": "e841f2873df23d339604587ec1321ebc909e5cc8b6c13873ad68b217a56755e3",
+  "scope": "Required existing repository CPU regression subset; separate exact-source notebook execution and download classification checks are recorded in notebook_simple_flow.json."
+}

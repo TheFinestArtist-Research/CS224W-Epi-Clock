@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "status": "Medium draft tightened; all executable cells verified in saved final Colab; later appendix change is Markdown only",
+  "status": "Simplified notebook verified in three fresh local CPU scenarios; current Google Colab run pending; historical 132.2-second Colab evidence retained separately",
   "article": {
     "path": "reports/final/reader_article_tutorial_ac_20261208.md",
     "sha256": "b90bc7a4a25186e52579d2b27ce5ae0b7647c599ed01003091769e7a88017b86",
@@ -340,6 +340,106 @@
     {
       "path": "/home/anna_intercellular_ai/claude-science/results/claude_science_to_codex_lecture_ideas_20261208.md",
       "sha256": "880702e98d0a75f7a9111358eecb3ddbf80ba6a8e357db0289283e8f61dcb89a"
+    }
+  ],
+  "additional_source_pin_checks": [
+    {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/codex_equations_and_pyg_insert_20261208.md",
+      "recorded_sha256": "599756cf23ba0f6de066dcb8c19ab7b8705411b3b4545d0ae6ce005ad0b7781c",
+      "observed_sha256": "599756cf23ba0f6de066dcb8c19ab7b8705411b3b4545d0ae6ce005ad0b7781c",
+      "verified_unchanged": true
+    },
+    {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/src/gnn_models.py",
+      "recorded_sha256": "54dbf75a5d329046d5fec3c46cfc795c5b73c318c9251bd89ba9a00dad658086",
+      "observed_sha256": "54dbf75a5d329046d5fec3c46cfc795c5b73c318c9251bd89ba9a00dad658086",
+      "verified_unchanged": true
+    },
+    {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/src/graphs.py",
+      "recorded_sha256": "335872591751f19f2ae77d18da93a625d08a29f23ad2314d684da88cba59b137",
+      "observed_sha256": "335872591751f19f2ae77d18da93a625d08a29f23ad2314d684da88cba59b137",
+      "verified_unchanged": true
+    },
+    {
+      "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/claude_science_blend_check_20261208/receipt.json",
+      "recorded_sha256": "2b162eb0260c0b2438a623019b280c22cf66cd69819e8142e33a7cd7558e843a",
+      "observed_sha256": "2b162eb0260c0b2438a623019b280c22cf66cd69819e8142e33a7cd7558e843a",
+      "verified_unchanged": true
+    },
+    {
+      "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/claude_science_blend_check_20261208/finding.md",
+      "recorded_sha256": "b9e9375a9e848dd873a04e934be1173f4a049a5f48a09aaaf1d3cdc46ad5f2e6",
+      "observed_sha256": "b9e9375a9e848dd873a04e934be1173f4a049a5f48a09aaaf1d3cdc46ad5f2e6",
+      "verified_unchanged": true
+    },
+    {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/blend_selection_verified_ac_20261208.md",
+      "recorded_sha256": "2a27464b615972c42ca696e87d1aaad1b424ffdbdaf355044d9f4d953a67e125",
+      "observed_sha256": "2a27464b615972c42ca696e87d1aaad1b424ffdbdaf355044d9f4d953a67e125",
+      "verified_unchanged": true
+    },
+    {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/blend_selection_weights_ac_20261208.csv",
+      "recorded_sha256": "646d144814373e9e9b1c86e5fe32e31b98f624420725eb98089e0bbf5ce40c59",
+      "observed_sha256": "646d144814373e9e9b1c86e5fe32e31b98f624420725eb98089e0bbf5ce40c59",
+      "verified_unchanged": true
+    },
+    {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/blend_selection_receipt_ac_20261208.json",
+      "recorded_sha256": "2b162eb0260c0b2438a623019b280c22cf66cd69819e8142e33a7cd7558e843a",
+      "observed_sha256": "2b162eb0260c0b2438a623019b280c22cf66cd69819e8142e33a7cd7558e843a",
+      "verified_unchanged": true
+    },
+    {
+      "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_tutorial_revision_20261208/snippets_verified.json",
+      "recorded_sha256": "fcad9c08b4a31edd702e8a334c8070e27fdefcf57f3bce6e41f6dd16b052ab7f",
+      "observed_sha256": "fcad9c08b4a31edd702e8a334c8070e27fdefcf57f3bce6e41f6dd16b052ab7f",
+      "verified_unchanged": true
+    },
+    {
+      "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_tutorial_revision_20261208/snippets_execution_receipt.json",
+      "recorded_sha256": "ef1a78b43f0aae06d35fc52d2f6a5c810cadf8887e4d099d7e6e196a37350b2c",
+      "observed_sha256": "ef1a78b43f0aae06d35fc52d2f6a5c810cadf8887e4d099d7e6e196a37350b2c",
+      "verified_unchanged": true
+    },
+    {
+      "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_tutorial_revision_20261208/execution2/execution_receipt.json",
+      "recorded_sha256": "8aa6889116a7f462e7a75ae4789feda903119b7e3a39728f6d2a166ea373f505",
+      "observed_sha256": "8aa6889116a7f462e7a75ae4789feda903119b7e3a39728f6d2a166ea373f505",
+      "verified_unchanged": true
+    },
+    {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/codex_historical_breadth_insert_20261208.md",
+      "recorded_sha256": "0428499ae1c88b72f66be28edf0f05aeb27d3756de2130311dbaba21cf187027",
+      "observed_sha256": "0428499ae1c88b72f66be28edf0f05aeb27d3756de2130311dbaba21cf187027",
+      "verified_unchanged": true
+    },
+    {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/historical_breadth_approved_ac_20261208.json",
+      "recorded_sha256": "a9f791895167fbb0004341fc31f3b766d61b2d7e4ac27dceb71febd1a9f7118b",
+      "observed_sha256": "a9f791895167fbb0004341fc31f3b766d61b2d7e4ac27dceb71febd1a9f7118b",
+      "verified_unchanged": true
+    },
+    {
+      "path": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/carbon_historical_breadth_provenance_20261208.md",
+      "recorded_sha256": "f2f4a12cc89758d58f1feeb0ce2e94353d2a1497aba148e6eddb10531db051c9",
+      "observed_sha256": "f2f4a12cc89758d58f1feeb0ce2e94353d2a1497aba148e6eddb10531db051c9",
+      "verified_unchanged": true
+    },
+    {
+      "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/claude_science_article_revision_20261208/lecture_verification.md",
+      "recorded_sha256": "f156173343227c5256280ab02c2aef37736ad2121e63388171b47cc6abf9a5b4",
+      "observed_sha256": "f156173343227c5256280ab02c2aef37736ad2121e63388171b47cc6abf9a5b4",
+      "verified_unchanged": true
+    },
+    {
+      "path": "/home/anna_intercellular_ai/claude-science/results/claude_science_to_codex_lecture_ideas_20261208.md",
+      "recorded_sha256": "880702e98d0a75f7a9111358eecb3ddbf80ba6a8e357db0289283e8f61dcb89a",
+      "observed_sha256": "f430aab44a0a442aa63a2f553db9891faa43c104baf59575487aaca8ad0ff965",
+      "verified_unchanged": false,
+      "status": "Editorial suggestion brief changed since its recorded read; historical pin preserved",
+      "scope": "Not scientific evidence. Current changed bytes were hashed only and were not used to alter the article or its claims. Original scientific and implementation source pins remain mandatory."
     }
   ],
   "track4_subgroup_sources": [
@@ -829,95 +929,232 @@
     {
       "snippet": "A",
       "cell_id": "snippet-a-graph",
-      "sha256": "24cf107693f77f5b47d9382ec75340a56478a3f4566560e8d9968cdb5a3376b0",
+      "sha256": "b171ef412bb71ee1391b542b319e69f96c1afc21d3de1fc6cdf986f4acc73774",
       "matches_executed_cell": true,
       "execution_count": 5,
       "executed_notebook_path": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_tutorial_revision_20261208/execution2/executed_notebook.ipynb",
       "historical_snippet_sha256": "b171ef412bb71ee1391b542b319e69f96c1afc21d3de1fc6cdf986f4acc73774",
-      "matches_final_notebook_guarded_body": true,
-      "final_body_sha256": "24cf107693f77f5b47d9382ec75340a56478a3f4566560e8d9968cdb5a3376b0"
+      "matches_current_notebook_snippet": true,
+      "current_notebook_cell_sha256": "a2bfa9e4891a83db75d27f5d51f89abb437e78b49fa034601b606758a3877b62",
+      "final_body_sha256": "b171ef412bb71ee1391b542b319e69f96c1afc21d3de1fc6cdf986f4acc73774",
+      "hash_definition": "UTF-8 bytes from the labelled snippet marker through its end, with one trailing newline; preceding cell-purpose comments excluded."
     },
     {
       "snippet": "B",
       "cell_id": "snippet-b-data",
-      "sha256": "63dc6f24f2f14163acb9791037732ec93e445177e1ce106b2538f2926db2d717",
+      "sha256": "8eb1f6278c7941d77e2afe07aef07830c3ecc3076e7c28bd7392ff70cb75a970",
       "matches_executed_cell": true,
       "execution_count": 6,
       "executed_notebook_path": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_tutorial_revision_20261208/execution2/executed_notebook.ipynb",
       "historical_snippet_sha256": "8eb1f6278c7941d77e2afe07aef07830c3ecc3076e7c28bd7392ff70cb75a970",
-      "matches_final_notebook_guarded_body": true,
-      "final_body_sha256": "63dc6f24f2f14163acb9791037732ec93e445177e1ce106b2538f2926db2d717"
+      "matches_current_notebook_snippet": true,
+      "current_notebook_cell_sha256": "9b6d92b14b949c67debe871b292caa3537e65139d6306fdbca2a9b009f818ad9",
+      "final_body_sha256": "8eb1f6278c7941d77e2afe07aef07830c3ecc3076e7c28bd7392ff70cb75a970",
+      "hash_definition": "UTF-8 bytes from the labelled snippet marker through its end, with one trailing newline; preceding cell-purpose comments excluded."
     },
     {
       "snippet": "C",
       "cell_id": "snippet-c-model",
-      "sha256": "a320306ba5b49c35bb9d391591e76552dc636dfc937450fb621ae3b7078496d6",
+      "sha256": "74d032b3765e8b4f5e36da5984cd56ddfc293a2bdf11d81869165d157035dc89",
       "matches_executed_cell": false,
       "execution_count": 7,
       "executed_notebook_path": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_tutorial_revision_20261208/execution2/executed_notebook.ipynb",
       "historical_snippet_sha256": "a302d0b42a6b8528c9ab439243d1a273e8e07e68ab3a5c7595f456c5bb4f290a",
-      "matches_final_notebook_guarded_body": true,
-      "final_body_sha256": "a320306ba5b49c35bb9d391591e76552dc636dfc937450fb621ae3b7078496d6"
+      "matches_current_notebook_snippet": true,
+      "current_notebook_cell_sha256": "c76ee427c83374cf4df4f6ab2f4ee9a82784ccb0a36988be8ff176025e824fdd",
+      "final_body_sha256": "74d032b3765e8b4f5e36da5984cd56ddfc293a2bdf11d81869165d157035dc89",
+      "hash_definition": "UTF-8 bytes from the labelled snippet marker through its end, with one trailing newline; preceding cell-purpose comments excluded."
     },
     {
       "snippet": "D",
       "cell_id": "snippet-d-controls",
-      "sha256": "c774439f673ab6e86b6ae217e4bfef6023a58746824ed0e7023dee0e1165e19d",
+      "sha256": "e2cd10ef027a327174f8444fff45b534f2ede48ae2bbdb9e27ae992776431a6b",
       "matches_executed_cell": true,
       "execution_count": 8,
       "executed_notebook_path": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_tutorial_revision_20261208/execution2/executed_notebook.ipynb",
       "historical_snippet_sha256": "e2cd10ef027a327174f8444fff45b534f2ede48ae2bbdb9e27ae992776431a6b",
-      "matches_final_notebook_guarded_body": true,
-      "final_body_sha256": "c774439f673ab6e86b6ae217e4bfef6023a58746824ed0e7023dee0e1165e19d"
+      "matches_current_notebook_snippet": true,
+      "current_notebook_cell_sha256": "50dd01b543ad06512e803ea07580feef23d35ba63bc465d49efd1a4ceddd74f2",
+      "final_body_sha256": "e2cd10ef027a327174f8444fff45b534f2ede48ae2bbdb9e27ae992776431a6b",
+      "hash_definition": "UTF-8 bytes from the labelled snippet marker through its end, with one trailing newline; preceding cell-purpose comments excluded."
     },
     {
       "snippet": "E",
       "cell_id": "snippet-e-training",
-      "sha256": "04c25ce7d5fd3067b8e49a1656f1ef2664113d3538fcc541b622553f2235b0b7",
+      "sha256": "b273e6f815376141b3103676f227741a47ebf629e5c315ad9f935c6efb79301a",
       "matches_executed_cell": true,
       "execution_count": 10,
       "executed_notebook_path": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_tutorial_revision_20261208/execution2/executed_notebook.ipynb",
       "historical_snippet_sha256": "b273e6f815376141b3103676f227741a47ebf629e5c315ad9f935c6efb79301a",
-      "matches_final_notebook_guarded_body": true,
-      "final_body_sha256": "04c25ce7d5fd3067b8e49a1656f1ef2664113d3538fcc541b622553f2235b0b7"
+      "matches_current_notebook_snippet": true,
+      "current_notebook_cell_sha256": "d5af8bf17788f5f539e1efef9b14ca5b5737554f364fb12f42dc86e49c8ec5dc",
+      "final_body_sha256": "b273e6f815376141b3103676f227741a47ebf629e5c315ad9f935c6efb79301a",
+      "hash_definition": "UTF-8 bytes from the labelled snippet marker through its end, with one trailing newline; preceding cell-purpose comments excluded."
     }
   ],
   "notebook": {
     "path": "notebooks/ac_final_reproduction_20261208.ipynb",
-    "sha256": "05152cbcdea2e778f9a2a95384eafc6485cea99283beb203bf05bf5dcfcfb8b1",
+    "sha256": "e841f2873df23d339604587ec1321ebc909e5cc8b6c13873ad68b217a56755e3",
+    "delivered_code_cells": 16,
     "actual_drive_execution_verified": true,
-    "google_colab_execution_verified": true,
-    "validated_code_baseline_google_colab_complete": true,
-    "google_colab_code_baseline_sha256": "84e73019019d7ef5534eeb8f24b7d00e8ae6f1510d331c9e1fd17429d8877da7",
-    "execution_receipt": "reports/final/reproduction_checks/actual_drive_execution.json",
-    "execution_receipt_sha256": "2d38a712c8dfd9871c59abba341a017d32913811a625155f6f5e75c9d8e89a4a",
-    "execution_notebook_sha256": "606f931804650079d3ae8f13da07e84cb7ee5159916e5e8ab3a33492113f3ff0",
-    "setup_cleanup_receipt": "reports/final/reproduction_checks/notebook_setup_cleanup.json",
-    "setup_cleanup_receipt_sha256": "2209320b72492cd70065e35ed06f750aed89961fe2ed922377c98e8a144f1cc6",
-    "python313_replay_receipt": "reports/final/reproduction_checks/python313_replay_execution.json",
-    "python313_replay_receipt_sha256": "2d70d8e435278c251a1f793f1564ec95339273fbef011cedf5a614d003cdc781",
-    "dependency_install_receipt": "reports/final/reproduction_checks/python313_dependency_overlay.json",
-    "dependency_install_receipt_sha256": "cbf756549093e3b58de81c0a91fed50e67f89ae655b000192ab898f156973509",
-    "current_full_local_execution_receipt": "reports/final/reproduction_checks/claude_review_execution.json",
-    "current_full_local_execution_receipt_sha256": "b8f120d3beefd24e66531d17ffc13196e657408e92a79c671266bffc1284bd80",
-    "small_data_reference_receipt": "reports/final/reproduction_checks/small_data_references.json",
-    "small_data_reference_receipt_sha256": "c088005bdac9301ce2b03b7d8fe06cea49a4c2f3e68cf9369c774f75fc98fb26",
-    "inline_display_receipt": "reports/final/reproduction_checks/inline_results_display.json",
-    "inline_display_receipt_sha256": "5b924f6372807b1eff710729978d1f1399661f7c7ba21149349571338b5b72e0"
+    "local_execution_verified": true,
+    "google_colab_execution_verified": false,
+    "google_colab_rerun_pending": true,
+    "full_research_training_started": false,
+    "current_local_execution_receipt": "reports/final/reproduction_checks/notebook_simple_flow.json",
+    "current_local_execution_receipt_sha256": "d1fa133734e56e0a37462a8bcd67288588c49484228aaf95bc8fabb4c140f3c8",
+    "workflow_contract": {
+      "mode_selector_removed": true,
+      "live_comparison_always_runs": true,
+      "saved_result_replay_always_attempted": true,
+      "only_form_control": "START_FULL_TRAINING",
+      "full_training_default": false,
+      "full_training_cell_is_last": true,
+      "research_results_or_source_packages_changed": false
+    },
+    "focused_download_classification_cases_passed": 20,
+    "local_scenarios": [
+      {
+        "scenario": "real",
+        "source_receipt": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_simple_flow_20261208/real2_retry/execution_receipt.json",
+        "source_receipt_sha256": "ddeece0ebc9e59f73dcd2b98fec8fcfbdb1feb3113e8060e313cbadfd640ff9a",
+        "executed_notebook_sha256": "cd604b6d86d409a8cfe5804db3326bc015e5a1bf8565b28b25f267451b4ecd2b",
+        "notebook_sha256": "e841f2873df23d339604587ec1321ebc909e5cc8b6c13873ad68b217a56755e3",
+        "test_status": "passed_fresh_cpu_simple_flow_real",
+        "elapsed_seconds": 93.20172684686258,
+        "run_status": "complete",
+        "saved_replay_status": "passed",
+        "saved_replay_csv_comparisons": 35,
+        "live_model_count": 3,
+        "model_backend": "frozen",
+        "reference_count": 2,
+        "actual_drive_network_transfer_verified": true,
+        "network_client_replaced": false,
+        "public_data_scope": "Fresh public Hugging Face and Drive downloads; no network replacement."
+      },
+      {
+        "scenario": "persistent",
+        "source_receipt": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_simple_flow_20261208/persistent2_retry/execution_receipt.json",
+        "source_receipt_sha256": "8a8c3895b4cd4ebc567851fd0ac5d160d7f4d4c43240320467538df5cb289d9c",
+        "executed_notebook_sha256": "abb6daa417bd1be98ca2d675ccf0352249d885ff5054839930dec8a6305548ad",
+        "notebook_sha256": "e841f2873df23d339604587ec1321ebc909e5cc8b6c13873ad68b217a56755e3",
+        "test_status": "passed_fresh_cpu_simple_flow_persistent",
+        "elapsed_seconds": 17.321065286174417,
+        "run_status": "incomplete_bundle_unavailable",
+        "saved_replay_status": "unavailable",
+        "saved_replay_csv_comparisons": 0,
+        "live_model_count": 4,
+        "model_backend": "inline",
+        "reference_count": 2,
+        "actual_drive_network_transfer_verified": false,
+        "network_client_replaced": true,
+        "public_data_scope": "Injected Drive transport failure; hash-verified public-data cache. Transient recovery uses a real second Drive download."
+      },
+      {
+        "scenario": "transient",
+        "source_receipt": "/home/anna_intercellular_ai/DBDS/agent_exchange/notebook_simple_flow_20261208/transient2_retry/execution_receipt.json",
+        "source_receipt_sha256": "cf8c5a6e5d34730273ffe7ebeb3f436863ff9893689b2b8567f055524ceba76a",
+        "executed_notebook_sha256": "154f30c3640f59eed18d7bf9189a8befa7408947c82b45d9eea4f19b5bf78b33",
+        "notebook_sha256": "e841f2873df23d339604587ec1321ebc909e5cc8b6c13873ad68b217a56755e3",
+        "test_status": "passed_fresh_cpu_simple_flow_transient",
+        "elapsed_seconds": 89.52903217030689,
+        "run_status": "complete",
+        "saved_replay_status": "passed",
+        "saved_replay_csv_comparisons": 35,
+        "live_model_count": 4,
+        "model_backend": "inline",
+        "reference_count": 2,
+        "actual_drive_network_transfer_verified": true,
+        "network_client_replaced": true,
+        "public_data_scope": "Injected Drive transport failure; hash-verified public-data cache. Transient recovery uses a real second Drive download."
+      }
+    ],
+    "verification_scope": "Fresh local CPU kernels: real downloads complete all 35 CSV checks; injected persistent unavailability correctly reports INCOMPLETE with 0 CSVs; injected initial failure recovers through real Drive retry and completes all 35. Public-data cache is used only by the injected-failure tests. Full research training remains OFF."
   },
   "shared_colab": {
     "url": "https://colab.research.google.com/drive/1mZN7dQrcYTFulIE5WSgTJLtsVahThw7I",
-    "access_and_success_receipt": "reports/final/reproduction_checks/shared_colab_final_success.json",
-    "access_and_success_receipt_sha256": "eae95e61647da915a8fa24bf6ddc9263e7a51b30573f8f5e8f7b393170eb2c81",
-    "saved_runtime_status": "All 16 code cells, two reference models and 35 exact CSV comparisons passed; six research tables/two figures displayed; 132.2 seconds after imports",
-    "current_presentation_delta": "One local appendix Markdown link changed to plain code text; all 16 executable cells match the successful shared notebook and no rerun is required",
-    "all_code_cells_match": true,
-    "all_cell_sources_match": false,
-    "appendix_link_cleanup_receipt": "reports/final/reproduction_checks/notebook_archive_link_cleanup.json",
-    "appendix_link_cleanup_receipt_sha256": "68cd9bec7c048e69e297e61e66c8960d0c244f1a0813af4187602c7591fadcec",
-    "wording_merge_receipt": "reports/final/reproduction_checks/notebook_wording_merge.json",
-    "wording_merge_receipt_sha256": "71a3caaa9775dcd7faec91b954a00ac773bf545e1592928249c9f29055f5af8d"
+    "current_revision_execution_verified": false,
+    "current_revision_rerun_pending": true,
+    "all_code_cells_match_current_notebook": false,
+    "current_revision_delta": "Runner menu and mode guards removed; live comparison and replay always attempted with download fallback/retry; full training has one final OFF-by-default checkbox. Current local tests do not establish a new Google Colab execution.",
+    "historical_execution": {
+      "google_colab_execution_verified": true,
+      "receipt": "reports/final/reproduction_checks/shared_colab_final_success.json",
+      "receipt_sha256": "eae95e61647da915a8fa24bf6ddc9263e7a51b30573f8f5e8f7b393170eb2c81",
+      "delivered_notebook_sha256": "84e73019019d7ef5534eeb8f24b7d00e8ae6f1510d331c9e1fd17429d8877da7",
+      "saved_notebook_sha256": "d3056394efcc5ee4985662519d69c82faa23678a3ce2072680efaa0248b084fb",
+      "elapsed_after_runtime_imports_seconds": 132.2,
+      "executed_code_cells": 16,
+      "replay_csvs_exact": 35,
+      "device": "cuda",
+      "scope": "Previous notebook version: saved user-run Colab completed three neural fits, two references, 35 exact CSV checks, six tables and two regenerated figures. This is historical evidence, not verification of the simplified workflow."
+    }
   },
+  "historical_notebook_evidence": [
+    {
+      "path": "reports/final/reproduction_checks/actual_drive_execution.json",
+      "sha256": "2d38a712c8dfd9871c59abba341a017d32913811a625155f6f5e75c9d8e89a4a",
+      "scope": "Preserved previous-version evidence; not a current-notebook execution claim"
+    },
+    {
+      "path": "reports/final/reproduction_checks/notebook_setup_cleanup.json",
+      "sha256": "2209320b72492cd70065e35ed06f750aed89961fe2ed922377c98e8a144f1cc6",
+      "scope": "Preserved previous-version evidence; not a current-notebook execution claim"
+    },
+    {
+      "path": "reports/final/reproduction_checks/python313_replay_execution.json",
+      "sha256": "2d70d8e435278c251a1f793f1564ec95339273fbef011cedf5a614d003cdc781",
+      "scope": "Preserved previous-version evidence; not a current-notebook execution claim"
+    },
+    {
+      "path": "reports/final/reproduction_checks/python313_dependency_overlay.json",
+      "sha256": "cbf756549093e3b58de81c0a91fed50e67f89ae655b000192ab898f156973509",
+      "scope": "Preserved previous-version evidence; not a current-notebook execution claim"
+    },
+    {
+      "path": "reports/final/reproduction_checks/claude_review_execution.json",
+      "sha256": "b8f120d3beefd24e66531d17ffc13196e657408e92a79c671266bffc1284bd80",
+      "scope": "Preserved previous-version evidence; not a current-notebook execution claim"
+    },
+    {
+      "path": "reports/final/reproduction_checks/small_data_references.json",
+      "sha256": "c088005bdac9301ce2b03b7d8fe06cea49a4c2f3e68cf9369c774f75fc98fb26",
+      "scope": "Preserved previous-version evidence; not a current-notebook execution claim"
+    },
+    {
+      "path": "reports/final/reproduction_checks/inline_results_display.json",
+      "sha256": "5b924f6372807b1eff710729978d1f1399661f7c7ba21149349571338b5b72e0",
+      "scope": "Preserved previous-version evidence; not a current-notebook execution claim"
+    },
+    {
+      "path": "reports/final/reproduction_checks/notebook_archive_link_cleanup.json",
+      "sha256": "68cd9bec7c048e69e297e61e66c8960d0c244f1a0813af4187602c7591fadcec",
+      "scope": "Preserved previous-version evidence; not a current-notebook execution claim"
+    },
+    {
+      "path": "reports/final/reproduction_checks/notebook_wording_merge.json",
+      "sha256": "71a3caaa9775dcd7faec91b954a00ac773bf545e1592928249c9f29055f5af8d",
+      "scope": "Preserved previous-version evidence; not a current-notebook execution claim"
+    }
+  ],
+  "reproduction_guides": [
+    {
+      "path": "notebooks/README_ac_final_reproduction_20261208.md",
+      "sha256": "504f9799dec508b12240275437dc925c64aa46b02f11120f64f49346ba1c574f"
+    },
+    {
+      "path": "reports/final/reviewer_guide_ac_20261208.md",
+      "sha256": "0699e5dc3fd56a73a4f6a44ab60478c6856e0617be825c2efd552c4427250742"
+    },
+    {
+      "path": "reports/final/drive_delivery_ac_20261208.md",
+      "sha256": "f9225b3bf2f623828ebe2d67dc98ed04c776ed6bb6f725a3340418851c41e938"
+    },
+    {
+      "path": "reports/final/colab_full_training_guide_ac_20261208.md",
+      "sha256": "16438a22915d3377ee8521c2906db51d0ebb8a5e8cd87ef2d655c7c6f48964a4"
+    }
+  ],
   "relative_links": [
     {
       "target": "track4_publication_panels_ac_20261208/hc_study_equal_mae_standalone.png",
@@ -994,7 +1231,7 @@
   "scope_limits": [
     "No new research experiments or article result-number changes; two small-data CPU reference models added only to contextualize the live example.",
     "Research replay uses saved outputs, not fresh full research training.",
-    "All final executable cells completed in the saved user-run Google Colab; a later Markdown-only appendix link cleanup requires no rerun. Optional full research training was not started.",
+    "The simplified notebook passed three local CPU scenarios; its Google Colab rerun is pending. The 132.2-second saved Colab run belongs to the previous version. Optional full research training was not started.",
     "No explicit course-staff approval of replay claimed.",
     "No Medium publication or course submission performed."
   ]

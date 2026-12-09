@@ -1,6 +1,22 @@
 # Full training in the Colab runner
 
-The notebook offers three different jobs: a small public-data teaching example, exact table replay from saved predictions, and new training with the frozen research settings. The new first-party launcher is `src/colab_full_training_ac.py`. It defaults to a read-only plan. Set `START_FULL_TRAINING=True` in the notebook, or add `--execute` below, to begin downloading and training.
+The notebook always attempts its live public-data comparison and saved-result
+replay. Full research training is optional: the only form control is the
+**`START_FULL_TRAINING=False`** checkbox in the final cell. That cell clearly prints
+**OFF** when unchecked and does not launch full data preparation or training.
+
+The unchanged full-training default is **Track 3 tuning, seed 0, fold 0**.
+`FULL_TRACK`, `FULL_SEEDS`, `FULL_FOLDS` and `FULL_WORK_DIR` are ordinary code
+constants for advanced changes, not extra form widgets. After reviewing those
+settings, check `START_FULL_TRAINING` and run the final cell to begin. The
+first-party launcher is `src/colab_full_training_ac.py`; its separate command-line
+interface still defaults to a read-only plan and requires `--execute` to train.
+
+The live/replay path remains independent of that checkbox. A missing Drive download
+uses a visibly labelled four-GCN/two-reference live fallback and replay retries the
+download. Persistent unavailability is **INCOMPLETE, 0 CSVs verified**. Pin, archive
+and audit failures remain hard errors. Missing verified source assets cannot be
+bypassed to start full training.
 
 ## Runnable research tracks
 
@@ -54,4 +70,19 @@ No third-party model code, closed historical training logs, pre-existing model w
 
 ## Validation
 
-Eighteen synthetic tests cover exact command plans, all 15 units, unsupported resources, invalid selections, shared-directory and symlink refusal, owned-directory resume, fresh retry folders, immutable receipts, interrupted receipt publication recovery, processed-input corruption, frozen-source tampering, and the CUDA gate. Real-package checks validate both immutable source copies, import each actual runner through `--help`, check original wrapper shell syntax, and recheck source bytes afterward. These checks do not claim a completed full Colab GPU training run.
+The existing helper validation includes eighteen synthetic tests covering exact command plans, all 15 units, unsupported resources, invalid selections, shared-directory and symlink refusal, owned-directory resume, fresh retry folders, immutable receipts, interrupted receipt publication recovery, processed-input corruption, frozen-source tampering, and the CUDA gate. Real-package checks validate both immutable source copies, import each actual runner through `--help`, check original wrapper shell syntax, and recheck source bytes afterward. These checks do not claim a completed full Colab GPU training run.
+
+The [simplified-workflow receipt](reproduction_checks/notebook_simple_flow.json)
+records three passing fresh local CPU checks with full research training OFF.
+Normal fresh public-data and Drive downloads completed the live comparison and
+35 exact CSV checks in 93.20 seconds. An injected persistent download failure
+correctly reported INCOMPLETE with 0 CSVs in 17.32 seconds; an injected initial
+failure recovered through a real Drive retry and verified all 35 in 89.53 seconds.
+The two failure tests used hash-verified cached public data. Twenty focused download
+checks also passed. These tests validate the notebook flow, not full GPU training.
+
+A new Google Colab run of this workflow is pending. The previous saved Colab
+version completed its live comparison and replay in 132.2 seconds after runtime
+imports, as recorded in the [historical saved-run receipt](reproduction_checks/shared_colab_final_success.json).
+That evidence predates the control-flow change and did not run full research
+training.

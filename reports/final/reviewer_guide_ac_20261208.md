@@ -12,37 +12,56 @@ PyG examples, and interpretations connected to the course lectures. The
 ## Run the notebook
 
 **There is one notebook to submit:** `ac_final_reproduction_20261208.ipynb`.
-Its four modes are choices inside that notebook. The separately named research
-archive preserves the old audit workflow and is not a second submission notebook.
+Run its cells in order: the live comparison and saved-result replay are always
+attempted, with no runner-selection menu. The separately named research archive
+preserves the old audit workflow and is not a second submission notebook.
 
 Open the [shared Colab notebook](https://colab.research.google.com/drive/1mZN7dQrcYTFulIE5WSgTJLtsVahThw7I)
 or [download its source](../../notebooks/ac_final_reproduction_20261208.ipynb).
-The shared notebook is publicly readable and matches all 16 executable cells of the final
-repository notebook. Its saved CUDA run completed all 16 code cells, three neural
-fits, both reference models and all 35 exact CSV comparisons without errors in
-132.2 seconds after runtime imports. Six research tables and two regenerated
-figures are visible inline. The [final Colab check](reproduction_checks/shared_colab_final_success.json)
-records its source identity and outputs. The functional revision is applied and saved.
+The configured Drive ZIP supplies the reproduction assets without access to the
+private repository. The [Drive delivery guide](drive_delivery_ac_20261208.md)
+records the shared files.
 
-The linked Drive ZIP downloads automatically. Graders need no access to the private
-repository. The [Drive delivery guide](drive_delivery_ac_20261208.md) records the
-notebook and bundle links.
+With the verified bundle available, the live comparison fits actual frozen
+GNNClock models with real/rewired edges and MLPClock, plus two simple references.
+Replay checks all 35 saved-result CSVs; after success, six research tables and two
+regenerated figures appear inline. The small live scores remain separate from the
+article's research results.
 
-| Runner selection | What it does |
-|---|---|
-| `submission` (default) | Uses the configured shared Drive file, fits small actual frozen GNNClock (real/rewired) and MLPClock models with two simple reference models, then checks all 35 saved-result CSVs. These live small-data results remain separate from the research findings. |
-| `quick` | Downloads six small public studies and metadata, fits four small GCN graph/control models plus two simple references, and scores a held-out study without any reproduction assets. |
-| `replay` | Downloads verified assets from the configured source and recomputes all 35 research result CSVs from saved outputs. It does not refit the research models. |
-| `full` | Previews and optionally launches complete frozen Track 3 tuning or five-rotation seed/fold units on a CUDA GPU such as a T4. A single unit is a subset; all 15 units cover the selected track. |
+If the bundle download is unavailable, the notebook clearly labels a live
+fallback using the existing four inline GCN graph/control models and two
+references. Replay retries the download. A successful retry can complete the
+research audit; persistent unavailability reports **INCOMPLETE, 0 CSVs verified**.
+Pin, archive and audit failures remain hard errors, not fallback successes.
 
-Full training downloads approximately 18.7 GB of public training inputs and needs
-additional space for preprocessing and outputs. It can exceed one Colab session.
-The [full-training guide](colab_full_training_guide_ac_20261208.md) explains selection,
-completion checks and resume. Tracks 1, 2 and 4 require additional pinned external
-inputs and are explicitly unavailable in this launcher.
+The only form control is **`START_FULL_TRAINING=False`** in the final cell. That
+cell prints **OFF** when unchecked. Checking it enables full GPU training with
+the unchanged default: Track 3 tuning, seed 0, fold 0. Advanced `FULL_TRACK`,
+`FULL_SEEDS`, `FULL_FOLDS` and `FULL_WORK_DIR` selections are ordinary code
+constants. The [full-training guide](colab_full_training_guide_ac_20261208.md)
+explains complete tuning/rotation units, completion checks and resume.
 
-The [notebook README](../../notebooks/README_ac_final_reproduction_20261208.md)
-records the current validation results and environment requirements. The saved Google Colab run and separate Linux verification are distinguished. Full-grid training has not been repeated on a Colab T4.
+Full training requires CUDA, downloads approximately 18.7 GB of public inputs,
+and needs at least 45 GB free disk plus sufficient RAM. It can exceed one Colab
+session. Tracks 1, 2 and 4 require additional pinned external inputs and refuse
+execution. A completed seed/fold grid covers only the selected track.
+
+**The simplified workflow passed three fresh local CPU checks.** The normal run
+used fresh public-data and real Drive downloads and verified all 35 CSVs in
+93.20 seconds. Injected persistent unavailability correctly produced INCOMPLETE
+with 0 CSVs in 17.32 seconds; an injected initial failure recovered through a real
+Drive retry and verified all 35 in 89.53 seconds. The failure tests reused
+hash-verified public data. The [current receipt](reproduction_checks/notebook_simple_flow.json)
+records these outcomes and 20 focused download checks. Full research training
+remained OFF.
+
+**A new Google Colab run is pending.** The earlier shared Colab version completed
+all 16 code cells on CUDA in 132.2 seconds after runtime imports, including three
+neural fits, two references, 35 exact CSV checks and the inline results. Its
+[saved-run receipt](reproduction_checks/shared_colab_final_success.json) pins that
+previous version. The [notebook README](../../notebooks/README_ac_final_reproduction_20261208.md)
+separates historical Colab evidence from the current local checks. Full-grid
+training has not been repeated on a Colab T4.
 
 ## Complete comparisons
 
@@ -74,33 +93,13 @@ notebook checks download sizes and SHA256 hashes before safe extraction and exec
 The archives contain no raw methylation matrices or model weights; live training
 downloads its public data separately.
 
-The exact portable replay helper passed a fresh Linux kernel: 17 archived code cells
-plus verification, all 35 CSVs byte-identical, all package inputs unchanged, in
-62.1 seconds. The full-training launcher passed 18 focused tests and import/source
-integrity checks against both frozen source snapshots. These checks do not establish
-Google Colab runtime compatibility or T4 training duration.
-
-The earlier three-mode notebook also passed fresh Linux kernels: the live run took
-19.80 seconds, authenticated private-asset download and complete replay took
-76.38 seconds, and the corrected full-training preview took 6.72 seconds.
-The [earlier delivery receipt](reproduction_checks/notebook_three_mode_delivery.json) and
-[helper-pin change receipt](reproduction_checks/notebook_pin_change.json)
-record those exact tested versions. That revision changed only the full-training
-helper pin after the quick/replay checks; its updated full mode was checked again.
-
-The later combined submission path completed locally in **82.23 seconds**, including
-public small-data-data downloads, three actual frozen-model fits and all 35 replay
-checks. That run substituted the exact local ZIP for the pending Drive download;
-it does not establish Google Colab timing. The final source-loader change verifies
-the manifest and model-module hashes before compiling those exact bytes; its narrow
-regression checks are recorded separately from the earlier complete execution.
-The [current delivery receipt](reproduction_checks/notebook_delivery.json) records
-the final hashes and exact scope of these checks.
-The configured `606f9318` notebook passed with the **real shared Drive file in 83.46 seconds**,
-without execution-copy overrides or a substituted network client. The downloaded
-ZIP matched its pinned size/hash, three actual clock fits completed, all 35 CSVs
-matched exactly, and package inputs remained unchanged. The [real-Drive execution
-receipt](reproduction_checks/actual_drive_execution.json) records this final run.
+Earlier transport, replay and source-loader evidence remains in the
+[delivery receipt](reproduction_checks/notebook_delivery.json),
+[real-Drive execution receipt](reproduction_checks/actual_drive_execution.json),
+and [local combined-run check](reproduction_checks/claude_review_execution.json).
+The full-training launcher passed 18 focused plan/ownership/resume tests. These
+version-specific records are separate from the current simplified-workflow local
+checks and do not establish a full Colab GPU training campaign.
 
 The [article source map](reader_article_tutorial_sources_ac_20261208.json) ties the
 revised text to the original reviewed claims, result sources, figures, tested snippets,
@@ -114,6 +113,3 @@ article snippets; it is not explicit staff approval of the saved-result replay f
 
 For Medium, replace the two display-math blocks with the [prepared PNG equation cards](medium_cards_ac_20261208/MEDIUM_EXPORT_GUIDE.md).
 They preserve the exact equations and include captions, alt text and a reproducible generator.
-
-A later local appendix edit changes one relative archive link to plain code text.
-It changes no executable cell and requires no rerun of the saved Colab.
