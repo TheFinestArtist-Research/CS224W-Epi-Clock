@@ -55,6 +55,8 @@ def summarize(run):
             observation_pooled_mae_seed_sd=statistics.stdev(v['observation_pooled_mae'] for v in by_seed),
             delta_cohort_vs_original_enet=statistics.mean(v['delta_cohort_vs_original_enet'] for v in by_seed),
             units_lower_cohort_error_than_original_enet=sum(values[u]['score']['cohort_mae']<baseline[u]['score']['cohort_mae']-1e-6 for u in range(15)))
+        if all('converged' in values[u] for u in range(15)):
+            row['converged_units']=sum(bool(values[u]['converged']) for u in range(15))
         summaries.append(row)
         if model.endswith('_validation_blend'):
             violations=[u for u in range(15) if values[u]['val']['cohort_mae']>baseline[u]['val']['cohort_mae']+1e-6]
@@ -80,6 +82,12 @@ def summarize(run):
       'Graph rows, when complete, cover a one-layer width-16 GCN and its real/rewired/ER/empty controls, not all graph architectures. RI-19 is a pairwise-loss ablation, not a complete MAPLE reproduction. Histogram boosting is a proxy, distinct from actual LightGBM. RI-18B has a separate registration and unequal parameter counts.']
     lines+=['','RI-07B is a post-hoc development ensemble extension. All 15 parent prediction exports existed at its registration; earlier partial component outcomes and the CPU summary had been inspected. Mixture rules were recorded before their combination metrics were read. ri07b_registration_audit.json records that timing. It is not a prospective or independent confirmation study.']
     lines+=['', 'RI01/RI06 retain the registered 5000-iteration, tol=1e-4 fits, including capped candidates. ri01_replay_audits.json reports selected-candidate caps for completed units; completion does not assert convergence. RI01B separately refines the fixed selected configuration at tol=1e-6 for at most twenty 5000-iteration blocks, with no fresh validation search. Its result rows explicitly record convergence; a capped result is not claimed converged.', '', 'RI16 validation fields are means of separate out-of-fit rotation validation metrics, not validation of the final five-rotation ensemble. Scoring group 1 is excluded from every rotation fitting set.']
+    numerical=[v for v in summaries if 'converged_units' in v]
+    if numerical:
+        lines+=['', '## Solver convergence coverage', '', '| Refined method | Converged units |', '|---|---:|']
+        for v in numerical:
+            lines.append(f"| {v['model']} | {v['converged_units']}/15 |")
+        lines+=['', 'All 15 units are included regardless of convergence; capped refinements are not silently excluded. This is fixed-configuration refinement, not a converged reranking of the original hyperparameter grid.']
     if fallbacks:
         lines+=['','## Validation fallback checks','',
           'Every validation-selected blend includes neural weight 0. All listed blends were nonworse than the original EN on validation in all 15 units. The development scoring set can still be worse; selecting a weight on validation does not guarantee a nonnegative improvement on a different cohort sample.', '',
