@@ -17,3 +17,11 @@ Check: all 12 arms x 15 units of cohort and pooled MAE, seed means and SDs, lega
 ## Protocol notes
 
 No outer-test metrics, closed third-party logs or Drive run folders were opened. No protocol, frozen inputs or scientific sources were changed.
+
+## Continued (2026-12-09 23:09 PST): CI, promotion and RI18-F report
+
+Commit 9b3e9de passed full Linux CI in WSL (701 passed, 1 skipped, 42 deselected, 10 subtests; exit 0), was pushed to `origin zr`, and passed remote tests and guards (Actions run 48482399652). The GitHub gate then fast-forwarded main to exactly 9b3e9de. A session loop now checks the Claude quota, the supervisor and progress every 5 minutes.
+
+RI18-F finished all 900 fits at about 23:05 PST, and all 15 independent unit replays passed. At 22:31 the supervisor retired shard 1 after its units were done. Added `reports/diagnostics/ri18f_year_ple_zr_20261209.{md,json}`. Main reading (unit-cohort MAE, 3 split seeds, exploratory internal units): raw-year Huber delta 3 and raw-year MAE PLE-TabM were below the paired normalized-Huber (RI18D) and MSE (RI16B) PLE recipes in every seed (by 0.046-0.073 years on average). Against the frozen five-rotation HuberMLP the pure recipes were mixed across seeds, and the fixed half blends were lower in all three seeds (about -0.07 years). These are descriptive, late-registered exploratory results.
+
+Check: all RI18F outputs and six references were recomputed from the saved unit predictions with a separate Horvath inverse (maximum difference from the unit results 5.8e-15 years). The references match the private complete-family summary, which was regenerated with `scripts/ri_complete_summary_zr.py`. No fits were rerun, and no scientific source changed.

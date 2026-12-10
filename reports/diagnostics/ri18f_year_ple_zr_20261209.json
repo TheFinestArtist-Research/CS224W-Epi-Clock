@@ -1,0 +1,382 @@
+{
+ "scope": "ComputAgeBench exploratory internal cohort-disjoint development scoring (15 fixed units = 3 split seeds x 5 units); no outer-test or benchmark predictions",
+ "aggregation": "Mean of five unit-cohort MAEs per split seed; mean and sample SD across split seeds 0,1,2. Observation-pooled MAE pools all scoring rows of a seed's five units.",
+ "fits": 900,
+ "units": 15,
+ "split_seeds": [
+  0,
+  1,
+  2
+ ],
+ "references": "Paired references reuse the same five rotation caches and scoring rows: RI18D_PLE_Huber (Huber delta1 in normalized transformed age), RI16B_PLE (MSE), RI16_HuberMLP (frozen five-rotation Huber MLP used in the fixed half blends) and RI16_EN (five-rotation legacy ElasticNet; not P6's or the refit ElasticNet).",
+ "models": {
+  "RI18F_year_huber3": {
+   "seed_cohort": [
+    4.031149,
+    2.648251,
+    2.865441
+   ],
+   "cohort_mean": 3.181614,
+   "cohort_sd": 0.743691,
+   "seed_pooled": [
+    2.941217,
+    2.308141,
+    3.029523
+   ],
+   "pooled_mean": 2.759627,
+   "pooled_sd": 0.393484
+  },
+  "RI18F_year_huber3_EN_rotation_mix": {
+   "seed_cohort": [
+    4.123452,
+    2.622318,
+    2.840527
+   ],
+   "cohort_mean": 3.195432,
+   "cohort_sd": 0.811061,
+   "seed_pooled": [
+    2.966374,
+    2.272342,
+    2.995035
+   ],
+   "pooled_mean": 2.744584,
+   "pooled_sd": 0.409224
+  },
+  "RI18F_year_huber3_rotation0": {
+   "seed_cohort": [
+    4.140646,
+    2.85714,
+    3.049923
+   ],
+   "cohort_mean": 3.349236,
+   "cohort_sd": 0.692126,
+   "seed_pooled": [
+    3.116593,
+    2.531637,
+    3.164324
+   ],
+   "pooled_mean": 2.937518,
+   "pooled_sd": 0.352312
+  },
+  "RI18F_year_huber3_fixed_half_HuberMLP": {
+   "seed_cohort": [
+    4.041965,
+    2.588778,
+    2.744996
+   ],
+   "cohort_mean": 3.125246,
+   "cohort_sd": 0.797734,
+   "seed_pooled": [
+    2.86982,
+    2.230775,
+    2.881415
+   ],
+   "pooled_mean": 2.66067,
+   "pooled_sd": 0.372345
+  },
+  "RI18F_year_mae": {
+   "seed_cohort": [
+    4.045902,
+    2.676,
+    2.882758
+   ],
+   "cohort_mean": 3.201553,
+   "cohort_sd": 0.738499,
+   "seed_pooled": [
+    2.955793,
+    2.337656,
+    3.042885
+   ],
+   "pooled_mean": 2.778778,
+   "pooled_sd": 0.384497
+  },
+  "RI18F_year_mae_EN_rotation_mix": {
+   "seed_cohort": [
+    4.129541,
+    2.638444,
+    2.847868
+   ],
+   "cohort_mean": 3.205285,
+   "cohort_sd": 0.80725,
+   "seed_pooled": [
+    2.97176,
+    2.285431,
+    2.998797
+   ],
+   "pooled_mean": 2.751996,
+   "pooled_sd": 0.404283
+  },
+  "RI18F_year_mae_rotation0": {
+   "seed_cohort": [
+    4.165162,
+    2.873452,
+    3.088772
+   ],
+   "cohort_mean": 3.375796,
+   "cohort_sd": 0.692037,
+   "seed_pooled": [
+    3.113857,
+    2.524938,
+    3.196709
+   ],
+   "pooled_mean": 2.945168,
+   "pooled_sd": 0.36628
+  },
+  "RI18F_year_mae_fixed_half_HuberMLP": {
+   "seed_cohort": [
+    4.05072,
+    2.59408,
+    2.740594
+   ],
+   "cohort_mean": 3.128465,
+   "cohort_sd": 0.802049,
+   "seed_pooled": [
+    2.877835,
+    2.232004,
+    2.873656
+   ],
+   "pooled_mean": 2.661165,
+   "pooled_sd": 0.37167
+  },
+  "RI18D_PLE_Huber": {
+   "seed_cohort": [
+    4.092235,
+    2.700594,
+    2.949927
+   ],
+   "cohort_mean": 3.247585,
+   "cohort_sd": 0.742035,
+   "seed_pooled": [
+    3.046278,
+    2.380488,
+    3.098439
+   ],
+   "pooled_mean": 2.841735,
+   "pooled_sd": 0.400302
+  },
+  "RI18D_PLE_Huber_rotation_mix": {
+   "seed_cohort": [
+    4.181033,
+    2.658282,
+    2.914751
+   ],
+   "cohort_mean": 3.251355,
+   "cohort_sd": 0.815273,
+   "seed_pooled": [
+    3.059111,
+    2.324399,
+    3.041291
+   ],
+   "pooled_mean": 2.808267,
+   "pooled_sd": 0.419137
+  },
+  "RI16B_PLE": {
+   "seed_cohort": [
+    4.105077,
+    2.685901,
+    2.974106
+   ],
+   "cohort_mean": 3.255028,
+   "cohort_sd": 0.750135,
+   "seed_pooled": [
+    3.078341,
+    2.37152,
+    3.112868
+   ],
+   "pooled_mean": 2.854243,
+   "pooled_sd": 0.418406
+  },
+  "RI16B_PLE_rotation_mix": {
+   "seed_cohort": [
+    4.197454,
+    2.634782,
+    2.930979
+   ],
+   "cohort_mean": 3.254405,
+   "cohort_sd": 0.830024,
+   "seed_pooled": [
+    3.085179,
+    2.312406,
+    3.051053
+   ],
+   "pooled_mean": 2.816213,
+   "pooled_sd": 0.436643
+  },
+  "RI16_HuberMLP": {
+   "seed_cohort": [
+    4.134845,
+    2.65884,
+    2.787869
+   ],
+   "cohort_mean": 3.193851,
+   "cohort_sd": 0.817474,
+   "seed_pooled": [
+    2.895717,
+    2.257597,
+    2.889964
+   ],
+   "pooled_mean": 2.681093,
+   "pooled_sd": 0.366769
+  },
+  "RI16_EN": {
+   "seed_cohort": [
+    4.547255,
+    2.953285,
+    2.923331
+   ],
+   "cohort_mean": 3.474624,
+   "cohort_sd": 0.929047,
+   "seed_pooled": [
+    3.221806,
+    2.504099,
+    3.010332
+   ],
+   "pooled_mean": 2.912079,
+   "pooled_sd": 0.368804
+  }
+ },
+ "paired_unit_cohort_mae_differences": {
+  "RI18F_year_huber3_minus_RI18D_PLE_Huber": {
+   "per_seed": [
+    -0.061086,
+    -0.052343,
+    -0.084486
+   ],
+   "mean": -0.065972,
+   "seed_sd": 0.016619
+  },
+  "RI18F_year_mae_minus_RI18D_PLE_Huber": {
+   "per_seed": [
+    -0.046333,
+    -0.024593,
+    -0.067169
+   ],
+   "mean": -0.046032,
+   "seed_sd": 0.021289
+  },
+  "RI18F_year_huber3_minus_RI16B_PLE": {
+   "per_seed": [
+    -0.073928,
+    -0.03765,
+    -0.108665
+   ],
+   "mean": -0.073414,
+   "seed_sd": 0.03551
+  },
+  "RI18F_year_mae_minus_RI16B_PLE": {
+   "per_seed": [
+    -0.059175,
+    -0.009901,
+    -0.091348
+   ],
+   "mean": -0.053475,
+   "seed_sd": 0.041022
+  },
+  "RI18F_year_mae_minus_RI18F_year_huber3": {
+   "per_seed": [
+    0.014753,
+    0.02775,
+    0.017317
+   ],
+   "mean": 0.01994,
+   "seed_sd": 0.006884
+  },
+  "RI18F_year_huber3_minus_RI16_HuberMLP": {
+   "per_seed": [
+    -0.103696,
+    -0.010589,
+    0.077572
+   ],
+   "mean": -0.012238,
+   "seed_sd": 0.090645
+  },
+  "RI18F_year_mae_minus_RI16_HuberMLP": {
+   "per_seed": [
+    -0.088943,
+    0.01716,
+    0.094889
+   ],
+   "mean": 0.007702,
+   "seed_sd": 0.09228
+  },
+  "RI18F_year_huber3_fixed_half_HuberMLP_minus_RI16_HuberMLP": {
+   "per_seed": [
+    -0.092881,
+    -0.070062,
+    -0.042873
+   ],
+   "mean": -0.068605,
+   "seed_sd": 0.025036
+  },
+  "RI18F_year_mae_fixed_half_HuberMLP_minus_RI16_HuberMLP": {
+   "per_seed": [
+    -0.084126,
+    -0.06476,
+    -0.047274
+   ],
+   "mean": -0.065387,
+   "seed_sd": 0.018434
+  },
+  "RI18F_year_huber3_minus_RI16_EN": {
+   "per_seed": [
+    -0.516106,
+    -0.305034,
+    -0.05789
+   ],
+   "mean": -0.29301,
+   "seed_sd": 0.229344
+  },
+  "RI18F_year_mae_minus_RI16_EN": {
+   "per_seed": [
+    -0.501353,
+    -0.277284,
+    -0.040573
+   ],
+   "mean": -0.27307,
+   "seed_sd": 0.230419
+  },
+  "RI18F_year_huber3_EN_rotation_mix_minus_RI18F_year_huber3": {
+   "per_seed": [
+    0.092303,
+    -0.025933,
+    -0.024914
+   ],
+   "mean": 0.013818,
+   "seed_sd": 0.067971
+  },
+  "RI18F_year_mae_EN_rotation_mix_minus_RI18F_year_mae": {
+   "per_seed": [
+    0.083639,
+    -0.037557,
+    -0.03489
+   ],
+   "mean": 0.003731,
+   "seed_sd": 0.069216
+  }
+ },
+ "audit": {
+  "replay_units_passed": 15,
+  "replay_units_expected": 15,
+  "all_passed": true,
+  "members_per_unit": [
+   60
+  ],
+  "max_transformed_prediction_difference": 0.0,
+  "replay_scope": "Independent inference/selection/input replay, not a rerun of production optimization trajectories",
+  "replay_audit_sha256": "2c4612b34ade3b59a2ff99106a3d6df1291c4115c3a2dc4e8ae94310418568f8",
+  "manifest_sha256": "bc1f595bea96fdf8cba73f66ade71e816c74d8724fd2d939abbf9f75462901aa",
+  "input_audit_sha256": "697329fae3d2f6dc58f659e0c233072b3d5b9f9d6d15e46c71cd401bce12b051",
+  "independent_recompute": "All 8 RI18F outputs and the 6 references recomputed from saved unit predictions with a separate Horvath inverse; RI18F max abs difference vs unit results 5.8e-15 years; references match the private complete-family summary."
+ },
+ "conclusion": "Raw-year Huber delta3 and raw-year MAE PLE-TabM both had lower mean unit-cohort MAE than the paired normalized-Huber (RI18D) and MSE (RI16B) PLE recipes in all three split seeds, by 0.046-0.073 years on average. Against the frozen five-rotation HuberMLP the pure PLE recipes were mixed across seeds; the fixed half blends were lower in all three seeds (about -0.07 years). Exploratory, descriptive only.",
+ "limits": [
+  "Late adaptive registration after earlier PLE, HuberMLP and fixed-blend outcomes were known",
+  "Repeated internal scoring cohorts and dependent split seeds; no significance or equivalence claim",
+  "Recipe comparison: raw-year units also change gradient scale and clipping",
+  "Fixed half blend weight and the HuberMLP parent were chosen after earlier internal outcomes; no whole-ensemble validation exists; a nonzero blend has no nonworsening guarantee",
+  "EN rotation-mix gates and epochs reuse own-rotation validation; separate-rotation validation is not ensemble validation",
+  "Legacy EN support depends on validation-selected alpha",
+  "Pooled and unit-cohort MAE are different scales",
+  "Replay checks inference/selection/inputs, not production optimization trajectories"
+ ]
+}
