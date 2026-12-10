@@ -1,0 +1,15 @@
+{
+  "time": "2026-12-09T18:17:19.078518-08:00",
+  "reason": "Preflight original-checkout LF -> execution-checkout CRLF raw helper-byte pin before any scientific fit",
+  "differing_keys": [
+    "checkpoint_helper_sha256"
+  ],
+  "unchanged_scientific_checkpoint_count": 0,
+  "all_other_registration_fields_identical": true,
+  "normalized_helper_sha256": "c91e5a073e7250be80256925c360f3c164e39b92e77ebc60c98ab2b2abda8efc",
+  "original_manifest_sha256": "fc6b831da29007b711888a34f256c7f6125263ec532449139083d1913b72b20b",
+  "original_helper_sha256": "c91e5a073e7250be80256925c360f3c164e39b92e77ebc60c98ab2b2abda8efc",
+  "execution_helper_sha256": "66c454b1be1810235223a4a6e05f8b700878d0db010c3bf8d3fda22f3cf58987",
+  "original_crlf_count": 0,
+  "execution_crlf_count": 263
+}
