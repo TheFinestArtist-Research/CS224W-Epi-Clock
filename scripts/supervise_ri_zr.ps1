@@ -60,6 +60,9 @@ try {
             @{ Script='ri04d_train_zr.py'; Extra=@('--prepare-only','--shards','2','--shard-index','1'); Marker='--prepare-only --shards 2 --shard-index 1'; CompleteFile='ri04d_graph_ready.json'; ShardCount=2; ShardIndex=1 },
             @{ Script='ri04d_train_zr.py'; Extra=@('--train','--shards','2','--shard-index','0'); Marker='--train --shards 2 --shard-index 0'; CompleteFile='ri04d_results.json'; ShardCount=2; ShardIndex=0 },
             @{ Script='ri04d_train_zr.py'; Extra=@('--train','--shards','2','--shard-index','1'); Marker='--train --shards 2 --shard-index 1'; CompleteFile='ri04d_results.json'; ShardCount=2; ShardIndex=1 },
+            @{ Script='ri05e_year_loss_zr.py'; Extra=@('--shards','2','--shard-index','0'); Marker='--shard-index 0'; CompleteFile='ri05e_results.json'; ShardCount=2; ShardIndex=0 },
+            @{ Script='ri05e_year_loss_zr.py'; Extra=@('--shards','2','--shard-index','1'); Marker='--shard-index 1'; CompleteFile='ri05e_results.json'; ShardCount=2; ShardIndex=1 },
+            @{ Script='ri04d_replay_zr.py'; Extra=@('--follow'); Marker=''; CompleteRootFile='ri04d_replay_audits.json' },
             @{ Script='ri16b_ple_rotations_zr.py'; Extra=@(); Marker=''; CompleteFile='ri16b_results.json' },
             @{ Script='ri16_rotations_zr.py'; Extra=@('--shards','2','--shard-index','0'); Marker='--shard-index 0'; CompleteFile='ri16_results.json'; ShardCount=2; ShardIndex=0 },
             @{ Script='ri16_rotations_zr.py'; Extra=@('--shards','2','--shard-index','1','--wait-for-ri21'); Marker='--shard-index 1'; CompleteFile='ri16_results.json'; ShardCount=2; ShardIndex=1 }
@@ -67,6 +70,16 @@ try {
         foreach ($job in $jobs) {
             $scriptName = $job.Script
             $matching = @($processes | Where-Object { $_.CommandLine -and $_.CommandLine.Contains($scriptName) -and $_.CommandLine.Contains($Run) -and (($job.Marker -eq '') -or $_.CommandLine.Contains($job.Marker)) })
+            if ($job.CompleteRootFile) {
+                $rootResult = Join-Path $Run $job.CompleteRootFile
+                $rootComplete = $false
+                if (Test-Path -LiteralPath $rootResult) { $rootComplete = (Get-Content -LiteralPath $rootResult -Raw | ConvertFrom-Json).all_passed -eq $true }
+                if ($rootComplete) {
+                    foreach ($completedWorker in $matching) { Stop-Process -Id $completedWorker.ProcessId -ErrorAction SilentlyContinue }
+                    if ($matching.Count) { Add-Content -LiteralPath (Join-Path $Run 'supervisor.log') -Value "$(Get-Date -Format o) retired verified $scriptName" }
+                    continue
+                }
+            }
             if ($job.CompleteFile) {
                 $resultManifest = Get-Content -LiteralPath (Join-Path $Run 'manifest.json') -Raw | ConvertFrom-Json
                 $resultsComplete = $true
