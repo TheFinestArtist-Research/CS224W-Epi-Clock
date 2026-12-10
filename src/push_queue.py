@@ -619,24 +619,33 @@ def outer_freeze_ok(worktree, commit: str) -> bool:
     return True
 
 
-def kill_tree(pid: int, timeout: float = 10.0) -> None:
-    """End a process and all its descendants (terminate, then kill what is left)."""
+def kill_tree(pid: int, timeout: float = 10.0) -> int | None:
+    """End a process and all its descendants (terminate, then kill what is left).
+
+    Returns the exit code of ``pid`` when psutil collected it, else None. On Linux psutil reaps
+    a child of this process while it waits, so ``Popen.wait()`` afterwards can only report 0;
+    the caller uses this code instead.
+    """
     try:
         root = psutil.Process(pid)
         procs = root.children(recursive=True) + [root]
     except psutil.Error:
-        return
+        return None
     for p in procs:
         try:
             p.terminate()
         except psutil.Error:
             pass
-    _, alive = psutil.wait_procs(procs, timeout=timeout)
+    gone, alive = psutil.wait_procs(procs, timeout=timeout)
     for p in alive:
         try:
             p.kill()
         except psutil.Error:
             pass
+    if alive:
+        gone += psutil.wait_procs(alive, timeout=timeout)[0]
+    codes = [getattr(p, "returncode", None) for p in gone if p.pid == pid]
+    return codes[0] if codes else None
 
 
 # ---------------------------------------------------------------------------------------------
@@ -973,8 +982,9 @@ class Queue:
                 self.sleep(self.poll)
         except KeyboardInterrupt:
             for lane, att in running.items():
-                kill_tree(att.proc.pid)
-                self.finish(lane, att, att.proc.wait(), note="queue stopped by Ctrl+C")
+                code = kill_tree(att.proc.pid)
+                waited = att.proc.wait()
+                self.finish(lane, att, waited if code is None else code, note="queue stopped by Ctrl+C")
             raise
         finally:
             self.copy([j.argv for j in self.jobs] + [json.loads(r["argv"]) for r in self.rows])

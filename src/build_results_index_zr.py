@@ -155,6 +155,10 @@ def inventory() -> tuple[list[str], list[str]]:
         while str(parent) not in {".", "results"}:
             folders.add(str(parent))
             parent = parent.parent
+    # Tree-only as well: the P10 analysis folders next to each LSO run's analysis/ (names only).
+    for model in LSO:
+        folders.update(f"results/third_party/{model}/{p}" for p in
+                       git("ls-tree", "-d", "--name-only", f"HEAD:results/third_party/{model}").splitlines())
     folders.add("results/index_audit_zr")
     return sorted(files), sorted(folders)
 
@@ -286,6 +290,11 @@ def entry(folder: str, files: list[str], sources: Sources) -> dict:
             return set_fields(step, f"third_party/{runner}",
                 "Kaggle all-organs4 LSO; one run per arm/fold, fixed five-fold split; inner-study validation only.",
                 f"See {link(folder + '/analysis/metrics.csv', 'permitted pooled metrics')} and the separate analysis entry; stalled arms are not equivalence.")
+        if parts[3:] in (["analysis_cap200"], ["analysis_p10"]):
+            return set_fields(step + " P10 sensitivity analysis (navigation only)", "src/analyze_third_party_lso.py",
+                "P10 versions of the LSO analysis tables (protocol_p1.md section 8, 2026-10-31 08:53 entry); "
+                "a sensitivity analysis next to the original analysis/ folder. Not opened by this catalog.",
+                "Metadata-only entry; no new MAE or numeric claim transcribed.")
         if parts[3:] != ["analysis"]:
             raise ValueError(f"Unclassified analysis directory: {folder}")
         metrics = folder + "/metrics.csv"
