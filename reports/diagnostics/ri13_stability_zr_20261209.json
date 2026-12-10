@@ -1,0 +1,70 @@
+{
+  "passed": true,
+  "families": {
+    "legacy_en_support": {
+      "within_seed_jaccard_means": [
+        0.14123815951011892,
+        0.1530076163407335,
+        0.17186899873753583
+      ],
+      "mean": 0.15537159152946275,
+      "sample_sd": 0.015451645930568733,
+      "min_features": 54,
+      "max_features": 877,
+      "features_in_all_15": 14
+    },
+    "pooled2000": {
+      "within_seed_jaccard_means": [
+        0.2751423980349834,
+        0.3293169570972568,
+        0.38402604315198574
+      ],
+      "mean": 0.3294951327614086,
+      "sample_sd": 0.05444204123117352,
+      "min_features": 2000,
+      "max_features": 2000,
+      "features_in_all_15": 133
+    },
+    "within2000": {
+      "within_seed_jaccard_means": [
+        0.654824892710532,
+        0.6150016468156234,
+        0.5855199061029109
+      ],
+      "mean": 0.6184488152096888,
+      "sample_sd": 0.03478084989794552,
+      "min_features": 2000,
+      "max_features": 2000,
+      "features_in_all_15": 876
+    },
+    "union2000": {
+      "within_seed_jaccard_means": [
+        0.5407115437301251,
+        0.5551309884047783,
+        0.5343683989850314
+      ],
+      "mean": 0.543403643706645,
+      "sample_sd": 0.010639869903618628,
+      "min_features": 2000,
+      "max_features": 2000,
+      "features_in_all_15": 744
+    },
+    "fixed_alpha_support": {
+      "within_seed_jaccard_means": [
+        0.23606535082753297,
+        0.2764501421045665,
+        0.3008926181005378
+      ],
+      "mean": 0.27113603701087907,
+      "sample_sd": 0.03273871454763407,
+      "min_features": 101,
+      "max_features": 164,
+      "features_in_all_15": 11
+    }
+  },
+  "pairs_verified": 525,
+  "method": "Independent int32 incidence matrix multiplication and column frequencies",
+  "interpretation": "Descriptive three-split-seed statistics; repeated cohorts, dependent pairs, no confidence interval or MAE causation",
+  "audit_sha256": "7c88d1d2d3dd93f33f2eb4e163eb90fa4ed12bd1aa28f714f975262b31db408b",
+  "verifier_sha256": "2b44c7ed060459369e21634f85fdb171ec4da2a9df61b2c07f0f0d5c68e7b34d"
+}
