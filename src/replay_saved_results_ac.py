@@ -6,7 +6,11 @@ Usage: python replay_saved_results_ac.py --package-root /path/cs224w_private_rep
 First verify the external SHA256 values and extract the source and result archives
 into the same fresh directory. This helper verifies every pinned package member,
 executes the archived 17-cell notebook in a new Jupyter kernel, and compares all
-35 regenerated CSV files byte for byte. It does not train models, download data,
+34 regenerated result CSV files byte for byte. The remaining correlation-audit
+CSV keeps exact source values, row identities and decisions while allowing only
+1e-12 absolute roundoff in its two independently recomputed diagnostic columns.
+Its original four-decimal scientific comparison tolerance remains unchanged.
+This helper does not train models, download data,
 install packages, access credentials, or modify the input package. Output must be
 new and separate from the package. Dependencies: the scientific replay stack plus
 nbformat, nbclient, jupyter_client, and ipykernel in the invoking Python environment.
@@ -21,9 +25,12 @@ from __future__ import annotations
 import argparse
 import ast
 import copy
+import csv
 from datetime import datetime, timezone
 import hashlib
+import io
 import json
+import math
 import os
 from pathlib import Path, PurePosixPath
 import re
@@ -76,6 +83,20 @@ T4_CSV = (
 )
 ROTATION_CSV = ('unit_metrics.csv', 'summary.csv', 'paired_summary.csv', 'paired_unit_differences.csv')
 PAIRED_CSV = ('paired_units.csv', 'paired_per_seed.csv', 'paired_summary.csv')
+CORRELATION_CSV = 'track3_correlations/comparisons.csv'
+CORRELATION_COLUMNS = (
+    'fold_seed', 'outer_fold', 'component', 'mode', 'metric', 'n_val',
+    'reported', 'recomputed', 'absolute_difference', 'defined',
+    'recomputed_status', 'passed',
+)
+CORRELATION_DIAGNOSTICS = ('recomputed', 'absolute_difference')
+# The scientific tolerance belongs to the unchanged, pinned correlation auditor.
+# This separate portability bound applies only to its 17-digit diagnostic CSV.
+# CPU-specific BLAS kernels differ by a few float64 ULPs on identical inputs.
+CORRELATION_SCIENTIFIC_ATOL = 0.00005 + 1e-12
+CORRELATION_PORTABILITY_ATOL = 1e-12
+CORRELATION_HELPER_SHA = '07da56f4d9ae595708a416447593b0183a482f0620373ad436dd16d3b0d88155'
+CORRELATION_SOURCE_SHA = 'f1992275e8a36d7d0a73b829cc473c34d133e8706ae262bea4f31c8982c35918'
 
 
 # Independent CSV pins from the reviewed complete-replay approval.
@@ -215,6 +236,100 @@ def fresh_json(path, value):
 def canonical(value):
     """Compare JSON structures exactly, including booleans and numeric spelling types."""
     return json.dumps(value, sort_keys=True, separators=(',', ':'), allow_nan=False)
+
+
+def validate_correlation_audit(audit):
+    """Require the original scientific audit, source pins and tolerances unchanged."""
+    expected = {
+        'status': 'passed', 'unit_count': 15, 'comparison_count': 360,
+        'failed_comparisons': 0, 'defined_comparisons': 360,
+        'undefined_comparisons': 0, 'atol': CORRELATION_SCIENTIFIC_ATOL,
+        'rtol': 0, 'reported_decimal_places': 4,
+        'helper_sha256': CORRELATION_HELPER_SHA, 'commit': COMMITS['primary'],
+        'scientific_source_sha256': CORRELATION_SOURCE_SHA,
+    }
+    require(isinstance(audit, dict), 'Correlation audit must be an object')
+    require(all(type(audit.get(key)) is type(value) and audit[key] == value
+                for key, value in expected.items()),
+            'Full correlation replay scientific audit differs')
+
+
+def compare_correlation_csv(actual, reference):
+    """Check only the pinned correlation audit's two portable numerical diagnostics.
+
+    Every source value and decision remains exact. The scientific auditor still
+    compares all 360 correlations with its original fixed four-decimal tolerance.
+    The much smaller portability bound checks the float64 diagnostic output
+    against the archived output; it changes neither calculation nor acceptance
+    rule of that auditor. Both byte hashes are retained, including on drift.
+    """
+    exact_columns = [name for name in CORRELATION_COLUMNS
+                     if name not in CORRELATION_DIAGNOSTICS]
+
+    def rows(raw):
+        """Parse a strict rectangular audit table and independently check its rows."""
+        require(isinstance(raw, bytes), 'Correlation CSV must be bytes')
+        reader = csv.reader(io.StringIO(raw.decode('utf-8'), newline=''), strict=True)
+        try:
+            parsed = list(reader)
+        except csv.Error as error:
+            raise ValueError('Malformed correlation CSV') from error
+        require(parsed and tuple(parsed[0]) == CORRELATION_COLUMNS,
+                'Correlation CSV schema differs')
+        require(len(parsed) == 361 and all(len(row) == len(CORRELATION_COLUMNS)
+                                          for row in parsed[1:]),
+                'Correlation CSV row count or width differs')
+        result = [dict(zip(CORRELATION_COLUMNS, row)) for row in parsed[1:]]
+        identities = set()
+        for row in result:
+            identity = tuple(row[name] for name in
+                             ('fold_seed', 'outer_fold', 'component', 'mode', 'metric'))
+            require(identity not in identities, 'Duplicate correlation CSV row identity')
+            identities.add(identity)
+            require(row['defined'] == row['passed'] == 'True'
+                    and row['recomputed_status'] == 'defined',
+                    'Correlation CSV contains an undefined or failed comparison')
+            require(row['n_val'].isdigit() and int(row['n_val']) > 2,
+                    'Defined correlation requires more than two validation samples')
+            values = {name: float(row[name]) for name in ('reported', *CORRELATION_DIAGNOSTICS)}
+            require(all(math.isfinite(value) for value in values.values()),
+                    'Nonfinite correlation diagnostic or source value')
+            reported, recomputed, difference = (values[name] for name in
+                                                ('reported', *CORRELATION_DIAGNOSTICS))
+            require(-1 <= reported <= 1 and reported == round(reported, 4)
+                    and -1 <= recomputed <= 1,
+                    'Correlation range or source precision differs')
+            expected_difference = abs(reported - recomputed)
+            require(abs(difference - expected_difference) <= 2 * math.ulp(expected_difference),
+                    'Correlation absolute_difference is inconsistent')
+            require(0 <= difference <= CORRELATION_SCIENTIFIC_ATOL
+                    and expected_difference <= CORRELATION_SCIENTIFIC_ATOL,
+                    'Original correlation scientific tolerance failed')
+        return result
+
+    original, regenerated = rows(reference), rows(actual)
+    maxima = {name: 0.0 for name in CORRELATION_DIAGNOSTICS}
+    changed_rows = 0
+    for before, after in zip(original, regenerated):
+        require(all(before[name] == after[name] for name in exact_columns),
+                'Correlation source fields, row order or decisions differ')
+        changed_rows += before != after
+        for name in CORRELATION_DIAGNOSTICS:
+            difference = abs(float(before[name]) - float(after[name]))
+            require(difference <= CORRELATION_PORTABILITY_ATOL,
+                    'Correlation diagnostic exceeds portability tolerance: ' + name)
+            maxima[name] = max(maxima[name], difference)
+    return {
+        'sha256': sha(actual), 'reference_sha256': sha(reference),
+        'byte_identical': actual == reference,
+        'comparison_method': 'correlation_audit_roundoff', 'rows': 360,
+        'exact_columns': exact_columns,
+        'numeric_diagnostic_columns': list(CORRELATION_DIAGNOSTICS),
+        'portability_atol': CORRELATION_PORTABILITY_ATOL, 'portability_rtol': 0,
+        'max_absolute_difference': max(maxima.values()),
+        'per_column_max_absolute_difference': maxima, 'changed_rows': changed_rows,
+        'scientific_atol': CORRELATION_SCIENTIFIC_ATOL,
+    }
 
 
 def reference_layout():
@@ -602,15 +717,18 @@ print('CS224W_COMPLETE_REPLAY_VERIFICATION ' + json.dumps({{
         for original_id, original_source in original_sources.items():
             if original_id not in overrides:
                 require(cells[original_id].source == original_source, 'Unconfigured source cell changed')
+        correlation = strict_json(read(output / 'track3_correlations/audit.json'))
+        validate_correlation_audit(correlation)
         for generated, reference in approval['csv_references'].items():
             actual = read(output / generated)
+            original = pinned(stage / reference['path'], reference['sha256'])
+            if generated == CORRELATION_CSV:
+                comparisons[generated] = {'reference': reference['path'],
+                                          **compare_correlation_csv(actual, original)}
+                continue
             require(sha(actual) == reference['sha256'], 'Regenerated CSV differs: ' + generated)
-            require(actual == pinned(stage / reference['path'], reference['sha256']), 'CSV bytes differ')
+            require(actual == original, 'CSV bytes differ')
             comparisons[generated] = {'reference': reference['path'], 'sha256': sha(actual), 'byte_identical': True}
-        correlation = strict_json(read(output / 'track3_correlations/audit.json'))
-        require(correlation['status'] == 'passed' and correlation['unit_count'] == 15
-                and correlation['comparison_count'] == 360 and correlation['failed_comparisons'] == 0,
-                'Full correlation replay did not pass')
         historical = strict_json(read(output / 'historical_breadth_replay/execution_receipt.json'))
         require(historical['status'] == 'passed' and historical['input_count'] == 76
                 and historical['input_hashes_unchanged'] is True
@@ -658,7 +776,11 @@ print('CS224W_COMPLETE_REPLAY_VERIFICATION ' + json.dumps({{
             'final_execution_input_sha256': sha(read(evidence / 'final_configured_input.ipynb')),
             'executed_notebook_sha256': sha(read(evidence / 'executed_notebook.ipynb')),
             'all_staged_members_unchanged': True, 'archived_notebook_unchanged': True,
-            'csv_comparisons': len(comparisons), 'all_csvs_byte_identical': True,
+            'csv_comparisons': len(comparisons), 'all_csvs_verified': True,
+            'all_csvs_byte_identical': all(item['byte_identical'] for item in comparisons.values()),
+            'csv_byte_identical_count': sum(item['byte_identical'] for item in comparisons.values()),
+            'csv_diagnostic_comparison_count': 1,
+            'correlation_csv_comparison': comparisons[CORRELATION_CSV],
             'csv_comparison_receipt_sha256': sha(read(evidence / 'csv_comparisons.json')),
             'correlation_comparisons': 360, 'historical_comparison': historical['comparison'],
             'rotation_manifest_derivation_sha256': sha(read(evidence / 'rotation_manifest_derivation.json')),

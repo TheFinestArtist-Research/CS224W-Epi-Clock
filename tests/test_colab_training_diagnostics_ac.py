@@ -6,6 +6,7 @@ bootstrap, downloads, package installation, GPU work and training never run.
 
 import ast
 import contextlib
+import hashlib
 import io
 import json
 import os
@@ -17,24 +18,42 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-NOTEBOOK = Path(__file__).resolve().parents[1] / "notebooks" / "ac_final_reproduction_20261208.ipynb"
+REPO = Path(__file__).resolve().parents[1]
+NOTEBOOK = REPO / "notebooks" / "ac_final_reproduction_20261208.ipynb"
+TOOL_SOURCES = {
+    "colab_full_training_ac_v3.py": REPO / "src/colab_full_training_ac.py",
+    "colab_low_memory_prep_ac.py": REPO / "src/colab_low_memory_prep_ac.py",
+}
+TOOL_PINS = {name: hashlib.sha256(path.read_bytes()).hexdigest()
+             for name, path in TOOL_SOURCES.items()}
+
+
+def code_cells():
+    """Parse delivered code without executing notebook setup, downloads or training."""
+    raw = NOTEBOOK.read_bytes()
+    notebook = json.loads(raw)
+    return [(cell.get("id", cell.get("metadata", {}).get("id")),
+             ast.parse("".join(cell["source"]) if isinstance(cell["source"], list) else cell["source"]))
+            for cell in notebook["cells"] if cell["cell_type"] == "code"]
+
+
+def single_function(name, namespace=None):
+    """Extract exactly one top-level named function across all notebook code cells."""
+    matches = [(cell_id, node) for cell_id, parsed in code_cells() for node in parsed.body
+               if isinstance(node, ast.FunctionDef) and node.name == name]
+    if len(matches) != 1:
+        raise AssertionError("Expected exactly one notebook function: " + name)
+    cell_id, node = matches[0]
+    module = ast.fix_missing_locations(ast.Module(body=[node], type_ignores=[]))
+    namespace = {} if namespace is None else namespace
+    exec(compile(module, str(NOTEBOOK) + ":" + cell_id, "exec"), namespace)
+    return namespace[name]
 
 
 def notebook_diagnostics():
     """Load only the diagnostic function and setup guard from the current source."""
-    notebook = json.loads(NOTEBOOK.read_text())
-    cells = {cell.get("id", cell.get("metadata", {}).get("id")): cell
-             for cell in notebook["cells"]}
-    bootstrap = ast.parse("".join(cells["saved-replay-bootstrap"]["source"]))
-    functions = [node for node in bootstrap.body if isinstance(node, ast.FunctionDef)
-                 and node.name == "run_full_training_with_diagnostics"]
-    if len(functions) != 1:
-        raise AssertionError("Expected exactly one full-training diagnostics function")
-    function_module = ast.fix_missing_locations(ast.Module(body=functions, type_ignores=[]))
-    namespace = {}
-    exec(compile(function_module, str(NOTEBOOK) + ":saved-replay-bootstrap", "exec"), namespace)
-
-    optional = ast.parse("".join(cells["full-training-launcher"]["source"]))
+    diagnostic = single_function("run_full_training_with_diagnostics")
+    optional = dict(code_cells())["full-training-launcher"]
     branches = [node for node in optional.body if isinstance(node, ast.If)
                 and isinstance(node.test, ast.UnaryOp) and isinstance(node.test.op, ast.Not)
                 and isinstance(node.test.operand, ast.Name)
@@ -50,7 +69,7 @@ def notebook_diagnostics():
         raise AssertionError("Expected guarded setup before the full-training command")
     setup_module = ast.fix_missing_locations(ast.Module(body=setup_nodes, type_ignores=[]))
     setup_guard = compile(setup_module, str(NOTEBOOK) + ":full-training-launcher:setup", "exec")
-    return namespace["run_full_training_with_diagnostics"], setup_guard
+    return diagnostic, setup_guard
 
 
 run, SETUP_GUARD = notebook_diagnostics()
@@ -224,6 +243,7 @@ sys.exit(2)
             namespace = {
                 "torch": SimpleNamespace(cuda=SimpleNamespace(is_available=lambda: True)),
                 "prepare_review_package": lambda mode: {"synthetic": True},
+                "materialize_full_training_tools": lambda: {"synthetic": True},
                 "importlib": SimpleNamespace(util=SimpleNamespace(find_spec=lambda module: None)),
                 "ON_COLAB": True, "subprocess": SimpleNamespace(run=failing_pip),
                 "sys": sys, "Path": Path, "TEACHING_ROOT": root,
@@ -255,4 +275,97 @@ sys.exit(2)
             with self.assertRaisesRegex(KeyboardInterrupt, "synthetic interrupt"):
                 exec(SETUP_GUARD, namespace)
             self.assertFalse((root / "full_training_diagnostics").exists())
+
+
+class EmbeddedTrainingToolChecks(unittest.TestCase):
+    """Exercise only local source transport and the optional-training guard."""
+
+    def test_materializer_writes_exact_tools_and_reuses_them(self):
+        """Both embedded files match independent pins and leave the old package untouched."""
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            old_package = root / "verified_package"
+            old_package.mkdir()
+            old_helper = old_package / "colab_full_training_ac_v2.py"
+            old_helper.write_bytes(b"synthetic bundled launcher must remain untouched")
+            original = old_helper.read_bytes()
+            materialize = single_function("materialize_full_training_tools", {"TEACHING_ROOT": root})
+            installed = materialize()
+            self.assertEqual(set(installed), {"helper", "adapter", "manifest"})
+            tool_dir = installed["helper"].parent
+            self.assertEqual(tool_dir.parent, root)
+            self.assertTrue(tool_dir.name.startswith("full_training_tools_"))
+            self.assertEqual({p.name for p in tool_dir.iterdir()}, set(TOOL_PINS) | {"TOOLS_MANIFEST.json"})
+            for name, expected in TOOL_PINS.items():
+                self.assertEqual(hashlib.sha256((tool_dir / name).read_bytes()).hexdigest(), expected)
+            before = {p.name: p.read_bytes() for p in tool_dir.iterdir()}
+            self.assertEqual(materialize(), installed)
+            self.assertEqual({p.name: p.read_bytes() for p in tool_dir.iterdir()}, before)
+            self.assertEqual(old_helper.read_bytes(), original)
+
+    def test_materializer_refuses_tampered_source_without_replacing_it(self):
+        """A changed installed helper cannot silently be accepted or overwritten."""
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            materialize = single_function("materialize_full_training_tools", {"TEACHING_ROOT": root})
+            installed = materialize()
+            installed["helper"].write_bytes(b"synthetic source corruption")
+            with self.assertRaisesRegex(RuntimeError, "source changed"):
+                materialize()
+            self.assertEqual(installed["helper"].read_bytes(), b"synthetic source corruption")
+
+    def test_default_off_never_materializes_downloads_or_launches(self):
+        """The actual off branch remains inert even when every launch boundary would fail."""
+        parsed = dict(code_cells())["full-training-launcher"]
+        defaults = [node for node in parsed.body if isinstance(node, ast.Assign)
+                    and any(isinstance(target, ast.Name) and target.id == "START_FULL_TRAINING"
+                            for target in node.targets)]
+        self.assertEqual(len(defaults), 1)
+        self.assertIs(ast.literal_eval(defaults[0].value), False)
+        branches = [node for node in parsed.body if isinstance(node, ast.If)
+                    and isinstance(node.test, ast.UnaryOp) and isinstance(node.test.op, ast.Not)
+                    and isinstance(node.test.operand, ast.Name)
+                    and node.test.operand.id == "START_FULL_TRAINING"]
+        self.assertEqual(len(branches), 1)
+        module = ast.fix_missing_locations(ast.Module(body=branches, type_ignores=[]))
+
+        def forbidden(*args, **kwargs):
+            """Reject any source materialization, download or launch with the default off."""
+            self.fail("Full-training boundary executed while the checkbox was off")
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root, output = Path(temporary), io.StringIO()
+            namespace = {"START_FULL_TRAINING": False, "TEACHING_ROOT": root,
+                         "materialize_full_training_tools": forbidden,
+                         "prepare_review_package": forbidden,
+                         "run_full_training_with_diagnostics": forbidden}
+            with contextlib.redirect_stdout(output):
+                exec(compile(module, str(NOTEBOOK) + ":full-training-launcher:off", "exec"), namespace)
+            self.assertIn("FULL RESEARCH TRAINING: OFF", output.getvalue())
+            self.assertEqual(list(root.iterdir()), [])
+
+    def test_setup_guard_records_materialization_failure_without_launch(self):
+        """The new setup boundary preserves the source-verification error and its phase."""
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            original_error = RuntimeError("synthetic embedded tool hash mismatch")
+
+            def failed_materialization():
+                """Fail source verification before dependency installation or helper execution."""
+                raise original_error
+
+            namespace = {
+                "torch": SimpleNamespace(cuda=SimpleNamespace(is_available=lambda: True)),
+                "prepare_review_package": lambda mode: {"synthetic": True},
+                "materialize_full_training_tools": failed_materialization,
+                "Path": Path, "TEACHING_ROOT": root, "tempfile": tempfile, "json": json,
+            }
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output), self.assertRaises(RuntimeError) as caught:
+                exec(SETUP_GUARD, namespace)
+            self.assertIs(caught.exception, original_error)
+            receipt = json.loads(next((root / "full_training_diagnostics").glob("*/failure_receipt.json")).read_text())
+            self.assertEqual(receipt["phase"], "verified full-training tools")
+            self.assertEqual(receipt["error"], str(original_error))
+            self.assertFalse(receipt["helper_was_launched"])
 

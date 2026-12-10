@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "status": "Article clarity revision verified with unchanged results, code, figures and limitations; ordinary shared Colab run verified previously; optional full training still unverified",
+  "status": "Current canonical notebook passed local CPU and one full L4 unit; repaired replay passed in the actual shared 31-cell Colab variant; fresh Run All, exact canonical Colab execution and full Colab GPU training remain unverified; scientific evidence unchanged",
   "article": {
     "path": "reports/final/reader_article_tutorial_ac_20261208.md",
     "sha256": "ec0d769d811b153f9940e79c3044481470a745298ce7718b469ea413db5324b2",
@@ -1410,13 +1410,14 @@
   ],
   "notebook": {
     "path": "notebooks/ac_final_reproduction_20261208.ipynb",
-    "sha256": "42ee7431d902323e679eb65950c4488a2ce570d9171616075108b2db9e3a62ac",
-    "bytes": 104162,
+    "sha256": "b22f0c16484db549e317f9278c1ee5a91bf28f6dbb882b5c737cdbd899bbd9b7",
+    "bytes": 158562,
+    "cells": 29,
     "delivered_code_cells": 16,
     "code_source_sha256": {
       "tutorial-runtime": "36d32d05e9642469c3abf96d4e267b47892ed8677e034fbb25ad9ebd969731da",
       "tutorial-public-download": "c756658039fd827b641cfc62806129dbfde8a8aeffcc93ad122c90dcc76d6ebc",
-      "saved-replay-bootstrap": "3b9df0e701d4f119bd8e19ca1646ef0c39069b6433baead191cef50f0c503da5",
+      "saved-replay-bootstrap": "536c1dcf75c8fc404e2606adb123acbe093cdb80e09b6c2dbc032cc5818a037e",
       "tutorial-load-data": "ddf0bc727e030387a29078c32bdef8b0bb6d454f5867d9c7ac25e6f6c7652606",
       "tutorial-preprocess": "2fa55d69f054b5f31c3d24c156660e226229bfe0f293f2b4f73833a1c413439d",
       "snippet-a-graph": "a2bfa9e4891a83db75d27f5d51f89abb437e78b49fa034601b606758a3877b62",
@@ -1426,245 +1427,159 @@
       "submission-actual-clock-models": "7aa2a55dd60a1237e1efddb350b665c04220999ad3e60ad26f4ee77bfbaf0301",
       "tutorial-validation-metric": "10d52caef8742b0bb21c2fa3984d4d20e3005d8845c94e312cb37ddac1c11fac",
       "snippet-e-training": "d5af8bf17788f5f539e1efef9b14ca5b5737554f364fb12f42dc86e49c8ec5dc",
-      "tutorial-score": "aa0c4e0b4307913f9f6654b6b9670d1b4736295eaef6201794b610a9365500ff",
+      "tutorial-score": "abc176aa5cc9abe30e4978a177374e22dbc3d6ea54b3208459391e4858bfcd47",
       "tutorial-validation-plot": "97bda9013a8b8e1d647eb35ddab74f060e94e956d96cf2776e38a07c0efbbb55",
-      "saved-replay-execution": "c06bef4900dd3de9f6de954375b8bad4b6d70b2c90ed26a76ae73bf541a375de",
-      "full-training-launcher": "60b8707987ad855491719e11d27bf96a5611dd4b2dbdefac441f885dfcf9188c"
+      "saved-replay-execution": "2b574b80bbfde77da35979b42739d2ab3d9c56926a294b0cd0818944d22b3f17",
+      "full-training-launcher": "729ab3c6a93ff10191fb7a9fac580b2c093f041bdfb93f623438e36b8e5ddcef"
     },
     "local_execution_verified": true,
     "google_colab_execution_verified": false,
-    "google_colab_rerun_pending": false,
-    "full_research_training_completion_verified": false,
+    "google_colab_rerun_pending": true,
+    "full_research_training_completion_verified": true,
+    "full_research_training_completion_scope": "One complete t3 seed-0/fold-0 unit on NVIDIA L4/Python 3.11 with configured 12 GiB/no-swap cgroup; not an actual Colab/T4 run or all research grids.",
     "full_research_training_default": false,
-    "default_scientific_computation_unchanged": true,
+    "all_article_training_grids_retrained": false,
+    "actual_google_colab_full_training_verified": false,
+    "default_live_scientific_computation_unchanged": true,
+    "uploaded_user_source": {
+      "path": "/home/anna_intercellular_ai/.codex/attachments/d5d8ad13-6478-4606-b3db-28b06ffa0294/Final_project.ipynb",
+      "sha256": "969cb811ef03c92cdd7e3915051012d0afc0351f2f6b6d47d85d1ae0954dbc87",
+      "bytes": 938683
+    },
+    "preserved_cell_ids": 29,
+    "preserved_cell_sources": 25,
+    "appendix_cell_id": "n23zrykS7BDL",
     "changes": [
       {
         "cell_id": "saved-replay-bootstrap",
         "cell_type": "code",
-        "source_changed": true,
-        "classification": "comments_and_optional_diagnostic_definition_only",
         "old_source_sha256": "daa41f63add953af24acc0fe687dbae3608295f6af3e175c533d0b051312ba3d",
-        "new_source_sha256": "3b9df0e701d4f119bd8e19ca1646ef0c39069b6433baead191cef50f0c503da5",
-        "metadata_changed": true
-      },
-      {
-        "cell_id": "tutorial-evaluation-text",
-        "cell_type": "markdown",
-        "source_changed": true,
-        "classification": "markdown_presentation_or_appendix",
-        "old_source_sha256": "20c4c5757669151313cd751e693d3d139af2f7e8175bd1b67cba379217b0069e",
-        "new_source_sha256": "d108a408d60b2efc5beb8adacae08cd84d3b28e87a5110e2feb0d23ea2094e07",
-        "metadata_changed": false
-      },
-      {
-        "cell_id": "tutorial-score",
-        "cell_type": "code",
-        "source_changed": true,
-        "classification": "reviewed_dynamic_display_insertion_only",
-        "old_source_sha256": "abc176aa5cc9abe30e4978a177374e22dbc3d6ea54b3208459391e4858bfcd47",
-        "new_source_sha256": "aa0c4e0b4307913f9f6654b6b9670d1b4736295eaef6201794b610a9365500ff",
-        "metadata_changed": false
+        "new_source_sha256": "536c1dcf75c8fc404e2606adb123acbe093cdb80e09b6c2dbc032cc5818a037e"
       },
       {
         "cell_id": "saved-replay-execution",
         "cell_type": "code",
-        "source_changed": true,
-        "classification": "display_text_only",
         "old_source_sha256": "d732c0e52edf8451f6a52b5a59fb8daf1eab9ea9ae328cbafe5b3937d0cca570",
-        "new_source_sha256": "c06bef4900dd3de9f6de954375b8bad4b6d70b2c90ed26a76ae73bf541a375de",
-        "metadata_changed": false
-      },
-      {
-        "cell_id": "research-appendix",
-        "cell_type": "markdown",
-        "source_changed": true,
-        "classification": "markdown_presentation_or_appendix",
-        "old_source_sha256": "40835699bf5543bdea2f6b11a0816a1f1ba01f2530905b38c6cffae9bde9c431",
-        "new_source_sha256": "0a7209a5397d503359f561d6a52922602bb53434ce58bf40439442854f45b6c6",
-        "metadata_changed": false
+        "new_source_sha256": "2b574b80bbfde77da35979b42739d2ab3d9c56926a294b0cd0818944d22b3f17"
       },
       {
         "cell_id": "full-training-introduction",
         "cell_type": "markdown",
-        "source_changed": true,
-        "classification": "markdown_presentation_or_appendix",
-        "old_source_sha256": "71b72c1ebc61d96617059f7c86c920176337f60344eb6d4d7a135ecf2e4504cf",
-        "new_source_sha256": "4f1644f16e6e517af13c5b207bf1170cc463556989adcd3bdf0a1fc8b98ae8b9",
-        "metadata_changed": false
+        "old_source_sha256": "e8be746a45e6dc84d52aa5486141ce25d72555fa93de24d269b44d9bdb13d387",
+        "new_source_sha256": "b2d26b93d971f5eeb77c3ed25e1427349383bf9fc03d70272fc9e1cd26075b83"
       },
       {
         "cell_id": "full-training-launcher",
         "cell_type": "code",
-        "source_changed": true,
-        "classification": "optional_path_diagnostics_change",
-        "old_source_sha256": "85540548e0f1f9fce141d55ec52869d0d5cc7e22e65012eda355b4c0811309c1",
-        "new_source_sha256": "60b8707987ad855491719e11d27bf96a5611dd4b2dbdefac441f885dfcf9188c",
-        "metadata_changed": false
+        "old_source_sha256": "e31ddcb581ef856ff85f8f2d669d41bc98da08a710e23fd0f7f3922c8ae19992",
+        "new_source_sha256": "729ab3c6a93ff10191fb7a9fac580b2c093f041bdfb93f623438e36b8e5ddcef"
       }
     ],
+    "outputs_execution_counts_and_execution_metadata_cleared": true,
+    "embedded_full_training_tools": {
+      "colab_full_training_ac_v3.py": {
+        "sha256": "fa4ac9adfb6ab0ffa95dcaf3bff6a5cf5a816a8f68166bc57626a93393bd677d",
+        "bytes": 39499
+      },
+      "colab_low_memory_prep_ac.py": {
+        "sha256": "ca4ba1c413222afc4b8795fb2246c0193c72d8e3eee642fc9bec0e57dd233248",
+        "bytes": 26826
+      }
+    },
+    "portable_replay_helper": {
+      "path": "src/replay_saved_results_ac.py",
+      "sha256": "8bd37b674e7a1eb12ca2f5e9556b2319446ba36cf1475089035d8227852b0f98",
+      "bytes": 49700
+    },
+    "validation_receipt": {
+      "path": "reports/final/colab_validation_ac_20261209.json",
+      "sha256": "2495c4f38227ddc37dde7666b2d362b2dfbcf81cdff5c519da6645a5f39983da",
+      "bytes": 21550
+    },
     "fresh_execution": {
+      "receipt": {
+        "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/full_notebook_gpu_20261208/normal_replay_failure/canonical_repair_full_flow_Haswell/execution_receipt.json",
+        "sha256": "401e9606dd96e0625812a174f06f131904384b3e860329ec38309b25ac59cc5c",
+        "bytes": 3486
+      },
+      "source_notebook_sha256": "b22f0c16484db549e317f9278c1ee5a91bf28f6dbb882b5c737cdbd899bbd9b7",
+      "python": "3.13",
+      "cpu_dispatch": "Haswell",
+      "elapsed_seconds": 90.3208413082175,
+      "code_cells_executed": 16,
+      "saved_error_outputs": 0,
+      "full_training_enabled": false,
+      "live_frozen_models": 3,
+      "reference_models": 2,
+      "inline_tables": 6,
+      "inline_figures": 2,
+      "saved_csvs_verified": 35,
+      "csvs_byte_identical": 34,
+      "correlation_scientific_checks": 360,
+      "maximum_diagnostic_difference": 4.440892098500626e-16,
+      "diagnostic_atol": 1e-12,
+      "diagnostic_rtol": 0,
+      "source_and_decision_fields_exact": true,
+      "scientific_tolerance_unchanged": true,
+      "actual_google_colab_execution": false
+    },
+    "full_worker_execution": {
+      "summary_receipt": {
+        "path": "reports/final/colab_validation_ac_20261209.json",
+        "sha256": "2495c4f38227ddc37dde7666b2d362b2dfbcf81cdff5c519da6645a5f39983da",
+        "bytes": 21550
+      },
+      "execution_evidence": {
+        "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/full_notebook_gpu_20261208/capped_full_run02_success_export/evidence/capped_full_run02/execution_evidence.json",
+        "sha256": "cc51663f01c663d5c1c582e892fbb5ed1100ac338de67ae251c11b1d13108aa7",
+        "bytes": 67623
+      },
+      "elapsed_seconds": 3581.938,
       "verified": true,
-      "receipt": {
-        "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/colab_polish_20261208/fresh_cpu_real/execution_receipt.json",
-        "sha256": "84f4e81ff1302f6a1a8042ade2c0924d52c9bd21f0567c559a70aeea357d58f5",
-        "bytes": 2218
-      },
-      "executed_notebook": {
-        "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/colab_polish_20261208/fresh_cpu_real/executed_submission_cells.ipynb",
-        "sha256": "723478ce66062c0ae9373ea1895bc9c2158412207071ee3c52b6934cc56aa651",
-        "bytes": 815863
-      },
-      "notebook_sha256": "42ee7431d902323e679eb65950c4488a2ce570d9171616075108b2db9e3a62ac",
-      "checked_code_cells": [
-        "tutorial-runtime",
-        "tutorial-public-download",
-        "saved-replay-bootstrap",
-        "tutorial-load-data",
-        "tutorial-preprocess",
-        "snippet-a-graph",
-        "snippet-b-data",
-        "snippet-c-model",
-        "snippet-d-controls",
-        "submission-actual-clock-models",
-        "tutorial-validation-metric",
-        "snippet-e-training",
-        "tutorial-score",
-        "tutorial-validation-plot",
-        "saved-replay-execution",
-        "full-training-launcher"
-      ],
-      "scenario": "real",
-      "elapsed_seconds": 95.9973907051608,
-      "run_status": "complete",
-      "saved_replay_status": "passed",
-      "network_client_replaced": false,
-      "live_model_count": 3,
-      "reference_count": 2,
-      "excluded_test_only_cells": [],
-      "executed_snapshot_derivation": {
-        "receipt": {
-          "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/colab_polish_20261208/fresh_cpu_real/executed_submission_cells_derivation.json",
-          "sha256": "72c0ed68959941c6c06e1417e71f94cc5f81bcf4db513531f5761e44aa126c69",
-          "bytes": 347
-        },
-        "raw_executed_notebook": {
-          "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/colab_polish_20261208/fresh_cpu_real/executed_notebook.ipynb",
-          "sha256": "356223d891fb2a7f6d891cfc6d055c12729961e4bf85a67dd76951915979ccdb",
-          "bytes": 831784
-        },
-        "removed_test_cell_ids": [
-          "test-simple-flow-verification"
-        ],
-        "all_delivered_cells_and_outputs_exact": true
-      },
-      "receipt_status": "passed_fresh_cpu_simple_flow_real",
-      "actual_google_colab_execution": false,
-      "full_research_training_started": false,
-      "full_research_training_completion_verified": false,
-      "saved_replay_csvs_exact": 35,
-      "scope": "Fresh local CPU ordinary/default workflow; real Drive bundle transfer, cached hash-verified public inputs; not a live Colab rerun or optional full-training success."
+      "coverage": "one complete t3 unit, seed 0/fold 0",
+      "actual_google_colab_execution": false
     },
-    "fresh_bundle_unavailable_scenario": {
-      "verified": true,
-      "receipt": {
-        "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/colab_polish_20261208/fresh_cpu_unavailable/execution_receipt.json",
-        "sha256": "8a356f795be04754ef8ab4334d2512e5913eadee48600c461305507c558ae443",
-        "bytes": 1897
-      },
-      "executed_notebook": {
-        "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/colab_polish_20261208/fresh_cpu_unavailable/executed_notebook.ipynb",
-        "sha256": "b65c3009aea3e1b9f2d26ed4d0fd4a4c6d8520e5b842c87a8f2dce800cc69d18",
-        "bytes": 141014
-      },
-      "notebook_sha256": "42ee7431d902323e679eb65950c4488a2ce570d9171616075108b2db9e3a62ac",
-      "checked_code_cells": [
-        "tutorial-runtime",
-        "tutorial-public-download",
-        "saved-replay-bootstrap",
-        "tutorial-load-data",
-        "tutorial-preprocess",
-        "snippet-a-graph",
-        "snippet-b-data",
-        "snippet-c-model",
-        "snippet-d-controls",
-        "submission-actual-clock-models",
-        "tutorial-validation-metric",
-        "snippet-e-training",
-        "tutorial-score",
-        "tutorial-validation-plot",
-        "saved-replay-execution",
-        "full-training-launcher"
-      ],
-      "scenario": "persistent",
-      "elapsed_seconds": 14.700039740651846,
-      "run_status": "incomplete_bundle_unavailable",
-      "saved_replay_status": "unavailable",
-      "network_client_replaced": true,
-      "live_model_count": 4,
-      "reference_count": 2,
-      "excluded_test_only_cells": [
-        {
-          "cell_id": "test-transport-fixture",
-          "source_sha256": "d77cc6cf909137546fa6daee79f5625c10b09871bcb400f2eca0df5d4c7e7963"
-        },
-        {
-          "cell_id": "test-simple-flow-verification",
-          "source_sha256": "59589aed06cead312e9d131d10573e4e33843e2f6725785423599ae4287be074"
-        }
-      ],
-      "executed_snapshot_derivation": null,
-      "receipt_status": "passed_fresh_cpu_simple_flow_persistent",
-      "actual_google_colab_execution": false,
-      "full_research_training_started": false,
-      "full_research_training_completion_verified": false,
-      "saved_replay_csvs_exact": 0,
-      "scope": "Fresh local CPU simulated Drive-unavailable scenario; four inline GCN controls and references run, replay explicitly unavailable and incomplete. This is fallback behavior evidence, not reproduction of research results."
-    },
-    "optional_diagnostic_tests": {
-      "receipt": {
-        "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/colab_polish_20261208/notebook_diagnostics_portable_tests.json",
-        "sha256": "3c62e41b79c194dba10e77e5c7a99e5c7d51b5e3e31c06d0d4607d1c85da9cec",
-        "bytes": 768
-      },
-      "test_file": {
-        "path": "tests/test_colab_training_diagnostics_ac.py",
-        "sha256": "b20b74ccf8a13bba1d4f7774df7cb72c8fe932afc8080555fe8b0dad4fa18967",
-        "bytes": 13768
-      },
-      "notebook_sha256": "42ee7431d902323e679eb65950c4488a2ce570d9171616075108b2db9e3a62ac",
-      "tests_run": 8,
-      "subtests_run": 2,
-      "status": "passed",
-      "scope": "Portable tests extract the actual delivered notebook diagnostic function and guarded setup AST. Synthetic child processes only; no real training, GPU use, or downloads.",
-      "full_training_on_colab_validated_end_to_end": false
-    },
-    "historical_execution_scope": "Prior receipts remain historical evidence. Changed current code is not described as previously executed merely because scientific computation is unchanged.",
-    "user_applied_colab_variant": {
-      "path": "reports/final/reproduction_checks/shared_colab_in_place_update.json",
-      "sha256": "372b101e8640119043e63ced630b72fa2557a3f1c216ba865069b318207abf18",
-      "bytes": 10588
-    },
-    "google_colab_execution_scope": "The exact canonical notebook has local execution evidence. A related user-maintained 29-cell variant has the successful saved Colab execution recorded in the linked receipt; byte identity is not claimed."
+    "historical_execution_scope": "All previous current-state fields are retained verbatim in historical_notebook_validation_before_gpu_20261209; their source hashes delimit their scope.",
+    "related_shared_variant_replay_success": {
+      "path": "reports/final/reproduction_checks/shared_colab_portable_replay_success_20261209.json",
+      "sha256": "4c1cfabf497743a92643f9b43f455ba9df3aecfcff52187b8cf05c9e8c4c604b",
+      "bytes": 4449
+    }
   },
   "shared_colab": {
     "url": "https://colab.research.google.com/drive/1F10kL-BeEHLPHIPAJ3gGShxuN_vZcYql",
     "appendix_url": "https://colab.research.google.com/drive/1F10kL-BeEHLPHIPAJ3gGShxuN_vZcYql#scrollTo=n23zrykS7BDL",
     "latest_saved_observation": {
-      "path": "reports/final/reproduction_checks/shared_colab_in_place_update.json",
-      "sha256": "372b101e8640119043e63ced630b72fa2557a3f1c216ba865069b318207abf18",
-      "bytes": 10588
+      "path": "reports/final/reproduction_checks/shared_colab_portable_replay_success_20261209.json",
+      "sha256": "4c1cfabf497743a92643f9b43f455ba9df3aecfcff52187b8cf05c9e8c4c604b",
+      "bytes": 4449
     },
-    "user_applied_in_place_updates": true,
-    "user_variant_ordinary_run_verified": true,
+    "latest_saved_observation_scope": "Successful saved portable replay rerun in the user 31-cell variant; not verified fresh Run All, exact canonical 29-cell execution, or full Colab GPU training.",
     "canonical_notebook_byte_identical": false,
-    "current_revision_markdown_update_pending": false,
-    "current_revision_rerun_pending": false,
+    "current_revision_source_upload_verified": false,
+    "current_revision_rerun_pending": true,
+    "current_revision_delivery_verification_pending": true,
+    "current_revision_ordinary_saved_execution_verified": false,
     "full_training_completion_verified": false,
-    "model_backend": "inline_after_initial_bundle_download_failure",
-    "live_model_count": 4,
-    "saved_result_replay_recovered_on_retry": true,
-    "saved_csvs_reproduced": 35,
-    "scope": "Read-only verification of the user-maintained 29-cell Colab variant. The combined final diagnostic cell and appendix values match the tested implementation; its ordinary run passed, while optional full training stayed OFF. The canonical 28-cell repository artifact remains separately verified locally."
+    "scope": "The canonical b22 source retains its local CPU/L4 proof. The user 31-cell shared Colab variant separately passed a corrected saved replay rerun. Exact canonical source delivery, fresh Run All and full Colab GPU completion are not established.",
+    "latest_saved_notebook_sha256": "02a15ad5c91ff24d43cda5489c31f67759556bde096ceb02d11a232664697e04",
+    "latest_saved_cell_count": 31,
+    "latest_saved_replay_repair_present": true,
+    "latest_saved_error_count": 0,
+    "latest_saved_full_training_checkbox": false,
+    "latest_saved_full_training_executed": false,
+    "latest_saved_code_cell_count": 18,
+    "user_variant_portable_replay_rerun_verified": true,
+    "user_variant_saved_csvs_verified": 35,
+    "user_variant_saved_csvs_byte_identical": 34,
+    "user_variant_correlation_checks": 360,
+    "user_variant_maximum_diagnostic_difference": 4.440892098500626e-16,
+    "user_variant_fresh_run_all_verified": false,
+    "current_memory_bounded_full_training_tools_present": false,
+    "reader_cleanup_pending": [
+      "Change the replay cell final success wording from 35 exact saved-result CSVs to 35 verified saved-result CSVs and save the updated output.",
+      "Remove the empty prior repair cell Ak283oR-lsOs (index26), which retains stale output."
+    ]
   },
   "historical_notebook_evidence": [
     {
@@ -1716,23 +1631,23 @@
   "reproduction_guides": [
     {
       "path": "notebooks/README_ac_final_reproduction_20261208.md",
-      "sha256": "e7134007630b8fd207dd434208a7949d83354f6d3dd159ca28686696bcdc75ce",
-      "bytes": 13727
-    },
-    {
-      "path": "reports/final/reviewer_guide_ac_20261208.md",
-      "sha256": "0f198c1aa18ab23ba84a5e1d80e47dfda86bc3d174962fd25968d269436545dc",
-      "bytes": 10745
-    },
-    {
-      "path": "reports/final/drive_delivery_ac_20261208.md",
-      "sha256": "7094058210a7f985c957de4827e841e88dcae3b9b9a77e4585ef4df120bc5942",
-      "bytes": 6983
+      "sha256": "86a5887f3f0442794bc6de358dee8eb5f3976ee7a55a52963a078dae8d3cb1ce",
+      "bytes": 18256
     },
     {
       "path": "reports/final/colab_full_training_guide_ac_20261208.md",
-      "sha256": "bd1f32042e19d5f9e9c14e559e11286dffd829ce2ddcc60449452376594d5253",
-      "bytes": 10856
+      "sha256": "67c88303253b75c536cd8ce72ca06c1bdf1d01e254215dcf2dae39d8f5e8d374",
+      "bytes": 17447
+    },
+    {
+      "path": "reports/final/reviewer_guide_ac_20261208.md",
+      "sha256": "a7004c9966ff674fb7d969acc36eb071523de2cf406c24399cf547cdce705e4e",
+      "bytes": 15315
+    },
+    {
+      "path": "reports/final/drive_delivery_ac_20261208.md",
+      "sha256": "470550499c7d3ea54486c7251358bcfca6a51051d979af82767e5d69952b7cdb",
+      "bytes": 11784
     }
   ],
   "relative_links": [
@@ -1819,15 +1734,17 @@
     "current_article_sha256": "ec0d769d811b153f9940e79c3044481470a745298ce7718b469ea413db5324b2",
     "original_equations_and_asset_bytes_unchanged": true
   },
-  "full_training_scope": "Selected frozen Track 3 matched-tuning and five-rotation units only; runner/notebook agents and root confirm scope. Final notebook pins owned by root.",
+  "full_training_scope": "One complete Track 3 matched-tuning seed-0/fold-0 unit verified on L4/Python 3.11 with fresh preparation from 49 verified read-only cached inputs; Google Colab/T4 and all-grid completion are not claimed. Track 3 rotations remain an optional runner selection, not this validation coverage.",
   "scope_limits": [
     "All 43 approved scientific pins remain unchanged. Published-clock neutrality and inconclusive results retain their original scope.",
     "The small live example keeps its original split, initialization, optimizer, training budget and scoring computation. No candidate from exploratory validation diagnostics was adopted.",
     "Research replay recomputes saved-result tables; it is not fresh full research training.",
-    "Optional full training has a historical failed attempt and remains unverified on Colab; improved diagnostic text is not evidence of successful training.",
+    "Current full training is validated for one complete t3 seed-0/fold-0 unit on our L4 worker, not on actual Google Colab/T4 or every research grid.",
+    "The configured 12 GiB cgroup had zero swap and zero OOM events; its measured peak exceeded the nominal limit by 315392 bytes. No RAM headroom or cross-hardware numerical identity is claimed.",
+    "All 49 raw inputs were verified and mounted read-only for reuse; preprocessing and GPU training were fresh. No fresh full raw-data download or retained-file deletion is claimed.",
     "Original figures are retained; reader derivatives change labels while preserving producer-audited plot geometry and saved data.",
     "No Medium publication or course submission performed by this audit.",
-    "The saved Colab run used four inline GCN controls after an initial bundle failure, not three frozen clock-class fits. Its replay retry recovered the bundle. This is not a new full-training verification."
+    "The shared 31-cell user variant passed its corrected saved replay rerun; fresh Run All, exact canonical 29-cell execution and full Colab GPU training remain unverified. Earlier saved failures remain historical observations."
   ],
   "prior_ledger_git_blob": {
     "git_commit": "f8a55031c9469458ddf5de7d43e7cb258fa6c2c8",
@@ -2801,5 +2718,376 @@
     "path": "reports/final/reproduction_checks/article_clarity_revision_20261208.json",
     "sha256": "b84286abf6ab4b6a4ef2d3379e91fb07a4d75e24d7d4dff3d813727073d1af6b",
     "bytes": 2227
+  },
+  "historical_notebook_validation_before_gpu_20261209": {
+    "scope": "Verbatim previous current-state fields. Their claims apply only to their own pinned older notebook and observations, not the current b22f0c16 source.",
+    "prior_ledger_sha256": "960845b89c013efb0e8da3844068ac5ef3423a5cdb3807efd81e176fedb443df",
+    "fields": {
+      "status": "Article clarity revision verified with unchanged results, code, figures and limitations; ordinary shared Colab run verified previously; optional full training still unverified",
+      "notebook": {
+        "path": "notebooks/ac_final_reproduction_20261208.ipynb",
+        "sha256": "42ee7431d902323e679eb65950c4488a2ce570d9171616075108b2db9e3a62ac",
+        "bytes": 104162,
+        "delivered_code_cells": 16,
+        "code_source_sha256": {
+          "tutorial-runtime": "36d32d05e9642469c3abf96d4e267b47892ed8677e034fbb25ad9ebd969731da",
+          "tutorial-public-download": "c756658039fd827b641cfc62806129dbfde8a8aeffcc93ad122c90dcc76d6ebc",
+          "saved-replay-bootstrap": "3b9df0e701d4f119bd8e19ca1646ef0c39069b6433baead191cef50f0c503da5",
+          "tutorial-load-data": "ddf0bc727e030387a29078c32bdef8b0bb6d454f5867d9c7ac25e6f6c7652606",
+          "tutorial-preprocess": "2fa55d69f054b5f31c3d24c156660e226229bfe0f293f2b4f73833a1c413439d",
+          "snippet-a-graph": "a2bfa9e4891a83db75d27f5d51f89abb437e78b49fa034601b606758a3877b62",
+          "snippet-b-data": "9b6d92b14b949c67debe871b292caa3537e65139d6306fdbca2a9b009f818ad9",
+          "snippet-c-model": "c76ee427c83374cf4df4f6ab2f4ee9a82784ccb0a36988be8ff176025e824fdd",
+          "snippet-d-controls": "50dd01b543ad06512e803ea07580feef23d35ba63bc465d49efd1a4ceddd74f2",
+          "submission-actual-clock-models": "7aa2a55dd60a1237e1efddb350b665c04220999ad3e60ad26f4ee77bfbaf0301",
+          "tutorial-validation-metric": "10d52caef8742b0bb21c2fa3984d4d20e3005d8845c94e312cb37ddac1c11fac",
+          "snippet-e-training": "d5af8bf17788f5f539e1efef9b14ca5b5737554f364fb12f42dc86e49c8ec5dc",
+          "tutorial-score": "aa0c4e0b4307913f9f6654b6b9670d1b4736295eaef6201794b610a9365500ff",
+          "tutorial-validation-plot": "97bda9013a8b8e1d647eb35ddab74f060e94e956d96cf2776e38a07c0efbbb55",
+          "saved-replay-execution": "c06bef4900dd3de9f6de954375b8bad4b6d70b2c90ed26a76ae73bf541a375de",
+          "full-training-launcher": "60b8707987ad855491719e11d27bf96a5611dd4b2dbdefac441f885dfcf9188c"
+        },
+        "local_execution_verified": true,
+        "google_colab_execution_verified": false,
+        "google_colab_rerun_pending": false,
+        "full_research_training_completion_verified": false,
+        "full_research_training_default": false,
+        "default_scientific_computation_unchanged": true,
+        "changes": [
+          {
+            "cell_id": "saved-replay-bootstrap",
+            "cell_type": "code",
+            "source_changed": true,
+            "classification": "comments_and_optional_diagnostic_definition_only",
+            "old_source_sha256": "daa41f63add953af24acc0fe687dbae3608295f6af3e175c533d0b051312ba3d",
+            "new_source_sha256": "3b9df0e701d4f119bd8e19ca1646ef0c39069b6433baead191cef50f0c503da5",
+            "metadata_changed": true
+          },
+          {
+            "cell_id": "tutorial-evaluation-text",
+            "cell_type": "markdown",
+            "source_changed": true,
+            "classification": "markdown_presentation_or_appendix",
+            "old_source_sha256": "20c4c5757669151313cd751e693d3d139af2f7e8175bd1b67cba379217b0069e",
+            "new_source_sha256": "d108a408d60b2efc5beb8adacae08cd84d3b28e87a5110e2feb0d23ea2094e07",
+            "metadata_changed": false
+          },
+          {
+            "cell_id": "tutorial-score",
+            "cell_type": "code",
+            "source_changed": true,
+            "classification": "reviewed_dynamic_display_insertion_only",
+            "old_source_sha256": "abc176aa5cc9abe30e4978a177374e22dbc3d6ea54b3208459391e4858bfcd47",
+            "new_source_sha256": "aa0c4e0b4307913f9f6654b6b9670d1b4736295eaef6201794b610a9365500ff",
+            "metadata_changed": false
+          },
+          {
+            "cell_id": "saved-replay-execution",
+            "cell_type": "code",
+            "source_changed": true,
+            "classification": "display_text_only",
+            "old_source_sha256": "d732c0e52edf8451f6a52b5a59fb8daf1eab9ea9ae328cbafe5b3937d0cca570",
+            "new_source_sha256": "c06bef4900dd3de9f6de954375b8bad4b6d70b2c90ed26a76ae73bf541a375de",
+            "metadata_changed": false
+          },
+          {
+            "cell_id": "research-appendix",
+            "cell_type": "markdown",
+            "source_changed": true,
+            "classification": "markdown_presentation_or_appendix",
+            "old_source_sha256": "40835699bf5543bdea2f6b11a0816a1f1ba01f2530905b38c6cffae9bde9c431",
+            "new_source_sha256": "0a7209a5397d503359f561d6a52922602bb53434ce58bf40439442854f45b6c6",
+            "metadata_changed": false
+          },
+          {
+            "cell_id": "full-training-introduction",
+            "cell_type": "markdown",
+            "source_changed": true,
+            "classification": "markdown_presentation_or_appendix",
+            "old_source_sha256": "71b72c1ebc61d96617059f7c86c920176337f60344eb6d4d7a135ecf2e4504cf",
+            "new_source_sha256": "4f1644f16e6e517af13c5b207bf1170cc463556989adcd3bdf0a1fc8b98ae8b9",
+            "metadata_changed": false
+          },
+          {
+            "cell_id": "full-training-launcher",
+            "cell_type": "code",
+            "source_changed": true,
+            "classification": "optional_path_diagnostics_change",
+            "old_source_sha256": "85540548e0f1f9fce141d55ec52869d0d5cc7e22e65012eda355b4c0811309c1",
+            "new_source_sha256": "60b8707987ad855491719e11d27bf96a5611dd4b2dbdefac441f885dfcf9188c",
+            "metadata_changed": false
+          }
+        ],
+        "fresh_execution": {
+          "verified": true,
+          "receipt": {
+            "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/colab_polish_20261208/fresh_cpu_real/execution_receipt.json",
+            "sha256": "84f4e81ff1302f6a1a8042ade2c0924d52c9bd21f0567c559a70aeea357d58f5",
+            "bytes": 2218
+          },
+          "executed_notebook": {
+            "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/colab_polish_20261208/fresh_cpu_real/executed_submission_cells.ipynb",
+            "sha256": "723478ce66062c0ae9373ea1895bc9c2158412207071ee3c52b6934cc56aa651",
+            "bytes": 815863
+          },
+          "notebook_sha256": "42ee7431d902323e679eb65950c4488a2ce570d9171616075108b2db9e3a62ac",
+          "checked_code_cells": [
+            "tutorial-runtime",
+            "tutorial-public-download",
+            "saved-replay-bootstrap",
+            "tutorial-load-data",
+            "tutorial-preprocess",
+            "snippet-a-graph",
+            "snippet-b-data",
+            "snippet-c-model",
+            "snippet-d-controls",
+            "submission-actual-clock-models",
+            "tutorial-validation-metric",
+            "snippet-e-training",
+            "tutorial-score",
+            "tutorial-validation-plot",
+            "saved-replay-execution",
+            "full-training-launcher"
+          ],
+          "scenario": "real",
+          "elapsed_seconds": 95.9973907051608,
+          "run_status": "complete",
+          "saved_replay_status": "passed",
+          "network_client_replaced": false,
+          "live_model_count": 3,
+          "reference_count": 2,
+          "excluded_test_only_cells": [],
+          "executed_snapshot_derivation": {
+            "receipt": {
+              "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/colab_polish_20261208/fresh_cpu_real/executed_submission_cells_derivation.json",
+              "sha256": "72c0ed68959941c6c06e1417e71f94cc5f81bcf4db513531f5761e44aa126c69",
+              "bytes": 347
+            },
+            "raw_executed_notebook": {
+              "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/colab_polish_20261208/fresh_cpu_real/executed_notebook.ipynb",
+              "sha256": "356223d891fb2a7f6d891cfc6d055c12729961e4bf85a67dd76951915979ccdb",
+              "bytes": 831784
+            },
+            "removed_test_cell_ids": [
+              "test-simple-flow-verification"
+            ],
+            "all_delivered_cells_and_outputs_exact": true
+          },
+          "receipt_status": "passed_fresh_cpu_simple_flow_real",
+          "actual_google_colab_execution": false,
+          "full_research_training_started": false,
+          "full_research_training_completion_verified": false,
+          "saved_replay_csvs_exact": 35,
+          "scope": "Fresh local CPU ordinary/default workflow; real Drive bundle transfer, cached hash-verified public inputs; not a live Colab rerun or optional full-training success."
+        },
+        "fresh_bundle_unavailable_scenario": {
+          "verified": true,
+          "receipt": {
+            "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/colab_polish_20261208/fresh_cpu_unavailable/execution_receipt.json",
+            "sha256": "8a356f795be04754ef8ab4334d2512e5913eadee48600c461305507c558ae443",
+            "bytes": 1897
+          },
+          "executed_notebook": {
+            "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/colab_polish_20261208/fresh_cpu_unavailable/executed_notebook.ipynb",
+            "sha256": "b65c3009aea3e1b9f2d26ed4d0fd4a4c6d8520e5b842c87a8f2dce800cc69d18",
+            "bytes": 141014
+          },
+          "notebook_sha256": "42ee7431d902323e679eb65950c4488a2ce570d9171616075108b2db9e3a62ac",
+          "checked_code_cells": [
+            "tutorial-runtime",
+            "tutorial-public-download",
+            "saved-replay-bootstrap",
+            "tutorial-load-data",
+            "tutorial-preprocess",
+            "snippet-a-graph",
+            "snippet-b-data",
+            "snippet-c-model",
+            "snippet-d-controls",
+            "submission-actual-clock-models",
+            "tutorial-validation-metric",
+            "snippet-e-training",
+            "tutorial-score",
+            "tutorial-validation-plot",
+            "saved-replay-execution",
+            "full-training-launcher"
+          ],
+          "scenario": "persistent",
+          "elapsed_seconds": 14.700039740651846,
+          "run_status": "incomplete_bundle_unavailable",
+          "saved_replay_status": "unavailable",
+          "network_client_replaced": true,
+          "live_model_count": 4,
+          "reference_count": 2,
+          "excluded_test_only_cells": [
+            {
+              "cell_id": "test-transport-fixture",
+              "source_sha256": "d77cc6cf909137546fa6daee79f5625c10b09871bcb400f2eca0df5d4c7e7963"
+            },
+            {
+              "cell_id": "test-simple-flow-verification",
+              "source_sha256": "59589aed06cead312e9d131d10573e4e33843e2f6725785423599ae4287be074"
+            }
+          ],
+          "executed_snapshot_derivation": null,
+          "receipt_status": "passed_fresh_cpu_simple_flow_persistent",
+          "actual_google_colab_execution": false,
+          "full_research_training_started": false,
+          "full_research_training_completion_verified": false,
+          "saved_replay_csvs_exact": 0,
+          "scope": "Fresh local CPU simulated Drive-unavailable scenario; four inline GCN controls and references run, replay explicitly unavailable and incomplete. This is fallback behavior evidence, not reproduction of research results."
+        },
+        "optional_diagnostic_tests": {
+          "receipt": {
+            "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/colab_polish_20261208/notebook_diagnostics_portable_tests.json",
+            "sha256": "3c62e41b79c194dba10e77e5c7a99e5c7d51b5e3e31c06d0d4607d1c85da9cec",
+            "bytes": 768
+          },
+          "test_file": {
+            "path": "tests/test_colab_training_diagnostics_ac.py",
+            "sha256": "b20b74ccf8a13bba1d4f7774df7cb72c8fe932afc8080555fe8b0dad4fa18967",
+            "bytes": 13768
+          },
+          "notebook_sha256": "42ee7431d902323e679eb65950c4488a2ce570d9171616075108b2db9e3a62ac",
+          "tests_run": 8,
+          "subtests_run": 2,
+          "status": "passed",
+          "scope": "Portable tests extract the actual delivered notebook diagnostic function and guarded setup AST. Synthetic child processes only; no real training, GPU use, or downloads.",
+          "full_training_on_colab_validated_end_to_end": false
+        },
+        "historical_execution_scope": "Prior receipts remain historical evidence. Changed current code is not described as previously executed merely because scientific computation is unchanged.",
+        "user_applied_colab_variant": {
+          "path": "reports/final/reproduction_checks/shared_colab_in_place_update.json",
+          "sha256": "372b101e8640119043e63ced630b72fa2557a3f1c216ba865069b318207abf18",
+          "bytes": 10588
+        },
+        "google_colab_execution_scope": "The exact canonical notebook has local execution evidence. A related user-maintained 29-cell variant has the successful saved Colab execution recorded in the linked receipt; byte identity is not claimed."
+      },
+      "shared_colab": {
+        "url": "https://colab.research.google.com/drive/1F10kL-BeEHLPHIPAJ3gGShxuN_vZcYql",
+        "appendix_url": "https://colab.research.google.com/drive/1F10kL-BeEHLPHIPAJ3gGShxuN_vZcYql#scrollTo=n23zrykS7BDL",
+        "latest_saved_observation": {
+          "path": "reports/final/reproduction_checks/shared_colab_in_place_update.json",
+          "sha256": "372b101e8640119043e63ced630b72fa2557a3f1c216ba865069b318207abf18",
+          "bytes": 10588
+        },
+        "user_applied_in_place_updates": true,
+        "user_variant_ordinary_run_verified": true,
+        "canonical_notebook_byte_identical": false,
+        "current_revision_markdown_update_pending": false,
+        "current_revision_rerun_pending": false,
+        "full_training_completion_verified": false,
+        "model_backend": "inline_after_initial_bundle_download_failure",
+        "live_model_count": 4,
+        "saved_result_replay_recovered_on_retry": true,
+        "saved_csvs_reproduced": 35,
+        "scope": "Read-only verification of the user-maintained 29-cell Colab variant. The combined final diagnostic cell and appendix values match the tested implementation; its ordinary run passed, while optional full training stayed OFF. The canonical 28-cell repository artifact remains separately verified locally."
+      },
+      "reproduction_guides": [
+        {
+          "path": "notebooks/README_ac_final_reproduction_20261208.md",
+          "sha256": "e7134007630b8fd207dd434208a7949d83354f6d3dd159ca28686696bcdc75ce",
+          "bytes": 13727
+        },
+        {
+          "path": "reports/final/reviewer_guide_ac_20261208.md",
+          "sha256": "0f198c1aa18ab23ba84a5e1d80e47dfda86bc3d174962fd25968d269436545dc",
+          "bytes": 10745
+        },
+        {
+          "path": "reports/final/drive_delivery_ac_20261208.md",
+          "sha256": "7094058210a7f985c957de4827e841e88dcae3b9b9a77e4585ef4df120bc5942",
+          "bytes": 6983
+        },
+        {
+          "path": "reports/final/colab_full_training_guide_ac_20261208.md",
+          "sha256": "bd1f32042e19d5f9e9c14e559e11286dffd829ce2ddcc60449452376594d5253",
+          "bytes": 10856
+        }
+      ],
+      "full_training_scope": "Selected frozen Track 3 matched-tuning and five-rotation units only; runner/notebook agents and root confirm scope. Final notebook pins owned by root.",
+      "scope_limits": [
+        "All 43 approved scientific pins remain unchanged. Published-clock neutrality and inconclusive results retain their original scope.",
+        "The small live example keeps its original split, initialization, optimizer, training budget and scoring computation. No candidate from exploratory validation diagnostics was adopted.",
+        "Research replay recomputes saved-result tables; it is not fresh full research training.",
+        "Optional full training has a historical failed attempt and remains unverified on Colab; improved diagnostic text is not evidence of successful training.",
+        "Original figures are retained; reader derivatives change labels while preserving producer-audited plot geometry and saved data.",
+        "No Medium publication or course submission performed by this audit.",
+        "The saved Colab run used four inline GCN controls after an initial bundle failure, not three frozen clock-class fits. Its replay retry recovered the bundle. This is not a new full-training verification."
+      ]
+    }
+  },
+  "current_notebook_validation_receipt": {
+    "path": "reports/final/colab_validation_ac_20261209.json",
+    "sha256": "2495c4f38227ddc37dde7666b2d362b2dfbcf81cdff5c519da6645a5f39983da",
+    "bytes": 21550
+  },
+  "historical_shared_colab_observations": [
+    {
+      "url": "https://colab.research.google.com/drive/1F10kL-BeEHLPHIPAJ3gGShxuN_vZcYql",
+      "appendix_url": "https://colab.research.google.com/drive/1F10kL-BeEHLPHIPAJ3gGShxuN_vZcYql#scrollTo=n23zrykS7BDL",
+      "latest_saved_observation": {
+        "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/full_notebook_gpu_20261208/public_colab_snapshot_20261209T184709Z_92ed77fc/inspection_receipt.json",
+        "bytes": 5231,
+        "sha256": "d1af5d63a08262dd26ac20145848524f53748ffb3c3b4feb47d53c8caa4a0cae"
+      },
+      "latest_saved_observation_scope": "Latest anonymous saved snapshot lacks the repair and contains the correlation CSV error; full training is OFF/unexecuted. Unsaved edits and active runtime are outside this observation.",
+      "canonical_notebook_byte_identical": false,
+      "current_revision_source_upload_verified": false,
+      "current_revision_rerun_pending": true,
+      "current_revision_delivery_verification_pending": true,
+      "current_revision_ordinary_saved_execution_verified": false,
+      "full_training_completion_verified": false,
+      "scope": "The current canonical notebook has local CPU and L4 full-unit evidence. Its shared Google Colab delivery and saved ordinary outputs remain to be verified; full Colab/T4 training has not been verified.",
+      "latest_saved_notebook_sha256": "588ff348a16290a31e58585daeeee23ed62525fdbe7bfda9b8b2796dfe0dcacd",
+      "latest_saved_cell_count": 30,
+      "latest_saved_replay_repair_present": false,
+      "latest_saved_error_count": 1,
+      "latest_saved_full_training_checkbox": false,
+      "latest_saved_full_training_executed": false
+    }
+  ],
+  "github_ci_for_exact_commit": {
+    "head_sha": "599e2ecca27c991a96371e153e8c20316f0247ac",
+    "receipt": {
+      "path": "/home/anna_intercellular_ai/DBDS/agent_exchange/reviews/full_notebook_gpu_20261208/github_ci_599e2ecca27c_runs_48379047578_48379028915.json",
+      "sha256": "a1828c6fce79164712c17d46c3f42bd8f756c004505a3b2cf305b14626ea669f",
+      "bytes": 3264
+    },
+    "status": "passed",
+    "runs": [
+      {
+        "id": 48379047578,
+        "event": "pull_request",
+        "url": "https://github.com/TheFinestArtist-Research/CS224W-Epi-Clock/actions/runs/48379047578",
+        "conclusion": "success",
+        "jobs": [
+          {
+            "name": "tests",
+            "conclusion": "success"
+          },
+          {
+            "name": "guards",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 48379028915,
+        "event": "push",
+        "url": "https://github.com/TheFinestArtist-Research/CS224W-Epi-Clock/actions/runs/48379028915",
+        "conclusion": "success",
+        "jobs": [
+          {
+            "name": "guards",
+            "conclusion": "success"
+          },
+          {
+            "name": "tests",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ],
+    "scope": "Push and pull-request test/guard jobs passed for exactly 599e2ecca27c991a96371e153e8c20316f0247ac. This does not claim CI for subsequent documentation commits."
   }
 }
