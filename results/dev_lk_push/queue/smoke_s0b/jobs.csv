@@ -1,0 +1,9 @@
+job_id,lane,argv
+d1_sage_h64,A,"[""src/train_gnn.py"", ""--smoke"", ""--epochs"", ""3"", ""--eval-batch"", ""128"", ""--family"", ""G1"", ""--models"", ""sage@k=5000,hidden=64,layers=3,readout_hidden=64"", ""--out-tag"", ""_lk_smoke_d1_sage_h64""]"
+d2_gcn_h64,A,"[""src/train_gnn.py"", ""--smoke"", ""--epochs"", ""3"", ""--eval-batch"", ""128"", ""--family"", ""G1"", ""--models"", ""gcn@k=5000,hidden=64,layers=3,readout_hidden=64"", ""--out-tag"", ""_lk_smoke_d2_gcn_h64""]"
+d3_sage_b64,A,"[""src/train_gnn.py"", ""--smoke"", ""--epochs"", ""3"", ""--eval-batch"", ""128"", ""--family"", ""G1"", ""--models"", ""sage@k=5000,hidden=128,layers=3,readout_hidden=64,batch=64"", ""--out-tag"", ""_lk_smoke_d3_sage_b64""]"
+d4_gcn_b64,A,"[""src/train_gnn.py"", ""--smoke"", ""--epochs"", ""3"", ""--eval-batch"", ""128"", ""--family"", ""G1"", ""--models"", ""gcn@k=5000,hidden=128,layers=3,readout_hidden=64,batch=64"", ""--out-tag"", ""_lk_smoke_d4_gcn_b64""]"
+d5_gin_b64,A,"[""src/train_gnn.py"", ""--smoke"", ""--epochs"", ""3"", ""--eval-batch"", ""128"", ""--family"", ""G1"", ""--models"", ""gin@k=5000,hidden=128,layers=3,readout_hidden=64,batch=64"", ""--out-tag"", ""_lk_smoke_d5_gin_b64""]"
+d6_sage_l2,A,"[""src/train_gnn.py"", ""--smoke"", ""--epochs"", ""3"", ""--eval-batch"", ""128"", ""--family"", ""G1"", ""--models"", ""sage@k=5000,hidden=128,layers=2,readout_hidden=64"", ""--out-tag"", ""_lk_smoke_d6_sage_l2""]"
+d7_gcn_l2,A,"[""src/train_gnn.py"", ""--smoke"", ""--epochs"", ""3"", ""--eval-batch"", ""128"", ""--family"", ""G1"", ""--models"", ""gcn@k=5000,hidden=128,layers=2,readout_hidden=64"", ""--out-tag"", ""_lk_smoke_d7_gcn_l2""]"
+d8_gin_full,A,"[""src/train_gnn.py"", ""--smoke"", ""--epochs"", ""3"", ""--eval-batch"", ""128"", ""--family"", ""G1"", ""--models"", ""gin@k=5000,hidden=128,layers=3"", ""--out-tag"", ""_lk_smoke_d8_gin_full""]"

@@ -163,5 +163,6 @@ def test_pna_controls_use_the_source_graph_degree_histogram():
     assert torch.isfinite(out(empty, real)).all()
     assert not torch.allclose(out(empty, real), out(real, real))
     # every control graph kind maps to a graph that build_graphs always returns with it
-    assert set(PNA_DEG_FROM) == {g for g in GRAPHS if g not in ("comethyl", "prior", "typed")}
-    assert set(PNA_DEG_FROM.values()) <= {"comethyl", "prior", "typed"}
+    real_kinds = {"comethyl", "prior", "typed", "signed", "ageadj"}   # signed, ageadj: the push's (C7)
+    assert set(PNA_DEG_FROM) == {g for g in GRAPHS if g not in real_kinds}
+    assert set(PNA_DEG_FROM.values()) <= real_kinds

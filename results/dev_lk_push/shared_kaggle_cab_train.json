@@ -1,0 +1,83 @@
+{
+ "what": "ComputAgeBench training samples left out of every inner fit and score of the GNN push (plan decision 5; S0 spec component C1)",
+ "list": "results/dev_lk_push/shared_kaggle_cab_train.csv",
+ "list_sha256": "a5311710fd53f7950f6c368b0a9b37af38455b93edad419b352ae09f88e5ed0b",
+ "columns": [
+  "SampleID",
+  "DatasetID",
+  "cohort",
+  "kaggle_dataset",
+  "via",
+  "donor_group"
+ ],
+ "n": 413,
+ "n_kaggle": 369,
+ "n_donor": 44,
+ "expand_donors": true,
+ "counts": {
+  "GSE116378": 44,
+  "GSE51388": 60,
+  "GSE53128": 43,
+  "GSE53740": 165,
+  "GSE65638": 16,
+  "GSE77445": 85
+ },
+ "counts_kaggle": {
+  "GSE51388": 60,
+  "GSE53128": 43,
+  "GSE53740": 165,
+  "GSE65638": 16,
+  "GSE77445": 85
+ },
+ "counts_donor": {
+  "GSE116378": 44
+ },
+ "counts_cohort": {
+  "GSE116378+GSE77445": 129,
+  "GSE51388": 60,
+  "GSE53128": 43,
+  "GSE53740": 165,
+  "GSE65638": 16
+ },
+ "kaggle_datasets": {
+  "E-GEOD-51388": 60,
+  "E-GEOD-53128": 43,
+  "E-GEOD-53740": 165,
+  "E-GEOD-65638": 16,
+  "E-GEOD-77445": 85
+ },
+ "match": "Kaggle sample equal to a SampleID of the outer folds; only GSM IDs; each sample once",
+ "donor_expansion": "other training samples of a donor group that holds a matched sample",
+ "inputs": [
+  {
+   "path": "results/graphage_split/predictions_cv.csv.gz",
+   "sha256": "86ddb23b750ee2db87bd71530f6dd5b60f1854881afe30561ddb71c56c3f2a39",
+   "columns_read": [
+    "sample",
+    "dataset"
+   ]
+  },
+  {
+   "path": "results/splits/outer_folds.csv",
+   "sha256": "5b9b8b76758e5c9603d1ccbf61cc4f367806b00d48a468ca9388cdc5a9f890fc",
+   "columns_read": [
+    "SampleID",
+    "DatasetID",
+    "cohort"
+   ]
+  },
+  {
+   "path": "results/qc/donor_groups.csv",
+   "sha256": "8812aca78ad707d1094c105cd90f6f32b1f8a77c8c773e62b388f23263662caf",
+   "columns_read": [
+    "SampleID",
+    "donor_group"
+   ]
+  }
+ ],
+ "script": {
+  "path": "src/push_shared.py",
+  "sha256": "f69cc32bf3f3bfea102c71b4366c1a54ab6541538bd89665a5ece25704c9522f"
+ },
+ "command": "python src/push_shared.py"
+}

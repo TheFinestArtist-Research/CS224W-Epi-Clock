@@ -5,9 +5,13 @@ src/push_registry.py; S0 component C3).
   with an earlier run needs --resume; kind outer only after F2 (the freeze file); no test-like
   column; no outer-test SampleID, and the test fold is given by SampleID, never by row position.
 * config_id: the hash of every resolved knob and run-level flag that changes a fit (amendment 5).
-  The four arms, the reps and the labels of a config share it; a run-level flag changes it.
+  The four arms, the reps and the labels of a config share it; a run-level flag changes it, a
+  resource setting (device, GPU memory cap, eval batch) does not.
 * config.json is written at the start with ``finished`` false; a resume with other args, another
-  commit or another shared list stops.
+  commit or another shared list stops, but a resume may halve the eval batch (not in S5).
+* The F2 freeze: push_io's writer and reader agree; the reader refuses a file in another format
+  or with a changed frozen file; the S5 commit rule accepts the frozen commit and a later commit
+  that changes only push outputs, logs and documents (a real git repo).
 * The writer: write, read and resume round trip; an interrupted fit is not done, and the resumed
   run equals an uninterrupted one; failed fits get a status row (amendment 8).
 * Readers: the cohort-mean MAE equals a hand computation; the ensemble averages predictions, not
@@ -116,7 +120,8 @@ def run_toy(out, args, resume=False, stop_after=None):
                             raise KeyboardInterrupt("simulated crash")
                         w.write_fit(s, f, r, rep, cid, c["arm"], pred=toy_pred(rows, cid, c["arm"], rep),
                                     info={"time_s": 6.0, "prep_s": 3.0, "models_sharing_prep": 3,
-                                          "best_epoch": 1, "epochs_run": 2, "model": c["model"]})
+                                          "best_epoch": 1, "epochs_run": 2, "model": c["model"],
+                                          "eval_batch": args["eval_batch"]})
                         n += 1
     push_io.finish_run(out)
     return ids
@@ -183,13 +188,14 @@ def test_config_id_changes_with_a_run_level_flag_but_not_with_labels():
         changed = Namespace(**{**vars(ns), **kw})
         return push_io.config_id(push_io.resolved_settings(changed, arch="gcn", residual=False, shared_sha256="abc"))
 
-    for flag, value in [("eval_batch", 128), ("epochs", 80), ("max_missing", 0.05), ("patience", 150),
+    for flag, value in [("epochs", 80), ("max_missing", 0.05), ("patience", 150),
                         ("batch", 64), ("hidden", 32), ("k", 2000), ("threshold", 0.8), ("cell", "1"),
                         ("new_knob_from_c5", 1.0)]:
         assert cid(**{flag: value}) != base, flag                          # changes a fit
     for flag, value in [("stage", "S4"), ("family", "G3"), ("out_tag", "_lk_b"), ("reps", [1, 2]),
                         ("rotations", [0]), ("seeds", [1]), ("folds", [3]), ("models", ["gcn_er"]),
-                        ("resume", True), ("device", "cpu"), ("gpu_mem_fraction", 0.4), ("val_only", False),
+                        ("resume", True), ("device", "cpu"), ("gpu_mem_fraction", 0.4), ("eval_batch", 128),
+                        ("val_only", False),
                         ("outer_after_f2", True), ("shared_ids", "y.csv"), ("protocols", ["random", "lso"]),
                         ("fold_seeds", [1]), ("grid", "results/dev_lk_push/grids/enet.csv")]:
         assert cid(**{flag: value}) == base, flag                          # a label, the plan or memory
@@ -232,6 +238,23 @@ def test_check_push_folder(push, tmp_path):
     assert push_io.check_push_folder(s5, resume=False) == "outer"
 
 
+@pytest.mark.parametrize("resume", [False, True])
+def test_a_run_killed_inside_its_first_write_can_start_again(push, resume):
+    """A run killed inside start_run's first atomic write leaves only a temp file: it holds no
+    data, so the folder counts as empty (the queue's --resume retry can start the run)."""
+    out = push_io.run_dir("runs", TAG)
+    out.mkdir(parents=True)
+    (out / ".config.json.4242.tmp").write_text('{"half')
+    assert push_io.check_push_folder(out, resume=resume) == "runs"
+    cfg = push_io.start_run(out, run_args(resume=resume), resume=resume, shared_sha256="abc")
+    assert cfg["finished"] is False and cfg["resumes"] == [] and push_io.read_config(out) == cfg
+    (out / "rows").mkdir()
+    (out / "rows" / ".s0_f0_r0.csv.77.tmp").write_text("x")
+    assert push_io.check_push_folder(out, resume=True) == "runs"
+    with pytest.raises(SystemExit, match=r"already holds outputs of an earlier run \(config.json\)"):
+        push_io.check_push_folder(out, resume=False)
+
+
 def test_config_json_is_written_at_the_start_and_finished_at_the_end(push):
     out = push_io.run_dir("runs", TAG)
     cfg = push_io.start_run(out, Namespace(**run_args()), resume=False, shared_sha256="abc")
@@ -251,8 +274,8 @@ def test_config_json_is_written_at_the_start_and_finished_at_the_end(push):
 def test_resume_refuses_other_args_commit_or_shared_list(push):
     out = push_io.run_dir("runs", TAG)
     push_io.start_run(out, run_args(), resume=False, shared_sha256="abc")
-    with pytest.raises(SystemExit, match=r"args differ.*\['eval_batch'\]"):
-        push_io.start_run(out, run_args(eval_batch=256, resume=True), resume=True, shared_sha256="abc")
+    with pytest.raises(SystemExit, match=r"args differ.*\['epochs'\]"):
+        push_io.start_run(out, run_args(epochs=3, resume=True), resume=True, shared_sha256="abc")
     with pytest.raises(SystemExit, match="shared-sample list"):
         push_io.start_run(out, run_args(resume=True), resume=True, shared_sha256="other")
     push.state["commit"] = "b" * 40
@@ -265,6 +288,170 @@ def test_resume_refuses_other_args_commit_or_shared_list(push):
     cfg = push_io.start_run(out, run_args(resume=True), resume=True, shared_sha256="abc")
     assert len(cfg["resumes"]) == 1 and cfg["resumes"][0]["clean"] is False and cfg["finished"] is False
     assert cfg["clean"] is True                                                # the start's state stays
+
+
+def test_a_resume_may_halve_the_eval_batch_but_not_in_s5(push):
+    """The queue's exit-6 retry resumes in place with half the eval batch: a resource setting, so
+    the configs stay; config.json records it. An S5 run keeps its eval batch."""
+    out = push_io.run_dir("runs", TAG)
+    with pytest.raises(KeyboardInterrupt):
+        run_toy(out, run_args(), stop_after=5)
+    ids = run_toy(out, run_args(eval_batch=256, resume=True), resume=True)
+    fits = push_io.read_fits(out / "inner_fits.csv")
+    assert fits.eval_batch.tolist() == [512] * 5 + [256] * (len(fits) - 5) and set(fits.status) == {"ok"}
+    assert set(push_io.read_configs(out).config_id) == set(ids)
+    cfg = push_io.read_config(out)
+    assert cfg["args"]["eval_batch"] == 512 and cfg["resumes"][0]["eval_batch"] == 256
+    push.root.mkdir(parents=True, exist_ok=True)
+    push_io.freeze_path().write_text("{}")                                    # a synthetic F2
+    s5 = push_io.run_dir("outer", "_xx_s5")
+    push_io.start_run(s5, run_args(out_tag="_xx_s5"), resume=False, shared_sha256="abc")
+    with pytest.raises(SystemExit, match=r"\['eval_batch'\] \(an S5 run keeps its eval batch"):
+        push_io.start_run(s5, run_args(out_tag="_xx_s5", eval_batch=256, resume=True), resume=True,
+                          shared_sha256="abc")
+
+
+# ---------------------------------------------------------------------------------------------
+# The F2 freeze and the S5 commit rule
+
+
+def frozen_world(root: Path, commit: str = "c" * 40, fold_models=()) -> dict:
+    """The files of F2 under ``root`` and freeze_F2.json (push_io's writer)."""
+    sel = root / "selection"
+    sel.mkdir(parents=True, exist_ok=True)
+    (root / "registry.csv").write_text("kind,config_id,status\nruns,0123456789,ok\n")
+    (sel / "winners.csv").write_text("fold_seed,fold,clock,config_id,model,k,gate_fallback,status\n"
+                                     "0,0,enet,e000000001,menet@k=1000,1000,False,ok\n")
+    (sel / "blend_w.csv").write_text("fold_seed,fold,blend,clock,w,status\n0,0,H_star,gnn,0.5,ok\n")
+    (sel / "frozen_rstar.json").write_text(json.dumps({
+        "status": "ok", "rstar": {"config_id": "a000000001", "model": "gcn@k=1000"}, "w": 0.45,
+        "frozen_enet": {"config_id": "e000000001"}, "inputs": {"runs": ["_xx_s2_g1", "_xx_s1_enet"]}}))
+    for name in fold_models:
+        (sel / name).write_text("fold_seed,fold,model,config_id\n0,0,gcn@k=1000,a000000001\n")
+    return push_io.write_freeze(commit, [sel / n for n in fold_models], root=root)
+
+
+def test_the_freeze_writer_and_reader_agree(push):
+    """One format: the writer's file passes the reader; it hashes the registry, C10's selection
+    files and the S5 --fold-models files, and takes R*, w and the runs from frozen_rstar.json."""
+    doc = frozen_world(push.root, fold_models=("s5_gnn.csv",))
+    assert push_io.read_freeze() == doc == json.loads(push_io.freeze_path().read_text())
+    assert set(doc) == set(push_io.FREEZE_KEYS) and doc["format"] == push_io.FREEZE_FORMAT
+    assert sorted(doc["sha256"]) == sorted(push_io.FREEZE_FILES + ("selection/s5_gnn.csv",))
+    assert doc["fold_models"] == ["selection/winners.csv", "selection/s5_gnn.csv"]
+    assert doc["sha256"]["registry.csv"] == push_io.sha256_file(push_io.registry_path())
+    assert doc["frozen_rstar"]["config_id"] == "a000000001" and doc["frozen_w"] == 0.45
+    assert doc["runs"] == ["_xx_s1_enet", "_xx_s2_g1"] and doc["frozen_enet"] == {"config_id": "e000000001"}
+    sel = push.root / "selection"
+    assert push_io.check_frozen_fold_models(doc, sel / "s5_gnn.csv") == "selection/s5_gnn.csv"
+    assert push_io.check_frozen_fold_models(doc, sel / "winners.csv") == "selection/winners.csv"
+    other = push.root.parent / "elsewhere.csv"
+    other.write_text((sel / "s5_gnn.csv").read_text() + "0,1,gcn@k=1000,a000000001\n")
+    with pytest.raises(SystemExit, match="is not a file frozen at F2"):
+        push_io.check_frozen_fold_models(doc, other)
+    with pytest.raises(SystemExit, match="F2 happens once"):
+        push_io.write_freeze("c" * 40, root=push.root)
+    push_io.freeze_path().unlink()
+    with pytest.raises(SystemExit, match="outside"):                          # every frozen file is a push file
+        push_io.write_freeze("c" * 40, [other], root=push.root)
+    with pytest.raises(SystemExit, match="40-hex"):
+        push_io.write_freeze("c" * 12, root=push.root)
+    assert not push_io.freeze_path().exists()
+
+
+@pytest.mark.parametrize("case, match", [
+    ("old_keys", "is not a valid F2 freeze file"), ("short_commit", "40-hex"), ("no_registry_sha", "registry.csv"),
+    ("fold_models_unhashed", "'fold_models' must list"), ("bad_w", "frozen_w"), ("absolute_path", "not relative"),
+    ("changed_file", "blend_w.csv differs from the file frozen at F2"), ("missing_file", "is missing"),
+    ("no_freeze", "only after F2"), ("not_json", "not valid JSON")])
+def test_the_freeze_reader_refuses_another_format_or_a_changed_file(push, case, match):
+    doc = frozen_world(push.root)
+    path = push_io.freeze_path()
+    if case == "old_keys":                     # the guesses of the components before this format
+        doc = {"commit": "c" * 40, "winners_sha256": doc["sha256"]["selection/winners.csv"],
+               "registry_sha256": doc["sha256"]["registry.csv"]}
+    elif case == "short_commit":
+        doc["commit"] = "c" * 12
+    elif case == "no_registry_sha":
+        del doc["sha256"]["registry.csv"]
+    elif case == "fold_models_unhashed":
+        doc["fold_models"].append("selection/s5_mlp.csv")
+    elif case == "bad_w":
+        doc["frozen_w"] = 1.5
+    elif case == "absolute_path":
+        doc["sha256"]["/etc/x.csv"] = "0" * 64
+    elif case == "changed_file":
+        (push.root / "selection" / "blend_w.csv").write_text("fold_seed,fold,blend,clock,w,status\n")
+    elif case == "missing_file":
+        (push.root / "selection" / "winners.csv").unlink()
+    if case == "no_freeze":
+        path.unlink()
+    elif case == "not_json":
+        path.write_text("{")
+    else:
+        path.write_text(json.dumps(doc))
+    with pytest.raises(SystemExit, match=match):
+        push_io.read_freeze()
+
+
+def test_the_s5_commit_rule():
+    """The frozen commit passes; a later commit passes only if it changes push outputs, logs and
+    documents; a commit that is not on top of the frozen one, or an unknown commit, does not."""
+    F, H = "f" * 40, "b" * 40
+    rule = push_io.s5_code_problems
+    assert rule(F, F, F, True, []) == []
+    assert rule(F, F, H, True, ["results/dev_lk_push/freeze_F2.json", "log/x.md", "reports/a.md", "docs/b.md",
+                                "LOG.md"]) == []
+    assert "files changed since" in rule(F, F, H, True, ["results/dev_lk_push/freeze_F2.json", "src/push_io.py"])[0]
+    assert "files changed since" in rule(F, F, H, True, ["results/splits/outer_folds.csv"])[0]
+    assert "files changed since" in rule(F, F, H, True, ["requirements.txt"])[0]
+    assert "is not the frozen commit" in rule(F, F, H, False, [])[0]
+    assert "is not the frozen commit" in rule(F, F, H, True, None)[0]
+    assert "is not in this clone" in rule(F, None, H, False, None)[0]
+    assert push_io.check_s5_code(F, F) == F                       # the frozen commit itself needs no git
+
+
+@pytest.mark.skipif(shutil.which("git") is None, reason="needs git")
+def test_the_s5_commit_rule_on_a_real_git_history(tmp_path):
+    """commit_facts and check_s5_code: F (code), then B (adds freeze_F2.json and a log) passes,
+    then C (changes code) does not; a commit beside F does not."""
+    repo = tmp_path / "repo"
+    (repo / "src").mkdir(parents=True)
+
+    def git(*args) -> str:
+        """Run git in the repo with a fixed identity."""
+        r = subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false",
+                            *args], cwd=repo, capture_output=True, text=True)
+        assert r.returncode == 0, r.stderr
+        return r.stdout.strip()
+
+    git("init", "-q", "-b", "main")
+    (repo / "src" / "a.py").write_text("a = 1\n")
+    git("add", ".")
+    git("commit", "-q", "-m", "frozen")
+    F = git("rev-parse", "HEAD")
+    (repo / "results" / "dev_lk_push").mkdir(parents=True)
+    (repo / "results" / "dev_lk_push" / "freeze_F2.json").write_text("{}\n")
+    (repo / "log").mkdir()
+    (repo / "log" / "f2.md").write_text("F2\n")
+    git("add", ".")
+    git("commit", "-q", "-m", "F2")
+    B = git("rev-parse", "HEAD")
+    assert push_io.commit_facts(F[:10], B, repo) == {
+        "frozen": F, "commit": B, "ancestor": True, "changed": ["log/f2.md", "results/dev_lk_push/freeze_F2.json"]}
+    assert push_io.check_s5_code(F, B, repo) == F and push_io.check_s5_code(F, "HEAD", repo) == F
+    (repo / "src" / "a.py").write_text("a = 2\n")
+    git("commit", "-q", "-am", "code after F2")
+    with pytest.raises(SystemExit, match=r"files changed since the frozen commit .*src/a.py"):
+        push_io.check_s5_code(F, "HEAD", repo)
+    git("checkout", "-q", "-b", "side", F + "~0")
+    (repo / "src" / "b.py").write_text("b = 1\n")
+    git("add", ".")
+    git("commit", "-q", "-m", "beside")
+    with pytest.raises(SystemExit, match="is not the frozen commit"):
+        push_io.check_s5_code(B, "HEAD", repo)
+    with pytest.raises(SystemExit, match="is not in this clone"):
+        push_io.check_s5_code("0" * 40, "HEAD", repo)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -289,7 +476,7 @@ def test_write_read_resume_round_trip(push):
     assert len(fits) == 2 * 2 * 2 * 3 and set(fits.status) == {"ok"} and set(fits.attempts) == {1}
     assert set(fits.run_tag) == {TAG} and set(fits.commit) == {"a" * 40} and set(fits.stage) == {"S1"}
     assert fits.gpu_min.iloc[0] == pytest.approx((6.0 + 3.0 / 3) / 60)
-    assert set(fits.eval_batch) == {512}                                       # the run's --eval-batch
+    assert set(fits.eval_batch) == {512}                                       # the fit's eval batch
     assert json.loads(fits[fits.arm == "none"].settings.iloc[0]) == {"lr": 0.003}
     assert set(fits.n_val) == {4} and set(fits.n_val_cohorts) == {2}
 

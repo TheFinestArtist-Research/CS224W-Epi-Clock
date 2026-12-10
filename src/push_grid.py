@@ -296,11 +296,17 @@ def arm_models(cfg: Config) -> list[str]:
 
 
 def parse_settings(model: str) -> dict:
-    """The ``key=value`` settings of a model name, typed (``'gcn@k=5000,lr=0.0003'`` -> dict)."""
+    """The ``key=value`` settings of a model name, typed (``'gcn@k=5000,lr=0.0003'`` -> dict).
+
+    A non-integer value of an integer knob (``k=1000.5``) raises ValueError: it is not rounded.
+    """
     out = {}
     for item in filter(None, model.partition("@")[2].split(",")):
         key, _, value = item.partition("=")
-        out[key] = int(float(value)) if KNOB_TYPES[key] is int else float(value)
+        number = float(value)
+        if KNOB_TYPES[key] is int and not number.is_integer():
+            raise ValueError(f"{model}: {key}={value} must be a whole number")
+        out[key] = int(number) if KNOB_TYPES[key] is int else number
     return out
 
 

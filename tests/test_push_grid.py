@@ -293,6 +293,16 @@ def test_cosine_rows_run_their_schedule_to_the_end(frames):
 # ------------------------------------------------------------- names and train_gnn
 
 
+def test_parse_settings_refuses_a_fraction_of_an_integer_knob():
+    """menet@k=1000.5 is refused, not read as k=1000 (the rule of train_gnn.model_args)."""
+    assert pg.parse_settings("menet@k=1000.0,l1_ratio=0.5,max_iter=2000,n_alphas=40") == {
+        "k": 1000, "l1_ratio": 0.5, "max_iter": 2000, "n_alphas": 40}
+    for bad in ("menet@k=1000.5,l1_ratio=0.5,max_iter=2000,n_alphas=40", "gcn@k=500,epochs=80.5",
+                "menet@k=1000,l1_ratio=0.5,max_iter=2000,n_alphas=nan"):
+        with pytest.raises(ValueError, match="whole number"):
+            pg.parse_settings(bad)
+
+
 def test_model_names_round_trip_and_leave_out_defaults(frames):
     for family, df in frames.items():
         knob_columns = [c for c in df.columns if c in pg.KNOB_ORDER and c != "k"]

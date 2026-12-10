@@ -8,9 +8,10 @@ in src/gnn_models.py). The golden comparison with the code at 035c38c is in test
 * A pending knob stops the run and names its component; a setting that does not act on its
   model is refused (S0 amendment 6).
 * Before F2, pilot and --final runs refuse every push feature before any data is loaded
-  (S0 amendment 1); sealed push mode is not there yet (C4).
+  (S0 amendment 1); the sealed push modes go to main_push (C4).
 * ``Prep.graphs`` redraws the control graphs per rep; ``fit_one`` uses the rep's seeds.
-* The C7 hooks: ``relational`` waits for C7; ``pe`` starts switched off.
+* The C7 hooks: the pilot's graph kinds get no extra model options; ``relational`` is off by
+  default; ``pe`` starts switched off (the C7 layers and graphs: test_push_graphs.py).
 
 All tests use synthetic data on the CPU. Run from the repo root::
 
@@ -230,6 +231,19 @@ def test_settings_that_act_on_their_model_are_accepted(name):
     tg.model_args(name, tg.build_parser().parse_args(["--device", "cpu"]))
 
 
+@pytest.mark.parametrize("name", ["mlp@cosine=0.5", "lgbm@lgbm_leaves=31.7", "gcn@hidden=16.5", "mlp@epochs=2.5",
+                                  "gcn@k=500.5", "mlp@skip_init=0.9", "lgbm@lgbm_rounds=nan", "gcn@lap_pe=inf"])
+def test_an_integer_setting_refuses_a_fraction(name):
+    """A non-integer value of an integer setting is refused: int(float()) would read cosine=0.5
+    as 0 and lgbm_leaves=31.7 as 31 without a word. A whole number written as a float is fine."""
+    args = tg.build_parser().parse_args(["--device", "cpu"])
+    with pytest.raises(ValueError, match="whole number"):
+        tg.model_args(name, args)
+    a = tg.model_args("lgbm@lgbm_leaves=31.0,lgbm_rounds=40", args)
+    assert (a.lgbm_leaves, a.lgbm_rounds) == (31, 40) and type(a.lgbm_leaves) is int
+    assert tg.model_args("mlp@cosine=1", args).cosine == 1
+
+
 def test_every_tracked_pilot_model_name_is_still_accepted():
     args = tg.build_parser().parse_args(["--device", "cpu"])
     names = set()
@@ -279,11 +293,11 @@ def run_main(monkeypatch, *argv):
     tg.main()
 
 
-def freeze(tmp_path):
-    """Create the F2 freeze file under the patched results folder."""
-    path = tmp_path / "results" / "dev_lk_push" / "freeze_F2.json"
-    path.parent.mkdir(parents=True)
-    path.write_text("{}")
+def freeze(tmp_path, monkeypatch):
+    """F2 under the patched results folder: a freeze in push_io's format, taken as committed."""
+    import freeze_toy
+
+    freeze_toy.pilot_f2(tmp_path / "results", monkeypatch)
 
 
 @pytest.mark.parametrize("argv", [
@@ -301,29 +315,55 @@ def test_push_features_stop_a_pilot_run_before_any_data_is_loaded(no_data, monke
 @pytest.mark.parametrize("argv", [("--rotations", "1"), ("--reps", "0", "1"), ("--family", "G1"), ("--stage", "S2"),
                                   ("--shared-ids", "x.csv"), ("--fold-models", "y.csv"), ("--label-secondary",)])
 def test_push_run_flags_need_a_push_mode(no_data, monkeypatch, tmp_path, argv):
-    freeze(tmp_path)                                                  # also after F2
+    freeze(tmp_path, monkeypatch)                                     # also after F2
     with pytest.raises(SystemExit, match="only for sealed push runs"):
         run_main(monkeypatch, *argv)
     assert no_data == []
 
 
 @pytest.mark.parametrize("mode", ["--val-only", "--smoke", "--outer-after-f2"])
-def test_sealed_push_mode_is_not_there_before_c4(no_data, monkeypatch, mode):
-    with pytest.raises(SystemExit, match="lands with component C4"):
+def test_sealed_push_modes_go_to_main_push_before_any_data_is_loaded(no_data, monkeypatch, mode):
+    """Since C4 the push modes enter main_push, whose checks stop this argv (no --family) before
+    any data is loaded (tests/test_sealed_mode.py tests the sealed runs themselves)."""
+    with pytest.raises(SystemExit, match="names its config family"):
         run_main(monkeypatch, mode, "--models", "enet", "gcn", "--rotations", "0", "1")
     assert no_data == []
 
 
 def test_after_f2_the_pilot_takes_push_features_once_their_code_exists(no_data, monkeypatch, tmp_path):
-    freeze(tmp_path)
-    with pytest.raises(NotImplementedError, match="lands with C5"):  # passes the guard, but C5 is not there yet
+    freeze(tmp_path, monkeypatch)
+    with pytest.raises(DataLoad):                                     # C5 has landed: huber passes every check
         run_main(monkeypatch, "--models", "mlp@huber=0.5")
+    assert no_data == [1]
+    no_data.clear()
     with pytest.raises(SystemExit, match="per-model k works only in sealed push runs"):
         run_main(monkeypatch, "--models", "enet", "gcn@k=500")      # fit_models would refuse it after the load
     assert no_data == []
     with pytest.raises(DataLoad):                                     # a per-model k equal to --k passes the guard
         run_main(monkeypatch, "--models", "enet", "gcn@k=500", "--k", "500")
     assert no_data == [1]
+
+
+@pytest.mark.parametrize("case", ["placeholder", "not json", "a frozen file changed", "not committed"])
+@pytest.mark.parametrize("argv", [("--models", "mlp@huber=1"), ("--final", "--models", "gcn_signed"),
+                                  ("--huber", "1", "--models", "mlp")], ids=" ".join)
+def test_only_a_valid_committed_freeze_opens_the_pilot_paths(no_data, monkeypatch, tmp_path, case, argv):
+    """A freeze file that push_io.read_freeze refuses, or one that is not committed, keeps pilot
+    and --final runs closed for push features, as the S5 gates are."""
+    freeze(tmp_path, monkeypatch)
+    root = tmp_path / "results" / "dev_lk_push"
+    if case == "placeholder":
+        (root / "freeze_F2.json").write_text("{}")
+    elif case == "not json":
+        (root / "freeze_F2.json").write_text("{")
+    elif case == "a frozen file changed":
+        with open(root / "selection" / "winners.csv", "a") as fh:
+            fh.write("0,0,gnn,x,gcn,1,False,ok\n")
+    else:
+        monkeypatch.setattr(tg, "freeze_committed", lambda path: False)
+    with pytest.raises(SystemExit, match="closed for push features until the F2 freeze"):
+        run_main(monkeypatch, *argv)
+    assert no_data == []
 
 
 def test_a_plain_pilot_run_passes_every_check(no_data, monkeypatch):
@@ -374,14 +414,6 @@ def test_fit_one_uses_the_seeds_of_its_rep_and_rotation(world, monkeypatch):
     assert g_info["n_edges"] == prep.graphs(1)["rewired"][0].shape[1] // 2
 
 
-def test_row_weights_and_fit_nn_weights_wait_for_c5():
-    assert tg.row_weights(np.array(["a", "b"]), 0.0) is None
-    with pytest.raises(NotImplementedError, match="C5"):
-        tg.row_weights(np.array(["a", "b"]), 1.0)
-    with pytest.raises(NotImplementedError, match="C5"):
-        tg.fit_nn(None, (None, None), None, None, None, None, None, None, 1.0, None, 0, w_tr=np.ones(3))
-
-
 # ---------------------------------------------------------------- build_model and the C7 hooks
 
 
@@ -413,16 +445,15 @@ def test_build_model_builds_the_pilot_model(arch, gkind):
 
 
 def test_graph_model_options_add_nothing_for_the_pilot_graphs():
-    for kind in tg.GRAPHS:
+    for kind in tg.PILOT_GRAPHS:
         assert tg.graph_model_options(kind, {}, 10, toy_args(["gcn"])) == {}
 
 
-def test_relational_layers_wait_for_c7():
-    with pytest.raises(NotImplementedError, match="C7"):
-        make_conv("gin", 8, relational=True)
-    with pytest.raises(NotImplementedError, match="C7"):
-        GNNClock(10, "gcn", hidden=8, relational=True)
-    assert GNNClock(10, "gcn", hidden=8).relational is False
+def test_relational_layers_are_off_by_default():
+    model = GNNClock(10, "gin", hidden=8)
+    assert model.relational is False
+    assert all(type(m).__name__ != "RelConv" for m in model.modules())
+    assert type(model.convs[0]) is type(make_conv("gin", 8))                 # one plain conv per layer
 
 
 @pytest.mark.parametrize("conv", ["gcn", "gin", "sage", "gat", "pna"])

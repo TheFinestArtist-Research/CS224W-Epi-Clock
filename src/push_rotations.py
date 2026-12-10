@@ -21,6 +21,13 @@ GSE77445 in GSE116378+GSE77445), the cohort stays with its other study's samples
 Nothing here reads methylation values or ages. The rows depend only on the fold column, the
 cohort and donor labels, the seeds and the shared IDs.
 
+The in-run ElasticNet's cross-fit (5 parts of whole cohorts of tr, ``train_gnn.prepare_fold``)
+takes its parts from ``crossfit_parts`` in push runs (S0 component C4). It is the pilot's call
+(``make_folds``, largest part at most 1.25 x the mean part) in every unit where that bound can
+hold. With the 413-sample list (Q2), one unit cannot: at lso_s1 fold 4 rotation 2, GSE147740
+alone has 1,024 of 4,075 tr rows, over 1.25 x 815 = 1,018.75. There the bound is widened just
+enough for that cohort to be a part on its own (``CROSSFIT_INFEASIBLE``; PENDING Leonardo's OK).
+
 Use (one outer fold of fold seed s)::
 
     tr_all, te = outer_split(folds[f"lso_s{s}"].to_numpy(), fold)
@@ -28,6 +35,7 @@ Use (one outer fold of fold seed s)::
     drop = drop_mask(samples.index, shared_ids)
     for r in ROTATIONS:
         tr, va = rotation_rows(tr_all, hold, r, drop, cohorts=cohorts)
+        crossfit = crossfit_parts("lso", cohorts[tr], donors[tr], s, fold)
 """
 
 from __future__ import annotations
@@ -35,11 +43,24 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from splits import make_folds
+from splits import group_folds, make_folds
 
 N_HOLD_GROUPS = 6          # inner groups per outer fold (train_gnn.py:639)
 ROTATIONS = (0, 1, 2)      # the groups used as inner validation; groups 3-5 are always in tr
 MIN_TRAIN_COHORTS = 5      # the cross-fit makes 5 cohort groups (train_gnn.py:515, splits.py:56-57)
+
+CROSSFIT_PARTS = 5         # parts of the in-run ElasticNet's cross-fit (train_gnn.prepare_fold)
+CROSSFIT_MAX_RATIO = 1.25  # largest part / mean part: the default of splits.group_folds
+CROSSFIT_TOL = 1e-9        # relative slack of a widened bound (float rounding only)
+# What the push does when one cohort alone is larger than CROSSFIT_MAX_RATIO x the mean part, so
+# that no cross-fit within the bound exists: "widen" the bound just enough for that cohort to be
+# a part on its own (recommended; PENDING Leonardo's OK), or "error" (the unit cannot run).
+CROSSFIT_INFEASIBLE = "widen"
+# Q1 (PENDING, recommended yes): S5 refits (--outer-after-f2) leave the shared samples out of tr
+# and va too, so each S5 fit is the inner rotation-0 fit. The one switch for train_gnn and
+# matched_enet (``s5_drop``); both record it in their S5 config.json, and push_score stops if
+# the S5 runs differ in it.
+S5_DROP_SHARED = True
 
 
 def outer_split(fold_col, fold: int) -> tuple[np.ndarray, np.ndarray]:
@@ -130,6 +151,13 @@ def rotation_rows(tr_all, hold, r: int, drop, cohorts) -> tuple[np.ndarray, np.n
     return tr, va
 
 
+def s5_drop(drop) -> np.ndarray:
+    """The drop mask of an S5 run: ``drop`` itself, or no drop when ``S5_DROP_SHARED`` is False
+    (read at call time, so one constant switches every S5 script)."""
+    drop = np.asarray(drop, dtype=bool)
+    return drop if S5_DROP_SHARED else np.zeros_like(drop)
+
+
 def drop_mask(sample_ids, shared) -> np.ndarray:
     """True for each sample whose ID is in the shared list.
 
@@ -153,3 +181,66 @@ def drop_mask(sample_ids, shared) -> np.ndarray:
         raise ValueError(f"{len(unknown)} shared IDs are not samples of the matrix, "
                          f"e.g. {sorted(map(str, unknown))[:3]}")
     return np.asarray(ids.isin(list(shared)), dtype=bool)
+
+
+def crossfit_max_ratio(groups, n_parts: int = CROSSFIT_PARTS, infeasible: str | None = None) -> float:
+    """The balance bound (largest part / mean part) of the push's cross-fit over ``groups``.
+
+    It is CROSSFIT_MAX_RATIO (the pilot's bound) whenever the largest group fits under it. When
+    one group alone is larger than the bound allows, no assignment within it exists. Then, with
+    ``infeasible`` "widen" (default: CROSSFIT_INFEASIBLE), the bound becomes that group's size
+    over the mean part size (plus CROSSFIT_TOL), so the group can be a part on its own and no
+    part can be larger; with "error" it raises.
+
+    Args:
+        groups: one group label per row of tr (the merged cohort for LSO).
+        n_parts: number of cross-fit parts.
+        infeasible: "widen" or "error"; None means CROSSFIT_INFEASIBLE.
+
+    Returns:
+        The max_ratio to pass to ``splits.group_folds``.
+
+    Raises:
+        ValueError: with "error" when the largest group is over the bound, or for another mode.
+    """
+    mode = CROSSFIT_INFEASIBLE if infeasible is None else infeasible
+    if mode not in ("widen", "error"):
+        raise ValueError(f"cross-fit mode {mode!r}: choose 'widen' or 'error'")
+    labels, sizes = np.unique(np.asarray(groups), return_counts=True)
+    mean = sizes.sum() / n_parts
+    need = sizes.max() / mean
+    if need <= CROSSFIT_MAX_RATIO:
+        return CROSSFIT_MAX_RATIO
+    if mode == "error":
+        raise ValueError(f"no cross-fit within max_ratio {CROSSFIT_MAX_RATIO}: {labels[sizes.argmax()]} alone has "
+                         f"{sizes.max()} of {sizes.sum()} rows (bound {CROSSFIT_MAX_RATIO * mean:.2f})")
+    return float(need * (1.0 + CROSSFIT_TOL))
+
+
+def crossfit_parts(protocol: str, cohorts_tr, donors_tr, seed: int, fold: int,
+                   infeasible: str | None = None) -> np.ndarray:
+    """Cross-fit part (0 to 4) of each tr row for the in-run ElasticNet of a push run.
+
+    Where the pilot's bound can hold, this is exactly the pilot's call
+    (``make_folds(protocol, cohorts_tr, donors_tr, 5, seed=3000 + 1000 * seed + fold)``,
+    train_gnn.prepare_fold), so the parts are the same as in a pilot run on these rows. Where one
+    group alone is over the bound, the bound is widened (``crossfit_max_ratio``); the seed and the
+    search are the same.
+
+    Args:
+        protocol: "lso" (parts of whole cohorts) or "random" (whole donors), as in make_folds.
+        cohorts_tr, donors_tr: cohort and donor labels of the tr rows.
+        seed: the fold seed; fold: the outer fold.
+        infeasible: as in ``crossfit_max_ratio``.
+
+    Returns:
+        One part ID per tr row.
+    """
+    if protocol not in ("lso", "random"):
+        raise ValueError(f"unknown protocol {protocol!r}")
+    groups = np.asarray(cohorts_tr if protocol == "lso" else donors_tr)
+    ratio = crossfit_max_ratio(groups, CROSSFIT_PARTS, infeasible)
+    seed_cf = 3000 + 1000 * seed + fold
+    if ratio == CROSSFIT_MAX_RATIO:
+        return make_folds(protocol, cohorts_tr, donors_tr, CROSSFIT_PARTS, seed=seed_cf)
+    return group_folds(groups, CROSSFIT_PARTS, seed=seed_cf, max_ratio=ratio)

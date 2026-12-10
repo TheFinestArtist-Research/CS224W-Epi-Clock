@@ -27,9 +27,32 @@ changes a fit (``resolved_settings``), hashed by ``config_id``. The graph kind i
 the four arms of one config (real, rewired, ER, empty) share a config_id; ``arm`` names the
 graph kind ("none" for the MLP, ElasticNet and LightGBM). Labels and plan flags (stage, family,
 --out-tag, --reps, --seeds, ...) are not in it either, so the S4 reps and the S5 refit of a config
-have the config_id of its S1-S3 fit. A new flag is in the hash unless it is listed in
-``ID_EXCLUDED``: a flag that does not change a fit then only splits a config in two, which is
-safe; leaving out a flag that does change it would merge two different fits.
+have the config_id of its S1-S3 fit. Nor are resource settings (the device, the GPU memory cap and
+the eval batch): they change how a fit runs, not the recipe, so a retry with half the eval batch
+is the same config (each fit row keeps its eval batch as a cost column). A new flag is in the hash
+unless it is listed in ``ID_EXCLUDED``: a flag that does not change a fit then only splits a config
+in two, which is safe; leaving out a flag that does change it would merge two different fits.
+
+The F2 freeze. results/dev_lk_push/freeze_F2.json is written once, by ``write_freeze``
+(``push_select.py --freeze``), and read only through ``read_freeze``, which checks it:
+
+  format        FREEZE_FORMAT (1)
+  commit        the 40-hex commit of the frozen code
+  frozen_at     UTC time of the freeze
+  sha256        {path: sha256} of every frozen file, paths relative to results/dev_lk_push/:
+                ``FREEZE_FILES`` (registry.csv and C10's winners.csv, blend_w.csv and
+                frozen_rstar.json) and each S5 --fold-models file
+  fold_models   the paths (keys of sha256) of the files an S5 run may take as --fold-models;
+                selection/winners.csv is always one of them (matched_enet reads its menet rows)
+  runs          the run tags of the registry (from frozen_rstar.json)
+  frozen_rstar  frozen_rstar.json's ``rstar`` (with its config_id), or None
+  frozen_w      frozen_rstar.json's ``w``, or None
+  frozen_enet   frozen_rstar.json's ``frozen_enet`` (for the record), or None
+
+freeze_F2.json is committed after F2, so S5 runs and the scoring run at a later commit. The S5
+commit rule (``s5_code_problems``, ``check_s5_code``) accepts the frozen commit or a later commit
+on top of it that changes only push outputs, logs and documents (``S5_ALLOWED_CHANGES``). Every
+S5 step uses it: train_gnn's and matched_enet's --outer-after-f2, the queue and push_score.
 
 Guards. Every write is atomic (temp file, then ``os.replace``). Per fit the order is: the rows
 file of the unit, then the predictions, then the inner_fits.csv row, so a fit listed there always
@@ -39,7 +62,8 @@ has its predictions (``done_keys`` is the resume key). No column may be named li
 IDs with row positions), and every SampleID written for a unit is one of its va rows.
 ``check_push_folder`` refuses any folder outside results/dev_lk_push/, a folder that holds an
 earlier run unless --resume, and kind outer while results/dev_lk_push/freeze_F2.json is absent;
-``start_run`` refuses a resume with other args or another commit.
+``start_run`` refuses a resume with other args (a smaller eval batch aside, outside S5) or another
+commit.
 
 Readers for the inner selection (C10): ``load_inner`` (a long table joined with rows/),
 ``inner_scores`` (cohort-mean and pooled MAE in years per fold seed, fold, config, arm and rep)
@@ -136,18 +160,21 @@ DETERMINISTIC_ARCHS = ("menet",)
 
 # Keys that never enter config_id: which fits run (not how; push runs are LSO only, and
 # matched_enet's --fold-seeds and --grid name units and a grid file whose row values enter on
-# their own), labels and modes, run control, hardware and memory only, a path (the shared list
-# enters through its sha256), and the identifiers of one fit or arm. Everything else that
-# ``resolved_settings`` gets is hashed.
+# their own), labels and modes, run control, resource settings (hardware, memory, the eval batch
+# of the neural nets' predictions), a path (the shared list enters through its sha256), and the
+# identifiers of one fit or arm. Everything else that ``resolved_settings`` gets is hashed.
 ID_EXCLUDED = frozenset({
     "models", "protocols", "seeds", "fold_seeds", "folds", "rotations", "reps", "fold_models", "grid",
     "family", "stage", "out_tag", "label_secondary", "val_only", "smoke", "outer_after_f2",
     "resume", "overwrite", "plot_only", "summarize_only", "final",
-    "device", "gpu_mem_fraction",
+    "device", "gpu_mem_fraction", "eval_batch",
     "shared_ids",
     "model", "arm", "graph", "fold_seed", "fold", "rotation", "rep", "seed", "config_id",
 })
 ID_REQUIRED = ("arch", "residual", "k")
+# Args a resume may change (``start_run``): a smaller eval batch after an evaluation
+# out-of-memory stop (push_queue's exit-6 retry). Not in an S5 run: F2 froze its predictions.
+RESUME_MAY_CHANGE = ("eval_batch",)
 
 
 class SealedError(AssertionError):
@@ -270,8 +297,8 @@ def assert_no_outer_test_rows(ids, te_ids) -> None:
 def require_freeze(kind: str) -> None:
     """Stop for kind outer (S5: outer-test predictions) unless the F2 freeze file exists.
 
-    This only checks that F2 has happened; the S5 path (C4, C8) also checks the commit and the
-    sha256s named in the freeze file.
+    This only checks that F2 has happened; the S5 path (C4, C8) also checks the freeze file
+    (``read_freeze``), its --fold-models file and the S5 commit rule (``check_s5_code``).
     """
     if kind == "outer" and not freeze_path().exists():
         raise SystemExit(f"push runs of kind outer (S5, --outer-after-f2) write outer-test predictions and run "
@@ -285,14 +312,15 @@ def check_push_folder(out, resume: bool) -> str:
     writes outer-test predictions) while results/dev_lk_push/freeze_F2.json is absent; a folder
     that holds files of an earlier run, unless ``resume``; and with ``resume``, files without a
     config.json (not a push run that can be continued). With ``resume``, ``start_run`` then
-    checks that the args and the commit are the same.
+    checks that the args and the commit are the same. The temp files of an unfinished atomic
+    write (``TMP_RE``, left by a run killed inside one) do not count: they are never data.
     """
     out = Path(out)
     kind, tag = locate(out)
     require_freeze(kind)
     if out.exists() and not out.is_dir():
         raise SystemExit(f"{out} exists and is not a folder")
-    files = sorted(p for p in out.rglob("*") if p.is_file()) if out.exists() else []
+    files = sorted(p for p in out.rglob("*") if p.is_file() and not TMP_RE.match(p.name)) if out.exists() else []
     if not files:
         return kind
     names = ", ".join(p.relative_to(out).as_posix() for p in files[:3]) + (", ..." if len(files) > 3 else "")
@@ -448,8 +476,9 @@ def start_run(out, args, *, resume: bool, shared_sha256: str | None, mode: str |
     ``args`` is the run's Namespace or dict (all flags). With ``resume`` and an earlier
     config.json, the run continues only if every arg except ``resume`` is the same, and the
     commit, the uncommitted code (``diff_sha256``) and the shared list are the same; the resume
-    is recorded. A changed eval batch or other flag is a new config: give it a new --out-tag.
-    Returns the config dict.
+    is recorded. Only the eval batch may change (``RESUME_MAY_CHANGE``: a resource setting, not
+    part of config_id), and not in an S5 run; the resume records it, and each fit row its own.
+    Any other changed flag needs a new run with a new --out-tag. Returns the config dict.
     """
     out = Path(out)
     kind = check_push_folder(out, resume)
@@ -458,11 +487,13 @@ def start_run(out, args, *, resume: bool, shared_sha256: str | None, mode: str |
     path, now = out / "config.json", _utc_now()
     if resume and path.exists():
         cfg = read_config(out)
-        old = {k: v for k, v in cfg["args"].items() if k != "resume"}
-        new = {k: v for k, v in args.items() if k != "resume"}
+        free = ("resume",) + (RESUME_MAY_CHANGE if kind != "outer" else ())
+        old = {k: v for k, v in cfg["args"].items() if k not in free}
+        new = {k: v for k, v in args.items() if k not in free}
         diff = sorted(k for k in set(old) | set(new) if old.get(k, "<missing>") != new.get(k, "<missing>"))
         if diff:
-            raise SystemExit(f"--resume: this run's args differ from the stopped run's config.json in {diff}. "
+            why = " (an S5 run keeps its eval batch: F2 froze its predictions)" if "eval_batch" in diff else ""
+            raise SystemExit(f"--resume: this run's args differ from the stopped run's config.json in {diff}{why}. "
                              "Resume with the same args, or start a new run with a new --out-tag.")
         if (cfg["commit"], cfg.get("diff_sha256")) != (state["commit"], state["diff_sha256"]):
             raise SystemExit(f"--resume: the code differs from the stopped run's (commit {cfg['commit']}, "
@@ -470,7 +501,9 @@ def start_run(out, args, *, resume: bool, shared_sha256: str | None, mode: str |
                              "commit, or start a new run with a new --out-tag.")
         if cfg.get("shared_sha256") != shared_sha256:
             raise SystemExit("--resume: the shared-sample list differs from the stopped run's")
-        cfg["resumes"] = cfg.get("resumes", []) + [{"at": now, "clean": state["clean"]}]
+        entry = {"at": now, "clean": state["clean"]}
+        entry.update({k: args.get(k) for k in RESUME_MAY_CHANGE if args.get(k) != cfg["args"].get(k)})
+        cfg["resumes"] = cfg.get("resumes", []) + [entry]
         cfg.update(finished=False, finished_at=None)
     else:
         cfg = {"kind": kind, "mode": mode or MODES[kind], "run_tag": "_" + out.name, "stage": args.get("stage"),
@@ -488,6 +521,200 @@ def finish_run(out) -> dict:
     cfg.update(finished=True, finished_at=_utc_now())
     _write_json(Path(out) / "config.json", cfg)
     return cfg
+
+
+# ---------------------------------------------------------------------------------------------
+# The F2 freeze (format in the module docstring) and the S5 commit rule
+
+FREEZE_FORMAT = 1
+WINNERS_FILE = "selection/winners.csv"
+# Files every freeze holds the sha256 of (paths relative to results/dev_lk_push/).
+FREEZE_FILES = ("registry.csv", WINNERS_FILE, "selection/blend_w.csv", "selection/frozen_rstar.json")
+FREEZE_KEYS = ("format", "commit", "frozen_at", "sha256", "fold_models", "runs", "frozen_rstar", "frozen_w",
+               "frozen_enet")
+# Paths that may change between the frozen commit and a later commit an S5 step runs from (such
+# as the commit that adds freeze_F2.json): push outputs, logs and documents, never code or inputs.
+# A file at the top of the repo may change only if it is Markdown (README.md, LOG.md, ...).
+S5_ALLOWED_CHANGES = ("results/dev_lk_push/", "log/", "reports/", "docs/")
+_HEX40 = re.compile(r"^[0-9a-f]{40}$")
+_HEX64 = re.compile(r"^[0-9a-f]{64}$")
+
+
+def sha256_file(path) -> str:
+    """The sha256 of a file's bytes."""
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def _freeze_rel(path, root: Path) -> str:
+    """``path`` relative to the push root ``root`` (POSIX); stop if it is not a file under it."""
+    try:
+        rel = Path(path).resolve().relative_to(Path(root).resolve()).as_posix()
+    except ValueError:
+        raise SystemExit(f"{path} is outside {root}: every file frozen at F2 is under results/dev_lk_push/") from None
+    if not (Path(root) / rel).is_file():
+        raise SystemExit(f"{path} does not exist: it cannot be frozen")
+    return rel
+
+
+def check_freeze(doc, where: str = "freeze_F2.json") -> dict:
+    """Stop unless ``doc`` has the freeze format of the module docstring. Returns ``doc``."""
+    if not isinstance(doc, dict):
+        raise SystemExit(f"{where} is not a JSON object")
+    problems = []
+    missing = [k for k in FREEZE_KEYS if k not in doc]
+    if missing:
+        problems.append(f"no {missing}")
+    if doc.get("format") != FREEZE_FORMAT:
+        problems.append(f"format {doc.get('format')!r}, not {FREEZE_FORMAT}")
+    if not (isinstance(doc.get("commit"), str) and _HEX40.match(doc["commit"])):
+        problems.append("'commit' is not a 40-hex commit")
+    sha = doc.get("sha256")
+    if not (isinstance(sha, dict) and all(isinstance(v, str) and _HEX64.match(v) for v in sha.values())):
+        problems.append("'sha256' is not {path: 64-hex sha256}")
+        sha = {}
+    bad = [p for p in sha if p.startswith("/") or "\\" in p or ":" in p or ".." in p.split("/")]
+    if bad:
+        problems.append(f"paths {bad} are not relative to results/dev_lk_push/")
+    lacking = [p for p in FREEZE_FILES if p not in sha]
+    if lacking:
+        problems.append(f"no sha256 of {lacking}")
+    fm = doc.get("fold_models")
+    if not (isinstance(fm, list) and WINNERS_FILE in fm and all(p in sha for p in fm)):
+        problems.append(f"'fold_models' must list {WINNERS_FILE} and only files of 'sha256'")
+    rstar, w = doc.get("frozen_rstar"), doc.get("frozen_w")
+    if rstar is not None and not (isinstance(rstar, dict) and isinstance(rstar.get("config_id"), str)):
+        problems.append("'frozen_rstar' is neither null nor an object with a config_id")
+    if w is not None and not (isinstance(w, (int, float)) and not isinstance(w, bool) and 0.0 <= w <= 1.0):
+        problems.append("'frozen_w' is neither null nor a number in [0, 1]")
+    if not isinstance(doc.get("runs"), list):
+        problems.append("'runs' is not a list")
+    if problems:
+        raise SystemExit(f"{where} is not a valid F2 freeze file: {'; '.join(problems)}")
+    return doc
+
+
+def read_freeze(root=None, check_files: bool = True) -> dict:
+    """results/dev_lk_push/freeze_F2.json (or ``root``/freeze_F2.json), checked.
+
+    Stops if the file is missing (F2 has not happened), is not in the freeze format
+    (``check_freeze``), or, with ``check_files``, if a file it hashes is missing or differs.
+    """
+    root = Path(root) if root is not None else push_root()
+    path = root / "freeze_F2.json"
+    if not path.exists():
+        raise SystemExit(f"this step runs only after F2: {path} does not exist")
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, UnicodeDecodeError) as e:
+        raise SystemExit(f"{path} is not valid JSON ({e})") from None
+    check_freeze(doc, str(path))
+    if check_files:
+        for rel, digest in doc["sha256"].items():
+            f = root / rel
+            if not f.is_file():
+                raise SystemExit(f"{f} is missing; it was frozen at F2")
+            if sha256_file(f) != digest:
+                raise SystemExit(f"{f} differs from the file frozen at F2 (sha256 mismatch)")
+    return doc
+
+
+def write_freeze(commit: str, fold_models=(), root=None) -> dict:
+    """Write freeze_F2.json (F2; once) for the frozen ``commit`` and return it.
+
+    ``fold_models``: the S5 --fold-models files besides selection/winners.csv (files under
+    results/dev_lk_push/). It records the sha256 of every file of ``FREEZE_FILES`` and of each
+    fold-models file; frozen_rstar, frozen_w, frozen_enet and the runs come from
+    selection/frozen_rstar.json (C10).
+    """
+    root = Path(root) if root is not None else push_root()
+    path = root / "freeze_F2.json"
+    if path.exists():
+        raise SystemExit(f"{path} exists: F2 happens once")
+    files = [_freeze_rel(root / rel, root) for rel in FREEZE_FILES]
+    fm = list(dict.fromkeys([WINNERS_FILE] + [_freeze_rel(p, root) for p in fold_models]))
+    record = json.loads((root / "selection" / "frozen_rstar.json").read_text(encoding="utf-8"))
+    doc = {"format": FREEZE_FORMAT, "commit": commit, "frozen_at": _utc_now(),
+           "sha256": {rel: sha256_file(root / rel) for rel in dict.fromkeys(files + fm)}, "fold_models": fm,
+           "runs": sorted((record.get("inputs") or {}).get("runs", [])), "frozen_rstar": record.get("rstar"),
+           "frozen_w": record.get("w"), "frozen_enet": record.get("frozen_enet")}
+    check_freeze(doc)
+    _write_json(path, doc)
+    return doc
+
+
+def check_frozen_fold_models(freeze: dict, path) -> str:
+    """Stop unless the file ``path`` is one of the S5 --fold-models files frozen at F2 (the same
+    sha256 as a file of ``freeze["fold_models"]``). Returns that frozen path."""
+    digest = sha256_file(path)
+    for rel in freeze["fold_models"]:
+        if freeze["sha256"][rel] == digest:
+            return rel
+    raise SystemExit(f"--fold-models {path}: sha256 {digest[:12]}... is not a file frozen at F2 (fold_models in "
+                     f"freeze_F2.json: {freeze['fold_models']})")
+
+
+def s5_code_problems(frozen_commit: str, frozen: str | None, commit: str, ancestor: bool, changed) -> list[str]:
+    """The S5 commit rule: problems (empty: none) if ``commit`` is not the frozen code.
+
+    ``frozen``: the full hash of ``frozen_commit`` (None if the clone does not have it);
+    ``ancestor``: ``frozen`` is ``commit`` or an ancestor of it; ``changed``: the paths that
+    differ between them (None if unknown). The commit passes if it is the frozen commit, or a
+    later commit on top of it that changes only push outputs, logs and documents
+    (``S5_ALLOWED_CHANGES``, and Markdown files at the top of the repo).
+    """
+    if frozen is None:
+        return [f"the frozen commit {frozen_commit} is not in this clone"]
+    if commit == frozen:
+        return []
+    if not ancestor or changed is None:
+        return [f"commit {commit[:12]} is not the frozen commit {frozen[:12]} or a later commit on top of it"]
+    code = [p for p in changed if not (p.startswith(S5_ALLOWED_CHANGES) or ("/" not in p and p.endswith(".md")))]
+    if code:
+        return [f"files changed since the frozen commit {frozen[:12]}: {code[:5]}; S5 runs the frozen code and "
+                "inputs"]
+    return []
+
+
+def commit_facts(frozen_commit: str, commit: str = "HEAD", repo=None) -> dict:
+    """What the S5 commit rule needs from git (a test seam): ``frozen`` and ``commit`` (full
+    hashes, or None if the clone does not have them), ``ancestor`` and ``changed`` (the paths that
+    differ between the two, without results/third_party/; None if unknown)."""
+    repo = Path(repo or AGENT_DIR)
+
+    def git(*args) -> subprocess.CompletedProcess:
+        """Run git in the repo (never raises on a git error)."""
+        try:
+            return subprocess.run(["git", "-C", str(repo), *args], capture_output=True)
+        except FileNotFoundError:
+            raise SystemExit("git not found: S5 steps check the frozen commit") from None
+
+    def full(c: str) -> str | None:
+        """The full hash of a commit, or None."""
+        r = git("rev-parse", "--verify", "--quiet", f"{c}^{{commit}}")
+        return r.stdout.decode().strip() if r.returncode == 0 else None
+
+    frozen, head = full(frozen_commit), full(commit)
+    ancestor = frozen is not None and head is not None and git("merge-base", "--is-ancestor", frozen,
+                                                                head).returncode == 0
+    changed = None
+    if frozen is not None and head is not None:
+        d = git("diff", "--name-only", "--no-renames", frozen, head, "--", ".", ":(exclude)results/third_party")
+        changed = [x for x in d.stdout.decode().splitlines() if x] if d.returncode == 0 else None
+    return {"frozen": frozen, "commit": head, "ancestor": ancestor, "changed": changed}
+
+
+def check_s5_code(frozen_commit: str, commit: str = "HEAD", repo=None) -> str:
+    """Stop unless ``commit`` (in ``repo``) passes the S5 commit rule (``s5_code_problems``).
+    Returns the full frozen hash. The frozen commit itself, as a full hash, needs no git."""
+    if commit == frozen_commit and _HEX40.match(str(commit)):
+        return commit
+    facts = commit_facts(frozen_commit, commit, repo)
+    if facts["commit"] is None:
+        raise SystemExit(f"commit {commit} is not in this clone")
+    problems = s5_code_problems(frozen_commit, facts["frozen"], facts["commit"], facts["ancestor"], facts["changed"])
+    if problems:
+        raise SystemExit("; ".join(problems))
+    return facts["frozen"]
 
 
 # ---------------------------------------------------------------------------------------------
@@ -806,8 +1033,6 @@ class InnerWriter:
         if row.get("gpu_min") is None and row.get("time_s") is not None and row.get("prep_s") is not None:
             share = row.get("models_sharing_prep") or 1
             row["gpu_min"] = (float(row["time_s"]) + float(row["prep_s"]) / float(share)) / 60
-        if row.get("eval_batch") is None and settings.get("eval_batch") is not None:
-            row["eval_batch"] = int(settings["eval_batch"])     # the run's --eval-batch (a cost column)
         _, old = _read_csv_rows(self.out / "inner_fits.csv")
         row["attempts"] = 1 + sum(fit_key(o) == key for o in old)
         row["finished_at"] = _utc_now()
@@ -927,21 +1152,42 @@ def _pred_keys(path: Path, s: int, f: int, r: int | None) -> set:
     return {(s, f, r, int(rep), cid, arm) for cid, arm, rep in P.itertuples(index=False)}
 
 
-def done_keys(out, retry_failed: bool = False) -> set[tuple]:
+def _last_rows(out) -> dict:
+    """{fit key: its last inner_fits.csv row} of a run folder."""
+    last = {}
+    for row in read_fits(Path(out) / "inner_fits.csv").to_dict("records"):
+        last[fit_key(row)] = row
+    return last
+
+
+def _eval_batch(row) -> float:
+    """The eval batch of a fit row, or NaN."""
+    v = pd.to_numeric(pd.Series([row.get("eval_batch")]), errors="coerce").iloc[0]
+    return float(v)
+
+
+def eval_oom_keys(out, eval_batch: int) -> set[tuple]:
+    """The fits whose last row is exit_6 (the GPU ran out of memory while predicting) at an eval
+    batch of at least ``eval_batch``: a resume with a smaller eval batch can still refit them
+    (``done_keys`` with ``retry_eval_batch``). A row without an eval batch is not one of them."""
+    return {k for k, row in _last_rows(out).items() if row["status"] == "exit_6" and _eval_batch(row) >= eval_batch}
+
+
+def done_keys(out, retry_failed: bool = False, retry_eval_batch: int | None = None) -> set[tuple]:
     """The fits a resumed run skips: (fold_seed, fold, rotation, rep, config_id, arm) tuples.
 
     A fit is done when its last inner_fits.csv row has status ok and its predictions are in the
     unit file (and, for kind outer, in the outer file). A fit that stopped before its fits row is
-    not done. A fit recorded as failed (exit_*) counts as done too, unless ``retry_failed``.
+    not done. A fit recorded as failed (exit_*) counts as done too, unless ``retry_failed``, or
+    unless it is an exit_6 fit (out of GPU memory while predicting) recorded at an eval batch
+    larger than ``retry_eval_batch``: a resume with that smaller eval batch fits it again.
     """
     out = Path(out)
     kind, _ = locate(out)
-    fits = read_fits(out / "inner_fits.csv")
-    if fits.empty:
+    rows = _last_rows(out)
+    if not rows:
         return set()
-    last = {}
-    for row in fits.to_dict("records"):
-        last[fit_key(row)] = row["status"]
+    last = {k: row["status"] for k, row in rows.items()}
     have, outer = set(), set()
     for path in (out / "inner").glob("*.csv.gz"):
         m = UNIT_RE.match(path.name[:-len(".csv.gz")])
@@ -957,7 +1203,11 @@ def done_keys(out, retry_failed: bool = False) -> set[tuple]:
         if status == "ok":
             if key in have and (kind != "outer" or (key[0], key[1], key[3], key[4], key[5]) in outer):
                 done.add(key)
-        elif not retry_failed:
+        elif retry_failed:
+            continue
+        elif status == "exit_6" and retry_eval_batch is not None and _eval_batch(rows[key]) > retry_eval_batch:
+            continue
+        else:
             done.add(key)
     return done
 

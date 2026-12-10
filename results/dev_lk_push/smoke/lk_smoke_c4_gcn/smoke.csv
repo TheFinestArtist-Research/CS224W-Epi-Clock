@@ -1,0 +1,2 @@
+model,arch,k,hidden,layers,batch,eval_batch,n_edges,mean_degree,prep_s,time_s,epochs_run,sec_per_epoch,gpu_peak_alloc_gb,gpu_peak_reserved_gb,ram_peak_gb,exit_code,arm
+"gcn@k=2000,hidden=128,layers=3,readout_hidden=64",gcn,2000,128,3,128,128,17935,17.935001373291016,22.46,14.15,3,4.716,6.479,8.269,2.565,0,comethyl
