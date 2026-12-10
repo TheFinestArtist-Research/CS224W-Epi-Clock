@@ -66,3 +66,14 @@ Zhiyun asked for the run on 2026-12-10 ("研究包括你说的对比"). The idea
 Result (pooled test MAE, years): C1 HuberMLP 4.653, C2 raw-year Huber PLE-TabM 4.646, blend 4.577; P6 ElasticNet 5.396, graphage-seq 5.753, RelAge-GNN 6.136, GraphAge 6.201. Registered family rule (Holm over 8 pairs): no pair passes (smallest Holm p 0.144). Unadjusted P3-P5 rule: C1 is better than RelAge-GNN, and C2 is better than RelAge-GNN and graphage-seq. The other family pairs, including both candidates against P6 ElasticNet and GraphAge, show no clear difference. The candidates use no graph.
 
 Check: pooled and macro MAE, the Horvath inverse, the blend, and C2 vs graphage-seq (d = 1.382, 27/37 studies) were recomputed from the predictions without the repo code, and all match. Only the permitted P3-P5 `analysis/metrics_by_study.csv` tables were read, and no closed file was opened.
+
+## Continued (2026-12-10 02:50 PST): ComputAgeBench confirmation running; Windows test note
+
+- Registered `reports/plan/plan_ri_confirm_cab_zr_20261210.md` (14db76a), with Zhiyun's go-ahead to run without waiting for Leonardo. Code: runner `scripts/ri_cab_lso_zr.py` (be6b581) and reading script `scripts/analyze_ri_cab_lso_zr.py` (b821636), both committed before any fit or score. The optional Kaggle leave-one-study-out secondary is `scripts/ri_kaggle_loso_zr.py` (4c517f3).
+- Runs (private folders; started 02:16-02:30 PST at the commits above):
+  - C2/C1 on 50 LSO units, in 6 shards with a retry loop: `runs/ri_cab_20261210_a`. The first attempt hit an out-of-memory error at a 1 GB GPU cap; the shards were restarted at 1.6 GB.
+  - Main ElasticNet LSO seeds 2-9: `baseline_elasticnet.py --protocols lso --seeds 2 3 4 5 6 7 8 9 --out-tag _zr_s2_9`, with CS224W_DATA pointing to the read-only Drive Data folder (the raw metadata is needed). Seed 2 is a rerun check only.
+  - Kaggle leave-one-study-out: `runs/ri_kaggle_loso_20261210_a`.
+- Exposure: the ElasticNet script prints each fold's test MAE as it finishes (the comparator's single scoring, not per-epoch numbers). One such line (seed 2, fold 0) was seen while checking progress. The ElasticNet test numbers are not read further until the reading script runs.
+- The Windows run of the CI subset (`-m "not thirdparty and not needs_data and not gpu"`) has 9 failures. All 9 pass in the Linux CI (full Linux CI on 78b72c4 and a28865c; GitHub Ubuntu green). They are Linux/Colab-oriented ac tests and one golden-fixture tolerance test: `test_colab_full_training_ac`, `test_colab_low_memory_prep_ac` (x2), `test_colab_preparation_integration_ac` (x2), `test_colab_training_diagnostics_ac`, `test_golden_c0[fold_plain]` and `test_replay_saved_results_ac` (x2). None touches code changed in this session. Not fixed.
+- Added a non-graph neural clock section to `reports/related_work.md` (AltumAge, DeepStrataAge, CpGPT, MethylGPT). The scan found no published TabM or TabPFN evaluation on methylation.
