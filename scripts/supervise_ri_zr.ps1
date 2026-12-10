@@ -66,6 +66,9 @@ try {
             @{ Script='ri05e_year_loss_zr.py'; Extra=@('--shards','2','--shard-index','1'); Marker='--shard-index 1'; CompleteFile='ri05e_results.json'; ShardCount=2; ShardIndex=1 },
             @{ Script='ri04d_replay_zr.py'; Extra=@('--follow'); Marker=''; CompleteRootFile='ri04d_replay_audits.json' },
             @{ Script='ri05e_replay_zr.py'; Extra=@('--follow'); Marker=''; CompleteRootFile='ri05e_replay_audits.json' },
+            @{ Script='ri18f_year_ple_zr.py'; Extra=@('--shards','2','--shard-index','0'); Marker='--shard-index 0'; CompleteFile='ri18f_results.json'; ShardCount=2; ShardIndex=0 },
+            @{ Script='ri18f_year_ple_zr.py'; Extra=@('--shards','2','--shard-index','1'); Marker='--shard-index 1'; CompleteFile='ri18f_results.json'; ShardCount=2; ShardIndex=1 },
+            @{ Script='ri18f_replay_zr.py'; Extra=@('--follow'); Marker=''; CompleteRootFile='ri18f_replay_audits.json' },
             @{ Script='ri16b_ple_rotations_zr.py'; Extra=@(); Marker=''; CompleteFile='ri16b_results.json' },
             @{ Script='ri16_rotations_zr.py'; Extra=@('--shards','2','--shard-index','0'); Marker='--shard-index 0'; CompleteFile='ri16_results.json'; ShardCount=2; ShardIndex=0 },
             @{ Script='ri16_rotations_zr.py'; Extra=@('--shards','2','--shard-index','1','--wait-for-ri21'); Marker='--shard-index 1'; CompleteFile='ri16_results.json'; ShardCount=2; ShardIndex=1 }
