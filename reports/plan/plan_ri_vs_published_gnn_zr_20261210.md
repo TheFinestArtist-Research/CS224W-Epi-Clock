@@ -1,8 +1,11 @@
 # Draft: RI candidates vs the published GNN clocks on the Kaggle LSO folds
 
-**Status: draft for Leonardo, not approved. Nothing in this plan has been coded or run.** It
-changes nothing in `protocol_p1.md` until Leonardo approves it and a dated section-8 entry is
-written before any code or run. Drafted 2026-12-10 by zr's agent.
+**Status (2026-12-10 00:40 PST): registered as a zr exploratory comparison; see section 12,
+which fixes every open choice before any RI model is fitted on the Kaggle data.** Zhiyun asked
+for the run on 2026-12-10 ("研究包括你说的对比", the research includes this comparison); the idea
+is Leonardo's. Leonardo has not yet reviewed the specifics. This plan changes nothing in
+`protocol_p1.md`; if Leonardo later changes a rule, both readings are reported. Drafted
+2026-12-10 by zr's agent.
 
 ## 1. Question
 
@@ -160,3 +163,69 @@ time is code work, about 1-2 days.
 - Add candidates or seeds after seeing a Kaggle result without reporting both.
 - Rerun or change the published models or the six hashed `third_party/` modules.
 - Drop studies from the primary analysis.
+
+## 12. Registration (2026-12-10 00:40 PST, before any Kaggle fit of an RI model)
+
+Written after the merge of Leonardo's `lk/p8-kaggle` branch. That branch holds the **P8
+substitute** (`protocol_p1.md` section 8, entry "2026-12-08 21:45 PST, P8 substitute"): the
+frozen P1 models (in-run ElasticNet, GCN and controls, Graph-EN) on exactly P6's Kaggle rows,
+read with the P8 rule. This comparison sits next to it, uses the same rows, comparators and
+statistics code, and is labeled "RI Kaggle comparison (zr, exploratory)" in every output.
+
+Seen before this registration, in addition to section 3: the commit subject of the P8
+substitute results ("Graph-EN lowest pooled MAE, no pair passes the pre-set rule"), its
+`settings.json`, and its protocol entry with the dry-run validation MAEs it lists. The agent
+did not open `results/p8_kaggle_lk/analysis/` or its predictions. Loading check (00:37 PST,
+Drive copy of the Kaggle data, read-only): 3707 x 20318 matrix, 37 files, rows equal
+`results/graphage_lso_baselines/splits.csv`; only row counts per fold and study group were
+printed.
+
+Choices fixed now (they answer section 10 for this run):
+
+1. **Placement:** next to the P8 substitute, not inside P8. P8's own R\*/H\* clocks do not exist.
+2. **Candidates:** C1 and C2 primary, the fixed half blend secondary. **C3 is not run** (the P8
+   substitute already compares our P1 GCN with the published clocks on these rows).
+3. **Rows:** `p8_kaggle_lk.load` and `check_rows` (stop unless the rows equal P6's
+   `splits.csv`). Outer fold f: test = P6's test rows. The outer-training studies are split into
+   P6's 5 study groups (`splits.group_folds`, 5 groups, seed 0). Rotation order of validation
+   groups: 2, 0, 1, 3, 4 (rotation 0 = P6's validation group). Each rotation fits on the other 4
+   groups.
+4. **Preprocessing per rotation** (fitting rows only, as `final_push_common_ac.prepare_inner_unit`
+   through `train_gnn.prepare_fold` with the P1 defaults): top 2000 CpGs by |r| with age (at most
+   10% missing), mean imputation, standardization, in-run ElasticNet (penalty by validation MSE);
+   the neural input is that ElasticNet's nonzero support. Cohorts = Kaggle studies; donors = sample
+   IDs (no donor IDs in the Kaggle data). PLE bins for C2: 16 quantile bins of the fitting rows.
+5. **C1 (RI16 HuberMLP):** `gnn_models.MLPClock`, Huber loss (delta 1) on the standardized Horvath
+   target, AdamW, wd 1e-4, batch 128, clip 10, learning rates {1e-3, 3e-4}, 3 replicas, up to 500
+   epochs, patience 40, best epoch by validation cohort-mean MAE (`ri_continuous_zr.fit_candidate`,
+   unchanged). Seeds 61000 + 100 f + 1000 r + replica (r = rotation index 0-4).
+6. **C2 (RI18F year_huber3):** official TabM (width 128, k 8, 2 blocks, dropout 0.2) with PLE
+   (version B, width 8, no activation), raw-year Huber loss (delta 3 years) on each member, same
+   optimizer, grid, replicas and epoch rule (`ri18f_year_ple_zr.fit`, unchanged). Seeds 71000 +
+   100 f + 1000 r + replica.
+7. **Selection and aggregation:** in each rotation and for each candidate, the learning rate with
+   the lowest validation cohort-mean MAE of the 3-replica mean prediction. The candidate's
+   prediction = mean over the 5 rotations of that 3-replica mean, in transformed age, then the
+   Horvath inverse (years). Blend = 0.5 x C1 + 0.5 x C2 in transformed age (fixed weight). The
+   test rows are predicted once per rotation, after training; nothing is chosen on them.
+8. **Seeds layer:** the primary comparison uses that ensemble prediction (one layer, as the
+   comparators' single runs). Descriptive: three replica clocks (replica i of the chosen learning
+   rate, averaged over rotations), pooled MAE mean and SD over i = 0, 1, 2.
+9. **Reading:** exactly the P8 substitute's statistics code (`src/analyze_p8_kaggle_lk.py`:
+   `load_comparators`, `pair_row`, `unadjusted`; `analyze_controls.holm`). Family = C1 and C2 vs
+   P6 ElasticNet, GraphAge, RelAge-GNN, graphage-seq (8 pairs): pass if Holm p < 0.05, d > 0 and
+   pooled_gap > 0.35 years. Every pair also gets the unadjusted P3-P5 reading. Secondary,
+   descriptive: blend vs the 4 comparators; C1 vs C2; C1 and C2 vs the P8 substitute's in-run
+   ElasticNet, gcn and genet (seed-averaged MAE per study). Scale: pooled MAE (years) and the
+   mean over 37 studies of the per-study MAE difference; never mixed.
+10. **Compute:** zr's RTX 4070 (12 GB), private run folder outside git and Drive, checkpoints
+    every epoch (resume restores model, optimizer and RNG state). 5 folds x 5 rotations x 2
+    candidates x 2 rates x 3 replicas = 300 fits. A one-rotation sealed smoke run (no test design
+    built) measures only time and memory first.
+11. **Missing units:** nothing is dropped or rerun after a result is seen. A crashed fit resumes
+    from its checkpoint; the test MAE is read only after all 25 rotations finish and an
+    independent replay of the selections and predictions passes.
+
+Code: `scripts/ri_kaggle_lso_zr.py` (run) and `scripts/analyze_ri_kaggle_lso_zr.py` (reading),
+both committed before the full run starts. Outputs: `results/ri_kaggle_lso_zr/`.
+
