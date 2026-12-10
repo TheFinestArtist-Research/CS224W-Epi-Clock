@@ -100,9 +100,16 @@ LK_NAVIGATION = {
     "results/win_checks_lk_saved": "src/win_checks_saved_lk.py",
 }
 # zr runs indexed by navigation only (their reports hold the numbers).
+# zr navigation folders: folder -> (generator, evaluation scope).
 ZR_NAVIGATION = {
-    "results/ri_kaggle_lso_zr": "scripts/ri_kaggle_lso_zr.py + scripts/analyze_ri_kaggle_lso_zr.py "
-                                "(RI Kaggle comparison, exploratory; reports/diagnostics/ri_kaggle_lso_zr_20261210.md)",
+    "results/ri_kaggle_lso_zr": (
+        "scripts/ri_kaggle_lso_zr.py + scripts/analyze_ri_kaggle_lso_zr.py "
+        "(RI Kaggle comparison, exploratory; reports/diagnostics/ri_kaggle_lso_zr_20261210.md)",
+        "Kaggle LSO rows of P3-P6; rules in plan_ri_vs_published_gnn_zr_20261210.md section 12. "),
+    "results/ri_kaggle_loso_zr": (
+        "scripts/ri_kaggle_loso_zr.py (Kaggle leave-one-study-out secondary; "
+        "reports/diagnostics/ri_cab_lso_zr_20261210.md)",
+        "Kaggle leave-one-study-out, 37 study folds; rules in plan_ri_confirm_cab_zr_20261210.md section 7. "),
 }
 
 
@@ -268,9 +275,9 @@ def entry(folder: str, files: list[str], sources: Sources) -> dict:
 
     zr_key = next((k for k in ZR_NAVIGATION if folder == k or folder.startswith(k + "/")), None)
     if zr_key is not None:
-        return set_fields("zr result navigation (exploratory)", ZR_NAVIGATION[zr_key],
-            "Kaggle LSO rows of P3-P6; rules in plan_ri_vs_published_gnn_zr_20261210.md section 12. "
-            "This catalog adds navigation only.",
+        generator, scope = ZR_NAVIGATION[zr_key]
+        return set_fields("zr result navigation (exploratory)", generator,
+            scope + "This catalog adds navigation only.",
             "Metadata-only entry; no new MAE or numeric claim transcribed.")
 
     if lk_navigation(folder) is not None:

@@ -85,3 +85,10 @@ Check: pooled and macro MAE, the Horvath inverse, the blend, and C2 vs graphage-
 - Rerun from 04:20 PST: `baseline_elasticnet.py --protocols lso --seeds 2 3 4 5 6 7 8 9 --out-tag _zr_s2_9 --device cuda --x-device cpu` at 6be2008 (CS224W_DATA = the read-only Drive Data folder). Folds now take 170-290 s. For seed 2 fold 0, the non-test fields (alpha 0.005035, 857 CpGs, union 19667) match the first attempt. For fold 1, the union size (23082) matches the main run. The registered seed-2 check (within 0.01 years) still decides whether seeds 3-9 are used.
 - ComputAgeBench shards 0-1 run beside it. Shards 2-5 restart automatically when the ElasticNet run exits (`runs/resume_after_en.sh`).
 - Windows `test_golden_c0[fold_plain]`: predictions differ from the Linux-made fixture by up to 0.017 years, against a cross-machine tolerance of 1e-4. This is platform floating-point drift, not a code change. Left for the team.
+
+## Continued (2026-12-10 10:30 PST): Kaggle leave-one-study-out secondary finished and read
+
+- The ElasticNet seeds 2-9 run finished at 10:03 PST: 40 folds, 7,418 predictions per seed. It exited with code 1 only because the figure folder is missing in the sparse private clone. All tables and predictions were written. Its test numbers have not been read.
+- Kaggle leave-one-study-out (plan section 7): 185 rotations, finished at 10:18 PST. One CUDA illegal-memory-access crash at 04:22 (during the ElasticNet restart) was resumed by the retry loop. Replay: 185 rotations, max |diff| 0, passed. Then exported once to `results/ri_kaggle_loso_zr/` and read once.
+- Result (study-mean d = MAE(in-run ElasticNet) − MAE(C2), 37 studies): d 0.325, 95% CI −0.227 to 0.877, p 0.24. Pooled MAE: C2 4.632, in-run ElasticNet 4.972 (gap 0.340). C2 is better in 23/37 studies. Reading: no clear difference. Recomputed without the repo code; all values match. Written up in `reports/diagnostics/ri_cab_lso_zr_20261210.md` section 1.
+- `src/build_results_index_zr.py`: zr navigation entries now carry their own scope text. Added `results/ri_kaggle_loso_zr`.
