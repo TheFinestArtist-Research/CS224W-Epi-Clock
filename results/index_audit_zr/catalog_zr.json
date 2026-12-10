@@ -1,5 +1,5 @@
 {
-  "source_commit": "752eb7629e56d081d95f9fdd491468eca4930e53",
+  "source_commit": "d3bed744ecf6291dd776722fe322623bd3867bcf",
   "entries": [
     {
       "folder": "results/alphagenome_prior_zr_blood3_s012",
@@ -359,6 +359,14 @@
       "generator": "src/baseline_elasticnet.py",
       "scope": "ComputAgeBench original ElasticNet baseline; seeds [0, 1, 2]; random and LSO. Distinct from same-run train_gnn ElasticNet and the Kaggle P6/refit versions.",
       "headline": "ElasticNet 3.164 +/- 0.060 years (LSO pooled MAE; mean +/- SD when supplied). [metrics_summary.csv](elasticnet/metrics_summary.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/elasticnet_zr_s2_9",
+      "step": "zr result navigation (exploratory)",
+      "generator": "src/baseline_elasticnet.py --protocols lso --seeds 2 3 4 5 6 7 8 9 --out-tag _zr_s2_9 --x-device cpu (comparator of the ComputAgeBench confirmation)",
+      "scope": "Main ElasticNet on ComputAgeBench LSO, seeds 2-9 (seed 2 is a rerun check); plan_ri_confirm_cab_zr_20261210.md. This catalog adds navigation only.",
+      "headline": "Metadata-only entry; no new MAE or numeric claim transcribed.",
       "evidence": []
     },
     {
@@ -870,6 +878,22 @@
       "step": "ac result navigation",
       "generator": "src/residual_graph_ac.py",
       "scope": "Evaluation scope is recorded in the original configuration and reports. This catalog adds navigation only and does not reclassify the experiment.",
+      "headline": "Metadata-only entry; no new MAE or numeric claim transcribed.",
+      "evidence": []
+    },
+    {
+      "folder": "results/ri_cab_lso_zr",
+      "step": "zr result navigation (exploratory)",
+      "generator": "scripts/ri_cab_lso_zr.py + scripts/analyze_ri_cab_lso_zr.py (ComputAgeBench confirmation; reports/diagnostics/ri_cab_lso_zr_20261210.md)",
+      "scope": "ComputAgeBench LSO, outer folds lso_s0-lso_s9; rules in plan_ri_confirm_cab_zr_20261210.md. This catalog adds navigation only.",
+      "headline": "Metadata-only entry; no new MAE or numeric claim transcribed.",
+      "evidence": []
+    },
+    {
+      "folder": "results/ri_cab_lso_zr/analysis",
+      "step": "zr result navigation (exploratory)",
+      "generator": "scripts/ri_cab_lso_zr.py + scripts/analyze_ri_cab_lso_zr.py (ComputAgeBench confirmation; reports/diagnostics/ri_cab_lso_zr_20261210.md)",
+      "scope": "ComputAgeBench LSO, outer folds lso_s0-lso_s9; rules in plan_ri_confirm_cab_zr_20261210.md. This catalog adds navigation only.",
       "headline": "Metadata-only entry; no new MAE or numeric claim transcribed.",
       "evidence": []
     },
