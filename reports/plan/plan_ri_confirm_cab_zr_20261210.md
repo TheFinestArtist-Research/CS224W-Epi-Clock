@@ -1,10 +1,11 @@
 # Draft: does a non-graph neural clock beat ElasticNet under ComputAgeBench LSO?
 
-**Status (2026-12-10 01:58 PST): draft by zr's agent for Zhiyun. Not yet registered; nothing
-coded or run.** Little time is left in the course, so this runs as a zr exploratory study once
-Zhiyun approves this text, without waiting for Leonardo's review. Leonardo is told at the same
-time. This draft changes nothing in `protocol_p1.md`. If Leonardo later asks for other rules,
-both readings are reported.
+**Status: registered 2026-12-10 02:12 PST, before any fit.** Zhiyun approved running it on
+2026-12-10 ("直接开始分析", start the analysis now). It runs as a zr exploratory study without
+waiting for Leonardo's review; Leonardo is told at the same time. This plan changes nothing in
+`protocol_p1.md`. If Leonardo later asks for other rules, both readings are reported. Drafted
+01:58 PST by zr's agent; after the draft, only the model-seed formula in section 4 was corrected
+(the first version gave overlapping seeds).
 
 ## 1. Question and why a new run
 
