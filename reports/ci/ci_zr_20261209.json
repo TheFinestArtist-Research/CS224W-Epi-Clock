@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "time": "2026-12-09T17:15:10.149469-08:00",
+  "branch": "zr",
+  "validated_head": "fc6e496e32ca93249f4a983a89a691ed26bfac1b",
+  "workflow": ".github/workflows/tests.yml",
+  "execution": "Local Ubuntu mirror of the repository CI, not a remote GitHub Actions run",
+  "environment": {
+    "os": "Ubuntu24.04.5 LTS, isolated WSL2",
+    "python": "3.11.18",
+    "torch": "2.14.1+cpu",
+    "requirements": "Pinned requirements.txt",
+    "gpu_visible": false,
+    "data": "New empty temporary directory",
+    "ripgrep": "14.1.0"
+  },
+  "checks": {
+    "passed": 701,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 1,
+    "deselected": 42,
+    "passed_subtests": 10,
+    "guards": "pass",
+    "guarded_commits_before_commit": 108,
+    "summary": "701 passed, 1 skipped, 42 deselected, 41 warnings, 10 subtests passed in 163.06s (0:02:43)"
+  },
+  "skip_reason": "Existing shared-list integration test: push_shared.py/C1 is not committed yet",
+  "criteria_unchanged": true,
+  "new_skips_added": false,
+  "runner_sha256": "5d8d084cb38a4a6e800fd006c105150f16b45cbabdeefbfedb462e58bdb70b5e",
+  "workflow_blob_sha256": "20581a053afcc3d946e8efb40cb691c1e82db3df5080479db0dbe85e5246493f",
+  "requirements_blob_sha256": "f7a06e88ea36665a44372b45c9089335c959d73ba9a0a03e252fcd7bb3ea6c2f",
+  "evidence": {
+    "ci_linux_complete.log": "5590973f5c1924a6dd3375e74c563abf365aa6b967a62fbd83fd90f35b64ccc1",
+    "ci_linux_complete.xml": "32d52af95e4245d096e2007e72817ccfa23a47b6fb9ab5b209d97a3de853e545",
+    "ci_linux_packages.txt": "696a0b3c4ee5ebf80c4eb1b9cb44e1f45680d30595ccd07dd313d08bced42b96"
+  },
+  "diagnostics": {
+    "native_windows": {
+      "passed": 664,
+      "failed": 19,
+      "errors": 7,
+      "explanation": "Wrong target platform and sparse checkout omitted tracked fixtures"
+    },
+    "first_ubuntu": {
+      "passed": 699,
+      "failed": 2,
+      "explanation": "ripgrep missing; installing the declared workflow dependency resolved both failures"
+    }
+  }
+}
