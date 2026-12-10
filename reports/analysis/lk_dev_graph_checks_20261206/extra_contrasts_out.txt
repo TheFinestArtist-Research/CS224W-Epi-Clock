@@ -1,0 +1,45 @@
+== item 1: path products (pathprod/full.csv), pooled
+enet 3.271
+path_real_root_r 3.246
+path_rewired_root_r 3.211
+path_real_root - path_rewired_root   mean +0.049 +- 0.031  median +0.029  first better 3/15
+path_real_root_r - path_rewired_root_r mean +0.035 +- 0.020  median +0.032  first better 3/15
+path_real_sq - path_rewired_sq       mean +0.208 +- 0.118  median +0.050  first better 6/15
+path_real_sq_r - path_rewired_sq_r   mean +0.047 +- 0.030  median +0.068  first better 3/15
+nbr_real_root - nbr_rewired_root     mean +0.037 +- 0.043  median +0.014  first better 6/15
+nbr_real_root_r - nbr_rewired_root_r mean +0.034 +- 0.041  median +0.012  first better 6/15
+nbr_real_sq - nbr_rewired_sq         mean +0.118 +- 0.129  median +0.085  first better 7/15
+nbr_real_sq_r - nbr_rewired_sq_r     mean +0.129 +- 0.129  median +0.073  first better 6/15
+path_real_root_r - enet              mean -0.025 +- 0.021  median -0.007  first better 9/15
+path_rewired_root_r - enet           mean -0.060 +- 0.024  median -0.041  first better 13/15
+
+== item 3: more CpGs vs the best graph arm, pooled
+enet_k16000 - path_rewired_root_r    mean -0.064 +- 0.040  median -0.096  first better 9/15
+
+== item 4: repair (pathprod/repair.csv), pooled
+rep_real_k2.5 - enet                 mean -0.026 +- 0.026  median -0.014  first better 8/15
+rep_real_k2.5 - rep_rew_k2.5         mean -0.089 +- 0.034  median -0.085  first better 11/15
+rep_real_k2.5 - rep_self_k2.5        mean -0.133 +- 0.054  median -0.145  first better 11/15
+rep_dense_k2.5 - enet                mean -0.055 +- 0.022  median -0.038  first better 12/15
+rep_real_k2.5 - rep_dense_k2.5       mean +0.028 +- 0.012  median +0.041  first better 3/15
+
+== item 6: other-data graphs (vn/vn.csv + vn/nm.csv), pooled
+gcn_real - gcn_none                  mean -0.226 +- 0.218  median -0.256  first better 9/15
+gcn_real - gcn_rew                   mean +0.015 +- 0.208  median +0.046  first better 7/15
+gcn_nm - gcn_none                    mean +0.015 +- 0.183  median +0.013  first better 7/15
+gcn_nm - gcn_nm_rew                  mean +0.411 +- 0.217  median +0.152  first better 4/15
+gcn_all - gcn_real                   mean +0.476 +- 0.451  median +0.092  first better 6/15
+gcn_gene - gcn_none                  mean +1.106 +- 0.858  median -0.002  first better 8/15
+gcn_region - gcn_none                mean +0.535 +- 0.799  median -0.108  first better 9/15
+gcn_seqknn - gcn_none                mean -0.049 +- 0.171  median +0.018  first better 7/15
+gcn_e2g - gcn_none                   mean +0.013 +- 0.170  median -0.114  first better 9/15
+unit MAE above 11 years:
+seed  fold  arm        
+0     0     gcn_gene       13.52
+      4     gcn_all        11.84
+            gcn_gene       14.86
+2     2     gcn_all_rew    16.18
+            gcn_region     16.18
+
+== item 7: merged nodes per unit (vn/mg.csv)
+min 1527, max 1788, mean 1674.4
