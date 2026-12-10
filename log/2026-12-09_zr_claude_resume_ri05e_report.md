@@ -92,3 +92,11 @@ Check: pooled and macro MAE, the Horvath inverse, the blend, and C2 vs graphage-
 - Kaggle leave-one-study-out (plan section 7): 185 rotations, finished at 10:18 PST. One CUDA illegal-memory-access crash at 04:22 (during the ElasticNet restart) was resumed by the retry loop. Replay: 185 rotations, max |diff| 0, passed. Then exported once to `results/ri_kaggle_loso_zr/` and read once.
 - Result (study-mean d = MAE(in-run ElasticNet) − MAE(C2), 37 studies): d 0.325, 95% CI −0.227 to 0.877, p 0.24. Pooled MAE: C2 4.632, in-run ElasticNet 4.972 (gap 0.340). C2 is better in 23/37 studies. Reading: no clear difference. Recomputed without the repo code; all values match. Written up in `reports/diagnostics/ri_cab_lso_zr_20261210.md` section 1.
 - `src/build_results_index_zr.py`: zr navigation entries now carry their own scope text. Added `results/ri_kaggle_loso_zr`.
+
+## Continued (2026-12-10 11:45 PST): ComputAgeBench confirmation finished and read
+
+- All 250 rotations (3000 fits) finished at 11:32 PST. Replay of all 250: max |diff| 0, passed. Exported once. The file with every clock is 13.7 MB, so the repo keeps the ensemble rows only (4.5 MB, `results/ri_cab_lso_zr/predictions.csv.gz`; all that the reading script uses). The full file is in `Data/team/zr/ri_cab_lso_zr_20261210/` with `manifest.json` (sha256 27c3b63c40cb...).
+- `results/elasticnet_zr_s2_9/` copied from the private clone (main ElasticNet, LSO seeds 2-9, `--x-device cpu` at 6be2008). Seed-2 rerun check: 3.2268 vs 3.2267 (diff 0.00009), passed.
+- Scored once with `scripts/analyze_ri_cab_lso_zr.py` (b821636) at 11:36 PST. Primary (cohort-mean d = MAE(main ElasticNet) − MAE(C2), seeds 0-9): d 0.202, 95% CI 0.007 to 0.397, p 0.043; pooled MAE C2 3.005 vs main ElasticNet 3.104 (gap 0.099). Reading: no clear difference (CI above 0, gap below 0.35). Secondary: C1 2.952, blend 2.922, both with CIs above 0 and gaps of 0.15-0.18 years. Full tables in `reports/diagnostics/ri_cab_lso_zr_20261210.md` section 2.
+- Independent recompute (scratch script, no repo code): every pooled MAE, the seed-2 check, and the primary, without-GSE147740, C1 and blend rows match.
+- `src/build_results_index_zr.py`: navigation entries for `results/ri_cab_lso_zr` and `results/elasticnet_zr_s2_9`.

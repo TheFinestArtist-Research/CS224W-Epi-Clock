@@ -1,0 +1,100 @@
+{
+  "study": "ComputAgeBench confirmation (zr, exploratory)",
+  "units": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49
+  ],
+  "fold_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "lrs": [
+    0.001,
+    0.0003
+  ],
+  "replicas": [
+    0,
+    1,
+    2
+  ],
+  "epochs": 500,
+  "candidates": [
+    "C1_HuberMLP",
+    "C2_year_huber3_PLE_TabM"
+  ],
+  "seed_base": {
+    "C2_year_huber3_PLE_TabM": 100000,
+    "C1_HuberMLP": 200000
+  },
+  "sealed": false,
+  "smoke": false,
+  "registration": "reports/plan/plan_ri_confirm_cab_zr_20261210.md",
+  "source_sha256": {
+    "ri_cab_lso_zr.py": "25bfa97e31689e1418f0bf1cc78b3dce091d2675cbae177cb439a7959872d8d5",
+    "ri_kaggle_lso_zr.py": "9fb8708e905cf4d7bd53a343bd2b424bee523142f78f2d2d43e2ee49148554bc",
+    "ri_continuous_zr.py": "66c454b1be1810235223a4a6e05f8b700878d0db010c3bf8d3fda22f3cf58987",
+    "ri18f_year_ple_zr.py": "34890036cfe80050ab72ebbad8f97b0d56135c53fa542f13a09e5fd6a21ca6b4"
+  },
+  "replay": {
+    "rotations": 250,
+    "max_abs_diff": 0.0,
+    "passed": true,
+    "problems": []
+  }
+}

@@ -110,6 +110,15 @@ ZR_NAVIGATION = {
         "scripts/ri_kaggle_loso_zr.py (Kaggle leave-one-study-out secondary; "
         "reports/diagnostics/ri_cab_lso_zr_20261210.md)",
         "Kaggle leave-one-study-out, 37 study folds; rules in plan_ri_confirm_cab_zr_20261210.md section 7. "),
+    "results/ri_cab_lso_zr": (
+        "scripts/ri_cab_lso_zr.py + scripts/analyze_ri_cab_lso_zr.py "
+        "(ComputAgeBench confirmation; reports/diagnostics/ri_cab_lso_zr_20261210.md)",
+        "ComputAgeBench LSO, outer folds lso_s0-lso_s9; rules in plan_ri_confirm_cab_zr_20261210.md. "),
+    "results/elasticnet_zr_s2_9": (
+        "src/baseline_elasticnet.py --protocols lso --seeds 2 3 4 5 6 7 8 9 --out-tag _zr_s2_9 "
+        "--x-device cpu (comparator of the ComputAgeBench confirmation)",
+        "Main ElasticNet on ComputAgeBench LSO, seeds 2-9 (seed 2 is a rerun check); "
+        "plan_ri_confirm_cab_zr_20261210.md. "),
 }
 
 
