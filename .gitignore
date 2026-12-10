@@ -85,3 +85,8 @@ results/gnn_pilot_tune_*/predictions_partial.csv.gz
 
 # Queue and watcher logs hold per-epoch test MAE: never commit them.
 q_*.log
+
+# Local agent worktrees and oversized P9 bundles
+# See reports/plan/local_artifacts_zr_20261209.json for checkpoint sizes and hashes.
+/.claude/worktrees/
+/results/gnn_final_zr_p9/models_s[012].pt

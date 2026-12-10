@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "time": "2026-12-09T17:30:03.129557-08:00",
+  "reason": "Each existing bundle exceeds the repository 10MiB limit; retain original bytes and commit only provenance",
+  "limit_bytes": 10485760,
+  "files": [
+    {
+      "path": "results/gnn_final_zr_p9/models_s0.pt",
+      "bytes": 15360943,
+      "sha256": "6e6551a143a0c83c9c094a6d7dddb95f059aa4a7dd0de1ba241d731a9c15e8ff",
+      "weights_only_load": false,
+      "load_error": "UnpicklingError",
+      "storage": "Preserved unchanged at its existing local path; excluded from Git",
+      "default_weights_only_status": "NumPy ndarray/dtype globals are not in the default safe allowlist; no unsafe fallback used"
+    },
+    {
+      "path": "results/gnn_final_zr_p9/models_s1.pt",
+      "bytes": 15202543,
+      "sha256": "d20c92cdb34cd0dadbdd530b5a5ed283eaa24f110cf9a61c13b1afffb96cad86",
+      "weights_only_load": false,
+      "load_error": "UnpicklingError",
+      "storage": "Preserved unchanged at its existing local path; excluded from Git",
+      "default_weights_only_status": "NumPy ndarray/dtype globals are not in the default safe allowlist; no unsafe fallback used"
+    },
+    {
+      "path": "results/gnn_final_zr_p9/models_s2.pt",
+      "bytes": 14927791,
+      "sha256": "5d8bd24aca241f4e88307cef6a172592e9b89dc54ac3d109035c18b42d3213c8",
+      "weights_only_load": false,
+      "load_error": "UnpicklingError",
+      "storage": "Preserved unchanged at its existing local path; excluded from Git",
+      "default_weights_only_status": "NumPy ndarray/dtype globals are not in the default safe allowlist; no unsafe fallback used"
+    }
+  ],
+  "worktree": {
+    "path": ".claude/worktrees/zr-seqgraph",
+    "branch": "zr-seqgraph",
+    "head": "663c09b",
+    "action": "Preserved as a separate local Git worktree, not embedded in parent history"
+  },
+  "backup": "C:\\Users\\zyren\\cs224w_ri_runs\\transfers\\original_before_zr_sync_20261209"
+}
