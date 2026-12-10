@@ -1,5 +1,5 @@
 {
-  "source_commit": "8bd736b76f6e097fb5ab05b0931d14baeed7a7ec",
+  "source_commit": "f0c7259841da194ac5609730409de28f9cd8f1cd",
   "entries": [
     {
       "folder": "results/alphagenome_prior_zr_blood3_s012",
@@ -870,6 +870,22 @@
       "step": "ac result navigation",
       "generator": "src/residual_graph_ac.py",
       "scope": "Evaluation scope is recorded in the original configuration and reports. This catalog adds navigation only and does not reclassify the experiment.",
+      "headline": "Metadata-only entry; no new MAE or numeric claim transcribed.",
+      "evidence": []
+    },
+    {
+      "folder": "results/ri_kaggle_lso_zr",
+      "step": "zr result navigation (exploratory)",
+      "generator": "scripts/ri_kaggle_lso_zr.py + scripts/analyze_ri_kaggle_lso_zr.py (RI Kaggle comparison, exploratory; reports/diagnostics/ri_kaggle_lso_zr_20261210.md)",
+      "scope": "Kaggle LSO rows of P3-P6; rules in plan_ri_vs_published_gnn_zr_20261210.md section 12. This catalog adds navigation only.",
+      "headline": "Metadata-only entry; no new MAE or numeric claim transcribed.",
+      "evidence": []
+    },
+    {
+      "folder": "results/ri_kaggle_lso_zr/analysis",
+      "step": "zr result navigation (exploratory)",
+      "generator": "scripts/ri_kaggle_lso_zr.py + scripts/analyze_ri_kaggle_lso_zr.py (RI Kaggle comparison, exploratory; reports/diagnostics/ri_kaggle_lso_zr_20261210.md)",
+      "scope": "Kaggle LSO rows of P3-P6; rules in plan_ri_vs_published_gnn_zr_20261210.md section 12. This catalog adds navigation only.",
       "headline": "Metadata-only entry; no new MAE or numeric claim transcribed.",
       "evidence": []
     },
