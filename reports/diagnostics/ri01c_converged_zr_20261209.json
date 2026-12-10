@@ -1,0 +1,279 @@
+{
+  "scope": "ComputAgeBench exploratory internal cohort-disjoint development scoring; no new outer-test or benchmark predictions",
+  "aggregation": "Mean of five unit-cohort MAEs per split seed; mean and sample SD across seeds 0,1,2",
+  "pairs": [
+    {
+      "model": "RI01C_RI01_EN_pooled2000",
+      "parent": {
+        "model": "RI01B_RI01_EN_pooled2000",
+        "n_units": 15,
+        "seed_values": [
+          {
+            "seed": 0,
+            "cohort_mae": 4.634725572355544,
+            "observation_pooled_mae": 3.4525632230974512,
+            "delta_cohort_vs_original_enet": -0.06285959847635585
+          },
+          {
+            "seed": 1,
+            "cohort_mae": 3.16992591089937,
+            "observation_pooled_mae": 2.7500937039890467,
+            "delta_cohort_vs_original_enet": -0.1531563013063769
+          },
+          {
+            "seed": 2,
+            "cohort_mae": 3.346348775305391,
+            "observation_pooled_mae": 3.372039656469596,
+            "delta_cohort_vs_original_enet": 0.08949181528854178
+          }
+        ],
+        "cohort_mae_mean": 3.717000086186768,
+        "cohort_mae_seed_sd": 0.7996538674602237,
+        "observation_pooled_mae_mean": 3.191565527852031,
+        "observation_pooled_mae_seed_sd": 0.38443990381371734,
+        "delta_cohort_vs_original_enet": -0.042174694831396985,
+        "units_lower_cohort_error_than_original_enet": 10,
+        "converged_units": 9
+      },
+      "continuation": {
+        "model": "RI01C_RI01_EN_pooled2000",
+        "n_units": 15,
+        "seed_values": [
+          {
+            "seed": 0,
+            "cohort_mae": 4.634812115115114,
+            "observation_pooled_mae": 3.4525851926979825,
+            "delta_cohort_vs_original_enet": -0.06277305571678644
+          },
+          {
+            "seed": 1,
+            "cohort_mae": 3.1698951523847225,
+            "observation_pooled_mae": 2.7500748325727473,
+            "delta_cohort_vs_original_enet": -0.15318705982102426
+          },
+          {
+            "seed": 2,
+            "cohort_mae": 3.3467387384296865,
+            "observation_pooled_mae": 3.3723055616525124,
+            "delta_cohort_vs_original_enet": 0.08988177841283722
+          }
+        ],
+        "cohort_mae_mean": 3.7171486686431745,
+        "cohort_mae_seed_sd": 0.7996237016399523,
+        "observation_pooled_mae_mean": 3.1916551956410806,
+        "observation_pooled_mae_seed_sd": 0.3845206334852137,
+        "delta_cohort_vs_original_enet": -0.04202611237499116,
+        "units_lower_cohort_error_than_original_enet": 10,
+        "converged_units": 15
+      },
+      "delta_cohort_mae": 0.00014858245640647638
+    },
+    {
+      "model": "RI01C_RI01_EN_support",
+      "parent": {
+        "model": "RI01B_RI01_EN_support",
+        "n_units": 15,
+        "seed_values": [
+          {
+            "seed": 0,
+            "cohort_mae": 4.656222721270899,
+            "observation_pooled_mae": 3.465263375396512,
+            "delta_cohort_vs_original_enet": -0.041362449561001303
+          },
+          {
+            "seed": 1,
+            "cohort_mae": 3.3516418579367726,
+            "observation_pooled_mae": 2.9616933446100124,
+            "delta_cohort_vs_original_enet": 0.02855964573102563
+          },
+          {
+            "seed": 2,
+            "cohort_mae": 3.267214182611719,
+            "observation_pooled_mae": 3.2968481897752877,
+            "delta_cohort_vs_original_enet": 0.010357222594869953
+          }
+        ],
+        "cohort_mae_mean": 3.75835958727313,
+        "cohort_mae_seed_sd": 0.7787173194647845,
+        "observation_pooled_mae_mean": 3.241268303260604,
+        "observation_pooled_mae_seed_sd": 0.2563445665804482,
+        "delta_cohort_vs_original_enet": -0.0008151937450352401,
+        "units_lower_cohort_error_than_original_enet": 7,
+        "converged_units": 14
+      },
+      "continuation": {
+        "model": "RI01C_RI01_EN_support",
+        "n_units": 15,
+        "seed_values": [
+          {
+            "seed": 0,
+            "cohort_mae": 4.656224378313239,
+            "observation_pooled_mae": 3.4652550897550025,
+            "delta_cohort_vs_original_enet": -0.04136079251866116
+          },
+          {
+            "seed": 1,
+            "cohort_mae": 3.3516418579367726,
+            "observation_pooled_mae": 2.9616933446100124,
+            "delta_cohort_vs_original_enet": 0.028559645731025807
+          },
+          {
+            "seed": 2,
+            "cohort_mae": 3.2672141826117187,
+            "observation_pooled_mae": 3.2968481897752877,
+            "delta_cohort_vs_original_enet": 0.010357222594869774
+          }
+        ],
+        "cohort_mae_mean": 3.758360139620577,
+        "cohort_mae_seed_sd": 0.7787182747518925,
+        "observation_pooled_mae_mean": 3.241265541380101,
+        "observation_pooled_mae_seed_sd": 0.25634094658351836,
+        "delta_cohort_vs_original_enet": -0.0008146413975885272,
+        "units_lower_cohort_error_than_original_enet": 7,
+        "converged_units": 15
+      },
+      "delta_cohort_mae": 5.523474468915879e-07
+    },
+    {
+      "model": "RI01C_RI06_EN_weighted_pooled2000",
+      "parent": {
+        "model": "RI01B_RI06_EN_weighted_pooled2000",
+        "n_units": 15,
+        "seed_values": [
+          {
+            "seed": 0,
+            "cohort_mae": 4.72824515087618,
+            "observation_pooled_mae": 3.7936152669332217,
+            "delta_cohort_vs_original_enet": 0.03065998004428012
+          },
+          {
+            "seed": 1,
+            "cohort_mae": 3.3761304758288446,
+            "observation_pooled_mae": 3.1049704253797077,
+            "delta_cohort_vs_original_enet": 0.05304826362309774
+          },
+          {
+            "seed": 2,
+            "cohort_mae": 3.6775133241225912,
+            "observation_pooled_mae": 3.698600268164388,
+            "delta_cohort_vs_original_enet": 0.420656364105742
+          }
+        ],
+        "cohort_mae_mean": 3.9272963169425386,
+        "cohort_mae_seed_sd": 0.709821936295405,
+        "observation_pooled_mae_mean": 3.5323953201591056,
+        "observation_pooled_mae_seed_sd": 0.37319698954526015,
+        "delta_cohort_vs_original_enet": 0.1681215359243733,
+        "units_lower_cohort_error_than_original_enet": 6,
+        "converged_units": 14
+      },
+      "continuation": {
+        "model": "RI01C_RI06_EN_weighted_pooled2000",
+        "n_units": 15,
+        "seed_values": [
+          {
+            "seed": 0,
+            "cohort_mae": 4.72824515087618,
+            "observation_pooled_mae": 3.7936152669332217,
+            "delta_cohort_vs_original_enet": 0.030659980044279767
+          },
+          {
+            "seed": 1,
+            "cohort_mae": 3.376130475828844,
+            "observation_pooled_mae": 3.1049704253797077,
+            "delta_cohort_vs_original_enet": 0.053048263623097294
+          },
+          {
+            "seed": 2,
+            "cohort_mae": 3.676978429633243,
+            "observation_pooled_mae": 3.698355949715828,
+            "delta_cohort_vs_original_enet": 0.4201214696163936
+          }
+        ],
+        "cohort_mae_mean": 3.9271180187794226,
+        "cohort_mae_seed_sd": 0.7099161106519949,
+        "observation_pooled_mae_mean": 3.5323138806762526,
+        "observation_pooled_mae_seed_sd": 0.3731426080840588,
+        "delta_cohort_vs_original_enet": 0.16794323776125689,
+        "units_lower_cohort_error_than_original_enet": 6,
+        "converged_units": 15
+      },
+      "delta_cohort_mae": -0.00017829816311598634
+    },
+    {
+      "model": "RI01C_RI06_EN_weighted_support",
+      "parent": {
+        "model": "RI01B_RI06_EN_weighted_support",
+        "n_units": 15,
+        "seed_values": [
+          {
+            "seed": 0,
+            "cohort_mae": 4.7832758322840965,
+            "observation_pooled_mae": 3.7901774929210443,
+            "delta_cohort_vs_original_enet": 0.0856906614521967
+          },
+          {
+            "seed": 1,
+            "cohort_mae": 3.4300772823506507,
+            "observation_pooled_mae": 3.190719671538098,
+            "delta_cohort_vs_original_enet": 0.1069950701449038
+          },
+          {
+            "seed": 2,
+            "cohort_mae": 3.619474530168416,
+            "observation_pooled_mae": 3.5964313507632135,
+            "delta_cohort_vs_original_enet": 0.36261757015156715
+          }
+        ],
+        "cohort_mae_mean": 3.9442758816010546,
+        "cohort_mae_seed_sd": 0.7327404160443494,
+        "observation_pooled_mae_mean": 3.525776171740785,
+        "observation_pooled_mae_seed_sd": 0.30591099301318936,
+        "delta_cohort_vs_original_enet": 0.1851011005828892,
+        "units_lower_cohort_error_than_original_enet": 3,
+        "converged_units": 15
+      },
+      "continuation": {
+        "model": "RI01C_RI06_EN_weighted_support",
+        "n_units": 15,
+        "seed_values": [
+          {
+            "seed": 0,
+            "cohort_mae": 4.7832758322840965,
+            "observation_pooled_mae": 3.7901774929210443,
+            "delta_cohort_vs_original_enet": 0.08569066145219635
+          },
+          {
+            "seed": 1,
+            "cohort_mae": 3.4300772823506507,
+            "observation_pooled_mae": 3.190719671538098,
+            "delta_cohort_vs_original_enet": 0.10699507014490406
+          },
+          {
+            "seed": 2,
+            "cohort_mae": 3.619474530168417,
+            "observation_pooled_mae": 3.5964313507632135,
+            "delta_cohort_vs_original_enet": 0.3626175701515681
+          }
+        ],
+        "cohort_mae_mean": 3.9442758816010546,
+        "cohort_mae_seed_sd": 0.7327404160443493,
+        "observation_pooled_mae_mean": 3.525776171740785,
+        "observation_pooled_mae_seed_sd": 0.30591099301318936,
+        "delta_cohort_vs_original_enet": 0.1851011005828895,
+        "units_lower_cohort_error_than_original_enet": 3,
+        "converged_units": 15
+      },
+      "delta_cohort_mae": 0.0
+    }
+  ],
+  "independent_replay": {
+    "all_passed": true,
+    "completed_units": 15
+  },
+  "provenance": {
+    "ri01c_manifest.json": "73ad961815c476a1b88f892c5bd974f18d79854f632fd6bb617546a156e5ab94",
+    "ri01c_replay_audits.json": "5de7dd685894cd3d427f6529a2eab6410f7add79f8df7507d999f966ee1aae47",
+    "ri01c_loader_lock_migration.json": "a7a538ee9be38862d67f388328661588659114dd76c0d5d9089ec0b603a613ec"
+  }
+}
