@@ -1,5 +1,5 @@
 {
-  "source_commit": "f0c7259841da194ac5609730409de28f9cd8f1cd",
+  "source_commit": "752eb7629e56d081d95f9fdd491468eca4930e53",
   "entries": [
     {
       "folder": "results/alphagenome_prior_zr_blood3_s012",
@@ -870,6 +870,14 @@
       "step": "ac result navigation",
       "generator": "src/residual_graph_ac.py",
       "scope": "Evaluation scope is recorded in the original configuration and reports. This catalog adds navigation only and does not reclassify the experiment.",
+      "headline": "Metadata-only entry; no new MAE or numeric claim transcribed.",
+      "evidence": []
+    },
+    {
+      "folder": "results/ri_kaggle_loso_zr",
+      "step": "zr result navigation (exploratory)",
+      "generator": "scripts/ri_kaggle_loso_zr.py (Kaggle leave-one-study-out secondary; reports/diagnostics/ri_cab_lso_zr_20261210.md)",
+      "scope": "Kaggle leave-one-study-out, 37 study folds; rules in plan_ri_confirm_cab_zr_20261210.md section 7. This catalog adds navigation only.",
       "headline": "Metadata-only entry; no new MAE or numeric claim transcribed.",
       "evidence": []
     },

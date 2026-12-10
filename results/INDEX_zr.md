@@ -1,6 +1,6 @@
 # Results index (zr)
 
-Snapshot source commit: `f0c7259841da194ac5609730409de28f9cd8f1cd`. Built by `src/build_results_index_zr.py`; local working-tree sources are hashed in the audit.
+Snapshot source commit: `752eb7629e56d081d95f9fdd491468eca4930e53`. Built by `src/build_results_index_zr.py`; local working-tree sources are hashed in the audit.
 
 ## How to use this index
 
@@ -128,6 +128,7 @@ Snapshot source commit: `f0c7259841da194ac5609730409de28f9cd8f1cd`. Built by `sr
 | [probe_reliability/](probe_reliability/) | exploratory inputs | src/probe_reliability.py | Per-probe reliability resource coverage; includes team-internal CC BY-NC-derived inputs. | 32 table records, not an MAE. [coverage.csv](probe_reliability/coverage.csv) |
 | [qc/](qc/) | P0 frozen input | src/find_duplicates.py | Duplicate-person links and cohort grouping shared across models; no predictive MAE. | 414 table records, not an MAE. [duplicate_links.csv](qc/duplicate_links.csv) |
 | [residual_graph_ac/](residual_graph_ac/) | ac result navigation | src/residual_graph_ac.py | Evaluation scope is recorded in the original configuration and reports. This catalog adds navigation only and does not reclassify the experiment. | Metadata-only entry; no new MAE or numeric claim transcribed. |
+| [ri_kaggle_loso_zr/](ri_kaggle_loso_zr/) | zr result navigation (exploratory) | scripts/ri_kaggle_loso_zr.py (Kaggle leave-one-study-out secondary; reports/diagnostics/ri_cab_lso_zr_20261210.md) | Kaggle leave-one-study-out, 37 study folds; rules in plan_ri_confirm_cab_zr_20261210.md section 7. This catalog adds navigation only. | Metadata-only entry; no new MAE or numeric claim transcribed. |
 | [ri_kaggle_lso_zr/](ri_kaggle_lso_zr/) | zr result navigation (exploratory) | scripts/ri_kaggle_lso_zr.py + scripts/analyze_ri_kaggle_lso_zr.py (RI Kaggle comparison, exploratory; reports/diagnostics/ri_kaggle_lso_zr_20261210.md) | Kaggle LSO rows of P3-P6; rules in plan_ri_vs_published_gnn_zr_20261210.md section 12. This catalog adds navigation only. | Metadata-only entry; no new MAE or numeric claim transcribed. |
 | [ri_kaggle_lso_zr/analysis/](ri_kaggle_lso_zr/analysis/) | zr result navigation (exploratory) | scripts/ri_kaggle_lso_zr.py + scripts/analyze_ri_kaggle_lso_zr.py (RI Kaggle comparison, exploratory; reports/diagnostics/ri_kaggle_lso_zr_20261210.md) | Kaggle LSO rows of P3-P6; rules in plan_ri_vs_published_gnn_zr_20261210.md section 12. This catalog adds navigation only. | Metadata-only entry; no new MAE or numeric claim transcribed. |
 | [sample_retrieval_context_ac_codex_e14_20261108/](sample_retrieval_context_ac_codex_e14_20261108/) | ac result navigation | src/sample_retrieval_context_ac.py | Evaluation scope is recorded in the original configuration and reports. This catalog adds navigation only and does not reclassify the experiment. | Metadata-only entry; no new MAE or numeric claim transcribed. |
