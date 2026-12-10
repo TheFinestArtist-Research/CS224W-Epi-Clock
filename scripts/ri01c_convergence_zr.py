@@ -8,6 +8,7 @@ import json
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
+from threading import Lock
 from pathlib import Path
 
 import numpy as np
@@ -21,6 +22,15 @@ import ri_continuous_zr as runner
 from ri13_stability_zr import load_cache, publish, sha
 from data import horvath_inverse
 from config import ADULT_AGE
+
+
+_CACHE_LOAD_LOCK = Lock()
+
+
+def load_panel(path):
+    """Serialize process-global safe-globals contexts; solvers remain parallel."""
+    with _CACHE_LOAD_LOCK:
+        return load_cache(path)
 
 
 def refine(c, groups, parent, folder, stop, input_id, max_blocks=80,
@@ -137,7 +147,7 @@ def run_arm(entry, run, groups, registration):
         assert sha(p) == registration['inputs'][str(p.relative_to(run))]
     parent = torch.load(origin, weights_only=True, map_location='cpu')
     assert parent['finished'] and torch.isfinite(parent['coef']).all()
-    loaded = load_cache(path)
+    loaded = load_panel(path)
     c = loaded['pooled2000'] if path.name == 'ri21_prepared.pt' else loaded
     assert c['x_fit'].shape[1] == len(parent['coef'])
     identifier = hashlib.sha256(json.dumps(dict(entry=entry, origin=sha(origin), cache=sha(path),

@@ -1,0 +1,19 @@
+{
+  "original_source_sha256": "e34ed8155a418f387eccc8a268ebf7df91986ef0444719a903364d6fedf83ff9",
+  "fixed_source_sha256": "21fa17885baa5e736d930dd2291a461382b99a43b7474f954308111cfc6d6819",
+  "unchanged_AST_functions": [
+    "refine",
+    "metric",
+    "registry",
+    "main"
+  ],
+  "run_arm_change": "Only cache loader call enters process-local Lock; solver/weights/prediction/selection statements identical",
+  "legacy_race_reproduced": true,
+  "four_worker_safe_cache_reads": 32,
+  "actual_four_arm_parallel_export_and_independent_replay_passed": true,
+  "completed_numerical_origins": 8,
+  "completed_origins_converged": 8,
+  "scientific_settings_changed": false,
+  "recovery": "Keep all existing states; explicit source-only registration binding before restarting publication",
+  "test_log_sha256": "d9415db34d1c8106a469fd5935e24076ad23357c802e67706ec56f0ca876c1af"
+}

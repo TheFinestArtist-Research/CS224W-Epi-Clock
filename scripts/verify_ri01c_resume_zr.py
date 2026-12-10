@@ -1,5 +1,7 @@
 """Exercise actual EN block recovery, inherited-parent identity and drift guards."""
 import tempfile
+import time
+from threading import Event, Lock
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -12,9 +14,75 @@ import ri01c_convergence_zr as driver
 from ri01c_replay_zr import certificate, replay
 
 
+def cache_parallel_checks():
+    """Reproduce the former safe-globals race and verify real concurrent cache reads."""
+    with tempfile.TemporaryDirectory(prefix='ri01c-cache-race-') as directory:
+        root = Path(directory)
+        a, b = root / 'a.pt', root / 'b.pt'
+        data = dict(cols=np.arange(12), x_fit=torch.arange(24).reshape(2, 12))
+        torch.save(data, a)
+        torch.save(data, b)
+        legacy = driver.load_cache
+        assert np.array_equal(legacy(a)['cols'], data['cols'])
+        entered, other_finished = Event(), Event()
+        original = torch.load
+        def gated(path, *args, **kwargs):
+            """Force a second safe-globals context to exit before the first unpickles."""
+            if Path(path) == a:
+                entered.set()
+                assert other_finished.wait(10)
+            return original(path, *args, **kwargs)
+        def second():
+            """Exit a matching global allowlist context while another remains open."""
+            assert entered.wait(10)
+            try:
+                return legacy(b)
+            finally:
+                other_finished.set()
+        reproduced = False
+        torch.load = gated
+        try:
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                first = pool.submit(legacy, a)
+                latter = pool.submit(second)
+                latter.result()
+                try:
+                    first.result()
+                except Exception as error:
+                    assert 'Weights only load failed' in str(error)
+                    reproduced = True
+        finally:
+            torch.load = original
+        print(f'Legacy process-global safe-globals context race reproduced={reproduced}', flush=True)
+        gate = Lock()
+        live, maximum = 0, 0
+        def observed(path):
+            """Observe actual NumPy unpickling under the production cache lock."""
+            nonlocal live, maximum
+            with gate:
+                live += 1
+                maximum = max(maximum, live)
+            try:
+                time.sleep(.005)
+                return legacy(path)
+            finally:
+                with gate:
+                    live -= 1
+        driver.load_cache = observed
+        try:
+            with ThreadPoolExecutor(max_workers=4) as pool:
+                values = list(pool.map(driver.load_panel, [a, b] * 16))
+        finally:
+            driver.load_cache = legacy
+        assert maximum == 1 and len(values) == 32
+        assert all(np.array_equal(v['cols'], data['cols']) and torch.equal(v['x_fit'], data['x_fit']) for v in values)
+        print('Four-worker32 actual safe NumPy/tensor cache loads and unchanged arrays PASS', flush=True)
+
+
 def main():
     """Test both weightings at nonterminal and final checkpoint boundaries."""
     rng = np.random.default_rng(871)
+    cache_parallel_checks()
     x = rng.normal(size=(100, 20)).astype(np.float32)
     x[:, 10:] = x[:, :10] + rng.normal(0, .001, (100, 10))
     y = (x[:, 0] + .3 * x[:, 1] + rng.normal(0, .1, 100)).astype(np.float32)
@@ -103,7 +171,8 @@ def main():
                 registration['entries'].append(entry)
                 for f in [folder / 'last.pt', path]:
                     registration['inputs'][str(f.relative_to(root))] = driver.sha(f)
-                rows.append(driver.run_arm(entry, root, groups, registration))
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            rows = list(pool.map(lambda entry: driver.run_arm(entry, root, groups, registration), registration['entries']))
         driver.publish(rows, unit / 'ri01c_results.json')
         report = replay(unit, root, registration, groups)
         assert report['passed'] and len(report['models']) == 4
