@@ -115,3 +115,29 @@ Tone for the blog: present these as differences in evaluation protocol, not as e
 Sources: the URLs above, plus the PNAS Nexus full text (Europe PMC PMC12203532), arxiv.org/abs/2605.07175,
 arxiv.org/abs/2605.10541, the GitHub REST API (`/repos/<owner>/<repo>` and `/license`), and the
 Kaggle dataset pages.
+
+## Non-graph neural clocks relevant to the RI results (scan of 2026-12-10, zr's agent)
+
+The RI studies and the RI Kaggle comparison found that non-graph neural clocks (an MLP with a
+Huber loss, and TabM with piecewise-linear embeddings) had lower error than ElasticNet under LSO.
+They also had lower error than the three published GNN clocks on the Kaggle LSO rows, but
+under the registered rules these differences are not established
+(`reports/diagnostics/ri_kaggle_lso_zr_20261210.md`). Related published work, as reported by its
+authors (not re-checked by us):
+
+| Work | Model | Evaluation reported | Relation to our results |
+|---|---|---|---|
+| AltumAge (de Lima Camillo et al., npj Aging 2022) | MLP on 20,318 CpGs | Leave-one-data-set-out across 142 datasets; lower error than ElasticNet, most in older ages and new tissue types | The closest published analogue of a cross-study neural-vs-ElasticNet comparison; its CpG set defines the Kaggle data's features |
+| DeepStrataAge (npj Aging 2026) | Deep network with SHAP interpretation | 1.89 years on 29,167 samples (split as described by the authors) | Non-graph deep clock; not an LSO comparison |
+| CpGPT (bioRxiv 2024) | Methylation foundation model, pretrained on 1,500+ datasets / 100,000+ samples | Second overall in chronological age in the Biomarkers of Aging Challenge | Pretraining on many cohorts is a different way to address cohort shift |
+| MethylGPT (2024) | Transformer foundation model on about 154,000 profiles after QC | Age prediction across tissues, reported as more accurate than existing methods | As for CpGPT |
+
+Not found in this scan: any published evaluation of TabM or TabPFN on DNA methylation, so the
+RI18F PLE-TabM recipe has no direct published reference point. A TabPFN-style regressor on the
+ElasticNet-support inputs (about 150-500 CpGs per fold here) would fit within such models' usual
+feature limits. It would need a download of model weights, which needs the team's OK first.
+
+Sources: [AltumAge, PMC9158789](https://pmc.ncbi.nlm.nih.gov/articles/PMC9158789/);
+[DeepStrataAge, npj Aging](https://www.nature.com/articles/s41514-026-00358-w);
+[CpGPT, bioRxiv](https://www.biorxiv.org/content/10.1101/2024.10.24.619766v1);
+[MethylGPT, PubMed 39574641](https://pubmed.ncbi.nlm.nih.gov/39574641/).
