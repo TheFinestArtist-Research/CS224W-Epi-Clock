@@ -35,7 +35,11 @@ def remaining(quota):
     """Accept only an available numeric300-minute native-tool measurement."""
     if not quota or not quota.get('available') or quota.get('window_minutes') != 300:
         return None
-    if quota.get('source') != 'mcp__codex_app__get_usage_limits':
+    source = quota.get('source')
+    if source == 'codex_app_server/account/rateLimits/read':
+        if quota.get('account_verified') is not True:
+            return None
+    elif source != 'mcp__codex_app__get_usage_limits':
         return None
     value = quota.get('remaining_percent')
     return float(value) if type(value) in (int, float) and math.isfinite(value) and 0 <= value <= 100 else None
@@ -107,7 +111,9 @@ def snapshot(policy, root, quota, shutdown):
                           original_status=git(original, 'status', '--porcelain=v1', '--untracked-files=all'),
                           execution_head=git(execution, 'rev-parse', 'HEAD'),
                           execution_status=git(execution, 'status', '--porcelain=v1', '--untracked-files=all')),
-                 maintenance=read(root / 'maintenance_state.json', {}))
+                 maintenance=read(root / 'maintenance_state.json', {}),
+                 quota_watcher=read(root / 'quota_watcher_status.json', {}),
+                 github_promotion=read(root / 'github_promotion_state.json', {}))
     safe = ['scripts/*_zr.py', 'scripts/supervise_ri_zr.ps1', 'reports/handoff/**',
             'reports/plan/ri*', 'reports/ci/ri*', 'reports/diagnostics/*_zr_*',
             'log/2026-12-09_zr_ri_execution_progress.md']
@@ -130,7 +136,8 @@ def snapshot(policy, root, quota, shutdown):
     live = dict(observed_at=state['observed_at'], quota=quota, shutdown=shutdown,
                 quiescent=state['quiescent'], source_git=state['git'], counts=counts,
                 gpu=progress['gpu_snapshot'], checkpoint_age_seconds=progress['checkpoint_age_seconds'],
-                actor_pids=[a['pid'] for a in owned], maintenance=state['maintenance'])
+                actor_pids=[a['pid'] for a in owned], maintenance=state['maintenance'],
+                quota_watcher=state['quota_watcher'], github_promotion=state['github_promotion'])
     write(root / 'HANDOFF_CONTEXT_LATEST.md', core + '\n\n## Latest machine-observed state\n\n```json\n' +
           json.dumps(live, indent=2) + '\n```\n\nSee runtime_state.json for exact observed commands. Pending tracked patch and scoped untracked source copies are adjacent. Never apply them blindly over newer work.\n')
     return state
@@ -177,7 +184,7 @@ def main():
         quota = read(root / 'quota_latest.json', {})
         shutdown = stop_signal(run, root, quota)
         value = remaining(quota)
-        interval = 60 if value is not None and value < 10 else 300
+        interval = 60 if value is None or value < 10 else 300
         urgent = shutdown.get('requested') or (run / 'STOP').exists()
         if time.monotonic() - last >= interval or urgent or not args.follow:
             try:

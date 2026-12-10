@@ -1,0 +1,7 @@
+# Independent quota, handoff and GitHub CI monitors
+
+Observed 2026-12-09 19:54 PST. The user authorized periodic GitHub Actions checks and fast-forward promotion from zr to main after passing CI. The metadata-only gate checks the exact remote zr SHA, completed successful tests workflow, successful jobs and actual test execution, ancestor relationship and a final zr recheck. Push uses the existing pre-push hook and never force-pushes. Divergence requires review. The independent monitor already promoted c19ac0b to main after its successful remote run 48465176592; both branches were verified at the same SHA.
+
+The official local Codex App Server metadata client reads only initialization and account rate limits. It verifies the same account using a private SHA256 binding; no tokens or raw account IDs enter this repository or handoff. It starts no model turns. The exporter accepts verified native/RPC metadata, records unknown as unknown, refreshes context below10percent, and latches STOP below2percent. Reset does not automatically resume work. A different provider must install its own quota monitor and disable the old account watcher.
+
+Standalone self-checks passed for exact-SHA CI rejection cases, account/source binding, strict quota thresholds, unknown quota and reset-persistent stopping. Full Linux CI follows on the exact staged tree before normal commit/push. Active scientific sources, frozen inputs, guards and checkpoints are unchanged.
