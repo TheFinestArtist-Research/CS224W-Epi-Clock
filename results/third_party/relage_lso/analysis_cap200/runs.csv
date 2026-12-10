@@ -1,0 +1,11 @@
+fold,arm,tag,model,status,chosen_epoch,epochs_run,stop_reason,possibly_capped,val_mae,test_mae
+0,real,,RelAge-GNN (real graph),finished,45,65,"no improvement for 20 epochs (best epoch 45, first epoch with training R2 > 0: 20)",False,4.5585250528129695,7.971022071570978
+0,none,_cap200,RelAge-GNN (no edges),finished,127,147,"no improvement for 20 epochs (best epoch 127, first epoch with training R2 > 0: 16)",False,5.069586287029459,8.043581001558477
+1,real,_cap200,RelAge-GNN (real graph),finished,41,61,"no improvement for 20 epochs (best epoch 41, first epoch with training R2 > 0: 14)",False,8.560350192458095,7.083260251238135
+1,none,,RelAge-GNN (no edges),finished,49,69,"no improvement for 20 epochs (best epoch 49, first epoch with training R2 > 0: 16)",False,6.598146631138558,8.857742134805731
+2,real,,RelAge-GNN (real graph),finished,50,70,"no improvement for 20 epochs (best epoch 50, first epoch with training R2 > 0: 16)",False,6.132568749002024,4.6403383365382895
+2,none,,RelAge-GNN (no edges),finished,29,49,"no improvement for 20 epochs (best epoch 29, first epoch with training R2 > 0: 16)",False,5.840581395198307,8.315185318515848
+3,real,,RelAge-GNN (real graph),finished,84,100,epoch cap 100,False,4.813569057416193,6.900652433562157
+3,none,,RelAge-GNN (no edges),finished,18,38,"no improvement for 20 epochs (best epoch 18, first epoch with training R2 > 0: 18)",False,13.734646824283049,16.006921192302425
+4,real,,RelAge-GNN (real graph),finished,69,89,"no improvement for 20 epochs (best epoch 69, first epoch with training R2 > 0: 15)",False,2.566368505444447,7.148833352206058
+4,none,,RelAge-GNN (no edges),finished,24,44,"no improvement for 20 epochs (best epoch 24, first epoch with training R2 > 0: 14)",False,2.6260179330633164,15.077532941540486

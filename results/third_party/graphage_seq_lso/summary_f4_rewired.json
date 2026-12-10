@@ -1,0 +1,832 @@
+{
+  "fold": 4,
+  "arm": "rewired",
+  "tag": "",
+  "order": "spartan",
+  "graph_impl": "blocked",
+  "smoke": false,
+  "max_epochs": 100,
+  "patience": 20,
+  "max_steps": null,
+  "max_eval": null,
+  "inner_validation": {
+    "folds": 5,
+    "seed": 0,
+    "group": 2,
+    "same_rows_as_p6_rule": true,
+    "n_inner_train": 2412,
+    "n_val": 607,
+    "val_studies": [
+      "E-GEOD-58045",
+      "E-GEOD-59592",
+      "E-GEOD-64940",
+      "GSE37008"
+    ]
+  },
+  "n_loaded": 3707,
+  "n_outer_train": 3019,
+  "n_test": 688,
+  "test_studies": [
+    "E-GEOD-52588",
+    "E-GEOD-53740",
+    "E-GEOD-54690",
+    "E-GEOD-72338",
+    "E-GEOD-77445",
+    "E-GEOD-83334",
+    "GSE20236",
+    "GSE34257",
+    "GSE49904",
+    "GSE99624"
+  ],
+  "outer_train_studies": [
+    "E-GEOD-51388",
+    "E-GEOD-53128",
+    "E-GEOD-54399",
+    "E-GEOD-56553",
+    "E-GEOD-57484",
+    "E-GEOD-58045",
+    "E-GEOD-59509",
+    "E-GEOD-59592",
+    "E-GEOD-62219",
+    "E-GEOD-64495",
+    "E-GEOD-64940",
+    "E-GEOD-65638",
+    "E-GEOD-67444",
+    "E-GEOD-67705",
+    "E-GEOD-71245",
+    "E-GEOD-71955",
+    "E-GEOD-79056",
+    "E-MTAB-2344",
+    "E-MTAB-2372",
+    "GSE19711",
+    "GSE20242",
+    "GSE36642",
+    "GSE37008",
+    "GSE41037",
+    "GSE56606",
+    "GSE57285",
+    "GSE69176"
+  ],
+  "within_split_check": {
+    "n_train_combined": 2951,
+    "n_test": 756,
+    "test_order_matches_released_predictions": true
+  },
+  "chosen_epoch": 47,
+  "epochs_run": 67,
+  "stop_reason": "no improvement for 20 epochs (best epoch 47)",
+  "possibly_capped": false,
+  "val_mae": 1.921201467514038,
+  "test_mae": 6.803226947784424,
+  "logged_mae_at_chosen_epoch": {
+    "val": 1.921201467514038,
+    "test": 6.803226947784424
+  },
+  "max_abs_diff_vs_log": 0.0,
+  "selection": {
+    "epochs_completed": 67,
+    "their_rule_last_saved": null,
+    "val_only_best": {
+      "epoch": 47,
+      "val_mae": 1.921201467514038,
+      "test_mae": 6.803226947784424
+    },
+    "test_best_for_reference": {
+      "epoch": 32,
+      "val_mae": 2.9357492923736572,
+      "test_mae": 6.177356719970703
+    },
+    "last_epoch": {
+      "epoch": 67,
+      "val_mae": 2.3156614303588867,
+      "test_mae": 6.523345470428467
+    },
+    "median_epoch_s": 380.12031510006636,
+    "resumed_from_epoch": null,
+    "stop_reason": "no improvement for 20 epochs (best epoch 47)"
+  },
+  "best_checkpoint": {
+    "epoch": 47,
+    "sha256": "968950881a20be42555f29150a5aabaebe18480657fff2985aa6066a13265aa4"
+  },
+  "authors_rule": "validation MAE improves and test MAE < 5.5 (L1436); logged as their_rule_saved, not used; their lowest-test checkpoint is not written",
+  "stall_rule": {
+    "epochs": 10,
+    "rule": "training R2 <= 0 in each of the first 10 epochs stops the run",
+    "fired": false,
+    "train_r2_first_epochs": [
+      -0.11287641525268555,
+      -0.04777991771697998,
+      -0.03421509265899658,
+      -0.016936421394348145,
+      0.06590062379837036,
+      0.6789145469665527,
+      0.8109230399131775,
+      0.8448176980018616,
+      0.8599532842636108,
+      0.8790173530578613
+    ]
+  },
+  "file_order": {
+    "name": "spartan",
+    "sha256": "f241608ea3c2f8c56a9eb9b94c9202fadf2040f337e4ee86871c08d3bba93c0a",
+    "n_files_read": 94,
+    "n_files_with_rows": 37,
+    "study_order": [
+      "E-MTAB-2372",
+      "E-GEOD-79056",
+      "E-GEOD-67444",
+      "GSE57285",
+      "E-GEOD-53740",
+      "GSE20236",
+      "E-GEOD-59509",
+      "GSE69176",
+      "GSE99624",
+      "GSE34257",
+      "E-GEOD-64940",
+      "GSE56606",
+      "E-GEOD-83334",
+      "E-GEOD-51388",
+      "GSE36642",
+      "E-GEOD-77445",
+      "E-GEOD-62219",
+      "E-GEOD-56553",
+      "E-GEOD-58045",
+      "GSE19711",
+      "GSE41037",
+      "E-GEOD-64495",
+      "E-GEOD-59592",
+      "E-GEOD-54399",
+      "E-GEOD-52588",
+      "GSE37008",
+      "E-GEOD-67705",
+      "E-GEOD-57484",
+      "E-GEOD-71955",
+      "E-GEOD-72338",
+      "E-MTAB-2344",
+      "E-GEOD-53128",
+      "GSE49904",
+      "E-GEOD-65638",
+      "E-GEOD-54690",
+      "E-GEOD-71245",
+      "GSE20242"
+    ]
+  },
+  "graph": {
+    "real": {
+      "n_edges": 4383472,
+      "n_nodes": 20318,
+      "sha256_sorted_int64_keys": "e2bf979d790d2d1b2c62f370c6e5e74bc2b0fb3ca01780d31c7ef44dd6028f2f",
+      "fingerprint_edges": [
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          28
+        ],
+        [
+          0,
+          46
+        ],
+        [
+          0,
+          112
+        ],
+        [
+          0,
+          125
+        ],
+        [
+          20317,
+          16199
+        ],
+        [
+          20317,
+          18213
+        ],
+        [
+          20317,
+          19288
+        ],
+        [
+          20317,
+          19507
+        ],
+        [
+          20317,
+          19711
+        ]
+      ],
+      "fingerprint_r": [
+        0.7203302979469299,
+        null,
+        0.7425745725631714,
+        null,
+        0.7048211693763733,
+        0.7161515355110168,
+        0.7229606509208679,
+        0.7658823728561401,
+        0.726549506187439,
+        0.7268704771995544
+      ],
+      "first5": [
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          46
+        ],
+        [
+          0,
+          125
+        ],
+        [
+          0,
+          142
+        ],
+        [
+          0,
+          149
+        ]
+      ],
+      "last5": [
+        [
+          20317,
+          18345
+        ],
+        [
+          20317,
+          19288
+        ],
+        [
+          20317,
+          19507
+        ],
+        [
+          20317,
+          19711
+        ],
+        [
+          20317,
+          20241
+        ]
+      ]
+    },
+    "arm": {
+      "arm": "rewired",
+      "n_edges": 4383472,
+      "seconds": 30.2,
+      "m": 2191736,
+      "target_swaps": 21917360,
+      "accepted": 21917360,
+      "proposed": 31323882,
+      "rounds": 36,
+      "degrees_equal": true,
+      "undirected_pairs": 2191736,
+      "pairs_unchanged": 234174,
+      "real_one_directional_pairs": 0,
+      "attr_max_asymmetry_real": 0.0
+    }
+  },
+  "degree": {
+    "source": "authors' degree function (L232-257) on the real graph of the inner-train rows; same in every arm",
+    "n_inner_train": 2412,
+    "max_target_node": 20317,
+    "deg_len": 20318,
+    "deg_sum": 10572934464,
+    "avg_deg_lin": 10081.169921875,
+    "avg_deg_log": 8.90668773651123
+  },
+  "pna_buffers": {
+    "avg_deg_lin": 10081.169921875,
+    "avg_deg_log": 8.90668773651123,
+    "equal_ours": true
+  },
+  "init_check": {
+    "param_sum": -12.044750325381756,
+    "param_sha256": "298d41d58ef79260004284d8de8710af0b737d85267cb87621a1ce2f4c81df9a",
+    "n_parameters": 21690371,
+    "cpu_rng_sha256": "fe6ed8cf85a4199507c8b770bebef559fec04e9f498fc3c5502562c293a2a4c2",
+    "expected_state_sha256": "650ee153a7ba1e7f38e532cdc37986db800b3d459bcf08391427323135ed466c",
+    "cuda_rng_sha256": "f7548c023e431138b11357593f5cceb9dd35eb0b0a2041f0b1560212eeb6f13e",
+    "device": "cuda",
+    "expected_state_ok": true,
+    "reference": "C:\\Users\\Leonardo\\AppData\\Local\\Temp\\claude\\G--My-Drive-Education-Stanford-CS224W---Machine-Learning-with-Graphs-Projects-Agent\\69d62b77-5614-4c4b-999e-1350c3f6b80d\\scratchpad\\wt_runs\\results\\third_party\\graphage_seq_lso\\init_reference.json",
+    "reference_found": true,
+    "reference_match": true,
+    "differences": [],
+    "enforced": true
+  },
+  "frames_deleted": [
+    "train_frames",
+    "test_frames",
+    "df",
+    "train_df",
+    "test_df",
+    "X_train",
+    "X_val",
+    "X_test",
+    "y_train",
+    "y_val",
+    "y_test",
+    "train_data",
+    "val_data",
+    "variables_check"
+  ],
+  "processes": [
+    {
+      "pid": 27440,
+      "started": "2026-11-02T12:27:52-08:00",
+      "copy_sha256": "073014cc3808c67483425dab9860087cab9b778574443492dbf41ed7a5ac064a",
+      "modules": {
+        "run_graphage.py": "a4f13b376b2e8b3e7023744ff77725c9420cdb5a2b1ac7bece9c66ff178fef26",
+        "run_relage.py": "bbc677c79c852f2d811de669e37f8bf09d9d189721d6f4692329e4457d95234a",
+        "run_graphage_seq.py": "10d5bf8c75a49b13622f201ea0da2814b5cc6c37f774a5f7b5b489cc786b65c6",
+        "local_patches.py": "c9a5622051bd3ae339abf5300413dcec23b7ed1b4bb5e240aa3f26a143f0b626",
+        "relage_patches.py": "3e2982ad633ff6659baf291acc4068c91732c86ed25499b36107cad37901ad06",
+        "run_graphage_seq_lso.py": "6b8aecaa0e4a247fa0244e76f4427cf08bb9fec0527e25704a895a88f86222a8"
+      },
+      "versions": {
+        "python": "3.11.9",
+        "torch": "2.14.1+cu130",
+        "torch_geometric": "2.8.0.post1",
+        "cuda": "13.0",
+        "numpy": "2.4.6",
+        "pandas": "2.3.3",
+        "gpu": "NVIDIA GeForce RTX 5070 Ti"
+      },
+      "resumed_from_epoch": null,
+      "first_epoch": 1,
+      "last_epoch": 67
+    }
+  ],
+  "rescored": false,
+  "previous_run": null,
+  "model": {
+    "class": "HierarchicalNet",
+    "n_parameters": 21690371
+  },
+  "timing": {
+    "measured_epochs": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67
+    ],
+    "measured_samples": [
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      },
+      {
+        "n_train": 2412,
+        "n_val": 607,
+        "n_test": 688
+      }
+    ],
+    "per_train_sample_s": 0.1319587471393253,
+    "per_eval_sample_s": 0.047661262857242266,
+    "full_epoch_rows": {
+      "inner_train": 2412,
+      "val": 607,
+      "test": 688
+    },
+    "epoch_estimate_s": 380.0058335001813,
+    "epochs_cap": 100,
+    "run_estimate_h_at_cap": 10.55571759722726,
+    "setup_s": 95.6
+  },
+  "predictions": "C:\\Users\\Leonardo\\AppData\\Local\\Temp\\claude\\G--My-Drive-Education-Stanford-CS224W---Machine-Learning-with-Graphs-Projects-Agent\\69d62b77-5614-4c4b-999e-1350c3f6b80d\\scratchpad\\wt_runs\\results\\third_party\\graphage_seq_lso\\predictions_f4_rewired.csv.gz",
+  "log_csv": "C:\\Users\\Leonardo\\AppData\\Local\\Temp\\claude\\G--My-Drive-Education-Stanford-CS224W---Machine-Learning-with-Graphs-Projects-Agent\\69d62b77-5614-4c4b-999e-1350c3f6b80d\\scratchpad\\wt_runs\\results\\third_party\\graphage_seq_lso\\train_log_f4_rewired.csv",
+  "gpu": "NVIDIA GeForce RTX 5070 Ti",
+  "wall_s_total": 27755.4,
+  "phase_seconds": {
+    "A": 3.16,
+    "B": 5.86,
+    "C": 1.28,
+    "F": 27742.75
+  },
+  "run_dir": "C:\\Users\\Leonardo\\AppData\\Local\\Temp\\claude\\G--My-Drive-Education-Stanford-CS224W---Machine-Learning-with-Graphs-Projects-Agent\\69d62b77-5614-4c4b-999e-1350c3f6b80d\\scratchpad\\third_party_runs_p10\\graphage_seq_lso_f4_rewired",
+  "rss_gb_end": 6.82559488,
+  "ram_peak_gb": 7.732318208,
+  "provenance": {
+    "copy": "G:\\My Drive\\Education\\Stanford\\CS224W - Machine Learning with Graphs\\Projects\\Data\\external\\code\\graphage-seq_local\\graphagewithseq_no_cnn_local.py",
+    "copy_sha256": "073014cc3808c67483425dab9860087cab9b778574443492dbf41ed7a5ac064a",
+    "source": "https://github.com/yaoli2022/graphage-seq/blob/f65fb8c3943cf5743ceb5cc0ac233fe41047e83f/graphagewithseq_no_cnn.py",
+    "commit": "f65fb8c3943cf5743ceb5cc0ac233fe41047e83f",
+    "source_sha256": "faac3655a7c12ae5305c70ba9b7b1952e73aa9c988e056e42ee6778e0c96b316",
+    "modules": {
+      "run_graphage.py": "a4f13b376b2e8b3e7023744ff77725c9420cdb5a2b1ac7bece9c66ff178fef26",
+      "run_relage.py": "bbc677c79c852f2d811de669e37f8bf09d9d189721d6f4692329e4457d95234a",
+      "run_graphage_seq.py": "10d5bf8c75a49b13622f201ea0da2814b5cc6c37f774a5f7b5b489cc786b65c6",
+      "local_patches.py": "c9a5622051bd3ae339abf5300413dcec23b7ed1b4bb5e240aa3f26a143f0b626",
+      "relage_patches.py": "3e2982ad633ff6659baf291acc4068c91732c86ed25499b36107cad37901ad06",
+      "run_graphage_seq_lso.py": "6b8aecaa0e4a247fa0244e76f4427cf08bb9fec0527e25704a895a88f86222a8"
+    },
+    "versions": {
+      "python": "3.11.9",
+      "torch": "2.14.1+cu130",
+      "torch_geometric": "2.8.0.post1",
+      "cuda": "13.0",
+      "numpy": "2.4.6",
+      "pandas": "2.3.3",
+      "gpu": "NVIDIA GeForce RTX 5070 Ti"
+    }
+  },
+  "figures_saved": 0,
+  "gpu_peak_allocated_gb": 2.519177216,
+  "gpu_peak_reserved_gb": 3.03038464
+}
