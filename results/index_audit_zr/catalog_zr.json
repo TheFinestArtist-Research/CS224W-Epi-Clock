@@ -1,5 +1,5 @@
 {
-  "source_commit": "b635eb6a1fb1a2c4ef7d5e05192f3d66c3b36024",
+  "source_commit": "8bd736b76f6e097fb5ab05b0931d14baeed7a7ec",
   "entries": [
     {
       "folder": "results/alphagenome_prior_zr_blood3_s012",
@@ -1002,6 +1002,22 @@
       "evidence": []
     },
     {
+      "folder": "results/third_party/graphage_seq_lso/analysis_cap200",
+      "step": "P5 P10 sensitivity analysis (navigation only)",
+      "generator": "src/analyze_third_party_lso.py",
+      "scope": "P10 versions of the LSO analysis tables (protocol_p1.md section 8, 2026-10-31 08:53 entry); a sensitivity analysis next to the original analysis/ folder. Not opened by this catalog.",
+      "headline": "Metadata-only entry; no new MAE or numeric claim transcribed.",
+      "evidence": []
+    },
+    {
+      "folder": "results/third_party/graphage_seq_lso/analysis_p10",
+      "step": "P5 P10 sensitivity analysis (navigation only)",
+      "generator": "src/analyze_third_party_lso.py",
+      "scope": "P10 versions of the LSO analysis tables (protocol_p1.md section 8, 2026-10-31 08:53 entry); a sensitivity analysis next to the original analysis/ folder. Not opened by this catalog.",
+      "headline": "Metadata-only entry; no new MAE or numeric claim transcribed.",
+      "evidence": []
+    },
+    {
       "folder": "results/third_party/relage_lso",
       "step": "P4",
       "generator": "third_party/run_relage.py",
@@ -1015,6 +1031,22 @@
       "generator": "src/analyze_third_party_lso.py",
       "scope": "Kaggle LSO; pooled MAE of concatenated held-out predictions, one run per arm/fold; not a seed mean. See paired.csv for fixed-rule study-mean comparisons and fold coverage.",
       "headline": "RelAge-GNN (real graph) 6.136; RelAge-GNN (no edges) 11.305 years (pooled MAE). [metrics.csv](third_party/relage_lso/analysis/metrics.csv)",
+      "evidence": []
+    },
+    {
+      "folder": "results/third_party/relage_lso/analysis_cap200",
+      "step": "P4 P10 sensitivity analysis (navigation only)",
+      "generator": "src/analyze_third_party_lso.py",
+      "scope": "P10 versions of the LSO analysis tables (protocol_p1.md section 8, 2026-10-31 08:53 entry); a sensitivity analysis next to the original analysis/ folder. Not opened by this catalog.",
+      "headline": "Metadata-only entry; no new MAE or numeric claim transcribed.",
+      "evidence": []
+    },
+    {
+      "folder": "results/third_party/relage_lso/analysis_p10",
+      "step": "P4 P10 sensitivity analysis (navigation only)",
+      "generator": "src/analyze_third_party_lso.py",
+      "scope": "P10 versions of the LSO analysis tables (protocol_p1.md section 8, 2026-10-31 08:53 entry); a sensitivity analysis next to the original analysis/ folder. Not opened by this catalog.",
+      "headline": "Metadata-only entry; no new MAE or numeric claim transcribed.",
       "evidence": []
     },
     {
