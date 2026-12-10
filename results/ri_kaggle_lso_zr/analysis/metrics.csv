@@ -1,0 +1,11 @@
+study,model,clock,pooled_mae,study_macro_mae,replica_pooled_mean,replica_pooled_sd,n_replicas
+"RI Kaggle comparison (zr, exploratory)",blend_half,ensemble,4.5772363312067865,5.142099037575619,,,
+"RI Kaggle comparison (zr, exploratory)",C2_year_huber3_PLE_TabM,ensemble,4.645713034010447,5.16996863784968,4.665775514150257,0.06629109221775746,3.0
+"RI Kaggle comparison (zr, exploratory)",C1_HuberMLP,ensemble,4.65297182804208,5.2293546455575886,4.77048014790105,0.06514658211917837,3.0
+"RI Kaggle comparison (zr, exploratory)",P8 substitute genet,single run / seed-averaged,5.01180778643872,5.583464515970597,,,
+"RI Kaggle comparison (zr, exploratory)",P8 substitute enet,single run / seed-averaged,5.08544378109364,5.569493113213803,,,
+"RI Kaggle comparison (zr, exploratory)",P6 ElasticNet,single run / seed-averaged,5.396401572606512,5.764580663753548,,,
+"RI Kaggle comparison (zr, exploratory)",graphage-seq,single run / seed-averaged,5.7529010408040895,6.55186887070541,,,
+"RI Kaggle comparison (zr, exploratory)",RelAge-GNN,single run / seed-averaged,6.136469930095534,6.571228909431646,,,
+"RI Kaggle comparison (zr, exploratory)",GraphAge,single run / seed-averaged,6.200963806811716,5.806769948263198,,,
+"RI Kaggle comparison (zr, exploratory)",P8 substitute gcn,single run / seed-averaged,8.92888775034206,9.709020117465531,,,

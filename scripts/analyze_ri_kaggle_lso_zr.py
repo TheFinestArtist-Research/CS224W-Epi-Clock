@@ -69,7 +69,8 @@ def main() -> None:
     """Write the metrics and paired tables and print them."""
     p = load_ri()
     ens = by_study(p[p.clock == "ensemble"].assign(seed=0), "seed")
-    rep = by_study(p[p.clock != "ensemble"].assign(seed=p.clock.str[-1].astype(int)), "seed")
+    r = p[p.clock != "ensemble"]
+    rep = by_study(r.assign(seed=r.clock.str[-1].astype(int)), "seed")
     p8 = p8a.load_ours()
     p8 = p8[p8.model.isin(P8_MODELS)].assign(model=lambda d: d.model.map(P8_MODELS))
     p8s = by_study(p8, "seed")

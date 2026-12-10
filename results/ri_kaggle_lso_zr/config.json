@@ -1,0 +1,51 @@
+{
+  "study": "RI Kaggle comparison (zr, exploratory)",
+  "folds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "rotation_groups": [
+    2,
+    0,
+    1,
+    3,
+    4
+  ],
+  "lrs": [
+    0.001,
+    0.0003
+  ],
+  "replicas": [
+    0,
+    1,
+    2
+  ],
+  "epochs": 500,
+  "patience": 40,
+  "candidates": [
+    "C1_HuberMLP",
+    "C2_year_huber3_PLE_TabM"
+  ],
+  "seed_base": {
+    "C1_HuberMLP": 61000,
+    "C2_year_huber3_PLE_TabM": 71000
+  },
+  "sealed": false,
+  "smoke": false,
+  "registration": "reports/plan/plan_ri_vs_published_gnn_zr_20261210.md section 12",
+  "source_sha256": {
+    "ri_kaggle_lso_zr.py": "9fb8708e905cf4d7bd53a343bd2b424bee523142f78f2d2d43e2ee49148554bc",
+    "ri_continuous_zr.py": "66c454b1be1810235223a4a6e05f8b700878d0db010c3bf8d3fda22f3cf58987",
+    "ri18f_year_ple_zr.py": "34890036cfe80050ab72ebbad8f97b0d56135c53fa542f13a09e5fd6a21ca6b4",
+    "ri18b_embeddings_zr.py": "0720e8b9b7519697a31ba325ec0457beff72921def72fbcb09adfbd75e34d01c"
+  },
+  "replay": {
+    "rotations": 25,
+    "max_abs_diff": 0.0,
+    "passed": true,
+    "problems": []
+  }
+}

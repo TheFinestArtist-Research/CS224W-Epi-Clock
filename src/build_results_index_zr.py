@@ -99,6 +99,11 @@ LK_NAVIGATION = {
     "results/win_checks_lk_refnorm": "src/win_checks_refnorm_lk.py",
     "results/win_checks_lk_saved": "src/win_checks_saved_lk.py",
 }
+# zr runs indexed by navigation only (their reports hold the numbers).
+ZR_NAVIGATION = {
+    "results/ri_kaggle_lso_zr": "scripts/ri_kaggle_lso_zr.py + scripts/analyze_ri_kaggle_lso_zr.py "
+                                "(RI Kaggle comparison, exploratory; reports/diagnostics/ri_kaggle_lso_zr_20261210.md)",
+}
 
 
 def lk_navigation(folder: str) -> str | None:
@@ -259,6 +264,13 @@ def entry(folder: str, files: list[str], sources: Sources) -> dict:
         return set_fields("ac result navigation", AC_NAVIGATION[folder],
             "Evaluation scope is recorded in the original configuration and reports. "
             "This catalog adds navigation only and does not reclassify the experiment.",
+            "Metadata-only entry; no new MAE or numeric claim transcribed.")
+
+    zr_key = next((k for k in ZR_NAVIGATION if folder == k or folder.startswith(k + "/")), None)
+    if zr_key is not None:
+        return set_fields("zr result navigation (exploratory)", ZR_NAVIGATION[zr_key],
+            "Kaggle LSO rows of P3-P6; rules in plan_ri_vs_published_gnn_zr_20261210.md section 12. "
+            "This catalog adds navigation only.",
             "Metadata-only entry; no new MAE or numeric claim transcribed.")
 
     if lk_navigation(folder) is not None:

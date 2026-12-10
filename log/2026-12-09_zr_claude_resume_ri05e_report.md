@@ -39,3 +39,30 @@ Added `reports/plan/plan_ri_vs_published_gnn_zr_20261210.md`. It follows Leonard
 ### Protocol notes
 
 While drafting, I read the P6 aggregate test metrics in `results/graphage_lso_baselines/metrics.csv` and the P3-P5 pass-mark values in protocol section 8. These are final aggregates that the F1a entry already lists as seen, not per-epoch numbers. The plan records them under "exposure". No closed file, no P3-P5 per-epoch log and no Drive run folder was opened.
+
+## Continued (2026-12-10 01:03 PST): teammate merges, CI fixes, RI Kaggle comparison
+
+### Merges and CI
+
+Merged into zr, with no conflicts: `lk/p10-results`, `lk/p8-kaggle`, `lk/dev-graph-checks-20261206`, `lk/ideas-gnn-win` and `lk/s0-int` (none is marked "do not merge"; the `ac/*` branches were already in). CI then had two real failures:
+
+- `tests/test_results_index_zr.py`: the zr index did not cover the new result folders (`dev_lk_push`, `p8_kaggle_lk`, `win_checks_lk_*`) or the P10 folders `analysis_cap200`/`analysis_p10` of the LSO runs. `src/build_results_index_zr.py` now gives them navigation-only entries. The P10 folder names come from `git ls-tree`, and nothing inside them is read. The index was rebuilt in the Linux CI clone, so the hashes match LF checkouts.
+- `tests/test_push_queue.py::test_ctrl_c_ends_the_running_job_and_records_it` failed on Linux (WSL and GitHub Ubuntu). Cause: `psutil.wait_procs` inside `push_queue.kill_tree` reaps the killed child, so the following `Popen.wait()` returned 0. `kill_tree` now returns the exit code that psutil collected, and the queue records that code. Windows behavior is unchanged (54/54 queue tests pass on Windows).
+
+Full Linux CI on 78b72c4: 1289 passed, 1 skipped, 42 deselected, 10 subtests (guards ok).
+
+### RI Kaggle comparison (zr, exploratory)
+
+Zhiyun asked for the run on 2026-12-10 ("研究包括你说的对比"). The idea is Leonardo's, and Leonardo has not reviewed the specifics yet. Steps, in order:
+
+1. Loading check (00:37 PST). Kaggle data came from the shared Drive Data folder, read-only, through `p8_kaggle_lk.load`: 3707 x 20318, 37 files, rows equal P6's `splits.csv`. Only row counts were printed.
+2. Registration in plan section 12 (00:40 PST), committed in 0da6956 before any RI fit on Kaggle data. It fixes the rows, the 5 rotations, C1/C2/blend, seeds, selection and the reading. Seen before it: the P8 substitute's commit subject, `settings.json` and protocol entry. Its analysis tables and predictions were not opened.
+3. Code: `scripts/ri_kaggle_lso_zr.py` (run, sealed smoke, replay, export) with `tests/test_ri_kaggle_lso_zr.py`, and `scripts/analyze_ri_kaggle_lso_zr.py` (reading; it reuses the P8 substitute's statistics functions). The reading script was committed in fbe7159, before the full run.
+4. Sealed smoke run (fold 0, rotation 0, one fit per candidate, no test design): prep about 10 s, fits 2-4 s, GPU peak under 0.1 GB.
+5. Full run started at about 00:50 PST at fbe7159, in a private run folder outside git and Drive, on zr's RTX 4070. Command: `python scripts/ri_kaggle_lso_zr.py --run C:/Users/zyren/cs224w_ri_runs/runs/ri_kaggle_20261210_a`, with CS224W_DATA pointing to the Drive Data folder and PYTHONPATH to the private dependencies folder (tabm 0.0.3, rtdl_num_embeddings 0.0.12).
+6. All 300 fits and 25 rotations finished at about 01:15 PST in one attempt, with no traceback. The replay (`--replay`) reloaded every best-epoch model and reproduced each learning-rate choice and every validation and test prediction (maximum difference 0; `replay_audit.json` in the run folder). Main was fast-forwarded to 78b72c4 after its GitHub run 48510469897 passed.
+7. Exported `results/ri_kaggle_lso_zr/` (33,363 rows: 9 clocks x 3707 test samples), then scored the test folds once with `scripts/analyze_ri_kaggle_lso_zr.py`. The first call stopped on a bug (it read the replica index from the unfiltered table) before any metric was computed. After the fix, the second call is the only scoring. Report: `reports/diagnostics/ri_kaggle_lso_zr_20261210.md`.
+
+Result (pooled test MAE, years): C1 HuberMLP 4.653, C2 raw-year Huber PLE-TabM 4.646, blend 4.577; P6 ElasticNet 5.396, graphage-seq 5.753, RelAge-GNN 6.136, GraphAge 6.201. Registered family rule (Holm over 8 pairs): no pair passes (smallest Holm p 0.144). Unadjusted P3-P5 rule: C1 is better than RelAge-GNN, and C2 is better than RelAge-GNN and graphage-seq. The other family pairs, including both candidates against P6 ElasticNet and GraphAge, show no clear difference. The candidates use no graph.
+
+Check: pooled and macro MAE, the Horvath inverse, the blend, and C2 vs graphage-seq (d = 1.382, 27/37 studies) were recomputed from the predictions without the repo code, and all match. Only the permitted P3-P5 `analysis/metrics_by_study.csv` tables were read, and no closed file was opened.
