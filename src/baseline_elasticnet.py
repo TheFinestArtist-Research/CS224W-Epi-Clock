@@ -229,18 +229,21 @@ def run_fold(X, y_age, studies, cohorts, donors, tr, te, protocol, seed, fold, a
     y_tr = horvath_transform(y_age[tr], ADULT_AGE)
     # Inner CV follows the outer protocol; its seed depends on (seed, fold).
     inner = make_folds(protocol, cohorts[tr], donors[tr], args.inner_folds, seed=1000 * seed + fold)
-    miss, mean, corr = nested_feature_stats(X, tr, y_tr, inner)
+    # The solver device; X itself may stay on the CPU (--x-device cpu). The values copied
+    # to ``dev`` are the same either way, so the results do not depend on where X lives.
+    dev = torch.device(args.device)
+    miss, mean, corr = nested_feature_stats(X, tr, y_tr, inner, device=dev)
     K = args.inner_folds
     selected = [top_k(miss[s], corr[s], args.top_k, args.max_missing) for s in range(K + 1)]
     cols = np.unique(np.concatenate(selected))      # union; the solver masks per fold
     masks = np.stack([np.isin(cols, sel) for sel in selected], axis=1)   # (len(cols), K + 1)
     t_screen = time.time() - t0
 
-    if X.is_cuda:
+    if dev.type == "cuda":
         torch.cuda.empty_cache()
         torch.cuda.reset_peak_memory_stats()
-    A_tr, center, scale = prepare_design(X, tr, cols, mean[cols])
-    A_te, _, _ = prepare_design(X, te, cols, mean[cols], center, scale)
+    A_tr, center, scale = prepare_design(X, tr, cols, mean[cols], device=dev)
+    A_te, _, _ = prepare_design(X, te, cols, mean[cols], center, scale, device=dev)
     inner_splits = [(np.flatnonzero(inner != f), np.flatnonzero(inner == f)) for f in range(K)]
     model = ElasticNetCVGPU(l1_ratio=args.l1_ratio, n_alphas=args.n_alphas, eps=args.eps, cv=inner_splits,
                             tol=args.tol, max_iter=args.max_iter, device=args.device)
@@ -276,7 +279,7 @@ def run_fold(X, y_age, studies, cohorts, donors, tr, te, protocol, seed, fold, a
         "max_rel_gap_not_converged": float(model.max_rel_gap_not_converged_),
         "final_rel_gap": float(model.final_gap_),
         "test_imputed_frac_mean": float(test_imputed.mean()),
-        "gpu_peak_gb": round(torch.cuda.max_memory_allocated() / 1e9, 2) if X.is_cuda else 0.0,
+        "gpu_peak_gb": round(torch.cuda.max_memory_allocated() / 1e9, 2) if dev.type == "cuda" else 0.0,
         "time_screen_s": round(t_screen, 1), "time_total_s": round(time.time() - t0, 1),
     }
     return pred_te, test_imputed, info
@@ -512,6 +515,10 @@ def main() -> None:
     ap.add_argument("--device", default=default_device(),
                     help="'cuda' or 'cpu' (default: cuda if PyTorch sees an NVIDIA GPU; CPU works but is much "
                          "slower)")
+    ap.add_argument("--x-device", default=None,
+                    help="where the full matrix (5.4 GB in float32) is kept; default: --device. 'cpu' keeps it in "
+                         "system RAM and copies each block to --device, for GPUs with less than about 16 GB. "
+                         "The copied values are the same, so the results do not change")
     ap.add_argument("--quick", action="store_true", help="smoke test: first seed, first fold of each protocol")
     ap.add_argument("--out-tag", default="",
                     help="suffix of the output folder and figure, e.g. _<initials>_<topic> "
@@ -537,8 +544,8 @@ def main() -> None:
     X, cpgs, samples = load_common_matrix()
     # Keep the whole matrix on the GPU (5.4 GB in float32): screening and design
     # gathers then take seconds instead of minutes, and system RAM is freed.
-    X = torch.from_numpy(X).to(args.device)
-    print(f"loaded X {tuple(X.shape)} on {args.device} in {time.time() - t0:.0f}s", flush=True)
+    X = torch.from_numpy(X).to(args.x_device or args.device)
+    print(f"loaded X {tuple(X.shape)} on {args.x_device or args.device} in {time.time() - t0:.0f}s", flush=True)
     age = samples["Age"].to_numpy(dtype=np.float64)
     studies = samples["DatasetID"].to_numpy()
     cohorts = study_groups(samples)   # leave-study-out groups (studies sharing people merged)
