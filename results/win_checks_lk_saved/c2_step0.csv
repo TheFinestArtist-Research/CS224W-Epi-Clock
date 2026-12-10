@@ -1,0 +1,17 @@
+source,model,selector,mae_rep0,mae_rep1,mae_average,gap,gap_sd_units,units_gap_positive,abs_diff_reps,reading
+selection_metric,gcn_S,pooled,3.8869,3.8974,3.8091,0.0831,0.081,15,0.2902,rerun noise adds little
+selection_metric,gcn_S,cohort,3.8471,4.2615,3.9419,0.1124,0.1293,15,0.6962,rerun noise matters
+selection_metric,gcn_rewired_S,pooled,4.212,4.0645,3.9275,0.2108,0.4766,15,0.4686,rerun noise matters
+selection_metric,gcn_rewired_S,cohort,4.1715,4.4403,3.919,0.3869,0.7935,15,0.5541,rerun noise matters
+gcn_subset_controls,gcn_S,pooled,4.1201,3.8553,3.8643,0.1234,0.1306,15,0.5048,rerun noise matters
+gcn_subset_controls,gcn_S,cohort,3.8182,3.956,3.7962,0.0909,0.1006,15,0.3041,rerun noise adds little
+gcn_subset_controls,gcn_rewired_S,pooled,3.998,3.8958,3.7821,0.1648,0.2592,15,0.2965,rerun noise matters
+gcn_subset_controls,gcn_rewired_S,cohort,4.118,4.0206,3.9836,0.0857,0.0755,15,0.4297,rerun noise adds little
+gcn_subset_controls,gcn_T,pooled,4.2219,4.3604,4.135,0.1562,0.2744,15,0.4613,rerun noise matters
+gcn_subset_controls,gcn_T,cohort,4.2528,4.6429,4.3098,0.1381,0.2775,15,0.4609,rerun noise matters
+gcn_subset_controls,gcn_rewired_T,pooled,4.6695,4.5034,4.1888,0.3976,0.6306,15,1.0217,rerun noise matters
+gcn_subset_controls,gcn_rewired_T,cohort,4.4079,4.4289,4.1608,0.2575,0.4677,15,0.6015,rerun noise matters
+gcn_subset_controls,gcn_R,pooled,4.5936,4.8894,4.5916,0.1499,0.1195,15,0.6231,rerun noise matters
+gcn_subset_controls,gcn_R,cohort,4.8601,4.7839,4.7043,0.1177,0.1017,15,0.3414,rerun noise matters
+gcn_subset_controls,gcn_rewired_R,pooled,4.7303,4.7047,4.6157,0.1018,0.1463,15,0.281,rerun noise matters
+gcn_subset_controls,gcn_rewired_R,cohort,4.6476,4.8052,4.5991,0.1273,0.2285,15,0.303,rerun noise matters

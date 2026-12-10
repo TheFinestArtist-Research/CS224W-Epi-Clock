@@ -1,0 +1,5 @@
+arm,mae_raw,mae_split_half,mae_in_sample,ceiling_split_half,gain_in_sample,ceiling_s0,ceiling_s1,ceiling_s2,c4_step1_rule
+enet__sel_pooled_mae,3.6939,3.1374,3.0131,0.5565,0.6808,0.7405,0.5514,0.3776,go on to step 2
+enet__sel_cohort_mae,3.7633,3.1577,3.034,0.6056,0.7293,0.7607,0.7079,0.3482,go on to step 2
+mlp_S__sel_pooled,3.6031,3.2895,3.1677,0.3137,0.4355,0.2625,0.4695,0.2089,go on to step 2
+mlp_S__sel_cohort,3.7284,3.2861,3.1634,0.4422,0.565,0.3964,0.5127,0.4176,go on to step 2

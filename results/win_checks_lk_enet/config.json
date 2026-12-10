@@ -1,0 +1,44 @@
+{
+  "runs": [
+    {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "folds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "k": 2000,
+      "device": "cuda",
+      "out_tag": "_lk_enet",
+      "fit_tag": "_lk_fit",
+      "out_dir": null,
+      "command": "C:\\venvs\\cs224w\\Scripts\\python.exe src/win_checks_enet_lk.py --out-tag _lk_enet --fit-tag _lk_fit",
+      "commit": "ce91eb12f751022c83997ece2742003b5ac17976",
+      "torch": "2.14.1+cu130",
+      "selectors": [
+        "mse",
+        "pmae",
+        "cmae"
+      ],
+      "rotations": {
+        "0": {
+          "validation_group": 0
+        },
+        "1": {
+          "validation_group": 2
+        },
+        "2": {
+          "validation_group": 3
+        }
+      },
+      "scoring_group": 1,
+      "rows": "scoring rows = cohort group 1 of the outer-training rows; outer-test rows are never selected"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "n_units": 15,
+  "largest_difference_to_fit_run_enet": 0.0,
+  "strongest_elasticnet": "enet_cmae@rot",
+  "its_mae": 3.5316112085087044,
+  "network_below_strongest": {
+    "mlp_S": 0.2263,
+    "gcn_S": 0.134,
+    "gcn_rewired_S": 0.0857,
+    "gcn_empty_S": 0.1522
+  },
+  "below_in_all_fold_seeds": {
+    "mlp_S": true,
+    "gcn_S": true,
+    "gcn_rewired_S": true,
+    "gcn_empty_S": true
+  }
+}
