@@ -89,6 +89,25 @@ AC_NAVIGATION = {
     "results/within_graph_context_ac_codex_e9_20261108": "src/within_graph_context_ac.py",
 }
 
+# lk branch additions merged on 2026-12-10, also navigation only. A folder matches its key or
+# any subfolder of it (the push smoke runs and the win-check analysis tables are nested).
+LK_NAVIGATION = {
+    "results/dev_lk_push": "src/push_queue.py + src/train_gnn.py (S0 smoke runs, time and memory only)",
+    "results/p8_kaggle_lk": "src/p8_kaggle_lk.py + src/analyze_p8_kaggle_lk.py (P8 substitute)",
+    "results/win_checks_lk_enet": "src/win_checks_enet_lk.py",
+    "results/win_checks_lk_fit": "src/win_checks_fit_lk.py + src/win_checks_read_lk.py",
+    "results/win_checks_lk_refnorm": "src/win_checks_refnorm_lk.py",
+    "results/win_checks_lk_saved": "src/win_checks_saved_lk.py",
+}
+
+
+def lk_navigation(folder: str) -> str | None:
+    """Return the generator of an lk navigation folder (or a subfolder of one), else None."""
+    for key, script in LK_NAVIGATION.items():
+        if folder == key or folder.startswith(key + "/"):
+            return script
+    return None
+
 
 def git(*args: str) -> str:
     """Run a read-only Git command in the fixed repository root."""
@@ -235,6 +254,12 @@ def entry(folder: str, files: list[str], sources: Sources) -> dict:
     if folder in AC_NAVIGATION:
         return set_fields("ac result navigation", AC_NAVIGATION[folder],
             "Evaluation scope is recorded in the original configuration and reports. "
+            "This catalog adds navigation only and does not reclassify the experiment.",
+            "Metadata-only entry; no new MAE or numeric claim transcribed.")
+
+    if lk_navigation(folder) is not None:
+        return set_fields("lk result navigation", lk_navigation(folder),
+            "Evaluation scope is recorded in the original configuration, protocol entry and log. "
             "This catalog adds navigation only and does not reclassify the experiment.",
             "Metadata-only entry; no new MAE or numeric claim transcribed.")
 
