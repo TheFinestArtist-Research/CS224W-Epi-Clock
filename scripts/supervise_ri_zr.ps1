@@ -41,6 +41,8 @@ try {
             @{ Script='ri01b_convergence_zr.py'; Extra=@('--shards','6','--shard-index','3'); Marker='--shard-index 3'; CompleteFile='ri01b_results.json' },
             @{ Script='ri01b_convergence_zr.py'; Extra=@('--shards','6','--shard-index','4'); Marker='--shard-index 4'; CompleteFile='ri01b_results.json' },
             @{ Script='ri01b_convergence_zr.py'; Extra=@('--shards','6','--shard-index','5'); Marker='--shard-index 5'; CompleteFile='ri01b_results.json' },
+            @{ Script='ri01c_convergence_zr.py'; Extra=@('--data-root','C:\Users\zyren\cs224w_ri_runs\data'); Marker=''; CompleteRootFile='ri01c_complete.json' },
+            @{ Script='ri01c_replay_zr.py'; Extra=@('--data-root','C:\Users\zyren\cs224w_ri_runs\data','--follow'); Marker=''; CompleteRootFile='ri01c_replay_audits.json' },
             @{ Script='ri18b_embeddings_zr.py'; Extra=@(); Marker=''; CompleteFile='ri18b_results.json' },
             @{ Script='ri09d_prepare_zr.py'; Extra=@('--shards','4','--shard-index','0'); Marker='--shard-index 0'; CompleteFile='ri09d_prepared.json'; ShardCount=4; ShardIndex=0 },
             @{ Script='ri09d_prepare_zr.py'; Extra=@('--shards','4','--shard-index','1'); Marker='--shard-index 1'; CompleteFile='ri09d_prepared.json'; ShardCount=4; ShardIndex=1 },
@@ -96,7 +98,7 @@ try {
                     continue
                 }
             }
-            if ($scriptName -in @('ri15_lightgbm_zr.py','ri01_enet_zr.py','ri01b_convergence_zr.py','ri09d_prepare_zr.py')) {
+            if ($scriptName -in @('ri15_lightgbm_zr.py','ri01_enet_zr.py','ri01b_convergence_zr.py','ri09d_prepare_zr.py','ri01c_convergence_zr.py','ri01c_replay_zr.py')) {
                 foreach ($activeWorker in $matching) {
                     $activeProcess = Get-Process -Id $activeWorker.ProcessId -ErrorAction SilentlyContinue
                     if ($activeProcess) {
