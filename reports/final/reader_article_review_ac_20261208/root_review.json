@@ -1,0 +1,16 @@
+{
+  "status": "approved_completed_sections_candidate_remaining_blocks_pending",
+  "article_sha256": "216c37e662c2a9f622696bc46cc1e29b7476a617c6f6cc89e5fe29deb775241e",
+  "sidecar_sha256": "39bb018ae57cb86cf4203b6ec423b3cf819d17e5d52cf1e870314a9a7aa1b16b",
+  "root_review": [
+    "Read narrative, scopes and figures; T4 standalone rank agrees with complete approved table.",
+    "Two requested narrow corrections applied: separate prediction examples; the separate Kaggle collection.",
+    "Existing numeric statements remain traceable to previously reviewed source inserts/tables, with appropriate seedSD and study-count limits.",
+    "Only three unchanged reviewed snippets; no new empirical training claim."
+  ],
+  "remaining": [
+    "Complete and review T2/T3/rotation inserts before final conclusion.",
+    "Update notebook/CPUdemo status at delivery and preserve freshColab/submission limitations.",
+    "Recheck final article after substantive insertions."
+  ]
+}

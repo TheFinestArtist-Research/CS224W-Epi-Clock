@@ -1,0 +1,225 @@
+{
+  "data_or_result_files_opened": 0,
+  "generator": "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/reports/final/draw_graph_concept_carbon_20261208.py",
+  "generator_sha256": "de6de66811a4ab771cd840e479335f0e228a63acd2cb4c5e37d09b64c3aea7b7",
+  "layout_checks": {
+    "article_ab": {
+      "canvas_px": [
+        1216,
+        1328
+      ],
+      "checked_text_count": 49
+    },
+    "article_controls_2x2": {
+      "canvas_px": [
+        1216,
+        1104
+      ],
+      "checked_text_count": 42
+    },
+    "combined_overview": {
+      "canvas_px": [
+        1728,
+        1152
+      ],
+      "checked_text_count": 91
+    },
+    "gif_frames": [
+      {
+        "canvas_px": [
+          1290,
+          750
+        ],
+        "checked_text_count": 37
+      },
+      {
+        "canvas_px": [
+          1290,
+          750
+        ],
+        "checked_text_count": 37
+      },
+      {
+        "canvas_px": [
+          1290,
+          750
+        ],
+        "checked_text_count": 37
+      }
+    ]
+  },
+  "observed_time": "2026-12-08 02:49:44 PST",
+  "outputs": {
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/figures/ac_graph_concept_20261208.caption.md": {
+      "bytes": 3023,
+      "sha256": "93d03863bcfde98432b4b74de5443efd690d13b9239565cc7fd1252f3de1aad6"
+    },
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/figures/ac_graph_concept_20261208.png": {
+      "bytes": 835462,
+      "sha256": "aa80cbb1d8c6a584952fad0785df81838f00ceb44c24b1dbe66af665e8ff6148"
+    },
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/figures/ac_graph_concept_20261208.svg": {
+      "bytes": 66525,
+      "sha256": "eb32ecb716c255ec2a40cb09489f1aa3e2b9ad9a0f4861273ec49cd8df2db8cb"
+    },
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/figures/ac_graph_concept_ab_20261208.caption.md": {
+      "bytes": 1942,
+      "sha256": "b66b6d55d3c30e5209e23475b3bd62530b4b0d33f68efb8edbb982c2cab1e49f"
+    },
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/figures/ac_graph_concept_ab_20261208.png": {
+      "bytes": 564009,
+      "sha256": "8d4aa3279abf8ca0a05b809d23f7e0940321596d6b4102d81e65bbfc33d169ad"
+    },
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/figures/ac_graph_concept_ab_20261208.svg": {
+      "bytes": 33645,
+      "sha256": "2446fbc0fdefd2e42e9ba8ed823f163f766b118fd91c46a2b0f5e9236adfb376"
+    },
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/figures/ac_graph_concept_controls_20261208.caption.md": {
+      "bytes": 1081,
+      "sha256": "6347cf14d84e26a86b201ca03c4e1a2cfa5a046fdb757c620e47b991d45c4017"
+    },
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/figures/ac_graph_concept_controls_20261208.png": {
+      "bytes": 426206,
+      "sha256": "eb3b17632ee518a4726b0720f59162bf89e801f438232fa59dc7961116e52f14"
+    },
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/figures/ac_graph_concept_controls_20261208.svg": {
+      "bytes": 33880,
+      "sha256": "b937e15a120649401e81299f17e5fe2c022032fc733466d50fe96466ec4e44fc"
+    },
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/figures/ac_graph_diffusion_teaching_20261208.caption.md": {
+      "bytes": 1755,
+      "sha256": "36a18b878d743bf436101e555f61614937c96c321732f335294ddcb7ebc70558"
+    },
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/figures/ac_graph_diffusion_teaching_20261208.gif": {
+      "bytes": 249766,
+      "sha256": "f94ca2f93516368ef4c407840513890ebbdff42ea16c1c2ed553f9acbf4911cb"
+    },
+    "/home/anna_intercellular_ai/DBDS/CS224W-Epi-Clock/figures/ac_graph_diffusion_teaching_20261208.png": {
+      "bytes": 519341,
+      "sha256": "e02fda175965ffa4ffc715a8bbebac9d80cbdb47a825b02383d7b58098da14f0"
+    }
+  },
+  "synthetic_only": true,
+  "toy_float64_solution": {
+    "K": 8,
+    "O_idx": [
+      0,
+      3
+    ],
+    "U_idx": [
+      1,
+      2,
+      4,
+      5,
+      6,
+      7
+    ],
+    "beta_clamped": [
+      0.78,
+      0.618941,
+      0.252558,
+      0.28,
+      0.447264,
+      0.695556,
+      0.5,
+      0.5
+    ],
+    "edges": [
+      [
+        0,
+        1,
+        0.82
+      ],
+      [
+        0,
+        2,
+        -0.76
+      ],
+      [
+        1,
+        4,
+        0.7
+      ],
+      [
+        3,
+        4,
+        0.75
+      ],
+      [
+        3,
+        5,
+        -0.8
+      ],
+      [
+        6,
+        7,
+        0.85
+      ]
+    ],
+    "gamma": 0.1,
+    "z_init": [
+      1.4,
+      0.0,
+      0.0,
+      -1.1,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "z_solved": [
+      1.4,
+      0.594706,
+      -1.237209,
+      -1.1,
+      -0.263681,
+      0.977778,
+      0.0,
+      0.0
+    ]
+  },
+  "verified_frozen_sources": {
+    "/tmp/codex_final_push_candidate_20261207/src/bio_module_deconf_ac.py": {
+      "commit": "6758b83300e6d1497be5f8f714946d21373210ad",
+      "file_sha256": "f2c6f9cb574c8c6da7f5ddafb9d66d5b4d4703f4d47070ac0852183c0d50b099",
+      "git_blob_sha256": "f2c6f9cb574c8c6da7f5ddafb9d66d5b4d4703f4d47070ac0852183c0d50b099",
+      "pinned_match": true,
+      "role": "BipartiteModuleClock (P_c2m = D_m^-1 B^T, P_m2c = D_c^-1 B), bipartite margin-preserving rewiring, and age_conditioned_cohort_penalty"
+    },
+    "/tmp/codex_final_push_candidate_20261207/src/cross_platform_prop_ac.py": {
+      "commit": "6758b83300e6d1497be5f8f714946d21373210ad",
+      "file_sha256": "0196b189e2820d577d4eb26b957f9e39575c99e753e49afaff42da442ac49ee2",
+      "git_blob_sha256": "0196b189e2820d577d4eb26b957f9e39575c99e753e49afaff42da442ac49ee2",
+      "pinned_match": true,
+      "role": "Signed Laplacian L_signed = D_{|W|} - W, SPD GMRF, solve_conditional_system, and [0,1] beta clamping"
+    },
+    "/tmp/codex_final_push_candidate_20261207/src/gnn_models.py": {
+      "commit": "6758b83300e6d1497be5f8f714946d21373210ad",
+      "file_sha256": "54dbf75a5d329046d5fec3c46cfc795c5b73c318c9251bd89ba9a00dad658086",
+      "git_blob_sha256": "54dbf75a5d329046d5fec3c46cfc795c5b73c318c9251bd89ba9a00dad658086",
+      "pinned_match": true,
+      "role": "Shared-graph GNNClock ([B, N, H] static batching, value_proj + node_emb, LayerNorm, site readout + standardized-input linear skip)"
+    },
+    "/tmp/codex_final_push_candidate_20261207/src/graphs.py": {
+      "commit": "6758b83300e6d1497be5f8f714946d21373210ad",
+      "file_sha256": "335872591751f19f2ae77d18da93a625d08a29f23ad2314d684da88cba59b137",
+      "git_blob_sha256": "335872591751f19f2ae77d18da93a625d08a29f23ad2314d684da88cba59b137",
+      "pinned_match": true,
+      "role": "Fitting-row CorrelationGraph, degree-preserving rewiring, Erdos-Renyi, and typed relation shuffle"
+    },
+    "/tmp/codex_rotations_candidate_20261208/src/support_tune_blend_ac.py": {
+      "commit": "80d67afe351f7fad2ef4d537fdd7a20a5ef6c221",
+      "file_sha256": "a5b83fdd7d6afbfedbbd22bdfdcb1a6076ca01841c1d8e463ed75723a3114759",
+      "git_blob_sha256": "a5b83fdd7d6afbfedbbd22bdfdcb1a6076ca01841c1d8e463ed75723a3114759",
+      "pinned_match": true,
+      "role": "Track 3 neural tuning, transformed-age blending, and 5-rotation ensemble keeping group 1 untouched"
+    },
+    "/tmp/codex_track4_candidate_20261208/src/final_mlp_s_bench_ac.py": {
+      "commit": "363fc6fae82aa314535f9b05781040e1be97c1f7",
+      "file_sha256": "733d5998281bfd62bb3fa44b2e3d1ad33c7a34eead514cfb35baeef998bc85de",
+      "git_blob_sha256": "733d5998281bfd62bb3fa44b2e3d1ad33c7a34eead514cfb35baeef998bc85de",
+      "pinned_match": true,
+      "role": "Track 4 fit-and-verify-only / score-from phase gate and 13-imputer native-27K transfer"
+    }
+  }
+}
